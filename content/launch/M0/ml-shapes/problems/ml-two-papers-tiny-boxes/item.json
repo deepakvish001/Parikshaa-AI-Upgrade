@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-papers-tiny-boxes",
+  "version": 1,
+  "title": "Two papers kept in tiny boxes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 940,
+  "tags": {
+    "topics": [
+      "numpy",
+      "dtype",
+      "arrays"
+    ],
+    "patterns": [
+      "cast-before-adding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the basic idea of integer wrap-around and casting to a wider dtype.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Reading shapes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` marks of the first paper; then the `n` marks of the second paper.",
+  "output_format": "For every case one line: the `n` averages with 1 decimal, separated by spaces. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- the sum of `n` over all cases is at most `20000`\n- `0 ≤ mark ≤ 200`, whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one child.",
+    "floating": "Every average is a whole number or ends in .5. It is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cast-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Adds inside the tiny boxes and casts afterwards, when a total above 255 has already started again from 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-first-and-loses-them.py"
+      },
+      "expect": "WA",
+      "why": "Halves each mark with whole-number division to make the total fit, so every odd mark loses a half."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n180 71 60\n100 80 40\n2\n200 128\n200 128\n",
+          "expected": "140.0 75.5 50.0\n200.0 128.0\n",
+          "explanation": "180 and 100 make 280, and half of it is 140. In the second case both totals, 400 and 256, are too big for a `uint8` box, but the averages are simply 200 and 128."
+        },
+        {
+          "input": "1\n4\n155 156 155 1\n100 100 101 0\n",
+          "expected": "127.5 128.0 128.0 0.5\n",
+          "explanation": "155 and 100 make 255, which just fits. 156 and 100 make 256, one too many for the box. The true averages do not care: 127.5 and 128."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n0\n",
+          "note": "one child, no marks"
+        },
+        {
+          "input": "1\n1\n1\n0\n",
+          "note": "one child, a half"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n200 200\n200 0\n",
+          "note": "full marks in both papers"
+        },
+        {
+          "input": "1\n4\n127 128 200 55\n128 128 55 200\n",
+          "note": "totals just around 255"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n99 101 1\n99 155 1\n",
+          "note": "both odd: the halves join into a whole mark"
+        },
+        {
+          "input": "1\n3\n199 200 151\n200 199 150\n",
+          "note": "one odd and one even above 255"
+        },
+        {
+          "input": "1\n3\n0 5 56\n200 200 200\n",
+          "note": "the first paper small, the second large"
+        },
+        {
+          "input": "1\n4\n130 130 130 130\n130 130 130 130\n",
+          "note": "the same mark for everyone"
+        },
+        {
+          "input": "1\n3\n10 21 33\n11 40 100\n",
+          "note": "nothing leaves the box, but halves appear"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "low"
+        ],
+        [
+          13,
+          30,
+          6,
+          "border"
+        ],
+        [
+          14,
+          30,
+          6,
+          "odd"
+        ],
+        [
+          15,
+          40,
+          4,
+          "high"
+        ],
+        [
+          16,
+          60,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          40,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "border"
+        ],
+        [
+          32,
+          60,
+          300,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Marks of 150 and 150 fit in their boxes. Does their total fit in the same kind of box?",
+    "The total is spoiled at the moment of adding. A bigger box after that cannot bring it back. When must the box be changed?",
+    "Changing the dtype is called casting, and `astype` does it. Cast one array to `np.float64` first and only then add the other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take the marks child by child as normal Python numbers, which never wrap, and halve the total."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Cast the first array to a wide dtype, so the addition itself happens in big boxes, and then divide by 2."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A wheel with the numbers 0 to 255, like a clock. The first paper puts the pointer at 160, the second paper moves it on. When it passes 255 it starts again from 0, and the bars show the true total beside what the box holds.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"second","kind":"slider","label":{"en":"Second paper","hi-Latn":"Doosra paper"},"values":["30","95","96","130","150","200"],"start":4}],"marks":[{"type":"line","points":[[0,1],[0.1305,0.9914],[0.2588,0.9659],[0.3827,0.9239],[0.5,0.866],[0.6088,0.7934],[0.7071,0.7071],[0.7934,0.6088],[0.866,0.5],[0.9239,0.3827],[0.9659,0.2588],[0.9914,0.1305],[1,6.123e-17],[0.9914,-0.1305],[0.9659,-0.2588],[0.9239,-0.3827],[0.866,-0.5],[0.7934,-0.6088],[0.7071,-0.7071],[0.6088,-0.7934],[0.5,-0.866],[0.3827,-0.9239],[0.2588,-0.9659],[0.1305,-0.9914],[1.225e-16,-1],[-0.1305,-0.9914],[-0.2588,-0.9659],[-0.3827,-0.9239],[-0.5,-0.866],[-0.6088,-0.7934],[-0.7071,-0.7071],[-0.7934,-0.6088],[-0.866,-0.5],[-0.9239,-0.3827],[-0.9659,-0.2588],[-0.9914,-0.1305],[-1,-1.837e-16],[-0.9914,0.1305],[-0.9659,0.2588],[-0.9239,0.3827],[-0.866,0.5],[-0.7934,0.6088],[-0.7071,0.7071],[-0.6088,0.7934],[-0.5,0.866],[-0.3827,0.9239],[-0.2588,0.9659],[-0.1305,0.9914],[-2.449e-16,1]],"tone":"mute"},{"type":"segments","pairs":[[0,0.92,0,1.08]],"tone":"mute"},{"type":"words","at":[0,1.25],"text":{"en":"0"},"tone":"mute"},{"type":"words","at":[1.25,7.654e-17],"text":{"en":"64"},"tone":"mute"},{"type":"words","at":[1.531e-16,-1.25],"text":{"en":"128"},"tone":"mute"},{"type":"words","at":[-1.25,-2.296e-16],"text":{"en":"192"},"tone":"mute"},{"type":"dots","points":[[-0.7071,-0.7071]],"tone":"second","big":true},{"type":"arrows","pairs":[[0,0,-0.5657,-0.5657]],"tone":"main"},{"type":"dots","points":[[-0.7071,-0.7071]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6336,-0.6107],[-0.6447,-0.5989],[-0.6557,-0.587],[-0.6663,-0.5748],[-0.6768,-0.5624],[-0.687,-0.5499],[-0.6971,-0.5371],[-0.7068,-0.5242]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.6426,-0.4766]],"tone":"main"},{"type":"dots","points":[[-0.8032,-0.5957]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6447,-0.5989],[-0.6663,-0.5748],[-0.687,-0.5499],[-0.7068,-0.5242],[-0.7256,-0.4978],[-0.7435,-0.4708],[-0.7603,-0.4431],[-0.7761,-0.4148]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.7055,-0.3771]],"tone":"main"},{"type":"dots","points":[[-0.8819,-0.4714]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6557,-0.587],[-0.687,-0.5499],[-0.7164,-0.5111],[-0.7435,-0.4708],[-0.7683,-0.429],[-0.7908,-0.386],[-0.8109,-0.3417],[-0.8286,-0.2965]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.7532,-0.2695]],"tone":"main"},{"type":"dots","points":[[-0.9415,-0.3369]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6663,-0.5748],[-0.7068,-0.5242],[-0.7435,-0.4708],[-0.7761,-0.4148],[-0.8045,-0.3566],[-0.8286,-0.2965],[-0.8481,-0.2347],[-0.8631,-0.1717]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.7846,-0.1561]],"tone":"main"},{"type":"dots","points":[[-0.9808,-0.1951]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6768,-0.5624],[-0.7256,-0.4978],[-0.7683,-0.429],[-0.8045,-0.3566],[-0.8339,-0.2812],[-0.8562,-0.2033],[-0.8713,-0.1238],[-0.8789,-0.04318]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.799,-0.03925]],"tone":"main"},{"type":"dots","points":[[-0.9988,-0.04907]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6574,-0.5849],[-0.6904,-0.5457],[-0.721,-0.5045],[-0.7492,-0.4616],[-0.7748,-0.4172],[-0.7978,-0.3714],[-0.8181,-0.3243],[-0.8356,-0.276]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.7596,-0.2509]],"tone":"main"},{"type":"dots","points":[[-0.9495,-0.3137]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6904,-0.5457],[-0.7492,-0.4616],[-0.7978,-0.3714],[-0.8356,-0.276],[-0.862,-0.177],[-0.8768,-0.0755],[-0.8796,0.02699],[-0.8705,0.1291]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.7913,0.1174]],"tone":"main"},{"type":"dots","points":[[-0.9892,0.1467]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.721,-0.5045],[-0.7978,-0.3714],[-0.8502,-0.2269],[-0.8768,-0.0755],[-0.8765,0.07819],[-0.8495,0.2295],[-0.7967,0.3738],[-0.7195,0.5067]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.6541,0.4606]],"tone":"main"},{"type":"dots","points":[[-0.8176,0.5758]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7492,-0.4616],[-0.8356,-0.276],[-0.8768,-0.0755],[-0.8705,0.1291],[-0.8171,0.3268],[-0.7195,0.5067],[-0.5829,0.6592],[-0.4148,0.7761]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.3771,0.7055]],"tone":"main"},{"type":"dots","points":[[-0.4714,0.8819]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7748,-0.4172],[-0.862,-0.177],[-0.8765,0.07819],[-0.8171,0.3268],[-0.6887,0.5478],[-0.5023,0.7226],[-0.2735,0.8364],[-0.0216,0.8797]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.01963,0.7998]],"tone":"main"},{"type":"dots","points":[[-0.02454,0.9997]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7226,-0.5023],[-0.8001,-0.3665],[-0.8523,-0.2191],[-0.8776,-0.06474],[-0.8752,0.09163],[-0.8452,0.2451],[-0.7885,0.3908],[-0.7068,0.5242]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.6426,0.4766]],"tone":"main"},{"type":"dots","points":[[-0.8032,0.5957]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7506,-0.4593],[-0.8373,-0.2709],[-0.8774,-0.06743],[-0.8688,0.1398],[-0.812,0.3393],[-0.71,0.5199],[-0.5686,0.6716],[-0.3957,0.786]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.3597,0.7146]],"tone":"main"},{"type":"dots","points":[[-0.4496,0.8932]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7761,-0.4148],[-0.8631,-0.1717],[-0.8758,0.08626],[-0.813,0.3368],[-0.6802,0.5583],[-0.4889,0.7317],[-0.2555,0.8421],[-2.155e-16,0.88]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0,0.8]],"tone":"bad"},{"type":"dots","points":[[0,1]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6699,-0.5707],[-0.7132,-0.5155],[-0.752,-0.457],[-0.786,-0.3957],[-0.8151,-0.3318],[-0.8389,-0.2658],[-0.8574,-0.1981],[-0.8705,-0.1291]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.7913,-0.1174]],"tone":"main"},{"type":"dots","points":[[-0.9892,-0.1467]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7132,-0.5155],[-0.786,-0.3957],[-0.8389,-0.2658],[-0.8705,-0.1291],[-0.8799,0.0108],[-0.867,0.1504],[-0.8321,0.2863],[-0.7761,0.4148]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.7055,0.3771]],"tone":"main"},{"type":"dots","points":[[-0.8819,0.4714]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.752,-0.457],[-0.8389,-0.2658],[-0.878,-0.05935],[-0.867,0.1504],[-0.8067,0.3517],[-0.7003,0.5328],[-0.5541,0.6837],[-0.3762,0.7955]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.342,0.7232]],"tone":"main"},{"type":"dots","points":[[-0.4276,0.904]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.786,-0.3957],[-0.8705,-0.1291],[-0.867,0.1504],[-0.7761,0.4148],[-0.6068,0.6373],[-0.3762,0.7955],[-0.1077,0.8734],[0.1717,0.8631]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.1561,0.7846]],"tone":"bad"},{"type":"dots","points":[[0.1951,0.9808]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.8151,-0.3318],[-0.8799,0.0108],[-0.8067,0.3517],[-0.6068,0.6373],[-0.3117,0.823],[0.03239,0.8794],[0.3714,0.7978],[0.652,0.591]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.5928,0.5372]],"tone":"bad"},{"type":"dots","points":[[0.741,0.6716]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7256,-0.4978],[-0.8045,-0.3566],[-0.8562,-0.2033],[-0.8789,-0.04318],[-0.872,0.1184],[-0.8356,0.276],[-0.7709,0.4243],[-0.6802,0.5583]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.6184,0.5075]],"tone":"main"},{"type":"dots","points":[[-0.773,0.6344]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7683,-0.429],[-0.8562,-0.2033],[-0.8792,0.03779],[-0.8356,0.276],[-0.7287,0.4934],[-0.5666,0.6733],[-0.3615,0.8023],[-0.1291,0.8705]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.1174,0.7913]],"tone":"main"},{"type":"dots","points":[[-0.1467,0.9892]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.8045,-0.3566],[-0.8789,-0.04318],[-0.8356,0.276],[-0.6802,0.5583],[-0.4338,0.7657],[-0.1291,0.8705],[0.1928,0.8586],[0.4889,0.7317]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.4445,0.6652]],"tone":"bad"},{"type":"dots","points":[[0.5556,0.8315]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.8339,-0.2812],[-0.872,0.1184],[-0.7287,0.4934],[-0.4338,0.7657],[-0.04857,0.8787],[0.3467,0.8088],[0.6699,0.5707],[0.8536,0.2138]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.776,0.1944]],"tone":"bad"},{"type":"dots","points":[[0.97,0.243]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.6937,-0.5414],[-0.7548,-0.4524],[-0.8045,-0.3566],[-0.8421,-0.2555],[-0.867,-0.1504],[-0.8789,-0.04318],[-0.8776,0.06474],[-0.8631,0.1717]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.7846,0.1561]],"tone":"main"},{"type":"dots","points":[[-0.9808,0.1951]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.7548,-0.4524],[-0.8421,-0.2555],[-0.8789,-0.04318],[-0.8631,0.1717],[-0.7955,0.3762],[-0.6802,0.5583],[-0.5242,0.7068],[-0.3368,0.813]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.3061,0.7391]],"tone":"main"},{"type":"dots","points":[[-0.3827,0.9239]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.8421,-0.2555],[-0.8631,0.1717],[-0.6802,0.5583],[-0.3368,0.813],[0.08626,0.8758],[0.4889,0.7317],[0.7761,0.4148],[0.88,2.694e-16]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.8,4.899e-17]],"tone":"bad"},{"type":"dots","points":[[1,6.123e-17]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-0.6223,-0.6223],[-0.867,-0.1504],[-0.7955,0.3762],[-0.4338,0.7657],[0.08626,0.8758],[0.5748,0.6663],[0.8536,0.2138],[0.821,-0.3167],[0.4889,-0.7317]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.4445,-0.6652]],"tone":"bad"},{"type":"dots","points":[[0.5556,-0.8315]],"tone":"bad","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"The first paper gives 160. The pointer stands at 160.","hi-Latn":"Pehle paper ke 160 marks. Sui 160 par hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,6,7,8],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[160,160],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"160","tone":"good"},{"label":"uint8 box","value":"160","tone":"main"}]},{"caption":{"en":"6 marks added: 166 still fits, the box shows 166.","hi-Latn":"6 marks jude: 166 abhi aa jaata hai, dibba 166 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,9,6,10,11],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[166,166],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"166","tone":"good"},{"label":"uint8 box","value":"166","tone":"main"}]},{"caption":{"en":"12 marks added: 172 still fits, the box shows 172.","hi-Latn":"12 marks jude: 172 abhi aa jaata hai, dibba 172 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,12,6,13,14],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[172,172],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"172","tone":"good"},{"label":"uint8 box","value":"172","tone":"main"}]},{"caption":{"en":"18 marks added: 178 still fits, the box shows 178.","hi-Latn":"18 marks jude: 178 abhi aa jaata hai, dibba 178 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,15,6,16,17],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[178,178],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"178","tone":"good"},{"label":"uint8 box","value":"178","tone":"main"}]},{"caption":{"en":"24 marks added: 184 still fits, the box shows 184.","hi-Latn":"24 marks jude: 184 abhi aa jaata hai, dibba 184 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,18,6,19,20],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[184,184],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"184","tone":"good"},{"label":"uint8 box","value":"184","tone":"main"}]},{"caption":{"en":"All 30 are added. The total 190 fits in the box, so the average 95 is right.","hi-Latn":"Saare 30 jud gaye. Total 190 dibbe mein aa gaya, isliye average 95 sahi hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,21,6,22,23],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[190,190],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"190","tone":"good"},{"label":"uint8 box","value":"190","tone":"main"}]}]},{"frames":[{"caption":{"en":"The first paper gives 160. The pointer stands at 160.","hi-Latn":"Pehle paper ke 160 marks. Sui 160 par hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,6,7,8],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[160,160],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"160","tone":"good"},{"label":"uint8 box","value":"160","tone":"main"}]},{"caption":{"en":"19 marks added: 179 still fits, the box shows 179.","hi-Latn":"19 marks jude: 179 abhi aa jaata hai, dibba 179 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,24,6,25,26],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[179,179],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"179","tone":"good"},{"label":"uint8 box","value":"179","tone":"main"}]},{"caption":{"en":"38 marks added: 198 still fits, the box shows 198.","hi-Latn":"38 marks jude: 198 abhi aa jaata hai, dibba 198 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,27,6,28,29],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[198,198],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"198","tone":"good"},{"label":"uint8 box","value":"198","tone":"main"}]},{"caption":{"en":"57 marks added: 217 still fits, the box shows 217.","hi-Latn":"57 marks jude: 217 abhi aa jaata hai, dibba 217 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,30,6,31,32],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[217,217],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"217","tone":"good"},{"label":"uint8 box","value":"217","tone":"main"}]},{"caption":{"en":"76 marks added: 236 still fits, the box shows 236.","hi-Latn":"76 marks jude: 236 abhi aa jaata hai, dibba 236 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,33,6,34,35],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[236,236],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"236","tone":"good"},{"label":"uint8 box","value":"236","tone":"main"}]},{"caption":{"en":"All 95 are added. The total 255 fits in the box, so the average 127.5 is right.","hi-Latn":"Saare 95 jud gaye. Total 255 dibbe mein aa gaya, isliye average 127.5 sahi hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,36,6,37,38],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[255,255],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"255","tone":"good"},{"label":"uint8 box","value":"255","tone":"main"}]}]},{"frames":[{"caption":{"en":"The first paper gives 160. The pointer stands at 160.","hi-Latn":"Pehle paper ke 160 marks. Sui 160 par hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,6,7,8],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[160,160],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"160","tone":"good"},{"label":"uint8 box","value":"160","tone":"main"}]},{"caption":{"en":"19 marks added: 179 still fits, the box shows 179.","hi-Latn":"19 marks jude: 179 abhi aa jaata hai, dibba 179 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,24,6,25,26],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[179,179],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"179","tone":"good"},{"label":"uint8 box","value":"179","tone":"main"}]},{"caption":{"en":"38 marks added: 198 still fits, the box shows 198.","hi-Latn":"38 marks jude: 198 abhi aa jaata hai, dibba 198 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,27,6,28,29],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[198,198],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"198","tone":"good"},{"label":"uint8 box","value":"198","tone":"main"}]},{"caption":{"en":"58 marks added: 218 still fits, the box shows 218.","hi-Latn":"58 marks jude: 218 abhi aa jaata hai, dibba 218 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,39,6,40,41],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[218,218],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"218","tone":"good"},{"label":"uint8 box","value":"218","tone":"main"}]},{"caption":{"en":"77 marks added: 237 still fits, the box shows 237.","hi-Latn":"77 marks jude: 237 abhi aa jaata hai, dibba 237 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,42,6,43,44],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[237,237],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"237","tone":"good"},{"label":"uint8 box","value":"237","tone":"main"}]},{"caption":{"en":"All 96 are added. True total 256, but the box shows 256 - 256 = 0. Half of that is 0, not 128.","hi-Latn":"Saare 96 jud gaye. Sahi total 256 hai, par dibba 256 - 256 = 0 dikhata hai. Uska aadha 0 hai, 128 nahi."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,45,6,46,47],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[256,0],"range":[0,360],"tones":["good","bad"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"256","tone":"good"},{"label":"uint8 box","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first paper gives 160. The pointer stands at 160.","hi-Latn":"Pehle paper ke 160 marks. Sui 160 par hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,6,7,8],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[160,160],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"160","tone":"good"},{"label":"uint8 box","value":"160","tone":"main"}]},{"caption":{"en":"26 marks added: 186 still fits, the box shows 186.","hi-Latn":"26 marks jude: 186 abhi aa jaata hai, dibba 186 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,48,6,49,50],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[186,186],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"186","tone":"good"},{"label":"uint8 box","value":"186","tone":"main"}]},{"caption":{"en":"52 marks added: 212 still fits, the box shows 212.","hi-Latn":"52 marks jude: 212 abhi aa jaata hai, dibba 212 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,51,6,52,53],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[212,212],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"212","tone":"good"},{"label":"uint8 box","value":"212","tone":"main"}]},{"caption":{"en":"78 marks added: 238 still fits, the box shows 238.","hi-Latn":"78 marks jude: 238 abhi aa jaata hai, dibba 238 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,54,6,55,56],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[238,238],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"238","tone":"good"},{"label":"uint8 box","value":"238","tone":"main"}]},{"caption":{"en":"104 marks added: 264 is past 255, so the box has started again and shows 8.","hi-Latn":"104 marks jude: 264 to 255 ke paar hai, isliye dibba phir 0 se chala aur 8 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,57,6,58,59],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[264,8],"range":[0,360],"tones":["good","bad"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"264","tone":"good"},{"label":"uint8 box","value":"8","tone":"bad"}]},{"caption":{"en":"All 130 are added. True total 290, but the box shows 290 - 256 = 34. Half of that is 17, not 145.","hi-Latn":"Saare 130 jud gaye. Sahi total 290 hai, par dibba 290 - 256 = 34 dikhata hai. Uska aadha 17 hai, 145 nahi."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,60,6,61,62],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[290,34],"range":[0,360],"tones":["good","bad"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"290","tone":"good"},{"label":"uint8 box","value":"34","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first paper gives 160. The pointer stands at 160.","hi-Latn":"Pehle paper ke 160 marks. Sui 160 par hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,6,7,8],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[160,160],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"160","tone":"good"},{"label":"uint8 box","value":"160","tone":"main"}]},{"caption":{"en":"30 marks added: 190 still fits, the box shows 190.","hi-Latn":"30 marks jude: 190 abhi aa jaata hai, dibba 190 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,21,6,22,23],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[190,190],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"190","tone":"good"},{"label":"uint8 box","value":"190","tone":"main"}]},{"caption":{"en":"60 marks added: 220 still fits, the box shows 220.","hi-Latn":"60 marks jude: 220 abhi aa jaata hai, dibba 220 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,63,6,64,65],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[220,220],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"220","tone":"good"},{"label":"uint8 box","value":"220","tone":"main"}]},{"caption":{"en":"90 marks added: 250 still fits, the box shows 250.","hi-Latn":"90 marks jude: 250 abhi aa jaata hai, dibba 250 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,66,6,67,68],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[250,250],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"250","tone":"good"},{"label":"uint8 box","value":"250","tone":"main"}]},{"caption":{"en":"120 marks added: 280 is past 255, so the box has started again and shows 24.","hi-Latn":"120 marks jude: 280 to 255 ke paar hai, isliye dibba phir 0 se chala aur 24 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,69,6,70,71],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[280,24],"range":[0,360],"tones":["good","bad"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"280","tone":"good"},{"label":"uint8 box","value":"24","tone":"bad"}]},{"caption":{"en":"All 150 are added. True total 310, but the box shows 310 - 256 = 54. Half of that is 27, not 155.","hi-Latn":"Saare 150 jud gaye. Sahi total 310 hai, par dibba 310 - 256 = 54 dikhata hai. Uska aadha 27 hai, 155 nahi."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,72,6,73,74],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[310,54],"range":[0,360],"tones":["good","bad"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"310","tone":"good"},{"label":"uint8 box","value":"54","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first paper gives 160. The pointer stands at 160.","hi-Latn":"Pehle paper ke 160 marks. Sui 160 par hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,6,7,8],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[160,160],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"160","tone":"good"},{"label":"uint8 box","value":"160","tone":"main"}]},{"caption":{"en":"40 marks added: 200 still fits, the box shows 200.","hi-Latn":"40 marks jude: 200 abhi aa jaata hai, dibba 200 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,75,6,76,77],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[200,200],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"200","tone":"good"},{"label":"uint8 box","value":"200","tone":"main"}]},{"caption":{"en":"80 marks added: 240 still fits, the box shows 240.","hi-Latn":"80 marks jude: 240 abhi aa jaata hai, dibba 240 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,78,6,79,80],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[240,240],"range":[0,360],"tones":["good","main"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"240","tone":"good"},{"label":"uint8 box","value":"240","tone":"main"}]},{"caption":{"en":"120 marks added: 280 is past 255, so the box has started again and shows 24.","hi-Latn":"120 marks jude: 280 to 255 ke paar hai, isliye dibba phir 0 se chala aur 24 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,69,6,70,71],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[280,24],"range":[0,360],"tones":["good","bad"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"280","tone":"good"},{"label":"uint8 box","value":"24","tone":"bad"}]},{"caption":{"en":"160 marks added: 320 is past 255, so the box has started again and shows 64.","hi-Latn":"160 marks jude: 320 to 255 ke paar hai, isliye dibba phir 0 se chala aur 64 dikhata hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,81,6,82,83],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[320,64],"range":[0,360],"tones":["good","bad"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"320","tone":"good"},{"label":"uint8 box","value":"64","tone":"bad"}]},{"caption":{"en":"All 200 are added. True total 360, but the box shows 360 - 256 = 104. Half of that is 52, not 180.","hi-Latn":"Saare 200 jud gaye. Sahi total 360 hai, par dibba 360 - 256 = 104 dikhata hai. Uska aadha 52 hai, 180 nahi."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3,4,5,84,6,85,86],"equal":true,"title":{"en":"A uint8 box is a wheel of 256 places","hi-Latn":"uint8 ka dibba 256 jagah ka pahiya hai"}},{"type":"bars","names":["true total","in the box"],"values":[360,104],"range":[0,360],"tones":["good","bad"],"title":{"en":"Marks added","hi-Latn":"Jude hue marks"}}],"readouts":[{"label":"True total","value":"360","tone":"good"},{"label":"uint8 box","value":"104","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can the average of two `uint8` arrays come out far too small, and what fixes it?",
+    "back": "The sum is made in `uint8` boxes, and totals above 255 start again from 0. Cast to a wider dtype before adding. Casting afterwards is too late."
+  },
+  "related": [
+    "ml-marks-register-three-facts",
+    "ml-line-to-column-and-row",
+    "ml-diary-marks-into-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote dibbon mein rakhe do papers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir pehle paper ke `n` marks; phir doosre paper ke `n` marks.",
+      "output_format": "Har case ke liye ek line: `n` averages, 1 decimal ke saath, beech mein space. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- saare cases ke `n` ka sum zyada se zyada `20000` hai\n- `0 ≤ mark ≤ 200`, poore numbers",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bachcha hamesha hota hai.",
+        "floating": "Har average poora number hai ya .5 par khatm hota hai. Wo 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "150 aur 150 marks apne dibbon mein aa jaate hain. Kya unka total usi tarah ke dibbe mein aayega?",
+        "Total jodne ke waqt hi kharab ho jaata hai. Uske baad bada dibba use wapas nahi la sakta. To dibba kab badalna chahiye?",
+        "dtype badalne ko casting kehte hain, aur `astype` ye kaam karta hai. Pehle ek array ko `np.float64` mein cast karo, tabhi doosra jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bachche ke marks normal Python numbers ki tarah lo, jo kabhi ghoomte nahi, aur total ka aadha karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle array ko bade dtype mein cast karo, taaki jodna hi bade dibbon mein ho, aur phir 2 se bhaag do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "180 aur 100 milkar 280 hote hain, aur uska aadha 140 hai. Doosre case mein dono totals, 400 aur 256, `uint8` ke dibbe se bade hain, par averages seedhe 200 aur 128 hain."
+            },
+            {
+              "explanation": "155 aur 100 milkar 255 hote hain, jo bas aa jaata hai. 156 aur 100 milkar 256 hote hain, dibbe se ek zyada. Sahi averages par isse farq nahi padta: 127.5 aur 128."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "0 se 255 tak ka ek pahiya, ghadi jaisa. Pehla paper sui ko 160 par rakhta hai, doosra paper use aage badhata hai. 255 ke paar jaate hi wo 0 se shuru hoti hai, aur bars sahi total aur dibbe ka number saath dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do `uint8` arrays ka average kabhi kabhi bahut chhota kyun aata hai, aur ilaaj kya hai?",
+        "back": "Sum `uint8` ke dibbon mein banta hai, aur 255 se bade totals phir 0 se shuru hote hain. Jodne se pehle bade dtype mein cast karo. Baad mein cast karna der hai."
+      }
+    }
+  }
+}

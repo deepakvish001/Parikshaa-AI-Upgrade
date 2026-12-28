@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-likeliest-path-of-shopper",
+  "version": 1,
+  "title": "Where did the shopper walk?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2020,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hidden-markov-model",
+      "decoding"
+    ],
+    "patterns": [
+      "viterbi",
+      "dynamic-programming"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of finding the most likely hidden path of a hidden Markov model.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Mixtures, EM and hidden Markov",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line `S M n`, the row `start`, the `S` rows of `move`, the `S` rows of `see`, and the `n` beacons of `heard`.",
+  "output_format": "For every case one line: the smallest cost, then the `n` corners of the path. Print only `-1` when no path is possible.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 50`\n- `1 ≤ M ≤ 20`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1 ≤ cost ≤ 20000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": -1,
+      "max": 20000
+    },
+    {
+      "name": "beacon",
+      "type": "int",
+      "min": 0,
+      "max": 19
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one minute and one corner.",
+    "ties": "Among the cheapest paths, the first in dictionary order.",
+    "no_answer": "Print -1 when every path uses a chance of 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-settles-ties-from-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Goes forward and keeps the smallest best previous corner, so ties are settled from the last minute and not from the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-corner-each-minute.py"
+      },
+      "expect": "WA",
+      "why": "Takes the cheapest corner minute by minute, and never pays a little more now to save a lot later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-impossible-is-a-million.py"
+      },
+      "expect": "WA",
+      "why": "Uses 1000000 for a chance of 0, but the honest cost of a long walk is larger than that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Adds the -1 as if it were a cost, which makes impossible steps the cheapest ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 3\n100 900\n200 1600\n1600 200\n300 1400\n1400 300\n0 1 0\n2 1 2\n-1 5\n-1 7\n3 -1\n0\n4\n0 0\n",
+          "expected": "2500 0 0 0\n12 1 0\n",
+          "explanation": "In case 1 the middle beacon belongs to corner 1, but going there and back costs 3200 in moves; staying in corner 0 costs 100 + 200 + 200 and 300 + 1400 + 300. In case 2 she must start in corner 1 and can only go to corner 0."
+        },
+        {
+          "input": "2\n3 1 2\n4 1 1\n0 9 9\n2 9 9\n9 9 2\n0\n0\n0\n0 0\n2 1 3\n0 -1\n-1 3\n-1 -1\n0\n0\n0 0 0\n",
+          "expected": "3 1 0\n-1\n",
+          "explanation": "In case 1 the paths 1 0 and 2 2 both cost 3, and 1 0 comes first in dictionary order. In case 2 she can never leave corner 1, so three minutes are impossible."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\n0\n0\n0\n",
+          "note": "one corner, one minute, no cost"
+        },
+        {
+          "input": "1\n1 1 1\n-1\n0\n0\n0\n",
+          "note": "one corner that cannot be the start"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 4\n20000 20000\n20000 20000\n20000 20000\n20000 20000\n20000 20000\n0 1 1 0\n",
+          "note": "the largest costs"
+        },
+        {
+          "input": "1\n5 2 1\n3 2 2 9 2\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n4 4\n5 1\n5 1\n0 0\n4 9\n1\n",
+          "note": "one minute, many corners, equal costs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3\n0 50 50\n0 -1 -1\n-1 0 10\n-1 10 0\n0 -1\n0 5\n0 5\n0 0 1\n",
+          "note": "a cheap first corner leads to a dead end"
+        },
+        {
+          "input": "1\n3 1 5\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0\n0\n0\n0 0 0 0 0\n",
+          "note": "all paths cost the same"
+        },
+        {
+          "input": "1\n3 1 3\n0 0 0\n-1 -1 0\n0 -1 -1\n-1 0 -1\n0\n0\n0\n0 0 0\n",
+          "note": "the tie is settled in the first minute, not in the last"
+        },
+        {
+          "input": "1\n3 1 4\n0 0 0\n5 1 9\n9 5 1\n1 9 5\n0\n0\n0\n0 0 0 0\n",
+          "note": "moves are one way: the row is the corner before"
+        },
+        {
+          "input": "1\n2 2 3\n0 0\n0 0\n0 0\n1 -1\n1 -1\n0 1 0\n",
+          "note": "a beacon that no corner sends"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          50,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          50,
+          5,
+          "tie"
+        ],
+        [
+          15,
+          50,
+          5,
+          "zero"
+        ],
+        [
+          16,
+          40,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "long"
+        ],
+        [
+          32,
+          10,
+          2000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are far too many paths to list. If you knew the cheapest way to finish the walk from each corner at minute `t`, how would you get the same thing for minute `t - 1`?",
+    "Going forward and keeping the best previous corner finds a cheapest path, but ties are then settled from the last minute. Dictionary order wants them settled from the first minute.",
+    "Let `rest[i]` be the cheapest cost from now to the end when she is in corner `i` now. Fill it from the last minute back to the first, then walk forward and take the smallest corner that keeps the total. Hold the impossible cost at one fixed large value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S^n n)",
+      "space": "O(n)",
+      "summary": "Go through every path in dictionary order, add up its cost, and keep the first one that is strictly cheaper than all before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n S^2)",
+      "space": "O(n S)",
+      "summary": "Work out the cheapest rest of the walk from every corner, last minute first, noting the smallest best next corner; then follow those notes from the first minute."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three corners as rows and five minutes as columns. Column by column each circle gets the cost of the cheapest walk that ends there and a line to the corner it came from. At the end the cheapest path is traced back in green.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"heard","kind":"choice","label":{"en":"Beacons heard","hi-Latn":"Sune hue beacons"},"values":["R R T R S","R T T S T"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Minute 1, the phone hears Rice. The cheapest walk so far ends at Rice and costs 1050.","hi-Latn":"Minute 1, phone ne Rice suna. Ab tak ki sabse sasti walk Rice par khatam hoti hai, cost 1050."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"main"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"main"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"main"},{"id":"1_0","x":0.4,"y":0.15,"text":"?","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"?","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"?","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"?","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"?","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"?","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"?","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"?","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"?","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"?","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"?","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"?","tone":"mute"}],"edges":[],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[1050,2813,3912],"range":[0,9753],"tones":["good","main","main"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Rice","tone":"third"},{"label":"Cheapest","value":"1050","tone":"main"}]},{"caption":{"en":"Minute 2, the phone hears Rice. The cheapest walk so far ends at Rice and costs 1918.","hi-Latn":"Minute 2, phone ne Rice suna. Ab tak ki sabse sasti walk Rice par khatam hoti hai, cost 1918."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"main"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"main"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"main"},{"id":"2_0","x":0.58,"y":0.15,"text":"?","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"?","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"?","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"?","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"?","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"?","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"?","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"?","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"?","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"main"},{"from":"0_0","to":"1_1","tone":"main"},{"from":"0_0","to":"1_2","tone":"main"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[1918,3863,5656],"range":[0,9753],"tones":["good","main","main"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Rice","tone":"third"},{"label":"Cheapest","value":"1918","tone":"main"}]},{"caption":{"en":"Minute 3, the phone hears Tea. The cheapest walk so far ends at Tea and costs 4652.","hi-Latn":"Minute 3, phone ne Tea suna. Ab tak ki sabse sasti walk Tea par khatam hoti hai, cost 4652."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"4732","tone":"main"},{"id":"2_1","x":0.58,"y":0.5,"text":"4731","tone":"main"},{"id":"2_2","x":0.58,"y":0.85,"text":"4652","tone":"main"},{"id":"3_0","x":0.76,"y":0.15,"text":"?","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"?","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"?","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"?","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"?","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"?","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"main"},{"from":"1_0","to":"2_1","tone":"main"},{"from":"1_0","to":"2_2","tone":"main"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[4732,4731,4652],"range":[0,9753],"tones":["main","main","good"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Tea","tone":"third"},{"label":"Cheapest","value":"4652","tone":"main"}]},{"caption":{"en":"Minute 4, the phone hears Rice. The cheapest walk so far ends at Rice and costs 5600.","hi-Latn":"Minute 4, phone ne Rice suna. Ab tak ki sabse sasti walk Rice par khatam hoti hai, cost 5600."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"4732","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"4731","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4652","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"5600","tone":"main"},{"id":"3_1","x":0.76,"y":0.5,"text":"7033","tone":"main"},{"id":"3_2","x":0.76,"y":0.85,"text":"7466","tone":"main"},{"id":"4_0","x":0.94,"y":0.15,"text":"?","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"?","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"?","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"main"},{"from":"2_1","to":"3_1","tone":"main"},{"from":"2_2","to":"3_2","tone":"main"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[5600,7033,7466],"range":[0,9753],"tones":["good","main","main"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Rice","tone":"third"},{"label":"Cheapest","value":"5600","tone":"main"}]},{"caption":{"en":"Minute 5, the phone hears Soap. The cheapest walk so far ends at Soap and costs 7315.","hi-Latn":"Minute 5, phone ne Soap suna. Ab tak ki sabse sasti walk Soap par khatam hoti hai, cost 7315."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"4732","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"4731","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4652","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"5600","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"7033","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"7466","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"7720","tone":"main"},{"id":"4_1","x":0.94,"y":0.5,"text":"7315","tone":"main"},{"id":"4_2","x":0.94,"y":0.85,"text":"9289","tone":"main"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_0","to":"4_0","tone":"main"},{"from":"3_0","to":"4_1","tone":"main"},{"from":"3_0","to":"4_2","tone":"main"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[7720,7315,9289],"range":[0,9753],"tones":["main","good","main"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Soap","tone":"third"},{"label":"Cheapest","value":"7315","tone":"main"}]},{"caption":{"en":"Trace back: in minute 5 she was at Soap, while the phone heard Soap.","hi-Latn":"Peeche chalo: minute 5 mein wo Soap par thi, jabki phone ne Soap suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"4732","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"4731","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4652","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"5600","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"7033","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"7466","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"7720","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"7315","tone":"good"},{"id":"4_2","x":0.94,"y":0.85,"text":"9289","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"mute"},{"from":"3_0","to":"4_2","tone":"mute"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[7720,7315,9289],"range":[0,9753],"tones":["mute","good","mute"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Soap","tone":"third"},{"label":"Path cost","value":"7315","tone":"good"}]},{"caption":{"en":"Trace back: in minute 4 she was at Rice, while the phone heard Rice.","hi-Latn":"Peeche chalo: minute 4 mein wo Rice par thi, jabki phone ne Rice suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"4732","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"4731","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4652","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"5600","tone":"good"},{"id":"3_1","x":0.76,"y":0.5,"text":"7033","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"7466","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"7720","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"7315","tone":"good"},{"id":"4_2","x":0.94,"y":0.85,"text":"9289","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"good"},{"from":"3_0","to":"4_2","tone":"mute"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[5600,7033,7466],"range":[0,9753],"tones":["good","mute","mute"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Rice","tone":"third"},{"label":"Path cost","value":"7315","tone":"good"}]},{"caption":{"en":"Trace back: in minute 3 she was at Rice, while the phone heard Tea.","hi-Latn":"Peeche chalo: minute 3 mein wo Rice par thi, jabki phone ne Tea suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"4732","tone":"good"},{"id":"2_1","x":0.58,"y":0.5,"text":"4731","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4652","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"5600","tone":"good"},{"id":"3_1","x":0.76,"y":0.5,"text":"7033","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"7466","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"7720","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"7315","tone":"good"},{"id":"4_2","x":0.94,"y":0.85,"text":"9289","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"good"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"good"},{"from":"3_0","to":"4_2","tone":"mute"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[4732,4731,4652],"range":[0,9753],"tones":["good","mute","mute"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Tea","tone":"third"},{"label":"Path cost","value":"7315","tone":"good"}]},{"caption":{"en":"Trace back: in minute 2 she was at Rice, while the phone heard Rice.","hi-Latn":"Peeche chalo: minute 2 mein wo Rice par thi, jabki phone ne Rice suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"good"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"4732","tone":"good"},{"id":"2_1","x":0.58,"y":0.5,"text":"4731","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4652","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"5600","tone":"good"},{"id":"3_1","x":0.76,"y":0.5,"text":"7033","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"7466","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"7720","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"7315","tone":"good"},{"id":"4_2","x":0.94,"y":0.85,"text":"9289","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"good"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"good"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"good"},{"from":"3_0","to":"4_2","tone":"mute"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[1918,3863,5656],"range":[0,9753],"tones":["good","mute","mute"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Rice","tone":"third"},{"label":"Path cost","value":"7315","tone":"good"}]},{"caption":{"en":"Trace back: in minute 1 she was at Rice, while the phone heard Rice.","hi-Latn":"Peeche chalo: minute 1 mein wo Rice par thi, jabki phone ne Rice suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"good"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"1918","tone":"good"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"5656","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"4732","tone":"good"},{"id":"2_1","x":0.58,"y":0.5,"text":"4731","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4652","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"5600","tone":"good"},{"id":"3_1","x":0.76,"y":0.5,"text":"7033","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"7466","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"7720","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"7315","tone":"good"},{"id":"4_2","x":0.94,"y":0.85,"text":"9289","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"good"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"good"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"good"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"good"},{"from":"3_0","to":"4_2","tone":"mute"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[1050,2813,3912],"range":[0,9753],"tones":["good","mute","mute"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Rice","tone":"third"},{"label":"Path cost","value":"7315","tone":"good"}]}]},{"frames":[{"caption":{"en":"Minute 1, the phone hears Rice. The cheapest walk so far ends at Rice and costs 1050.","hi-Latn":"Minute 1, phone ne Rice suna. Ab tak ki sabse sasti walk Rice par khatam hoti hai, cost 1050."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"main"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"main"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"main"},{"id":"1_0","x":0.4,"y":0.15,"text":"?","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"?","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"?","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"?","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"?","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"?","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"?","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"?","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"?","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"?","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"?","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"?","tone":"mute"}],"edges":[],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[1050,2813,3912],"range":[0,10640],"tones":["good","main","main"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Rice","tone":"third"},{"label":"Cheapest","value":"1050","tone":"main"}]},{"caption":{"en":"Minute 2, the phone hears Tea. The cheapest walk so far ends at Tea and costs 3784.","hi-Latn":"Minute 2, phone ne Tea suna. Ab tak ki sabse sasti walk Tea par khatam hoti hai, cost 3784."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"main"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"main"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"main"},{"id":"2_0","x":0.58,"y":0.15,"text":"?","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"?","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"?","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"?","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"?","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"?","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"?","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"?","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"?","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"main"},{"from":"0_0","to":"1_1","tone":"main"},{"from":"0_0","to":"1_2","tone":"main"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[3864,3863,3784],"range":[0,10640],"tones":["main","main","good"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Tea","tone":"third"},{"label":"Cheapest","value":"3784","tone":"main"}]},{"caption":{"en":"Minute 3, the phone hears Tea. The cheapest walk so far ends at Tea and costs 4726.","hi-Latn":"Minute 3, phone ne Tea suna. Ab tak ki sabse sasti walk Tea par khatam hoti hai, cost 4726."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"6678","tone":"main"},{"id":"2_1","x":0.58,"y":0.5,"text":"6165","tone":"main"},{"id":"2_2","x":0.58,"y":0.85,"text":"4726","tone":"main"},{"id":"3_0","x":0.76,"y":0.15,"text":"?","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"?","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"?","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"?","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"?","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"?","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"main"},{"from":"1_1","to":"2_1","tone":"main"},{"from":"1_2","to":"2_2","tone":"main"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[6678,6165,4726],"range":[0,10640],"tones":["main","main","good"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Tea","tone":"third"},{"label":"Cheapest","value":"4726","tone":"main"}]},{"caption":{"en":"Minute 4, the phone hears Soap. The cheapest walk so far ends at Soap and costs 6441.","hi-Latn":"Minute 4, phone ne Soap suna. Ab tak ki sabse sasti walk Soap par khatam hoti hai, cost 6441."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"6678","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"6165","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4726","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"8638","tone":"main"},{"id":"3_1","x":0.76,"y":0.5,"text":"6441","tone":"main"},{"id":"3_2","x":0.76,"y":0.85,"text":"6623","tone":"main"},{"id":"4_0","x":0.94,"y":0.15,"text":"?","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"?","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"?","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_2","to":"3_0","tone":"main"},{"from":"2_2","to":"3_1","tone":"main"},{"from":"2_2","to":"3_2","tone":"main"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[8638,6441,6623],"range":[0,10640],"tones":["main","good","main"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Soap","tone":"third"},{"label":"Cheapest","value":"6441","tone":"main"}]},{"caption":{"en":"Minute 5, the phone hears Tea. The cheapest walk so far ends at Tea and costs 7565.","hi-Latn":"Minute 5, phone ne Tea suna. Ab tak ki sabse sasti walk Tea par khatam hoti hai, cost 7565."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"6678","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"6165","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4726","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"8638","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"6441","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"6623","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"10130","tone":"main"},{"id":"4_1","x":0.94,"y":0.5,"text":"8743","tone":"main"},{"id":"4_2","x":0.94,"y":0.85,"text":"7565","tone":"main"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_1","to":"4_0","tone":"main"},{"from":"3_1","to":"4_1","tone":"main"},{"from":"3_2","to":"4_2","tone":"main"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[10130,8743,7565],"range":[0,10640],"tones":["main","main","good"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Tea","tone":"third"},{"label":"Cheapest","value":"7565","tone":"main"}]},{"caption":{"en":"Trace back: in minute 5 she was at Tea, while the phone heard Tea.","hi-Latn":"Peeche chalo: minute 5 mein wo Tea par thi, jabki phone ne Tea suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"6678","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"6165","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4726","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"8638","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"6441","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"6623","tone":"mute"},{"id":"4_0","x":0.94,"y":0.15,"text":"10130","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"8743","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"7565","tone":"good"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"3_2","to":"4_2","tone":"mute"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[10130,8743,7565],"range":[0,10640],"tones":["mute","mute","good"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Tea","tone":"third"},{"label":"Path cost","value":"7565","tone":"good"}]},{"caption":{"en":"Trace back: in minute 4 she was at Tea, while the phone heard Soap.","hi-Latn":"Peeche chalo: minute 4 mein wo Tea par thi, jabki phone ne Soap suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"6678","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"6165","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4726","tone":"mute"},{"id":"3_0","x":0.76,"y":0.15,"text":"8638","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"6441","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"6623","tone":"good"},{"id":"4_0","x":0.94,"y":0.15,"text":"10130","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"8743","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"7565","tone":"good"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"mute"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"3_2","to":"4_2","tone":"good"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[8638,6441,6623],"range":[0,10640],"tones":["mute","mute","good"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Soap","tone":"third"},{"label":"Path cost","value":"7565","tone":"good"}]},{"caption":{"en":"Trace back: in minute 3 she was at Tea, while the phone heard Tea.","hi-Latn":"Peeche chalo: minute 3 mein wo Tea par thi, jabki phone ne Tea suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"mute"},{"id":"2_0","x":0.58,"y":0.15,"text":"6678","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"6165","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4726","tone":"good"},{"id":"3_0","x":0.76,"y":0.15,"text":"8638","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"6441","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"6623","tone":"good"},{"id":"4_0","x":0.94,"y":0.15,"text":"10130","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"8743","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"7565","tone":"good"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"good"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"3_2","to":"4_2","tone":"good"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[6678,6165,4726],"range":[0,10640],"tones":["mute","mute","good"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Tea","tone":"third"},{"label":"Path cost","value":"7565","tone":"good"}]},{"caption":{"en":"Trace back: in minute 2 she was at Tea, while the phone heard Tea.","hi-Latn":"Peeche chalo: minute 2 mein wo Tea par thi, jabki phone ne Tea suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"mute"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"good"},{"id":"2_0","x":0.58,"y":0.15,"text":"6678","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"6165","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4726","tone":"good"},{"id":"3_0","x":0.76,"y":0.15,"text":"8638","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"6441","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"6623","tone":"good"},{"id":"4_0","x":0.94,"y":0.15,"text":"10130","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"8743","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"7565","tone":"good"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"good"},{"from":"2_2","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"good"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"3_2","to":"4_2","tone":"good"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[3864,3863,3784],"range":[0,10640],"tones":["mute","mute","good"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Tea","tone":"third"},{"label":"Path cost","value":"7565","tone":"good"}]},{"caption":{"en":"Trace back: in minute 1 she was at Rice, while the phone heard Rice.","hi-Latn":"Peeche chalo: minute 1 mein wo Rice par thi, jabki phone ne Rice suna."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.05,"y":0.15,"text":"Rice","tone":"mute"},{"id":"n1","x":0.05,"y":0.5,"text":"Soap","tone":"mute"},{"id":"n2","x":0.05,"y":0.85,"text":"Tea","tone":"mute"},{"id":"0_0","x":0.22,"y":0.15,"text":"1050","tone":"good"},{"id":"0_1","x":0.22,"y":0.5,"text":"2813","tone":"mute"},{"id":"0_2","x":0.22,"y":0.85,"text":"3912","tone":"mute"},{"id":"1_0","x":0.4,"y":0.15,"text":"3864","tone":"mute"},{"id":"1_1","x":0.4,"y":0.5,"text":"3863","tone":"mute"},{"id":"1_2","x":0.4,"y":0.85,"text":"3784","tone":"good"},{"id":"2_0","x":0.58,"y":0.15,"text":"6678","tone":"mute"},{"id":"2_1","x":0.58,"y":0.5,"text":"6165","tone":"mute"},{"id":"2_2","x":0.58,"y":0.85,"text":"4726","tone":"good"},{"id":"3_0","x":0.76,"y":0.15,"text":"8638","tone":"mute"},{"id":"3_1","x":0.76,"y":0.5,"text":"6441","tone":"mute"},{"id":"3_2","x":0.76,"y":0.85,"text":"6623","tone":"good"},{"id":"4_0","x":0.94,"y":0.15,"text":"10130","tone":"mute"},{"id":"4_1","x":0.94,"y":0.5,"text":"8743","tone":"mute"},{"id":"4_2","x":0.94,"y":0.85,"text":"7565","tone":"good"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"good"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"good"},{"from":"2_2","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_1","tone":"mute"},{"from":"2_2","to":"3_2","tone":"good"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"3_2","to":"4_2","tone":"good"}],"title":{"en":"Cheapest walk that ends in each corner","hi-Latn":"Har corner tak ki sabse sasti walk"}},{"type":"bars","names":["Rice","Soap","Tea"],"values":[1050,2813,3912],"range":[0,10640],"tones":["good","mute","mute"],"title":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"}}],"readouts":[{"label":"Heard","value":"Rice","tone":"third"},{"label":"Path cost","value":"7565","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the single likeliest hidden path of a hidden Markov model?",
+    "back": "Add costs, the negative logs of the chances. For each time and state keep the cheapest total and the state it links to, then follow the links. For a tie rule that starts at the first step, fill the table from the end."
+  },
+  "related": [
+    "ml-hidden-weather-bird-song",
+    "ml-look-back-guess-again",
+    "ml-follow-the-crowd-labels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shopper kahan kahan gaya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `S M n`, `start` ki row, `move` ki `S` rows, `see` ki `S` rows, aur `heard` ke `n` beacons hain.",
+      "output_format": "Har case ke liye ek line: sabse kam cost, phir path ke `n` corners. Koi path possible na ho to sirf `-1` print karo.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 50`\n- `1 ≤ M ≤ 20`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1 ≤ cost ≤ 20000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek minute aur ek corner hamesha hota hai.",
+        "ties": "Sabse saste paths mein se dictionary order mein pehla.",
+        "no_answer": "Jab har path mein kahin chance 0 ho, tab -1 print karo."
+      },
+      "hints": [
+        "Saare paths ginna namumkin hai. Agar tumhe minute `t` par har corner se walk khatam karne ka sabse sasta tareeka pata ho, to wahi cheez minute `t - 1` ke liye kaise milegi?",
+        "Aage chalte hue sabse achha pichhla corner rakhne se ek sabse sasta path mil jaata hai, par tab ties aakhri minute se tay hote hain. Dictionary order chahta hai ki wo pehle minute se tay hon.",
+        "Maan lo `rest[i]` abhi se ant tak ki sabse kam cost hai, jab wo abhi corner `i` mein hai. Ise aakhri minute se pehle minute tak bharo, phir aage chalo aur wo sabse chhota corner lo jo total ko banaye rakhe. Impossible cost ko ek hi tay badi value par roke rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har path ko dictionary order mein dekho, uski cost jodo, aur wo pehla path rakho jo apne se pehle ke sab paths se sach mein sasta ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri minute se shuru karke har corner se bachi hui walk ki sabse kam cost nikalo aur sabse chhota best agla corner likhte jao; phir pehle minute se un notes ke peeche chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein beech wala beacon corner 1 ka hai, par wahan jaakar wapas aane ki move cost 3200 hai; corner 0 mein rukne par 100 + 200 + 200 aur 300 + 1400 + 300 lagta hai. Case 2 mein use corner 1 se shuru karna hoga aur wo sirf corner 0 ja sakti hai."
+            },
+            {
+              "explanation": "Case 1 mein paths 1 0 aur 2 2 dono ki cost 3 hai, aur dictionary order mein 1 0 pehle hai. Case 2 mein wo corner 1 se kabhi nikal nahi sakti, isliye teen minute impossible hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen corners rows hain aur paanch minute columns. Column dar column har gole ko wahan khatam hone wali sabse sasti walk ki cost milti hai, aur us corner tak ek line jahan se wo aayi. Ant mein sabse sasta path peeche ki taraf hare rang mein banta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Hidden Markov model ka ek sabse likely chhupa path kaise milta hai?",
+        "back": "Costs jodo, yaani chances ke negative log. Har time aur state ke liye sabse kam total aur uski judi hui state rakho, phir links ke peeche chalo. Tie rule pehle step se shuru hota ho, to table ant se bharo."
+      }
+    }
+  }
+}

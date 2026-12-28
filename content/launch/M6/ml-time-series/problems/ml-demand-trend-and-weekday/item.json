@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-demand-trend-and-weekday",
+  "version": 1,
+  "title": "Three layers of electricity use",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "trend",
+      "seasonality",
+      "decomposition"
+    ],
+    "patterns": [
+      "centred-window",
+      "group-means"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classical additive decomposition of a series into trend, season and remainder.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Time series",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `period`; then the `n` values of `use`.",
+  "output_format": "For every case three lines: the level, the rhythm, the leftover. All numbers have 6 decimals; a difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ period ≤ 5000`\n- `2 * period ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0 ≤ use ≤ 10000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 4,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "period",
+      "type": "int",
+      "min": 2,
+      "max": 5000
+    },
+    {
+      "name": "use",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two full periods, so every place has an inner day.",
+    "floating": "Every number is compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-window-for-an-even-period.py"
+      },
+      "expect": "WA",
+      "why": "Uses one plain window for an even period, so the level sits half a day beside its day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rhythm-does-not-sum-to-zero.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the last shift of the rhythm, so a part of the level hides inside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-inner-day-gets-place-zero.py"
+      },
+      "expect": "WA",
+      "why": "Counts the places from the first inner day and not from day 0, so the rhythm is turned round."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rhythm-from-the-raw-use.py"
+      },
+      "expect": "WA",
+      "why": "Averages the raw use for each place, so growth over the days leaks into the rhythm."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2\n10 20 16 24 18 28\n",
+          "expected": "16.500000 19.000000 20.500000 22.000000\n-3.500000 3.500000\n0.000000 0.500000 0.000000 -0.500000\n",
+          "explanation": "The level of day 1 is (5 + 20 + 8) / 2 = 16.5. The differences of days 1 to 4 are 3.5, -3, 3.5 and -4: place 0 gets -3.5 and place 1 gets 3.5."
+        },
+        {
+          "input": "1\n7 3\n3 6 9 6 6 12 9\n",
+          "expected": "6.000000 7.000000 7.000000 8.000000 9.000000\n-1.166667 -1.166667 2.333333\n1.166667 -0.333333 0.166667 -0.833333 0.666667\n",
+          "explanation": "The differences are 0, 2, -1, -2, 3 for days 1 to 5. The means of places 0, 1, 2 are -1, -1, 2.5; their mean is 1/6, which is taken off each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1 4 2 9\n",
+          "note": "the shortest series"
+        },
+        {
+          "input": "1\n6 3\n5 0 1 7 2 2\n",
+          "note": "two periods of three"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 4\n10000 0 10000 0 0 10000 0 10000\n",
+          "note": "largest values next to zeros"
+        },
+        {
+          "input": "1\n12 6\n1.5 2 3 4 5 6 7 8 9 10 11 12.25\n",
+          "note": "exactly two periods of an even length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9 4\n50 50 50 50 50 50 50 50 50\n",
+          "note": "a constant series: the rhythm and the leftover are 0"
+        },
+        {
+          "input": "1\n10 4\n10 20 30 40 50 60 70 80 90 100\n",
+          "note": "a straight line: the level is the line itself"
+        },
+        {
+          "input": "1\n12 3\n10 40 10 10 40 10 10 40 10 10 40 10\n",
+          "note": "a pure rhythm with no trend"
+        },
+        {
+          "input": "1\n11 5\n20 20 20 20 20 20 20 320 20 20 20\n",
+          "note": "one odd day sits in one place only"
+        },
+        {
+          "input": "1\n9 2\n90 70 80 60 70 50 60 40 50\n",
+          "note": "a falling line and a rhythm of two"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          16,
+          "even"
+        ],
+        [
+          13,
+          30,
+          15,
+          "tight"
+        ],
+        [
+          14,
+          30,
+          18,
+          "steep"
+        ],
+        [
+          15,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          30,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          3,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          "wide"
+        ],
+        [
+          32,
+          40,
+          700,
+          "steep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the weights of the days for a period of 3 and for a period of 4. What do the weights add up to in each case?",
+    "The level is one fixed row of weights sliding along the series. Then you need only one value a day, $x_t - T_t$, and its place.",
+    "The first inner day is day `period // 2`, so its place is not 0. Build the places from the real day numbers, then sum and count for each place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n p)",
+      "space": "O(n)",
+      "summary": "Follow the three definitions with plain loops: add the days around each inner day, collect the differences in one list for each place, subtract."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Running sums give both windows of an even period at once and the level is their mean; sums and counts for each place give the rhythm, and the leftover is one array subtraction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fourteen days of electricity use with a rhythm of four days. Choose a layer: a window of five days slides and draws the level, bars collect the rhythm for each place, or each day is stacked from its three layers.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"layer","kind":"choice","label":{"en":"Layer","hi-Latn":"Parat"},"values":["level","rhythm","leftover"],"start":0}],"marks":[{"type":"rects","boxes":[[-0.4,20,4.4,75]],"tone":"second"},{"type":"line","points":[[0,42],[1,55],[2,38],[3,30],[4,47],[5,58],[6,45],[7,34],[8,50],[9,66],[10,47],[11,39],[12,57],[13,69]],"tone":"mute"},{"type":"dots","points":[[0,42],[1,55],[2,38],[3,30],[4,47],[5,58],[6,45],[7,34],[8,50],[9,66],[10,47],[11,39],[12,57],[13,69]],"tone":"mute"},{"type":"dots","points":[[2,41.88]],"tone":"main"},{"type":"dots","points":[[2,41.88]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,20,5.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88]],"tone":"main"},{"type":"dots","points":[[3,42.88]],"tone":"main","big":true},{"type":"rects","boxes":[[1.6,20,6.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88],[4,44.12]],"tone":"main"},{"type":"dots","points":[[4,44.12]],"tone":"main","big":true},{"type":"rects","boxes":[[2.6,20,7.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88],[4,44.12],[5,45.5]],"tone":"main"},{"type":"dots","points":[[5,45.5]],"tone":"main","big":true},{"type":"rects","boxes":[[3.6,20,8.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88],[4,44.12],[5,45.5],[6,46.38]],"tone":"main"},{"type":"dots","points":[[6,46.38]],"tone":"main","big":true},{"type":"rects","boxes":[[4.6,20,9.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88],[4,44.12],[5,45.5],[6,46.38],[7,47.75]],"tone":"main"},{"type":"dots","points":[[7,47.75]],"tone":"main","big":true},{"type":"rects","boxes":[[5.6,20,10.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88],[4,44.12],[5,45.5],[6,46.38],[7,47.75],[8,49]],"tone":"main"},{"type":"dots","points":[[8,49]],"tone":"main","big":true},{"type":"rects","boxes":[[6.6,20,11.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88],[4,44.12],[5,45.5],[6,46.38],[7,47.75],[8,49],[9,49.88]],"tone":"main"},{"type":"dots","points":[[9,49.88]],"tone":"main","big":true},{"type":"rects","boxes":[[7.6,20,12.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88],[4,44.12],[5,45.5],[6,46.38],[7,47.75],[8,49],[9,49.88],[10,51.38]],"tone":"main"},{"type":"dots","points":[[10,51.38]],"tone":"main","big":true},{"type":"rects","boxes":[[8.6,20,13.4,75]],"tone":"second"},{"type":"line","points":[[2,41.88],[3,42.88],[4,44.12],[5,45.5],[6,46.38],[7,47.75],[8,49],[9,49.88],[10,51.38],[11,52.62]],"tone":"main"},{"type":"dots","points":[[11,52.62]],"tone":"main","big":true},{"type":"arrows","pairs":[[4,44.12,4,47],[8,49,8,50]],"tone":"third"},{"type":"dots","points":[[4,47],[8,50]],"tone":"third","big":true},{"type":"arrows","pairs":[[5,45.5,5,58],[9,49.88,9,66]],"tone":"third"},{"type":"dots","points":[[5,58],[9,66]],"tone":"third","big":true},{"type":"arrows","pairs":[[2,41.88,2,38],[6,46.38,6,45],[10,51.38,10,47]],"tone":"third"},{"type":"dots","points":[[2,38],[6,45],[10,47]],"tone":"third","big":true},{"type":"arrows","pairs":[[3,42.88,3,30],[7,47.75,7,34],[11,52.62,11,39]],"tone":"third"},{"type":"dots","points":[[3,30],[7,34],[11,39]],"tone":"third","big":true},{"type":"line","points":[[2,38.76],[3,29.55],[4,46.16],[5,59.91],[6,43.26],[7,34.43],[8,51.03],[9,64.28],[10,48.26],[11,39.3]],"tone":"third","dashed":true},{"type":"dots","points":[[2,38]],"tone":"good","big":true},{"type":"dots","points":[[3,30]],"tone":"good","big":true},{"type":"dots","points":[[4,47]],"tone":"good","big":true},{"type":"dots","points":[[5,58]],"tone":"good","big":true},{"type":"dots","points":[[6,45]],"tone":"good","big":true},{"type":"dots","points":[[7,34]],"tone":"good","big":true},{"type":"dots","points":[[8,50]],"tone":"good","big":true},{"type":"dots","points":[[9,66]],"tone":"good","big":true},{"type":"dots","points":[[10,47]],"tone":"good","big":true},{"type":"dots","points":[[11,39]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Days 0 to 4, the two ends counted half: the level of day 2 is 41.88. The use was 38.","hi-Latn":"Din 0 se 4, dono kinaare aadhe gine: din 2 ka level 41.88 hai. Kharch 38 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[0,1,2,3,4],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[42,55,38,30,47],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 0","day 1","day 2","day 3","day 4"]}],"readouts":[{"label":"Level","value":"41.88","tone":"main"}]},{"caption":{"en":"Days 1 to 5, the two ends counted half: the level of day 3 is 42.88. The use was 30.","hi-Latn":"Din 1 se 5, dono kinaare aadhe gine: din 3 ka level 42.88 hai. Kharch 30 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[5,1,2,6,7],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[55,38,30,47,58],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 1","day 2","day 3","day 4","day 5"]}],"readouts":[{"label":"Level","value":"42.88","tone":"main"}]},{"caption":{"en":"Days 2 to 6, the two ends counted half: the level of day 4 is 44.12. The use was 47.","hi-Latn":"Din 2 se 6, dono kinaare aadhe gine: din 4 ka level 44.12 hai. Kharch 47 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[8,1,2,9,10],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[38,30,47,58,45],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 2","day 3","day 4","day 5","day 6"]}],"readouts":[{"label":"Level","value":"44.12","tone":"main"}]},{"caption":{"en":"Days 3 to 7, the two ends counted half: the level of day 5 is 45.50. The use was 58.","hi-Latn":"Din 3 se 7, dono kinaare aadhe gine: din 5 ka level 45.50 hai. Kharch 58 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[11,1,2,12,13],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[30,47,58,45,34],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 3","day 4","day 5","day 6","day 7"]}],"readouts":[{"label":"Level","value":"45.50","tone":"main"}]},{"caption":{"en":"Days 4 to 8, the two ends counted half: the level of day 6 is 46.38. The use was 45.","hi-Latn":"Din 4 se 8, dono kinaare aadhe gine: din 6 ka level 46.38 hai. Kharch 45 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[14,1,2,15,16],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[47,58,45,34,50],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 4","day 5","day 6","day 7","day 8"]}],"readouts":[{"label":"Level","value":"46.38","tone":"main"}]},{"caption":{"en":"Days 5 to 9, the two ends counted half: the level of day 7 is 47.75. The use was 34.","hi-Latn":"Din 5 se 9, dono kinaare aadhe gine: din 7 ka level 47.75 hai. Kharch 34 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[17,1,2,18,19],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[58,45,34,50,66],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 5","day 6","day 7","day 8","day 9"]}],"readouts":[{"label":"Level","value":"47.75","tone":"main"}]},{"caption":{"en":"Days 6 to 10, the two ends counted half: the level of day 8 is 49.00. The use was 50.","hi-Latn":"Din 6 se 10, dono kinaare aadhe gine: din 8 ka level 49.00 hai. Kharch 50 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[20,1,2,21,22],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[45,34,50,66,47],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 6","day 7","day 8","day 9","day 10"]}],"readouts":[{"label":"Level","value":"49.00","tone":"main"}]},{"caption":{"en":"Days 7 to 11, the two ends counted half: the level of day 9 is 49.88. The use was 66.","hi-Latn":"Din 7 se 11, dono kinaare aadhe gine: din 9 ka level 49.88 hai. Kharch 66 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[23,1,2,24,25],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[34,50,66,47,39],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 7","day 8","day 9","day 10","day 11"]}],"readouts":[{"label":"Level","value":"49.88","tone":"main"}]},{"caption":{"en":"Days 8 to 12, the two ends counted half: the level of day 10 is 51.38. The use was 47.","hi-Latn":"Din 8 se 12, dono kinaare aadhe gine: din 10 ka level 51.38 hai. Kharch 47 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[26,1,2,27,28],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[50,66,47,39,57],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 8","day 9","day 10","day 11","day 12"]}],"readouts":[{"label":"Level","value":"51.38","tone":"main"}]},{"caption":{"en":"Days 9 to 13, the two ends counted half: the level of day 11 is 52.62. The use was 39.","hi-Latn":"Din 9 se 13, dono kinaare aadhe gine: din 11 ka level 52.62 hai. Kharch 39 tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[29,1,2,30,31],"xLabel":"day","yLabel":"use"},{"type":"cells","rows":[[66,47,39,57,69],["half","1","1","1","half"]],"tones":[["third","second","second","second","third"],["third","second","second","second","third"]],"rowNames":["use","counts"],"colNames":["day 9","day 10","day 11","day 12","day 13"]}],"readouts":[{"label":"Level","value":"52.62","tone":"main"}]}]},{"frames":[{"caption":{"en":"Place 0: its days lie +1.94 from the level on average. After the shift of +0.09 its rhythm is +2.03.","hi-Latn":"Jagah 0: iske din level se average +1.94 door hain. +0.09 khiskane ke baad iski lay +2.03 hai."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,32,33],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[2.031,0,0,0],"range":[-14,18],"tones":["third","mute","mute","mute"]}],"readouts":[{"label":"Rhythm","value":"+2.03","tone":"third"}]},{"caption":{"en":"Place 1: its days lie +14.31 from the level on average. After the shift of +0.09 its rhythm is +14.41.","hi-Latn":"Jagah 1: iske din level se average +14.31 door hain. +0.09 khiskane ke baad iski lay +14.41 hai."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,34,35],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[2.031,14.41,0,0],"range":[-14,18],"tones":["second","third","mute","mute"]}],"readouts":[{"label":"Rhythm","value":"+14.41","tone":"third"}]},{"caption":{"en":"Place 2: its days lie -3.21 from the level on average. After the shift of +0.09 its rhythm is -3.11.","hi-Latn":"Jagah 2: iske din level se average -3.21 door hain. +0.09 khiskane ke baad iski lay -3.11 hai."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,36,37],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[2.031,14.41,-3.115,0],"range":[-14,18],"tones":["second","second","third","mute"]}],"readouts":[{"label":"Rhythm","value":"-3.11","tone":"third"}]},{"caption":{"en":"Place 3: its days lie -13.42 from the level on average. After the shift of +0.09 its rhythm is -13.32.","hi-Latn":"Jagah 3: iske din level se average -13.42 door hain. +0.09 khiskane ke baad iski lay -13.32 hai."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,38,39],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[2.031,14.41,-3.115,-13.32],"range":[-14,18],"tones":["second","second","second","third"]}],"readouts":[{"label":"Rhythm","value":"-13.32","tone":"third"}]}]},{"frames":[{"caption":{"en":"Day 2: level 41.88, rhythm -3.11, leftover -0.76. Together they give the use, 38.","hi-Latn":"Din 2: level 41.88, lay -3.11, bacha hua -0.76. Milkar ye kharch dete hain, 38."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,41],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[41.88,-3.115,-0.7604],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"-0.76","tone":"bad"}]},{"caption":{"en":"Day 3: level 42.88, rhythm -13.32, leftover +0.45. Together they give the use, 30.","hi-Latn":"Din 3: level 42.88, lay -13.32, bacha hua +0.45. Milkar ye kharch dete hain, 30."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,42],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[42.88,-13.32,0.4479],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"+0.45","tone":"bad"}]},{"caption":{"en":"Day 4: level 44.12, rhythm +2.03, leftover +0.84. Together they give the use, 47.","hi-Latn":"Din 4: level 44.12, lay +2.03, bacha hua +0.84. Milkar ye kharch dete hain, 47."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,43],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[44.12,2.031,0.8438],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"+0.84","tone":"bad"}]},{"caption":{"en":"Day 5: level 45.50, rhythm +14.41, leftover -1.91. Together they give the use, 58.","hi-Latn":"Din 5: level 45.50, lay +14.41, bacha hua -1.91. Milkar ye kharch dete hain, 58."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,44],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[45.5,14.41,-1.906],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"-1.91","tone":"bad"}]},{"caption":{"en":"Day 6: level 46.38, rhythm -3.11, leftover +1.74. Together they give the use, 45.","hi-Latn":"Din 6: level 46.38, lay -3.11, bacha hua +1.74. Milkar ye kharch dete hain, 45."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,45],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[46.38,-3.115,1.74],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"+1.74","tone":"bad"}]},{"caption":{"en":"Day 7: level 47.75, rhythm -13.32, leftover -0.43. Together they give the use, 34.","hi-Latn":"Din 7: level 47.75, lay -13.32, bacha hua -0.43. Milkar ye kharch dete hain, 34."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,46],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[47.75,-13.32,-0.4271],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"-0.43","tone":"bad"}]},{"caption":{"en":"Day 8: level 49.00, rhythm +2.03, leftover -1.03. Together they give the use, 50.","hi-Latn":"Din 8: level 49.00, lay +2.03, bacha hua -1.03. Milkar ye kharch dete hain, 50."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,47],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[49,2.031,-1.031],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"-1.03","tone":"bad"}]},{"caption":{"en":"Day 9: level 49.88, rhythm +14.41, leftover +1.72. Together they give the use, 66.","hi-Latn":"Din 9: level 49.88, lay +14.41, bacha hua +1.72. Milkar ye kharch dete hain, 66."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,48],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[49.88,14.41,1.719],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"+1.72","tone":"bad"}]},{"caption":{"en":"Day 10: level 51.38, rhythm -3.11, leftover -1.26. Together they give the use, 47.","hi-Latn":"Din 10: level 51.38, lay -3.11, bacha hua -1.26. Milkar ye kharch dete hain, 47."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,49],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[51.38,-3.115,-1.26],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"-1.26","tone":"bad"}]},{"caption":{"en":"Day 11: level 52.62, rhythm -13.32, leftover -0.30. Together they give the use, 39.","hi-Latn":"Din 11: level 52.62, lay -13.32, bacha hua -0.30. Milkar ye kharch dete hain, 39."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[20,75],"marks":[1,2,30,40,50],"xLabel":"day","yLabel":"use"},{"type":"bars","names":["level","rhythm","leftover"],"values":[52.62,-13.32,-0.3021],"range":[-15,65],"tones":["main","third","bad"]}],"readouts":[{"label":"Leftover","value":"-0.30","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a classical additive decomposition find the season of a series?",
+    "back": "Take the trend with a centred window of one period (half weights at the ends when it is even). Average series minus trend for each place in the period, then shift these means so that they sum to 0. What is left is the remainder."
+  },
+  "related": [
+    "ml-loans-change-then-undo",
+    "ml-ferry-season-keeps-growing",
+    "ml-calmer-ferry-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli ke kharch ki teen parat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `period`; phir `use` ki `n` values.",
+      "output_format": "Har case ke liye teen lines: level, lay, bacha hua. Saare numbers 6 decimals ke saath; `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ period ≤ 5000`\n- `2 * period ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0 ≤ use ≤ 10000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam do poore period hote hain, isliye har jagah ka ek andar ka din hai.",
+        "floating": "Har number 0.00001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Period 3 aur period 4 ke liye dinon ke wazan likho. Har case mein wazan ka jod kitna hai?",
+        "Level wazan ki ek tay row hai jo series par khisakti hai. Uske baad har din ka sirf ek number chahiye, $x_t - T_t$, aur uski jagah.",
+        "Pehla andar ka din `period // 2` hai, isliye uski jagah 0 nahi hai. Jagah asli din number se banao, phir har jagah ka sum aur ginti nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno definitions ko seedhe loops se chalao: har andar ke din ke aas paas ke din jodo, farq ko har jagah ki list mein rakho, phir ghatao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Running sums even period ki dono windows ek saath dete hain aur level unka mean hai; har jagah ke sum aur count se lay milti hai, aur bacha hua ek array subtraction hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 ka level (5 + 20 + 8) / 2 = 16.5 hai. Din 1 se 4 ke farq 3.5, -3, 3.5 aur -4 hain: jagah 0 ko -3.5 aur jagah 1 ko 3.5 milta hai."
+            },
+            {
+              "explanation": "Din 1 se 5 ke farq 0, 2, -1, -2, 3 hain. Jagah 0, 1, 2 ke mean -1, -1, 2.5 hain; unka mean 1/6 hai, jo har ek se ghataya jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bijli ke kharch ke chaudah din, chaar din ki lay ke saath. Ek parat chuno: paanch din ki window khisak kar level banati hai, bars har jagah ki lay jodte hain, ya har din apni teen parton se banta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Classical additive decomposition series ka season kaise nikalta hai?",
+        "back": "Ek period ki centred window se trend lo (even ho to kinaare aadhe). Series minus trend ka mean period ki har jagah ke liye lo, phir in means ko khiskao taaki sum 0 ho. Jo bacha wo remainder hai."
+      }
+    }
+  }
+}

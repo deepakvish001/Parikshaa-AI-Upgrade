@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ApiError } from "../api.ts";
+import { Name } from "../learn/logo.tsx";
+import { useLook } from "../look.ts";
 import { ContestClient, type PhoneEvent } from "./client.ts";
 import {
   DESK_MAX_CHARS,
@@ -107,6 +109,7 @@ function useDeps(given: Partial<EyeDeps> | undefined, token: () => string | null
 }
 
 export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDeps> }) {
+  useLook();
   const tokenRef = useRef<string | null>(null);
   const deps = useDeps(given, () => tokenRef.current);
   const [code, setCode] = useState(() => codeFromPath(deps.path));
@@ -448,7 +451,10 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
   return (
     <main className="eye" data-theme="dark">
       <header className="eye-head">
-        <span className="eye-brand">Parikshaa</span>
+        <span className="eye-brand">
+          <Name />
+          <span className="visually-hidden">Parikshaa</span>
+        </span>
         <span>Phone camera</span>
       </header>
       {ended === null && (!online || waiting > 0) && session !== null ? (

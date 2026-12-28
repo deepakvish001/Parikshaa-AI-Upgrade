@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stop-as-soon-sure",
+  "version": 1,
+  "title": "Stop the moment you are sure",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hypothesis-testing",
+      "sequential-test"
+    ],
+    "patterns": [
+      "log-likelihood-ratio",
+      "first-crossing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of Wald's sequential probability ratio test.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Hypothesis and A/B tests",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `E`, `alpha` and `beta`. Each of the next `E` lines holds `p`, `q` and the answers of one trial as digits without spaces.",
+  "output_format": "For every trial one line: `new`, `old` or `open`, the number of visitors used, and the score with 9 decimals. A difference up to `0.000001` in the score is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ E ≤ 5000`\n- `1 ≤ T ≤ 20000`\n- `the sum of E · T over all cases ≤ 400000`\n- `0.01 ≤ p, q ≤ 0.99, p and q differ`\n- `0.001 ≤ alpha, beta ≤ 0.4`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of E times T is at most 400000"
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the length of the longest trial of a case"
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "0.01 to 0.99"
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "0.01 to 0.99"
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "0.001 to 0.4"
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "0.001 to 0.4"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every trial has at least one visitor.",
+    "ties": "A score exactly on a limit ends the trial. In the input no score comes closer than 0.000000001 to a limit.",
+    "floating": "The score is compared with a tolerance of 0.000001; the verdict and the number of visitors must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-filling-as-no.py"
+      },
+      "expect": "WA",
+      "why": "Treats the filling after the last visitor as visitors who did not order, so short trials get a verdict nobody gave."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judges-only-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the score after the last visitor only and never stops early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-new-first.py"
+      },
+      "expect": "WA",
+      "why": "Gives new whenever the upper limit is passed at any time, even when the lower limit was passed before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-other-error.py"
+      },
+      "expect": "WA",
+      "why": "Uses 1 / alpha and beta alone for the limits, so both lie a little too far out and trials end late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-visitors-without-order.py"
+      },
+      "expect": "WA",
+      "why": "Adds something only for orders, although a visitor who does not order speaks for one of the stories too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 0.05 0.2\n0.2 0.5 1101110\n0.2 0.5 0000\n0.2 0.5 0101\n",
+          "expected": "new 5 3.195159298\nold 4 -1.880014517\nopen 4 0.892574205\n",
+          "explanation": "The limits are 2.772589 and -1.558145. An order adds 0.916291 and a visitor without one takes 0.470004 away. Trial 1 stands at 2.278869 after 4 visitors and passes the upper limit with the 5th. Trial 2 needs 4 visitors without an order. Trial 3 stays inside."
+        },
+        {
+          "input": "1\n3 0.1 0.1\n0.5 0.3 0000000\n0.5 0.3 11011\n0.5 0.3 1111100000000000\n",
+          "expected": "new 7 2.355305656\nopen 5 -1.706830258\nold 5 -2.554128119\n",
+          "explanation": "Here the new rate is lower, so a visitor without an order speaks for it: 0.336472 each, and the limits are 2.197225 on both sides. Trial 3 ends at visitor 5; the many later ones without an order change nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.05 0.05\n0.3 0.4 1\n",
+          "note": "one visitor, no verdict"
+        },
+        {
+          "input": "1\n1 0.3 0.3\n0.05 0.9 1\n",
+          "note": "one visitor is enough"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.001 0.001\n0.01 0.99 011\n0.99 0.01 100\n",
+          "note": "rates at both ends"
+        },
+        {
+          "input": "2\n1 0.001 0.001\n0.4 0.6 1111111111111111111\n1 0.4 0.4\n0.4 0.7 1111\n",
+          "note": "the strictest and the loosest limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0.05 0.1\n0.2 0.4 0\n0.2 0.4 001000100000010000\n0.2 0.4 11\n0.3 0.25 1\n",
+          "note": "very different lengths in one case"
+        },
+        {
+          "input": "1\n2 0.05 0.2\n0.2 0.5 000011111111\n0.2 0.5 111100000000000\n",
+          "note": "below first, far above later"
+        },
+        {
+          "input": "1\n2 0.05 0.2\n0.2 0.5 0000\n0.2 0.5 11011\n",
+          "note": "the verdict comes with the last visitor"
+        },
+        {
+          "input": "1\n3 0.01 0.3\n0.35 0.55 1111111111111\n0.35 0.55 00000\n0.35 0.55 0101010101010101010101\n",
+          "note": "limits that are not mirror images"
+        },
+        {
+          "input": "1\n2 0.05 0.05\n0.5 0.51 1111111111111111111111111\n0.5 0.49 1111100000111110000011111\n",
+          "note": "rates close together stay open for long"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          20,
+          "close"
+        ],
+        [
+          13,
+          30,
+          5,
+          14,
+          "loose"
+        ],
+        [
+          14,
+          30,
+          6,
+          24,
+          "turn"
+        ],
+        [
+          15,
+          40,
+          4,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          8,
+          30,
+          "turn"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          100,
+          "full"
+        ],
+        [
+          22,
+          2,
+          10,
+          20000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          40,
+          200,
+          "turn"
+        ],
+        [
+          32,
+          30,
+          50,
+          60,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The chance of independent answers is a product. What does the logarithm make of a product, and how much does one order add to the score? And one visitor without an order?",
+    "Each visitor adds one of two fixed numbers that belong to the trial, and a place with `-1` adds nothing. Running totals along each row give every score at once.",
+    "Mark each place where the score is outside either limit, in one table. The first mark of a row ends the trial; a row without marks needs its real length."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(E T)",
+      "space": "O(T)",
+      "summary": "Walk through each trial visitor by visitor, count orders, work out the score from the counts and stop at a limit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(E T)",
+      "space": "O(E T)",
+      "summary": "Turn every answer into its step of the score, add up along the rows, and read each row at its first place outside the limits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A path goes one step right for every visitor and one step up for every order. Two sloping lines make a corridor. The trial goes on while the path stays inside, and ends with a verdict when it leaves. Three different trials can be chosen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"trial","kind":"choice","label":{"en":"Trial","hi-Latn":"Trial"},"values":["trial A","trial B","trial C"],"start":0}],"marks":[{"type":"area","points":[[5.494,0],[25,6.165]],"tone":"second"},{"type":"line","points":[[0,2.265],[25,10.17]],"tone":"good"},{"type":"line","points":[[5.494,0],[25,6.165]],"tone":"second"},{"type":"words","at":[6,9.6],"text":{"en":"new","hi-Latn":"new"},"tone":"good"},{"type":"words","at":[21,1],"text":{"en":"old","hi-Latn":"old"},"tone":"second"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0]],"tone":"main"},{"type":"dots","points":[[1,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1]],"tone":"main"},{"type":"dots","points":[[2,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1]],"tone":"main"},{"type":"dots","points":[[3,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1]],"tone":"main"},{"type":"dots","points":[[4,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2]],"tone":"main"},{"type":"dots","points":[[5,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2]],"tone":"main"},{"type":"dots","points":[[6,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,3]],"tone":"main"},{"type":"dots","points":[[7,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,3],[8,4]],"tone":"main"},{"type":"dots","points":[[8,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,3],[8,4],[9,4]],"tone":"main"},{"type":"dots","points":[[9,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,3],[8,4],[9,4],[10,5]],"tone":"main"},{"type":"dots","points":[[10,5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,3],[8,4],[9,4],[10,5],[11,5]],"tone":"main"},{"type":"dots","points":[[11,5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,3],[8,4],[9,4],[10,5],[11,5],[12,6]],"tone":"main"},{"type":"dots","points":[[12,6]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,3],[8,4],[9,4],[10,5],[11,5],[12,6],[13,7]],"tone":"main"},{"type":"dots","points":[[13,7]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0],[2,0]],"tone":"main"},{"type":"dots","points":[[2,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1]],"tone":"main"},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1]],"tone":"main"},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1],[5,1]],"tone":"main"},{"type":"dots","points":[[5,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1],[5,1],[6,1]],"tone":"main"},{"type":"dots","points":[[6,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1],[5,1],[6,1],[7,1]],"tone":"main"},{"type":"dots","points":[[7,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1],[5,1],[6,1],[7,1],[8,2]],"tone":"main"},{"type":"dots","points":[[8,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1],[5,1],[6,1],[7,1],[8,2],[9,2]],"tone":"main"},{"type":"dots","points":[[9,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1],[5,1],[6,1],[7,1],[8,2],[9,2],[10,2]],"tone":"main"},{"type":"dots","points":[[10,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1],[5,1],[6,1],[7,1],[8,2],[9,2],[10,2],[11,2]],"tone":"main"},{"type":"dots","points":[[11,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,1],[4,1],[5,1],[6,1],[7,1],[8,2],[9,2],[10,2],[11,2],[12,2]],"tone":"main"},{"type":"dots","points":[[12,2]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2]],"tone":"main"},{"type":"dots","points":[[7,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2]],"tone":"main"},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3]],"tone":"main"},{"type":"dots","points":[[9,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3]],"tone":"main"},{"type":"dots","points":[[10,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3]],"tone":"main"},{"type":"dots","points":[[11,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4]],"tone":"main"},{"type":"dots","points":[[12,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4]],"tone":"main"},{"type":"dots","points":[[13,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5]],"tone":"main"},{"type":"dots","points":[[14,5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5]],"tone":"main"},{"type":"dots","points":[[15,5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5]],"tone":"main"},{"type":"dots","points":[[16,5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5],[17,5]],"tone":"main"},{"type":"dots","points":[[17,5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5],[17,5],[18,6]],"tone":"main"},{"type":"dots","points":[[18,6]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5],[17,5],[18,6],[19,6]],"tone":"main"},{"type":"dots","points":[[19,6]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5],[17,5],[18,6],[19,6],[20,6]],"tone":"main"},{"type":"dots","points":[[20,6]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5],[17,5],[18,6],[19,6],[20,6],[21,7]],"tone":"main"},{"type":"dots","points":[[21,7]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5],[17,5],[18,6],[19,6],[20,6],[21,7],[22,7]],"tone":"main"},{"type":"dots","points":[[22,7]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5],[17,5],[18,6],[19,6],[20,6],[21,7],[22,7],[23,8]],"tone":"main"},{"type":"dots","points":[[23,8]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,1],[3,1],[4,1],[5,2],[6,2],[7,2],[8,2],[9,3],[10,3],[11,3],[12,4],[13,4],[14,5],[15,5],[16,5],[17,5],[18,6],[19,6],[20,6],[21,7],[22,7],[23,8],[24,8]],"tone":"main"},{"type":"dots","points":[[24,8]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"No visitor yet. The trial goes on while the path stays between the two lines.","hi-Latn":"Abhi koi visitor nahi. Raasta dono lines ke beech rahe tab tak trial chalta hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,5],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Score","value":"0.00","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 1 does not order, the score moves by -0.37 to -0.37. Still inside.","hi-Latn":"Visitor 1 order nahi karta, score -0.37 hil kar -0.37 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,6,7],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"0 of 1"},{"label":"Score","value":"-0.37","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 2 orders, the score moves by 0.81 to 0.44. Still inside.","hi-Latn":"Visitor 2 order karta hai, score 0.81 hil kar 0.44 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,8,9],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 2"},{"label":"Score","value":"0.44","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 3 does not order, the score moves by -0.37 to 0.06. Still inside.","hi-Latn":"Visitor 3 order nahi karta, score -0.37 hil kar 0.06 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,10,11],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 3"},{"label":"Score","value":"0.06","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 4 does not order, the score moves by -0.37 to -0.31. Still inside.","hi-Latn":"Visitor 4 order nahi karta, score -0.37 hil kar -0.31 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,12,13],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 4"},{"label":"Score","value":"-0.31","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 5 orders, the score moves by 0.81 to 0.50. Still inside.","hi-Latn":"Visitor 5 order karta hai, score 0.81 hil kar 0.50 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,14,15],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 5"},{"label":"Score","value":"0.50","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 6 does not order, the score moves by -0.37 to 0.12. Still inside.","hi-Latn":"Visitor 6 order nahi karta, score -0.37 hil kar 0.12 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,16,17],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 6"},{"label":"Score","value":"0.12","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 7 orders, the score moves by 0.81 to 0.93. Still inside.","hi-Latn":"Visitor 7 order karta hai, score 0.81 hil kar 0.93 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,18,19],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"3 of 7"},{"label":"Score","value":"0.93","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 8 orders, the score moves by 0.81 to 1.74. Still inside.","hi-Latn":"Visitor 8 order karta hai, score 0.81 hil kar 1.74 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,20,21],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"4 of 8"},{"label":"Score","value":"1.74","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 9 does not order, the score moves by -0.37 to 1.37. Still inside.","hi-Latn":"Visitor 9 order nahi karta, score -0.37 hil kar 1.37 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,22,23],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"4 of 9"},{"label":"Score","value":"1.37","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 10 orders, the score moves by 0.81 to 2.18. Still inside.","hi-Latn":"Visitor 10 order karta hai, score 0.81 hil kar 2.18 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,24,25],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"5 of 10"},{"label":"Score","value":"2.18","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 11 does not order, the score moves by -0.37 to 1.81. Still inside.","hi-Latn":"Visitor 11 order nahi karta, score -0.37 hil kar 1.81 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,26,27],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"5 of 11"},{"label":"Score","value":"1.81","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 12 orders, the score moves by 0.81 to 2.62. Still inside.","hi-Latn":"Visitor 12 order karta hai, score 0.81 hil kar 2.62 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,28,29],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"6 of 12"},{"label":"Score","value":"2.62","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 13 orders, the score moves by 0.81 to 3.43. Outside: the verdict is new.","hi-Latn":"Visitor 13 order karta hai, score 0.81 hil kar 3.43 hota hai. Bahar: verdict new hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,30,31],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"7 of 13"},{"label":"Score","value":"3.43","tone":"good"},{"label":"Goes on from","value":"-2.06 to 2.69"}]}]},{"frames":[{"caption":{"en":"No visitor yet. The trial goes on while the path stays between the two lines.","hi-Latn":"Abhi koi visitor nahi. Raasta dono lines ke beech rahe tab tak trial chalta hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,5],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Score","value":"0.00","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 1 does not order, the score moves by -0.37 to -0.37. Still inside.","hi-Latn":"Visitor 1 order nahi karta, score -0.37 hil kar -0.37 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,6,7],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"0 of 1"},{"label":"Score","value":"-0.37","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 2 does not order, the score moves by -0.37 to -0.75. Still inside.","hi-Latn":"Visitor 2 order nahi karta, score -0.37 hil kar -0.75 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,32,33],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"0 of 2"},{"label":"Score","value":"-0.75","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 3 orders, the score moves by 0.81 to 0.06. Still inside.","hi-Latn":"Visitor 3 order karta hai, score 0.81 hil kar 0.06 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,34,11],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 3"},{"label":"Score","value":"0.06","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 4 does not order, the score moves by -0.37 to -0.31. Still inside.","hi-Latn":"Visitor 4 order nahi karta, score -0.37 hil kar -0.31 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,35,13],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 4"},{"label":"Score","value":"-0.31","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 5 does not order, the score moves by -0.37 to -0.69. Still inside.","hi-Latn":"Visitor 5 order nahi karta, score -0.37 hil kar -0.69 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,36,37],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 5"},{"label":"Score","value":"-0.69","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 6 does not order, the score moves by -0.37 to -1.06. Still inside.","hi-Latn":"Visitor 6 order nahi karta, score -0.37 hil kar -1.06 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,38,39],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 6"},{"label":"Score","value":"-1.06","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 7 does not order, the score moves by -0.37 to -1.44. Still inside.","hi-Latn":"Visitor 7 order nahi karta, score -0.37 hil kar -1.44 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,40,41],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 7"},{"label":"Score","value":"-1.44","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 8 orders, the score moves by 0.81 to -0.63. Still inside.","hi-Latn":"Visitor 8 order karta hai, score 0.81 hil kar -0.63 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,42,43],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 8"},{"label":"Score","value":"-0.63","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 9 does not order, the score moves by -0.37 to -1.00. Still inside.","hi-Latn":"Visitor 9 order nahi karta, score -0.37 hil kar -1.00 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,44,45],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 9"},{"label":"Score","value":"-1.00","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 10 does not order, the score moves by -0.37 to -1.38. Still inside.","hi-Latn":"Visitor 10 order nahi karta, score -0.37 hil kar -1.38 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,46,47],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 10"},{"label":"Score","value":"-1.38","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 11 does not order, the score moves by -0.37 to -1.75. Still inside.","hi-Latn":"Visitor 11 order nahi karta, score -0.37 hil kar -1.75 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,48,49],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 11"},{"label":"Score","value":"-1.75","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 12 does not order, the score moves by -0.37 to -2.13. Outside: the verdict is old.","hi-Latn":"Visitor 12 order nahi karta, score -0.37 hil kar -2.13 hota hai. Bahar: verdict old hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,50,51],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 12"},{"label":"Score","value":"-2.13","tone":"second"},{"label":"Goes on from","value":"-2.06 to 2.69"}]}]},{"frames":[{"caption":{"en":"No visitor yet. The trial goes on while the path stays between the two lines.","hi-Latn":"Abhi koi visitor nahi. Raasta dono lines ke beech rahe tab tak trial chalta hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,5],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Score","value":"0.00","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 1 does not order, the score moves by -0.37 to -0.37. Still inside.","hi-Latn":"Visitor 1 order nahi karta, score -0.37 hil kar -0.37 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,6,7],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"0 of 1"},{"label":"Score","value":"-0.37","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 2 orders, the score moves by 0.81 to 0.44. Still inside.","hi-Latn":"Visitor 2 order karta hai, score 0.81 hil kar 0.44 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,8,9],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 2"},{"label":"Score","value":"0.44","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 3 does not order, the score moves by -0.37 to 0.06. Still inside.","hi-Latn":"Visitor 3 order nahi karta, score -0.37 hil kar 0.06 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,10,11],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 3"},{"label":"Score","value":"0.06","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 4 does not order, the score moves by -0.37 to -0.31. Still inside.","hi-Latn":"Visitor 4 order nahi karta, score -0.37 hil kar -0.31 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,12,13],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"1 of 4"},{"label":"Score","value":"-0.31","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 5 orders, the score moves by 0.81 to 0.50. Still inside.","hi-Latn":"Visitor 5 order karta hai, score 0.81 hil kar 0.50 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,14,15],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 5"},{"label":"Score","value":"0.50","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 6 does not order, the score moves by -0.37 to 0.12. Still inside.","hi-Latn":"Visitor 6 order nahi karta, score -0.37 hil kar 0.12 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,16,17],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 6"},{"label":"Score","value":"0.12","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 7 does not order, the score moves by -0.37 to -0.25. Still inside.","hi-Latn":"Visitor 7 order nahi karta, score -0.37 hil kar -0.25 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,52,53],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 7"},{"label":"Score","value":"-0.25","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 8 does not order, the score moves by -0.37 to -0.63. Still inside.","hi-Latn":"Visitor 8 order nahi karta, score -0.37 hil kar -0.63 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,54,43],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"2 of 8"},{"label":"Score","value":"-0.63","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 9 orders, the score moves by 0.81 to 0.18. Still inside.","hi-Latn":"Visitor 9 order karta hai, score 0.81 hil kar 0.18 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,55,56],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"3 of 9"},{"label":"Score","value":"0.18","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 10 does not order, the score moves by -0.37 to -0.19. Still inside.","hi-Latn":"Visitor 10 order nahi karta, score -0.37 hil kar -0.19 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,57,58],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"3 of 10"},{"label":"Score","value":"-0.19","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 11 does not order, the score moves by -0.37 to -0.56. Still inside.","hi-Latn":"Visitor 11 order nahi karta, score -0.37 hil kar -0.56 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,59,60],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"3 of 11"},{"label":"Score","value":"-0.56","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 12 orders, the score moves by 0.81 to 0.25. Still inside.","hi-Latn":"Visitor 12 order karta hai, score 0.81 hil kar 0.25 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,61,62],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"4 of 12"},{"label":"Score","value":"0.25","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 13 does not order, the score moves by -0.37 to -0.13. Still inside.","hi-Latn":"Visitor 13 order nahi karta, score -0.37 hil kar -0.13 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,63,64],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"4 of 13"},{"label":"Score","value":"-0.13","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 14 orders, the score moves by 0.81 to 0.68. Still inside.","hi-Latn":"Visitor 14 order karta hai, score 0.81 hil kar 0.68 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,65,66],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"5 of 14"},{"label":"Score","value":"0.68","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 15 does not order, the score moves by -0.37 to 0.31. Still inside.","hi-Latn":"Visitor 15 order nahi karta, score -0.37 hil kar 0.31 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,67,68],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"5 of 15"},{"label":"Score","value":"0.31","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 16 does not order, the score moves by -0.37 to -0.07. Still inside.","hi-Latn":"Visitor 16 order nahi karta, score -0.37 hil kar -0.07 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,69,70],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"5 of 16"},{"label":"Score","value":"-0.07","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 17 does not order, the score moves by -0.37 to -0.44. Still inside.","hi-Latn":"Visitor 17 order nahi karta, score -0.37 hil kar -0.44 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,71,72],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"5 of 17"},{"label":"Score","value":"-0.44","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 18 orders, the score moves by 0.81 to 0.37. Still inside.","hi-Latn":"Visitor 18 order karta hai, score 0.81 hil kar 0.37 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,73,74],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"6 of 18"},{"label":"Score","value":"0.37","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 19 does not order, the score moves by -0.37 to -0.01. Still inside.","hi-Latn":"Visitor 19 order nahi karta, score -0.37 hil kar -0.01 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,75,76],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"6 of 19"},{"label":"Score","value":"-0.01","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 20 does not order, the score moves by -0.37 to -0.38. Still inside.","hi-Latn":"Visitor 20 order nahi karta, score -0.37 hil kar -0.38 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,77,78],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"6 of 20"},{"label":"Score","value":"-0.38","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 21 orders, the score moves by 0.81 to 0.43. Still inside.","hi-Latn":"Visitor 21 order karta hai, score 0.81 hil kar 0.43 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,79,80],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"7 of 21"},{"label":"Score","value":"0.43","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 22 does not order, the score moves by -0.37 to 0.06. Still inside.","hi-Latn":"Visitor 22 order nahi karta, score -0.37 hil kar 0.06 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,81,82],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"7 of 22"},{"label":"Score","value":"0.06","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 23 orders, the score moves by 0.81 to 0.87. Still inside.","hi-Latn":"Visitor 23 order karta hai, score 0.81 hil kar 0.87 hota hai. Abhi andar hai."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,83,84],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"8 of 23"},{"label":"Score","value":"0.87","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]},{"caption":{"en":"Visitor 24 does not order, the score moves by -0.37 to 0.49. No more visitors: still open.","hi-Latn":"Visitor 24 order nahi karta, score -0.37 hil kar 0.49 hota hai. Aur visitors nahi: abhi bhi open."},"panels":[{"type":"plot","x":[0,25],"y":[0,11],"marks":[0,1,2,3,4,85,86],"xLabel":"visitors","yLabel":"orders"}],"readouts":[{"label":"Orders","value":"8 of 24"},{"label":"Score","value":"0.49","tone":"main"},{"label":"Goes on from","value":"-2.06 to 2.69"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can a yes or no trial stop early without raising its false alarm rate?",
+    "back": "Add up the log of how much likelier each answer is under the new rate. Stop at the first moment the sum leaves the band from $\\log\\frac{\\beta}{1-\\alpha}$ to $\\log\\frac{1-\\beta}{\\alpha}$."
+  },
+  "related": [
+    "ml-manager-peeks-every-evening",
+    "ml-days-to-run-trial"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yakeen hote hi ruk jao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `E`, `alpha` aur `beta` wali line se shuru hota hai. Agli `E` lines mein se har ek mein `p`, `q` aur ek trial ke answers digits mein bina space ke hain.",
+      "output_format": "Har trial ke liye ek line: `new`, `old` ya `open`, kitne visitors lage, aur score 9 decimals ke saath. Score mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ E ≤ 5000`\n- `1 ≤ T ≤ 20000`\n- `the sum of E · T over all cases ≤ 400000`\n- `0.01 ≤ p, q ≤ 0.99, p and q differ`\n- `0.001 ≤ alpha, beta ≤ 0.4`",
+      "statement_rules": {
+        "output_when_empty": "Har trial mein kam se kam ek visitor hota hai.",
+        "ties": "Theek limit par wala score trial khatam karta hai. Input mein koi score limit se 0.000000001 se zyada paas nahi aata.",
+        "floating": "Score 0.000001 ki chhoot ke saath dekha jaata hai; verdict aur visitors ki ginti exact honi chahiye."
+      },
+      "hints": [
+        "Independent answers ka chance ek product hai. Logarithm product ko kya bana deta hai, aur ek order score mein kitna jodta hai? Aur bina order wala visitor?",
+        "Har visitor trial ke do fixed numbers mein se ek jodta hai, aur `-1` wali jagah kuch nahi jodti. Har row ke running totals se saare scores ek saath milte hain.",
+        "Ek hi table mein har wo jagah mark karo jahan score kisi bhi limit ke bahar hai. Row ka pehla mark trial khatam karta hai; jis row mein mark nahi, uski asli lambai chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har trial ko visitor dar visitor chalo, orders gino, ginti se score nikaalo aur limit par ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har answer ko score ke step mein badlo, rows ke saath jodo, aur har row ko limits ke bahar wali pehli jagah par padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Limits 2.772589 aur -1.558145 hain. Order 0.916291 jodta hai aur bina order wala visitor 0.470004 ghatata hai. Trial 1, 4 visitors ke baad 2.278869 par hai aur 5th ke saath upar wali limit paar karta hai. Trial 2 ko bina order wale 4 visitors chahiye. Trial 3 andar rehta hai."
+            },
+            {
+              "explanation": "Yahan naya rate kam hai, isliye bina order wala visitor uske paksh mein hai: har ek 0.336472, aur limits dono taraf 2.197225 hain. Trial 3 visitor 5 par khatam ho jaata hai; baad ke bina order wale kuch nahi badalte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek raasta har visitor par ek kadam daayein aur har order par ek kadam upar jaata hai. Do tirchhi lines ek corridor banati hain. Raasta andar rahe tab tak trial chalta hai, bahar nikalte hi verdict ke saath khatam. Teen alag trials chune ja sakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Haan ya na wala trial false alarm rate badhaye bina jaldi kaise ruk sakta hai?",
+        "back": "Har answer naye rate mein kitna zyada likely hai, uska log jodte jao. Jaise hi sum $\\log\\frac{\\beta}{1-\\alpha}$ se $\\log\\frac{1-\\beta}{\\alpha}$ wale band se bahar jaaye, ruk jao."
+      }
+    }
+  }
+}

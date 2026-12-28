@@ -7,6 +7,10 @@
 #        [--reproject import|dry-run|only|extras-dry-run|extras-only]
 #        [--visuals dry-run|write [--visuals-limit N]] S0 S1 S2
 #
+# A stage is a folder of content/launch: S0, S1, … of DSA and CP, M0 to M14 of
+# Machine Learning and AI, SQL, or a track or bundle by its name (the list is
+# at `folders=()` below).
+#
 # --reproject dry-run runs only packages/api/dist/content-reproject-cli.js, a
 # dry run: it counts the live rows whose text or Hinglish this commit would
 # write again (plan 142p, 142r, lane 1A, H3) and changes nothing, the running
@@ -64,7 +68,7 @@ while (($# > 0)); do
     --reproject) reproject="${2:-}"; shift 2 ;;
     --visuals) visuals="${2:-}"; shift 2 ;;
     --visuals-limit) [[ "${2:-}" =~ ^[1-9][0-9]{0,4}$ ]] || die "--visuals-limit is a whole number from 1 to 99999, not '${2:-}'"; visuals_limit="$2"; shift 2 ;;
-    -h | --help) sed -n '2,47p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,51p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) die "unknown option: $1" ;;
     *) stages+=("$1"); shift ;;
   esac
@@ -81,7 +85,7 @@ case "$reproject" in import | dry-run | only | extras-dry-run | extras-only) ;; 
 [[ "$reproject" != import || -n "$visuals" ]] || ((${#stages[@]} > 0)) || die "name at least one stage, e.g. S0 S1 S2"
 folders=()
 for s in "${stages[@]}"; do
-  [[ "$s" =~ ^(S[0-9]{1,2}|SQL|C|CPP|JAVA|PYTHON|JAVASCRIPT|MATHS|NUMPY|PANDAS|CONCURRENCY|SHELL|CLASSICS|APTITUDE|CORECS|CODEQUIZ|PLANS|COMPANIES)$ ]] || die "a stage is S0, S1, …, SQL, a track (C, CPP, JAVA, PYTHON, JAVASCRIPT, MATHS, NUMPY, PANDAS, CONCURRENCY, SHELL, CLASSICS), APTITUDE, CORECS, CODEQUIZ, PLANS or COMPANIES, not $s"
+  [[ "$s" =~ ^(S[0-9]{1,2}|SQL|C|CPP|JAVA|PYTHON|JAVASCRIPT|MATHS|NUMPY|PANDAS|CONCURRENCY|SHELL|CLASSICS|M[0-9]|M1[0-4]|APTITUDE|CORECS|CODEQUIZ|PLANS|COMPANIES)$ ]] || die "a stage is S0, S1, …, SQL, a track (C, CPP, JAVA, PYTHON, JAVASCRIPT, MATHS, NUMPY, PANDAS, CONCURRENCY, SHELL, CLASSICS, or M0 to M14 of Machine Learning), APTITUDE, CORECS, CODEQUIZ, PLANS or COMPANIES, not $s"
   [[ -f "$REPO/content/launch/$s/manifest.json" ]] || die "content/launch/$s has no manifest.json at this commit"
   folders+=("/content/$s")
 done

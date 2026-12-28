@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-last-month-calms-noise",
+  "version": 1,
+  "title": "Last month makes this month quieter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hypothesis-testing",
+      "variance-reduction"
+    ],
+    "patterns": [
+      "least-squares",
+      "group-centring"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of CUPED, adjusting a result with data from before the experiment.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Hypothesis and A/B tests",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `K`. Each of the next `n` lines holds one customer: `new_page`, this month's spending, then the `K` old numbers.",
+  "output_format": "For every case one line with the gap, its standard error and the cut, 9 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ n ≤ 20000`\n- `1 ≤ K ≤ 5`\n- `the sum of n · (K + 2) over all cases ≤ 120000`\n- `0 ≤ every spending and old number ≤ 10000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 4,
+      "max": 20000,
+      "note": "the sum of n times (K + 2) is at most 120000"
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "before",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Each group always holds at least 2 customers.",
+    "ties": "The weights are unique. Apart from old numbers that do not vary inside either group, no old number can be built from the others inside the groups.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixes-the-groups-for-the-weights.py"
+      },
+      "expect": "WA",
+      "why": "Measures everything from the overall mean when it finds the weights, so the effect of the page leaks into them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-old-number-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Finds each weight as if the other old numbers were not there, so what two of them share is taken away twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-weights-for-each-group.py"
+      },
+      "expect": "WA",
+      "why": "Fits separate weights in the two groups, so their customers are no longer calmed in the same way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-of-the-error-not-its-square.py"
+      },
+      "expect": "WA",
+      "why": "Compares the standard errors themselves, but the cut is about their squares, which decide how many customers are needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-n.py"
+      },
+      "expect": "WA",
+      "why": "Uses n in place of n - 1 in the variance, which makes small groups look calmer than they are."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1\n0 2 1\n1 5 2\n0 6 3\n1 7 4\n1 12 6\n",
+          "expected": "0.400000000 0.541602560 0.964800000\n",
+          "explanation": "From the group means, the products of old and new distances add up to 4 + 14 = 18 and the squares of the old ones to 2 + 8 = 10, so the weight is 1.8. The groups differ by 4 now and by 2 before: 4 - 1.8 · 2 = 0.4. The square of the error falls from 8.333333 to 0.293333."
+        },
+        {
+          "input": "2\n4 2\n0 3 5 1\n1 8 5 1\n0 5 5 2\n1 8 5 3\n4 1\n1 7 10\n1 7 20\n0 7 30\n0 7 10\n",
+          "expected": "3.800000000 0.894427191 0.200000000\n0.000000000 0.000000000 0.000000000\n",
+          "explanation": "In case 1 the first old number never varies: weight 0. The second gets 1 / 2.5 = 0.4, and the groups differed by 0.5 before: 4 - 0.2 = 3.8. In case 2 all spent the same, so there is nothing to calm and the cut is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n0 10 3\n0 20 9\n1 15 4\n1 40 8\n",
+          "note": "two customers in each group, an old number that helps a little"
+        },
+        {
+          "input": "1\n4 1\n0 10 7\n0 20 7\n1 15 7\n1 40 7\n",
+          "note": "the only old number never varies"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1\n0 0 10000\n0 10000 0\n0 10000 10000\n1 0 0\n1 10000 10000\n1 0 10000\n",
+          "note": "zeros and the largest numbers"
+        },
+        {
+          "input": "1\n12 5\n0 300 10 0 5 2 900\n1 420 40 1 9 7 100\n0 250 25 0 3 8 400\n1 510 60 1 8 1 650\n0 390 35 1 1 9 200\n1 200 15 0 7 3 50\n0 610 80 1 2 4 720\n1 330 30 0 6 6 310\n0 150 5 1 4 5 610\n1 480 55 0 2 2 480\n0 270 45 0 9 1 130\n1 360 20 1 5 8 840\n",
+          "note": "five old numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2\n0 10 50 3\n0 14 50 5\n0 19 50 6\n1 40 80 2\n1 45 80 4\n1 41 80 9\n",
+          "note": "constant inside each group but different between them"
+        },
+        {
+          "input": "1\n6 1\n0 20 10\n0 40 20\n0 60 30\n1 37 15\n1 47 20\n1 87 40\n",
+          "note": "the old number explains everything"
+        },
+        {
+          "input": "1\n6 1\n0 10 1\n0 20 2\n0 10 3\n1 30 1\n1 40 2\n1 30 3\n",
+          "note": "the old number says nothing about this month"
+        },
+        {
+          "input": "1\n7 1\n0 90 10\n1 80 25\n0 60 30\n1 75 28\n0 20 70\n1 30 77\n1 10 95\n",
+          "note": "more old numbers go with less spending"
+        },
+        {
+          "input": "1\n9 1\n1 30 12\n1 52 25\n0 10 8\n0 24 14\n0 33 22\n0 41 30\n0 55 41\n0 61 47\n0 80 60\n",
+          "note": "groups of very different size"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          14,
+          1,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          18,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          16,
+          4,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          20,
+          3,
+          "twins"
+        ],
+        [
+          15,
+          30,
+          14,
+          2,
+          "big"
+        ],
+        [
+          16,
+          20,
+          30,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          17000,
+          5,
+          "full"
+        ],
+        [
+          22,
+          2,
+          20000,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          300,
+          4,
+          "twins"
+        ],
+        [
+          32,
+          20,
+          300,
+          4,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The distance to the mean of the own group is what counts. What happens to this distance when you subtract the group's mean from every column first?",
+    "With each column measured from its own group's mean, the weights are a plain least squares problem without a constant term, over all customers together.",
+    "A column that is all zeros after this step must get weight 0: a least squares solver that picks the smallest weights does so, an inverse matrix breaks. The gap moves by the weights times the difference of the group means of the old numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n K^2 + K^3)",
+      "space": "O(n K)",
+      "summary": "Write the normal equations of the weights with exact fractions, solve them by elimination, then compute every calmed value and both sample variances from the definition."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n K^2)",
+      "space": "O(n K)",
+      "summary": "Subtract each group's own means, solve one least squares problem over all customers, and take the mean difference and the two variances of the calmed values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Left, sixteen customers by last month's and this month's spending, with one sloping line through each group. Right, the calmed value of each customer, group by group, with the mean and one standard error to each side. The weight sets the slope and shows when the values lie closest together.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"weight","kind":"slider","label":{"en":"Weight of last month","hi-Latn":"Pichhle mahine ka weight"},"values":["0","0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","0.9","1","1.1","1.2","1.3","1.4"],"start":0}],"marks":[{"type":"line","points":[[50,310.8],[650,310.8]],"tone":"second","dashed":true},{"type":"dots","points":[[503,460],[358,326],[127,139],[304,301],[124,172],[426,348],[317,282],[549,458]],"tone":"second"},{"type":"line","points":[[50,408.8],[650,408.8]],"tone":"main"},{"type":"dots","points":[[504,471],[243,284],[292,356],[123,185],[600,612],[217,270],[587,569],[522,523]],"tone":"main","shape":"square"},{"type":"rects","boxes":[[0.7,269.5,1.3,352]],"tone":"mute"},{"type":"segments","pairs":[[0.7,310.8,1.3,310.8]],"tone":"second"},{"type":"dots","points":[[1,460],[1,326],[1,139],[1,301],[1,172],[1,348],[1,282],[1,458]],"tone":"second"},{"type":"rects","boxes":[[1.7,353.4,2.3,464.1]],"tone":"mute"},{"type":"segments","pairs":[[1.7,408.8,2.3,408.8]],"tone":"main"},{"type":"dots","points":[[2,471],[2,284],[2,356],[2,185],[2,612],[2,270],[2,569],[2,523]],"tone":"main","shape":"square"},{"type":"words","at":[1,20],"text":{"en":"old page","hi-Latn":"purana page"},"tone":"second"},{"type":"words","at":[2,20],"text":{"en":"new page","hi-Latn":"naya page"},"tone":"main"},{"type":"line","points":[[50,281.9],[650,341.9]],"tone":"second","dashed":true},{"type":"line","points":[[50,375.1],[650,435.1]],"tone":"main"},{"type":"rects","boxes":[[0.7,277.3,1.3,348.9]],"tone":"mute"},{"type":"segments","pairs":[[0.7,313.1,1.3,313.1]],"tone":"second"},{"type":"dots","points":[[1,445.9],[1,326.4],[1,162.5],[1,306.8],[1,195.8],[1,341.6],[1,286.5],[1,439.3]],"tone":"second"},{"type":"rects","boxes":[[1.7,357.6,2.3,455.2]],"tone":"mute"},{"type":"segments","pairs":[[1.7,406.4,2.3,406.4]],"tone":"main"},{"type":"dots","points":[[2,456.8],[2,295.9],[2,363],[2,208.9],[2,588.2],[2,284.5],[2,546.5],[2,507]],"tone":"main","shape":"square"},{"type":"line","points":[[50,253.1],[650,373.1]],"tone":"second","dashed":true},{"type":"line","points":[[50,341.6],[650,461.6]],"tone":"main"},{"type":"rects","boxes":[[0.7,285.1,1.3,345.9]],"tone":"mute"},{"type":"segments","pairs":[[0.7,315.5,1.3,315.5]],"tone":"second"},{"type":"dots","points":[[1,431.9],[1,326.9],[1,186.1],[1,312.6],[1,219.7],[1,335.2],[1,291.1],[1,420.6]],"tone":"second"},{"type":"rects","boxes":[[1.7,361.8,2.3,446.2]],"tone":"mute"},{"type":"segments","pairs":[[1.7,404,2.3,404]],"tone":"main"},{"type":"dots","points":[[2,442.6],[2,307.9],[2,370.1],[2,232.8],[2,564.5],[2,299.1],[2,524],[2,491.1]],"tone":"main","shape":"square"},{"type":"line","points":[[50,224.2],[650,404.2]],"tone":"second","dashed":true},{"type":"line","points":[[50,307.9],[650,487.9]],"tone":"main"},{"type":"rects","boxes":[[0.7,292.9,1.3,342.9]],"tone":"mute"},{"type":"segments","pairs":[[0.7,317.9,1.3,317.9]],"tone":"second"},{"type":"dots","points":[[1,417.8],[1,327.3],[1,209.6],[1,318.5],[1,243.5],[1,328.9],[1,295.6],[1,402]],"tone":"second"},{"type":"rects","boxes":[[1.7,365.9,2.3,437.4]],"tone":"mute"},{"type":"segments","pairs":[[1.7,401.6,2.3,401.6]],"tone":"main"},{"type":"dots","points":[[2,428.5],[2,319.8],[2,377.1],[2,256.8],[2,540.7],[2,313.6],[2,501.6],[2,475.1]],"tone":"main","shape":"square"},{"type":"line","points":[[50,195.3],[650,435.4]],"tone":"second","dashed":true},{"type":"line","points":[[50,274.4],[650,514.4]],"tone":"main"},{"type":"rects","boxes":[[0.7,300.5,1.3,340]],"tone":"mute"},{"type":"segments","pairs":[[0.7,320.2,1.3,320.2]],"tone":"second"},{"type":"dots","points":[[1,403.7],[1,327.7],[1,233.1],[1,324.3],[1,267.3],[1,322.5],[1,300.1],[1,383.3]],"tone":"second"},{"type":"rects","boxes":[[1.7,370,2.3,428.5]],"tone":"mute"},{"type":"segments","pairs":[[1.7,399.2,2.3,399.2]],"tone":"main"},{"type":"dots","points":[[2,414.3],[2,331.7],[2,384.1],[2,280.7],[2,516.9],[2,328.1],[2,479.1],[2,459.1]],"tone":"main","shape":"square"},{"type":"line","points":[[50,166.5],[650,466.5]],"tone":"second","dashed":true},{"type":"line","points":[[50,240.8],[650,540.8]],"tone":"main"},{"type":"rects","boxes":[[0.7,308,1.3,337.3]],"tone":"mute"},{"type":"segments","pairs":[[0.7,322.6,1.3,322.6]],"tone":"second"},{"type":"dots","points":[[1,389.6],[1,328.1],[1,256.6],[1,330.1],[1,291.1],[1,316.1],[1,304.6],[1,364.6]],"tone":"second"},{"type":"rects","boxes":[[1.7,374,2.3,419.8]],"tone":"mute"},{"type":"segments","pairs":[[1.7,396.9,2.3,396.9]],"tone":"main"},{"type":"dots","points":[[2,400.1],[2,343.6],[2,391.1],[2,304.6],[2,493.1],[2,342.6],[2,456.6],[2,443.1]],"tone":"main","shape":"square"},{"type":"line","points":[[50,137.7],[650,497.6]],"tone":"second","dashed":true},{"type":"line","points":[[50,207.2],[650,567.1]],"tone":"main"},{"type":"rects","boxes":[[0.7,314.9,1.3,335.1]],"tone":"mute"},{"type":"segments","pairs":[[0.7,325,1.3,325]],"tone":"second"},{"type":"dots","points":[[1,375.6],[1,328.6],[1,280.1],[1,335.9],[1,314.9],[1,309.8],[1,309.1],[1,345.9]],"tone":"second"},{"type":"rects","boxes":[[1.7,377.8,2.3,411.2]],"tone":"mute"},{"type":"segments","pairs":[[1.7,394.5,2.3,394.5]],"tone":"main"},{"type":"dots","points":[[2,385.9],[2,355.6],[2,398.1],[2,328.5],[2,469.4],[2,357.1],[2,434.1],[2,427.1]],"tone":"main","shape":"square"},{"type":"line","points":[[50,108.8],[650,528.8]],"tone":"second","dashed":true},{"type":"line","points":[[50,173.6],[650,593.5]],"tone":"main"},{"type":"rects","boxes":[[0.7,320.3,1.3,334.5]],"tone":"mute"},{"type":"segments","pairs":[[0.7,327.4,1.3,327.4]],"tone":"second"},{"type":"dots","points":[[1,361.5],[1,329],[1,303.7],[1,341.8],[1,338.8],[1,303.4],[1,313.7],[1,327.3]],"tone":"second"},{"type":"rects","boxes":[[1.7,381.1,2.3,403.1]],"tone":"mute"},{"type":"segments","pairs":[[1.7,392.1,2.3,392.1]],"tone":"main"},{"type":"dots","points":[[2,371.8],[2,367.5],[2,405.2],[2,352.5],[2,445.6],[2,371.7],[2,411.7],[2,411.2]],"tone":"main","shape":"square"},{"type":"line","points":[[50,79.95],[650,560]],"tone":"second","dashed":true},{"type":"line","points":[[50,139.9],[650,620]],"tone":"main"},{"type":"rects","boxes":[[0.7,322,1.3,337.5]],"tone":"good"},{"type":"segments","pairs":[[0.7,329.8,1.3,329.8]],"tone":"second"},{"type":"dots","points":[[1,347.4],[1,329.4],[1,327.2],[1,347.6],[1,362.6],[1,297],[1,318.2],[1,308.6]],"tone":"second"},{"type":"rects","boxes":[[1.7,382.6,2.3,396.9]],"tone":"good"},{"type":"segments","pairs":[[1.7,389.8,2.3,389.8]],"tone":"main"},{"type":"dots","points":[[2,357.6],[2,379.4],[2,412.2],[2,376.4],[2,421.8],[2,386.2],[2,389.2],[2,395.2]],"tone":"main","shape":"square"},{"type":"line","points":[[50,51.1],[650,591.1]],"tone":"second","dashed":true},{"type":"line","points":[[50,106.3],[650,646.4]],"tone":"main"},{"type":"rects","boxes":[[0.7,320.7,1.3,343.6]],"tone":"mute"},{"type":"segments","pairs":[[0.7,332.1,1.3,332.1]],"tone":"second"},{"type":"dots","points":[[1,333.3],[1,329.8],[1,350.7],[1,353.4],[1,386.4],[1,290.6],[1,322.7],[1,289.9]],"tone":"second"},{"type":"rects","boxes":[[1.7,379,2.3,395.7]],"tone":"mute"},{"type":"segments","pairs":[[1.7,387.4,2.3,387.4]],"tone":"main"},{"type":"dots","points":[[2,343.4],[2,391.3],[2,419.2],[2,400.3],[2,398],[2,400.7],[2,366.7],[2,379.2]],"tone":"main","shape":"square"},{"type":"line","points":[[50,22.25],[650,622.2]],"tone":"second","dashed":true},{"type":"line","points":[[50,72.75],[650,672.8]],"tone":"main"},{"type":"rects","boxes":[[0.7,318.3,1.3,350.7]],"tone":"mute"},{"type":"segments","pairs":[[0.7,334.5,1.3,334.5]],"tone":"second"},{"type":"dots","points":[[1,319.2],[1,330.2],[1,374.2],[1,359.2],[1,410.2],[1,284.2],[1,327.2],[1,271.2]],"tone":"second"},{"type":"rects","boxes":[[1.7,371.7,2.3,398.3]],"tone":"mute"},{"type":"segments","pairs":[[1.7,385,2.3,385]],"tone":"main"},{"type":"dots","points":[[2,329.2],[2,403.2],[2,426.2],[2,424.2],[2,374.2],[2,415.2],[2,344.2],[2,363.2]],"tone":"main","shape":"square"},{"type":"line","points":[[50,-6.6],[650,653.4]],"tone":"second","dashed":true},{"type":"line","points":[[50,39.15],[650,699.2]],"tone":"main"},{"type":"rects","boxes":[[0.7,315.5,1.3,358.3]],"tone":"mute"},{"type":"segments","pairs":[[0.7,336.9,1.3,336.9]],"tone":"second"},{"type":"dots","points":[[1,305.2],[1,330.7],[1,397.8],[1,365.1],[1,434.1],[1,277.9],[1,331.8],[1,252.6]],"tone":"second"},{"type":"rects","boxes":[[1.7,363.4,2.3,401.8]],"tone":"mute"},{"type":"segments","pairs":[[1.7,382.6,2.3,382.6]],"tone":"main"},{"type":"dots","points":[[2,315.1],[2,415.2],[2,433.3],[2,448.2],[2,350.5],[2,429.8],[2,321.8],[2,347.3]],"tone":"main","shape":"square"},{"type":"line","points":[[50,-35.45],[650,684.5]],"tone":"second","dashed":true},{"type":"line","points":[[50,5.55],[650,725.5]],"tone":"main"},{"type":"rects","boxes":[[0.7,312.6,1.3,365.9]],"tone":"mute"},{"type":"segments","pairs":[[0.7,339.2,1.3,339.2]],"tone":"second"},{"type":"dots","points":[[1,291.1],[1,331.1],[1,421.3],[1,370.9],[1,457.9],[1,271.5],[1,336.3],[1,233.9]],"tone":"second"},{"type":"rects","boxes":[[1.7,354.7,2.3,405.8]],"tone":"mute"},{"type":"segments","pairs":[[1.7,380.2,2.3,380.2]],"tone":"main"},{"type":"dots","points":[[2,300.9],[2,427.1],[2,440.3],[2,472.1],[2,326.7],[2,444.3],[2,299.3],[2,331.3]],"tone":"main","shape":"square"},{"type":"line","points":[[50,-64.3],[650,715.7]],"tone":"second","dashed":true},{"type":"line","points":[[50,-28.05],[650,752]],"tone":"main"},{"type":"rects","boxes":[[0.7,309.5,1.3,373.7]],"tone":"mute"},{"type":"segments","pairs":[[0.7,341.6,1.3,341.6]],"tone":"second"},{"type":"dots","points":[[1,277],[1,331.5],[1,444.8],[1,376.7],[1,481.7],[1,265.1],[1,340.8],[1,215.2]],"tone":"second"},{"type":"rects","boxes":[[1.7,345.9,2.3,409.8]],"tone":"mute"},{"type":"segments","pairs":[[1.7,377.9,2.3,377.9]],"tone":"main"},{"type":"dots","points":[[2,286.7],[2,439],[2,447.3],[2,496],[2,302.9],[2,458.8],[2,276.8],[2,315.3]],"tone":"main","shape":"square"},{"type":"line","points":[[50,-93.15],[650,746.8]],"tone":"second","dashed":true},{"type":"line","points":[[50,-61.65],[650,778.3]],"tone":"main"},{"type":"rects","boxes":[[0.7,306.5,1.3,381.5]],"tone":"mute"},{"type":"segments","pairs":[[0.7,344,1.3,344]],"tone":"second"},{"type":"dots","points":[[1,263],[1,331.9],[1,468.3],[1,382.6],[1,505.5],[1,258.8],[1,345.4],[1,196.6]],"tone":"second"},{"type":"rects","boxes":[[1.7,337.1,2.3,413.9]],"tone":"mute"},{"type":"segments","pairs":[[1.7,375.5,2.3,375.5]],"tone":"main"},{"type":"dots","points":[[2,272.6],[2,450.9],[2,454.4],[2,520],[2,279.2],[2,473.4],[2,254.4],[2,299.4]],"tone":"main","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Weight 0.0: the gap is 98 with a standard error of 69.","hi-Latn":"Weight 0.0: gap 98 hai aur standard error 69."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[0,1,2,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[4,5,6,7,8,9,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"98.0","tone":"main"},{"label":"Standard error","value":"69.0","tone":"mute"},{"label":"Cut","value":"0%"}]}]},{"frames":[{"caption":{"en":"Weight 0.1: the gap is 93 with a standard error of 61.","hi-Latn":"Weight 0.1: gap 93 hai aur standard error 61."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[12,1,13,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[14,15,16,17,18,19,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"93.2","tone":"main"},{"label":"Standard error","value":"60.5","tone":"mute"},{"label":"Cut","value":"23%"}]}]},{"frames":[{"caption":{"en":"Weight 0.2: the gap is 88 with a standard error of 52.","hi-Latn":"Weight 0.2: gap 88 hai aur standard error 52."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[20,1,21,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[22,23,24,25,26,27,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"88.5","tone":"main"},{"label":"Standard error","value":"52.0","tone":"mute"},{"label":"Cut","value":"43%"}]}]},{"frames":[{"caption":{"en":"Weight 0.3: the gap is 84 with a standard error of 44.","hi-Latn":"Weight 0.3: gap 84 hai aur standard error 44."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[28,1,29,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[30,31,32,33,34,35,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"83.8","tone":"main"},{"label":"Standard error","value":"43.6","tone":"mute"},{"label":"Cut","value":"60%"}]}]},{"frames":[{"caption":{"en":"Weight 0.4: the gap is 79 with a standard error of 35.","hi-Latn":"Weight 0.4: gap 79 hai aur standard error 35."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[36,1,37,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[38,39,40,41,42,43,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"79.0","tone":"main"},{"label":"Standard error","value":"35.3","tone":"mute"},{"label":"Cut","value":"74%"}]}]},{"frames":[{"caption":{"en":"Weight 0.5: the gap is 74 with a standard error of 27.","hi-Latn":"Weight 0.5: gap 74 hai aur standard error 27."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[44,1,45,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[46,47,48,49,50,51,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"74.2","tone":"main"},{"label":"Standard error","value":"27.2","tone":"mute"},{"label":"Cut","value":"84%"}]}]},{"frames":[{"caption":{"en":"Weight 0.6: the gap is 70 with a standard error of 20.","hi-Latn":"Weight 0.6: gap 70 hai aur standard error 20."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[52,1,53,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[54,55,56,57,58,59,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"69.5","tone":"main"},{"label":"Standard error","value":"19.5","tone":"mute"},{"label":"Cut","value":"92%"}]}]},{"frames":[{"caption":{"en":"Weight 0.7: the gap is 65 with a standard error of 13.","hi-Latn":"Weight 0.7: gap 65 hai aur standard error 13."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[60,1,61,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[62,63,64,65,66,67,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"64.8","tone":"main"},{"label":"Standard error","value":"13.1","tone":"mute"},{"label":"Cut","value":"96%"}]}]},{"frames":[{"caption":{"en":"Weight 0.8: the gap is 60 with a standard error of 11. No other weight here makes it smaller.","hi-Latn":"Weight 0.8: gap 60 hai aur standard error 11. Yahan koi aur weight ise chhota nahi karta."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[68,1,69,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[70,71,72,73,74,75,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"60.0","tone":"main"},{"label":"Standard error","value":"10.6","tone":"good"},{"label":"Cut","value":"98%"}]}]},{"frames":[{"caption":{"en":"Weight 0.9: the gap is 55 with a standard error of 14.","hi-Latn":"Weight 0.9: gap 55 hai aur standard error 14."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[76,1,77,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[78,79,80,81,82,83,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"55.2","tone":"main"},{"label":"Standard error","value":"14.2","tone":"mute"},{"label":"Cut","value":"96%"}]}]},{"frames":[{"caption":{"en":"Weight 1.0: the gap is 50 with a standard error of 21.","hi-Latn":"Weight 1.0: gap 50 hai aur standard error 21."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[84,1,85,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[86,87,88,89,90,91,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"50.5","tone":"main"},{"label":"Standard error","value":"21.0","tone":"mute"},{"label":"Cut","value":"91%"}]}]},{"frames":[{"caption":{"en":"Weight 1.1: the gap is 46 with a standard error of 29.","hi-Latn":"Weight 1.1: gap 46 hai aur standard error 29."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[92,1,93,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[94,95,96,97,98,99,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"45.8","tone":"main"},{"label":"Standard error","value":"28.8","tone":"mute"},{"label":"Cut","value":"83%"}]}]},{"frames":[{"caption":{"en":"Weight 1.2: the gap is 41 with a standard error of 37.","hi-Latn":"Weight 1.2: gap 41 hai aur standard error 37."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[100,1,101,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[102,103,104,105,106,107,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"41.0","tone":"main"},{"label":"Standard error","value":"36.9","tone":"mute"},{"label":"Cut","value":"71%"}]}]},{"frames":[{"caption":{"en":"Weight 1.3: the gap is 36 with a standard error of 45.","hi-Latn":"Weight 1.3: gap 36 hai aur standard error 45."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[108,1,109,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[110,111,112,113,114,115,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"36.2","tone":"main"},{"label":"Standard error","value":"45.3","tone":"mute"},{"label":"Cut","value":"57%"}]}]},{"frames":[{"caption":{"en":"Weight 1.4: the gap is 32 with a standard error of 54.","hi-Latn":"Weight 1.4: gap 32 hai aur standard error 54."},"panels":[{"type":"plot","x":[50,650],"y":[0,700],"marks":[116,1,117,3],"xLabel":"last month","yLabel":"this month","title":{"en":"One slope for both groups","hi-Latn":"Dono groups ka ek slope"}},{"type":"plot","x":[0.4,2.6],"y":[0,700],"marks":[118,119,120,121,122,123,10,11],"yLabel":"calmed value","title":{"en":"What is left after calming","hi-Latn":"Calm karne ke baad kya bacha"}}],"readouts":[{"label":"Gap","value":"31.5","tone":"main"},{"label":"Standard error","value":"53.7","tone":"mute"},{"label":"Cut","value":"39%"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can data from before an experiment make its result more precise?",
+    "back": "Subtract from each result the part that the old data predicts, with one set of weights found inside the groups (CUPED). The draw was random, so the gap stays honest, and the variance falls by about the share the old data explains."
+  },
+  "related": [
+    "ml-two-kitchens-unequal-spread",
+    "ml-days-to-run-trial"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhla mahina shor kam karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `K` wali line se shuru hota hai. Agli `n` lines mein se har ek mein ek customer hai: `new_page`, is mahine ka kharch, phir `K` purane numbers.",
+      "output_format": "Har case ke liye ek line mein gap, uska standard error aur cut, 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ n ≤ 20000`\n- `1 ≤ K ≤ 5`\n- `the sum of n · (K + 2) over all cases ≤ 120000`\n- `0 ≤ every spending and old number ≤ 10000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har group mein hamesha kam se kam 2 customers hote hain.",
+        "ties": "Weights ek hi tarah se nikalte hain. Jo purane numbers kisi group ke andar nahi badalte unhe chhod kar, koi purana number groups ke andar doosron se nahi ban sakta.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Apne group ke mean se doori hi ginti hai. Agar pehle har column mein se group ka mean ghata do, to is doori ka kya hota hai?",
+        "Har column apne group ke mean se naapa ho to weights ek seedha least squares problem hain, bina constant term ke, saare customers par ek saath.",
+        "Is step ke baad jo column poora zero ho use weight 0 milna chahiye: sabse chhote weights chunne wala least squares solver aisa karta hai, inverse matrix toot jaati hai. Gap utna hilta hai jitna weights guna purane numbers ke group means ka farq."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Weights ki normal equations exact fractions mein likho, elimination se solve karo, phir definition se har calmed value aur dono sample variances nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har group ke apne means ghatao, saare customers par ek least squares problem solve karo, aur calmed values ke means ka farq aur dono variances lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Group means se purani aur nayi dooriyon ke products ka jod 4 + 14 = 18 hai aur purani dooriyon ke squares ka 2 + 8 = 10, isliye weight 1.8 hai. Groups mein ab 4 ka farq hai aur pehle 2 ka tha: 4 - 1.8 · 2 = 0.4. Error ka square 8.333333 se 0.293333 ho jaata hai."
+            },
+            {
+              "explanation": "Case 1 mein pehla purana number kabhi nahi badalta: weight 0. Doosre ko 1 / 2.5 = 0.4 milta hai, aur groups mein pehle 0.5 ka farq tha: 4 - 0.2 = 3.8. Case 2 mein sabne barabar kharch kiya, isliye calm karne ko kuch nahi aur cut 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein, solah customers pichhle aur is mahine ke kharch ke hisaab se, har group mein ek tirchhi line ke saath. Daayein, har customer ki calmed value group ke hisaab se, mean aur dono taraf ek standard error ke saath. Weight dhalaan tay karta hai aur dikhata hai ki values kab sabse paas hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Experiment se pehle ka data uske result ko zyada precise kaise banata hai?",
+        "back": "Har result mein se wo hissa ghatao jo purana data predict karta hai, groups ke andar nikle ek hi weights ke saath (CUPED). Draw random tha, isliye gap imaandaar rehta hai, aur variance lagbhag utna girta hai jitna purana data samjhata hai."
+      }
+    }
+  }
+}

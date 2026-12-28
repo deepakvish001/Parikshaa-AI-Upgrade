@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AArrowDown, AArrowUp, ALargeSmall, BookOpen, Calculator as CalculatorIcon, Check, ChevronLeft, CloudOff, GripVertical, Grid3x3, Keyboard, LoaderCircle, Moon, NotebookPen, ScrollText, Sun, Wrench, X, type LucideIcon } from "lucide-react";
 import { display, evaluate, type AngleUnit } from "../calc.ts";
 import { LANGUAGE_NAMES, usePreferences, type Language } from "../i18n.tsx";
+import { useTheme } from "../look.ts";
 
 /** A setting kept on this device, read once and written as it changes. Storage may be refused; then it lasts the page. */
 export function useStoredSetting<T extends string>(key: string, fallback: T, allowed: readonly T[]): [T, (next: T) => void] {
@@ -30,10 +31,10 @@ export function useStoredSetting<T extends string>(key: string, fallback: T, all
 const TEXT_SIZES = ["90", "100", "112", "125"] as const;
 type TextSize = (typeof TEXT_SIZES)[number];
 
-/** The reading size of the whole page, as the A−/A+ of a CBT sets it, and the theme. */
+/** The reading size of the whole page, as the A−/A+ of a CBT sets it, and the theme (look.ts `usePageTheme` writes that on the page). */
 export function useReadingPreferences() {
   const [size, setSize] = useStoredSetting<TextSize>("parikshaa.textSize", "100", TEXT_SIZES);
-  const [theme, setTheme] = useStoredSetting<"system" | "light" | "dark">("parikshaa.theme", "system", ["system", "light", "dark"]);
+  const { dark, choose } = useTheme();
   useEffect(() => {
     const root = document.documentElement;
     root.style.fontSize = size === "100" ? "" : `${size}%`;
@@ -41,19 +42,12 @@ export function useReadingPreferences() {
       root.style.fontSize = "";
     };
   }, [size]);
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", theme);
-    return () => root.removeAttribute("data-theme");
-  }, [theme]);
-  const dark = theme === "dark" || (theme === "system" && typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches);
   const at = TEXT_SIZES.indexOf(size);
   return {
     dark,
     size,
-    setDark: (on: boolean) => setTheme(on ? "dark" : "light"),
-    toggleTheme: () => setTheme(dark ? "light" : "dark"),
+    setDark: (on: boolean) => choose(on ? "dark" : "light"),
+    toggleTheme: () => choose(dark ? "light" : "dark"),
     smaller: at > 0 ? () => setSize(TEXT_SIZES[at - 1]!) : null,
     larger: at < TEXT_SIZES.length - 1 ? () => setSize(TEXT_SIZES[at + 1]!) : null,
   };

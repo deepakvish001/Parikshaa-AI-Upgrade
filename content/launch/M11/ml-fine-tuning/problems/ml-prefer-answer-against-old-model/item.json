@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-prefer-answer-against-old-model",
+  "version": 1,
+  "title": "Like the better answer, but remember the old model",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "preference-tuning",
+      "fine-tuning"
+    ],
+    "patterns": [
+      "masked-sum",
+      "log-ratio",
+      "stable-sigmoid"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of direct preference optimisation (Rafailov and others, 2023).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Fine-tuning and preference",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n L beta`. Then every pair has six lines of `L` numbers: for the picked answer its mask, the new and the old log-probabilities; then the same three lines for the other answer.",
+  "output_format": "For every case two lines: the mean loss; then the `n` pushes. All with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ L ≤ 200`\n- `the sum of n · L over all cases ≤ 20000`\n- `0.01 ≤ beta ≤ 5, at most 2 decimals`\n- `-30 ≤ log-probability ≤ 0, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of n times L over all cases is at most 20000"
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "logp",
+      "type": "float",
+      "min": -30,
+      "max": 0
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair. An answer whose mask is all 0 has gain 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-every-place.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the masks, so the question and the filling change the gains."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-per-token.py"
+      },
+      "expect": "WA",
+      "why": "Divides each gain by the length of the answer, but the log-probability of an answer is a sum over its tokens."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-push-without-beta.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the chain rule: the slope in h carries one more factor beta."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of a margin in the thousands, so the loss of a badly wrong pair becomes infinite."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 0.50\n0 1 1\n-9.00 -1.00 -2.00\n-3.00 -1.50 -2.50\n0 1 0\n-9.00 -3.00 -5.00\n-3.00 -2.00 -1.00\n",
+          "expected": "0.31326169\n0.13447071\n",
+          "explanation": "The picked answer gains 0.5 + 0.5 = 1, the other -1, so h is 2 and beta · h is 1. The loss is log(1 + exp(-1)), the push 0.5 · 0.268941."
+        },
+        {
+          "input": "1\n2 2 2.00\n0 1\n-4.00 -1.25\n-1.00 -1.25\n0 0\n-2.00 -6.00\n-7.00 -3.00\n1 1\n-1.00 -2.00\n-0.50 -1.50\n1 1\n-0.25 -0.25\n-0.50 -0.50\n",
+          "expected": "1.87086727\n1.00000000 1.90514825\n",
+          "explanation": "In pair 1 both gains are 0, so the push is half of beta. In pair 2 the new model moved the wrong way: h is -1.5, the loss 3.048587 and the push almost the whole beta."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1.00\n1\n-1.00\n-2.00\n1\n-2.00\n-1.00\n",
+          "note": "one counted token on each side"
+        },
+        {
+          "input": "1\n1 1 0.50\n0\n-1.00\n-2.00\n0\n-5.00\n-1.00\n",
+          "note": "nothing counts on either side"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 5.00\n1 1\n-30.00 -30.00\n0.00 0.00\n1 1\n0.00 0.00\n-30.00 -30.00\n",
+          "note": "the largest beta and the widest log-probabilities, wrong way"
+        },
+        {
+          "input": "1\n1 2 0.01\n1 1\n0.00 0.00\n-30.00 -30.00\n1 1\n-30.00 -30.00\n0.00 0.00\n",
+          "note": "the smallest beta"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0.10\n0 1 1\n-1.00 -2.00 -3.00\n-1.00 -2.00 -3.00\n1 1 0\n-4.00 -0.50 -1.00\n-4.00 -0.50 -1.00\n1 1 1\n-0.10 -0.20 -0.30\n-0.10 -0.20 -0.30\n0 0 1\n-6.00 -6.00 -6.00\n-6.00 -6.00 -6.00\n",
+          "note": "before any training both models are the same"
+        },
+        {
+          "input": "1\n1 4 1.00\n1 1 1 1\n-1.00 -1.00 -1.00 -1.00\n-1.50 -1.50 -1.50 -1.50\n1 0 0 0\n-1.00 0.00 0.00 0.00\n-1.50 0.00 0.00 0.00\n",
+          "note": "a long answer against a short one: sums, not means"
+        },
+        {
+          "input": "1\n1 3 0.20\n0 1 0\n0.00 -1.00 -30.00\n-30.00 -1.20 0.00\n0 1 0\n-30.00 -1.00 0.00\n0.00 -1.10 -30.00\n",
+          "note": "loud numbers under a mask of 0"
+        },
+        {
+          "input": "1\n1 5 1.25\n1 0 1 0 1\n-1.00 -9.00 -2.00 -9.00 -3.00\n-1.20 0.00 -1.80 0.00 -3.30\n0 1 0 1 0\n-9.00 -1.00 -9.00 -2.00 -9.00\n0.00 -0.70 0.00 -2.20 0.00\n",
+          "note": "the mask has holes in the middle"
+        },
+        {
+          "input": "1\n2 2 1.00\n1 1\n-1.00 -2.00\n-1.50 -2.25\n1 0\n-0.50 -1.00\n-0.25 -4.00\n0 1\n-1.00 -2.00\n-3.00 -2.75\n1 1\n-0.50 -1.00\n-0.25 -1.50\n",
+          "note": "as many pairs as places, so a wrong axis has the right shape"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          6,
+          "empty"
+        ],
+        [
+          13,
+          30,
+          5,
+          3,
+          "same"
+        ],
+        [
+          14,
+          40,
+          3,
+          8,
+          "steep"
+        ],
+        [
+          15,
+          40,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          2,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          100,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100,
+          200,
+          "wild"
+        ],
+        [
+          32,
+          2,
+          1000,
+          10,
+          "wild"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First turn each answer into one number, its gain. Which axis do you add over, and what happens to the places that do not count?",
+    "After that a pair is a single number `h`. The loss is `log(1 + exp(-beta * h))`, and the chain rule brings one more factor into the push.",
+    "The push is `beta` times the sigmoid of `-beta * h`. Find the loss and the log of that sigmoid with a log-sum of two terms, so no big power is ever taken."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n L)",
+      "space": "O(n)",
+      "summary": "Walk over the places of every answer, add the differences that count, and use the form of the sigmoid that is safe for the sign of the margin."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n L)",
+      "space": "O(n L)",
+      "summary": "Masked sums along the token axis give the gains of all pairs at once; the loss and the push follow from one array of margins with a log-sum form."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with the log-probabilities of two answers under the new and the old model. Token by token the counted places light up and three bars grow: the gain of each answer and their gap. Controls set how far the new model has moved and beta.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"moved","kind":"slider","label":{"en":"New model moved by","hi-Latn":"New model kitna hila"},"values":["-1","0","1"],"start":2},{"id":"beta","kind":"choice","label":{"en":"Beta","hi-Latn":"Beta"},"values":["0.5","2"],"start":0}],"marks":[{"type":"line","points":[[-3,1.701],[-2.85,1.641],[-2.7,1.581],[-2.55,1.521],[-2.4,1.463],[-2.25,1.406],[-2.1,1.35],[-1.95,1.295],[-1.8,1.241],[-1.65,1.188],[-1.5,1.137],[-1.35,1.087],[-1.2,1.037],[-1.05,0.9897],[-0.9,0.9432],[-0.75,0.8981],[-0.6,0.8544],[-0.45,0.812],[-0.3,0.771],[-0.15,0.7314],[0,0.6931],[0.15,0.6564],[0.3,0.621],[0.45,0.587],[0.6,0.5544],[0.75,0.5231],[0.9,0.4932],[1.05,0.4647],[1.2,0.4375],[1.35,0.4116],[1.5,0.3869],[1.65,0.3634],[1.8,0.3412],[1.95,0.32],[2.1,0.3001],[2.25,0.2812],[2.4,0.2633],[2.55,0.2464],[2.7,0.2305],[2.85,0.2155],[3,0.2014]],"tone":"mute"},{"type":"segments","pairs":[[-2.4,0,-2.4,1.463]],"tone":"main","dashed":true},{"type":"dots","points":[[-2.4,1.463]],"tone":"main","big":true},{"type":"line","points":[[-3,6.002],[-2.85,5.703],[-2.7,5.405],[-2.55,5.106],[-2.4,4.808],[-2.25,4.511],[-2.1,4.215],[-1.95,3.92],[-1.8,3.627],[-1.65,3.336],[-1.5,3.049],[-1.35,2.765],[-1.2,2.487],[-1.05,2.216],[-0.9,1.953],[-0.75,1.701],[-0.6,1.463],[-0.45,1.241],[-0.3,1.037],[-0.15,0.8544],[0,0.6931],[0.15,0.5544],[0.3,0.4375],[0.45,0.3412],[0.6,0.2633],[0.75,0.2014],[0.9,0.153],[1.05,0.1155],[1.2,0.08684],[1.35,0.06504],[1.5,0.04859],[1.65,0.03622],[1.8,0.02696],[1.95,0.02004],[2.1,0.01488],[2.25,0.01105],[2.4,0.008196],[2.55,0.006078],[2.7,0.004506],[2.85,0.00334],[3,0.002476]],"tone":"mute"},{"type":"segments","pairs":[[-2.4,0,-2.4,4.808]],"tone":"main","dashed":true},{"type":"dots","points":[[-2.4,4.808]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,0,0.6931]],"tone":"main","dashed":true},{"type":"dots","points":[[0,0.6931]],"tone":"main","big":true},{"type":"segments","pairs":[[2.4,0,2.4,0.2633]],"tone":"main","dashed":true},{"type":"dots","points":[[2.4,0.2633]],"tone":"main","big":true},{"type":"segments","pairs":[[2.4,0,2.4,0.008196]],"tone":"main","dashed":true},{"type":"dots","points":[[2.4,0.008196]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The question is masked: it adds nothing to either gain.","hi-Latn":"Sawaal par mask 0 hai: wo kisi gain mein kuch nahi jodta."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,"mute"],["mute",null,null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"0.250","tone":"second"}]},{"caption":{"en":"Token 1: new minus old is -0.50 for the picked answer and +0.40 for the other.","hi-Latn":"Token 1: new minus old chune hue ke liye -0.50 hai aur doosre ke liye +0.40."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","main",null,null,null],["mute","main",null,null,null],["mute","second",null,null,"mute"],["mute","second",null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[-0.5,0.4,-0.9],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"-0.90","tone":"main"},{"label":"Loss","value":"0.943","tone":"bad"},{"label":"Push","value":"0.305","tone":"second"}]},{"caption":{"en":"Token 2: new minus old is -0.20 for the picked answer and +0.60 for the other.","hi-Latn":"Token 2: new minus old chune hue ke liye -0.20 hai aur doosre ke liye +0.60."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","main",null,null],["mute","good","main",null,null],["mute","bad","second",null,"mute"],["mute","bad","second",null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[-0.7,1,-1.7],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"-1.70","tone":"main"},{"label":"Loss","value":"1.206","tone":"bad"},{"label":"Push","value":"0.350","tone":"second"}]},{"caption":{"en":"Token 3: new minus old is -0.70 for the picked answer and -0.10 for the other.","hi-Latn":"Token 3: new minus old chune hue ke liye -0.70 hai aur doosre ke liye -0.10."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","main",null],["mute","good","good","main",null],["mute","bad","bad","second","mute"],["mute","bad","bad","second","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[-1.4,0.9,-2.3],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"-2.30","tone":"main"},{"label":"Loss","value":"1.425","tone":"bad"},{"label":"Push","value":"0.380","tone":"second"}]},{"caption":{"en":"Token 4: the picked answer adds -0.10. The other answer has ended, its filling does not count.","hi-Latn":"Token 4: chuna hua jawaab -0.10 jodta hai. Doosra khatam ho chuka hai, uski filling nahi ginte."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","main"],["mute","good","good","good","main"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[-1.5,0.9,-2.4],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"-2.40","tone":"main"},{"label":"Loss","value":"1.463","tone":"bad"},{"label":"Push","value":"0.384","tone":"second"}]},{"caption":{"en":"The gap -2.40 gives loss 1.463. The curve falls here with slope 0.384: that is the push.","hi-Latn":"Gap -2.40 se loss 1.463 aata hai. Curve yahan 0.384 ke slope se girta hai: yahi push hai."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","good"],["mute","good","good","good","good"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"plot","x":[-3,3],"y":[0,6.5],"marks":[0,1,2],"xLabel":"gap h","yLabel":"loss","title":{"en":"The loss of this pair","hi-Latn":"Is pair ka loss"}}],"readouts":[{"label":"Gap h","value":"-2.40","tone":"main"},{"label":"Loss","value":"1.463","tone":"bad"},{"label":"Push","value":"0.384","tone":"second"}]}]},{"frames":[{"caption":{"en":"The question is masked: it adds nothing to either gain.","hi-Latn":"Sawaal par mask 0 hai: wo kisi gain mein kuch nahi jodta."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,"mute"],["mute",null,null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"1.000","tone":"second"}]},{"caption":{"en":"Token 1: new minus old is -0.50 for the picked answer and +0.40 for the other.","hi-Latn":"Token 1: new minus old chune hue ke liye -0.50 hai aur doosre ke liye +0.40."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","main",null,null,null],["mute","main",null,null,null],["mute","second",null,null,"mute"],["mute","second",null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[-0.5,0.4,-0.9],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"-0.90","tone":"main"},{"label":"Loss","value":"1.953","tone":"bad"},{"label":"Push","value":"1.716","tone":"second"}]},{"caption":{"en":"Token 2: new minus old is -0.20 for the picked answer and +0.60 for the other.","hi-Latn":"Token 2: new minus old chune hue ke liye -0.20 hai aur doosre ke liye +0.60."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","main",null,null],["mute","good","main",null,null],["mute","bad","second",null,"mute"],["mute","bad","second",null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[-0.7,1,-1.7],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"-1.70","tone":"main"},{"label":"Loss","value":"3.433","tone":"bad"},{"label":"Push","value":"1.935","tone":"second"}]},{"caption":{"en":"Token 3: new minus old is -0.70 for the picked answer and -0.10 for the other.","hi-Latn":"Token 3: new minus old chune hue ke liye -0.70 hai aur doosre ke liye -0.10."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","main",null],["mute","good","good","main",null],["mute","bad","bad","second","mute"],["mute","bad","bad","second","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[-1.4,0.9,-2.3],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"-2.30","tone":"main"},{"label":"Loss","value":"4.610","tone":"bad"},{"label":"Push","value":"1.980","tone":"second"}]},{"caption":{"en":"Token 4: the picked answer adds -0.10. The other answer has ended, its filling does not count.","hi-Latn":"Token 4: chuna hua jawaab -0.10 jodta hai. Doosra khatam ho chuka hai, uski filling nahi ginte."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","main"],["mute","good","good","good","main"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[-1.5,0.9,-2.4],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"-2.40","tone":"main"},{"label":"Loss","value":"4.808","tone":"bad"},{"label":"Push","value":"1.984","tone":"second"}]},{"caption":{"en":"The gap -2.40 gives loss 4.808. The curve falls here with slope 1.984: that is the push.","hi-Latn":"Gap -2.40 se loss 4.808 aata hai. Curve yahan 1.984 ke slope se girta hai: yahi push hai."},"panels":[{"type":"cells","rows":[["-2.40","-1.90","-1.10","-2.70","-0.70"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.40","-0.70","-1.00","-0.80","-3.80"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","good"],["mute","good","good","good","good"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"plot","x":[-3,3],"y":[0,6.5],"marks":[3,4,5],"xLabel":"gap h","yLabel":"loss","title":{"en":"The loss of this pair","hi-Latn":"Is pair ka loss"}}],"readouts":[{"label":"Gap h","value":"-2.40","tone":"main"},{"label":"Loss","value":"4.808","tone":"bad"},{"label":"Push","value":"1.984","tone":"second"}]}]},{"frames":[{"caption":{"en":"The question is masked: it adds nothing to either gain.","hi-Latn":"Sawaal par mask 0 hai: wo kisi gain mein kuch nahi jodta."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,"mute"],["mute",null,null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"0.250","tone":"second"}]},{"caption":{"en":"Token 1: new minus old is +0.00 for the picked answer and +0.00 for the other.","hi-Latn":"Token 1: new minus old chune hue ke liye +0.00 hai aur doosre ke liye +0.00."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","main",null,null,null],["mute","main",null,null,null],["mute","second",null,null,"mute"],["mute","second",null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"0.250","tone":"second"}]},{"caption":{"en":"Token 2: new minus old is +0.00 for the picked answer and +0.00 for the other.","hi-Latn":"Token 2: new minus old chune hue ke liye +0.00 hai aur doosre ke liye +0.00."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","main",null,null],["mute","good","main",null,null],["mute","bad","second",null,"mute"],["mute","bad","second",null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"0.250","tone":"second"}]},{"caption":{"en":"Token 3: new minus old is +0.00 for the picked answer and +0.00 for the other.","hi-Latn":"Token 3: new minus old chune hue ke liye +0.00 hai aur doosre ke liye +0.00."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","main",null],["mute","good","good","main",null],["mute","bad","bad","second","mute"],["mute","bad","bad","second","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"0.250","tone":"second"}]},{"caption":{"en":"Token 4: the picked answer adds +0.00. The other answer has ended, its filling does not count.","hi-Latn":"Token 4: chuna hua jawaab +0.00 jodta hai. Doosra khatam ho chuka hai, uski filling nahi ginte."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","main"],["mute","good","good","good","main"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"0.250","tone":"second"}]},{"caption":{"en":"The gap 0.00 gives loss 0.693. The curve falls here with slope 0.250: that is the push.","hi-Latn":"Gap 0.00 se loss 0.693 aata hai. Curve yahan 0.250 ke slope se girta hai: yahi push hai."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","good"],["mute","good","good","good","good"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"plot","x":[-3,3],"y":[0,6.5],"marks":[0,6,7],"xLabel":"gap h","yLabel":"loss","title":{"en":"The loss of this pair","hi-Latn":"Is pair ka loss"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"0.250","tone":"second"}]}]},{"frames":[{"caption":{"en":"The question is masked: it adds nothing to either gain.","hi-Latn":"Sawaal par mask 0 hai: wo kisi gain mein kuch nahi jodta."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,"mute"],["mute",null,null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"1.000","tone":"second"}]},{"caption":{"en":"Token 1: new minus old is +0.00 for the picked answer and +0.00 for the other.","hi-Latn":"Token 1: new minus old chune hue ke liye +0.00 hai aur doosre ke liye +0.00."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","main",null,null,null],["mute","main",null,null,null],["mute","second",null,null,"mute"],["mute","second",null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"1.000","tone":"second"}]},{"caption":{"en":"Token 2: new minus old is +0.00 for the picked answer and +0.00 for the other.","hi-Latn":"Token 2: new minus old chune hue ke liye +0.00 hai aur doosre ke liye +0.00."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","main",null,null],["mute","good","main",null,null],["mute","bad","second",null,"mute"],["mute","bad","second",null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"1.000","tone":"second"}]},{"caption":{"en":"Token 3: new minus old is +0.00 for the picked answer and +0.00 for the other.","hi-Latn":"Token 3: new minus old chune hue ke liye +0.00 hai aur doosre ke liye +0.00."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","main",null],["mute","good","good","main",null],["mute","bad","bad","second","mute"],["mute","bad","bad","second","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"1.000","tone":"second"}]},{"caption":{"en":"Token 4: the picked answer adds +0.00. The other answer has ended, its filling does not count.","hi-Latn":"Token 4: chuna hua jawaab +0.00 jodta hai. Doosra khatam ho chuka hai, uski filling nahi ginte."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","main"],["mute","good","good","good","main"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"1.000","tone":"second"}]},{"caption":{"en":"The gap 0.00 gives loss 0.693. The curve falls here with slope 1.000: that is the push.","hi-Latn":"Gap 0.00 se loss 0.693 aata hai. Curve yahan 1.000 ke slope se girta hai: yahi push hai."},"panels":[{"type":"cells","rows":[["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-2.10","-1.10","-1.60","-0.70","-3.00"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","good"],["mute","good","good","good","good"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"plot","x":[-3,3],"y":[0,6.5],"marks":[3,6,7],"xLabel":"gap h","yLabel":"loss","title":{"en":"The loss of this pair","hi-Latn":"Is pair ka loss"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"1.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"The question is masked: it adds nothing to either gain.","hi-Latn":"Sawaal par mask 0 hai: wo kisi gain mein kuch nahi jodta."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,"mute"],["mute",null,null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"0.250","tone":"second"}]},{"caption":{"en":"Token 1: new minus old is +0.50 for the picked answer and -0.40 for the other.","hi-Latn":"Token 1: new minus old chune hue ke liye +0.50 hai aur doosre ke liye -0.40."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","main",null,null,null],["mute","main",null,null,null],["mute","second",null,null,"mute"],["mute","second",null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0.5,-0.4,0.9],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.90","tone":"main"},{"label":"Loss","value":"0.493","tone":"bad"},{"label":"Push","value":"0.195","tone":"second"}]},{"caption":{"en":"Token 2: new minus old is +0.20 for the picked answer and -0.60 for the other.","hi-Latn":"Token 2: new minus old chune hue ke liye +0.20 hai aur doosre ke liye -0.60."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","main",null,null],["mute","good","main",null,null],["mute","bad","second",null,"mute"],["mute","bad","second",null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0.7,-1,1.7],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"1.70","tone":"main"},{"label":"Loss","value":"0.356","tone":"bad"},{"label":"Push","value":"0.150","tone":"second"}]},{"caption":{"en":"Token 3: new minus old is +0.70 for the picked answer and +0.10 for the other.","hi-Latn":"Token 3: new minus old chune hue ke liye +0.70 hai aur doosre ke liye +0.10."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","main",null],["mute","good","good","main",null],["mute","bad","bad","second","mute"],["mute","bad","bad","second","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[1.4,-0.9,2.3],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"2.30","tone":"main"},{"label":"Loss","value":"0.275","tone":"bad"},{"label":"Push","value":"0.120","tone":"second"}]},{"caption":{"en":"Token 4: the picked answer adds +0.10. The other answer has ended, its filling does not count.","hi-Latn":"Token 4: chuna hua jawaab +0.10 jodta hai. Doosra khatam ho chuka hai, uski filling nahi ginte."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","main"],["mute","good","good","good","main"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[1.5,-0.9,2.4],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"2.40","tone":"main"},{"label":"Loss","value":"0.263","tone":"bad"},{"label":"Push","value":"0.116","tone":"second"}]},{"caption":{"en":"The gap 2.40 gives loss 0.263. The curve falls here with slope 0.116: that is the push.","hi-Latn":"Gap 2.40 se loss 0.263 aata hai. Curve yahan 0.116 ke slope se girta hai: yahi push hai."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","good"],["mute","good","good","good","good"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"plot","x":[-3,3],"y":[0,6.5],"marks":[0,8,9],"xLabel":"gap h","yLabel":"loss","title":{"en":"The loss of this pair","hi-Latn":"Is pair ka loss"}}],"readouts":[{"label":"Gap h","value":"2.40","tone":"main"},{"label":"Loss","value":"0.263","tone":"bad"},{"label":"Push","value":"0.116","tone":"second"}]}]},{"frames":[{"caption":{"en":"The question is masked: it adds nothing to either gain.","hi-Latn":"Sawaal par mask 0 hai: wo kisi gain mein kuch nahi jodta."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,"mute"],["mute",null,null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0,0,0],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.00","tone":"main"},{"label":"Loss","value":"0.693","tone":"bad"},{"label":"Push","value":"1.000","tone":"second"}]},{"caption":{"en":"Token 1: new minus old is +0.50 for the picked answer and -0.40 for the other.","hi-Latn":"Token 1: new minus old chune hue ke liye +0.50 hai aur doosre ke liye -0.40."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","main",null,null,null],["mute","main",null,null,null],["mute","second",null,null,"mute"],["mute","second",null,null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0.5,-0.4,0.9],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"0.90","tone":"main"},{"label":"Loss","value":"0.153","tone":"bad"},{"label":"Push","value":"0.284","tone":"second"}]},{"caption":{"en":"Token 2: new minus old is +0.20 for the picked answer and -0.60 for the other.","hi-Latn":"Token 2: new minus old chune hue ke liye +0.20 hai aur doosre ke liye -0.60."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","main",null,null],["mute","good","main",null,null],["mute","bad","second",null,"mute"],["mute","bad","second",null,"mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[0.7,-1,1.7],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"1.70","tone":"main"},{"label":"Loss","value":"0.033","tone":"bad"},{"label":"Push","value":"0.065","tone":"second"}]},{"caption":{"en":"Token 3: new minus old is +0.70 for the picked answer and +0.10 for the other.","hi-Latn":"Token 3: new minus old chune hue ke liye +0.70 hai aur doosre ke liye +0.10."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","main",null],["mute","good","good","main",null],["mute","bad","bad","second","mute"],["mute","bad","bad","second","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[1.4,-0.9,2.3],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"2.30","tone":"main"},{"label":"Loss","value":"0.010","tone":"bad"},{"label":"Push","value":"0.020","tone":"second"}]},{"caption":{"en":"Token 4: the picked answer adds +0.10. The other answer has ended, its filling does not count.","hi-Latn":"Token 4: chuna hua jawaab +0.10 jodta hai. Doosra khatam ho chuka hai, uski filling nahi ginte."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","main"],["mute","good","good","good","main"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"bars","names":["picked","other","gap h"],"values":[1.5,-0.9,2.4],"range":[-2.6,2.6],"tones":["good","bad","main"],"title":{"en":"Gains so far","hi-Latn":"Ab tak ke gains"}}],"readouts":[{"label":"Gap h","value":"2.40","tone":"main"},{"label":"Loss","value":"0.008","tone":"bad"},{"label":"Push","value":"0.016","tone":"second"}]},{"caption":{"en":"The gap 2.40 gives loss 0.008. The curve falls here with slope 0.016: that is the push.","hi-Latn":"Gap 2.40 se loss 0.008 aata hai. Curve yahan 0.016 ke slope se girta hai: yahi push hai."},"panels":[{"type":"cells","rows":[["-1.80","-0.90","-0.70","-1.30","-0.50"],["-2.10","-1.40","-0.90","-2.00","-0.60"],["-1.80","-1.50","-2.20","-0.60","-2.20"],["-2.10","-1.10","-1.60","-0.70","-3.00"]],"tones":[["mute","good","good","good","good"],["mute","good","good","good","good"],["mute","bad","bad","bad","mute"],["mute","bad","bad","bad","mute"]],"rowNames":["picked, new","picked, old","other, new","other, old"],"colNames":["ask","t1","t2","t3","t4"],"title":{"en":"Log-probability of each token","hi-Latn":"Har token ki log-probability"}},{"type":"plot","x":[-3,3],"y":[0,6.5],"marks":[3,10,11],"xLabel":"gap h","yLabel":"loss","title":{"en":"The loss of this pair","hi-Latn":"Is pair ka loss"}}],"readouts":[{"label":"Gap h","value":"2.40","tone":"main"},{"label":"Loss","value":"0.008","tone":"bad"},{"label":"Push","value":"0.016","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does direct preference tuning compare, and what is the push on one pair?",
+    "back": "The gain of an answer is its log-probability under the new model minus that under the frozen old one, summed over answer tokens. With h the gap of the two gains, the loss is minus log sigmoid(beta h) and the push is beta times sigmoid(-beta h)."
+  },
+  "related": [
+    "ml-score-that-learns-from-pairs",
+    "ml-learn-only-agents-words",
+    "ml-two-other-ways-to-prefer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Behtar jawaab pasand karo, par purana model yaad rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n L beta` hai. Phir har pair ki chhe lines hain, `L` numbers ki: chune hue jawaab ka mask, new aur old log-probabilities; phir doosre jawaab ki wahi teen lines.",
+      "output_format": "Har case ke liye do lines: mean loss; phir `n` pushes. Sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ L ≤ 200`\n- `the sum of n · L over all cases ≤ 20000`\n- `0.01 ≤ beta ≤ 5, at most 2 decimals`\n- `-30 ≤ log-probability ≤ 0, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair hamesha hota hai. Jis jawaab ka mask poora 0 ho, uska gain 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle har jawaab ko ek number mein badlo, uska gain. Kis axis par jodna hai, aur jo jagah nahi ginni unka kya hoga?",
+        "Uske baad ek pair sirf ek number `h` hai. Loss `log(1 + exp(-beta * h))` hai, aur chain rule push mein ek factor aur laata hai.",
+        "Push `beta` guna `-beta * h` ka sigmoid hai. Loss aur us sigmoid ka log do terms ke log-sum se nikaalo, taaki badi power kabhi na leni pade."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jawaab ki jagahon par chalo, jo differences ginne hain unhe jodo, aur margin ke sign ke liye surakshit sigmoid ka roop lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Token axis par masked sums se saare pairs ke gains ek saath milte hain; margins ke ek array se log-sum wale roop mein loss aur push nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chuna hua jawaab 0.5 + 0.5 = 1 gain karta hai, doosra -1, isliye h 2 hai aur beta · h 1. Loss log(1 + exp(-1)) hai, push 0.5 · 0.268941."
+            },
+            {
+              "explanation": "Pair 1 mein dono gains 0 hain, isliye push beta ka aadha hai. Pair 2 mein new model galat taraf gaya: h -1.5 hai, loss 3.048587 aur push lagbhag poora beta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do jawaabon ki log-probabilities ki table, new aur old model ke hisaab se. Token dar token gini hui jagah chamakti hai aur teen bars badhte hain: har jawaab ka gain aur unka gap. Controls batate hain ki new model kitna hila hai aur beta kitna hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Direct preference tuning kiski tulna karti hai, aur ek pair par push kitna hota hai?",
+        "back": "Jawaab ka gain new model ki log-probability minus frozen old model ki hai, jawaab ke tokens par sum. h dono gains ka gap ho to loss sigmoid(beta h) ke log ka minus hai aur push beta guna sigmoid(-beta h)."
+      }
+    }
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-divide-by-one-less",
+  "version": 1,
+  "title": "What the spread rule gives on average",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1140,
+  "tags": {
+    "topics": [
+      "numpy",
+      "estimation",
+      "variance"
+    ],
+    "patterns": [
+      "closed-form",
+      "bias-of-an-estimator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic result on the bias of the sample variance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Estimating from data",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `N`, `n` and `c`; then the `N` values.",
+  "output_format": "For every case one line: the average of the guess, and that average minus the true spread, both with 8 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 50000, the sum of N over all cases ≤ 50000`\n- `1 ≤ n ≤ 1000000`\n- `-5 ≤ c ≤ 5 and n - c ≥ 1`\n- `-1000 ≤ value ≤ 1000, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": -5,
+      "max": 5,
+      "note": "n - c is at least 1"
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one slip and one draw. With one draw every guess is 0.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-drawn-mean.py"
+      },
+      "expect": "WA",
+      "why": "Treats the distances as if they were taken from the true mean, so it thinks that dividing by n is right on average."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-box-spread-one-less.py"
+      },
+      "expect": "WA",
+      "why": "Divides by N - 1 for the box too, but the box is the whole population and its spread is defined with N."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merges-equal-slips.py"
+      },
+      "expect": "WA",
+      "why": "Keeps each value once, although two slips with the same value are drawn twice as often."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 0\n0.0 10.0\n2 2 1\n0.0 10.0\n",
+          "expected": "12.50000000 -12.50000000\n25.00000000 0.00000000\n",
+          "explanation": "The true spread is 25. The 4 ways to draw have squared distances adding to 0, 50, 50 and 0. Divided by 2 they average 12.5, which is 12.5 too low; divided by 1 they average 25."
+        },
+        {
+          "input": "2\n3 4 2\n1.0 4.0 7.0\n3 1 0\n1.0 4.0 7.0\n",
+          "expected": "9.00000000 3.00000000\n0.00000000 -6.00000000\n",
+          "explanation": "The true spread is 6. Four draws divided by only 2 guess 9 on average, 3 too high. One draw is its own mean, so the guess is always 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n5.0\n",
+          "note": "one slip, one draw"
+        },
+        {
+          "input": "1\n1 6 1\n-3.5\n",
+          "note": "one slip drawn many times"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1000000 5\n-1000.0 1000.0\n2 1000000 -5\n-1000.0 1000.0\n",
+          "note": "the most draws and the largest values"
+        },
+        {
+          "input": "2\n3 6 5\n-1000.0 0.0 1000.0\n3 1 0\n-1000.0 0.0 1000.0\n",
+          "note": "the smallest divisor"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 0\n1.0 1.0 1.0 5.0\n",
+          "note": "equal values on different slips"
+        },
+        {
+          "input": "2\n5 4 0\n7.7 7.7 7.7 7.7 7.7\n5 4 3\n7.7 7.7 7.7 7.7 7.7\n",
+          "note": "every slip has the same value"
+        },
+        {
+          "input": "2\n2 3 -5\n2.0 6.0\n2 1 -5\n2.0 6.0\n",
+          "note": "a divisor larger than the number of draws"
+        },
+        {
+          "input": "1\n2 9 2\n-4.0 3.0\n",
+          "note": "more draws than slips"
+        },
+        {
+          "input": "1\n4 3 1\n999.7 999.8 999.9 1000.0\n",
+          "note": "a small spread far from 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          5,
+          "plain"
+        ],
+        [
+          12,
+          40,
+          4,
+          5,
+          "repeat"
+        ],
+        [
+          13,
+          40,
+          5,
+          4,
+          "shift"
+        ],
+        [
+          14,
+          40,
+          4,
+          6,
+          "near"
+        ],
+        [
+          15,
+          40,
+          6,
+          2,
+          "few"
+        ],
+        [
+          16,
+          30,
+          3,
+          7,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          1000000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          9,
+          "repeat"
+        ],
+        [
+          32,
+          60,
+          800,
+          12,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a box with the slips 0 and 2, and `n` = 2. There are only 4 ways to draw: write the sum of squared distances for each and take the average. Compare it with $\\sigma^2 = 1$.",
+    "The distances are measured from $\\bar{x}$, not from $\\mu$. Show that $\\sum (x_i - \\bar{x})^2 = \\sum (x_i - \\mu)^2 - n(\\bar{x} - \\mu)^2$ and take the average of each part.",
+    "The first part has average $n\\sigma^2$. The mean of `n` separate draws has variance $\\sigma^2 / n$, so the second part has average $\\sigma^2$. Divide what is left by $n - c$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n N^n)",
+      "space": "O(n)",
+      "summary": "Go through every ordered way to draw n slips, work out the guess of each, and take the plain average."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N)",
+      "space": "O(N)",
+      "summary": "The sum of squared distances from the drawn mean averages (n - 1) times the true spread, so the guess averages (n - 1) / (n - c) times it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A box with the slips 2, 4 and 9, drawn twice with the slip put back. A 3 by 3 table fills with the guess of each of the 9 ways; bars compare the average of the guesses so far with the true spread. A choice sets the divisor.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"divisor","kind":"choice","label":{"en":"Divide by","hi-Latn":"Kisse divide karein"},"values":["n + 1 = 3","n = 2","n - 1 = 1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Draws 2 and 2: squared distances add to 0.0, divided by 3 the guess is 0.00. ","hi-Latn":"Parchiyan 2 aur 2: squared doori ka sum 0.0, 3 se divide karke andaza 0.00. "},"panels":[{"type":"cells","rows":[["0.00",null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[0,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"0.00","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"1 of 9"}]},{"caption":{"en":"Draws 2 and 4: squared distances add to 2.0, divided by 3 the guess is 0.67. ","hi-Latn":"Parchiyan 2 aur 4: squared doori ka sum 2.0, 3 se divide karke andaza 0.67. "},"panels":[{"type":"cells","rows":[["0.00","0.67",null],[null,null,null],[null,null,null]],"tones":[["second","main",null],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[0.3333,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"0.33","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"2 of 9"}]},{"caption":{"en":"Draws 2 and 9: squared distances add to 24.5, divided by 3 the guess is 8.17. ","hi-Latn":"Parchiyan 2 aur 9: squared doori ka sum 24.5, 3 se divide karke andaza 8.17. "},"panels":[{"type":"cells","rows":[["0.00","0.67","8.17"],[null,null,null],[null,null,null]],"tones":[["second","second","main"],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[2.944,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"2.94","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"3 of 9"}]},{"caption":{"en":"Draws 4 and 2: squared distances add to 2.0, divided by 3 the guess is 0.67. ","hi-Latn":"Parchiyan 4 aur 2: squared doori ka sum 2.0, 3 se divide karke andaza 0.67. "},"panels":[{"type":"cells","rows":[["0.00","0.67","8.17"],["0.67",null,null],[null,null,null]],"tones":[["second","second","second"],["main",null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[2.375,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"2.38","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"4 of 9"}]},{"caption":{"en":"Draws 4 and 4: squared distances add to 0.0, divided by 3 the guess is 0.00. ","hi-Latn":"Parchiyan 4 aur 4: squared doori ka sum 0.0, 3 se divide karke andaza 0.00. "},"panels":[{"type":"cells","rows":[["0.00","0.67","8.17"],["0.67","0.00",null],[null,null,null]],"tones":[["second","second","second"],["second","main",null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[1.9,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"1.90","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"5 of 9"}]},{"caption":{"en":"Draws 4 and 9: squared distances add to 12.5, divided by 3 the guess is 4.17. ","hi-Latn":"Parchiyan 4 aur 9: squared doori ka sum 12.5, 3 se divide karke andaza 4.17. "},"panels":[{"type":"cells","rows":[["0.00","0.67","8.17"],["0.67","0.00","4.17"],[null,null,null]],"tones":[["second","second","second"],["second","second","main"],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[2.278,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"2.28","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"6 of 9"}]},{"caption":{"en":"Draws 9 and 2: squared distances add to 24.5, divided by 3 the guess is 8.17. ","hi-Latn":"Parchiyan 9 aur 2: squared doori ka sum 24.5, 3 se divide karke andaza 8.17. "},"panels":[{"type":"cells","rows":[["0.00","0.67","8.17"],["0.67","0.00","4.17"],["8.17",null,null]],"tones":[["second","second","second"],["second","second","second"],["main",null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[3.119,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"3.12","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"7 of 9"}]},{"caption":{"en":"Draws 9 and 4: squared distances add to 12.5, divided by 3 the guess is 4.17. ","hi-Latn":"Parchiyan 9 aur 4: squared doori ka sum 12.5, 3 se divide karke andaza 4.17. "},"panels":[{"type":"cells","rows":[["0.00","0.67","8.17"],["0.67","0.00","4.17"],["8.17","4.17",null]],"tones":[["second","second","second"],["second","second","second"],["second","main",null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[3.25,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"3.25","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"8 of 9"}]},{"caption":{"en":"Draws 9 and 9: squared distances add to 0.0, divided by 3 the guess is 0.00. All 9 ways: average 2.89, truth 8.67.","hi-Latn":"Parchiyan 9 aur 9: squared doori ka sum 0.0, 3 se divide karke andaza 0.00. Saare 9 tareeke: average 2.89, sach 8.67."},"panels":[{"type":"cells","rows":[["0.00","0.67","8.17"],["0.67","0.00","4.17"],["8.17","4.17","0.00"]],"tones":[["second","second","second"],["second","second","second"],["second","second","main"]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[2.889,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"2.89","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"9 of 9"}]}]},{"frames":[{"caption":{"en":"Draws 2 and 2: squared distances add to 0.0, divided by 2 the guess is 0.00. ","hi-Latn":"Parchiyan 2 aur 2: squared doori ka sum 0.0, 2 se divide karke andaza 0.00. "},"panels":[{"type":"cells","rows":[["0.00",null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[0,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"0.00","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"1 of 9"}]},{"caption":{"en":"Draws 2 and 4: squared distances add to 2.0, divided by 2 the guess is 1.00. ","hi-Latn":"Parchiyan 2 aur 4: squared doori ka sum 2.0, 2 se divide karke andaza 1.00. "},"panels":[{"type":"cells","rows":[["0.00","1.00",null],[null,null,null],[null,null,null]],"tones":[["second","main",null],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[0.5,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"0.50","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"2 of 9"}]},{"caption":{"en":"Draws 2 and 9: squared distances add to 24.5, divided by 2 the guess is 12.25. ","hi-Latn":"Parchiyan 2 aur 9: squared doori ka sum 24.5, 2 se divide karke andaza 12.25. "},"panels":[{"type":"cells","rows":[["0.00","1.00","12.25"],[null,null,null],[null,null,null]],"tones":[["second","second","main"],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[4.417,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"4.42","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"3 of 9"}]},{"caption":{"en":"Draws 4 and 2: squared distances add to 2.0, divided by 2 the guess is 1.00. ","hi-Latn":"Parchiyan 4 aur 2: squared doori ka sum 2.0, 2 se divide karke andaza 1.00. "},"panels":[{"type":"cells","rows":[["0.00","1.00","12.25"],["1.00",null,null],[null,null,null]],"tones":[["second","second","second"],["main",null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[3.562,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"3.56","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"4 of 9"}]},{"caption":{"en":"Draws 4 and 4: squared distances add to 0.0, divided by 2 the guess is 0.00. ","hi-Latn":"Parchiyan 4 aur 4: squared doori ka sum 0.0, 2 se divide karke andaza 0.00. "},"panels":[{"type":"cells","rows":[["0.00","1.00","12.25"],["1.00","0.00",null],[null,null,null]],"tones":[["second","second","second"],["second","main",null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[2.85,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"2.85","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"5 of 9"}]},{"caption":{"en":"Draws 4 and 9: squared distances add to 12.5, divided by 2 the guess is 6.25. ","hi-Latn":"Parchiyan 4 aur 9: squared doori ka sum 12.5, 2 se divide karke andaza 6.25. "},"panels":[{"type":"cells","rows":[["0.00","1.00","12.25"],["1.00","0.00","6.25"],[null,null,null]],"tones":[["second","second","second"],["second","second","main"],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[3.417,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"3.42","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"6 of 9"}]},{"caption":{"en":"Draws 9 and 2: squared distances add to 24.5, divided by 2 the guess is 12.25. ","hi-Latn":"Parchiyan 9 aur 2: squared doori ka sum 24.5, 2 se divide karke andaza 12.25. "},"panels":[{"type":"cells","rows":[["0.00","1.00","12.25"],["1.00","0.00","6.25"],["12.25",null,null]],"tones":[["second","second","second"],["second","second","second"],["main",null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[4.679,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"4.68","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"7 of 9"}]},{"caption":{"en":"Draws 9 and 4: squared distances add to 12.5, divided by 2 the guess is 6.25. ","hi-Latn":"Parchiyan 9 aur 4: squared doori ka sum 12.5, 2 se divide karke andaza 6.25. "},"panels":[{"type":"cells","rows":[["0.00","1.00","12.25"],["1.00","0.00","6.25"],["12.25","6.25",null]],"tones":[["second","second","second"],["second","second","second"],["second","main",null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[4.875,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"4.88","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"8 of 9"}]},{"caption":{"en":"Draws 9 and 9: squared distances add to 0.0, divided by 2 the guess is 0.00. All 9 ways: average 4.33, truth 8.67.","hi-Latn":"Parchiyan 9 aur 9: squared doori ka sum 0.0, 2 se divide karke andaza 0.00. Saare 9 tareeke: average 4.33, sach 8.67."},"panels":[{"type":"cells","rows":[["0.00","1.00","12.25"],["1.00","0.00","6.25"],["12.25","6.25","0.00"]],"tones":[["second","second","second"],["second","second","second"],["second","second","main"]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[4.333,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"4.33","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"9 of 9"}]}]},{"frames":[{"caption":{"en":"Draws 2 and 2: squared distances add to 0.0, divided by 1 the guess is 0.00. ","hi-Latn":"Parchiyan 2 aur 2: squared doori ka sum 0.0, 1 se divide karke andaza 0.00. "},"panels":[{"type":"cells","rows":[["0.00",null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[0,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"0.00","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"1 of 9"}]},{"caption":{"en":"Draws 2 and 4: squared distances add to 2.0, divided by 1 the guess is 2.00. ","hi-Latn":"Parchiyan 2 aur 4: squared doori ka sum 2.0, 1 se divide karke andaza 2.00. "},"panels":[{"type":"cells","rows":[["0.00","2.00",null],[null,null,null],[null,null,null]],"tones":[["second","main",null],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[1,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"1.00","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"2 of 9"}]},{"caption":{"en":"Draws 2 and 9: squared distances add to 24.5, divided by 1 the guess is 24.50. ","hi-Latn":"Parchiyan 2 aur 9: squared doori ka sum 24.5, 1 se divide karke andaza 24.50. "},"panels":[{"type":"cells","rows":[["0.00","2.00","24.50"],[null,null,null],[null,null,null]],"tones":[["second","second","main"],[null,null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[8.833,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"8.83","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"3 of 9"}]},{"caption":{"en":"Draws 4 and 2: squared distances add to 2.0, divided by 1 the guess is 2.00. ","hi-Latn":"Parchiyan 4 aur 2: squared doori ka sum 2.0, 1 se divide karke andaza 2.00. "},"panels":[{"type":"cells","rows":[["0.00","2.00","24.50"],["2.00",null,null],[null,null,null]],"tones":[["second","second","second"],["main",null,null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[7.125,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"7.12","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"4 of 9"}]},{"caption":{"en":"Draws 4 and 4: squared distances add to 0.0, divided by 1 the guess is 0.00. ","hi-Latn":"Parchiyan 4 aur 4: squared doori ka sum 0.0, 1 se divide karke andaza 0.00. "},"panels":[{"type":"cells","rows":[["0.00","2.00","24.50"],["2.00","0.00",null],[null,null,null]],"tones":[["second","second","second"],["second","main",null],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[5.7,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"5.70","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"5 of 9"}]},{"caption":{"en":"Draws 4 and 9: squared distances add to 12.5, divided by 1 the guess is 12.50. ","hi-Latn":"Parchiyan 4 aur 9: squared doori ka sum 12.5, 1 se divide karke andaza 12.50. "},"panels":[{"type":"cells","rows":[["0.00","2.00","24.50"],["2.00","0.00","12.50"],[null,null,null]],"tones":[["second","second","second"],["second","second","main"],[null,null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[6.833,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"6.83","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"6 of 9"}]},{"caption":{"en":"Draws 9 and 2: squared distances add to 24.5, divided by 1 the guess is 24.50. ","hi-Latn":"Parchiyan 9 aur 2: squared doori ka sum 24.5, 1 se divide karke andaza 24.50. "},"panels":[{"type":"cells","rows":[["0.00","2.00","24.50"],["2.00","0.00","12.50"],["24.50",null,null]],"tones":[["second","second","second"],["second","second","second"],["main",null,null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[9.357,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"9.36","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"7 of 9"}]},{"caption":{"en":"Draws 9 and 4: squared distances add to 12.5, divided by 1 the guess is 12.50. ","hi-Latn":"Parchiyan 9 aur 4: squared doori ka sum 12.5, 1 se divide karke andaza 12.50. "},"panels":[{"type":"cells","rows":[["0.00","2.00","24.50"],["2.00","0.00","12.50"],["24.50","12.50",null]],"tones":[["second","second","second"],["second","second","second"],["second","main",null]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[9.75,8.667],"range":[0,14],"tones":["main","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"9.75","tone":"main"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"8 of 9"}]},{"caption":{"en":"Draws 9 and 9: squared distances add to 0.0, divided by 1 the guess is 0.00. All 9 ways: average 8.67, truth 8.67.","hi-Latn":"Parchiyan 9 aur 9: squared doori ka sum 0.0, 1 se divide karke andaza 0.00. Saare 9 tareeke: average 8.67, sach 8.67."},"panels":[{"type":"cells","rows":[["0.00","2.00","24.50"],["2.00","0.00","12.50"],["24.50","12.50","0.00"]],"tones":[["second","second","second"],["second","second","second"],["second","second","main"]],"rowNames":["1st: 2","1st: 4","1st: 9"],"colNames":["2nd: 2","2nd: 4","2nd: 9"],"title":{"en":"Guess for each way to draw","hi-Latn":"Har tareeke ka andaza"}},{"type":"bars","names":["average so far","true spread"],"values":[8.667,8.667],"range":[0,14],"tones":["good","third"],"title":{"en":"Average against the truth","hi-Latn":"Average aur sach"}}],"readouts":[{"label":"Average so far","value":"8.67","tone":"good"},{"label":"True spread","value":"8.67","tone":"third"},{"label":"Ways seen","value":"9 of 9"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the sum of squared distances from the sample mean give on average, for n draws with replacement?",
+    "back": "(n - 1) times the true variance. Dividing by n - 1 is right on average; dividing by n guesses too low, by the variance over n."
+  },
+  "related": [
+    "ml-most-likely-setting",
+    "ml-average-fever-error-bar",
+    "ml-divisor-with-least-error"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Spread ka rule average mein kya deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `N`, `n` aur `c`; phir `N` values.",
+      "output_format": "Har case ke liye ek line: andaze ka average, aur wo average minus true spread, dono 8 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 50000, the sum of N over all cases ≤ 50000`\n- `1 ≤ n ≤ 1000000`\n- `-5 ≤ c ≤ 5 and n - c ≥ 1`\n- `-1000 ≤ value ≤ 1000, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek parchi aur ek draw hamesha hota hai. Ek draw ho to har andaza 0 hai.",
+        "floating": "Dono numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aisa box lo jisme parchiyan 0 aur 2 hain, aur `n` = 2. Nikalne ke sirf 4 tareeke hain: har ek ka squared doori ka sum likho aur average lo. Use $\\sigma^2 = 1$ se milao.",
+        "Dooriyan $\\bar{x}$ se naapi gayi hain, $\\mu$ se nahi. Dikhao ki $\\sum (x_i - \\bar{x})^2 = \\sum (x_i - \\mu)^2 - n(\\bar{x} - \\mu)^2$ aur har hisse ka average lo.",
+        "Pehle hisse ka average $n\\sigma^2$ hai. `n` alag draws ke mean ka variance $\\sigma^2 / n$ hai, isliye doosre hisse ka average $\\sigma^2$ hai. Jo bacha use $n - c$ se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "n parchiyan nikalne ke har ordered tareeke par jao, har ek ka andaza nikalo, aur seedha average lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Nikale hue mean se squared doori ke sum ka average (n - 1) times true spread hai, isliye andaze ka average uska (n - 1) / (n - c) guna hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "True spread 25 hai. Nikalne ke 4 tareekon mein squared doori ke sums 0, 50, 50 aur 0 hain. 2 se divide karke average 12.5 hai, yaani 12.5 kam; 1 se divide karke average 25 hai."
+            },
+            {
+              "explanation": "True spread 6 hai. Chaar draws ko sirf 2 se divide karne par andaza average mein 9 hai, 3 zyada. Ek draw apna hi mean hota hai, isliye andaza hamesha 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek box jisme parchiyan 2, 4 aur 9 hain, do baar nikali jaati hain, parchi wapas daal kar. 3 by 3 table mein 9 tareekon ke andaze bharte hain; bars ab tak ke average ko true spread se milate hain. Ek choice divisor tay karti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "n draws (wapas daal kar) mein sample mean se squared doori ka sum average mein kya deta hai?",
+        "back": "(n - 1) times true variance. n - 1 se divide karna average mein sahi hai; n se divide karne par andaza variance / n jitna kam hota hai."
+      }
+    }
+  }
+}

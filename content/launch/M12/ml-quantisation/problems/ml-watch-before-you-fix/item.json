@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-watch-before-you-fix",
+  "version": 1,
+  "title": "Watch first, then fix the range",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quantisation",
+      "calibration"
+    ],
+    "patterns": [
+      "running-average",
+      "percentile"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic calibration of activation ranges by min-max, moving average and percentile.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Quantisation",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `k`, `n`, `u`, `b`, `m` and `p`: `k` batches of `n` values, `u` unseen values. Then come `k` lines with `n` values each, and one line with the `u` unseen values.",
+  "output_format": "For every case three lines, one for each way: `lo`, `hi`, the scale and the share cut off, with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ n, u ≤ 60000`\n- `the sum of k * n + u over all cases ≤ 80000`\n- `2 ≤ b ≤ 8`\n- `0 ≤ m ≤ 0.99, 0 ≤ p ≤ 49, at most 2 decimals`\n- `every value is from -1000 to 1000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of k * n + u is at most 80000"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.99"
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 49
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one batch, one value in it and one unseen value.",
+    "ties": "A value on the end of the range, up to 1e-9 beyond it, is not cut off.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Gives the new batch the weight m and the past 1 - m, so one odd batch moves the range far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-not-held.py"
+      },
+      "expect": "WA",
+      "why": "Does not widen the range, so a layer whose values are all positive gets a ruler without 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-counts-as-cut.py"
+      },
+      "expect": "WA",
+      "why": "Counts a value that lies exactly on the end of the range as cut off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-widens-every-batch.py"
+      },
+      "expect": "WA",
+      "why": "Widens each batch to hold 0 before the moving average, so batches on different sides of 0 pull the range too wide."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 5 2 0.50 20.00\n-1.000 2.000\n-3.000 4.000\n-2.000 12.000\n-2.500 1.000 6.000 8.000 13.000\n",
+          "expected": "-3.000000000 12.000000000 5.000000000 0.200000000\n-2.000000000 7.500000000 3.166666667 0.600000000\n-2.000000000 4.000000000 2.000000000 0.800000000\n",
+          "explanation": "The average goes -1, -2, -2 below and 2, 3, 7.5 above. For the percentile the six values are sorted; 20 percent of 5 is place 1, so it runs from -2 to 4. The wide all-time range cuts only 13, the percentile range cuts all but 1."
+        },
+        {
+          "input": "1\n1 3 2 2 0.90 25.00\n6.000 -4.000 0.000\n-3.000 5.000\n",
+          "expected": "-4.000000000 6.000000000 3.333333333 0.000000000\n-4.000000000 6.000000000 3.333333333 0.000000000\n-2.000000000 3.000000000 1.666666667 1.000000000\n",
+          "explanation": "With one batch the average is that batch's own range. The 25th percentile sits at place 0.5, halfway from -4 to 0, and the 75th halfway from 0 to 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 8 0.90 1.00\n2.500\n3.000\n",
+          "note": "one value seen, one unseen"
+        },
+        {
+          "input": "1\n1 1 1 2 0.00 0.00\n0.000\n0.000\n",
+          "note": "one zero: the scale is 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 8 0.99 49.00\n-1000.000 1000.000\n500.000 -500.000\n1000.000 -1000.000 0.000\n",
+          "note": "largest values, m and p at their largest"
+        },
+        {
+          "input": "1\n3 2 4 2 0.00 0.00\n-9.000 9.000\n-5.000 5.000\n-1.000 1.000\n0.500 1.500 8.000 -9.500\n",
+          "note": "m and p at 0: only the last batch counts for the average"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 4 4 0.90 10.00\n5.000 6.000 7.000\n5.500 8.000 6.100\n4.000 7.700 0.200 9.000\n",
+          "note": "every value is positive: lo is 0"
+        },
+        {
+          "input": "1\n2 3 4 4 0.90 10.00\n-5.000 -6.000 -7.000\n-5.500 -8.000 -6.100\n-4.000 -7.700 -0.200 -9.000\n",
+          "note": "every value is negative: hi is 0"
+        },
+        {
+          "input": "1\n1 2 4 3 0.50 0.00\n-2.000 2.000\n-2.000 2.000 2.001 -2.001\n",
+          "note": "unseen values exactly on the ends"
+        },
+        {
+          "input": "1\n6 2 3 5 0.90 5.00\n0.700 -0.100\n0.700 -0.100\n0.700 -0.100\n0.700 -0.100\n0.700 -0.100\n0.700 -0.100\n0.700 -0.100 0.701\n",
+          "note": "equal batches: rounding noise in the average must not cut a value"
+        },
+        {
+          "input": "1\n4 2 5 6 0.75 25.00\n3.000 4.000\n-6.000 -5.000\n2.000 7.000\n-3.000 -1.000\n-2.000 -5.500 3.500 4.100 0.000\n",
+          "note": "batches on different sides of 0, more batches than values in one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          20,
+          "bell"
+        ],
+        [
+          13,
+          30,
+          12,
+          "pos"
+        ],
+        [
+          14,
+          30,
+          16,
+          "neg"
+        ],
+        [
+          15,
+          40,
+          10,
+          "same"
+        ],
+        [
+          16,
+          40,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          80000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          8000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "sides"
+        ],
+        [
+          32,
+          60,
+          600,
+          "spike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First write only the three pairs `lo` and `hi`. Everything after that is the same for all three.",
+    "For the moving average you need one smallest and one largest value for each batch, so take them along the right axis; then walk over the batches in order.",
+    "Widen only at the very end, never inside the moving average. Count the cut values with two comparisons on the whole array and take the mean."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * n * log(k * n) + u)",
+      "space": "O(k * n)",
+      "summary": "Follow the three rules word by word with lists: running minimum and maximum, a loop over batches, and a sorted list for the percentiles."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k * n * log(k * n) + u)",
+      "space": "O(k * n + u)",
+      "summary": "Take minimum and maximum along each row once, fold the rows' values into the moving average, ask for both percentiles of the pooled values, and count the cut values with whole-array comparisons."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight batches of values arrive one after another as columns of dots; batch 4 holds one odd high value. Three pairs of lines show the range each way has chosen so far, and bars show how wide they are.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"odd","kind":"choice","label":{"en":"The odd value","hi-Latn":"Ajeeb value"},"values":["4","8","12"],"start":2}],"marks":[{"type":"dots","points":[[1,0.6342],[1,1.96],[1,1.825],[1,0.08969],[1,0.302],[1,0.07262],[1,1.17],[1,0.5439],[1,1.347],[1,-1.247],[1,2.167],[1,0.5036]],"tone":"mute"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[1.4,-1.247]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[1.4,2.167]],"tone":"second"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[1.4,-1.247]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[1.4,2.167]],"tone":"main"},{"type":"line","points":[[0.6,-0.5214],[1,-0.5214],[1.4,-0.5214]],"tone":"third","dashed":true},{"type":"line","points":[[0.6,2.053],[1,2.053],[1.4,2.053]],"tone":"third","dashed":true},{"type":"dots","points":[[2,1.28],[2,0.4634],[2,0.2209],[2,1.063],[2,1.425],[2,0.3975],[2,0.4472],[2,1.286],[2,-0.2703],[2,-0.9144],[2,0.995],[2,-0.07057]],"tone":"mute"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.247],[2.4,-1.247]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[2.4,2.167]],"tone":"second"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.181],[2.4,-1.181]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[2.4,2.018]],"tone":"main"},{"type":"line","points":[[0.6,-0.5214],[1,-0.5214],[2,-0.8178],[2.4,-0.8178]],"tone":"third","dashed":true},{"type":"line","points":[[0.6,2.053],[1,2.053],[2,1.939],[2.4,1.939]],"tone":"third","dashed":true},{"type":"dots","points":[[3,-1.32],[3,-0.2141],[3,0.1324],[3,-0.5932],[3,-0.8925],[3,0.6366],[3,1.497],[3,0.3669],[3,-0.1436],[3,0.985],[3,1.317],[3,0.3]],"tone":"mute"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.247],[3,-1.32],[3.4,-1.32]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[3.4,2.167]],"tone":"second"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.181],[3,-1.209],[3.4,-1.209]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[3.4,1.914]],"tone":"main"},{"type":"line","points":[[0.6,-0.5214],[1,-0.5214],[2,-0.8178],[3,-0.9976],[3.4,-0.9976]],"tone":"third","dashed":true},{"type":"line","points":[[0.6,2.053],[1,2.053],[2,1.939],[3,1.858],[3.4,1.858]],"tone":"third","dashed":true},{"type":"dots","points":[[4,1.145],[4,1.643],[4,0.393],[4,-0.2135],[4,0.9477],[4,0.8475],[4,4],[4,-0.6846],[4,-0.06161],[4,-0.2382],[4,-1.134],[4,0.7264]],"tone":"mute"},{"type":"dots","points":[[4,4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.247],[3,-1.32],[4,-1.32],[4.4,-1.32]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,4],[4.4,4]],"tone":"second"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.181],[3,-1.209],[4,-1.194],[4.4,-1.194]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,2.331],[4.4,2.331]],"tone":"main"},{"type":"line","points":[[0.6,-0.5214],[1,-0.5214],[2,-0.8178],[3,-0.9976],[4,-1.057],[4.4,-1.057]],"tone":"third","dashed":true},{"type":"line","points":[[0.6,2.053],[1,2.053],[2,1.939],[3,1.858],[4,1.912],[4.4,1.912]],"tone":"third","dashed":true},{"type":"dots","points":[[5,1.128],[5,-0.1388],[5,1.986],[5,1.422],[5,1.227],[5,1.002],[5,1.556],[5,-0.732],[5,1.214],[5,1.203],[5,-1.168],[5,0.947]],"tone":"mute"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.247],[3,-1.32],[4,-1.32],[5,-1.32],[5.4,-1.32]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,4],[5,4],[5.4,4]],"tone":"second"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.181],[3,-1.209],[4,-1.194],[5,-1.189],[5.4,-1.189]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,2.331],[5,2.262],[5.4,2.262]],"tone":"main"},{"type":"line","points":[[0.6,-0.5214],[1,-0.5214],[2,-0.8178],[3,-0.9976],[4,-1.057],[5,-1.136],[5.4,-1.136]],"tone":"third","dashed":true},{"type":"line","points":[[0.6,2.053],[1,2.053],[2,1.939],[3,1.858],[4,1.912],[5,1.961],[5.4,1.961]],"tone":"third","dashed":true},{"type":"dots","points":[[6,0.3496],[6,1.382],[6,0.1609],[6,0.5818],[6,0.9429],[6,-0.2763],[6,1.199],[6,0.495],[6,1.092],[6,0.07816],[6,1.686],[6,1.205]],"tone":"mute"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.247],[3,-1.32],[4,-1.32],[5,-1.32],[6,-1.32],[6.4,-1.32]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,4],[5,4],[6,4],[6.4,4]],"tone":"second"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.181],[3,-1.209],[4,-1.194],[5,-1.189],[6,-1.006],[6.4,-1.006]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,2.331],[5,2.262],[6,2.147],[6.4,2.147]],"tone":"main"},{"type":"line","points":[[0.6,-0.5214],[1,-0.5214],[2,-0.8178],[3,-0.9976],[4,-1.057],[5,-1.136],[6,-1.013],[6.4,-1.013]],"tone":"third","dashed":true},{"type":"line","points":[[0.6,2.053],[1,2.053],[2,1.939],[3,1.858],[4,1.912],[5,1.961],[6,1.885],[6.4,1.885]],"tone":"third","dashed":true},{"type":"dots","points":[[7,0.422],[7,1.232],[7,1.86],[7,2.391],[7,-0.9736],[7,1.483],[7,1.065],[7,0.5061],[7,-0.4067],[7,1.857],[7,-0.6617],[7,1.167]],"tone":"mute"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.247],[3,-1.32],[4,-1.32],[5,-1.32],[6,-1.32],[7,-1.32],[7.4,-1.32]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,4],[5,4],[6,4],[7,4],[7.4,4]],"tone":"second"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.181],[3,-1.209],[4,-1.194],[5,-1.189],[6,-1.006],[7,-0.9996],[7.4,-0.9996]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,2.331],[5,2.262],[6,2.147],[7,2.196],[7.4,2.196]],"tone":"main"},{"type":"line","points":[[0.6,-0.5214],[1,-0.5214],[2,-0.8178],[3,-0.9976],[4,-1.057],[5,-1.136],[6,-1.013],[7,-0.9647],[7.4,-0.9647]],"tone":"third","dashed":true},{"type":"line","points":[[0.6,2.053],[1,2.053],[2,1.939],[3,1.858],[4,1.912],[5,1.961],[6,1.885],[7,1.945],[7.4,1.945]],"tone":"third","dashed":true},{"type":"dots","points":[[8,1.902],[8,-0.9997],[8,0.2975],[8,-0.7092],[8,0.8441],[8,2.114],[8,2.624],[8,-1.178],[8,0.02505],[8,1.304],[8,2.179],[8,1.021]],"tone":"mute"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.247],[3,-1.32],[4,-1.32],[5,-1.32],[6,-1.32],[7,-1.32],[8,-1.32],[8.4,-1.32]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,4],[5,4],[6,4],[7,4],[8,4],[8.4,4]],"tone":"second"},{"type":"line","points":[[0.6,-1.247],[1,-1.247],[2,-1.181],[3,-1.209],[4,-1.194],[5,-1.189],[6,-1.006],[7,-0.9996],[8,-1.035],[8.4,-1.035]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,2.331],[5,2.262],[6,2.147],[7,2.196],[8,2.281],[8.4,2.281]],"tone":"main"},{"type":"line","points":[[0.6,-0.5214],[1,-0.5214],[2,-0.8178],[3,-0.9976],[4,-1.057],[5,-1.136],[6,-1.013],[7,-0.9647],[8,-1.033],[8.4,-1.033]],"tone":"third","dashed":true},{"type":"line","points":[[0.6,2.053],[1,2.053],[2,1.939],[3,1.858],[4,1.912],[5,1.961],[6,1.885],[7,1.945],[8,2.127],[8.4,2.127]],"tone":"third","dashed":true},{"type":"dots","points":[[4,1.145],[4,1.643],[4,0.393],[4,-0.2135],[4,0.9477],[4,0.8475],[4,8],[4,-0.6846],[4,-0.06161],[4,-0.2382],[4,-1.134],[4,0.7264]],"tone":"mute"},{"type":"dots","points":[[4,8]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,8],[4.4,8]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.131],[4.4,3.131]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,8],[5,8],[5.4,8]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.131],[5,2.902],[5.4,2.902]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,8],[5,8],[6,8],[6.4,8]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.131],[5,2.902],[6,2.659],[6.4,2.659]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,8],[5,8],[6,8],[7,8],[7.4,8]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.131],[5,2.902],[6,2.659],[7,2.605],[7.4,2.605]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,8],[5,8],[6,8],[7,8],[8,8],[8.4,8]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.131],[5,2.902],[6,2.659],[7,2.605],[8,2.609],[8.4,2.609]],"tone":"main"},{"type":"dots","points":[[4,1.145],[4,1.643],[4,0.393],[4,-0.2135],[4,0.9477],[4,0.8475],[4,12],[4,-0.6846],[4,-0.06161],[4,-0.2382],[4,-1.134],[4,0.7264]],"tone":"mute"},{"type":"dots","points":[[4,12]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,12],[4.4,12]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.931],[4.4,3.931]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,12],[5,12],[5.4,12]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.931],[5,3.542],[5.4,3.542]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,12],[5,12],[6,12],[6.4,12]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.931],[5,3.542],[6,3.171],[6.4,3.171]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,12],[5,12],[6,12],[7,12],[7.4,12]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.931],[5,3.542],[6,3.171],[7,3.015],[7.4,3.015]],"tone":"main"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.167],[3,2.167],[4,12],[5,12],[6,12],[7,12],[8,12],[8.4,12]],"tone":"second"},{"type":"line","points":[[0.6,2.167],[1,2.167],[2,2.018],[3,1.914],[4,3.931],[5,3.542],[6,3.171],[7,3.015],[8,2.937],[8.4,2.937]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"After batch 1 the upper ends are 2.2 (all-time), 2.2 (average) and 2.1 (percentile).","hi-Latn":"Batch 1 ke baad upar ke sire 2.2 (all-time), 2.2 (average) aur 2.1 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,1,2,3,4,5,6],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.414,3.414,2.574],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.25 to 2.17","tone":"second"},{"label":"average","value":"-1.25 to 2.17","tone":"main"},{"label":"percentile","value":"-0.52 to 2.05","tone":"third"}]},{"caption":{"en":"After batch 2 the upper ends are 2.2 (all-time), 2.0 (average) and 1.9 (percentile).","hi-Latn":"Batch 2 ke baad upar ke sire 2.2 (all-time), 2.0 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,8,9,10,11,12,13],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.414,3.199,2.757],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.25 to 2.17","tone":"second"},{"label":"average","value":"-1.18 to 2.02","tone":"main"},{"label":"percentile","value":"-0.82 to 1.94","tone":"third"}]},{"caption":{"en":"After batch 3 the upper ends are 2.2 (all-time), 1.9 (average) and 1.9 (percentile).","hi-Latn":"Batch 3 ke baad upar ke sire 2.2 (all-time), 1.9 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,15,16,17,18,19,20],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.487,3.123,2.856],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 2.17","tone":"second"},{"label":"average","value":"-1.21 to 1.91","tone":"main"},{"label":"percentile","value":"-1.00 to 1.86","tone":"third"}]},{"caption":{"en":"Batch 4 holds the odd value 4. All-time jumps to 4.0, the average only moves to 2.3, the percentile stands at 1.9.","hi-Latn":"Batch 4 mein ajeeb value 4 hai. All-time 4.0 par koodta hai, average sirf 2.3 tak jaata hai, percentile 1.9 par hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,21,22,23,24,25,26,27,28],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[5.32,3.525,2.97],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 4.00","tone":"second"},{"label":"average","value":"-1.19 to 2.33","tone":"main"},{"label":"percentile","value":"-1.06 to 1.91","tone":"third"}]},{"caption":{"en":"After batch 5 the upper ends are 4.0 (all-time), 2.3 (average) and 2.0 (percentile).","hi-Latn":"Batch 5 ke baad upar ke sire 4.0 (all-time), 2.3 (average) aur 2.0 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,21,29,22,30,31,32,33,34,35],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[5.32,3.451,3.097],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 4.00","tone":"second"},{"label":"average","value":"-1.19 to 2.26","tone":"main"},{"label":"percentile","value":"-1.14 to 1.96","tone":"third"}]},{"caption":{"en":"After batch 6 the upper ends are 4.0 (all-time), 2.1 (average) and 1.9 (percentile).","hi-Latn":"Batch 6 ke baad upar ke sire 4.0 (all-time), 2.1 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,21,29,36,22,37,38,39,40,41,42],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[5.32,3.153,2.899],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 4.00","tone":"second"},{"label":"average","value":"-1.01 to 2.15","tone":"main"},{"label":"percentile","value":"-1.01 to 1.89","tone":"third"}]},{"caption":{"en":"After batch 7 the upper ends are 4.0 (all-time), 2.2 (average) and 1.9 (percentile).","hi-Latn":"Batch 7 ke baad upar ke sire 4.0 (all-time), 2.2 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,21,29,36,43,22,44,45,46,47,48,49],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[5.32,3.195,2.909],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 4.00","tone":"second"},{"label":"average","value":"-1.00 to 2.20","tone":"main"},{"label":"percentile","value":"-0.96 to 1.94","tone":"third"}]},{"caption":{"en":"After batch 8 the upper ends are 4.0 (all-time), 2.3 (average) and 2.1 (percentile).","hi-Latn":"Batch 8 ke baad upar ke sire 4.0 (all-time), 2.3 (average) aur 2.1 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,21,29,36,43,50,22,51,52,53,54,55,56],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[5.32,3.317,3.161],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 4.00","tone":"second"},{"label":"average","value":"-1.04 to 2.28","tone":"main"},{"label":"percentile","value":"-1.03 to 2.13","tone":"third"}]}]},{"frames":[{"caption":{"en":"After batch 1 the upper ends are 2.2 (all-time), 2.2 (average) and 2.1 (percentile).","hi-Latn":"Batch 1 ke baad upar ke sire 2.2 (all-time), 2.2 (average) aur 2.1 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,1,2,3,4,5,6],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.414,3.414,2.574],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.25 to 2.17","tone":"second"},{"label":"average","value":"-1.25 to 2.17","tone":"main"},{"label":"percentile","value":"-0.52 to 2.05","tone":"third"}]},{"caption":{"en":"After batch 2 the upper ends are 2.2 (all-time), 2.0 (average) and 1.9 (percentile).","hi-Latn":"Batch 2 ke baad upar ke sire 2.2 (all-time), 2.0 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,8,9,10,11,12,13],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.414,3.199,2.757],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.25 to 2.17","tone":"second"},{"label":"average","value":"-1.18 to 2.02","tone":"main"},{"label":"percentile","value":"-0.82 to 1.94","tone":"third"}]},{"caption":{"en":"After batch 3 the upper ends are 2.2 (all-time), 1.9 (average) and 1.9 (percentile).","hi-Latn":"Batch 3 ke baad upar ke sire 2.2 (all-time), 1.9 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,15,16,17,18,19,20],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.487,3.123,2.856],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 2.17","tone":"second"},{"label":"average","value":"-1.21 to 1.91","tone":"main"},{"label":"percentile","value":"-1.00 to 1.86","tone":"third"}]},{"caption":{"en":"Batch 4 holds the odd value 8. All-time jumps to 8.0, the average only moves to 3.1, the percentile stands at 1.9.","hi-Latn":"Batch 4 mein ajeeb value 8 hai. All-time 8.0 par koodta hai, average sirf 3.1 tak jaata hai, percentile 1.9 par hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,57,58,23,59,25,60,27,28],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[9.32,4.325,2.97],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 8.00","tone":"second"},{"label":"average","value":"-1.19 to 3.13","tone":"main"},{"label":"percentile","value":"-1.06 to 1.91","tone":"third"}]},{"caption":{"en":"After batch 5 the upper ends are 8.0 (all-time), 2.9 (average) and 2.0 (percentile).","hi-Latn":"Batch 5 ke baad upar ke sire 8.0 (all-time), 2.9 (average) aur 2.0 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,57,29,58,30,61,32,62,34,35],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[9.32,4.091,3.097],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 8.00","tone":"second"},{"label":"average","value":"-1.19 to 2.90","tone":"main"},{"label":"percentile","value":"-1.14 to 1.96","tone":"third"}]},{"caption":{"en":"After batch 6 the upper ends are 8.0 (all-time), 2.7 (average) and 1.9 (percentile).","hi-Latn":"Batch 6 ke baad upar ke sire 8.0 (all-time), 2.7 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,57,29,36,58,37,63,39,64,41,42],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[9.32,3.665,2.899],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 8.00","tone":"second"},{"label":"average","value":"-1.01 to 2.66","tone":"main"},{"label":"percentile","value":"-1.01 to 1.89","tone":"third"}]},{"caption":{"en":"After batch 7 the upper ends are 8.0 (all-time), 2.6 (average) and 1.9 (percentile).","hi-Latn":"Batch 7 ke baad upar ke sire 8.0 (all-time), 2.6 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,57,29,36,43,58,44,65,46,66,48,49],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[9.32,3.605,2.909],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 8.00","tone":"second"},{"label":"average","value":"-1.00 to 2.61","tone":"main"},{"label":"percentile","value":"-0.96 to 1.94","tone":"third"}]},{"caption":{"en":"After batch 8 the upper ends are 8.0 (all-time), 2.6 (average) and 2.1 (percentile).","hi-Latn":"Batch 8 ke baad upar ke sire 8.0 (all-time), 2.6 (average) aur 2.1 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,57,29,36,43,50,58,51,67,53,68,55,56],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[9.32,3.644,3.161],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 8.00","tone":"second"},{"label":"average","value":"-1.04 to 2.61","tone":"main"},{"label":"percentile","value":"-1.03 to 2.13","tone":"third"}]}]},{"frames":[{"caption":{"en":"After batch 1 the upper ends are 2.2 (all-time), 2.2 (average) and 2.1 (percentile).","hi-Latn":"Batch 1 ke baad upar ke sire 2.2 (all-time), 2.2 (average) aur 2.1 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,1,2,3,4,5,6],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.414,3.414,2.574],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.25 to 2.17","tone":"second"},{"label":"average","value":"-1.25 to 2.17","tone":"main"},{"label":"percentile","value":"-0.52 to 2.05","tone":"third"}]},{"caption":{"en":"After batch 2 the upper ends are 2.2 (all-time), 2.0 (average) and 1.9 (percentile).","hi-Latn":"Batch 2 ke baad upar ke sire 2.2 (all-time), 2.0 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,8,9,10,11,12,13],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.414,3.199,2.757],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.25 to 2.17","tone":"second"},{"label":"average","value":"-1.18 to 2.02","tone":"main"},{"label":"percentile","value":"-0.82 to 1.94","tone":"third"}]},{"caption":{"en":"After batch 3 the upper ends are 2.2 (all-time), 1.9 (average) and 1.9 (percentile).","hi-Latn":"Batch 3 ke baad upar ke sire 2.2 (all-time), 1.9 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,15,16,17,18,19,20],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[3.487,3.123,2.856],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 2.17","tone":"second"},{"label":"average","value":"-1.21 to 1.91","tone":"main"},{"label":"percentile","value":"-1.00 to 1.86","tone":"third"}]},{"caption":{"en":"Batch 4 holds the odd value 12. All-time jumps to 12.0, the average only moves to 3.9, the percentile stands at 1.9.","hi-Latn":"Batch 4 mein ajeeb value 12 hai. All-time 12.0 par koodta hai, average sirf 3.9 tak jaata hai, percentile 1.9 par hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,69,70,23,71,25,72,27,28],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[13.32,5.125,2.97],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 12.00","tone":"second"},{"label":"average","value":"-1.19 to 3.93","tone":"main"},{"label":"percentile","value":"-1.06 to 1.91","tone":"third"}]},{"caption":{"en":"After batch 5 the upper ends are 12.0 (all-time), 3.5 (average) and 2.0 (percentile).","hi-Latn":"Batch 5 ke baad upar ke sire 12.0 (all-time), 3.5 (average) aur 2.0 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,69,29,70,30,73,32,74,34,35],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[13.32,4.731,3.097],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 12.00","tone":"second"},{"label":"average","value":"-1.19 to 3.54","tone":"main"},{"label":"percentile","value":"-1.14 to 1.96","tone":"third"}]},{"caption":{"en":"After batch 6 the upper ends are 12.0 (all-time), 3.2 (average) and 1.9 (percentile).","hi-Latn":"Batch 6 ke baad upar ke sire 12.0 (all-time), 3.2 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,69,29,36,70,37,75,39,76,41,42],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[13.32,4.177,2.899],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 12.00","tone":"second"},{"label":"average","value":"-1.01 to 3.17","tone":"main"},{"label":"percentile","value":"-1.01 to 1.89","tone":"third"}]},{"caption":{"en":"After batch 7 the upper ends are 12.0 (all-time), 3.0 (average) and 1.9 (percentile).","hi-Latn":"Batch 7 ke baad upar ke sire 12.0 (all-time), 3.0 (average) aur 1.9 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,69,29,36,43,70,44,77,46,78,48,49],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[13.32,4.015,2.909],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 12.00","tone":"second"},{"label":"average","value":"-1.00 to 3.01","tone":"main"},{"label":"percentile","value":"-0.96 to 1.94","tone":"third"}]},{"caption":{"en":"After batch 8 the upper ends are 12.0 (all-time), 2.9 (average) and 2.1 (percentile).","hi-Latn":"Batch 8 ke baad upar ke sire 12.0 (all-time), 2.9 (average) aur 2.1 (percentile) hain."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-3,13],"marks":[0,7,14,69,29,36,43,50,70,51,79,53,80,55,56],"xLabel":"batch","yLabel":"value","title":{"en":"Values and the three ranges","hi-Latn":"Values aur teeno ranges"}},{"type":"bars","names":["all-time","average","percentile"],"values":[13.32,3.972,3.161],"range":[0,16],"tones":["second","main","third"],"title":{"en":"Width of the range","hi-Latn":"Range ki chaudai"}}],"readouts":[{"label":"all-time","value":"-1.32 to 12.00","tone":"second"},{"label":"average","value":"-1.04 to 2.94","tone":"main"},{"label":"percentile","value":"-1.03 to 2.13","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Three ways to choose an activation range from calibration batches: what does each do with one odd value?",
+    "back": "All-time min-max keeps it for ever, so the marks lie far apart. A moving average forgets it slowly. A percentile hardly sees it, and cuts off a small share of real values as its price."
+  },
+  "related": [
+    "ml-ruler-of-256-marks",
+    "ml-centred-or-shifted-ruler",
+    "ml-cut-tails-or-lose-detail"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle dekho, phir range tay karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `k`, `n`, `u`, `b`, `m` aur `p` hain: `n` values wale `k` batches, aur `u` unseen values. Phir `k` lines aati hain, har ek mein `n` values, aur ek line mein `u` unseen values.",
+      "output_format": "Har case ke liye teen lines, har tareeke ki ek: `lo`, `hi`, scale aur cut off hissa, 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ n, u ≤ 60000`\n- `the sum of k * n + u over all cases ≤ 80000`\n- `2 ≤ b ≤ 8`\n- `0 ≤ m ≤ 0.99, 0 ≤ p ≤ 49, at most 2 decimals`\n- `every value is from -1000 to 1000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek batch, usme ek value aur ek unseen value hamesha hoti hai.",
+        "ties": "Jo value range ke sire par hai, ya usse 1e-9 tak hi bahar hai, wo cut off nahi hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle sirf teeno jode `lo` aur `hi` likho. Uske baad ka sab kuch teeno ke liye ek jaisa hai.",
+        "Moving average ke liye har batch ki ek sabse chhoti aur ek sabse badi value chahiye, isliye unhe sahi axis par lo; phir batches par kram se chalo.",
+        "Range ko sirf bilkul ant mein badhao, moving average ke andar kabhi nahi. Cut off values ko poore array par do comparisons se gino aur mean lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno rules ko lists ke saath shabd ba shabd chalao: chalta hua minimum aur maximum, batches par loop, aur percentiles ke liye sorted list."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ka minimum aur maximum ek baar lo, unhe moving average mein milao, saari values ke dono percentiles lo, aur cut off values ko poore array ke comparisons se gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Average neeche -1, -2, -2 chalta hai aur upar 2, 3, 7.5. Percentile ke liye chhe values sort hoti hain; 5 ka 20 percent jagah 1 hai, isliye wo -2 se 4 tak hai. Chaudi all-time range sirf 13 ko kaatti hai, percentile range 1 ko chhod kar sabko."
+            },
+            {
+              "explanation": "Ek hi batch ho to average usi batch ki range hai. 25th percentile jagah 0.5 par hai, -4 aur 0 ke theek beech, aur 75th 0 aur 6 ke theek beech."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Values ke aath batches ek ke baad ek dots ke columns ban kar aate hain; batch 4 mein ek ajeeb oonchi value hai. Lines ke teen jode dikhate hain ki har tareeke ne ab tak kaunsi range chuni hai, aur bars unki chaudai dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Calibration batches se activation range chunne ke teen tareeke: har ek ajeeb value ke saath kya karta hai?",
+        "back": "All-time min-max use hamesha rakhta hai, isliye nishaan door door hote hain. Moving average use dheere dheere bhoolta hai. Percentile use mushkil se dekhta hai, aur keemat mein asli values ka chhota hissa kaat deta hai."
+      }
+    }
+  }
+}

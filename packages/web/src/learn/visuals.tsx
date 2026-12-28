@@ -12,6 +12,8 @@ import type { LearnMedia as ServedMedia, TextLanguage, VisualSummary } from "../
 import { useLearn } from "./context.tsx";
 import { useVisual, type VisualOwner } from "./data.tsx";
 import type { Tri } from "./screens.ts";
+import { cutMaths } from "./maths-find.ts";
+import { MathsPlace } from "./maths-place.tsx";
 import { langOf, useTextLang } from "./text-lang.ts";
 import "./visuals.css";
 
@@ -392,6 +394,18 @@ function embedsOf(sources: RichSources): Embeds {
   };
 }
 
+/** A page's embeds with a text's formulas beside them; a formula alone in its paragraph keeps the paragraph. */
+function withMaths({ maths, key: prefix }: ReturnType<typeof cutMaths>, own: Embeds | undefined): Embeds {
+  return {
+    ...own,
+    media: (key, inline) => {
+      const piece = key.startsWith(prefix) ? maths[Number(key.slice(prefix.length))] : undefined;
+      if (piece === undefined) return own?.media?.(key, inline) ?? null;
+      return inline || piece.block ? <MathsPlace {...piece} /> : <p><MathsPlace {...piece} /></p>;
+    },
+  };
+}
+
 /** A code block's action (lane 3D's "Run" on a lesson's code), as the brand Markdown takes it. */
 export type CodeAction = (code: { readonly language: string; readonly text: string }) => ReactNode;
 
@@ -402,14 +416,18 @@ export interface RichTextProps extends Omit<MarkdownProps, "embeds"> {
 
 /**
  * Learn's content: the brand Markdown with the page's dry runs and pictures (`RichSourcesProvider`). Outside a
- * provider no marker names anything, so each draws nothing (never a raw marker).
+ * provider no marker names anything, so each draws nothing (never a raw marker). Its formulas (`$…$`, `$$…$$`,
+ * maths-find.ts) are cut out after the markers are read, under keys no picture of the text has, and drawn as MathML by
+ * a chunk of their own (maths-place.tsx); a text with no formula is drawn as it always was.
  */
 export function RichText({ source, codeAction, ...rest }: RichTextProps) {
   const sources = useRichSources();
   const text = useMemo(() => (sources === null ? withMarkerAlt(source, { visuals: [] }, "en") : loneVisuals(source, sources.visuals, sources.lang)), [source, sources]);
-  const embeds = useMemo(() => (sources === null ? undefined : embedsOf(sources)), [sources]);
+  const own = useMemo(() => (sources === null ? undefined : embedsOf(sources)), [sources]);
+  const cut = useMemo(() => (text.includes("$") ? cutMaths(text) : null), [text]);
+  const embeds = useMemo(() => (cut === null || cut.maths.length === 0 ? own : withMaths(cut, own)), [cut, own]);
   const action = codeAction === undefined ? {} : { codeAction };
-  return <Markdown {...rest} {...action} source={text} {...(embeds === undefined ? {} : { embeds })} />;
+  return <Markdown {...rest} {...action} source={cut?.md ?? text} {...(embeds === undefined ? {} : { embeds })} />;
 }
 
 /** The characters core's `markdownEscaped` puts a backslash before (content-markers.ts `MARKDOWN_SPECIAL`). */

@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hide-phones-in-old-ads",
+  "version": 1,
+  "title": "Black out the numbers in old ads",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1220,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-privacy",
+      "text-cleaning"
+    ],
+    "patterns": [
+      "scanning",
+      "maximal-runs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the common idea of masking personal details such as phone numbers and e-mail addresses in text before training.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of ads. Each ad starts with a line holding `k`, then its `k` lines follow.",
+  "output_format": "For every ad its `k` masked lines, then one line with two numbers: the e-mails and the phones masked in the whole ad.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 500`\n- `each line has 1 to 300 printable ASCII characters other than < and >, no space at its start or end, and no two spaces together`\n- `the sum of k over all ads ≤ 20000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum over all ads is at most 20000"
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line with nothing to mask is printed as it is, and the counts are 0 0.",
+    "ties": "E-mails are found first, so the digits inside an e-mail are never a phone."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ten-digits-anywhere.py"
+      },
+      "expect": "WA",
+      "why": "Looks for ten digits anywhere, so a piece of a longer account number is taken for a phone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-full-stop.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the dots at the end of the run, so an address that ends a sentence gets an empty last piece and is not masked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-plus-ninety-one.py"
+      },
+      "expect": "WA",
+      "why": "Knows only the 10-digit form, so a number written with +91 in front stays in the text."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2\nRoom to let near Lal Bagh call 9845012345\nWrite to rent.desk@citypost.in for details\n",
+          "expected": "Room to let near Lal Bagh call <PHONE>\nWrite to <EMAIL> for details\n1 1\n",
+          "explanation": "9845012345 is a run of exactly 10 digits starting with 9. In rent.desk@citypost.in there is one @, and citypost.in gives the two clean pieces citypost and in."
+        },
+        {
+          "input": "2\n1\nLedger no 5123456789 kept at the office\n1\nMail anil_k@post.co.in or ask Ravi\n",
+          "expected": "Ledger no 5123456789 kept at the office\n0 0\nMail <EMAIL> or ask Ravi\n1 0\n",
+          "explanation": "In ad 1 the run has 10 digits but starts with 5, so it is not a phone. In ad 2 the part after @ gives post, co and in, all clean, and the _ before @ is allowed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\na\n",
+          "note": "one character"
+        },
+        {
+          "input": "1\n1\n7000000000\n",
+          "note": "one phone and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\n600000000 6000000000 60000000000 600000000000\n1\n0123456789 1123456789 2123456789 3123456789 4123456789 5123456789 6123456789 7123456789 8123456789 9123456789\n",
+          "note": "9, 10, 11 and 12 digits starting with 6, and 10 digits starting with 0 to 9"
+        },
+        {
+          "input": "1\n2\na@b.c\n9999999999 8888888888 7777777777 6666666666 9999999999 8888888888 7777777777 6666666666\n",
+          "note": "the shortest e-mail and a long line of phones"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\nWrite to ram@shop.in.\nOr to sita@mail.co.in... today\n(desk@paper.org)\n",
+          "note": "addresses that end a sentence, with one or more dots, and inside brackets"
+        },
+        {
+          "input": "1\n6\na@b@c.in\nram@localhost\nram@shop..in\nram@my_shop.com\n@shop.in\nram@.in\n",
+          "note": "almost e-mails: two @, no dot after @, empty pieces, an underscore after @, nothing before @"
+        },
+        {
+          "input": "1\n5\ncall +919876543210 now\ncall +91987654321 now\ncall +929876543210 now\ncall 919876543210 now\ncall +9876543210 now\n",
+          "note": "+91 phones, a +91 with a short number, +92, 91 without a plus, a plus with 10 digits"
+        },
+        {
+          "input": "1\n4\nph9876543210 Tel:8765432109\n9876543210/8765432109 and 98765432108765432109\nravi9876543210@post.in\n12345-9876543210-67\n",
+          "note": "digits glued to letters and to other numbers, and a phone inside an e-mail"
+        },
+        {
+          "input": "1\n2\na/c 123498765432 and 7123456789012\npin 560001 phone 080 2345 6789\n",
+          "note": "an account number of 12 digits and a phone of 13 digits are left alone"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          "dense"
+        ],
+        [
+          13,
+          40,
+          6,
+          "clean"
+        ],
+        [
+          14,
+          40,
+          8,
+          "dense"
+        ],
+        [
+          15,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          10,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          40,
+          500,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "dense"
+        ],
+        [
+          32,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work on maximal runs, not on pieces of them: a 12-digit account number has a 10-digit piece inside, but it is not a phone.",
+    "For an e-mail, first take off the dots at the end of the run; a sentence often ends right after an address.",
+    "A `+91` phone is one digit run of 12 digits with a `+` just before it; check that case before the 10-digit one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length of the line)",
+      "space": "O(length of the line)",
+      "summary": "Walk the line character by character twice, once building address runs and once building digit runs, and test each run against the rules by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length of the line)",
+      "space": "O(length of the line)",
+      "summary": "Two regular-expression passes over maximal runs: one replaces each address run that passes the e-mail rules, the next looks at each digit run with the sign before it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One small ad is shown word by word on top, and the cleaned line grows below it. Each step looks at one run of letters or digits, says why it is or is not an e-mail or a phone, and masks it when it is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ad","kind":"choice","label":{"en":"Ad","hi-Latn":"Ad"},"values":["Tuition ad","Shop ad","Lost dog"],"start":0}],"marks":[{"type":"rects","boxes":[[0,1.2,5,1.8]],"tone":"main","labels":["Maths"]},{"type":"rects","boxes":[[6,1.2,13,1.8]],"tone":"mute","labels":["tuition"]},{"type":"rects","boxes":[[14,1.2,18,1.8]],"tone":"mute","labels":["call"]},{"type":"rects","boxes":[[19,1.2,29,1.8]],"tone":"mute","labels":["9012345678"]},{"type":"rects","boxes":[[30,1.2,32,1.8]],"tone":"mute","labels":["or"]},{"type":"rects","boxes":[[33,1.2,37,1.8]],"tone":"mute","labels":["mail"]},{"type":"rects","boxes":[[38,1.2,56,1.8]],"tone":"mute","labels":["guru.ji@vidya.org."]},{"type":"rects","boxes":[[0,0.2,5,0.8]],"tone":"mute","labels":["Maths"]},{"type":"rects","boxes":[[0,1.2,5,1.8]],"tone":"mute","labels":["Maths"]},{"type":"rects","boxes":[[6,1.2,13,1.8]],"tone":"main","labels":["tuition"]},{"type":"rects","boxes":[[6,0.2,13,0.8]],"tone":"mute","labels":["tuition"]},{"type":"rects","boxes":[[14,1.2,18,1.8]],"tone":"main","labels":["call"]},{"type":"rects","boxes":[[14,0.2,18,0.8]],"tone":"mute","labels":["call"]},{"type":"rects","boxes":[[19,1.2,29,1.8]],"tone":"main","labels":["9012345678"]},{"type":"rects","boxes":[[19,0.2,29,0.8]],"tone":"good","labels":["[PHONE]"]},{"type":"rects","boxes":[[30,1.2,32,1.8]],"tone":"main","labels":["or"]},{"type":"rects","boxes":[[30,0.2,32,0.8]],"tone":"mute","labels":["or"]},{"type":"rects","boxes":[[33,1.2,37,1.8]],"tone":"main","labels":["mail"]},{"type":"rects","boxes":[[33,0.2,37,0.8]],"tone":"mute","labels":["mail"]},{"type":"rects","boxes":[[38,1.2,56,1.8]],"tone":"main","labels":["guru.ji@vidya.org."]},{"type":"rects","boxes":[[38,0.2,56,0.8]],"tone":"good","labels":["[EMAIL]."]},{"type":"rects","boxes":[[0,1.2,4,1.8]],"tone":"main","labels":["Bank"]},{"type":"rects","boxes":[[5,1.2,8,1.8]],"tone":"mute","labels":["a/c"]},{"type":"rects","boxes":[[9,1.2,21,1.8]],"tone":"mute","labels":["123498765432"]},{"type":"rects","boxes":[[22,1.2,27,1.8]],"tone":"mute","labels":["phone"]},{"type":"rects","boxes":[[28,1.2,41,1.8]],"tone":"mute","labels":["+919988776655"]},{"type":"rects","boxes":[[42,1.2,44,1.8]],"tone":"mute","labels":["or"]},{"type":"rects","boxes":[[45,1.2,55,1.8]],"tone":"mute","labels":["5550001111"]},{"type":"rects","boxes":[[0,0.2,4,0.8]],"tone":"mute","labels":["Bank"]},{"type":"rects","boxes":[[0,1.2,4,1.8]],"tone":"mute","labels":["Bank"]},{"type":"rects","boxes":[[5,1.2,8,1.8]],"tone":"main","labels":["a/c"]},{"type":"rects","boxes":[[5,0.2,8,0.8]],"tone":"mute","labels":["a/c"]},{"type":"rects","boxes":[[9,1.2,21,1.8]],"tone":"main","labels":["123498765432"]},{"type":"rects","boxes":[[9,0.2,21,0.8]],"tone":"second","labels":["123498765432"]},{"type":"rects","boxes":[[22,1.2,27,1.8]],"tone":"main","labels":["phone"]},{"type":"rects","boxes":[[22,0.2,27,0.8]],"tone":"mute","labels":["phone"]},{"type":"rects","boxes":[[28,1.2,41,1.8]],"tone":"main","labels":["+919988776655"]},{"type":"rects","boxes":[[28,0.2,41,0.8]],"tone":"good","labels":["[PHONE]"]},{"type":"rects","boxes":[[42,1.2,44,1.8]],"tone":"main","labels":["or"]},{"type":"rects","boxes":[[42,0.2,44,0.8]],"tone":"mute","labels":["or"]},{"type":"rects","boxes":[[45,1.2,55,1.8]],"tone":"main","labels":["5550001111"]},{"type":"rects","boxes":[[45,0.2,55,0.8]],"tone":"second","labels":["5550001111"]},{"type":"rects","boxes":[[0,1.2,5,1.8]],"tone":"main","labels":["Brown"]},{"type":"rects","boxes":[[6,1.2,9,1.8]],"tone":"mute","labels":["dog"]},{"type":"rects","boxes":[[10,1.2,14,1.8]],"tone":"mute","labels":["lost"]},{"type":"rects","boxes":[[15,1.2,19,1.8]],"tone":"mute","labels":["ring"]},{"type":"rects","boxes":[[20,1.2,25,1.8]],"tone":"mute","labels":["87654"]},{"type":"rects","boxes":[[26,1.2,31,1.8]],"tone":"mute","labels":["32109"]},{"type":"rects","boxes":[[32,1.2,34,1.8]],"tone":"mute","labels":["or"]},{"type":"rects","boxes":[[35,1.2,45,1.8]],"tone":"mute","labels":["bholu@home"]},{"type":"rects","boxes":[[0,0.2,5,0.8]],"tone":"mute","labels":["Brown"]},{"type":"rects","boxes":[[0,1.2,5,1.8]],"tone":"mute","labels":["Brown"]},{"type":"rects","boxes":[[6,1.2,9,1.8]],"tone":"main","labels":["dog"]},{"type":"rects","boxes":[[6,0.2,9,0.8]],"tone":"mute","labels":["dog"]},{"type":"rects","boxes":[[10,1.2,14,1.8]],"tone":"main","labels":["lost"]},{"type":"rects","boxes":[[10,0.2,14,0.8]],"tone":"mute","labels":["lost"]},{"type":"rects","boxes":[[15,1.2,19,1.8]],"tone":"main","labels":["ring"]},{"type":"rects","boxes":[[15,0.2,19,0.8]],"tone":"mute","labels":["ring"]},{"type":"rects","boxes":[[20,1.2,25,1.8]],"tone":"main","labels":["87654"]},{"type":"rects","boxes":[[20,0.2,25,0.8]],"tone":"second","labels":["87654"]},{"type":"rects","boxes":[[26,1.2,31,1.8]],"tone":"main","labels":["32109"]},{"type":"rects","boxes":[[26,0.2,31,0.8]],"tone":"second","labels":["32109"]},{"type":"rects","boxes":[[32,1.2,34,1.8]],"tone":"main","labels":["or"]},{"type":"rects","boxes":[[32,0.2,34,0.8]],"tone":"mute","labels":["or"]},{"type":"rects","boxes":[[35,1.2,45,1.8]],"tone":"main","labels":["bholu@home"]},{"type":"rects","boxes":[[35,0.2,45,0.8]],"tone":"second","labels":["bholu@home"]}],"scenes":[{"frames":[{"caption":{"en":"'Maths' is only letters: nothing to mask.","hi-Latn":"'Maths' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,57],"y":[0,2],"marks":[0,1,2,3,4,5,6,7],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'tuition' is only letters: nothing to mask.","hi-Latn":"'tuition' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,57],"y":[0,2],"marks":[8,9,2,3,4,5,6,7,10],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'call' is only letters: nothing to mask.","hi-Latn":"'call' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,57],"y":[0,2],"marks":[8,1,11,3,4,5,6,7,10,12],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'9012345678' is 10 digits from 9: a phone.","hi-Latn":"'9012345678' 9 se 10 digits: phone."},"panels":[{"type":"plot","x":[0,57],"y":[0,2],"marks":[8,1,2,13,4,5,6,7,10,12,14],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"1","tone":"good"}]},{"caption":{"en":"'or' is only letters: nothing to mask.","hi-Latn":"'or' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,57],"y":[0,2],"marks":[8,1,2,3,15,5,6,7,10,12,14,16],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"1","tone":"good"}]},{"caption":{"en":"'mail' is only letters: nothing to mask.","hi-Latn":"'mail' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,57],"y":[0,2],"marks":[8,1,2,3,4,17,6,7,10,12,14,16,18],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"1","tone":"good"}]},{"caption":{"en":"'guru.ji@vidya.org.' is an e-mail: one @ and 2 clean pieces after it.","hi-Latn":"'guru.ji@vidya.org.' e-mail hai: ek @ aur uske baad 2 saaf tukde."},"panels":[{"type":"plot","x":[0,57],"y":[0,2],"marks":[8,1,2,3,4,5,19,7,10,12,14,16,18,20],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"1","tone":"good"},{"label":"Phones","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"'Bank' is only letters: nothing to mask.","hi-Latn":"'Bank' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,56],"y":[0,2],"marks":[21,22,23,24,25,26,27,28],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'a/c' is only letters: nothing to mask.","hi-Latn":"'a/c' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,56],"y":[0,2],"marks":[29,30,23,24,25,26,27,28,31],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'123498765432' is a run of 12 digits starting 1: not a phone.","hi-Latn":"'123498765432' 12 digits ki run, 1 se shuru: phone nahi."},"panels":[{"type":"plot","x":[0,56],"y":[0,2],"marks":[29,22,32,24,25,26,27,28,31,33],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'phone' is only letters: nothing to mask.","hi-Latn":"'phone' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,56],"y":[0,2],"marks":[29,22,23,34,25,26,27,28,31,33,35],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'+919988776655' is + with 12 digits from 91: a phone.","hi-Latn":"'+919988776655' + ke saath 91 se 12 digits: phone."},"panels":[{"type":"plot","x":[0,56],"y":[0,2],"marks":[29,22,23,24,36,26,27,28,31,33,35,37],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"1","tone":"good"}]},{"caption":{"en":"'or' is only letters: nothing to mask.","hi-Latn":"'or' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,56],"y":[0,2],"marks":[29,22,23,24,25,38,27,28,31,33,35,37,39],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"1","tone":"good"}]},{"caption":{"en":"'5550001111' is a run of 10 digits starting 5: not a phone.","hi-Latn":"'5550001111' 10 digits ki run, 5 se shuru: phone nahi."},"panels":[{"type":"plot","x":[0,56],"y":[0,2],"marks":[29,22,23,24,25,26,40,28,31,33,35,37,39,41],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"'Brown' is only letters: nothing to mask.","hi-Latn":"'Brown' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,46],"y":[0,2],"marks":[42,43,44,45,46,47,48,49,50],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'dog' is only letters: nothing to mask.","hi-Latn":"'dog' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,46],"y":[0,2],"marks":[51,52,44,45,46,47,48,49,50,53],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'lost' is only letters: nothing to mask.","hi-Latn":"'lost' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,46],"y":[0,2],"marks":[51,43,54,45,46,47,48,49,50,53,55],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'ring' is only letters: nothing to mask.","hi-Latn":"'ring' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,46],"y":[0,2],"marks":[51,43,44,56,46,47,48,49,50,53,55,57],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'87654' is a run of 5 digits starting 8: not a phone.","hi-Latn":"'87654' 5 digits ki run, 8 se shuru: phone nahi."},"panels":[{"type":"plot","x":[0,46],"y":[0,2],"marks":[51,43,44,45,58,47,48,49,50,53,55,57,59],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'32109' is a run of 5 digits starting 3: not a phone.","hi-Latn":"'32109' 5 digits ki run, 3 se shuru: phone nahi."},"panels":[{"type":"plot","x":[0,46],"y":[0,2],"marks":[51,43,44,45,46,60,48,49,50,53,55,57,59,61],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'or' is only letters: nothing to mask.","hi-Latn":"'or' sirf letters: mask karne ko kuch nahi."},"panels":[{"type":"plot","x":[0,46],"y":[0,2],"marks":[51,43,44,45,46,47,62,49,50,53,55,57,59,61,63],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]},{"caption":{"en":"'bholu@home' is has an @ but the part after it has no dot.","hi-Latn":"'bholu@home' @ hai par uske baad koi dot nahi."},"panels":[{"type":"plot","x":[0,46],"y":[0,2],"marks":[51,43,44,45,46,47,48,64,50,53,55,57,59,61,63,65],"xLabel":"position in the line","title":{"en":"Ad on top, cleaned line below","hi-Latn":"Upar ad, neeche saaf line"}}],"readouts":[{"label":"E-mails","value":"0","tone":"good"},{"label":"Phones","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why must a phone-number mask look at maximal digit runs and not just at any ten digits in a row?",
+    "back": "A longer number such as an account or a code has ten-digit pieces inside it. Only a whole run of exactly the right length, with the right first digit, is a phone."
+  },
+  "related": [
+    "ml-archive-page-quality-gate",
+    "ml-same-news-printed-twice",
+    "ml-exam-questions-in-training-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane ads mein numbers chhupao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, ads ki ginti. Har ad ek line se shuru hota hai jisme `k` hai, phir uski `k` lines aati hain.",
+      "output_format": "Har ad ke liye uski `k` masked lines, phir ek line mein do numbers: poore ad mein mask hue e-mails aur phones.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 500`\n- `each line has 1 to 300 printable ASCII characters other than < and >, no space at its start or end, and no two spaces together`\n- `the sum of k over all ads ≤ 20000`",
+      "statement_rules": {
+        "output_when_empty": "Jis line mein mask karne ko kuch nahi, wo waise hi print hoti hai, aur ginti 0 0 hai.",
+        "ties": "E-mails pehle dhoondhe jaate hain, isliye e-mail ke andar ke digits kabhi phone nahi bante."
+      },
+      "hints": [
+        "Poori runs par kaam karo, unke tukdon par nahi: 12 digit ke account number ke andar 10 digit ka tukda hai, par wo phone nahi.",
+        "E-mail ke liye pehle run ke ant ke dots hatao; aksar sentence address ke theek baad khatam hota hai.",
+        "`+91` wala phone 12 digits ka ek digit run hai jiske theek pehle `+` hai; is case ko 10 digit wale se pehle dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line par character dar character do baar chalo, ek baar address runs banate hue aur ek baar digit runs, aur har run ko rules se haath se jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Maximal runs par do regular-expression pass: pehla har us address run ko badalta hai jo e-mail rules paas kare, doosra har digit run ko uske pehle ke sign ke saath dekhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "9845012345 theek 10 digits ki run hai jo 9 se shuru hoti hai. rent.desk@citypost.in mein ek @ hai, aur citypost.in do saaf tukde citypost aur in deta hai."
+            },
+            {
+              "explanation": "Ad 1 mein run ke 10 digits hain par wo 5 se shuru hoti hai, isliye phone nahi. Ad 2 mein @ ke baad post, co aur in milte hain, sab saaf, aur @ se pehle _ chalta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota ad upar word dar word dikhta hai, aur neeche saaf line badhti hai. Har step letters ya digits ki ek run dekhta hai, batata hai ki wo e-mail ya phone kyon hai ya nahi, aur ho to use mask karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Phone number mask ko poori digit runs kyon dekhni chahiye, kahin bhi lagataar das digits kyon nahi?",
+        "back": "Account ya code jaise lambe number ke andar das digit ke tukde hote hain. Sirf theek sahi lambai ki poori run, sahi pehle digit ke saath, phone hai."
+      }
+    }
+  }
+}

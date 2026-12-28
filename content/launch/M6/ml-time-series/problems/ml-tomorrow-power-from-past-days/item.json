@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tomorrow-power-from-past-days",
+  "version": 1,
+  "title": "Tomorrow's power from past days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "lags",
+      "rolling-window",
+      "find-the-bug"
+    ],
+    "patterns": [
+      "sliding-window",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of lag and rolling window features without a leak from the target.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Time series",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `k` and `window`; then the `k` values of `lags`; then the `n` loads.",
+  "output_format": "For every case one line with the number of rows, then one line for each row: its `k + 1` values and its target, all with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 8000`\n- `the sum of n over all cases ≤ 8000`\n- `1 ≤ k ≤ 5`\n- `1 ≤ lag ≤ 100`\n- `1 ≤ window ≤ 200`\n- `0 ≤ load ≤ 10000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 8000,
+      "note": "the sum over all cases is at most 8000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lag",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "load",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no day has enough past days, the number of rows is 0 and nothing follows.",
+    "floating": "Every number is compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-holds-the-target.py"
+      },
+      "expect": "WA",
+      "why": "The mean ends on day t itself, so a part of the answer is already in the row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-only-for-the-lags.py"
+      },
+      "expect": "WA",
+      "why": "Starts as soon as the lags exist, though the window still reaches back before day 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-of-whole-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Gives the table the type of the loads, so with whole loads the mean loses its decimals."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-ends-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Pushes the window back one day too many, so yesterday is left out of the mean."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 2\n1 3\n40 44 50 46 60\n",
+          "expected": "2\n50.000000 40.000000 47.000000 46.000000\n46.000000 44.000000 48.000000 60.000000\n",
+          "explanation": "Day 3 is the first with a day 3 back. Its row: 50 (one day before), 40 (three days before), the mean of 44 and 50, which is 47, and the target 46."
+        },
+        {
+          "input": "2\n3 1 3\n2\n10.5 11.5 12.5\n4 1 3\n2\n10 11 13 20\n",
+          "expected": "0\n1\n11.000000 11.333333 20.000000\n",
+          "explanation": "In case 1 no day has three days before it. In case 2 only day 3 has: the mean of 10, 11 and 13 is 11.333333."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n7\n",
+          "note": "one day only"
+        },
+        {
+          "input": "1\n2 1 1\n1\n3.25 9.75\n",
+          "note": "two days, one row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 4\n1\n1 2 3 4\n",
+          "note": "exactly as many days as the window: no row"
+        },
+        {
+          "input": "1\n5 2 4\n2 1\n10000 0 10000 0 5000\n",
+          "note": "the window is longer than every lag, exactly one row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 3\n1\n1 1 2 5 5 7\n",
+          "note": "whole loads whose mean is not whole"
+        },
+        {
+          "input": "1\n7 3 2\n5 1 3\n10 20 30 40 50 60 70\n",
+          "note": "lags not in rising order"
+        },
+        {
+          "input": "1\n5 1 1\n1\n4 8 15 16 23\n",
+          "note": "window of one day equals the lag of one day"
+        },
+        {
+          "input": "1\n6 1 2\n2\n10 10 10 10 900 10\n",
+          "note": "a sudden jump on the target day must not show in its own row"
+        },
+        {
+          "input": "2\n5 2 2\n1 2\n0 0 0 0 0\n5 2 3\n2 1\n7.5 7.5 7.5 7.5 7.5\n",
+          "note": "all loads equal and all zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          "wide"
+        ],
+        [
+          13,
+          30,
+          14,
+          "short"
+        ],
+        [
+          14,
+          30,
+          14,
+          "whole"
+        ],
+        [
+          15,
+          40,
+          20,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1600,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          200,
+          "whole"
+        ],
+        [
+          32,
+          40,
+          200,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Stand on the evening before day `t`. Which numbers of the row could you write down, and which not yet?",
+    "Take one small case and work out the last column by hand. Compare it with what the starter gives.",
+    "With `total[i]` as the sum of the first `i` loads, a sum of days `a` to `b - 1` is `total[b] - total[a]`. Which `a` and `b` leave day `t` out?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n (k + w))",
+      "space": "O(n k)",
+      "summary": "For each day with enough past, read the asked days one by one and add up the days of the window from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k)",
+      "space": "O(n k)",
+      "summary": "Running sums give the mean of any stretch of days with one subtraction; the stretch for day t ends at day t - 1. All rows are made at once by indexing with the array of days."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A line of twelve daily loads. A shaded window moves along it and always stops just before the target day, while the table below gets one new row for each day.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"slider","label":{"en":"Days in the window","hi-Latn":"Window mein din"},"values":["1","2","3","5"],"start":2}],"marks":[{"type":"rects","boxes":[[2.6,45,3.4,80]],"tone":"second"},{"type":"line","points":[[0,52],[1,55],[2,61],[3,58],[4,64],[5,70],[6,66],[7,59],[8,63],[9,72],[10,75],[11,68]],"tone":"mute"},{"type":"segments","pairs":[[2.6,58,3.4,58]],"tone":"second","dashed":true},{"type":"dots","points":[[3,58],[0,52]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[4,64]],"tone":"main","big":true},{"type":"rects","boxes":[[3.6,45,4.4,80]],"tone":"second"},{"type":"segments","pairs":[[3.6,64,4.4,64]],"tone":"second","dashed":true},{"type":"dots","points":[[4,64],[1,55]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[5,70]],"tone":"main","big":true},{"type":"rects","boxes":[[4.6,45,5.4,80]],"tone":"second"},{"type":"segments","pairs":[[4.6,70,5.4,70]],"tone":"second","dashed":true},{"type":"dots","points":[[5,70],[2,61]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[6,66]],"tone":"main","big":true},{"type":"rects","boxes":[[5.6,45,6.4,80]],"tone":"second"},{"type":"segments","pairs":[[5.6,66,6.4,66]],"tone":"second","dashed":true},{"type":"dots","points":[[6,66],[3,58]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[7,59]],"tone":"main","big":true},{"type":"rects","boxes":[[6.6,45,7.4,80]],"tone":"second"},{"type":"segments","pairs":[[6.6,59,7.4,59]],"tone":"second","dashed":true},{"type":"dots","points":[[7,59],[4,64]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[8,63]],"tone":"main","big":true},{"type":"rects","boxes":[[7.6,45,8.4,80]],"tone":"second"},{"type":"segments","pairs":[[7.6,63,8.4,63]],"tone":"second","dashed":true},{"type":"dots","points":[[8,63],[5,70]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[9,72]],"tone":"main","big":true},{"type":"rects","boxes":[[8.6,45,9.4,80]],"tone":"second"},{"type":"segments","pairs":[[8.6,72,9.4,72]],"tone":"second","dashed":true},{"type":"dots","points":[[9,72],[6,66]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[10,75]],"tone":"main","big":true},{"type":"rects","boxes":[[9.6,45,10.4,80]],"tone":"second"},{"type":"segments","pairs":[[9.6,75,10.4,75]],"tone":"second","dashed":true},{"type":"dots","points":[[10,75],[7,59]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[11,68]],"tone":"main","big":true},{"type":"rects","boxes":[[1.6,45,3.4,80]],"tone":"second"},{"type":"segments","pairs":[[1.6,59.5,3.4,59.5]],"tone":"second","dashed":true},{"type":"rects","boxes":[[2.6,45,4.4,80]],"tone":"second"},{"type":"segments","pairs":[[2.6,61,4.4,61]],"tone":"second","dashed":true},{"type":"rects","boxes":[[3.6,45,5.4,80]],"tone":"second"},{"type":"segments","pairs":[[3.6,67,5.4,67]],"tone":"second","dashed":true},{"type":"rects","boxes":[[4.6,45,6.4,80]],"tone":"second"},{"type":"segments","pairs":[[4.6,68,6.4,68]],"tone":"second","dashed":true},{"type":"rects","boxes":[[5.6,45,7.4,80]],"tone":"second"},{"type":"segments","pairs":[[5.6,62.5,7.4,62.5]],"tone":"second","dashed":true},{"type":"rects","boxes":[[6.6,45,8.4,80]],"tone":"second"},{"type":"segments","pairs":[[6.6,61,8.4,61]],"tone":"second","dashed":true},{"type":"rects","boxes":[[7.6,45,9.4,80]],"tone":"second"},{"type":"segments","pairs":[[7.6,67.5,9.4,67.5]],"tone":"second","dashed":true},{"type":"rects","boxes":[[8.6,45,10.4,80]],"tone":"second"},{"type":"segments","pairs":[[8.6,73.5,10.4,73.5]],"tone":"second","dashed":true},{"type":"rects","boxes":[[0.6,45,3.4,80]],"tone":"second"},{"type":"segments","pairs":[[0.6,58,3.4,58]],"tone":"second","dashed":true},{"type":"rects","boxes":[[1.6,45,4.4,80]],"tone":"second"},{"type":"segments","pairs":[[1.6,61,4.4,61]],"tone":"second","dashed":true},{"type":"rects","boxes":[[2.6,45,5.4,80]],"tone":"second"},{"type":"segments","pairs":[[2.6,64,5.4,64]],"tone":"second","dashed":true},{"type":"rects","boxes":[[3.6,45,6.4,80]],"tone":"second"},{"type":"segments","pairs":[[3.6,66.67,6.4,66.67]],"tone":"second","dashed":true},{"type":"rects","boxes":[[4.6,45,7.4,80]],"tone":"second"},{"type":"segments","pairs":[[4.6,65,7.4,65]],"tone":"second","dashed":true},{"type":"rects","boxes":[[5.6,45,8.4,80]],"tone":"second"},{"type":"segments","pairs":[[5.6,62.67,8.4,62.67]],"tone":"second","dashed":true},{"type":"rects","boxes":[[6.6,45,9.4,80]],"tone":"second"},{"type":"segments","pairs":[[6.6,64.67,9.4,64.67]],"tone":"second","dashed":true},{"type":"rects","boxes":[[7.6,45,10.4,80]],"tone":"second"},{"type":"segments","pairs":[[7.6,70,10.4,70]],"tone":"second","dashed":true},{"type":"rects","boxes":[[-0.4,45,4.4,80]],"tone":"second"},{"type":"segments","pairs":[[-0.4,58,4.4,58]],"tone":"second","dashed":true},{"type":"rects","boxes":[[0.6,45,5.4,80]],"tone":"second"},{"type":"segments","pairs":[[0.6,61.6,5.4,61.6]],"tone":"second","dashed":true},{"type":"rects","boxes":[[1.6,45,6.4,80]],"tone":"second"},{"type":"segments","pairs":[[1.6,63.8,6.4,63.8]],"tone":"second","dashed":true},{"type":"rects","boxes":[[2.6,45,7.4,80]],"tone":"second"},{"type":"segments","pairs":[[2.6,63.4,7.4,63.4]],"tone":"second","dashed":true},{"type":"rects","boxes":[[3.6,45,8.4,80]],"tone":"second"},{"type":"segments","pairs":[[3.6,64.4,8.4,64.4]],"tone":"second","dashed":true},{"type":"rects","boxes":[[4.6,45,9.4,80]],"tone":"second"},{"type":"segments","pairs":[[4.6,66,9.4,66]],"tone":"second","dashed":true},{"type":"rects","boxes":[[5.6,45,10.4,80]],"tone":"second"},{"type":"segments","pairs":[[5.6,67,10.4,67]],"tone":"second","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Target: day 4, load 64. The window holds day 3, mean 58.00. The target day stays outside.","hi-Latn":"Target: din 4, load 64. Window mein din 3 hai, mean 58.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[0,1,2,3,4],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64]],"tones":[[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"58.00","tone":"second"},{"label":"Target","value":"64","tone":"main"}]},{"caption":{"en":"Target: day 5, load 70. The window holds day 4, mean 64.00. The target day stays outside.","hi-Latn":"Target: din 5, load 70. Window mein din 4 hai, mean 64.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[5,1,6,7,8],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"64.00",70]],"tones":[[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"64.00","tone":"second"},{"label":"Target","value":"70","tone":"main"}]},{"caption":{"en":"Target: day 6, load 66. The window holds day 5, mean 70.00. The target day stays outside.","hi-Latn":"Target: din 6, load 66. Window mein din 5 hai, mean 70.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[9,1,10,11,12],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"64.00",70],["day 6",70,61,"70.00",66]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"70.00","tone":"second"},{"label":"Target","value":"66","tone":"main"}]},{"caption":{"en":"Target: day 7, load 59. The window holds day 6, mean 66.00. The target day stays outside.","hi-Latn":"Target: din 7, load 59. Window mein din 6 hai, mean 66.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[13,1,14,15,16],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"64.00",70],["day 6",70,61,"70.00",66],["day 7",66,58,"66.00",59]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"66.00","tone":"second"},{"label":"Target","value":"59","tone":"main"}]},{"caption":{"en":"Target: day 8, load 63. The window holds day 7, mean 59.00. The target day stays outside.","hi-Latn":"Target: din 8, load 63. Window mein din 7 hai, mean 59.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[17,1,18,19,20],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"64.00",70],["day 6",70,61,"70.00",66],["day 7",66,58,"66.00",59],["day 8",59,64,"59.00",63]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"59.00","tone":"second"},{"label":"Target","value":"63","tone":"main"}]},{"caption":{"en":"Target: day 9, load 72. The window holds day 8, mean 63.00. The target day stays outside.","hi-Latn":"Target: din 9, load 72. Window mein din 8 hai, mean 63.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[21,1,22,23,24],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"64.00",70],["day 6",70,61,"70.00",66],["day 7",66,58,"66.00",59],["day 8",59,64,"59.00",63],["day 9",63,70,"63.00",72]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"63.00","tone":"second"},{"label":"Target","value":"72","tone":"main"}]},{"caption":{"en":"Target: day 10, load 75. The window holds day 9, mean 72.00. The target day stays outside.","hi-Latn":"Target: din 10, load 75. Window mein din 9 hai, mean 72.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[25,1,26,27,28],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"64.00",70],["day 6",70,61,"70.00",66],["day 7",66,58,"66.00",59],["day 8",59,64,"59.00",63],["day 9",63,70,"63.00",72],["day 10",72,66,"72.00",75]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"72.00","tone":"second"},{"label":"Target","value":"75","tone":"main"}]},{"caption":{"en":"Target: day 11, load 68. The window holds day 10, mean 75.00. The target day stays outside.","hi-Latn":"Target: din 11, load 68. Window mein din 10 hai, mean 75.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[29,1,30,31,32],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 6",70,61,"70.00",66],["day 7",66,58,"66.00",59],["day 8",59,64,"59.00",63],["day 9",63,70,"63.00",72],["day 10",72,66,"72.00",75],["day 11",75,59,"75.00",68]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"75.00","tone":"second"},{"label":"Target","value":"68","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target: day 4, load 64. The window holds days 2 to 3, mean 59.50. The target day stays outside.","hi-Latn":"Target: din 4, load 64. Window mein din 2 se 3 hai, mean 59.50. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[33,1,34,3,4],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"59.50",64]],"tones":[[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"59.50","tone":"second"},{"label":"Target","value":"64","tone":"main"}]},{"caption":{"en":"Target: day 5, load 70. The window holds days 3 to 4, mean 61.00. The target day stays outside.","hi-Latn":"Target: din 5, load 70. Window mein din 3 se 4 hai, mean 61.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[35,1,36,7,8],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"59.50",64],["day 5",64,55,"61.00",70]],"tones":[[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"61.00","tone":"second"},{"label":"Target","value":"70","tone":"main"}]},{"caption":{"en":"Target: day 6, load 66. The window holds days 4 to 5, mean 67.00. The target day stays outside.","hi-Latn":"Target: din 6, load 66. Window mein din 4 se 5 hai, mean 67.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[37,1,38,11,12],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"59.50",64],["day 5",64,55,"61.00",70],["day 6",70,61,"67.00",66]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"67.00","tone":"second"},{"label":"Target","value":"66","tone":"main"}]},{"caption":{"en":"Target: day 7, load 59. The window holds days 5 to 6, mean 68.00. The target day stays outside.","hi-Latn":"Target: din 7, load 59. Window mein din 5 se 6 hai, mean 68.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[39,1,40,15,16],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"59.50",64],["day 5",64,55,"61.00",70],["day 6",70,61,"67.00",66],["day 7",66,58,"68.00",59]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"68.00","tone":"second"},{"label":"Target","value":"59","tone":"main"}]},{"caption":{"en":"Target: day 8, load 63. The window holds days 6 to 7, mean 62.50. The target day stays outside.","hi-Latn":"Target: din 8, load 63. Window mein din 6 se 7 hai, mean 62.50. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[41,1,42,19,20],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"59.50",64],["day 5",64,55,"61.00",70],["day 6",70,61,"67.00",66],["day 7",66,58,"68.00",59],["day 8",59,64,"62.50",63]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"62.50","tone":"second"},{"label":"Target","value":"63","tone":"main"}]},{"caption":{"en":"Target: day 9, load 72. The window holds days 7 to 8, mean 61.00. The target day stays outside.","hi-Latn":"Target: din 9, load 72. Window mein din 7 se 8 hai, mean 61.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[43,1,44,23,24],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"59.50",64],["day 5",64,55,"61.00",70],["day 6",70,61,"67.00",66],["day 7",66,58,"68.00",59],["day 8",59,64,"62.50",63],["day 9",63,70,"61.00",72]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"61.00","tone":"second"},{"label":"Target","value":"72","tone":"main"}]},{"caption":{"en":"Target: day 10, load 75. The window holds days 8 to 9, mean 67.50. The target day stays outside.","hi-Latn":"Target: din 10, load 75. Window mein din 8 se 9 hai, mean 67.50. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[45,1,46,27,28],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"61.00",70],["day 6",70,61,"67.00",66],["day 7",66,58,"68.00",59],["day 8",59,64,"62.50",63],["day 9",63,70,"61.00",72],["day 10",72,66,"67.50",75]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"67.50","tone":"second"},{"label":"Target","value":"75","tone":"main"}]},{"caption":{"en":"Target: day 11, load 68. The window holds days 9 to 10, mean 73.50. The target day stays outside.","hi-Latn":"Target: din 11, load 68. Window mein din 9 se 10 hai, mean 73.50. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[47,1,48,31,32],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 6",70,61,"67.00",66],["day 7",66,58,"68.00",59],["day 8",59,64,"62.50",63],["day 9",63,70,"61.00",72],["day 10",72,66,"67.50",75],["day 11",75,59,"73.50",68]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"73.50","tone":"second"},{"label":"Target","value":"68","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target: day 4, load 64. The window holds days 1 to 3, mean 58.00. The target day stays outside.","hi-Latn":"Target: din 4, load 64. Window mein din 1 se 3 hai, mean 58.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[49,1,50,3,4],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64]],"tones":[[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"58.00","tone":"second"},{"label":"Target","value":"64","tone":"main"}]},{"caption":{"en":"Target: day 5, load 70. The window holds days 2 to 4, mean 61.00. The target day stays outside.","hi-Latn":"Target: din 5, load 70. Window mein din 2 se 4 hai, mean 61.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[51,1,52,7,8],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"61.00",70]],"tones":[[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"61.00","tone":"second"},{"label":"Target","value":"70","tone":"main"}]},{"caption":{"en":"Target: day 6, load 66. The window holds days 3 to 5, mean 64.00. The target day stays outside.","hi-Latn":"Target: din 6, load 66. Window mein din 3 se 5 hai, mean 64.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[53,1,54,11,12],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"61.00",70],["day 6",70,61,"64.00",66]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"64.00","tone":"second"},{"label":"Target","value":"66","tone":"main"}]},{"caption":{"en":"Target: day 7, load 59. The window holds days 4 to 6, mean 66.67. The target day stays outside.","hi-Latn":"Target: din 7, load 59. Window mein din 4 se 6 hai, mean 66.67. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[55,1,56,15,16],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"61.00",70],["day 6",70,61,"64.00",66],["day 7",66,58,"66.67",59]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"66.67","tone":"second"},{"label":"Target","value":"59","tone":"main"}]},{"caption":{"en":"Target: day 8, load 63. The window holds days 5 to 7, mean 65.00. The target day stays outside.","hi-Latn":"Target: din 8, load 63. Window mein din 5 se 7 hai, mean 65.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[57,1,58,19,20],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"61.00",70],["day 6",70,61,"64.00",66],["day 7",66,58,"66.67",59],["day 8",59,64,"65.00",63]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"65.00","tone":"second"},{"label":"Target","value":"63","tone":"main"}]},{"caption":{"en":"Target: day 9, load 72. The window holds days 6 to 8, mean 62.67. The target day stays outside.","hi-Latn":"Target: din 9, load 72. Window mein din 6 se 8 hai, mean 62.67. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[59,1,60,23,24],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 4",58,52,"58.00",64],["day 5",64,55,"61.00",70],["day 6",70,61,"64.00",66],["day 7",66,58,"66.67",59],["day 8",59,64,"65.00",63],["day 9",63,70,"62.67",72]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"62.67","tone":"second"},{"label":"Target","value":"72","tone":"main"}]},{"caption":{"en":"Target: day 10, load 75. The window holds days 7 to 9, mean 64.67. The target day stays outside.","hi-Latn":"Target: din 10, load 75. Window mein din 7 se 9 hai, mean 64.67. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[61,1,62,27,28],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"61.00",70],["day 6",70,61,"64.00",66],["day 7",66,58,"66.67",59],["day 8",59,64,"65.00",63],["day 9",63,70,"62.67",72],["day 10",72,66,"64.67",75]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"64.67","tone":"second"},{"label":"Target","value":"75","tone":"main"}]},{"caption":{"en":"Target: day 11, load 68. The window holds days 8 to 10, mean 70.00. The target day stays outside.","hi-Latn":"Target: din 11, load 68. Window mein din 8 se 10 hai, mean 70.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[63,1,64,31,32],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 6",70,61,"64.00",66],["day 7",66,58,"66.67",59],["day 8",59,64,"65.00",63],["day 9",63,70,"62.67",72],["day 10",72,66,"64.67",75],["day 11",75,59,"70.00",68]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"70.00","tone":"second"},{"label":"Target","value":"68","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target: day 5, load 70. The window holds days 0 to 4, mean 58.00. The target day stays outside.","hi-Latn":"Target: din 5, load 70. Window mein din 0 se 4 hai, mean 58.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[65,1,66,7,8],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"58.00",70]],"tones":[[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"58.00","tone":"second"},{"label":"Target","value":"70","tone":"main"}]},{"caption":{"en":"Target: day 6, load 66. The window holds days 1 to 5, mean 61.60. The target day stays outside.","hi-Latn":"Target: din 6, load 66. Window mein din 1 se 5 hai, mean 61.60. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[67,1,68,11,12],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"58.00",70],["day 6",70,61,"61.60",66]],"tones":[[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"61.60","tone":"second"},{"label":"Target","value":"66","tone":"main"}]},{"caption":{"en":"Target: day 7, load 59. The window holds days 2 to 6, mean 63.80. The target day stays outside.","hi-Latn":"Target: din 7, load 59. Window mein din 2 se 6 hai, mean 63.80. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[69,1,70,15,16],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"58.00",70],["day 6",70,61,"61.60",66],["day 7",66,58,"63.80",59]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"63.80","tone":"second"},{"label":"Target","value":"59","tone":"main"}]},{"caption":{"en":"Target: day 8, load 63. The window holds days 3 to 7, mean 63.40. The target day stays outside.","hi-Latn":"Target: din 8, load 63. Window mein din 3 se 7 hai, mean 63.40. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[71,1,72,19,20],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"58.00",70],["day 6",70,61,"61.60",66],["day 7",66,58,"63.80",59],["day 8",59,64,"63.40",63]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"63.40","tone":"second"},{"label":"Target","value":"63","tone":"main"}]},{"caption":{"en":"Target: day 9, load 72. The window holds days 4 to 8, mean 64.40. The target day stays outside.","hi-Latn":"Target: din 9, load 72. Window mein din 4 se 8 hai, mean 64.40. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[73,1,74,23,24],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"58.00",70],["day 6",70,61,"61.60",66],["day 7",66,58,"63.80",59],["day 8",59,64,"63.40",63],["day 9",63,70,"64.40",72]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"64.40","tone":"second"},{"label":"Target","value":"72","tone":"main"}]},{"caption":{"en":"Target: day 10, load 75. The window holds days 5 to 9, mean 66.00. The target day stays outside.","hi-Latn":"Target: din 10, load 75. Window mein din 5 se 9 hai, mean 66.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[75,1,76,27,28],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 5",64,55,"58.00",70],["day 6",70,61,"61.60",66],["day 7",66,58,"63.80",59],["day 8",59,64,"63.40",63],["day 9",63,70,"64.40",72],["day 10",72,66,"66.00",75]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"66.00","tone":"second"},{"label":"Target","value":"75","tone":"main"}]},{"caption":{"en":"Target: day 11, load 68. The window holds days 6 to 10, mean 67.00. The target day stays outside.","hi-Latn":"Target: din 11, load 68. Window mein din 6 se 10 hai, mean 67.00. Target din bahar rehta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[45,80],"marks":[77,1,78,31,32],"xLabel":"day","yLabel":"load"},{"type":"cells","rows":[["day 6",70,61,"61.60",66],["day 7",66,58,"63.80",59],["day 8",59,64,"63.40",63],["day 9",63,70,"64.40",72],["day 10",72,66,"66.00",75],["day 11",75,59,"67.00",68]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"third","third","second","main"]],"colNames":["","1 back","4 back","mean","target"]}],"readouts":[{"label":"Mean before","value":"67.00","tone":"second"},{"label":"Target","value":"68","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you make a rolling mean feature that does not leak the target?",
+    "back": "For day t use only days t - w to t - 1. With running sums that is (total[t] - total[t - w]) / w. If a column needs day t, it cannot be filled in for a real tomorrow."
+  },
+  "related": [
+    "ml-calmer-ferry-line",
+    "ml-honest-test-in-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Beete dinon se kal ki bijli",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `k` aur `window`; phir `lags` ki `k` values; phir `n` loads.",
+      "output_format": "Har case ke liye ek line mein rows ki ginti, phir har row ki ek line: uski `k + 1` values aur uska target, sab 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 8000`\n- `the sum of n over all cases ≤ 8000`\n- `1 ≤ k ≤ 5`\n- `1 ≤ lag ≤ 100`\n- `1 ≤ window ≤ 200`\n- `0 ≤ load ≤ 10000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Jab kisi din ke peeche kaafi din na hon, to rows ki ginti 0 hai aur uske baad kuch nahi.",
+        "floating": "Har number 0.00001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Socho ki tum din `t` se pehle ki shaam par khade ho. Row ke kaunse numbers abhi likh sakte ho, aur kaunse nahi?",
+        "Ek chhota case lo aur aakhri column haath se nikalo. Use starter ke jawab se milao.",
+        "`total[i]` pehle `i` loads ka sum hai, to din `a` se `b - 1` tak ka sum `total[b] - total[a]` hai. Kaunse `a` aur `b` din `t` ko bahar rakhte hain?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jis din ke peeche kaafi din hain, uske liye maange gaye din ek ek karke padho aur window ke din har baar shuru se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Running sums se dinon ke kisi bhi tukde ka mean ek ghataav mein milta hai; din t ka tukda din t - 1 par khatam hota hai. Dinon ke array se index karke saari rows ek saath banti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 3 pehla din hai jiske 3 din pehle ka din maujood hai. Uski row: 50 (ek din pehle), 40 (teen din pehle), 44 aur 50 ka mean yaani 47, aur target 46."
+            },
+            {
+              "explanation": "Case 1 mein kisi din ke peeche teen din nahi hain. Case 2 mein sirf din 3 ke peeche hain: 10, 11 aur 13 ka mean 11.333333 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Barah dinon ke load ki ek line. Ek rangeen window us par chalti hai aur hamesha target din se theek pehle rukti hai, aur neeche table mein har din ek nayi row judti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Rolling mean ka aisa feature kaise banate hain jo target leak na kare?",
+        "back": "Din t ke liye sirf din t - w se t - 1 lo. Running sums se ye (total[t] - total[t - w]) / w hai. Jis column ko din t chahiye, use asli kal ke liye bhara hi nahi ja sakta."
+      }
+    }
+  }
+}

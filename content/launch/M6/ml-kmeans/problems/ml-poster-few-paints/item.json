@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-poster-few-paints",
+  "version": 1,
+  "title": "A poster with very few paints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "images"
+    ],
+    "patterns": [
+      "colour-quantisation",
+      "k-means",
+      "restarts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, images, bar and tests; the classic idea is colour quantisation with k-means.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "k-means and friends",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of images. Each image starts with a line `h w k`, then `h` lines with `3w` whole numbers: red, green and blue of each pixel from left to right.",
+  "output_format": "For every image `k` lines with the three numbers of one paint, 4 decimals. The judge checks the error of the paints, not their order.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ h, w ≤ 100`\n- `the sum of h · w over all images ≤ 8000`\n- `1 ≤ k ≤ 8`\n- `0 ≤ colour value ≤ 255, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pixel and one paint.",
+    "multiple_answers": "Any k paints whose error is at most 1.3 times the error of the careful solution plus 0.01 are accepted.",
+    "floating": "Paint values are from 0 to 255; the judge computes the error from the printed numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-evenly-spaced-greys.py"
+      },
+      "expect": "WA",
+      "why": "Spreads k greys evenly from black to white without looking at the image."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-common-colours.py"
+      },
+      "expect": "WA",
+      "why": "Takes the k most frequent colours, which are often several shades of the same background."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-run-from-first-pixels.py"
+      },
+      "expect": "WA",
+      "why": "Runs the rounds only once, starting from the first k pixels, which are nearly all background; the paints get stuck there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 4 2\n10 0 0 14 0 0 200 50 50 200 54 50\n",
+          "expected": "200.0000 52.0000 50.0000\n12.0000 0.0000 0.0000\n",
+          "explanation": "The two dark reds share the paint (12, 0, 0) and the two bright ones (200, 52, 50). Every pixel is 2 away from its paint, so the error is 4."
+        },
+        {
+          "input": "1\n2 2 1\n0 0 0 255 255 255\n255 0 0 0 0 255\n",
+          "expected": "127.5000 63.7500 127.5000\n",
+          "explanation": "With one paint the mean colour is the best choice: red 510 / 4, green 255 / 4, blue 510 / 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n7 200 31\n",
+          "note": "one pixel, one paint"
+        },
+        {
+          "input": "1\n1 1 3\n255 0 128\n",
+          "note": "one pixel, more paints than colours"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 8\n0 0 0 255 255 255 0 0 0\n255 255 255 0 0 0 255 255 255\n",
+          "note": "black and white only, eight paints"
+        },
+        {
+          "input": "1\n8 1 8\n0 0 0\n0 0 255\n0 255 0\n0 255 255\n255 0 0\n255 0 255\n255 255 0\n255 255 255\n",
+          "note": "one column with the corners of the colour cube"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2\n90 90 90 90 90 90 90 90 90\n90 90 90 90 90 90 90 90 90\n90 90 90 90 90 90 90 90 90\n",
+          "note": "one colour everywhere"
+        },
+        {
+          "input": "1\n2 4 3\n10 20 30 10 20 30 10 20 30 200 10 10\n10 20 30 200 10 10 10 20 30 30 220 90\n",
+          "note": "exactly k different colours: the error can be 0"
+        },
+        {
+          "input": "1\n2 5 3\n20 20 20 22 20 20 20 22 20 20 20 20 22 20 20\n20 22 20 20 20 20 22 20 20 250 40 40 40 40 250\n",
+          "note": "three shades of background first, two bright pixels last"
+        },
+        {
+          "input": "1\n1 6 2\n50 50 0 50 50 10 50 50 20 50 50 200 50 50 210 50 50 220\n",
+          "note": "colours that differ in blue only"
+        },
+        {
+          "input": "1\n2 3 2\n250 5 250 245 5 250 5 250 5\n5 245 5 250 10 245 10 250 10\n",
+          "note": "large steps between colours, where 8-bit differences wrap around"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          4,
+          3,
+          "tiny"
+        ],
+        [
+          11,
+          12,
+          4,
+          2,
+          "tiny"
+        ],
+        [
+          12,
+          12,
+          3,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          12,
+          5,
+          3,
+          "tiny"
+        ],
+        [
+          11,
+          12,
+          4,
+          5,
+          "tiny"
+        ],
+        [
+          11,
+          12,
+          5,
+          4,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          24,
+          1,
+          89,
+          8,
+          "flat"
+        ],
+        [
+          27,
+          3,
+          50,
+          5,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          28,
+          5,
+          "flat"
+        ],
+        [
+          32,
+          4,
+          44,
+          6,
+          "sky"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget that it is an image: you have many points with three numbers each, and `k` places to put on them. Where have you met this?",
+    "Rounds of \"nearest paint, then mean\" never raise the error, but they stop at a place that depends on the start. So the start matters, and so does trying more than one.",
+    "Turn the pixels into floats, draw starting paints that keep apart, run the rounds until nothing changes, repeat this about twenty times with a fixed seed, and keep the paints with the smallest error."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C(m, k) rounds m k)",
+      "space": "O(m)",
+      "summary": "On a tiny image, start once from every possible choice of k of its m different colours, run the rounds from each start and keep the best paints."
+    },
+    {
+      "name": "optimal",
+      "time": "O(tries rounds m k)",
+      "space": "O(m k)",
+      "summary": "Group equal colours with their counts, then run k-means from several starts that keep apart (each start drawn with squared distance as the chance) and return the paints with the smallest error."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small grey picture of a tea glass, drawn as a table of brightness values. The slider sets the number of paints. The picture is repainted with only those paints, and a plot shows where the paints sit among the brightness values.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"slider","label":{"en":"Number of paints","hi-Latn":"Paints ki ginti"},"values":["1","2","3","4","5","6"],"start":2}],"marks":[{"type":"rects","boxes":[[20,0,29,29],[50,0,59,2],[60,0,69,8],[80,0,89,1],[90,0,99,2],[140,0,149,7],[150,0,159,8],[170,0,179,1],[180,0,189,2],[200,0,209,14],[210,0,219,6]],"tone":"mute"},{"type":"segments","pairs":[[106.3,0,106.3,23]],"tone":"main"},{"type":"dots","points":[[106.3,23]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[37.64,0,37.64,23],[182.1,0,182.1,23]],"tone":"main"},{"type":"dots","points":[[37.64,23],[182.1,23]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[36.24,0,36.24,23],[146.4,0,146.4,23],[203.2,0,203.2,23]],"tone":"main"},{"type":"dots","points":[[36.24,23],[146.4,23],[203.2,23]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[23.79,0,23.79,23],[68.54,0,68.54,23],[149.8,0,149.8,23],[203.2,0,203.2,23]],"tone":"main"},{"type":"dots","points":[[23.79,23],[68.54,23],[149.8,23],[203.2,23]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[23.79,0,23.79,23],[61.8,0,61.8,23],[91,0,91,23],[149.8,0,149.8,23],[203.2,0,203.2,23]],"tone":"main"},{"type":"dots","points":[[23.79,23],[61.8,23],[91,23],[149.8,23],[203.2,23]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[23.79,0,23.79,23],[61.8,0,61.8,23],[91,0,91,23],[149.8,0,149.8,23],[180,0,180,23],[206.7,0,206.7,23]],"tone":"main"},{"type":"dots","points":[[23.79,23],[61.8,23],[91,23],[149.8,23],[180,23],[206.7,23]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"The picture has 80 pixels and 48 different brightness values. Dark is low, bright is high.","hi-Latn":"Picture mein 80 pixels aur 48 alag brightness values hain. Dark kam hai, bright zyada."},"panels":[{"type":"cells","rows":[[20,24,22,28,25,20,26,22,24,21],[22,90,26,24,95,22,28,88,25,23],[24,200,210,205,215,208,200,212,26,22],[21,205,150,145,155,148,152,206,180,24],[25,210,146,154,150,144,156,202,26,182],[23,204,152,148,145,153,149,208,178,25],[26,212,203,207,201,211,205,209,24,22],[60,64,58,66,62,59,65,61,63,60]],"heat":[0,255],"title":{"en":"The picture","hi-Latn":"Picture"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}]},{"caption":{"en":"With 1 paint, every pixel takes the nearest one. The mean squared error is 5810.","hi-Latn":"1 paint ke saath har pixel sabse paas wala paint leta hai. Mean squared error 5810 hai."},"panels":[{"type":"cells","rows":[[106,106,106,106,106,106,106,106,106,106],[106,106,106,106,106,106,106,106,106,106],[106,106,106,106,106,106,106,106,106,106],[106,106,106,106,106,106,106,106,106,106],[106,106,106,106,106,106,106,106,106,106],[106,106,106,106,106,106,106,106,106,106],[106,106,106,106,106,106,106,106,106,106],[106,106,106,106,106,106,106,106,106,106]],"heat":[0,255],"title":{"en":"Repainted","hi-Latn":"Dobara painted"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,1,2],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"1","tone":"main"},{"label":"Error","value":"5810","tone":"bad"}]},{"caption":{"en":"How far each pixel is from its paint. The worst pixel is off by 109.","hi-Latn":"Har pixel apne paint se kitna door hai. Sabse kharaab pixel 109 door hai."},"panels":[{"type":"cells","rows":[[86,82,84,78,81,86,80,84,82,85],[84,16,80,82,11,84,78,18,81,83],[82,94,104,99,109,102,94,106,80,84],[85,99,44,39,49,42,46,100,74,82],[81,104,40,48,44,38,50,96,80,76],[83,98,46,42,39,47,43,102,72,81],[80,106,97,101,95,105,99,103,82,84],[46,42,48,40,44,47,41,45,43,46]],"heat":[0,130],"title":{"en":"Distance to the paint","hi-Latn":"Paint se distance"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,1,2],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"1","tone":"main"},{"label":"Error","value":"5810","tone":"bad"},{"label":"Worst pixel","value":"109","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The picture has 80 pixels and 48 different brightness values. Dark is low, bright is high.","hi-Latn":"Picture mein 80 pixels aur 48 alag brightness values hain. Dark kam hai, bright zyada."},"panels":[{"type":"cells","rows":[[20,24,22,28,25,20,26,22,24,21],[22,90,26,24,95,22,28,88,25,23],[24,200,210,205,215,208,200,212,26,22],[21,205,150,145,155,148,152,206,180,24],[25,210,146,154,150,144,156,202,26,182],[23,204,152,148,145,153,149,208,178,25],[26,212,203,207,201,211,205,209,24,22],[60,64,58,66,62,59,65,61,63,60]],"heat":[0,255],"title":{"en":"The picture","hi-Latn":"Picture"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}]},{"caption":{"en":"With 2 paints, every pixel takes the nearest one. The mean squared error is 605.","hi-Latn":"2 paint ke saath har pixel sabse paas wala paint leta hai. Mean squared error 605 hai."},"panels":[{"type":"cells","rows":[[38,38,38,38,38,38,38,38,38,38],[38,38,38,38,38,38,38,38,38,38],[38,182,182,182,182,182,182,182,38,38],[38,182,182,182,182,182,182,182,182,38],[38,182,182,182,182,182,182,182,38,182],[38,182,182,182,182,182,182,182,182,38],[38,182,182,182,182,182,182,182,38,38],[38,38,38,38,38,38,38,38,38,38]],"heat":[0,255],"title":{"en":"Repainted","hi-Latn":"Dobara painted"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,3,4],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"2","tone":"main"},{"label":"Error","value":"605","tone":"bad"}]},{"caption":{"en":"How far each pixel is from its paint. The worst pixel is off by 57.","hi-Latn":"Har pixel apne paint se kitna door hai. Sabse kharaab pixel 57 door hai."},"panels":[{"type":"cells","rows":[[18,14,16,10,13,18,12,16,14,17],[16,52,12,14,57,16,10,50,13,15],[14,18,28,23,33,26,18,30,12,16],[17,23,32,37,27,34,30,24,2,14],[13,28,36,28,32,38,26,20,12,0],[15,22,30,34,37,29,33,26,4,13],[12,30,21,25,19,29,23,27,14,16],[22,26,20,28,24,21,27,23,25,22]],"heat":[0,130],"title":{"en":"Distance to the paint","hi-Latn":"Paint se distance"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,3,4],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"2","tone":"main"},{"label":"Error","value":"605","tone":"bad"},{"label":"Worst pixel","value":"57","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The picture has 80 pixels and 48 different brightness values. Dark is low, bright is high.","hi-Latn":"Picture mein 80 pixels aur 48 alag brightness values hain. Dark kam hai, bright zyada."},"panels":[{"type":"cells","rows":[[20,24,22,28,25,20,26,22,24,21],[22,90,26,24,95,22,28,88,25,23],[24,200,210,205,215,208,200,212,26,22],[21,205,150,145,155,148,152,206,180,24],[25,210,146,154,150,144,156,202,26,182],[23,204,152,148,145,153,149,208,178,25],[26,212,203,207,201,211,205,209,24,22],[60,64,58,66,62,59,65,61,63,60]],"heat":[0,255],"title":{"en":"The picture","hi-Latn":"Picture"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}]},{"caption":{"en":"With 3 paints, every pixel takes the nearest one. The mean squared error is 275.","hi-Latn":"3 paint ke saath har pixel sabse paas wala paint leta hai. Mean squared error 275 hai."},"panels":[{"type":"cells","rows":[[36,36,36,36,36,36,36,36,36,36],[36,36,36,36,146,36,36,36,36,36],[36,203,203,203,203,203,203,203,36,36],[36,203,146,146,146,146,146,203,203,36],[36,203,146,146,146,146,146,203,36,203],[36,203,146,146,146,146,146,203,203,36],[36,203,203,203,203,203,203,203,36,36],[36,36,36,36,36,36,36,36,36,36]],"heat":[0,255],"title":{"en":"Repainted","hi-Latn":"Dobara painted"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,5,6],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"3","tone":"main"},{"label":"Error","value":"275","tone":"bad"}]},{"caption":{"en":"How far each pixel is from its paint. The worst pixel is off by 54.","hi-Latn":"Har pixel apne paint se kitna door hai. Sabse kharaab pixel 54 door hai."},"panels":[{"type":"cells","rows":[[16,12,14,8,11,16,10,14,12,15],[14,54,10,12,51,14,8,52,11,13],[12,3,7,2,12,5,3,9,10,14],[15,2,4,1,9,2,6,3,23,12],[11,7,0,8,4,2,10,1,10,21],[13,1,6,2,1,7,3,5,25,11],[10,9,0,4,2,8,2,6,12,14],[24,28,22,30,26,23,29,25,27,24]],"heat":[0,130],"title":{"en":"Distance to the paint","hi-Latn":"Paint se distance"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,5,6],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"3","tone":"main"},{"label":"Error","value":"275","tone":"bad"},{"label":"Worst pixel","value":"54","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The picture has 80 pixels and 48 different brightness values. Dark is low, bright is high.","hi-Latn":"Picture mein 80 pixels aur 48 alag brightness values hain. Dark kam hai, bright zyada."},"panels":[{"type":"cells","rows":[[20,24,22,28,25,20,26,22,24,21],[22,90,26,24,95,22,28,88,25,23],[24,200,210,205,215,208,200,212,26,22],[21,205,150,145,155,148,152,206,180,24],[25,210,146,154,150,144,156,202,26,182],[23,204,152,148,145,153,149,208,178,25],[26,212,203,207,201,211,205,209,24,22],[60,64,58,66,62,59,65,61,63,60]],"heat":[0,255],"title":{"en":"The picture","hi-Latn":"Picture"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}]},{"caption":{"en":"With 4 paints, every pixel takes the nearest one. The mean squared error is 58.","hi-Latn":"4 paint ke saath har pixel sabse paas wala paint leta hai. Mean squared error 58 hai."},"panels":[{"type":"cells","rows":[[24,24,24,24,24,24,24,24,24,24],[24,69,24,24,69,24,24,69,24,24],[24,203,203,203,203,203,203,203,24,24],[24,203,150,150,150,150,150,203,203,24],[24,203,150,150,150,150,150,203,24,203],[24,203,150,150,150,150,150,203,203,24],[24,203,203,203,203,203,203,203,24,24],[69,69,69,69,69,69,69,69,69,69]],"heat":[0,255],"title":{"en":"Repainted","hi-Latn":"Dobara painted"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,7,8],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"4","tone":"main"},{"label":"Error","value":"58","tone":"bad"}]},{"caption":{"en":"How far each pixel is from its paint. The worst pixel is off by 26.","hi-Latn":"Har pixel apne paint se kitna door hai. Sabse kharaab pixel 26 door hai."},"panels":[{"type":"cells","rows":[[4,0,2,4,1,4,2,2,0,3],[2,21,2,0,26,2,4,19,1,1],[0,3,7,2,12,5,3,9,2,2],[3,2,0,5,5,2,2,3,23,0],[1,7,4,4,0,6,6,1,2,21],[1,1,2,2,5,3,1,5,25,1],[2,9,0,4,2,8,2,6,0,2],[9,5,11,3,7,10,4,8,6,9]],"heat":[0,130],"title":{"en":"Distance to the paint","hi-Latn":"Paint se distance"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,7,8],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"4","tone":"main"},{"label":"Error","value":"58","tone":"bad"},{"label":"Worst pixel","value":"26","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The picture has 80 pixels and 48 different brightness values. Dark is low, bright is high.","hi-Latn":"Picture mein 80 pixels aur 48 alag brightness values hain. Dark kam hai, bright zyada."},"panels":[{"type":"cells","rows":[[20,24,22,28,25,20,26,22,24,21],[22,90,26,24,95,22,28,88,25,23],[24,200,210,205,215,208,200,212,26,22],[21,205,150,145,155,148,152,206,180,24],[25,210,146,154,150,144,156,202,26,182],[23,204,152,148,145,153,149,208,178,25],[26,212,203,207,201,211,205,209,24,22],[60,64,58,66,62,59,65,61,63,60]],"heat":[0,255],"title":{"en":"The picture","hi-Latn":"Picture"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}]},{"caption":{"en":"With 5 paints, every pixel takes the nearest one. The mean squared error is 33.","hi-Latn":"5 paint ke saath har pixel sabse paas wala paint leta hai. Mean squared error 33 hai."},"panels":[{"type":"cells","rows":[[24,24,24,24,24,24,24,24,24,24],[24,91,24,24,91,24,24,91,24,24],[24,203,203,203,203,203,203,203,24,24],[24,203,150,150,150,150,150,203,203,24],[24,203,150,150,150,150,150,203,24,203],[24,203,150,150,150,150,150,203,203,24],[24,203,203,203,203,203,203,203,24,24],[62,62,62,62,62,62,62,62,62,62]],"heat":[0,255],"title":{"en":"Repainted","hi-Latn":"Dobara painted"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,9,10],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"5","tone":"main"},{"label":"Error","value":"33","tone":"bad"}]},{"caption":{"en":"How far each pixel is from its paint. The worst pixel is off by 25.","hi-Latn":"Har pixel apne paint se kitna door hai. Sabse kharaab pixel 25 door hai."},"panels":[{"type":"cells","rows":[[4,0,2,4,1,4,2,2,0,3],[2,1,2,0,4,2,4,3,1,1],[0,3,7,2,12,5,3,9,2,2],[3,2,0,5,5,2,2,3,23,0],[1,7,4,4,0,6,6,1,2,21],[1,1,2,2,5,3,1,5,25,1],[2,9,0,4,2,8,2,6,0,2],[2,2,4,4,0,3,3,1,1,2]],"heat":[0,130],"title":{"en":"Distance to the paint","hi-Latn":"Paint se distance"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,9,10],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"5","tone":"main"},{"label":"Error","value":"33","tone":"bad"},{"label":"Worst pixel","value":"25","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The picture has 80 pixels and 48 different brightness values. Dark is low, bright is high.","hi-Latn":"Picture mein 80 pixels aur 48 alag brightness values hain. Dark kam hai, bright zyada."},"panels":[{"type":"cells","rows":[[20,24,22,28,25,20,26,22,24,21],[22,90,26,24,95,22,28,88,25,23],[24,200,210,205,215,208,200,212,26,22],[21,205,150,145,155,148,152,206,180,24],[25,210,146,154,150,144,156,202,26,182],[23,204,152,148,145,153,149,208,178,25],[26,212,203,207,201,211,205,209,24,22],[60,64,58,66,62,59,65,61,63,60]],"heat":[0,255],"title":{"en":"The picture","hi-Latn":"Picture"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}]},{"caption":{"en":"With 6 paints, every pixel takes the nearest one. The mean squared error is 10.","hi-Latn":"6 paint ke saath har pixel sabse paas wala paint leta hai. Mean squared error 10 hai."},"panels":[{"type":"cells","rows":[[24,24,24,24,24,24,24,24,24,24],[24,91,24,24,91,24,24,91,24,24],[24,207,207,207,207,207,207,207,24,24],[24,207,150,150,150,150,150,207,180,24],[24,207,150,150,150,150,150,207,24,180],[24,207,150,150,150,150,150,207,180,24],[24,207,207,207,207,207,207,207,24,24],[62,62,62,62,62,62,62,62,62,62]],"heat":[0,255],"title":{"en":"Repainted","hi-Latn":"Dobara painted"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,11,12],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"6","tone":"main"},{"label":"Error","value":"10","tone":"bad"}]},{"caption":{"en":"How far each pixel is from its paint. The worst pixel is off by 8.","hi-Latn":"Har pixel apne paint se kitna door hai. Sabse kharaab pixel 8 door hai."},"panels":[{"type":"cells","rows":[[4,0,2,4,1,4,2,2,0,3],[2,1,2,0,4,2,4,3,1,1],[0,7,3,2,8,1,7,5,2,2],[3,2,0,5,5,2,2,1,0,0],[1,3,4,4,0,6,6,5,2,2],[1,3,2,2,5,3,1,1,2,1],[2,5,4,0,6,4,2,2,0,2],[2,2,4,4,0,3,3,1,1,2]],"heat":[0,130],"title":{"en":"Distance to the paint","hi-Latn":"Paint se distance"}},{"type":"plot","x":[0,255],"y":[0,25],"marks":[0,11,12],"xLabel":"brightness","yLabel":"pixels","title":{"en":"Grey boxes: pixels, tall lines: paints","hi-Latn":"Grey boxes: pixels, lambi lines: paints"}}],"readouts":[{"label":"Paints","value":"6","tone":"main"},{"label":"Error","value":"10","tone":"bad"},{"label":"Worst pixel","value":"8","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you reduce an image to k colours, and why run it several times?",
+    "back": "Treat each pixel as a point (red, green, blue) and run k-means; the centres are the colours. One run can get stuck near its start, so use starts that keep apart and keep the run with the smallest error."
+  },
+  "related": [
+    "ml-spread-out-first-depots",
+    "ml-depot-nobody-visits",
+    "ml-depot-travel-bill-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut kam paints wala poster",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, images ki ginti. Har image `h w k` ki line se shuru hoti hai, phir `h` lines mein `3w` whole numbers: baayein se daayein har pixel ka red, green aur blue.",
+      "output_format": "Har image ke liye `k` lines, har line mein ek paint ke teen numbers, 4 decimals ke saath. Judge paints ka error dekhta hai, unka kram nahi.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ h, w ≤ 100`\n- `the sum of h · w over all images ≤ 8000`\n- `1 ≤ k ≤ 8`\n- `0 ≤ colour value ≤ 255, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pixel aur ek paint hamesha hota hai.",
+        "multiple_answers": "Koi bhi k paints chalenge jinka error dhyaan se bane solution ke error ke 1.3 guna plus 0.01 se zyada na ho.",
+        "floating": "Paint values 0 se 255 tak hain; judge print hue numbers se error nikaalta hai."
+      },
+      "hints": [
+        "Bhool jao ki ye image hai: aapke paas teen teen numbers wale bahut se points hain, aur un par rakhne ke liye `k` jagah. Ye kahan dekha hai?",
+        "\"Sabse paas wala paint, phir mean\" ke rounds error kabhi nahi badhate, par wo jahan rukte hain wo shuruaat par nirbhar hai. Isliye shuruaat maayne rakhti hai, aur ek se zyada koshish bhi.",
+        "Pixels ko float banao, door door wale starting paints nikaalo, rounds tab tak chalao jab tak kuch na badle, fixed seed ke saath ise kareeb bees baar dohrao, aur sabse chhote error wale paints rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chhoti si image par uske m alag colours mein se k ki har mumkin choice se ek baar shuru karo, har shuruaat se rounds chalao aur sabse achhe paints rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Barabar colours ko unki ginti ke saath jodo, phir kai door door wali shuruaaton se k-means chalao (har start squared distance ke chance se nikla) aur sabse chhote error wale paints return karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono dark reds ka paint (12, 0, 0) hai aur dono bright walon ka (200, 52, 50). Har pixel apne paint se 2 door hai, isliye error 4 hai."
+            },
+            {
+              "explanation": "Ek paint ke saath mean colour sabse achha hai: red 510 / 4, green 255 / 4, blue 510 / 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chai ke glass ki ek chhoti grey picture, brightness values ki table ki tarah. Slider paints ki ginti tay karta hai. Picture sirf un paints se dobara bharti hai, aur ek plot dikhata hai ki brightness values ke beech paints kahan baithe hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Image ko k colours tak kaise ghatate hain, aur ise kai baar kyun chalate hain?",
+        "back": "Har pixel ko ek point (red, green, blue) maano aur k-means chalao; centres hi colours hain. Ek run apni shuruaat ke paas atak sakta hai, isliye door door wali shuruaat lo aur sabse chhote error wala run rakho."
+      }
+    }
+  }
+}

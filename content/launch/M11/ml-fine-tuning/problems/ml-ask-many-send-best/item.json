@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ask-many-send-best",
+  "version": 1,
+  "title": "Ask many times, send the best reply",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1870,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rejection-sampling",
+      "probability",
+      "fine-tuning"
+    ],
+    "patterns": [
+      "closed-form",
+      "order-statistics",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the common idea of best-of-n sampling with a reward model, worked out exactly.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Fine-tuning and preference",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `m`, `n` and `mark`; then the `m` rewards; then the `m` weights.",
+  "output_format": "For every case two lines: the `m` chances; then the mean reward, the KL and the smallest number of draws. Numbers have 9 decimals; a difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 5000`, and the sum of `m` over all cases is at most 20000\n- `1 ≤ n ≤ 100000`\n- `-1000 ≤ reward ≤ 1000`, whole numbers\n- `0 ≤ weight ≤ 100000`, whole numbers, at least one is above 0\n- `-1001 ≤ mark ≤ 1001`, at most 4 decimals\n- the fourth answer is at most 100000\n- no mean reward for 1, 2, 3, ... draws is closer than 0.000001 to `mark`, unless `mark` is the highest reward that can come",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "reward",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "mark",
+      "type": "float",
+      "min": -1001,
+      "max": 1001
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reply with a weight above 0.",
+    "ties": "Among drawn replies with the same highest reward, the one drawn first is sent.",
+    "no_answer": "The fourth value is 0 when no number of draws reaches the mark.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-a-tie-equally.py"
+      },
+      "expect": "WA",
+      "why": "Splits a group's chance equally among replies of the same reward, but the one drawn first is more often the one with the larger weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ever-drawn-is-sent.py"
+      },
+      "expect": "WA",
+      "why": "Takes the chance that a reward is drawn at least once and forgets that a higher one may be drawn too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-kl-turned-round.py"
+      },
+      "expect": "WA",
+      "why": "Measures from the model's habit to the sent replies: the two sides of the KL are swapped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hopes-for-a-reply-that-never-comes.py"
+      },
+      "expect": "WA",
+      "why": "Compares the mark with the highest reward in the list, though that reply may have weight 0, so it goes on drawing up to its own limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-powers-of-single-chances.py"
+      },
+      "expect": "WA",
+      "why": "Raises each reply's own chance to the power n and rescales, as if all n draws had to agree."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2 2.8\n3 1 3\n1 2 1\n2 3 4\n5 2\n0 1\n",
+          "expected": "0.375000000 0.250000000 0.375000000\n2.500000000 0.130812036 4\n0.000000000 1.000000000\n2.000000000 0.000000000 0\n",
+          "explanation": "In case 1 both draws give reward 1 with chance 0.5 · 0.5 = 0.25; the other 0.75 goes to the two replies of reward 3. The mean is 2.5; with 3 draws it is 2.75 and with 4 draws 2.875, which passes 2.8. In case 2 the reply of reward 5 never comes, so 4 is out of reach."
+        },
+        {
+          "input": "1\n3 3 10\n0 10 4\n5 1 4\n",
+          "expected": "0.125000000 0.271000000 0.604000000\n5.126000000 0.345800514 0\n",
+          "explanation": "All three draws give 0 with chance 0.5³ = 0.125, and at most 4 with chance 0.9³ = 0.729, so reward 4 is sent with chance 0.604. The mean comes close to 10 with many draws but never gets there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 4.5\n5\n3\n",
+          "note": "one reply, the mark is below it"
+        },
+        {
+          "input": "1\n1 100000 6\n5\n3\n",
+          "note": "one reply, the mark is above it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 100000 900\n1000 0\n1 40000\n",
+          "note": "the largest number of draws and the rarest best reply"
+        },
+        {
+          "input": "1\n2 1 -1000.5\n-1000 1000\n100000 100000\n",
+          "note": "the farthest rewards, equal weights"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 50 -4\n-3 -3 -3 -3\n1 2 3 4\n",
+          "note": "all rewards equal: drawn first follows the weights and nothing moves"
+        },
+        {
+          "input": "2\n3 5 8\n9 7 1\n0 2 3\n3 5 7\n9 7 1\n0 2 3\n",
+          "note": "the highest reward has weight 0, the mark lies between it and the next one"
+        },
+        {
+          "input": "1\n4 3 5.5\n6 6 6 1\n0 5 1 6\n",
+          "note": "weight 0 inside a tie at the top"
+        },
+        {
+          "input": "1\n5 1 0.25\n-2 4 0 4 -7\n3 1 4 1 5\n",
+          "note": "one draw: the model's own chances, KL is 0"
+        },
+        {
+          "input": "2\n3 2 -9.5\n-9 -8 -7\n1 1 1\n3 9 -7.0001\n-9 -8 -7\n1 1 1\n",
+          "note": "negative rewards, the first draw is already enough"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          5,
+          8,
+          "zero"
+        ],
+        [
+          14,
+          60,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          8,
+          6,
+          "tie"
+        ],
+        [
+          16,
+          30,
+          7,
+          10,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          5000,
+          40,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          100000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          30,
+          50000,
+          "rare"
+        ],
+        [
+          32,
+          60,
+          300,
+          1000,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget single replies for a moment. When is the highest reward among `n` draws at most 7? What must be true of every single draw?",
+    "The chance that the best reward is exactly one value is the difference of two such chances. Replies with that same reward then split it, and \"drawn first\" tells you in what proportion.",
+    "The mean reward never falls when you draw once more, so the smallest number of draws can be found by halving. A mark equal to the highest reward is only approached, never reached, as long as a lower reply can come."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(draws · m²)",
+      "space": "O(m)",
+      "summary": "Follow the draws one by one: keep the chance of each reply being the best so far, and let the next draw replace it only when its reward is strictly higher."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m + m log(draws))",
+      "space": "O(m)",
+      "summary": "Join replies of equal reward into groups; the best reward is at most a group's with chance F^n, so differences of powers give each group's chance, its members share it by p, and halving on the rising mean finds the fewest draws."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six replies in order of reward, each with two bars: how often the model gives it and how often it is sent. Play draws more times and the sent bars move to the right; a second plot shows the mean reward against the KL. A control sets how rare the best reply is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rare","kind":"choice","label":{"en":"Best reply comes in","hi-Latn":"Best jawab aata hai"},"values":["2%","10%","25%"],"start":1}],"marks":[{"type":"line","points":[[-0.1,10],[4,10]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.104e-18,3.189]],"tone":"second"},{"type":"dots","points":[[9.104e-18,3.189]],"tone":"main","big":true},{"type":"line","points":[[9.104e-18,3.189],[0.1721,4.355]],"tone":"second"},{"type":"dots","points":[[0.1721,4.355]],"tone":"main","big":true},{"type":"line","points":[[9.104e-18,3.189],[0.1721,4.355],[0.4079,5.069]],"tone":"second"},{"type":"dots","points":[[0.4079,5.069]],"tone":"main","big":true},{"type":"line","points":[[9.104e-18,3.189],[0.1721,4.355],[0.4079,5.069],[0.6102,5.554]],"tone":"second"},{"type":"dots","points":[[0.6102,5.554]],"tone":"main","big":true},{"type":"line","points":[[9.104e-18,3.189],[0.1721,4.355],[0.4079,5.069],[0.6102,5.554],[0.9237,6.194]],"tone":"second"},{"type":"dots","points":[[0.9237,6.194]],"tone":"main","big":true},{"type":"line","points":[[9.104e-18,3.189],[0.1721,4.355],[0.4079,5.069],[0.6102,5.554],[0.9237,6.194],[1.159,6.616]],"tone":"second"},{"type":"dots","points":[[1.159,6.616]],"tone":"main","big":true},{"type":"line","points":[[9.104e-18,3.189],[0.1721,4.355],[0.4079,5.069],[0.6102,5.554],[0.9237,6.194],[1.159,6.616],[1.499,7.177]],"tone":"second"},{"type":"dots","points":[[1.499,7.177]],"tone":"main","big":true},{"type":"line","points":[[9.104e-18,3.189],[0.1721,4.355],[0.4079,5.069],[0.6102,5.554],[0.9237,6.194],[1.159,6.616],[1.499,7.177],[1.74,7.553]],"tone":"second"},{"type":"dots","points":[[1.74,7.553]],"tone":"main","big":true},{"type":"line","points":[[9.104e-18,3.189],[0.1721,4.355],[0.4079,5.069],[0.6102,5.554],[0.9237,6.194],[1.159,6.616],[1.499,7.177],[1.74,7.553],[2.073,8.054]],"tone":"second"},{"type":"dots","points":[[2.073,8.054]],"tone":"main","big":true},{"type":"dots","points":[[-4.718e-17,3.745]],"tone":"second"},{"type":"dots","points":[[-4.718e-17,3.745]],"tone":"main","big":true},{"type":"line","points":[[-4.718e-17,3.745],[0.1753,5.239]],"tone":"second"},{"type":"dots","points":[[0.1753,5.239]],"tone":"main","big":true},{"type":"line","points":[[-4.718e-17,3.745],[0.1753,5.239],[0.4128,6.18]],"tone":"second"},{"type":"dots","points":[[0.4128,6.18]],"tone":"main","big":true},{"type":"line","points":[[-4.718e-17,3.745],[0.1753,5.239],[0.4128,6.18],[0.6163,6.838]],"tone":"second"},{"type":"dots","points":[[0.6163,6.838]],"tone":"main","big":true},{"type":"line","points":[[-4.718e-17,3.745],[0.1753,5.239],[0.4128,6.18],[0.6163,6.838],[0.9323,7.716]],"tone":"second"},{"type":"dots","points":[[0.9323,7.716]],"tone":"main","big":true},{"type":"line","points":[[-4.718e-17,3.745],[0.1753,5.239],[0.4128,6.18],[0.6163,6.838],[0.9323,7.716],[1.169,8.288]],"tone":"second"},{"type":"dots","points":[[1.169,8.288]],"tone":"main","big":true},{"type":"line","points":[[-4.718e-17,3.745],[0.1753,5.239],[0.4128,6.18],[0.6163,6.838],[0.9323,7.716],[1.169,8.288],[1.505,8.984]],"tone":"second"},{"type":"dots","points":[[1.505,8.984]],"tone":"main","big":true},{"type":"line","points":[[-4.718e-17,3.745],[0.1753,5.239],[0.4128,6.18],[0.6163,6.838],[0.9323,7.716],[1.169,8.288],[1.505,8.984],[1.732,9.374]],"tone":"second"},{"type":"dots","points":[[1.732,9.374]],"tone":"main","big":true},{"type":"line","points":[[-4.718e-17,3.745],[0.1753,5.239],[0.4128,6.18],[0.6163,6.838],[0.9323,7.716],[1.169,8.288],[1.505,8.984],[1.732,9.374],[2.008,9.748]],"tone":"second"},{"type":"dots","points":[[2.008,9.748]],"tone":"main","big":true},{"type":"dots","points":[[-8.327e-18,4.787]],"tone":"second"},{"type":"dots","points":[[-8.327e-18,4.787]],"tone":"main","big":true},{"type":"line","points":[[-8.327e-18,4.787],[0.1793,6.694]],"tone":"second"},{"type":"dots","points":[[0.1793,6.694]],"tone":"main","big":true},{"type":"line","points":[[-8.327e-18,4.787],[0.1793,6.694],[0.4134,7.79]],"tone":"second"},{"type":"dots","points":[[0.4134,7.79]],"tone":"main","big":true},{"type":"line","points":[[-8.327e-18,4.787],[0.1793,6.694],[0.4134,7.79],[0.6069,8.475]],"tone":"second"},{"type":"dots","points":[[0.6069,8.475]],"tone":"main","big":true},{"type":"line","points":[[-8.327e-18,4.787],[0.1793,6.694],[0.4134,7.79],[0.6069,8.475],[0.8861,9.235]],"tone":"second"},{"type":"dots","points":[[0.8861,9.235]],"tone":"main","big":true},{"type":"line","points":[[-8.327e-18,4.787],[0.1793,6.694],[0.4134,7.79],[0.6069,8.475],[0.8861,9.235],[1.066,9.602]],"tone":"second"},{"type":"dots","points":[[1.066,9.602]],"tone":"main","big":true},{"type":"line","points":[[-8.327e-18,4.787],[0.1793,6.694],[0.4134,7.79],[0.6069,8.475],[0.8861,9.235],[1.066,9.602],[1.258,9.886]],"tone":"second"},{"type":"dots","points":[[1.258,9.886]],"tone":"main","big":true},{"type":"line","points":[[-8.327e-18,4.787],[0.1793,6.694],[0.4134,7.79],[0.6069,8.475],[0.8861,9.235],[1.066,9.602],[1.258,9.886],[1.336,9.966]],"tone":"second"},{"type":"dots","points":[[1.336,9.966]],"tone":"main","big":true},{"type":"line","points":[[-8.327e-18,4.787],[0.1793,6.694],[0.4134,7.79],[0.6069,8.475],[0.8861,9.235],[1.066,9.602],[1.258,9.886],[1.336,9.966],[1.379,9.997]],"tone":"second"},{"type":"dots","points":[[1.379,9.997]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"One draw: the sent reply follows the model's own chances. Mean reward 3.19, KL 0.","hi-Latn":"Ek draw: bheja gaya jawab model ke apne chances par chalta hai. Mean reward 3.19, KL 0."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,0.294,0.245,0.245,0.196,0.196,0.147,0.147,0.098,0.098,0.02,0.02],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,1,2],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"1","tone":"main"},{"label":"Mean reward","value":"3.19","tone":"good"},{"label":"KL","value":"0.00","tone":"second"}]},{"caption":{"en":"Best of 2: the top reply is sent 4% of the time, the mean reward is 4.36 and the KL 0.17.","hi-Latn":"2 mein se best: sabse achha jawab 4% baar bheja jaata hai, mean reward 4.36 aur KL 0.17 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,0.08644,0.245,0.2041,0.196,0.2497,0.147,0.2377,0.098,0.1825,0.02,0.0396],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,3,4],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"2","tone":"main"},{"label":"Mean reward","value":"4.36","tone":"good"},{"label":"KL","value":"0.17","tone":"second"}]},{"caption":{"en":"Best of 3: the top reply is sent 6% of the time, the mean reward is 5.07 and the KL 0.41.","hi-Latn":"3 mein se best: sabse achha jawab 6% baar bheja jaata hai, mean reward 5.07 aur KL 0.41 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,0.02541,0.245,0.1312,0.196,0.2405,0.147,0.2891,0.098,0.2551,0.02,0.05881],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,5,6],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"3","tone":"main"},{"label":"Mean reward","value":"5.07","tone":"good"},{"label":"KL","value":"0.41","tone":"second"}]},{"caption":{"en":"Best of 4: the top reply is sent 8% of the time, the mean reward is 5.55 and the KL 0.61.","hi-Latn":"4 mein se best: sabse achha jawab 8% baar bheja jaata hai, mean reward 5.55 aur KL 0.61 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,0.007471,0.245,0.07693,0.196,0.2074,0.147,0.3133,0.098,0.3172,0.02,0.07763],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,7,8],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"4","tone":"main"},{"label":"Mean reward","value":"5.55","tone":"good"},{"label":"KL","value":"0.61","tone":"second"}]},{"caption":{"en":"Best of 6: the top reply is sent 11% of the time, the mean reward is 6.19 and the KL 0.92.","hi-Latn":"6 mein se best: sabse achha jawab 11% baar bheja jaata hai, mean reward 6.19 aur KL 0.92 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,0.0006458,0.245,0.02387,0.196,0.1331,0.147,0.3131,0.098,0.4151,0.02,0.1142],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,9,10],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"6","tone":"main"},{"label":"Mean reward","value":"6.19","tone":"good"},{"label":"KL","value":"0.92","tone":"second"}]},{"caption":{"en":"Best of 8: the top reply is sent 15% of the time, the mean reward is 6.62 and the KL 1.16.","hi-Latn":"8 mein se best: sabse achha jawab 15% baar bheja jaata hai, mean reward 6.62 aur KL 1.16 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,0.00005582,0.245,0.007068,0.196,0.07805,0.147,0.2811,0.098,0.4845,0.02,0.1492],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,11,12],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"8","tone":"main"},{"label":"Mean reward","value":"6.62","tone":"good"},{"label":"KL","value":"1.16","tone":"second"}]},{"caption":{"en":"Best of 12: the top reply is sent 22% of the time, the mean reward is 7.18 and the KL 1.50.","hi-Latn":"12 mein se best: sabse achha jawab 22% baar bheja jaata hai, mean reward 7.18 aur KL 1.50 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,4.17e-7,0.245,0.0006008,0.196,0.02426,0.147,0.1968,0.098,0.5631,0.02,0.2153],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,13,14],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"12","tone":"main"},{"label":"Mean reward","value":"7.18","tone":"good"},{"label":"KL","value":"1.50","tone":"second"}]},{"caption":{"en":"Best of 16: the top reply is sent 28% of the time, the mean reward is 7.55 and the KL 1.74.","hi-Latn":"16 mein se best: sabse achha jawab 28% baar bheja jaata hai, mean reward 7.55 aur KL 1.74 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,3.116e-9,0.245,0.00005075,0.196,0.007204,0.147,0.1269,0.098,0.5897,0.02,0.2762],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,15,16],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"16","tone":"main"},{"label":"Mean reward","value":"7.55","tone":"good"},{"label":"KL","value":"1.74","tone":"second"}]},{"caption":{"en":"Best of 24: the top reply is sent 38% of the time, the mean reward is 8.05 and the KL 2.07.","hi-Latn":"24 mein se best: sabse achha jawab 38% baar bheja jaata hai, mean reward 8.05 aur KL 2.07 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.294,1.739e-13,0.245,3.615e-7,0.196,0.0006175,0.147,0.0485,0.098,0.5667,0.02,0.3842],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,17,18],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"24","tone":"main"},{"label":"Mean reward","value":"8.05","tone":"good"},{"label":"KL","value":"2.07","tone":"second"}]}]},{"frames":[{"caption":{"en":"One draw: the sent reply follows the model's own chances. Mean reward 3.75, KL 0.","hi-Latn":"Ek draw: bheja gaya jawab model ke apne chances par chalta hai. Mean reward 3.75, KL 0."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,0.27,0.225,0.225,0.18,0.18,0.135,0.135,0.09,0.09,0.1,0.1],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,19,20],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"1","tone":"main"},{"label":"Mean reward","value":"3.75","tone":"good"},{"label":"KL","value":"-0.00","tone":"second"}]},{"caption":{"en":"Best of 2: the top reply is sent 19% of the time, the mean reward is 5.24 and the KL 0.18.","hi-Latn":"2 mein se best: sabse achha jawab 19% baar bheja jaata hai, mean reward 5.24 aur KL 0.18 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,0.0729,0.225,0.1721,0.18,0.2106,0.135,0.2005,0.09,0.1539,0.1,0.19],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,21,22],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"2","tone":"main"},{"label":"Mean reward","value":"5.24","tone":"good"},{"label":"KL","value":"0.18","tone":"second"}]},{"caption":{"en":"Best of 3: the top reply is sent 27% of the time, the mean reward is 6.18 and the KL 0.41.","hi-Latn":"3 mein se best: sabse achha jawab 27% baar bheja jaata hai, mean reward 6.18 aur KL 0.41 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,0.01968,0.225,0.1016,0.18,0.1863,0.135,0.2239,0.09,0.1976,0.1,0.271],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,23,24],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"3","tone":"main"},{"label":"Mean reward","value":"6.18","tone":"good"},{"label":"KL","value":"0.41","tone":"second"}]},{"caption":{"en":"Best of 4: the top reply is sent 34% of the time, the mean reward is 6.84 and the KL 0.62.","hi-Latn":"4 mein se best: sabse achha jawab 34% baar bheja jaata hai, mean reward 6.84 aur KL 0.62 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,0.005314,0.225,0.05472,0.18,0.1476,0.135,0.2229,0.09,0.2256,0.1,0.3439],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,25,26],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"4","tone":"main"},{"label":"Mean reward","value":"6.84","tone":"good"},{"label":"KL","value":"0.62","tone":"second"}]},{"caption":{"en":"Best of 6: the top reply is sent 47% of the time, the mean reward is 7.72 and the KL 0.93.","hi-Latn":"6 mein se best: sabse achha jawab 47% baar bheja jaata hai, mean reward 7.72 aur KL 0.93 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,0.0003874,0.225,0.01432,0.18,0.07987,0.135,0.1878,0.09,0.249,0.1,0.4686],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,27,28],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"6","tone":"main"},{"label":"Mean reward","value":"7.72","tone":"good"},{"label":"KL","value":"0.93","tone":"second"}]},{"caption":{"en":"Best of 8: the top reply is sent 57% of the time, the mean reward is 8.29 and the KL 1.17.","hi-Latn":"8 mein se best: sabse achha jawab 57% baar bheja jaata hai, mean reward 8.29 aur KL 1.17 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,0.00002824,0.225,0.003576,0.18,0.03949,0.135,0.1422,0.09,0.2452,0.1,0.5695],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,29,30],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"8","tone":"main"},{"label":"Mean reward","value":"8.29","tone":"good"},{"label":"KL","value":"1.17","tone":"second"}]},{"caption":{"en":"Best of 12: the top reply is sent 72% of the time, the mean reward is 8.98 and the KL 1.51.","hi-Latn":"12 mein se best: sabse achha jawab 72% baar bheja jaata hai, mean reward 8.98 aur KL 1.51 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,1.501e-7,0.225,0.0002163,0.18,0.00873,0.135,0.07082,0.09,0.2027,0.1,0.7176],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,31,32],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"12","tone":"main"},{"label":"Mean reward","value":"8.98","tone":"good"},{"label":"KL","value":"1.51","tone":"second"}]},{"caption":{"en":"Best of 16: the top reply is sent 81% of the time, the mean reward is 9.37 and the KL 1.73.","hi-Latn":"16 mein se best: sabse achha jawab 81% baar bheja jaata hai, mean reward 9.37 aur KL 1.73 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,7.977e-10,0.225,0.00001299,0.18,0.001844,0.135,0.03248,0.09,0.151,0.1,0.8147],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,33,34],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"16","tone":"main"},{"label":"Mean reward","value":"9.37","tone":"good"},{"label":"KL","value":"1.73","tone":"second"}]},{"caption":{"en":"Best of 24: the top reply is sent 92% of the time, the mean reward is 9.75 and the KL 2.01.","hi-Latn":"24 mein se best: sabse achha jawab 92% baar bheja jaata hai, mean reward 9.75 aur KL 2.01 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.27,2.253e-14,0.225,4.683e-8,0.18,0.00007999,0.135,0.006283,0.09,0.0734,0.1,0.9202],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,35,36],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"24","tone":"main"},{"label":"Mean reward","value":"9.75","tone":"good"},{"label":"KL","value":"2.01","tone":"second"}]}]},{"frames":[{"caption":{"en":"One draw: the sent reply follows the model's own chances. Mean reward 4.79, KL 0.","hi-Latn":"Ek draw: bheja gaya jawab model ke apne chances par chalta hai. Mean reward 4.79, KL 0."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,0.225,0.1875,0.1875,0.15,0.15,0.1125,0.1125,0.075,0.075,0.25,0.25],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,37,38],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"1","tone":"main"},{"label":"Mean reward","value":"4.79","tone":"good"},{"label":"KL","value":"-0.00","tone":"second"}]},{"caption":{"en":"Best of 2: the top reply is sent 44% of the time, the mean reward is 6.69 and the KL 0.18.","hi-Latn":"2 mein se best: sabse achha jawab 44% baar bheja jaata hai, mean reward 6.69 aur KL 0.18 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,0.05062,0.1875,0.1195,0.15,0.1463,0.1125,0.1392,0.075,0.1069,0.25,0.4375],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,39,40],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"2","tone":"main"},{"label":"Mean reward","value":"6.69","tone":"good"},{"label":"KL","value":"0.18","tone":"second"}]},{"caption":{"en":"Best of 3: the top reply is sent 58% of the time, the mean reward is 7.79 and the KL 0.41.","hi-Latn":"3 mein se best: sabse achha jawab 58% baar bheja jaata hai, mean reward 7.79 aur KL 0.41 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,0.01139,0.1875,0.0588,0.15,0.1078,0.1125,0.1296,0.075,0.1143,0.25,0.5781],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,41,42],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"3","tone":"main"},{"label":"Mean reward","value":"7.79","tone":"good"},{"label":"KL","value":"0.41","tone":"second"}]},{"caption":{"en":"Best of 4: the top reply is sent 68% of the time, the mean reward is 8.48 and the KL 0.61.","hi-Latn":"4 mein se best: sabse achha jawab 68% baar bheja jaata hai, mean reward 8.48 aur KL 0.61 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,0.002563,0.1875,0.02639,0.15,0.07116,0.1125,0.1075,0.075,0.1088,0.25,0.6836],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,43,44],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"4","tone":"main"},{"label":"Mean reward","value":"8.48","tone":"good"},{"label":"KL","value":"0.61","tone":"second"}]},{"caption":{"en":"Best of 6: the top reply is sent 82% of the time, the mean reward is 9.24 and the KL 0.89.","hi-Latn":"6 mein se best: sabse achha jawab 82% baar bheja jaata hai, mean reward 9.24 aur KL 0.89 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,0.0001297,0.1875,0.004797,0.15,0.02675,0.1125,0.06291,0.075,0.08339,0.25,0.822],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,45,46],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"6","tone":"main"},{"label":"Mean reward","value":"9.24","tone":"good"},{"label":"KL","value":"0.89","tone":"second"}]},{"caption":{"en":"Best of 8: the top reply is sent 90% of the time, the mean reward is 9.60 and the KL 1.07.","hi-Latn":"8 mein se best: sabse achha jawab 90% baar bheja jaata hai, mean reward 9.60 aur KL 1.07 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,0.000006568,0.1875,0.0008317,0.15,0.009184,0.1125,0.03307,0.075,0.05702,0.25,0.8999],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,47,48],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"8","tone":"main"},{"label":"Mean reward","value":"9.60","tone":"good"},{"label":"KL","value":"1.07","tone":"second"}]},{"caption":{"en":"Best of 12: the top reply is sent 97% of the time, the mean reward is 9.89 and the KL 1.26.","hi-Latn":"12 mein se best: sabse achha jawab 97% baar bheja jaata hai, mean reward 9.89 aur KL 1.26 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,1.683e-8,0.1875,0.00002425,0.15,0.0009791,0.1125,0.007943,0.075,0.02273,0.25,0.9683],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,49,50],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"12","tone":"main"},{"label":"Mean reward","value":"9.89","tone":"good"},{"label":"KL","value":"1.26","tone":"second"}]},{"caption":{"en":"Best of 16: the top reply is sent 99% of the time, the mean reward is 9.97 and the KL 1.34.","hi-Latn":"16 mein se best: sabse achha jawab 99% baar bheja jaata hai, mean reward 9.97 aur KL 1.34 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,4.314e-11,0.1875,7.027e-7,0.15,0.00009975,0.1125,0.001757,0.075,0.008165,0.25,0.99],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,51,52],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"16","tone":"main"},{"label":"Mean reward","value":"9.97","tone":"good"},{"label":"KL","value":"1.34","tone":"second"}]},{"caption":{"en":"Best of 24: the top reply is sent 100% of the time, the mean reward is 10.00 and the KL 1.38.","hi-Latn":"24 mein se best: sabse achha jawab 100% baar bheja jaata hai, mean reward 10.00 aur KL 1.38 hai."},"panels":[{"type":"bars","names":["r=1 model","r=1 sent","r=2 model","r=2 sent","r=4 model","r=4 sent","r=5 model","r=5 sent","r=7 model","r=7 sent","r=10 model","r=10 sent"],"values":[0.225,2.834e-16,0.1875,5.891e-10,0.15,0.000001006,0.1125,0.00007903,0.075,0.0009234,0.25,0.999],"range":[0,1],"tones":["mute","main","mute","main","mute","main","mute","main","mute","main","mute","good"],"title":{"en":"How often: model and sent","hi-Latn":"Kitni baar: model aur bheja gaya"}},{"type":"plot","x":[-0.1,4],"y":[0,10.5],"marks":[0,53,54],"xLabel":"KL","yLabel":"mean reward","title":{"en":"Reward gained, habit lost","hi-Latn":"Reward mila, aadat chhooti"}}],"readouts":[{"label":"Draws n","value":"24","tone":"main"},{"label":"Mean reward","value":"10.00","tone":"good"},{"label":"KL","value":"1.38","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the distribution of the best of n draws, when rewards can tie?",
+    "back": "Let F be the chance of a reward up to r and F' the chance of a reward strictly below r. The best is r with chance Fⁿ − F'ⁿ. Tied replies share it in proportion to their own chances p."
+  },
+  "related": [
+    "ml-score-that-learns-from-pairs",
+    "ml-prefer-answer-against-old-model",
+    "ml-two-other-ways-to-prefer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai baar poocho, sabse achha jawab bhejo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `m`, `n` aur `mark`; phir `m` rewards; phir `m` weights.",
+      "output_format": "Har case ke liye do lines: `m` chances; phir mean reward, KL aur sabse kam draws. Numbers mein 9 decimals hain; `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 5000`, aur saare cases ke `m` ka sum zyada se zyada 20000\n- `1 ≤ n ≤ 100000`\n- `-1000 ≤ reward ≤ 1000`, whole numbers\n- `0 ≤ weight ≤ 100000`, whole numbers, kam se kam ek 0 se upar\n- `-1001 ≤ mark ≤ 1001`, zyada se zyada 4 decimals\n- chautha jawab zyada se zyada 100000 hai\n- 1, 2, 3, ... draws ka koi mean reward `mark` se 0.000001 se zyada paas nahi, siway jab `mark` hi sabse bada reward ho jo aa sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jawab ka weight hamesha 0 se upar hota hai.",
+        "ties": "Sabse bade barabar reward wale aaye hue jawabon mein jo pehle aaya, wahi bheja jaata hai.",
+        "no_answer": "Agar kitne bhi draws se mark tak nahi pahunchte, to chauthi value 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Thodi der ek ek jawab ko bhool jao. `n` draws mein sabse bada reward zyada se zyada 7 kab hota hai? Har ek draw ke liye kya sach hona chahiye?",
+        "Sabse bada reward theek ek value ho, iska chance aise do chances ka farq hai. Phir usi reward wale jawab ise baant lete hain, aur \"jo pehle aaya\" batata hai kis hisse mein.",
+        "Ek aur draw se mean reward kabhi girta nahi, isliye sabse kam draws aadha aadha karke mil sakte hain. Agar mark sabse bade reward ke barabar hai, to jab tak koi chhota jawab aa sakta hai, uske paas jaate hain par pahunchte nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Draws ko ek ek karke follow karo: har jawab ke abhi tak best hone ka chance rakho, aur agla draw use tabhi hataye jab uska reward sakht zyada ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Barabar reward wale jawabon ko group mein jodo; sabse bada reward kisi group tak hone ka chance F^n hai, isliye powers ka farq har group ka chance deta hai, uske members p ke hisaab se baantte hain, aur badhte mean par halving sabse kam draws deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein dono draws reward 1 dein, iska chance 0.5 · 0.5 = 0.25 hai; baaki 0.75 reward 3 wale do jawabon ko milta hai. Mean 2.5 hai; 3 draws par 2.75 aur 4 draws par 2.875, jo 2.8 ke paar hai. Case 2 mein reward 5 wala jawab kabhi aata hi nahi, isliye 4 tak pahunchna mumkin nahi."
+            },
+            {
+              "explanation": "Teeno draws 0 dein, iska chance 0.5³ = 0.125 hai, aur zyada se zyada 4 dein, iska 0.9³ = 0.729, isliye reward 4 ka chance 0.604 hai. Bahut draws par mean 10 ke paas jaata hai par wahan kabhi nahi pahunchta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Reward ke order mein chhe jawab, har ek ke do bars: model use kitna deta hai aur wo kitna bheja jaata hai. Play draws badhata hai aur bheje jaane wale bars daayein jaate hain; doosra plot KL ke saamne mean reward dikhata hai. Control se sabse achha jawab kitna rare hai, ye tay hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "n draws mein se best ka distribution kya hai, jab rewards barabar ho sakte hain?",
+        "back": "F yaani reward r tak hone ka chance aur F' yaani r se sakht kam hone ka chance. Best r hone ka chance Fⁿ − F'ⁿ hai. Barabar reward wale jawab ise apne p ke hisaab se baantte hain."
+      }
+    }
+  }
+}

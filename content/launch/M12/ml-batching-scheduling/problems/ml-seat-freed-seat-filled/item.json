@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-seat-freed-seat-filled",
+  "version": 1,
+  "title": "A seat is freed, a seat is filled",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "batching",
+      "scheduling"
+    ],
+    "patterns": [
+      "min-heap",
+      "greedy-by-arrival"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic comparison of static batching with continuous batching.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `b`; the `n` values of `arrive`; the `n` values of `need`.",
+  "output_format": "For every case three lines: the `n` last steps for one group at a time; the `n` last steps for slot by slot; the two uses in this order with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000, the sum of n over all cases ≤ 30000`\n- `1 ≤ b ≤ 1000`\n- `0 ≤ arrive ≤ 10^6, never falling`\n- `1 ≤ need ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "arrive",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request, and every request needs at least one token.",
+    "ties": "Requests with the same arrival enter in the order of the input. Which free slot a request takes does not matter.",
+    "floating": "The uses are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-group-is-always-full.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the requests into fixed groups of b and lets each group wait until all of its requests are here."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slots-take-turns.py"
+      },
+      "expect": "WA",
+      "why": "Gives request i to slot i mod b in turn instead of the slot that is free first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-group-ends-with-its-last.py"
+      },
+      "expect": "WA",
+      "why": "Lets the next group in when the last request of the group is done, though an earlier one may need more steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n0 0 0\n1 4 3\n",
+          "expected": "1 4 7\n1 4 4\n0.571429 1.000000\n",
+          "explanation": "In a group the third request waits for the one with 4 tokens and runs in steps 5 to 7: use 8/14. Slot by slot it takes the slot that is free after step 1 and runs in steps 2 to 4: use 8/8."
+        },
+        {
+          "input": "1\n3 2\n0 0 5\n2 1 3\n",
+          "expected": "2 1 8\n2 1 8\n0.375000 0.375000\n",
+          "explanation": "The third request arrives when the server is empty, so both ways are the same: it runs in steps 6 to 8. Six tokens in 2 · 8 slots."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n1\n",
+          "note": "one request, one slot"
+        },
+        {
+          "input": "1\n1 4\n3\n2\n",
+          "note": "one request that comes late, many slots"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n1000000 1000000\n2000 2000\n",
+          "note": "largest arrival and need"
+        },
+        {
+          "input": "1\n2 1000\n0 1000000\n2000 1\n",
+          "note": "a thousand slots for two requests"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n0 1 1\n4 1 2\n",
+          "note": "a request comes one step too late for the group"
+        },
+        {
+          "input": "1\n3 3\n0 3 4\n3 2 2\n",
+          "note": "a request arrives exactly when the group is done"
+        },
+        {
+          "input": "1\n5 2\n0 0 0 0 0\n9 1 1 1 1\n",
+          "note": "the longest request stands first in its group"
+        },
+        {
+          "input": "1\n4 1\n0 0 7 8\n3 2 1 5\n",
+          "note": "only one slot: both ways are the same"
+        },
+        {
+          "input": "1\n6 3\n0 0 0 0 0 0\n4 4 4 4 4 4\n",
+          "note": "all alike"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "burst"
+        ],
+        [
+          13,
+          40,
+          14,
+          "spike"
+        ],
+        [
+          14,
+          40,
+          8,
+          "wide"
+        ],
+        [
+          15,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          25,
+          "burst"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          "one"
+        ],
+        [
+          32,
+          1,
+          30000,
+          "calm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A request that enters after step s ends in step s + need. So the only question is after which step each request enters.",
+    "For groups: a group enters at the later of \"the last group is done\" and \"its first request is here\", and it is done when its longest request is done.",
+    "For slot by slot, keep the steps after which each slot is free. The next request always takes the slot that is free earliest, but never enters before it has arrived. A heap gives that slot at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b · steps)",
+      "space": "O(n)",
+      "summary": "Play every step for both ways: fill the slots by the rule, give one token to each running request, note who is done."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n + b)",
+      "summary": "Jump from entry to entry: groups by the longest request of each group, slots by a heap of the steps after which they are free."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables of slots against steps, one for groups and one for slot by slot. Step by step each cell gets the letter of the request that ran there; dots are empty slots. The control sets the number of slots.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"b","kind":"choice","label":{"en":"Slots","hi-Latn":"Slots"},"values":["3","4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 1: with groups 3 of 3 slots work; slot by slot 3 of 3.","hi-Latn":"Step 1: group mein 3 of 3 slots kaam karte hain; slot dar slot 3 of 3."},"panels":[{"type":"cells","rows":[["A",null,null,null,null,null,null,null,null,null,null,null],["B",null,null,null,null,null,null,null,null,null,null,null],["C",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A",null,null,null,null,null,null,null,null,null,null,null],["B",null,null,null,null,null,null,null,null,null,null,null],["C",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"100%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 2: with groups 3 of 3 slots work; slot by slot 3 of 3.","hi-Latn":"Step 2: group mein 3 of 3 slots kaam karte hain; slot dar slot 3 of 3."},"panels":[{"type":"cells","rows":[["A","A",null,null,null,null,null,null,null,null,null,null],["B","B",null,null,null,null,null,null,null,null,null,null],["C","C",null,null,null,null,null,null,null,null,null,null]],"tones":[["second","main",null,null,null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A",null,null,null,null,null,null,null,null,null,null],["B","B",null,null,null,null,null,null,null,null,null,null],["C","C",null,null,null,null,null,null,null,null,null,null]],"tones":[["second","main",null,null,null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"100%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 3: with groups 2 of 3 slots work; slot by slot 3 of 3.","hi-Latn":"Step 3: group mein 2 of 3 slots kaam karte hain; slot dar slot 3 of 3."},"panels":[{"type":"cells","rows":[["A","A","A",null,null,null,null,null,null,null,null,null],["B","B","B",null,null,null,null,null,null,null,null,null],["C","C","·",null,null,null,null,null,null,null,null,null]],"tones":[["second","second","main",null,null,null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null,null,null],["second","second","bad",null,null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A",null,null,null,null,null,null,null,null,null],["B","B","B",null,null,null,null,null,null,null,null,null],["C","C","D",null,null,null,null,null,null,null,null,null]],"tones":[["second","second","main",null,null,null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"89%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 4: with groups 1 of 3 slots work; slot by slot 3 of 3.","hi-Latn":"Step 4: group mein 1 of 3 slots kaam karte hain; slot dar slot 3 of 3."},"panels":[{"type":"cells","rows":[["A","A","A","·",null,null,null,null,null,null,null,null],["B","B","B","B",null,null,null,null,null,null,null,null],["C","C","·","·",null,null,null,null,null,null,null,null]],"tones":[["second","second","second","bad",null,null,null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null,null,null],["second","second","bad","bad",null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E",null,null,null,null,null,null,null,null],["B","B","B","B",null,null,null,null,null,null,null,null],["C","C","D","D",null,null,null,null,null,null,null,null]],"tones":[["second","second","second","main",null,null,null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"75%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 5: with groups 1 of 3 slots work; slot by slot 3 of 3.","hi-Latn":"Step 5: group mein 1 of 3 slots kaam karte hain; slot dar slot 3 of 3."},"panels":[{"type":"cells","rows":[["A","A","A","·","·",null,null,null,null,null,null,null],["B","B","B","B","B",null,null,null,null,null,null,null],["C","C","·","·","·",null,null,null,null,null,null,null]],"tones":[["second","second","second","bad","bad",null,null,null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null,null,null],["second","second","bad","bad","bad",null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E","F",null,null,null,null,null,null,null],["B","B","B","B","B",null,null,null,null,null,null,null],["C","C","D","D","D",null,null,null,null,null,null,null]],"tones":[["second","second","second","second","main",null,null,null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"67%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 6: with groups 1 of 3 slots work; slot by slot 3 of 3.","hi-Latn":"Step 6: group mein 1 of 3 slots kaam karte hain; slot dar slot 3 of 3."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·",null,null,null,null,null,null],["B","B","B","B","B","B",null,null,null,null,null,null],["C","C","·","·","·","·",null,null,null,null,null,null]],"tones":[["second","second","second","bad","bad","bad",null,null,null,null,null,null],["second","second","second","second","second","main",null,null,null,null,null,null],["second","second","bad","bad","bad","bad",null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E","F","F",null,null,null,null,null,null],["B","B","B","B","B","B",null,null,null,null,null,null],["C","C","D","D","D","D",null,null,null,null,null,null]],"tones":[["second","second","second","second","second","main",null,null,null,null,null,null],["second","second","second","second","second","main",null,null,null,null,null,null],["second","second","second","second","second","main",null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"61%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 7: with groups 3 of 3 slots work; slot by slot 2 of 3.","hi-Latn":"Step 7: group mein 3 of 3 slots kaam karte hain; slot dar slot 2 of 3."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","D",null,null,null,null,null],["B","B","B","B","B","B","E",null,null,null,null,null],["C","C","·","·","·","·","F",null,null,null,null,null]],"tones":[["second","second","second","bad","bad","bad","main",null,null,null,null,null],["second","second","second","second","second","second","main",null,null,null,null,null],["second","second","bad","bad","bad","bad","main",null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E","F","F","F",null,null,null,null,null],["B","B","B","B","B","B","G",null,null,null,null,null],["C","C","D","D","D","D","·",null,null,null,null,null]],"tones":[["second","second","second","second","second","second","main",null,null,null,null,null],["second","second","second","second","second","second","main",null,null,null,null,null],["second","second","second","second","second","second","bad",null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"67%","tone":"bad"},{"label":"Use, slot by slot","value":"95%","tone":"good"}]},{"caption":{"en":"Step 8: with groups 2 of 3 slots work; slot by slot 2 of 3.","hi-Latn":"Step 8: group mein 2 of 3 slots kaam karte hain; slot dar slot 2 of 3."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","D","D",null,null,null,null],["B","B","B","B","B","B","E","·",null,null,null,null],["C","C","·","·","·","·","F","F",null,null,null,null]],"tones":[["second","second","second","bad","bad","bad","second","main",null,null,null,null],["second","second","second","second","second","second","second","bad",null,null,null,null],["second","second","bad","bad","bad","bad","second","main",null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E","F","F","F","F",null,null,null,null],["B","B","B","B","B","B","G","G",null,null,null,null],["C","C","D","D","D","D","·","·",null,null,null,null]],"tones":[["second","second","second","second","second","second","second","main",null,null,null,null],["second","second","second","second","second","second","second","main",null,null,null,null],["second","second","second","second","second","second","bad","bad",null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"67%","tone":"bad"},{"label":"Use, slot by slot","value":"92%","tone":"good"}]},{"caption":{"en":"Step 9: with groups 2 of 3 slots work; slot by slot was done after step 8.","hi-Latn":"Step 9: group mein 2 of 3 slots kaam karte hain; slot dar slot step 8 ke baad khatam ho chuka."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","D","D","D",null,null,null],["B","B","B","B","B","B","E","·","·",null,null,null],["C","C","·","·","·","·","F","F","F",null,null,null]],"tones":[["second","second","second","bad","bad","bad","second","second","main",null,null,null],["second","second","second","second","second","second","second","bad","bad",null,null,null],["second","second","bad","bad","bad","bad","second","second","main",null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E","F","F","F","F",null,null,null,null],["B","B","B","B","B","B","G","G",null,null,null,null],["C","C","D","D","D","D","·","·",null,null,null,null]],"tones":[["second","second","second","second","second","second","second","second",null,null,null,null],["second","second","second","second","second","second","second","second",null,null,null,null],["second","second","second","second","second","second","bad","bad",null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"67%","tone":"bad"},{"label":"Use, slot by slot","value":"92%","tone":"good"}]},{"caption":{"en":"Step 10: with groups 2 of 3 slots work; slot by slot was done after step 8.","hi-Latn":"Step 10: group mein 2 of 3 slots kaam karte hain; slot dar slot step 8 ke baad khatam ho chuka."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","D","D","D","D",null,null],["B","B","B","B","B","B","E","·","·","·",null,null],["C","C","·","·","·","·","F","F","F","F",null,null]],"tones":[["second","second","second","bad","bad","bad","second","second","second","main",null,null],["second","second","second","second","second","second","second","bad","bad","bad",null,null],["second","second","bad","bad","bad","bad","second","second","second","main",null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E","F","F","F","F",null,null,null,null],["B","B","B","B","B","B","G","G",null,null,null,null],["C","C","D","D","D","D","·","·",null,null,null,null]],"tones":[["second","second","second","second","second","second","second","second",null,null,null,null],["second","second","second","second","second","second","second","second",null,null,null,null],["second","second","second","second","second","second","bad","bad",null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"67%","tone":"bad"},{"label":"Use, slot by slot","value":"92%","tone":"good"}]},{"caption":{"en":"Step 11: with groups 1 of 3 slots work; slot by slot was done after step 8.","hi-Latn":"Step 11: group mein 1 of 3 slots kaam karte hain; slot dar slot step 8 ke baad khatam ho chuka."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","D","D","D","D","G",null],["B","B","B","B","B","B","E","·","·","·","·",null],["C","C","·","·","·","·","F","F","F","F","·",null]],"tones":[["second","second","second","bad","bad","bad","second","second","second","second","main",null],["second","second","second","second","second","second","second","bad","bad","bad","bad",null],["second","second","bad","bad","bad","bad","second","second","second","second","bad",null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E","F","F","F","F",null,null,null,null],["B","B","B","B","B","B","G","G",null,null,null,null],["C","C","D","D","D","D","·","·",null,null,null,null]],"tones":[["second","second","second","second","second","second","second","second",null,null,null,null],["second","second","second","second","second","second","second","second",null,null,null,null],["second","second","second","second","second","second","bad","bad",null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"64%","tone":"bad"},{"label":"Use, slot by slot","value":"92%","tone":"good"}]},{"caption":{"en":"Step 12: with groups 1 of 3 slots work; slot by slot was done after step 8.","hi-Latn":"Step 12: group mein 1 of 3 slots kaam karte hain; slot dar slot step 8 ke baad khatam ho chuka."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","D","D","D","D","G","G"],["B","B","B","B","B","B","E","·","·","·","·","·"],["C","C","·","·","·","·","F","F","F","F","·","·"]],"tones":[["second","second","second","bad","bad","bad","second","second","second","second","second","main"],["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","bad","bad","bad","bad","second","second","second","second","bad","bad"]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","E","F","F","F","F",null,null,null,null],["B","B","B","B","B","B","G","G",null,null,null,null],["C","C","D","D","D","D","·","·",null,null,null,null]],"tones":[["second","second","second","second","second","second","second","second",null,null,null,null],["second","second","second","second","second","second","second","second",null,null,null,null],["second","second","second","second","second","second","bad","bad",null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"61%","tone":"bad"},{"label":"Use, slot by slot","value":"92%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1: with groups 4 of 4 slots work; slot by slot 4 of 4.","hi-Latn":"Step 1: group mein 4 of 4 slots kaam karte hain; slot dar slot 4 of 4."},"panels":[{"type":"cells","rows":[["A",null,null,null,null,null,null,null,null,null],["B",null,null,null,null,null,null,null,null,null],["C",null,null,null,null,null,null,null,null,null],["D",null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A",null,null,null,null,null,null,null,null,null],["B",null,null,null,null,null,null,null,null,null],["C",null,null,null,null,null,null,null,null,null],["D",null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"100%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 2: with groups 4 of 4 slots work; slot by slot 4 of 4.","hi-Latn":"Step 2: group mein 4 of 4 slots kaam karte hain; slot dar slot 4 of 4."},"panels":[{"type":"cells","rows":[["A","A",null,null,null,null,null,null,null,null],["B","B",null,null,null,null,null,null,null,null],["C","C",null,null,null,null,null,null,null,null],["D","D",null,null,null,null,null,null,null,null]],"tones":[["second","main",null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A",null,null,null,null,null,null,null,null],["B","B",null,null,null,null,null,null,null,null],["C","C",null,null,null,null,null,null,null,null],["D","D",null,null,null,null,null,null,null,null]],"tones":[["second","main",null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"100%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 3: with groups 3 of 4 slots work; slot by slot 4 of 4.","hi-Latn":"Step 3: group mein 3 of 4 slots kaam karte hain; slot dar slot 4 of 4."},"panels":[{"type":"cells","rows":[["A","A","A",null,null,null,null,null,null,null],["B","B","B",null,null,null,null,null,null,null],["C","C","·",null,null,null,null,null,null,null],["D","D","D",null,null,null,null,null,null,null]],"tones":[["second","second","main",null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null],["second","second","bad",null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A",null,null,null,null,null,null,null],["B","B","B",null,null,null,null,null,null,null],["C","C","E",null,null,null,null,null,null,null],["D","D","D",null,null,null,null,null,null,null]],"tones":[["second","second","main",null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"92%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 4: with groups 2 of 4 slots work; slot by slot 4 of 4.","hi-Latn":"Step 4: group mein 2 of 4 slots kaam karte hain; slot dar slot 4 of 4."},"panels":[{"type":"cells","rows":[["A","A","A","·",null,null,null,null,null,null],["B","B","B","B",null,null,null,null,null,null],["C","C","·","·",null,null,null,null,null,null],["D","D","D","D",null,null,null,null,null,null]],"tones":[["second","second","second","bad",null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null],["second","second","bad","bad",null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","F",null,null,null,null,null,null],["B","B","B","B",null,null,null,null,null,null],["C","C","E","G",null,null,null,null,null,null],["D","D","D","D",null,null,null,null,null,null]],"tones":[["second","second","second","main",null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"81%","tone":"bad"},{"label":"Use, slot by slot","value":"100%","tone":"good"}]},{"caption":{"en":"Step 5: with groups 1 of 4 slots work; slot by slot 3 of 4.","hi-Latn":"Step 5: group mein 1 of 4 slots kaam karte hain; slot dar slot 3 of 4."},"panels":[{"type":"cells","rows":[["A","A","A","·","·",null,null,null,null,null],["B","B","B","B","B",null,null,null,null,null],["C","C","·","·","·",null,null,null,null,null],["D","D","D","D","·",null,null,null,null,null]],"tones":[["second","second","second","bad","bad",null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null],["second","second","bad","bad","bad",null,null,null,null,null],["second","second","second","second","bad",null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","F","F",null,null,null,null,null],["B","B","B","B","B",null,null,null,null,null],["C","C","E","G","G",null,null,null,null,null],["D","D","D","D","·",null,null,null,null,null]],"tones":[["second","second","second","second","main",null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null],["second","second","second","second","bad",null,null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"70%","tone":"bad"},{"label":"Use, slot by slot","value":"95%","tone":"good"}]},{"caption":{"en":"Step 6: with groups 1 of 4 slots work; slot by slot 2 of 4.","hi-Latn":"Step 6: group mein 1 of 4 slots kaam karte hain; slot dar slot 2 of 4."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·",null,null,null,null],["B","B","B","B","B","B",null,null,null,null],["C","C","·","·","·","·",null,null,null,null],["D","D","D","D","·","·",null,null,null,null]],"tones":[["second","second","second","bad","bad","bad",null,null,null,null],["second","second","second","second","second","main",null,null,null,null],["second","second","bad","bad","bad","bad",null,null,null,null],["second","second","second","second","bad","bad",null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","F","F","F",null,null,null,null],["B","B","B","B","B","B",null,null,null,null],["C","C","E","G","G","·",null,null,null,null],["D","D","D","D","·","·",null,null,null,null]],"tones":[["second","second","second","second","second","main",null,null,null,null],["second","second","second","second","second","main",null,null,null,null],["second","second","second","second","second","bad",null,null,null,null],["second","second","second","second","bad","bad",null,null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"62%","tone":"bad"},{"label":"Use, slot by slot","value":"88%","tone":"good"}]},{"caption":{"en":"Step 7: with groups 3 of 4 slots work; slot by slot 1 of 4.","hi-Latn":"Step 7: group mein 3 of 4 slots kaam karte hain; slot dar slot 1 of 4."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","E",null,null,null],["B","B","B","B","B","B","F",null,null,null],["C","C","·","·","·","·","G",null,null,null],["D","D","D","D","·","·","·",null,null,null]],"tones":[["second","second","second","bad","bad","bad","main",null,null,null],["second","second","second","second","second","second","main",null,null,null],["second","second","bad","bad","bad","bad","main",null,null,null],["second","second","second","second","bad","bad","bad",null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","F","F","F","F",null,null,null],["B","B","B","B","B","B","·",null,null,null],["C","C","E","G","G","·","·",null,null,null],["D","D","D","D","·","·","·",null,null,null]],"tones":[["second","second","second","second","second","second","main",null,null,null],["second","second","second","second","second","second","bad",null,null,null],["second","second","second","second","second","bad","bad",null,null,null],["second","second","second","second","bad","bad","bad",null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"64%","tone":"bad"},{"label":"Use, slot by slot","value":"79%","tone":"good"}]},{"caption":{"en":"Step 8: with groups 2 of 4 slots work; slot by slot was done after step 7.","hi-Latn":"Step 8: group mein 2 of 4 slots kaam karte hain; slot dar slot step 7 ke baad khatam ho chuka."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","E","·",null,null],["B","B","B","B","B","B","F","F",null,null],["C","C","·","·","·","·","G","G",null,null],["D","D","D","D","·","·","·","·",null,null]],"tones":[["second","second","second","bad","bad","bad","second","bad",null,null],["second","second","second","second","second","second","second","main",null,null],["second","second","bad","bad","bad","bad","second","main",null,null],["second","second","second","second","bad","bad","bad","bad",null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","F","F","F","F",null,null,null],["B","B","B","B","B","B","·",null,null,null],["C","C","E","G","G","·","·",null,null,null],["D","D","D","D","·","·","·",null,null,null]],"tones":[["second","second","second","second","second","second","second",null,null,null],["second","second","second","second","second","second","bad",null,null,null],["second","second","second","second","second","bad","bad",null,null,null],["second","second","second","second","bad","bad","bad",null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"62%","tone":"bad"},{"label":"Use, slot by slot","value":"79%","tone":"good"}]},{"caption":{"en":"Step 9: with groups 1 of 4 slots work; slot by slot was done after step 7.","hi-Latn":"Step 9: group mein 1 of 4 slots kaam karte hain; slot dar slot step 7 ke baad khatam ho chuka."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","E","·","·",null],["B","B","B","B","B","B","F","F","F",null],["C","C","·","·","·","·","G","G","·",null],["D","D","D","D","·","·","·","·","·",null]],"tones":[["second","second","second","bad","bad","bad","second","bad","bad",null],["second","second","second","second","second","second","second","second","main",null],["second","second","bad","bad","bad","bad","second","second","bad",null],["second","second","second","second","bad","bad","bad","bad","bad",null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","F","F","F","F",null,null,null],["B","B","B","B","B","B","·",null,null,null],["C","C","E","G","G","·","·",null,null,null],["D","D","D","D","·","·","·",null,null,null]],"tones":[["second","second","second","second","second","second","second",null,null,null],["second","second","second","second","second","second","bad",null,null,null],["second","second","second","second","second","bad","bad",null,null,null],["second","second","second","second","bad","bad","bad",null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"58%","tone":"bad"},{"label":"Use, slot by slot","value":"79%","tone":"good"}]},{"caption":{"en":"Step 10: with groups 1 of 4 slots work; slot by slot was done after step 7.","hi-Latn":"Step 10: group mein 1 of 4 slots kaam karte hain; slot dar slot step 7 ke baad khatam ho chuka."},"panels":[{"type":"cells","rows":[["A","A","A","·","·","·","E","·","·","·"],["B","B","B","B","B","B","F","F","F","F"],["C","C","·","·","·","·","G","G","·","·"],["D","D","D","D","·","·","·","·","·","·"]],"tones":[["second","second","second","bad","bad","bad","second","bad","bad","bad"],["second","second","second","second","second","second","second","second","second","main"],["second","second","bad","bad","bad","bad","second","second","bad","bad"],["second","second","second","second","bad","bad","bad","bad","bad","bad"]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"One group at a time","hi-Latn":"Ek baar mein ek group"}},{"type":"cells","rows":[["A","A","A","F","F","F","F",null,null,null],["B","B","B","B","B","B","·",null,null,null],["C","C","E","G","G","·","·",null,null,null],["D","D","D","D","·","·","·",null,null,null]],"tones":[["second","second","second","second","second","second","second",null,null,null],["second","second","second","second","second","second","bad",null,null,null],["second","second","second","second","second","bad","bad",null,null,null],["second","second","second","second","bad","bad","bad",null,null,null]],"rowNames":["slot 1","slot 2","slot 3","slot 4"],"title":{"en":"Slot by slot","hi-Latn":"Slot dar slot"}}],"readouts":[{"label":"Use, groups","value":"55%","tone":"bad"},{"label":"Use, slot by slot","value":"79%","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does continuous batching beat static batching?",
+    "back": "In a static group every freed slot stays empty until the longest request is done. Continuous batching gives a freed slot to the next waiting request before the next step, so short requests end earlier and slots stay busy."
+  },
+  "related": [
+    "ml-counter-waits-a-little",
+    "ml-empty-seats-in-the-batch",
+    "ml-speak-one-token-at-a-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seat khaali hui, seat bhar gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `b`; `arrive` ki `n` values; `need` ki `n` values.",
+      "output_format": "Har case ke liye teen lines: ek baar mein ek group ke `n` aakhri steps; slot dar slot ke `n` aakhri steps; isi kram mein dono use, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000, the sum of n over all cases ≤ 30000`\n- `1 ≤ b ≤ 1000`\n- `0 ≤ arrive ≤ 10^6, never falling`\n- `1 ≤ need ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai, aur har request ko kam se kam ek token chahiye.",
+        "ties": "Barabar arrival wali requests input ke kram mein andar jaati hain. Request kaunsa khaali slot leti hai, isse farq nahi padta.",
+        "floating": "Use 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jo request step s ke baad andar aati hai, wo step s + need mein khatam hoti hai. To sawaal bas ye hai ki har request kis step ke baad andar aati hai.",
+        "Group ke liye: group \"pichhla group khatam\" aur \"uski pehli request aa gayi\" mein se baad wale par andar aata hai, aur tab khatam hota hai jab uski sabse lambi request khatam ho.",
+        "Slot dar slot ke liye, yaad rakho ki har slot kis step ke baad free hai. Agli request hamesha sabse pehle free hone wala slot leti hai, par apne aane se pehle kabhi andar nahi jaati. Heap wo slot turant deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono tareekon ke liye har step chalao: rule se slots bharo, har chalti request ko ek token do, jo khatam hui use note karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Entry se entry par kood jao: groups har group ki sabse lambi request se, aur slots unke free hone ke steps ke heap se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Group mein teesri request 4 tokens wali ka intezaar karti hai aur steps 5 se 7 mein chalti hai: use 8/14. Slot dar slot mein wo step 1 ke baad free hua slot leti hai aur steps 2 se 4 mein chalti hai: use 8/8."
+            },
+            {
+              "explanation": "Teesri request tab aati hai jab server khaali hai, isliye dono tareeke ek jaise hain: wo steps 6 se 8 mein chalti hai. 2 · 8 slots mein chhah tokens."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Slots aur steps ki do tables, ek group wale tareeke ki aur ek slot dar slot ki. Har step par cell mein us request ka letter aata hai jo wahan chali; dots khaali slots hain. Control slots ki ginti badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Continuous batching static batching se behtar kyun hai?",
+        "back": "Static group mein khaali hua slot sabse lambi request khatam hone tak khaali rehta hai. Continuous batching use agle step se pehle hi agli waiting request ko de deta hai, isliye chhoti requests jaldi khatam hoti hain aur slots busy rehte hain."
+      }
+    }
+  }
+}

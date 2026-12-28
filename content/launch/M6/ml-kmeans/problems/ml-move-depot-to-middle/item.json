@@ -1,0 +1,455 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-move-depot-to-middle",
+  "version": 1,
+  "title": "Every depot moves to its stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "averages"
+    ],
+    "patterns": [
+      "group-mean",
+      "unbuffered-add"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the update step of k-means clustering.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "k-means and friends",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`, `k` and `d`. Then come `n` lines with the stalls, one line with the `n` values of `owner`, and `k` lines with the old depots.",
+  "output_format": "For every case `k` lines: the new place of each depot, `d` numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ k ≤ 50`\n- `1 ≤ d ≤ 5`\n- `0 ≤ owner[i] < k`\n- `-10000 ≤ every coordinate ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "owner",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    },
+    {
+      "name": "coordinate",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A depot without stalls keeps its old place.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-whole-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Copies the whole-number array of old depots, so every mean written into it loses its decimals."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-goes-to-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides an empty sum by one, so a depot without stalls jumps to the zero point instead of staying."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-once-per-owner.py"
+      },
+      "expect": "WA",
+      "why": "Uses total[owner] += stalls, which keeps only the last stall when an owner number repeats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-place-counts-too.py"
+      },
+      "expect": "WA",
+      "why": "Averages the old place of the depot in with its stalls as if it were one more stall."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 2\n0 0\n1 0\n4 6\n1 3\n0 0 1 0\n1 1\n5 5\n9 9\n",
+          "expected": "0.666667 1.000000\n4.000000 6.000000\n9.000000 9.000000\n",
+          "explanation": "Depot 0 has the stalls (0, 0), (1, 0) and (1, 3): the mean is (2/3, 1). Depot 1 has one stall and moves onto it. Depot 2 has none and stays."
+        },
+        {
+          "input": "1\n3 2 1\n-3\n2\n-4\n1 1 1\n7\n0\n",
+          "expected": "7.000000\n-1.666667\n",
+          "explanation": "Places have one number here. All stalls belong to depot 1: (-3 + 2 - 4) / 3 is -1.666667. Depot 0 stays at 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\n0\n-2\n",
+          "note": "one stall, one depot, one column"
+        },
+        {
+          "input": "1\n1 2 1\n4\n1\n9\n9\n",
+          "note": "one stall and an idle depot before it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n10000 -10000\n-10000 -10000\n9999 10000\n0 0 0\n1 1\n-10000 10000\n",
+          "note": "coordinates at both ends"
+        },
+        {
+          "input": "1\n2 3 5\n1 2 3 4 5\n2 2 2 2 2\n2 2\n-1 -2 -3 -4 -5\n5 4 3 2 1\n0 0 0 0 1\n",
+          "note": "five columns"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 2\n3 4\n4 4\n0 0\n7 7\n-3 8\n6 -6\n1 2\n",
+          "note": "every depot but the last is idle, and last rows are missing from a short count"
+        },
+        {
+          "input": "1\n3 2 2\n5 -5\n5 -5\n5 -5\n1 1 1\n2 3\n0 0\n",
+          "note": "the same stall three times"
+        },
+        {
+          "input": "1\n2 1 2\n-1 -2\n-2 -5\n0 0\n100 100\n",
+          "note": "negative means with decimals"
+        },
+        {
+          "input": "1\n3 3 3\n1 2 3\n4 5 6\n7 8 10\n2 0 2\n9 9 9\n8 8 8\n7 7 7\n",
+          "note": "square shapes: as many stalls as depots and columns"
+        },
+        {
+          "input": "1\n4 4 1\n10\n21\n33\n44\n3 2 1 1\n0\n0\n0\n0\n",
+          "note": "owners in falling order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          4,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          6,
+          2,
+          9,
+          "few"
+        ],
+        [
+          13,
+          40,
+          9,
+          3,
+          4,
+          100,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          5,
+          8,
+          3,
+          10000,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          7,
+          5,
+          5,
+          20,
+          "one"
+        ],
+        [
+          16,
+          40,
+          15,
+          6,
+          5,
+          10000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          50,
+          5,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          40,
+          500,
+          50,
+          5,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          330,
+          50,
+          5,
+          10000,
+          "few"
+        ],
+        [
+          32,
+          60,
+          330,
+          50,
+          5,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one depot you need two things from its stalls: the sum of their rows and how many there are.",
+    "Collect both for all depots in one pass. `np.add.at` adds every row to the line of its owner, and `np.bincount` with `minlength=k` counts the stalls.",
+    "Start the answer as a **float** copy of the old depots, and write a mean only into the rows whose count is above zero."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k d)",
+      "space": "O(n)",
+      "summary": "For each depot search the whole list for its stalls and average each column of what was found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d + k d)",
+      "space": "O(k d)",
+      "summary": "Add every stall into the row of its owner and count the owners in one pass, then divide only the rows that have a stall."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Depot A serves four tea stalls and depot B serves none. Arrows show the pull of each stall; then the depot slides to the mean of its stalls while B stays. The slider moves one stall far away.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"far","kind":"slider","label":{"en":"Stall 4 at x","hi-Latn":"Stall 4 ka x"},"values":["3","5","7","9","11","13"],"start":1}],"marks":[{"type":"arrows","pairs":[[6,1,1,2],[6,1,2,6],[6,1,4,3],[6,1,3,5]],"tone":"second","dashed":true},{"type":"dots","points":[[1,2],[2,6],[4,3],[3,5]],"tone":"second","big":true},{"type":"dots","points":[[6,1]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[12,1]],"tone":"mute","shape":"square","big":true},{"type":"words","at":[12,1.8],"text":{"en":"B"},"tone":"mute"},{"type":"words","at":[6,0.2],"text":{"en":"A"},"tone":"main"},{"type":"segments","pairs":[[2.5,-0.5,2.5,8]],"tone":"main","dashed":true},{"type":"segments","pairs":[[2.5,-0.5,2.5,8],[0,4,14,4]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[6,1,2.5,4]],"tone":"main"},{"type":"dots","points":[[2.5,4]],"tone":"main","shape":"square","big":true},{"type":"words","at":[2.5,3.2],"text":{"en":"A"},"tone":"main"},{"type":"arrows","pairs":[[2.5,4,1,2],[2.5,4,2,6],[2.5,4,4,3],[2.5,4,3,5]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[6,1,1,2],[6,1,2,6],[6,1,4,3],[6,1,5,5]],"tone":"second","dashed":true},{"type":"dots","points":[[1,2],[2,6],[4,3],[5,5]],"tone":"second","big":true},{"type":"segments","pairs":[[3,-0.5,3,8]],"tone":"main","dashed":true},{"type":"segments","pairs":[[3,-0.5,3,8],[0,4,14,4]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[6,1,3,4]],"tone":"main"},{"type":"dots","points":[[3,4]],"tone":"main","shape":"square","big":true},{"type":"words","at":[3,3.2],"text":{"en":"A"},"tone":"main"},{"type":"arrows","pairs":[[3,4,1,2],[3,4,2,6],[3,4,4,3],[3,4,5,5]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[6,1,1,2],[6,1,2,6],[6,1,4,3],[6,1,7,5]],"tone":"second","dashed":true},{"type":"dots","points":[[1,2],[2,6],[4,3],[7,5]],"tone":"second","big":true},{"type":"segments","pairs":[[3.5,-0.5,3.5,8]],"tone":"main","dashed":true},{"type":"segments","pairs":[[3.5,-0.5,3.5,8],[0,4,14,4]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[6,1,3.5,4]],"tone":"main"},{"type":"dots","points":[[3.5,4]],"tone":"main","shape":"square","big":true},{"type":"words","at":[3.5,3.2],"text":{"en":"A"},"tone":"main"},{"type":"arrows","pairs":[[3.5,4,1,2],[3.5,4,2,6],[3.5,4,4,3],[3.5,4,7,5]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[6,1,1,2],[6,1,2,6],[6,1,4,3],[6,1,9,5]],"tone":"second","dashed":true},{"type":"dots","points":[[1,2],[2,6],[4,3],[9,5]],"tone":"second","big":true},{"type":"segments","pairs":[[4,-0.5,4,8]],"tone":"main","dashed":true},{"type":"segments","pairs":[[4,-0.5,4,8],[0,4,14,4]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[6,1,4,4]],"tone":"main"},{"type":"dots","points":[[4,4]],"tone":"main","shape":"square","big":true},{"type":"words","at":[4,3.2],"text":{"en":"A"},"tone":"main"},{"type":"arrows","pairs":[[4,4,1,2],[4,4,2,6],[4,4,4,3],[4,4,9,5]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[6,1,1,2],[6,1,2,6],[6,1,4,3],[6,1,11,5]],"tone":"second","dashed":true},{"type":"dots","points":[[1,2],[2,6],[4,3],[11,5]],"tone":"second","big":true},{"type":"segments","pairs":[[4.5,-0.5,4.5,8]],"tone":"main","dashed":true},{"type":"segments","pairs":[[4.5,-0.5,4.5,8],[0,4,14,4]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[6,1,4.5,4]],"tone":"main"},{"type":"dots","points":[[4.5,4]],"tone":"main","shape":"square","big":true},{"type":"words","at":[4.5,3.2],"text":{"en":"A"},"tone":"main"},{"type":"arrows","pairs":[[4.5,4,1,2],[4.5,4,2,6],[4.5,4,4,3],[4.5,4,11,5]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[6,1,1,2],[6,1,2,6],[6,1,4,3],[6,1,13,5]],"tone":"second","dashed":true},{"type":"dots","points":[[1,2],[2,6],[4,3],[13,5]],"tone":"second","big":true},{"type":"segments","pairs":[[5,-0.5,5,8]],"tone":"main","dashed":true},{"type":"segments","pairs":[[5,-0.5,5,8],[0,4,14,4]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[6,1,5,4]],"tone":"main"},{"type":"dots","points":[[5,4]],"tone":"main","shape":"square","big":true},{"type":"words","at":[5,3.2],"text":{"en":"A"},"tone":"main"},{"type":"arrows","pairs":[[5,4,1,2],[5,4,2,6],[5,4,4,3],[5,4,13,5]],"tone":"second","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Depot A is at (6, 1). Its four stalls pull it, one arrow each. Depot B has no stall, so nothing pulls it.","hi-Latn":"Depot A (6, 1) par hai. Uske chaar stalls use kheenchte hain, har ek ka ek arrow. Depot B ka koi stall nahi, use koi nahi kheenchta."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[1,2,3,4,5,0],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[3,5],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Stalls of A","value":"4"},{"label":"Stalls of B","value":"0"}]},{"caption":{"en":"The x values add up to 10. Shared by 4 stalls the mean is 2.50.","hi-Latn":"x values ka sum 10 hai. 4 stalls mein baanto to mean 2.50 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[1,2,3,4,5,6],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of x","hi-Latn":"x ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[3,5],[2.5,null]],"tones":[["second",null],["second",null],["second",null],["second",null],["main",null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"2.50","tone":"main"}]},{"caption":{"en":"The y values add up to 16. Shared by 4 stalls the mean is 4.00.","hi-Latn":"y values ka sum 16 hai. 4 stalls mein baanto to mean 4.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[1,2,3,4,5,7],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of y","hi-Latn":"y ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[3,5],[2.5,4]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,"second"],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"2.50","tone":"main"},{"label":"Mean y","value":"4.00","tone":"main"}]},{"caption":{"en":"Depot A slides to (2.50, 4.00). Depot B has no stall and stays at (12, 1).","hi-Latn":"Depot A (2.50, 4.00) par jaata hai. Depot B ka koi stall nahi, wo (12, 1) par hi rehta hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[1,9,3,4,10,8],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The move","hi-Latn":"Chaal"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[3,5],[2.5,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"A","value":"2.50, 4.00","tone":"main"},{"label":"B","value":"12, 1"}]},{"caption":{"en":"From the new place the pulls cancel: left against right, up against down.","hi-Latn":"Nayi jagah se khinchaav kat jaate hain: baayan daayein ke khilaaf, upar neeche ke khilaaf."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[1,9,3,4,10,11],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[3,5],[2.5,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Sum of x pulls","value":"0.00","tone":"good"},{"label":"Sum of y pulls","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Depot A is at (6, 1). Its four stalls pull it, one arrow each. Depot B has no stall, so nothing pulls it.","hi-Latn":"Depot A (6, 1) par hai. Uske chaar stalls use kheenchte hain, har ek ka ek arrow. Depot B ka koi stall nahi, use koi nahi kheenchta."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[13,2,3,4,5,12],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[5,5],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Stalls of A","value":"4"},{"label":"Stalls of B","value":"0"}]},{"caption":{"en":"The x values add up to 12. Shared by 4 stalls the mean is 3.00.","hi-Latn":"x values ka sum 12 hai. 4 stalls mein baanto to mean 3.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[13,2,3,4,5,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of x","hi-Latn":"x ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[5,5],[3,null]],"tones":[["second",null],["second",null],["second",null],["second",null],["main",null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"3.00","tone":"main"}]},{"caption":{"en":"The y values add up to 16. Shared by 4 stalls the mean is 4.00.","hi-Latn":"y values ka sum 16 hai. 4 stalls mein baanto to mean 4.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[13,2,3,4,5,15],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of y","hi-Latn":"y ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[5,5],[3,4]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,"second"],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"3.00","tone":"main"},{"label":"Mean y","value":"4.00","tone":"main"}]},{"caption":{"en":"Depot A slides to (3.00, 4.00). Depot B has no stall and stays at (12, 1).","hi-Latn":"Depot A (3.00, 4.00) par jaata hai. Depot B ka koi stall nahi, wo (12, 1) par hi rehta hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[13,17,3,4,18,16],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The move","hi-Latn":"Chaal"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[5,5],[3,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"A","value":"3.00, 4.00","tone":"main"},{"label":"B","value":"12, 1"}]},{"caption":{"en":"From the new place the pulls cancel: left against right, up against down.","hi-Latn":"Nayi jagah se khinchaav kat jaate hain: baayan daayein ke khilaaf, upar neeche ke khilaaf."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[13,17,3,4,18,19],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[5,5],[3,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Sum of x pulls","value":"0.00","tone":"good"},{"label":"Sum of y pulls","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Depot A is at (6, 1). Its four stalls pull it, one arrow each. Depot B has no stall, so nothing pulls it.","hi-Latn":"Depot A (6, 1) par hai. Uske chaar stalls use kheenchte hain, har ek ka ek arrow. Depot B ka koi stall nahi, use koi nahi kheenchta."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[21,2,3,4,5,20],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[7,5],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Stalls of A","value":"4"},{"label":"Stalls of B","value":"0"}]},{"caption":{"en":"The x values add up to 14. Shared by 4 stalls the mean is 3.50.","hi-Latn":"x values ka sum 14 hai. 4 stalls mein baanto to mean 3.50 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[21,2,3,4,5,22],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of x","hi-Latn":"x ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[7,5],[3.5,null]],"tones":[["second",null],["second",null],["second",null],["second",null],["main",null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"3.50","tone":"main"}]},{"caption":{"en":"The y values add up to 16. Shared by 4 stalls the mean is 4.00.","hi-Latn":"y values ka sum 16 hai. 4 stalls mein baanto to mean 4.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[21,2,3,4,5,23],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of y","hi-Latn":"y ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[7,5],[3.5,4]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,"second"],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"3.50","tone":"main"},{"label":"Mean y","value":"4.00","tone":"main"}]},{"caption":{"en":"Depot A slides to (3.50, 4.00). Depot B has no stall and stays at (12, 1).","hi-Latn":"Depot A (3.50, 4.00) par jaata hai. Depot B ka koi stall nahi, wo (12, 1) par hi rehta hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[21,25,3,4,26,24],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The move","hi-Latn":"Chaal"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[7,5],[3.5,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"A","value":"3.50, 4.00","tone":"main"},{"label":"B","value":"12, 1"}]},{"caption":{"en":"From the new place the pulls cancel: left against right, up against down.","hi-Latn":"Nayi jagah se khinchaav kat jaate hain: baayan daayein ke khilaaf, upar neeche ke khilaaf."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[21,25,3,4,26,27],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[7,5],[3.5,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Sum of x pulls","value":"0.00","tone":"good"},{"label":"Sum of y pulls","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Depot A is at (6, 1). Its four stalls pull it, one arrow each. Depot B has no stall, so nothing pulls it.","hi-Latn":"Depot A (6, 1) par hai. Uske chaar stalls use kheenchte hain, har ek ka ek arrow. Depot B ka koi stall nahi, use koi nahi kheenchta."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[29,2,3,4,5,28],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[9,5],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Stalls of A","value":"4"},{"label":"Stalls of B","value":"0"}]},{"caption":{"en":"The x values add up to 16. Shared by 4 stalls the mean is 4.00.","hi-Latn":"x values ka sum 16 hai. 4 stalls mein baanto to mean 4.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[29,2,3,4,5,30],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of x","hi-Latn":"x ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[9,5],[4,null]],"tones":[["second",null],["second",null],["second",null],["second",null],["main",null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"4.00","tone":"main"}]},{"caption":{"en":"The y values add up to 16. Shared by 4 stalls the mean is 4.00.","hi-Latn":"y values ka sum 16 hai. 4 stalls mein baanto to mean 4.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[29,2,3,4,5,31],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of y","hi-Latn":"y ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[9,5],[4,4]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,"second"],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"4.00","tone":"main"},{"label":"Mean y","value":"4.00","tone":"main"}]},{"caption":{"en":"Depot A slides to (4.00, 4.00). Depot B has no stall and stays at (12, 1).","hi-Latn":"Depot A (4.00, 4.00) par jaata hai. Depot B ka koi stall nahi, wo (12, 1) par hi rehta hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[29,33,3,4,34,32],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The move","hi-Latn":"Chaal"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[9,5],[4,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"A","value":"4.00, 4.00","tone":"main"},{"label":"B","value":"12, 1"}]},{"caption":{"en":"From the new place the pulls cancel: left against right, up against down.","hi-Latn":"Nayi jagah se khinchaav kat jaate hain: baayan daayein ke khilaaf, upar neeche ke khilaaf."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[29,33,3,4,34,35],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[9,5],[4,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Sum of x pulls","value":"0.00","tone":"good"},{"label":"Sum of y pulls","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Depot A is at (6, 1). Its four stalls pull it, one arrow each. Depot B has no stall, so nothing pulls it.","hi-Latn":"Depot A (6, 1) par hai. Uske chaar stalls use kheenchte hain, har ek ka ek arrow. Depot B ka koi stall nahi, use koi nahi kheenchta."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[37,2,3,4,5,36],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[11,5],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Stalls of A","value":"4"},{"label":"Stalls of B","value":"0"}]},{"caption":{"en":"The x values add up to 18. Shared by 4 stalls the mean is 4.50.","hi-Latn":"x values ka sum 18 hai. 4 stalls mein baanto to mean 4.50 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[37,2,3,4,5,38],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of x","hi-Latn":"x ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[11,5],[4.5,null]],"tones":[["second",null],["second",null],["second",null],["second",null],["main",null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"4.50","tone":"main"}]},{"caption":{"en":"The y values add up to 16. Shared by 4 stalls the mean is 4.00.","hi-Latn":"y values ka sum 16 hai. 4 stalls mein baanto to mean 4.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[37,2,3,4,5,39],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of y","hi-Latn":"y ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[11,5],[4.5,4]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,"second"],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"4.50","tone":"main"},{"label":"Mean y","value":"4.00","tone":"main"}]},{"caption":{"en":"Depot A slides to (4.50, 4.00). Depot B has no stall and stays at (12, 1).","hi-Latn":"Depot A (4.50, 4.00) par jaata hai. Depot B ka koi stall nahi, wo (12, 1) par hi rehta hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[37,41,3,4,42,40],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The move","hi-Latn":"Chaal"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[11,5],[4.5,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"A","value":"4.50, 4.00","tone":"main"},{"label":"B","value":"12, 1"}]},{"caption":{"en":"From the new place the pulls cancel: left against right, up against down.","hi-Latn":"Nayi jagah se khinchaav kat jaate hain: baayan daayein ke khilaaf, upar neeche ke khilaaf."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[37,41,3,4,42,43],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[11,5],[4.5,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Sum of x pulls","value":"0.00","tone":"good"},{"label":"Sum of y pulls","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Depot A is at (6, 1). Its four stalls pull it, one arrow each. Depot B has no stall, so nothing pulls it.","hi-Latn":"Depot A (6, 1) par hai. Uske chaar stalls use kheenchte hain, har ek ka ek arrow. Depot B ka koi stall nahi, use koi nahi kheenchta."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[45,2,3,4,5,44],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[13,5],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Stalls of A","value":"4"},{"label":"Stalls of B","value":"0"}]},{"caption":{"en":"The x values add up to 20. Shared by 4 stalls the mean is 5.00.","hi-Latn":"x values ka sum 20 hai. 4 stalls mein baanto to mean 5.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[45,2,3,4,5,46],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of x","hi-Latn":"x ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[13,5],[5,null]],"tones":[["second",null],["second",null],["second",null],["second",null],["main",null]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"5.00","tone":"main"}]},{"caption":{"en":"The y values add up to 16. Shared by 4 stalls the mean is 4.00.","hi-Latn":"y values ka sum 16 hai. 4 stalls mein baanto to mean 4.00 hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[45,2,3,4,5,47],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Mean of y","hi-Latn":"y ka mean"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[13,5],[5,4]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,"second"],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Mean x","value":"5.00","tone":"main"},{"label":"Mean y","value":"4.00","tone":"main"}]},{"caption":{"en":"Depot A slides to (5.00, 4.00). Depot B has no stall and stays at (12, 1).","hi-Latn":"Depot A (5.00, 4.00) par jaata hai. Depot B ka koi stall nahi, wo (12, 1) par hi rehta hai."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[45,49,3,4,50,48],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The move","hi-Latn":"Chaal"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[13,5],[5,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"A","value":"5.00, 4.00","tone":"main"},{"label":"B","value":"12, 1"}]},{"caption":{"en":"From the new place the pulls cancel: left against right, up against down.","hi-Latn":"Nayi jagah se khinchaav kat jaate hain: baayan daayein ke khilaaf, upar neeche ke khilaaf."},"panels":[{"type":"plot","x":[0,14],"y":[-0.5,8],"marks":[45,49,3,4,50,51],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}},{"type":"cells","rows":[[1,2],[2,6],[4,3],[13,5],[5,4]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","main"]],"rowNames":["stall 1","stall 2","stall 3","stall 4","mean"],"colNames":["x","y"]}],"readouts":[{"label":"Sum of x pulls","value":"0.00","tone":"good"},{"label":"Sum of y pulls","value":"0.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the mean of every group at once, and what about a group with no member?",
+    "back": "Add each row into the row of its group with `np.add.at`, count with `np.bincount(owner, minlength=k)`, and divide where the count is above zero. An empty group keeps its old centre, in a float array."
+  },
+  "related": [
+    "ml-tea-stall-nearest-depot",
+    "ml-depot-travel-bill-split",
+    "ml-bird-call-running-centre"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har depot apne stalls ki taraf chala",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `k` aur `d` hain. Phir `n` lines mein stalls, ek line mein `owner` ki `n` values, aur `k` lines mein purane depots hain.",
+      "output_format": "Har case ke liye `k` lines: har depot ki nayi jagah, `d` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ k ≤ 50`\n- `1 ≤ d ≤ 5`\n- `0 ≤ owner[i] < k`\n- `-10000 ≤ every coordinate ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Jis depot ka koi stall nahi, wo apni purani jagah rakhta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek depot ke liye uske stalls se do cheezein chahiye: unki rows ka sum aur unki ginti.",
+        "Dono cheezein saare depots ke liye ek hi baar mein jama karo. `np.add.at` har row ko uske owner ki line mein jodta hai, aur `np.bincount`, `minlength=k` ke saath, stalls ginta hai.",
+        "Jawab ko purane depots ki **float** copy se shuru karo, aur mean sirf un rows mein likho jinki ginti zero se zyada hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har depot ke liye poori list mein uske stalls dhoondho aur jo mile unke har column ka average lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi baar mein har stall ko uske owner ki row mein jodo aur owners gino, phir sirf un rows ko divide karo jinme koi stall hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Depot 0 ke stalls (0, 0), (1, 0) aur (1, 3) hain: mean (2/3, 1) hai. Depot 1 ka ek stall hai, wo usi par jaata hai. Depot 2 ka koi nahi, wo wahin rehta hai."
+            },
+            {
+              "explanation": "Yahan jagah mein ek hi number hai. Saare stalls depot 1 ke hain: (-3 + 2 - 4) / 3 yaani -1.666667. Depot 0 7 par hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Depot A chaar chai stalls ko doodh deta hai aur depot B kisi ko nahi. Arrows har stall ka khinchaav dikhate hain; phir depot apne stalls ke mean par jaata hai aur B wahin rehta hai. Slider ek stall ko door le jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har group ka mean ek saath kaise nikalta hai, aur jis group mein koi nahi uska kya?",
+        "back": "Har row ko `np.add.at` se uske group ki row mein jodo, `np.bincount(owner, minlength=k)` se gino, aur jahan ginti zero se zyada ho wahan divide karo. Khaali group apna purana centre rakhta hai, float array mein."
+      }
+    }
+  }
+}

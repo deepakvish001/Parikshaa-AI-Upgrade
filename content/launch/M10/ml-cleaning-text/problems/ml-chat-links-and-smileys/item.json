@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-links-and-smileys",
+  "version": 1,
+  "title": "Every link and every smiley, one word each",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-cleaning",
+      "unicode",
+      "patterns"
+    ],
+    "patterns": [
+      "pattern-matching",
+      "scan-with-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, messages and tests; the classic idea of replacing links and emoji by fixed words before counting.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of messages. Then come `t` lines, one message a line.",
+  "output_format": "For every message two lines: the number of links and the number of smileys; then the new text.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- a message has `1` to `5000` characters, and all messages together at most `50000`\n- the characters are the keyboard ones (codes `32` to `126`) without `<`, `>`, `{` and `}`, the emoji points above, `FE0F` and `200D`\n- no space at the start or the end, and never two spaces together",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 5000,
+      "note": "at most 50000 characters over all messages"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A message always has at least one character.",
+    "case": "The start of a link may be in capital or small letters; all text that stays is kept as written."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-link-eats-the-full-stop.py"
+      },
+      "expect": "WA",
+      "why": "Lets the link run to the next space and never gives the marks at its end back to the sentence."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-point-is-a-smiley.py"
+      },
+      "expect": "WA",
+      "why": "Replaces every emoji point alone, so a family joined from three people is counted as three smileys."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smileys-before-links.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the smileys first, so a smiley that is stuck to a link is counted although it belongs to the link."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-letters-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks only for links in small letters, so `WWW.` or `Https://` from a phone keyboard is missed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nNotes yahan: https://padho.in/ch4, dekh lo! {1F64F}{1F3FD}\nKal test hai {1F602}{1F602} WWW.padho.in\n",
+          "expected": "1 1\nNotes yahan: <url>, dekh lo! <emoji>\n1 2\nKal test hai <emoji><emoji> <url>\n",
+          "explanation": "The comma after `ch4` goes back to the text. `{1F64F}{1F3FD}` is one smiley with a skin tone; the two `{1F602}` are two smileys. `WWW.` starts a link too."
+        },
+        {
+          "input": "2\n{1F469}{200D}{1F467} ghar {2764}{FE0F}{200D} ok\nwww. kya hai?\n",
+          "expected": "0 2\n<emoji> ghar <emoji>{200D} ok\n0 0\nwww. kya hai?\n",
+          "explanation": "The joiner `{200D}` makes one smiley of two people. After the heart no unit follows the joiner, so that joiner stays. In message 2 nothing stands after `www.`, so it is no link."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one plain letter"
+        },
+        {
+          "input": "1\n{1F600}\n",
+          "note": "one smiley alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{1F300}a{1F64F}a{1F680}a{1F6FF}a{1F900}a{1F9FF}a{2600}a{27BF}\n",
+          "note": "both ends of every range"
+        },
+        {
+          "input": "2\nwww.a http://b\nwww.... http://,!? https://\n",
+          "note": "the shortest link and the same start with only marks after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nSuno http://x.in/a,b?c=1!!!... aur www.y.in?\n",
+          "note": "several marks at the end, marks inside the link stay"
+        },
+        {
+          "input": "1\ndekho:https://a.in/www.b.in yaha(WWW.c.in)\n",
+          "note": "a link in the middle of a word, and a start inside a link"
+        },
+        {
+          "input": "1\n{1F44D}www.a.in{1F602}! ok www.b.in!{1F602}\n",
+          "note": "a smiley stuck to a link belongs to it, before the link it does not"
+        },
+        {
+          "input": "1\n{1F3FD}{1F3FD} {200D}{1F602}{200D}{200D}{1F602} {FE0F}x{FE0F}\n",
+          "note": "loose skin tone, loose joiner, loose FE0F"
+        },
+        {
+          "input": "2\n{1F9D1}{1F3FB}{200D}{2764}{FE0F}{200D}{1F9D1}{1F3FF}{1F9D1}\n{1F468}{200D}{1F469}{200D}{1F467}{200D}{1F466}{200D} x\n",
+          "note": "long joined families with tones and FE0F inside"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          40,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          30,
+          "joined"
+        ],
+        [
+          14,
+          40,
+          25,
+          "loose"
+        ],
+        [
+          15,
+          50,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          60,
+          "joined"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          500,
+          "joined"
+        ],
+        [
+          32,
+          60,
+          500,
+          "loose"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the two steps in the order given. What would go wrong with the counts if the smileys came first?",
+    "Say each thing as a pattern: a link is a start, then no spaces, and its last character is not one of the four marks. A unit is an emoji point and then any number of small helpers.",
+    "Build the smiley from the unit: one unit, then any number of times a joiner followed by a unit. The `re` module can replace and count at once with `subn`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk through the message with an index, first for links and then for smileys, and copy whatever belongs to neither."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Write the link and the smiley as two patterns, replace all links first and all smileys after them, and let the replacement count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A message passes through a pipeline of two stations, links and smileys. The station at work lights up, and the cells below show the message as pieces that melt together into one word. A control picks the message.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"message","kind":"choice","label":{"en":"Message","hi-Latn":"Message"},"values":["a comma after","a joined family","stuck together"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The message has 22 characters, drawn here as 6 pieces.","hi-Latn":"Message mein 22 characters hain, yahan 6 tukdon mein dikhaye hain."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"main"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"mute"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"mute"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Menu","www.tea.in",",","ok","1F44D","1F3FD"]],"tones":[[null,null,null,null,null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"22","tone":"main"},{"label":"Links","value":"0","tone":"second"},{"label":"Smileys","value":"0","tone":"third"}]},{"caption":{"en":"Station 1 found 1 link(s). It runs to the next space, but a comma at its end stays outside.","hi-Latn":"Station 1 ko 1 link mile. Link agle space tak jaata hai, par ant ka comma bahar rehta hai."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"main"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"mute"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"main"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Menu","[url]",",","ok","1F44D","1F3FD"]],"tones":[[null,"second",null,null,null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"13","tone":"main"},{"label":"Links","value":"1","tone":"second"},{"label":"Smileys","value":"0","tone":"third"}]},{"caption":{"en":"Station 2 found 1 smiley(s). Skin tones, FE0F and joined parts melt into one.","hi-Latn":"Station 2 ko 1 smiley mile. Skin tones, FE0F aur jude hue hisse ek mein mil jaate hain."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"good"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"main"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"main"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Menu","[url]",",","ok","[emoji]",null]],"tones":[[null,"second",null,null,"third",null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"12","tone":"main"},{"label":"Links","value":"1","tone":"second"},{"label":"Smileys","value":"1","tone":"third"}]},{"caption":{"en":"Done: 5 pieces are left, 1 link(s) and 1 smiley(s) counted.","hi-Latn":"Ho gaya: 5 tukde bache, 1 link aur 1 smiley gine."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"good"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"good"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"main"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"main"}]},{"type":"cells","rows":[["Menu","[url]",",","ok","[emoji]",null]],"tones":[[null,"second",null,null,"third",null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"12","tone":"main"},{"label":"Links","value":"1","tone":"second"},{"label":"Smileys","value":"1","tone":"third"}]}]},{"frames":[{"caption":{"en":"The message has 15 characters, drawn here as 7 pieces.","hi-Latn":"Message mein 15 characters hain, yahan 7 tukdon mein dikhaye hain."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"main"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"mute"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"mute"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Ghar","1F469","200D","1F467","aao","1F602","1F602"]],"tones":[[null,null,null,null,null,null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"15","tone":"main"},{"label":"Links","value":"0","tone":"second"},{"label":"Smileys","value":"0","tone":"third"}]},{"caption":{"en":"Station 1 finds no link here. The text passes through unchanged.","hi-Latn":"Station 1 ko yahan koi link nahi mila. Text waisa hi aage jaata hai."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"main"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"mute"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"main"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Ghar","1F469","200D","1F467","aao","1F602","1F602"]],"tones":[[null,null,null,null,null,null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"15","tone":"main"},{"label":"Links","value":"0","tone":"second"},{"label":"Smileys","value":"0","tone":"third"}]},{"caption":{"en":"Station 2 found 3 smiley(s). Skin tones, FE0F and joined parts melt into one.","hi-Latn":"Station 2 ko 3 smiley mile. Skin tones, FE0F aur jude hue hisse ek mein mil jaate hain."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"good"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"main"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"main"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Ghar","[emoji]","aao","[emoji]","[emoji]",null,null]],"tones":[[null,"third",null,"third","third",null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"13","tone":"main"},{"label":"Links","value":"0","tone":"second"},{"label":"Smileys","value":"3","tone":"third"}]},{"caption":{"en":"Done: 5 pieces are left, 0 link(s) and 3 smiley(s) counted.","hi-Latn":"Ho gaya: 5 tukde bache, 0 link aur 3 smiley gine."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"good"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"good"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"main"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"main"}]},{"type":"cells","rows":[["Ghar","[emoji]","aao","[emoji]","[emoji]",null,null]],"tones":[[null,"third",null,"third","third",null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"13","tone":"main"},{"label":"Links","value":"0","tone":"second"},{"label":"Smileys","value":"3","tone":"third"}]}]},{"frames":[{"caption":{"en":"The message has 16 characters, drawn here as 5 pieces.","hi-Latn":"Message mein 16 characters hain, yahan 5 tukdon mein dikhaye hain."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"main"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"mute"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"mute"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Lo","www.b.in/","1F602","2764","FE0F"]],"tones":[[null,null,null,null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"16","tone":"main"},{"label":"Links","value":"0","tone":"second"},{"label":"Smileys","value":"0","tone":"third"}]},{"caption":{"en":"Station 1 found 1 link(s). It runs to the next space, but a comma at its end stays outside.","hi-Latn":"Station 1 ko 1 link mile. Link agle space tak jaata hai, par ant ka comma bahar rehta hai."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"main"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"mute"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"main"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Lo","[url]","2764","FE0F",null]],"tones":[[null,"second",null,null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"7","tone":"main"},{"label":"Links","value":"1","tone":"second"},{"label":"Smileys","value":"0","tone":"third"}]},{"caption":{"en":"Station 2 found 1 smiley(s). Skin tones, FE0F and joined parts melt into one.","hi-Latn":"Station 2 ko 1 smiley mile. Skin tones, FE0F aur jude hue hisse ek mein mil jaate hain."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"good"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"main"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"mute"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"main"},{"from":"smileys","to":"clean text","tone":"mute"}]},{"type":"cells","rows":[["Lo","[url]","[emoji]",null,null]],"tones":[[null,"second","third",null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"6","tone":"main"},{"label":"Links","value":"1","tone":"second"},{"label":"Smileys","value":"1","tone":"third"}]},{"caption":{"en":"Done: 3 pieces are left, 1 link(s) and 1 smiley(s) counted.","hi-Latn":"Ho gaya: 3 tukde bache, 1 link aur 1 smiley gine."},"panels":[{"type":"net","nodes":[{"id":"chat","x":0.1,"y":0.5,"text":"chat","tone":"good"},{"id":"links","x":0.3667,"y":0.5,"text":"links","tone":"good"},{"id":"smileys","x":0.6333,"y":0.5,"text":"smileys","tone":"good"},{"id":"clean text","x":0.9,"y":0.5,"text":"clean text","tone":"main"}],"edges":[{"from":"chat","to":"links","tone":"mute"},{"from":"links","to":"smileys","tone":"mute"},{"from":"smileys","to":"clean text","tone":"main"}]},{"type":"cells","rows":[["Lo","[url]","[emoji]",null,null]],"tones":[[null,"second","third",null,null]],"title":{"en":"The message now","hi-Latn":"Ab message"}}],"readouts":[{"label":"Characters","value":"6","tone":"main"},{"label":"Links","value":"1","tone":"second"},{"label":"Smileys","value":"1","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must a cleaner know about one emoji before it counts emoji?",
+    "back": "One smiley can be many code points: a base, `FE0F`, a skin tone, and more bases joined by `200D`. Match the longest joined run as one, and replace links first."
+  },
+  "related": [
+    "ml-chat-tidy-one-line",
+    "ml-devanagari-letters-on-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har link aur har smiley, bas ek word",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, messages ki ginti. Phir `t` lines hain, har line mein ek message.",
+      "output_format": "Har message ke liye do lines: links ki ginti aur smileys ki ginti; phir naya text.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- ek message mein `1` se `5000` characters hain, aur sab messages mein kul zyada se zyada `50000`\n- characters keyboard wale hain (codes `32` se `126`) bina `<`, `>`, `{` aur `}` ke, upar ke emoji points, `FE0F` aur `200D`\n- shuru ya ant mein space nahi, aur do spaces kabhi saath nahi",
+      "statement_rules": {
+        "output_when_empty": "Message mein kam se kam ek character hamesha hota hai.",
+        "case": "Link ki shuruaat capital ya small letters mein ho sakti hai; jo text bachta hai wo waisa hi rehta hai."
+      },
+      "hints": [
+        "Dono steps diye hue kram mein karo. Agar smileys pehle badle to ginti mein kya galat hoga?",
+        "Har cheez ko pattern ki tarah kaho: link ek shuruaat hai, phir koi space nahi, aur uska aakhri character un chaar marks mein se nahi. Unit ek emoji point hai aur phir kitne bhi chhote helpers.",
+        "Smiley ko unit se banao: ek unit, phir kitni bhi baar joiner aur uske baad unit. `re` module `subn` se badalna aur ginna ek saath kar deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Message par index le kar chalo, pehle links ke liye aur phir smileys ke liye, aur jo dono mein nahi aata use waisa hi copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Link aur smiley ko do patterns ki tarah likho, pehle saare links badlo aur phir saare smileys, aur ginti badalne ke saath hi ho jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ch4` ke baad ka comma text ko wapas milta hai. `{1F64F}{1F3FD}` skin tone wala ek smiley hai; do `{1F602}` do smileys hain. `WWW.` bhi link shuru karta hai."
+            },
+            {
+              "explanation": "Joiner `{200D}` do logon ka ek smiley banata hai. Dil ke baad joiner ke peeche koi unit nahi, isliye wo joiner rehta hai. Message 2 mein `www.` ke baad kuch nahi, isliye wo link nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek message do stations ki pipeline se guzarta hai, links aur smileys. Jo station kaam kar raha hai wo chamakta hai, aur neeche ke cells dikhate hain ki message ke tukde kaise ek word ban jaate hain. Control se message chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Emoji ginne se pehle cleaner ko ek emoji ke baare mein kya pata hona chahiye?",
+        "back": "Ek smiley mein kai code points ho sakte hain: base, `FE0F`, skin tone, aur `200D` se jude aur bases. Sabse lambi judi katar ko ek maano, aur links pehle badlo."
+      }
+    }
+  }
+}

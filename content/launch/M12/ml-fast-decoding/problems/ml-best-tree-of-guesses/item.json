@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-best-tree-of-guesses",
+  "version": 1,
+  "title": "Grow the tree of guesses that pays most",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "speculative-decoding",
+      "trees"
+    ],
+    "patterns": [
+      "best-first-search",
+      "level-by-level-pruning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cost model, numbers and tests; the classic idea is choosing the shape of a draft tree in speculative decoding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Faster decoding",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `B N D c v`, then the `B` chances of `r`, largest first.",
+  "output_format": "For every case one line: the speed with 9 decimals, the number of nodes and the depth. A difference up to `0.000001` in the speed is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B ≤ 12`\n- `1 ≤ N ≤ 20000`\n- `1 ≤ D ≤ 60`\n- `the sum of N over all cases ≤ 20000`\n- `0 ≤ r[i] ≤ 1, falling or equal, at most 4 decimals, sum ≤ 1`\n- `0 ≤ c, v ≤ 2, at most 6 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "r",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The tree without guesses is allowed: speed 1, 0 nodes, depth 0.",
+    "ties": "Speeds within 1e-9 of the largest are equal; then the fewest nodes, then the smallest depth.",
+    "floating": "The speed is compared with a tolerance of 0.000001; nodes and depth must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-that-depth-costs.py"
+      },
+      "expect": "WA",
+      "why": "Always picks the most likely nodes up to the full depth D, although a slightly less likely but shallower tree can be faster."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-long-line.py"
+      },
+      "expect": "WA",
+      "why": "Grows only a chain of first choices, the best shape when nodes are dear, and never a second child."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-width-everywhere.py"
+      },
+      "expect": "WA",
+      "why": "Gives every node the same number of children, though likely nodes deserve more of them than unlikely ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-tree-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Keeps adding nodes that change nothing, such as those with chance 0 at no cost, and returns the largest of the equal trees."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2 0.100000 0.050000\n0.6000 0.3000\n",
+          "expected": "1.674074074 3 2\n",
+          "explanation": "Both ranks under the root give 1.9 tokens in time 1.2, speed 1.583. A first choice under the first choice adds 0.6 x 0.6 = 0.36 at level 2: 2.26 tokens in time 1 + 0.2 + 0.15 = 1.35."
+        },
+        {
+          "input": "2\n1 5 3 0.500000 0.000000\n0.5000\n2 4 4 0.000000 0.000000\n1.0000 0.0000\n",
+          "expected": "1.000000000 0 0\n5.000000000 4 4\n",
+          "explanation": "In case 1 one guess gives 1.5 tokens in time 1.5, no better than no guess, so the empty tree wins the tie. In case 2 guesses are free and the first is always right: a chain of 4 gives 5 tokens in time 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.100000 0.100000\n0.9000\n",
+          "note": "one node that pays"
+        },
+        {
+          "input": "1\n1 1 1 0.500000 0.500000\n0.9000\n",
+          "note": "one node that does not pay"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5 5 0.000000 0.000000\n0.0000 0.0000 0.0000\n",
+          "note": "nothing is ever right"
+        },
+        {
+          "input": "1\n2 20000 60 0.010000 0.000100\n1.0000 0.0000\n",
+          "note": "the first guess is always right and guesses are cheap: a chain as deep as allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 4 0.300000 0.010000\n0.6000 0.2000 0.1500\n",
+          "note": "a wide flat tree beats the likelier deep one"
+        },
+        {
+          "input": "1\n4 6 3 0.050000 0.020000\n0.2500 0.2500 0.2500 0.2500\n",
+          "note": "all ranks are alike"
+        },
+        {
+          "input": "1\n3 6 1 0.000000 0.000000\n0.4000 0.3000 0.0000\n",
+          "note": "free nodes with chance zero must not be counted"
+        },
+        {
+          "input": "1\n2 5 5 0.020000 0.001000\n0.5000 0.4000\n",
+          "note": "the limit on nodes cuts a level in the middle"
+        },
+        {
+          "input": "1\n2 3 60 0.010000 0.010000\n0.7000 0.2000\n",
+          "note": "the limit on depth is far above the limit on nodes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          5,
+          3,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          2,
+          6,
+          4,
+          "deep"
+        ],
+        [
+          14,
+          40,
+          3,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          4,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          3,
+          5,
+          4,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12,
+          20000,
+          60,
+          "fullwide"
+        ],
+        [
+          22,
+          4,
+          12,
+          5000,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          300,
+          20,
+          "mid"
+        ],
+        [
+          32,
+          60,
+          6,
+          300,
+          60,
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "What does one node add to the expected tokens? Multiply the chances on its way from the root. Does it matter which other nodes are in the tree?",
+    "Forget the cost of depth for a moment: fix a limit `d` for it. With `m` nodes the best tree is then simply the `m` most likely nodes of level at most `d`. Why do the parents always come along?",
+    "A node outside the `N` best of its level can never be used, and neither can its children. So keep the `N` best path chances of every level, multiply them by all of `r` for the next one, and after each level look at the sums of the best 1, 2, …, `N` nodes seen so far."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in N",
+      "space": "exponential in N",
+      "summary": "Build every possible tree of up to N nodes, one node at a time, work out its tokens and time from the definition, and compare them all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(D * N * B * log(N * B))",
+      "space": "O(N * (B + D))",
+      "summary": "For each depth limit the best m nodes are the m largest path chances up to that level; keep only the N largest of each level, and try every pair of depth and size."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tree of guesses grows by one node at a time, each node showing the chance that it is right. A plot below follows the speed as the tree grows and marks its highest point. The slider sets the price of one level.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"c","kind":"slider","label":{"en":"Price of one level","hi-Latn":"Ek level ka daam"},"values":["0.02","0.1","0.25"],"start":1}],"marks":[{"type":"line","points":[[0,1],[8,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"dots","points":[[0,1]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.449]],"tone":"main"},{"type":"dots","points":[[1,1.449]],"tone":"main","big":true},{"type":"dots","points":[[1,1.449]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.449],[2,1.625]],"tone":"main"},{"type":"dots","points":[[2,1.625]],"tone":"main","big":true},{"type":"dots","points":[[2,1.625]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.449],[2,1.625],[3,1.767]],"tone":"main"},{"type":"dots","points":[[3,1.767]],"tone":"main","big":true},{"type":"dots","points":[[3,1.767]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.449],[2,1.625],[3,1.767],[4,1.801]],"tone":"main"},{"type":"dots","points":[[4,1.801]],"tone":"main","big":true},{"type":"dots","points":[[4,1.801]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.449],[2,1.625],[3,1.767],[4,1.801],[5,1.837]],"tone":"main"},{"type":"dots","points":[[5,1.837]],"tone":"main","big":true},{"type":"dots","points":[[5,1.837]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.449],[2,1.625],[3,1.767],[4,1.801],[5,1.837],[6,1.87]],"tone":"main"},{"type":"dots","points":[[6,1.87]],"tone":"main","big":true},{"type":"dots","points":[[6,1.87]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.449],[2,1.625],[3,1.767],[4,1.801],[5,1.837],[6,1.87],[7,1.875]],"tone":"main"},{"type":"dots","points":[[7,1.875]],"tone":"main","big":true},{"type":"dots","points":[[7,1.875]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.449],[2,1.625],[3,1.767],[4,1.801],[5,1.837],[6,1.87],[7,1.875],[8,1.863]],"tone":"main"},{"type":"dots","points":[[8,1.863]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.348]],"tone":"main"},{"type":"dots","points":[[1,1.348]],"tone":"main","big":true},{"type":"dots","points":[[1,1.348]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.348],[2,1.425]],"tone":"main"},{"type":"dots","points":[[2,1.425]],"tone":"main","big":true},{"type":"dots","points":[[2,1.425]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.348],[2,1.425],[3,1.557]],"tone":"main"},{"type":"dots","points":[[3,1.557]],"tone":"main","big":true},{"type":"dots","points":[[3,1.557]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.348],[2,1.425],[3,1.557],[4,1.6]],"tone":"main"},{"type":"dots","points":[[4,1.6]],"tone":"main","big":true},{"type":"dots","points":[[4,1.6]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.348],[2,1.425],[3,1.557],[4,1.6],[5,1.64]],"tone":"main"},{"type":"dots","points":[[5,1.64]],"tone":"main","big":true},{"type":"dots","points":[[5,1.64]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.348],[2,1.425],[3,1.557],[4,1.6],[5,1.64],[6,1.652]],"tone":"main"},{"type":"dots","points":[[6,1.652]],"tone":"main","big":true},{"type":"dots","points":[[6,1.652]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.348],[2,1.425],[3,1.557],[4,1.6],[5,1.64],[6,1.652],[7,1.639]],"tone":"main"},{"type":"dots","points":[[7,1.639]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.348],[2,1.425],[3,1.557],[4,1.6],[5,1.64],[6,1.652],[7,1.639],[8,1.622]],"tone":"main"},{"type":"dots","points":[[8,1.622]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.192]],"tone":"main"},{"type":"dots","points":[[1,1.192]],"tone":"main","big":true},{"type":"dots","points":[[1,1.192]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.192],[2,1.158]],"tone":"main"},{"type":"dots","points":[[2,1.158]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.192],[2,1.158],[3,1.274]],"tone":"main"},{"type":"dots","points":[[3,1.274]],"tone":"main","big":true},{"type":"dots","points":[[3,1.274]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.192],[2,1.158],[3,1.274],[4,1.318]],"tone":"main"},{"type":"dots","points":[[4,1.318]],"tone":"main","big":true},{"type":"dots","points":[[4,1.318]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.192],[2,1.158],[3,1.274],[4,1.318],[5,1.359]],"tone":"main"},{"type":"dots","points":[[5,1.359]],"tone":"main","big":true},{"type":"dots","points":[[5,1.359]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.192],[2,1.158],[3,1.274],[4,1.318],[5,1.359],[6,1.376]],"tone":"main"},{"type":"dots","points":[[6,1.376]],"tone":"main","big":true},{"type":"dots","points":[[6,1.376]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.192],[2,1.158],[3,1.274],[4,1.318],[5,1.359],[6,1.376],[7,1.373]],"tone":"main"},{"type":"dots","points":[[7,1.373]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.192],[2,1.158],[3,1.274],[4,1.318],[5,1.359],[6,1.376],[7,1.373],[8,1.366]],"tone":"main"},{"type":"dots","points":[[8,1.366]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Only the text: 1 token in time 1. A level costs 0.02 and a node 0.05; here depth 3 is the best limit.","hi-Latn":"Sirf text: time 1 mein 1 token. Ek level ka daam 0.02 aur ek node ka 0.05; yahan depth 3 best limit hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"}],"edges":[],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,1,2],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.00","tone":"main"},{"label":"Time","value":"1.00","tone":"bad"},{"label":"Best","value":"0 nodes","tone":"good"}]},{"caption":{"en":"Node 1 is the most likely one not yet taken: chance 0.55. Speed now 1.449, depth 1.","hi-Latn":"Node 1 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55. Speed ab 1.449, depth 1."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.35,"y":0.3467,"text":"0.55","tone":"main"}],"edges":[{"from":"r","to":"0"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,3,4,5],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.55","tone":"main"},{"label":"Time","value":"1.07","tone":"bad"},{"label":"Best","value":"1 nodes","tone":"good"}]},{"caption":{"en":"Node 2 is the most likely one not yet taken: chance 0.55 x 0.55 = 0.303. Speed now 1.625, depth 2.","hi-Latn":"Node 2 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.55 = 0.303. Speed ab 1.625, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.35,"y":0.3467,"text":"0.55","tone":"mute"},{"id":"00","x":0.2,"y":0.6333,"text":"0.30","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,6,7,8],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.85","tone":"main"},{"label":"Time","value":"1.14","tone":"bad"},{"label":"Best","value":"2 nodes","tone":"good"}]},{"caption":{"en":"Node 3 is the most likely one not yet taken: chance 0.25. Speed now 1.767, depth 2.","hi-Latn":"Node 3 un sab mein sabse likely hai jo abhi nahi liye: chance 0.25. Speed ab 1.767, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.35,"y":0.3467,"text":"0.55","tone":"mute"},{"id":"00","x":0.2,"y":0.6333,"text":"0.30","tone":"mute"},{"id":"1","x":0.7,"y":0.3467,"text":"0.25","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,9,10,11],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.10","tone":"main"},{"label":"Time","value":"1.19","tone":"bad"},{"label":"Best","value":"3 nodes","tone":"good"}]},{"caption":{"en":"Node 4 is the most likely one not yet taken: chance 0.55 x 0.55 x 0.55 = 0.166. Speed now 1.801, depth 3.","hi-Latn":"Node 4 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.55 x 0.55 = 0.166. Speed ab 1.801, depth 3."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.35,"y":0.3467,"text":"0.55","tone":"mute"},{"id":"00","x":0.2,"y":0.6333,"text":"0.30","tone":"mute"},{"id":"1","x":0.7,"y":0.3467,"text":"0.25","tone":"mute"},{"id":"000","x":0.1,"y":0.92,"text":"0.17","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"00","to":"000"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,12,13,14],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.27","tone":"main"},{"label":"Time","value":"1.26","tone":"bad"},{"label":"Best","value":"4 nodes","tone":"good"}]},{"caption":{"en":"Node 5 is the most likely one not yet taken: chance 0.55 x 0.25 = 0.138. Speed now 1.837, depth 3.","hi-Latn":"Node 5 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.25 = 0.138. Speed ab 1.837, depth 3."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.35,"y":0.3467,"text":"0.55","tone":"mute"},{"id":"00","x":0.2,"y":0.6333,"text":"0.30","tone":"mute"},{"id":"1","x":0.7,"y":0.3467,"text":"0.25","tone":"mute"},{"id":"000","x":0.1,"y":0.92,"text":"0.17","tone":"mute"},{"id":"01","x":0.5,"y":0.6333,"text":"0.14","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"00","to":"000"},{"from":"0","to":"01"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,15,16,17],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.41","tone":"main"},{"label":"Time","value":"1.31","tone":"bad"},{"label":"Best","value":"5 nodes","tone":"good"}]},{"caption":{"en":"Node 6 is the most likely one not yet taken: chance 0.25 x 0.55 = 0.138. Speed now 1.870, depth 3.","hi-Latn":"Node 6 un sab mein sabse likely hai jo abhi nahi liye: chance 0.25 x 0.55 = 0.138. Speed ab 1.870, depth 3."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.35,"y":0.3467,"text":"0.55","tone":"mute"},{"id":"00","x":0.2,"y":0.6333,"text":"0.30","tone":"mute"},{"id":"1","x":0.7,"y":0.3467,"text":"0.25","tone":"mute"},{"id":"000","x":0.1,"y":0.92,"text":"0.17","tone":"mute"},{"id":"01","x":0.5,"y":0.6333,"text":"0.14","tone":"mute"},{"id":"10","x":0.7,"y":0.6333,"text":"0.14","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"00","to":"000"},{"from":"0","to":"01"},{"from":"1","to":"10"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,18,19,20],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.54","tone":"main"},{"label":"Time","value":"1.36","tone":"bad"},{"label":"Best","value":"6 nodes","tone":"good"}]},{"caption":{"en":"Node 7 is the most likely one not yet taken: chance 0.10. Speed now 1.875, depth 3.","hi-Latn":"Node 7 un sab mein sabse likely hai jo abhi nahi liye: chance 0.10. Speed ab 1.875, depth 3."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.35,"y":0.3467,"text":"0.55","tone":"mute"},{"id":"00","x":0.2,"y":0.6333,"text":"0.30","tone":"mute"},{"id":"1","x":0.7,"y":0.3467,"text":"0.25","tone":"mute"},{"id":"000","x":0.1,"y":0.92,"text":"0.17","tone":"mute"},{"id":"01","x":0.5,"y":0.6333,"text":"0.14","tone":"mute"},{"id":"10","x":0.7,"y":0.6333,"text":"0.14","tone":"mute"},{"id":"2","x":0.9,"y":0.3467,"text":"0.10","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"00","to":"000"},{"from":"0","to":"01"},{"from":"1","to":"10"},{"from":"r","to":"2"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,21,22,23],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.64","tone":"main"},{"label":"Time","value":"1.41","tone":"bad"},{"label":"Best","value":"7 nodes","tone":"good"}]},{"caption":{"en":"Node 8 is the most likely one not yet taken: chance 0.55 x 0.55 x 0.25 = 0.076. Speed now 1.863, depth 3.","hi-Latn":"Node 8 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.55 x 0.25 = 0.076. Speed ab 1.863, depth 3."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.35,"y":0.3467,"text":"0.55","tone":"mute"},{"id":"00","x":0.2,"y":0.6333,"text":"0.30","tone":"mute"},{"id":"1","x":0.7,"y":0.3467,"text":"0.25","tone":"mute"},{"id":"000","x":0.1,"y":0.92,"text":"0.17","tone":"mute"},{"id":"01","x":0.5,"y":0.6333,"text":"0.14","tone":"mute"},{"id":"10","x":0.7,"y":0.6333,"text":"0.14","tone":"mute"},{"id":"2","x":0.9,"y":0.3467,"text":"0.10","tone":"mute"},{"id":"001","x":0.3,"y":0.92,"text":"0.08","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"00","to":"000"},{"from":"0","to":"01"},{"from":"1","to":"10"},{"from":"r","to":"2"},{"from":"00","to":"001"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,24,25,23],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.72","tone":"main"},{"label":"Time","value":"1.46","tone":"bad"},{"label":"Best","value":"7 nodes","tone":"good"}]}]},{"frames":[{"caption":{"en":"Only the text: 1 token in time 1. A level costs 0.10 and a node 0.05; here depth 2 is the best limit.","hi-Latn":"Sirf text: time 1 mein 1 token. Ek level ka daam 0.10 aur ek node ka 0.05; yahan depth 2 best limit hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"}],"edges":[],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,1,2],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.00","tone":"main"},{"label":"Time","value":"1.00","tone":"bad"},{"label":"Best","value":"0 nodes","tone":"good"}]},{"caption":{"en":"Node 1 is the most likely one not yet taken: chance 0.55. Speed now 1.348, depth 1.","hi-Latn":"Node 1 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55. Speed ab 1.348, depth 1."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"main"}],"edges":[{"from":"r","to":"0"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,26,27,28],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.55","tone":"main"},{"label":"Time","value":"1.15","tone":"bad"},{"label":"Best","value":"1 nodes","tone":"good"}]},{"caption":{"en":"Node 2 is the most likely one not yet taken: chance 0.55 x 0.55 = 0.303. Speed now 1.425, depth 2.","hi-Latn":"Node 2 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.55 = 0.303. Speed ab 1.425, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,29,30,31],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.85","tone":"main"},{"label":"Time","value":"1.30","tone":"bad"},{"label":"Best","value":"2 nodes","tone":"good"}]},{"caption":{"en":"Node 3 is the most likely one not yet taken: chance 0.25. Speed now 1.557, depth 2.","hi-Latn":"Node 3 un sab mein sabse likely hai jo abhi nahi liye: chance 0.25. Speed ab 1.557, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,32,33,34],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.10","tone":"main"},{"label":"Time","value":"1.35","tone":"bad"},{"label":"Best","value":"3 nodes","tone":"good"}]},{"caption":{"en":"Node 4 is the most likely one not yet taken: chance 0.55 x 0.25 = 0.138. Speed now 1.600, depth 2.","hi-Latn":"Node 4 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.25 = 0.138. Speed ab 1.600, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,35,36,37],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.24","tone":"main"},{"label":"Time","value":"1.40","tone":"bad"},{"label":"Best","value":"4 nodes","tone":"good"}]},{"caption":{"en":"Node 5 is the most likely one not yet taken: chance 0.25 x 0.55 = 0.138. Speed now 1.640, depth 2.","hi-Latn":"Node 5 un sab mein sabse likely hai jo abhi nahi liye: chance 0.25 x 0.55 = 0.138. Speed ab 1.640, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"mute"},{"id":"10","x":0.5833,"y":0.92,"text":"0.14","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"},{"from":"1","to":"10"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,38,39,40],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.38","tone":"main"},{"label":"Time","value":"1.45","tone":"bad"},{"label":"Best","value":"5 nodes","tone":"good"}]},{"caption":{"en":"Node 6 is the most likely one not yet taken: chance 0.10. Speed now 1.652, depth 2.","hi-Latn":"Node 6 un sab mein sabse likely hai jo abhi nahi liye: chance 0.10. Speed ab 1.652, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"mute"},{"id":"10","x":0.5833,"y":0.92,"text":"0.14","tone":"mute"},{"id":"2","x":0.9167,"y":0.49,"text":"0.10","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"},{"from":"1","to":"10"},{"from":"r","to":"2"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,41,42,43],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.48","tone":"main"},{"label":"Time","value":"1.50","tone":"bad"},{"label":"Best","value":"6 nodes","tone":"good"}]},{"caption":{"en":"Node 7 is the most likely one not yet taken: chance 0.25 x 0.25 = 0.062. Speed now 1.639, depth 2.","hi-Latn":"Node 7 un sab mein sabse likely hai jo abhi nahi liye: chance 0.25 x 0.25 = 0.062. Speed ab 1.639, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"mute"},{"id":"10","x":0.5833,"y":0.92,"text":"0.14","tone":"mute"},{"id":"2","x":0.9167,"y":0.49,"text":"0.10","tone":"mute"},{"id":"11","x":0.75,"y":0.92,"text":"0.06","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"},{"from":"1","to":"10"},{"from":"r","to":"2"},{"from":"1","to":"11"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,44,45,43],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.54","tone":"main"},{"label":"Time","value":"1.55","tone":"bad"},{"label":"Best","value":"6 nodes","tone":"good"}]},{"caption":{"en":"Node 8 is the most likely one not yet taken: chance 0.55 x 0.10 = 0.055. Speed now 1.622, depth 2.","hi-Latn":"Node 8 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.10 = 0.055. Speed ab 1.622, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"mute"},{"id":"10","x":0.5833,"y":0.92,"text":"0.14","tone":"mute"},{"id":"2","x":0.9167,"y":0.49,"text":"0.10","tone":"mute"},{"id":"11","x":0.75,"y":0.92,"text":"0.06","tone":"mute"},{"id":"02","x":0.4167,"y":0.92,"text":"0.06","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"},{"from":"1","to":"10"},{"from":"r","to":"2"},{"from":"1","to":"11"},{"from":"0","to":"02"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,46,47,43],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.60","tone":"main"},{"label":"Time","value":"1.60","tone":"bad"},{"label":"Best","value":"6 nodes","tone":"good"}]}]},{"frames":[{"caption":{"en":"Only the text: 1 token in time 1. A level costs 0.25 and a node 0.05; here depth 2 is the best limit.","hi-Latn":"Sirf text: time 1 mein 1 token. Ek level ka daam 0.25 aur ek node ka 0.05; yahan depth 2 best limit hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"}],"edges":[],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,1,2],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.00","tone":"main"},{"label":"Time","value":"1.00","tone":"bad"},{"label":"Best","value":"0 nodes","tone":"good"}]},{"caption":{"en":"Node 1 is the most likely one not yet taken: chance 0.55. Speed now 1.192, depth 1.","hi-Latn":"Node 1 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55. Speed ab 1.192, depth 1."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"main"}],"edges":[{"from":"r","to":"0"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,48,49,50],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.55","tone":"main"},{"label":"Time","value":"1.30","tone":"bad"},{"label":"Best","value":"1 nodes","tone":"good"}]},{"caption":{"en":"Node 2 is the most likely one not yet taken: chance 0.55 x 0.55 = 0.303. Speed now 1.158, depth 2.","hi-Latn":"Node 2 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.55 = 0.303. Speed ab 1.158, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,51,52,50],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"1.85","tone":"main"},{"label":"Time","value":"1.60","tone":"bad"},{"label":"Best","value":"1 nodes","tone":"good"}]},{"caption":{"en":"Node 3 is the most likely one not yet taken: chance 0.25. Speed now 1.274, depth 2.","hi-Latn":"Node 3 un sab mein sabse likely hai jo abhi nahi liye: chance 0.25. Speed ab 1.274, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,53,54,55],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.10","tone":"main"},{"label":"Time","value":"1.65","tone":"bad"},{"label":"Best","value":"3 nodes","tone":"good"}]},{"caption":{"en":"Node 4 is the most likely one not yet taken: chance 0.55 x 0.25 = 0.138. Speed now 1.318, depth 2.","hi-Latn":"Node 4 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.25 = 0.138. Speed ab 1.318, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,56,57,58],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.24","tone":"main"},{"label":"Time","value":"1.70","tone":"bad"},{"label":"Best","value":"4 nodes","tone":"good"}]},{"caption":{"en":"Node 5 is the most likely one not yet taken: chance 0.25 x 0.55 = 0.138. Speed now 1.359, depth 2.","hi-Latn":"Node 5 un sab mein sabse likely hai jo abhi nahi liye: chance 0.25 x 0.55 = 0.138. Speed ab 1.359, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"mute"},{"id":"10","x":0.5833,"y":0.92,"text":"0.14","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"},{"from":"1","to":"10"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,59,60,61],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.38","tone":"main"},{"label":"Time","value":"1.75","tone":"bad"},{"label":"Best","value":"5 nodes","tone":"good"}]},{"caption":{"en":"Node 6 is the most likely one not yet taken: chance 0.10. Speed now 1.376, depth 2.","hi-Latn":"Node 6 un sab mein sabse likely hai jo abhi nahi liye: chance 0.10. Speed ab 1.376, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"mute"},{"id":"10","x":0.5833,"y":0.92,"text":"0.14","tone":"mute"},{"id":"2","x":0.9167,"y":0.49,"text":"0.10","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"},{"from":"1","to":"10"},{"from":"r","to":"2"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,62,63,64],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.48","tone":"main"},{"label":"Time","value":"1.80","tone":"bad"},{"label":"Best","value":"6 nodes","tone":"good"}]},{"caption":{"en":"Node 7 is the most likely one not yet taken: chance 0.25 x 0.25 = 0.062. Speed now 1.373, depth 2.","hi-Latn":"Node 7 un sab mein sabse likely hai jo abhi nahi liye: chance 0.25 x 0.25 = 0.062. Speed ab 1.373, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"mute"},{"id":"10","x":0.5833,"y":0.92,"text":"0.14","tone":"mute"},{"id":"2","x":0.9167,"y":0.49,"text":"0.10","tone":"mute"},{"id":"11","x":0.75,"y":0.92,"text":"0.06","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"},{"from":"1","to":"10"},{"from":"r","to":"2"},{"from":"1","to":"11"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,65,66,64],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.54","tone":"main"},{"label":"Time","value":"1.85","tone":"bad"},{"label":"Best","value":"6 nodes","tone":"good"}]},{"caption":{"en":"Node 8 is the most likely one not yet taken: chance 0.55 x 0.10 = 0.055. Speed now 1.366, depth 2.","hi-Latn":"Node 8 un sab mein sabse likely hai jo abhi nahi liye: chance 0.55 x 0.10 = 0.055. Speed ab 1.366, depth 2."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.5,"y":0.06,"text":"text","tone":"second"},{"id":"0","x":0.25,"y":0.49,"text":"0.55","tone":"mute"},{"id":"00","x":0.08333,"y":0.92,"text":"0.30","tone":"mute"},{"id":"1","x":0.6667,"y":0.49,"text":"0.25","tone":"mute"},{"id":"01","x":0.25,"y":0.92,"text":"0.14","tone":"mute"},{"id":"10","x":0.5833,"y":0.92,"text":"0.14","tone":"mute"},{"id":"2","x":0.9167,"y":0.49,"text":"0.10","tone":"mute"},{"id":"11","x":0.75,"y":0.92,"text":"0.06","tone":"mute"},{"id":"02","x":0.4167,"y":0.92,"text":"0.06","tone":"main"}],"edges":[{"from":"r","to":"0"},{"from":"0","to":"00"},{"from":"r","to":"1"},{"from":"0","to":"01"},{"from":"1","to":"10"},{"from":"r","to":"2"},{"from":"1","to":"11"},{"from":"0","to":"02"}],"title":{"en":"Chance that each guess is right","hi-Latn":"Har andaze ke sahi hone ka chance"}},{"type":"plot","x":[-0.3,8.3],"y":[0.6,2],"marks":[0,67,68,64],"xLabel":"nodes","yLabel":"speed","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak best"}}],"readouts":[{"label":"Tokens","value":"2.60","tone":"main"},{"label":"Time","value":"1.90","tone":"bad"},{"label":"Best","value":"6 nodes","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which draft tree with m nodes and depth at most d has the most expected tokens?",
+    "back": "The m nodes with the largest path chances, the products of the ranks' chances from the root. A parent is never less likely than its child, so they form a tree. Then try every d and m against the time."
+  },
+  "related": [
+    "ml-how-many-guesses-pay",
+    "ml-keep-or-replace-the-guess",
+    "ml-several-tries-still-honest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Andazon ka sabse faydemand ped ugao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `B N D c v`, phir `r` ke `B` chances, sabse bada pehle.",
+      "output_format": "Har case ke liye ek line: speed 9 decimals ke saath, nodes ki ginti aur depth. Speed mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B ≤ 12`\n- `1 ≤ N ≤ 20000`\n- `1 ≤ D ≤ 60`\n- `the sum of N over all cases ≤ 20000`\n- `0 ≤ r[i] ≤ 1, falling or equal, at most 4 decimals, sum ≤ 1`\n- `0 ≤ c, v ≤ 2, at most 6 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Bina andaze wala tree chalta hai: speed 1, 0 nodes, depth 0.",
+        "ties": "Sabse badi speed se 1e-9 ke andar ki speeds barabar hain; phir sabse kam nodes, phir sabse kam depth.",
+        "floating": "Speed 0.000001 ki chhoot ke saath dekhi jaati hai; nodes aur depth bilkul sahi hone chahiye."
+      },
+      "hints": [
+        "Ek node expected tokens mein kitna jodta hai? Root se us tak ke raaste ke chances ka guna karo. Kya isse farq padta hai ki tree mein aur kaunse nodes hain?",
+        "Thodi der depth ka kharch bhool jao: uski ek limit `d` tay kar do. Tab `m` nodes ka best tree bas level `d` tak ke `m` sabse likely nodes hain. Parents hamesha saath kyun aa jaate hain?",
+        "Jo node apne level ke `N` best mein nahi, wo kabhi kaam nahi aata, aur na uske children. Isliye har level ke `N` best path chances rakho, agle level ke liye unhe poore `r` se guna karo, aur har level ke baad ab tak dekhe gaye best 1, 2, …, `N` nodes ke jod dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "N nodes tak ke har possible tree ko ek ek node jodkar banao, definition se uske tokens aur time nikalo, aur sabko compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har depth limit ke liye best m nodes us level tak ke m sabse bade path chances hain; har level ke sirf N sabse bade rakho, aur depth aur size ka har jodi dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Root ke neeche dono ranks time 1.2 mein 1.9 tokens dete hain, speed 1.583. Pehli choice ke neeche pehli choice level 2 par 0.6 x 0.6 = 0.36 jodti hai: time 1 + 0.2 + 0.15 = 1.35 mein 2.26 tokens."
+            },
+            {
+              "explanation": "Case 1 mein ek andaza time 1.5 mein 1.5 tokens deta hai, bina andaze se behtar nahi, isliye barabari mein khaali tree jeetta hai. Case 2 mein andaze muft hain aur pehla hamesha sahi hai: 4 ki chain time 1 mein 5 tokens deti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Andazon ka tree ek ek node karke badhta hai, aur har node par uske sahi hone ka chance likha hai. Neeche ka plot tree ke saath speed dikhata hai aur sabse oonchi jagah par nishaan lagata hai. Slider ek level ka daam badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "m nodes aur zyada se zyada d depth wale kis draft tree mein sabse zyada expected tokens hain?",
+        "back": "Wo m nodes jinke path chances sabse bade hain, yaani root se ranks ke chances ka guna. Parent apne child se kam likely kabhi nahi hota, isliye wo tree bante hain. Phir har d aur m ko time ke saath parkho."
+      }
+    }
+  }
+}

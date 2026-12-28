@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-twenty-metrics-one-lucky",
+  "version": 1,
+  "title": "Twenty numbers moved, which one is real?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hypothesis-testing",
+      "multiple-testing"
+    ],
+    "patterns": [
+      "sort-and-restore",
+      "running-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tests and broken program; the classic ideas of the Holm and the Benjamini-Hochberg corrections.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Hypothesis and A/B tests",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `m`, then the `m` p-values.",
+  "output_format": "For every case two lines with `m` numbers each, 9 decimals: the fair values under rule H, then under rule F. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000`\n- `the sum of m over all cases ≤ 20000`\n- `0 ≤ p-value ≤ 1, at most 6 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one metric.",
+    "ties": "Equal p-values get equal fair values, so their order does not matter.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-puts-the-order-back.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the order but still looks at each metric alone, so a smaller p-value can get a larger fair value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-sorted-order.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the values but returns them in rising order of the p-values, next to the wrong metrics."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-walk-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Carries the largest value forward under rule F too, although a later metric that passes rescues the ones before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-puts-back-with-the-wrong-index.py"
+      },
+      "expect": "WA",
+      "why": "Reads the sorted values at the places of the sort order, which is the opposite of putting them back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n0.030 0.005 0.400 0.028\n",
+          "expected": "0.084000000 0.020000000 0.400000000 0.084000000\n0.040000000 0.020000000 0.400000000 0.040000000\n",
+          "explanation": "In rising order rule H asks for the levels 0.02, 0.084, 0.06 and 0.4. The metric with 0.030 has to wait for the one with 0.028, so both get 0.084. Rule F asks for 0.02, 0.056, 0.04 and 0.4: at 0.04 place 3 passes and takes place 2 along."
+        },
+        {
+          "input": "2\n1\n0.2\n3\n0.5 0.9 0.5\n",
+          "expected": "0.200000000\n0.200000000\n1.000000000 1.000000000 1.000000000\n0.750000000 0.900000000 0.750000000\n",
+          "explanation": "One metric alone keeps its p-value. In case 2 rule H would need 3 times 0.5, more than 1, so all are 1. Rule F needs 0.75 for the two equal ones and 0.9 for the last."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n",
+          "note": "one metric with p-value 0"
+        },
+        {
+          "input": "1\n2\n0.04 0.03\n",
+          "note": "two metrics, the larger first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n1 0 1 0 1\n",
+          "note": "only zeros and ones"
+        },
+        {
+          "input": "1\n4\n0.000001 0.000002 0.000001 0.000004\n",
+          "note": "the smallest p-values that are not 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n0.03 0.03 0.03 0.03 0.03 0.03\n",
+          "note": "all equal"
+        },
+        {
+          "input": "1\n5\n0.01 0.011 0.012 0.013 0.9\n",
+          "note": "rising already, so only the stretches matter"
+        },
+        {
+          "input": "1\n6\n0.05 0.049 0.048 0.047 0.046 0.045\n",
+          "note": "falling, rule F takes everything with the last place"
+        },
+        {
+          "input": "1\n4\n0.2 0.3 0.4 0.001\n",
+          "note": "an order that is not its own reverse"
+        },
+        {
+          "input": "1\n20\n0.52 0.31 0.048 0.77 0.93 0.15 0.66 0.24 0.41 0.88 0.59 0.35 0.07 0.98 0.72 0.19 0.45 0.83 0.62 0.28\n",
+          "note": "twenty metrics, one lucky"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "small"
+        ],
+        [
+          13,
+          40,
+          8,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          10,
+          "close"
+        ],
+        [
+          15,
+          60,
+          5,
+          "small"
+        ],
+        [
+          16,
+          30,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "small"
+        ],
+        [
+          32,
+          1,
+          20000,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take three metrics with p-values 0.01, 0.011 and 0.5 and find the fair values by hand with rule H. Can the second be a win at a level at which the first is not?",
+    "Under rule H a metric waits for all those before it in rising order. Under rule F it is enough that one metric on its place or later passes.",
+    "So each fair value depends on a whole stretch of the sorted list, on one side for H and on the other for F. At the end, every number has to go back to the place its metric had in `p`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^3)",
+      "space": "O(m^2)",
+      "summary": "Collect every level at which a rule could change its mind, run both rules on each level from small to large and note when a metric first wins."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(m)",
+      "summary": "Multiply each sorted p-value by its factor, carry the largest value forward for rule H and the smallest value backward for rule F, then put the results back in the first order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight p-values as dots in rising order, drawn twice, with each rule's limits as short bars. Rule H walks from the left and stops at the first dot above its bar, rule F walks from the right until a dot is under its bar. The level can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"level","kind":"slider","label":{"en":"Level a","hi-Latn":"Level a"},"values":["0.02","0.05","0.08","0.15"],"start":1}],"marks":[{"type":"segments","pairs":[[0.65,0.0025,1.35,0.0025],[1.65,0.002857,2.35,0.002857],[2.65,0.003333,3.35,0.003333],[3.65,0.004,4.35,0.004],[4.65,0.005,5.35,0.005],[5.65,0.006667,6.35,0.006667],[6.65,0.01,7.35,0.01],[7.65,0.02,8.35,0.02]],"tone":"second"},{"type":"rects","boxes":[[0.55,0,1.45,0.16]],"tone":"mute"},{"type":"dots","points":[[2,0.006],[3,0.0095],[4,0.019],[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"mute","big":true},{"type":"dots","points":[[1,0.002]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.65,0.0025,1.35,0.0025],[1.65,0.005,2.35,0.005],[2.65,0.0075,3.35,0.0075],[3.65,0.01,4.35,0.01],[4.65,0.0125,5.35,0.0125],[5.65,0.015,6.35,0.015],[6.65,0.0175,7.35,0.0175],[7.65,0.02,8.35,0.02]],"tone":"second"},{"type":"rects","boxes":[[7.55,0,8.45,0.16]],"tone":"mute"},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019],[5,0.022],[6,0.034],[7,0.075]],"tone":"mute","big":true},{"type":"dots","points":[[8,0.11]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[1.55,0,2.45,0.16]],"tone":"mute"},{"type":"dots","points":[[3,0.0095],[4,0.019],[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"mute","big":true},{"type":"dots","points":[[2,0.006]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[6.55,0,7.45,0.16]],"tone":"mute"},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019],[5,0.022],[6,0.034]],"tone":"mute","big":true},{"type":"dots","points":[[7,0.075],[8,0.11]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[5.55,0,6.45,0.16]],"tone":"mute"},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019],[5,0.022]],"tone":"mute","big":true},{"type":"dots","points":[[6,0.034],[7,0.075],[8,0.11]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[4.55,0,5.45,0.16]],"tone":"mute"},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019]],"tone":"mute","big":true},{"type":"dots","points":[[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[3.55,0,4.45,0.16]],"tone":"mute"},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095]],"tone":"mute","big":true},{"type":"dots","points":[[4,0.019],[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[2.55,0,3.45,0.16]],"tone":"mute"},{"type":"dots","points":[[1,0.002],[2,0.006]],"tone":"mute","big":true},{"type":"dots","points":[[3,0.0095],[4,0.019],[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.002]],"tone":"mute","big":true},{"type":"dots","points":[[2,0.006],[3,0.0095],[4,0.019],[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.65,0.00625,1.35,0.00625],[1.65,0.007143,2.35,0.007143],[2.65,0.008333,3.35,0.008333],[3.65,0.01,4.35,0.01],[4.65,0.0125,5.35,0.0125],[5.65,0.01667,6.35,0.01667],[6.65,0.025,7.35,0.025],[7.65,0.05,8.35,0.05]],"tone":"second"},{"type":"segments","pairs":[[0.65,0.00625,1.35,0.00625],[1.65,0.0125,2.35,0.0125],[2.65,0.01875,3.35,0.01875],[3.65,0.025,4.35,0.025],[4.65,0.03125,5.35,0.03125],[5.65,0.0375,6.35,0.0375],[6.65,0.04375,7.35,0.04375],[7.65,0.05,8.35,0.05]],"tone":"second"},{"type":"dots","points":[[1,0.002],[2,0.006]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,0.019],[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"mute","big":true},{"type":"dots","points":[[3,0.0095]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019],[5,0.022],[6,0.034]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.65,0.01,1.35,0.01],[1.65,0.01143,2.35,0.01143],[2.65,0.01333,3.35,0.01333],[3.65,0.016,4.35,0.016],[4.65,0.02,5.35,0.02],[5.65,0.02667,6.35,0.02667],[6.65,0.04,7.35,0.04],[7.65,0.08,8.35,0.08]],"tone":"second"},{"type":"segments","pairs":[[0.65,0.01,1.35,0.01],[1.65,0.02,2.35,0.02],[2.65,0.03,3.35,0.03],[3.65,0.04,4.35,0.04],[4.65,0.05,5.35,0.05],[5.65,0.06,6.35,0.06],[6.65,0.07,7.35,0.07],[7.65,0.08,8.35,0.08]],"tone":"second"},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"mute","big":true},{"type":"dots","points":[[4,0.019]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.65,0.01875,1.35,0.01875],[1.65,0.02143,2.35,0.02143],[2.65,0.025,3.35,0.025],[3.65,0.03,4.35,0.03],[4.65,0.0375,5.35,0.0375],[5.65,0.05,6.35,0.05],[6.65,0.075,7.35,0.075],[7.65,0.15,8.35,0.15]],"tone":"second"},{"type":"segments","pairs":[[0.65,0.01875,1.35,0.01875],[1.65,0.0375,2.35,0.0375],[2.65,0.05625,3.35,0.05625],[3.65,0.075,4.35,0.075],[4.65,0.09375,5.35,0.09375],[5.65,0.1125,6.35,0.1125],[6.65,0.1313,7.35,0.1313],[7.65,0.15,8.35,0.15]],"tone":"second"},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019],[5,0.022],[6,0.034],[7,0.075],[8,0.11]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,0.034],[7,0.075],[8,0.11]],"tone":"mute","big":true},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019],[5,0.022]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,0.075],[8,0.11]],"tone":"mute","big":true},{"type":"dots","points":[[8,0.11]],"tone":"mute","big":true},{"type":"dots","points":[[1,0.002],[2,0.006],[3,0.0095],[4,0.019],[5,0.022],[6,0.034],[7,0.075]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Rule H, place 1: 0.0020 against 0.0025, passes. Rule F, place 8: 0.1100 against 0.0200, fails.","hi-Latn":"Rule H, jagah 1: 0.0020 ke saamne limit 0.0025, paas. Rule F, jagah 8: 0.1100 ke saamne 0.0200, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[0,1,2,3],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[4,5,6,7],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H, place 2: 0.0060 against 0.0029, fails. Rule F, place 7: 0.0750 against 0.0175, fails.","hi-Latn":"Rule H, jagah 2: 0.0060 ke saamne limit 0.0029, fail. Rule F, jagah 7: 0.0750 ke saamne 0.0175, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[0,8,9,3,10],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[4,11,12,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 2. Rule F, place 6: 0.0340 against 0.0150, fails.","hi-Latn":"Rule H jagah 2 par ruk gaya. Rule F, jagah 6: 0.0340 ke saamne 0.0150, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[0,8,9,3,10],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[4,14,15,16],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 2. Rule F, place 5: 0.0220 against 0.0125, fails.","hi-Latn":"Rule H jagah 2 par ruk gaya. Rule F, jagah 5: 0.0220 ke saamne 0.0125, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[0,8,9,3,10],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[4,17,18,19],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 2. Rule F, place 4: 0.0190 against 0.0100, fails.","hi-Latn":"Rule H jagah 2 par ruk gaya. Rule F, jagah 4: 0.0190 ke saamne 0.0100, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[0,8,9,3,10],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[4,20,21,22],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 2. Rule F, place 3: 0.0095 against 0.0075, fails.","hi-Latn":"Rule H jagah 2 par ruk gaya. Rule F, jagah 3: 0.0095 ke saamne 0.0075, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[0,8,9,3,10],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[4,23,24,25],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 2. Rule F, place 2: 0.0060 against 0.0050, fails.","hi-Latn":"Rule H jagah 2 par ruk gaya. Rule F, jagah 2: 0.0060 ke saamne 0.0050, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[0,8,9,3,10],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[4,8,26,27],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 2. Rule F, place 1: 0.0020 against 0.0025, passes.","hi-Latn":"Rule H jagah 2 par ruk gaya. Rule F, jagah 1: 0.0020 ke saamne 0.0025, paas."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[0,8,9,3,10],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[4,1,3,27],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Rule H, place 1: 0.0020 against 0.0063, passes. Rule F, place 8: 0.1100 against 0.0500, fails.","hi-Latn":"Rule H, jagah 1: 0.0020 ke saamne limit 0.0063, paas. Rule F, jagah 8: 0.1100 ke saamne 0.0500, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[28,1,2,3],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[29,5,6,7],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H, place 2: 0.0060 against 0.0071, passes. Rule F, place 7: 0.0750 against 0.0438, fails.","hi-Latn":"Rule H, jagah 2: 0.0060 ke saamne limit 0.0071, paas. Rule F, jagah 7: 0.0750 ke saamne 0.0438, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[28,8,9,30],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[29,11,12,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H, place 3: 0.0095 against 0.0083, fails. Rule F, place 6: 0.0340 against 0.0375, passes.","hi-Latn":"Rule H, jagah 3: 0.0095 ke saamne limit 0.0083, fail. Rule F, jagah 6: 0.0340 ke saamne 0.0375, paas."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[28,23,31,30,32],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[29,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 3. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 3 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[28,23,31,30,32],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[29,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 3. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 3 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[28,23,31,30,32],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[29,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 3. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 3 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[28,23,31,30,32],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[29,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 3. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 3 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[28,23,31,30,32],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[29,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 3. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 3 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[28,23,31,30,32],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[29,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Rule H, place 1: 0.0020 against 0.0100, passes. Rule F, place 8: 0.1100 against 0.0800, fails.","hi-Latn":"Rule H, jagah 1: 0.0020 ke saamne limit 0.0100, paas. Rule F, jagah 8: 0.1100 ke saamne 0.0800, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[34,1,2,3],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[35,5,6,7],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H, place 2: 0.0060 against 0.0114, passes. Rule F, place 7: 0.0750 against 0.0700, fails.","hi-Latn":"Rule H, jagah 2: 0.0060 ke saamne limit 0.0114, paas. Rule F, jagah 7: 0.0750 ke saamne 0.0700, fail."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[34,8,9,30],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[35,11,12,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"0","tone":"good"}]},{"caption":{"en":"Rule H, place 3: 0.0095 against 0.0133, passes. Rule F, place 6: 0.0340 against 0.0600, passes.","hi-Latn":"Rule H, jagah 3: 0.0095 ke saamne limit 0.0133, paas. Rule F, jagah 6: 0.0340 ke saamne 0.0600, paas."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[34,23,31,36],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[35,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"3","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H, place 4: 0.0190 against 0.0160, fails. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H, jagah 4: 0.0190 ke saamne limit 0.0160, fail. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[34,20,37,36,38],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[35,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"3","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 4. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 4 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[34,20,37,36,38],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[35,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"3","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 4. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 4 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[34,20,37,36,38],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[35,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"3","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 4. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 4 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[34,20,37,36,38],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[35,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"3","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]},{"caption":{"en":"Rule H stopped at place 4. Rule F is done: places 1 to 6 win.","hi-Latn":"Rule H jagah 4 par ruk gaya. Rule F poora: jagah 1 se 6 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[34,20,37,36,38],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[35,14,33,13],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"3","tone":"good"},{"label":"Wins under F","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Rule H, place 1: 0.0020 against 0.0187, passes. Rule F, place 8: 0.1100 against 0.1500, passes.","hi-Latn":"Rule H, jagah 1: 0.0020 ke saamne limit 0.0187, paas. Rule F, jagah 8: 0.1100 ke saamne 0.1500, paas."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[39,1,2,3],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[40,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"1","tone":"good"},{"label":"Wins under F","value":"8","tone":"good"}]},{"caption":{"en":"Rule H, place 2: 0.0060 against 0.0214, passes. Rule F is done: places 1 to 8 win.","hi-Latn":"Rule H, jagah 2: 0.0060 ke saamne limit 0.0214, paas. Rule F poora: jagah 1 se 8 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[39,8,9,30],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[40,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"2","tone":"good"},{"label":"Wins under F","value":"8","tone":"good"}]},{"caption":{"en":"Rule H, place 3: 0.0095 against 0.0250, passes. Rule F is done: places 1 to 8 win.","hi-Latn":"Rule H, jagah 3: 0.0095 ke saamne limit 0.0250, paas. Rule F poora: jagah 1 se 8 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[39,23,31,36],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[40,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"3","tone":"good"},{"label":"Wins under F","value":"8","tone":"good"}]},{"caption":{"en":"Rule H, place 4: 0.0190 against 0.0300, passes. Rule F is done: places 1 to 8 win.","hi-Latn":"Rule H, jagah 4: 0.0190 ke saamne limit 0.0300, paas. Rule F poora: jagah 1 se 8 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[39,20,37,42],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[40,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"4","tone":"good"},{"label":"Wins under F","value":"8","tone":"good"}]},{"caption":{"en":"Rule H, place 5: 0.0220 against 0.0375, passes. Rule F is done: places 1 to 8 win.","hi-Latn":"Rule H, jagah 5: 0.0220 ke saamne limit 0.0375, paas. Rule F poora: jagah 1 se 8 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[39,17,43,44],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[40,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"5","tone":"good"},{"label":"Wins under F","value":"8","tone":"good"}]},{"caption":{"en":"Rule H, place 6: 0.0340 against 0.0500, passes. Rule F is done: places 1 to 8 win.","hi-Latn":"Rule H, jagah 6: 0.0340 ke saamne limit 0.0500, paas. Rule F poora: jagah 1 se 8 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[39,14,45,33],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[40,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"6","tone":"good"},{"label":"Wins under F","value":"8","tone":"good"}]},{"caption":{"en":"Rule H, place 7: 0.0750 against 0.0750, passes. Rule F is done: places 1 to 8 win.","hi-Latn":"Rule H, jagah 7: 0.0750 ke saamne limit 0.0750, paas. Rule F poora: jagah 1 se 8 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[39,11,46,47],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[40,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"7","tone":"good"},{"label":"Wins under F","value":"8","tone":"good"}]},{"caption":{"en":"Rule H, place 8: 0.1100 against 0.1500, passes. Rule F is done: places 1 to 8 win.","hi-Latn":"Rule H, jagah 8: 0.1100 ke saamne limit 0.1500, paas. Rule F poora: jagah 1 se 8 wins."},"panels":[{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[39,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule H walks from the left","hi-Latn":"Rule H baayein se chalta hai"}},{"type":"plot","x":[0.3,8.7],"y":[0,0.16],"marks":[40,5,41],"xLabel":"place in rising order","yLabel":"p-value","title":{"en":"Rule F walks from the right","hi-Latn":"Rule F daayein se chalta hai"}}],"readouts":[{"label":"Wins under H","value":"8","tone":"good"},{"label":"Wins under F","value":"8","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a corrected p-value depend on the other p-values?",
+    "back": "Holm walks up from the smallest and stops at the first failure, so carry the largest value forward. Benjamini-Hochberg takes all up to the last pass, so carry the smallest value backward. Then undo the sorting."
+  },
+  "related": [
+    "ml-false-alarm-missed-win",
+    "ml-shuffle-the-riders-test"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bees numbers hile, asli kaunsa?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `m`, phir `m` p-values.",
+      "output_format": "Har case ke liye do lines, har ek mein `m` numbers, 9 decimals: rule H ki fair values, phir rule F ki. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000`\n- `the sum of m over all cases ≤ 20000`\n- `0 ≤ p-value ≤ 1, at most 6 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek metric hamesha hota hai.",
+        "ties": "Barabar p-values ko barabar fair values milti hain, isliye unka aapsi kram matter nahi karta.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen metrics lo jinki p-values 0.01, 0.011 aur 0.5 hain, aur rule H se fair values haath se nikaalo. Kya doosra kisi aise level par win ho sakta hai jis par pehla nahi hai?",
+        "Rule H mein metric badhte kram mein apne se pehle wale sab ka intezaar karta hai. Rule F mein itna kaafi hai ki uski jagah par ya baad mein koi ek metric paas ho.",
+        "Isliye har fair value sorted list ke ek poore hisse par depend karti hai, H mein ek taraf aur F mein doosri taraf. Aakhir mein har number ko wahi jagah jaana hai jo `p` mein uske metric ki thi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo level lo jahan rule ka faisla badal sakta hai, chhote se bade level par dono rules chalao aur dekho metric pehli baar kab jeetta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sorted p-value ko uske factor se multiply karo, rule H ke liye sabse badi value aage le jao aur rule F ke liye sabse chhoti value peeche, phir results pehle wale kram mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Badhte kram mein rule H levels 0.02, 0.084, 0.06 aur 0.4 maangta hai. 0.030 wale metric ko 0.028 wale ka intezaar karna hai, isliye dono ko 0.084 milta hai. Rule F 0.02, 0.056, 0.04 aur 0.4 maangta hai: 0.04 par jagah 3 paas hoti hai aur jagah 2 ko saath le aati hai."
+            },
+            {
+              "explanation": "Akela metric apni p-value rakhta hai. Case 2 mein rule H ko 3 guna 0.5 chahiye, jo 1 se zyada hai, isliye sab 1 hain. Rule F ko do barabar walon ke liye 0.75 chahiye aur aakhri ke liye 0.9."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath p-values badhte kram mein dots ki tarah, do baar bane, aur har rule ki limits chhoti lines hain. Rule H baayein se chalta hai aur limit se upar wale pehle dot par rukta hai, rule F daayein se chalta hai jab tak dot limit ke neeche na mile. Level badla ja sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Corrected p-value baaki p-values par kyun depend karti hai?",
+        "back": "Holm sabse chhoti se upar chalta hai aur pehle fail par rukta hai, isliye sabse badi value aage le jao. Benjamini-Hochberg aakhri paas tak sab leta hai, isliye sabse chhoti value peeche le jao. Phir sorting ulti karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-relay-order-by-swaps",
+  "version": 1,
+  "title": "A fair running order for the relay",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "probability"
+    ],
+    "patterns": [
+      "in-place-shuffle"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the Fisher-Yates shuffle, driven by given random numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Randomness you can repeat",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` shirt numbers; then the `n - 1` values of `u` (this line is left out when `n` is 1).",
+  "output_format": "For every case one line: the `n` shirt numbers in the final order, with a space between them. If your function changed `shirts`, the line says `shirts changed` instead.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `1 ≤ shirt number ≤ 100000, and numbers may repeat`\n- `0 ≤ u < 1, and every u is a whole number divided by 4096`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "shirt",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one runner; with one runner there is no swap.",
+    "ties": "A u exactly on a border belongs to the part that begins there.",
+    "floating": "Every u is a whole number divided by 4096, so u times a number of places is exact and rounding never picks the part."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picks-from-the-whole-line.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the distance into n parts at every step, so a settled place can change again and some orders come more often than others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nobody-may-stay.py"
+      },
+      "expect": "WA",
+      "why": "Uses i parts and not i + 1, so the runner at place i can never stay there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-a-runner.py"
+      },
+      "expect": "WA",
+      "why": "Overwrites place i before saving its runner, so one runner stands in the line twice and the other is gone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n7 3 9 5\n0.5 0.0 0.75\n2\n11 12\n0.25\n",
+          "expected": "5 3 7 9\n12 11\n",
+          "explanation": "In case 1, place 3 has 4 parts and 0.5 begins part 2: 9 and 5 swap, giving 7 3 5 9. Place 2 has 3 parts and 0 is in part 0: 7 and 5 swap. Place 1 has 2 parts and 0.75 is in part 1, so 3 stays. In case 2, 0.25 is in part 0 of 2, so the two swap."
+        },
+        {
+          "input": "1\n5\n1 2 3 4 5\n0.875 0.5 0.5 0.5\n",
+          "expected": "1 4 2 3 5\n",
+          "explanation": "0.875 is in part 4 of 5, so runner 5 stays. Then 0.5 begins part 2 of 4: runners 4 and 3 swap, giving 1 2 4 3 5. Then 0.5 is in part 1 of 3: runners 4 and 2 swap. Last, 0.5 begins part 1 of 2, so nobody moves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n42\n",
+          "note": "one runner, no random number"
+        },
+        {
+          "input": "1\n2\n8 6\n0.5\n",
+          "note": "two runners who stay"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5\n10 20 30 40 50\n0.0 0.0 0.0 0.0\n5\n10 20 30 40 50\n0.999755859375 0.999755859375 0.999755859375 0.999755859375\n",
+          "note": "u as small and as large as it can be"
+        },
+        {
+          "input": "3\n3\n100000 1 99999\n0.25 0.75\n1\n100000\n2\n1 100000\n0.499755859375\n",
+          "note": "largest shirt numbers, one runner among bigger lines"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8\n1 2 3 4 5 6 7 8\n0.375 0.0 0.5 0.0 0.75 0.0 0.5\n",
+          "note": "every u on a border"
+        },
+        {
+          "input": "1\n6\n4 4 9 4 9 9\n0.125 0.75 0.25 0.5 0.0625\n",
+          "note": "equal shirt numbers"
+        },
+        {
+          "input": "1\n4\n5 6 7 8\n0.0 0.0 0.0\n",
+          "note": "the same runner is moved again and again"
+        },
+        {
+          "input": "1\n4\n5 6 7 8\n0.5 0.375 0.25\n",
+          "note": "each runner goes one place back"
+        },
+        {
+          "input": "6\n3\n1 2 3\n0.125 0.25\n3\n1 2 3\n0.125 0.75\n3\n1 2 3\n0.5 0.25\n3\n1 2 3\n0.5 0.75\n3\n1 2 3\n0.875 0.25\n3\n1 2 3\n0.875 0.75\n",
+          "note": "three runners, all six ways of falling into parts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "border"
+        ],
+        [
+          13,
+          40,
+          6,
+          "same"
+        ],
+        [
+          14,
+          40,
+          9,
+          "stay"
+        ],
+        [
+          15,
+          60,
+          4,
+          "small"
+        ],
+        [
+          16,
+          30,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "stay"
+        ],
+        [
+          32,
+          60,
+          600,
+          "border"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 4 places and u = 0.6. The parts begin at 0, 0.25, 0.5 and 0.75. Which part holds 0.6, and how could you get that number without drawing?",
+    "With i + 1 equal parts, multiplying u by i + 1 tells how many parts lie before it. Drop the digits after the point.",
+    "Start from a copy of the line. Walk i from the last place down to 1, multiply by i + 1 (not by n and not by i), and move both runners in one step so that neither is lost."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For each place walk through the parts one by one until u is inside, then build the line again with the two runners exchanged."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Copy the line, then for each place from the last one down take the whole part of u times the places left and swap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six runners in a line, shown before and after each swap, with the settled places in green from the right end. Below, the distance from 0 to 1 is cut into one part for each place still open, and a dot shows where u falls.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"luck","kind":"choice","label":{"en":"List of values of u","hi-Latn":"u ki values ki list"},"values":["1","2","3"],"start":0}],"marks":[{"type":"rects","boxes":[[0,0,0.1667,1]],"tone":"mute","labels":["0"]},{"type":"rects","boxes":[[0.1667,0,0.3333,1]],"tone":"mute","labels":["1"]},{"type":"rects","boxes":[[0.3333,0,0.5,1]],"tone":"second","labels":["2"]},{"type":"rects","boxes":[[0.5,0,0.6667,1]],"tone":"mute","labels":["3"]},{"type":"rects","boxes":[[0.6667,0,0.8333,1]],"tone":"mute","labels":["4"]},{"type":"rects","boxes":[[0.8333,0,1,1]],"tone":"mute","labels":["5"]},{"type":"segments","pairs":[[0.375,0,0.375,1.3]],"tone":"main"},{"type":"dots","points":[[0.375,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,0.2,1]],"tone":"mute","labels":["0"]},{"type":"rects","boxes":[[0.2,0,0.4,1]],"tone":"mute","labels":["1"]},{"type":"rects","boxes":[[0.4,0,0.6,1]],"tone":"mute","labels":["2"]},{"type":"rects","boxes":[[0.6,0,0.8,1]],"tone":"second","labels":["3"]},{"type":"rects","boxes":[[0.8,0,1,1]],"tone":"mute","labels":["4"]},{"type":"segments","pairs":[[0.6875,0,0.6875,1.3]],"tone":"main"},{"type":"dots","points":[[0.6875,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,0.25,1]],"tone":"second","labels":["0"]},{"type":"rects","boxes":[[0.25,0,0.5,1]],"tone":"mute","labels":["1"]},{"type":"rects","boxes":[[0.5,0,0.75,1]],"tone":"mute","labels":["2"]},{"type":"rects","boxes":[[0.75,0,1,1]],"tone":"mute","labels":["3"]},{"type":"segments","pairs":[[0.125,0,0.125,1.3]],"tone":"main"},{"type":"dots","points":[[0.125,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,0.3333,1]],"tone":"mute","labels":["0"]},{"type":"rects","boxes":[[0.3333,0,0.6667,1]],"tone":"mute","labels":["1"]},{"type":"rects","boxes":[[0.6667,0,1,1]],"tone":"second","labels":["2"]},{"type":"segments","pairs":[[0.75,0,0.75,1.3]],"tone":"main"},{"type":"dots","points":[[0.75,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,0.5,1]],"tone":"second","labels":["0"]},{"type":"rects","boxes":[[0.5,0,1,1]],"tone":"mute","labels":["1"]},{"type":"segments","pairs":[[0.25,0,0.25,1.3]],"tone":"main"},{"type":"dots","points":[[0.25,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.3333,0,0.5,1]],"tone":"mute","labels":["2"]},{"type":"rects","boxes":[[0.8333,0,1,1]],"tone":"second","labels":["5"]},{"type":"segments","pairs":[[0.9375,0,0.9375,1.3]],"tone":"main"},{"type":"dots","points":[[0.9375,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,0.2,1]],"tone":"second","labels":["0"]},{"type":"rects","boxes":[[0.6,0,0.8,1]],"tone":"mute","labels":["3"]},{"type":"segments","pairs":[[0.0625,0,0.0625,1.3]],"tone":"main"},{"type":"dots","points":[[0.0625,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,0.25,1]],"tone":"mute","labels":["0"]},{"type":"rects","boxes":[[0.75,0,1,1]],"tone":"second","labels":["3"]},{"type":"segments","pairs":[[0.8125,0,0.8125,1.3]],"tone":"main"},{"type":"dots","points":[[0.8125,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.3333,0,0.6667,1]],"tone":"second","labels":["1"]},{"type":"rects","boxes":[[0.6667,0,1,1]],"tone":"mute","labels":["2"]},{"type":"segments","pairs":[[0.5,0,0.5,1.3]],"tone":"main"},{"type":"dots","points":[[0.5,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,0.5,1]],"tone":"mute","labels":["0"]},{"type":"rects","boxes":[[0.5,0,1,1]],"tone":"second","labels":["1"]},{"type":"segments","pairs":[[0.625,0,0.625,1.3]],"tone":"main"},{"type":"dots","points":[[0.625,1.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,0.1667,1]],"tone":"second","labels":["0"]},{"type":"rects","boxes":[[0.4,0,0.6,1]],"tone":"second","labels":["2"]},{"type":"rects","boxes":[[0.25,0,0.5,1]],"tone":"second","labels":["1"]},{"type":"rects","boxes":[[0,0,0.3333,1]],"tone":"second","labels":["0"]},{"type":"segments","pairs":[[0.1875,0,0.1875,1.3]],"tone":"main"},{"type":"dots","points":[[0.1875,1.3]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4375,0,0.4375,1.3]],"tone":"main"},{"type":"dots","points":[[0.4375,1.3]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The line before any swap. Place 5, the last one, is settled first.","hi-Latn":"Swap se pehle ki line. Jagah 5, yaani aakhri, sabse pehle tay hogi."},"panels":[{"type":"cells","rows":[[21,34,48,55,67,72]],"rowNames":["now"],"colNames":["0","1","2","3","4","5"]}],"readouts":[{"label":"Settled","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Place 5: u = 0.375 falls in part 2. Runners 72 and 48 swap, and place 5 is settled.","hi-Latn":"Jagah 5: u = 0.375 part 2 mein gira. Runner 72 aur 48 swap hote hain, jagah 5 tay."},"panels":[{"type":"cells","rows":[[21,34,48,55,67,72],[21,34,72,55,67,48]],"tones":[[null,null,"second",null,null,"main"],[null,null,"second",null,null,"good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[0,1,2,3,4,5,6,7],"xLabel":"u","title":{"en":"6 open places, 6 parts","hi-Latn":"6 khuli jagah, 6 parts"}}],"readouts":[{"label":"u","value":"0.375","tone":"main"},{"label":"Part","value":"2","tone":"second"},{"label":"Settled","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Place 4: u = 0.6875 falls in part 3. Runners 67 and 55 swap, and place 4 is settled.","hi-Latn":"Jagah 4: u = 0.6875 part 3 mein gira. Runner 67 aur 55 swap hote hain, jagah 4 tay."},"panels":[{"type":"cells","rows":[[21,34,72,55,67,48],[21,34,72,67,55,48]],"tones":[[null,null,null,"second","main","good"],[null,null,null,"second","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[8,9,10,11,12,13,14],"xLabel":"u","title":{"en":"5 open places, 5 parts","hi-Latn":"5 khuli jagah, 5 parts"}}],"readouts":[{"label":"u","value":"0.6875","tone":"main"},{"label":"Part","value":"3","tone":"second"},{"label":"Settled","value":"2 of 6","tone":"good"}]},{"caption":{"en":"Place 3: u = 0.125 falls in part 0. Runners 67 and 21 swap, and place 3 is settled.","hi-Latn":"Jagah 3: u = 0.125 part 0 mein gira. Runner 67 aur 21 swap hote hain, jagah 3 tay."},"panels":[{"type":"cells","rows":[[21,34,72,67,55,48],[67,34,72,21,55,48]],"tones":[["second",null,null,"main","good","good"],["second",null,null,"good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[15,16,17,18,19,20],"xLabel":"u","title":{"en":"4 open places, 4 parts","hi-Latn":"4 khuli jagah, 4 parts"}}],"readouts":[{"label":"u","value":"0.125","tone":"main"},{"label":"Part","value":"0","tone":"second"},{"label":"Settled","value":"3 of 6","tone":"good"}]},{"caption":{"en":"Place 2: u = 0.75 falls in part 2, its own part. Runner 72 stays, and place 2 is settled.","hi-Latn":"Jagah 2: u = 0.75 part 2 mein gira, jo uska apna part hai. Runner 72 wahin rehta hai, jagah 2 tay."},"panels":[{"type":"cells","rows":[[67,34,72,21,55,48],[67,34,72,21,55,48]],"tones":[[null,null,"main","good","good","good"],[null,null,"good","good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[21,22,23,24,25],"xLabel":"u","title":{"en":"3 open places, 3 parts","hi-Latn":"3 khuli jagah, 3 parts"}}],"readouts":[{"label":"u","value":"0.75","tone":"main"},{"label":"Part","value":"2","tone":"second"},{"label":"Settled","value":"4 of 6","tone":"good"}]},{"caption":{"en":"Place 1: u = 0.25 falls in part 0. Runners 34 and 67 swap, and place 1 is settled.","hi-Latn":"Jagah 1: u = 0.25 part 0 mein gira. Runner 34 aur 67 swap hote hain, jagah 1 tay."},"panels":[{"type":"cells","rows":[[67,34,72,21,55,48],[34,67,72,21,55,48]],"tones":[["second","main","good","good","good","good"],["second","good","good","good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[26,27,28,29],"xLabel":"u","title":{"en":"2 open places, 2 parts","hi-Latn":"2 khuli jagah, 2 parts"}}],"readouts":[{"label":"u","value":"0.25","tone":"main"},{"label":"Part","value":"0","tone":"second"},{"label":"Settled","value":"5 of 6","tone":"good"}]},{"caption":{"en":"Only place 0 is left, so its runner has no other place to go. The order is ready.","hi-Latn":"Sirf jagah 0 bachi hai, uske runner ke paas aur koi jagah nahi. Order taiyaar hai."},"panels":[{"type":"cells","rows":[[34,67,72,21,55,48]],"tones":[["good","good","good","good","good","good"]],"rowNames":["final"],"colNames":["0","1","2","3","4","5"]}],"readouts":[{"label":"Settled","value":"6 of 6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The line before any swap. Place 5, the last one, is settled first.","hi-Latn":"Swap se pehle ki line. Jagah 5, yaani aakhri, sabse pehle tay hogi."},"panels":[{"type":"cells","rows":[[21,34,48,55,67,72]],"rowNames":["now"],"colNames":["0","1","2","3","4","5"]}],"readouts":[{"label":"Settled","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Place 5: u = 0.9375 falls in part 5, its own part. Runner 72 stays, and place 5 is settled.","hi-Latn":"Jagah 5: u = 0.9375 part 5 mein gira, jo uska apna part hai. Runner 72 wahin rehta hai, jagah 5 tay."},"panels":[{"type":"cells","rows":[[21,34,48,55,67,72],[21,34,48,55,67,72]],"tones":[[null,null,null,null,null,"main"],[null,null,null,null,null,"good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[0,1,30,3,4,31,32,33],"xLabel":"u","title":{"en":"6 open places, 6 parts","hi-Latn":"6 khuli jagah, 6 parts"}}],"readouts":[{"label":"u","value":"0.9375","tone":"main"},{"label":"Part","value":"5","tone":"second"},{"label":"Settled","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Place 4: u = 0.0625 falls in part 0. Runners 67 and 21 swap, and place 4 is settled.","hi-Latn":"Jagah 4: u = 0.0625 part 0 mein gira. Runner 67 aur 21 swap hote hain, jagah 4 tay."},"panels":[{"type":"cells","rows":[[21,34,48,55,67,72],[67,34,48,55,21,72]],"tones":[["second",null,null,null,"main","good"],["second",null,null,null,"good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[34,9,10,35,12,36,37],"xLabel":"u","title":{"en":"5 open places, 5 parts","hi-Latn":"5 khuli jagah, 5 parts"}}],"readouts":[{"label":"u","value":"0.0625","tone":"main"},{"label":"Part","value":"0","tone":"second"},{"label":"Settled","value":"2 of 6","tone":"good"}]},{"caption":{"en":"Place 3: u = 0.8125 falls in part 3, its own part. Runner 55 stays, and place 3 is settled.","hi-Latn":"Jagah 3: u = 0.8125 part 3 mein gira, jo uska apna part hai. Runner 55 wahin rehta hai, jagah 3 tay."},"panels":[{"type":"cells","rows":[[67,34,48,55,21,72],[67,34,48,55,21,72]],"tones":[[null,null,null,"main","good","good"],[null,null,null,"good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[38,16,17,39,40,41],"xLabel":"u","title":{"en":"4 open places, 4 parts","hi-Latn":"4 khuli jagah, 4 parts"}}],"readouts":[{"label":"u","value":"0.8125","tone":"main"},{"label":"Part","value":"3","tone":"second"},{"label":"Settled","value":"3 of 6","tone":"good"}]},{"caption":{"en":"Place 2: u = 0.5 falls in part 1. Runners 48 and 34 swap, and place 2 is settled.","hi-Latn":"Jagah 2: u = 0.5 part 1 mein gira. Runner 48 aur 34 swap hote hain, jagah 2 tay."},"panels":[{"type":"cells","rows":[[67,34,48,55,21,72],[67,48,34,55,21,72]],"tones":[[null,"second","main","good","good","good"],[null,"second","good","good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[21,42,43,44,45],"xLabel":"u","title":{"en":"3 open places, 3 parts","hi-Latn":"3 khuli jagah, 3 parts"}}],"readouts":[{"label":"u","value":"0.5","tone":"main"},{"label":"Part","value":"1","tone":"second"},{"label":"Settled","value":"4 of 6","tone":"good"}]},{"caption":{"en":"Place 1: u = 0.625 falls in part 1, its own part. Runner 48 stays, and place 1 is settled.","hi-Latn":"Jagah 1: u = 0.625 part 1 mein gira, jo uska apna part hai. Runner 48 wahin rehta hai, jagah 1 tay."},"panels":[{"type":"cells","rows":[[67,48,34,55,21,72],[67,48,34,55,21,72]],"tones":[[null,"main","good","good","good","good"],[null,"good","good","good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[46,47,48,49],"xLabel":"u","title":{"en":"2 open places, 2 parts","hi-Latn":"2 khuli jagah, 2 parts"}}],"readouts":[{"label":"u","value":"0.625","tone":"main"},{"label":"Part","value":"1","tone":"second"},{"label":"Settled","value":"5 of 6","tone":"good"}]},{"caption":{"en":"Only place 0 is left, so its runner has no other place to go. The order is ready.","hi-Latn":"Sirf jagah 0 bachi hai, uske runner ke paas aur koi jagah nahi. Order taiyaar hai."},"panels":[{"type":"cells","rows":[[67,48,34,55,21,72]],"tones":[["good","good","good","good","good","good"]],"rowNames":["final"],"colNames":["0","1","2","3","4","5"]}],"readouts":[{"label":"Settled","value":"6 of 6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The line before any swap. Place 5, the last one, is settled first.","hi-Latn":"Swap se pehle ki line. Jagah 5, yaani aakhri, sabse pehle tay hogi."},"panels":[{"type":"cells","rows":[[21,34,48,55,67,72]],"rowNames":["now"],"colNames":["0","1","2","3","4","5"]}],"readouts":[{"label":"Settled","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Place 5: u = 0.0625 falls in part 0. Runners 72 and 21 swap, and place 5 is settled.","hi-Latn":"Jagah 5: u = 0.0625 part 0 mein gira. Runner 72 aur 21 swap hote hain, jagah 5 tay."},"panels":[{"type":"cells","rows":[[21,34,48,55,67,72],[72,34,48,55,67,21]],"tones":[["second",null,null,null,null,"main"],["second",null,null,null,null,"good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[50,1,30,3,4,5,36,37],"xLabel":"u","title":{"en":"6 open places, 6 parts","hi-Latn":"6 khuli jagah, 6 parts"}}],"readouts":[{"label":"u","value":"0.0625","tone":"main"},{"label":"Part","value":"0","tone":"second"},{"label":"Settled","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Place 4: u = 0.5 falls in part 2. Runners 67 and 48 swap, and place 4 is settled.","hi-Latn":"Jagah 4: u = 0.5 part 2 mein gira. Runner 67 aur 48 swap hote hain, jagah 4 tay."},"panels":[{"type":"cells","rows":[[72,34,48,55,67,21],[72,34,67,55,48,21]],"tones":[[null,null,"second",null,"main","good"],[null,null,"second",null,"good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[8,9,51,35,12,44,45],"xLabel":"u","title":{"en":"5 open places, 5 parts","hi-Latn":"5 khuli jagah, 5 parts"}}],"readouts":[{"label":"u","value":"0.5","tone":"main"},{"label":"Part","value":"2","tone":"second"},{"label":"Settled","value":"2 of 6","tone":"good"}]},{"caption":{"en":"Place 3: u = 0.375 falls in part 1. Runners 55 and 34 swap, and place 3 is settled.","hi-Latn":"Jagah 3: u = 0.375 part 1 mein gira. Runner 55 aur 34 swap hote hain, jagah 3 tay."},"panels":[{"type":"cells","rows":[[72,34,67,55,48,21],[72,55,67,34,48,21]],"tones":[[null,"second",null,"main","good","good"],[null,"second",null,"good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[38,52,17,18,6,7],"xLabel":"u","title":{"en":"4 open places, 4 parts","hi-Latn":"4 khuli jagah, 4 parts"}}],"readouts":[{"label":"u","value":"0.375","tone":"main"},{"label":"Part","value":"1","tone":"second"},{"label":"Settled","value":"3 of 6","tone":"good"}]},{"caption":{"en":"Place 2: u = 0.1875 falls in part 0. Runners 67 and 72 swap, and place 2 is settled.","hi-Latn":"Jagah 2: u = 0.1875 part 0 mein gira. Runner 67 aur 72 swap hote hain, jagah 2 tay."},"panels":[{"type":"cells","rows":[[72,55,67,34,48,21],[67,55,72,34,48,21]],"tones":[["second",null,"main","good","good","good"],["second",null,"good","good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[53,22,43,54,55],"xLabel":"u","title":{"en":"3 open places, 3 parts","hi-Latn":"3 khuli jagah, 3 parts"}}],"readouts":[{"label":"u","value":"0.1875","tone":"main"},{"label":"Part","value":"0","tone":"second"},{"label":"Settled","value":"4 of 6","tone":"good"}]},{"caption":{"en":"Place 1: u = 0.4375 falls in part 0. Runners 55 and 67 swap, and place 1 is settled.","hi-Latn":"Jagah 1: u = 0.4375 part 0 mein gira. Runner 55 aur 67 swap hote hain, jagah 1 tay."},"panels":[{"type":"cells","rows":[[67,55,72,34,48,21],[55,67,72,34,48,21]],"tones":[["second","main","good","good","good","good"],["second","good","good","good","good","good"]],"rowNames":["before","after"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Places 0 to 5","hi-Latn":"Jagah 0 se 5"}},{"type":"plot","x":[0,1],"y":[0,1.6],"marks":[26,27,56,57],"xLabel":"u","title":{"en":"2 open places, 2 parts","hi-Latn":"2 khuli jagah, 2 parts"}}],"readouts":[{"label":"u","value":"0.4375","tone":"main"},{"label":"Part","value":"0","tone":"second"},{"label":"Settled","value":"5 of 6","tone":"good"}]},{"caption":{"en":"Only place 0 is left, so its runner has no other place to go. The order is ready.","hi-Latn":"Sirf jagah 0 bachi hai, uske runner ke paas aur koi jagah nahi. Order taiyaar hai."},"panels":[{"type":"cells","rows":[[55,67,72,34,48,21]],"tones":[["good","good","good","good","good","good"]],"rowNames":["final"],"colNames":["0","1","2","3","4","5"]}],"readouts":[{"label":"Settled","value":"6 of 6","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you shuffle a line fairly with one random number for each swap?",
+    "back": "Go from the last place i down to 1. Choose j among the places 0 to i, itself included, as the whole part of u times (i + 1), and swap. Settled places are never touched again."
+  },
+  "related": [
+    "ml-names-and-marks-shuffle-together",
+    "ml-monitor-by-ticket-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Relay ke liye daudne ka sahi order",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir `n` shirt numbers; phir `u` ki `n - 1` values (`n` 1 ho to ye line hoti hi nahi).",
+      "output_format": "Har case ke liye ek line: final order mein `n` shirt numbers, beech mein space. Agar function ne `shirts` ko badal diya, to line mein `shirts changed` likha aata hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `1 ≤ shirt number ≤ 100000, and numbers may repeat`\n- `0 ≤ u < 1, and every u is a whole number divided by 4096`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek runner hamesha hota hai; ek hi runner ho to koi swap nahi.",
+        "ties": "Theek border wala u us part ka hai jo wahan se shuru hota hai.",
+        "floating": "Har u ek poora number bata 4096 hai, isliye u guna jagahon ki ginti exact hai aur part kabhi rounding se tay nahi hota."
+      },
+      "hints": [
+        "4 jagah aur u = 0.6 lo. Parts 0, 0.25, 0.5 aur 0.75 par shuru hote hain. 0.6 kis part mein hai, aur bina drawing ke wo number kaise milega?",
+        "i + 1 barabar parts hon to u ko i + 1 se guna karne par pata chalta hai ki usse pehle kitne parts hain. Point ke baad ke digits hata do.",
+        "Line ki copy se shuru karo. i ko aakhri jagah se 1 tak chalao, i + 1 se guna karo (n se nahi, i se bhi nahi), aur dono runners ko ek hi step mein hilao taaki koi kho na jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah ke liye parts ko ek ek karke dekho jab tak u andar na aa jaaye, phir dono runners badal kar line dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Line copy karo, phir aakhri jagah se neeche har jagah ke liye u guna bachi hui jagahon ka poora hissa lo aur swap karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein jagah 3 ke 4 parts hain aur 0.5 se part 2 shuru hota hai: 9 aur 5 swap, line 7 3 5 9. Jagah 2 ke 3 parts hain aur 0 part 0 mein hai: 7 aur 5 swap. Jagah 1 ke 2 parts hain aur 0.75 part 1 mein hai, to 3 wahin rehta hai. Case 2 mein 0.25, 2 mein se part 0 mein hai, to dono swap hote hain."
+            },
+            {
+              "explanation": "0.875, 5 mein se part 4 mein hai, to runner 5 wahin rehta hai. Phir 0.5 se 4 mein se part 2 shuru hota hai: runner 4 aur 3 swap, line 1 2 4 3 5. Phir 0.5, 3 mein se part 1 mein hai: runner 4 aur 2 swap. Aakhir mein 0.5 se 2 mein se part 1 shuru hota hai, to koi nahi hilta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe runners ki line, har swap se pehle aur baad mein; tay ho chuki jagah daayein se green hoti jaati hain. Neeche 0 se 1 ki doori har khuli jagah ke liye ek part mein kati hai, aur dot dikhata hai ki u kahan gira."
+        }
+      ],
+      "revision_card": {
+        "front": "Har swap ke ek random number se line ko fair tareeke se kaise shuffle karte hain?",
+        "back": "Aakhri jagah i se 1 tak chalo. Jagah 0 se i mein se j chuno, i bhi shaamil hai: u guna (i + 1) ka poora hissa, phir swap. Tay jagah dobara nahi chhuni."
+      }
+    }
+  }
+}

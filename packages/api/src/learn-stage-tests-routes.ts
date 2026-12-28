@@ -241,8 +241,8 @@ export function registerLearnStageTestsRoutes(routes: LaneRoutes, deps: LaneRout
     {
       schema: {
         tags: LANE_PRACTICE,
-        summary: "A dry run of its editorial: the player's doc",
-        description: "Once the attempt is over (403 `editorial_locked` before). `ETag` is the doc's hash (`If-None-Match` → 304). 120 a minute from one address.",
+        summary: "Its scene, or a dry run of its editorial: the player's doc",
+        description: "The statement's `scene` at any time; the editorial's once the attempt is over (403 `editorial_locked` before). `ETag` is the doc's hash (`If-None-Match` → 304). 120 a minute from one address.",
         security: LANE_LEARNER,
         params: problemAt.extend({ visual: z.string().regex(/^[a-z0-9-]{1,40}$/) }),
         response: { 200: visualDocSchema, 304: z.null().describe("Not modified: the copy whose ETag was sent is this one."), ...refusals },

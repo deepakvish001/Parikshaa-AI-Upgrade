@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-door-line-and-its-distance",
+  "version": 1,
+  "title": "How far from changing its mind?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "neuron",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "signed-distance",
+      "orthogonal-projection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the distance of a point from the line a neuron draws.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "One neuron",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d` and `b`. The next line holds the `d` weights. Then come `n` lines with the `d` coordinates of a point.",
+  "output_format": "For every point one line: its signed distance and then the `d` coordinates of its nearest point, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 30`\n- `the sum of n · d over all cases ≤ 30000`\n- `-100 ≤ coordinate, weight, b ≤ 100, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "the sum of n times d over all cases is at most 30000"
+    },
+    {
+      "name": "coordinate",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one point.",
+    "no_answer": "If all weights are 0, the distance is 0 and the nearest point is the point itself, whatever b is.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-score-taken-as-distance.py"
+      },
+      "expect": "WA",
+      "why": "Gives back the score z itself, which is the distance only when the weights have length 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-step-along-the-long-weights.py"
+      },
+      "expect": "WA",
+      "why": "Walks back by the distance along w itself and not along w of length 1, so the point lands away from the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-sign-on-the-shut-side.py"
+      },
+      "expect": "WA",
+      "why": "Returns the plain distance, so points on the shut side lose their minus sign."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-a-zero-length.py"
+      },
+      "expect": "WA",
+      "why": "Does not look for the case where all weights are 0 and prints nan there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2 -5.000\n3.000 4.000\n5.000 0.000\n0.000 0.000\n1.000 0.500\n1 2 3.000\n0.000 0.000\n2.000 -1.000\n",
+          "expected": "2.000000 3.800000 -1.600000\n-1.000000 0.600000 0.800000\n0.000000 1.000000 0.500000\n0.000000 2.000000 -1.000000\n",
+          "explanation": "The score of (5, 0) is 10 and the weights have length 5, so the distance is 2; the nearest point has score 3 · 3.8 − 4 · 1.6 − 5 = 0. In case 2 all weights are 0, so there is no line."
+        },
+        {
+          "input": "2\n2 1 6.000\n-2.000\n1.000\n5.000\n1 3 0.000\n2.000 -1.000 2.000\n1.000 1.000 1.000\n",
+          "expected": "2.000000 3.000000\n-2.000000 3.000000\n1.000000 0.333333 1.333333 0.333333\n",
+          "explanation": "With one reading the line is the single point 3. In case 2 the score is 3 and the length of the weights is 3, so the distance is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.000\n1.000\n0.000\n",
+          "note": "one point on a line with one reading"
+        },
+        {
+          "input": "1\n1 1 -4.000\n0.000\n7.000\n",
+          "note": "one point, zero weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 100.000\n100.000 100.000\n100.000 100.000\n-100.000 -100.000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n2 2 100.000\n0.001 0.000\n-100.000 5.000\n100.000 5.000\n",
+          "note": "smallest weights and the largest bias"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.500\n0.600 0.800\n1.000 1.000\n-1.000 -1.000\n",
+          "note": "weights of length 1: the score is the distance"
+        },
+        {
+          "input": "1\n3 3 0.000\n0.000 0.000 0.000\n1.000 2.000 3.000\n0.000 0.000 0.000\n-4.000 5.000 -6.000\n",
+          "note": "all weights zero, several points, bias zero"
+        },
+        {
+          "input": "1\n3 2 -8.000\n0.000 4.000\n3.000 5.000\n3.000 2.000\n3.000 -1.000\n",
+          "note": "a line along an axis"
+        },
+        {
+          "input": "1\n2 2 1.000\n1.000 -3.000\n2.000 4.000\n-2.000 0.000\n",
+          "note": "as many points as readings"
+        },
+        {
+          "input": "1\n2 3 2.000\n-1.000 -2.000 -2.000\n1.000 1.000 1.000\n-1.000 0.000 -1.000\n",
+          "note": "all weights negative"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          "whole"
+        ],
+        [
+          12,
+          30,
+          6,
+          2,
+          "plane"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          4,
+          4,
+          "zero"
+        ],
+        [
+          15,
+          40,
+          5,
+          4,
+          "onezero"
+        ],
+        [
+          16,
+          40,
+          8,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          30,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          25,
+          30,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          60,
+          8,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In which direction does the score grow fastest? The shortest way to the line runs along that same direction.",
+    "Walk from $x$ to $x - c \\cdot w$ for some number $c$. Write the score of the new point and choose $c$ so that it becomes 0.",
+    "The number is $c = z / (w \\cdot w)$, where $w \\cdot w$ is the sum of the squared weights. The length of the walk is $|c|$ times the length of $w$. Deal with $w \\cdot w = 0$ before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "For each point find the step along the weights that makes the score 0, go there, and measure the distance between the two points directly."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "Divide the weights and the bias by the length of the weights; then the score itself is the signed distance, and going back by it along the new weights gives the nearest point."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of two readings with the border line of a neuron, its open side marked with a plus sign, and five points. The weights turn with the slider; for each point the shortest way to the line is drawn with its length.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"angle","kind":"slider","label":{"en":"Weights turned (deg)","hi-Latn":"Weights ka kon (deg)"},"values":["0","30","60","90","135","180","240","300"],"start":1}],"marks":[{"type":"line","points":[[0.5,4.48],[0.5,-4.48]],"tone":"second"},{"type":"words","at":[1.2,4],"text":{"en":"+ open","hi-Latn":"+ khuli"},"tone":"third"},{"type":"dots","points":[[2.5,1],[-1,3],[-3,-1.5],[1,-3],[0.5,0.5]],"tone":"mute"},{"type":"segments","pairs":[[2.5,1,0.5,1]],"tone":"main","dashed":true},{"type":"dots","points":[[0.5,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.5,1]],"tone":"good","big":true},{"type":"segments","pairs":[[-1,3,0.5,3]],"tone":"main","dashed":true},{"type":"dots","points":[[0.5,3]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1,3]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-3,-1.5,0.5,-1.5]],"tone":"main","dashed":true},{"type":"dots","points":[[0.5,-1.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-3,-1.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1,-3,0.5,-3]],"tone":"main","dashed":true},{"type":"dots","points":[[0.5,-3]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,-3]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,0.5,0.5,0.5]],"tone":"main","dashed":true},{"type":"dots","points":[[0.5,0.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.5,0.5]],"tone":"good","big":true},{"type":"line","points":[[-2.007,4.476],[3.153,-4.461]],"tone":"second"},{"type":"words","at":[0.1992,2.055],"text":{"en":"+ open","hi-Latn":"+ khuli"},"tone":"third"},{"type":"segments","pairs":[[2.5,1,0.625,-0.08253]],"tone":"main","dashed":true},{"type":"dots","points":[[0.625,-0.08253]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-1,3,-1.116,2.933]],"tone":"main","dashed":true},{"type":"dots","points":[[-1.116,2.933]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1,3]],"tone":"good","big":true},{"type":"segments","pairs":[[-3,-1.5,0.3325,0.424]],"tone":"main","dashed":true},{"type":"dots","points":[[0.3325,0.424]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1,-3,1.982,-2.433]],"tone":"main","dashed":true},{"type":"dots","points":[[1.982,-2.433]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,-3]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,0.3415,0.4085]],"tone":"main","dashed":true},{"type":"dots","points":[[0.3415,0.4085]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[-4.461,3.153],[4.476,-2.007]],"tone":"second"},{"type":"words","at":[-2.933,3.079],"text":{"en":"+ open","hi-Latn":"+ khuli"},"tone":"third"},{"type":"segments","pairs":[[2.5,1,1.692,-0.3995]],"tone":"main","dashed":true},{"type":"dots","points":[[1.692,-0.3995]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-1,3,-1.799,1.616]],"tone":"main","dashed":true},{"type":"dots","points":[[-1.799,1.616]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-3,-1.5,-1.35,1.357]],"tone":"main","dashed":true},{"type":"dots","points":[[-1.35,1.357]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1,-3,2.299,-0.75]],"tone":"main","dashed":true},{"type":"dots","points":[[2.299,-0.75]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,0.5,0.4085,0.3415]],"tone":"main","dashed":true},{"type":"dots","points":[[0.4085,0.3415]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[-4.48,0.5],[4.48,0.5]],"tone":"second"},{"type":"words","at":[-2.16,1.2],"text":{"en":"+ open","hi-Latn":"+ khuli"},"tone":"third"},{"type":"segments","pairs":[[2.5,1,2.5,0.5]],"tone":"main","dashed":true},{"type":"dots","points":[[2.5,0.5]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-1,3,-1,0.5]],"tone":"main","dashed":true},{"type":"dots","points":[[-1,0.5]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-3,-1.5,-3,0.5]],"tone":"main","dashed":true},{"type":"dots","points":[[-3,0.5]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1,-3,1,0.5]],"tone":"main","dashed":true},{"type":"dots","points":[[1,0.5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[-4.483,-3.776],[3.776,4.483]],"tone":"second"},{"type":"words","at":[2.263,3.96],"text":{"en":"+ open","hi-Latn":"+ khuli"},"tone":"third"},{"type":"segments","pairs":[[2.5,1,1.396,2.104]],"tone":"main","dashed":true},{"type":"dots","points":[[1.396,2.104]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.5,1]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1,3,0.6464,1.354]],"tone":"main","dashed":true},{"type":"dots","points":[[0.6464,1.354]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-3,-1.5,-2.604,-1.896]],"tone":"main","dashed":true},{"type":"dots","points":[[-2.604,-1.896]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-3,-1.5]],"tone":"good","big":true},{"type":"segments","pairs":[[1,-3,-1.354,-0.6464]],"tone":"main","dashed":true},{"type":"dots","points":[[-1.354,-0.6464]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,0.5,0.1464,0.8536]],"tone":"main","dashed":true},{"type":"dots","points":[[0.1464,0.8536]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.5,-4.48],[-0.5,4.48]],"tone":"second"},{"type":"words","at":[-1.2,-4],"text":{"en":"+ open","hi-Latn":"+ khuli"},"tone":"third"},{"type":"segments","pairs":[[2.5,1,-0.5,1]],"tone":"main","dashed":true},{"type":"dots","points":[[-0.5,1]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-1,3,-0.5,3]],"tone":"main","dashed":true},{"type":"dots","points":[[-0.5,3]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-3,-1.5,-0.5,-1.5]],"tone":"main","dashed":true},{"type":"dots","points":[[-0.5,-1.5]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1,-3,-0.5,-3]],"tone":"main","dashed":true},{"type":"dots","points":[[-0.5,-3]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,0.5,-0.5,0.5]],"tone":"main","dashed":true},{"type":"dots","points":[[-0.5,0.5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[4.461,-3.153],[-4.476,2.007]],"tone":"second"},{"type":"words","at":[2.933,-3.079],"text":{"en":"+ open","hi-Latn":"+ khuli"},"tone":"third"},{"type":"segments","pairs":[[2.5,1,1.192,-1.266]],"tone":"main","dashed":true},{"type":"dots","points":[[1.192,-1.266]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-1,3,-2.299,0.75]],"tone":"main","dashed":true},{"type":"dots","points":[[-2.299,0.75]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-3,-1.5,-1.85,0.491]],"tone":"main","dashed":true},{"type":"dots","points":[[-1.85,0.491]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1,-3,1.799,-1.616]],"tone":"main","dashed":true},{"type":"dots","points":[[1.799,-1.616]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,0.5,-0.09151,-0.5245]],"tone":"main","dashed":true},{"type":"dots","points":[[-0.09151,-0.5245]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[4.476,2.007],[-4.461,-3.153]],"tone":"second"},{"type":"words","at":[-1.201,-2.079],"text":{"en":"+ open","hi-Latn":"+ khuli"},"tone":"third"},{"type":"segments","pairs":[[2.5,1,2.558,0.8995]],"tone":"main","dashed":true},{"type":"dots","points":[[2.558,0.8995]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-1,3,0.799,-0.116]],"tone":"main","dashed":true},{"type":"dots","points":[[0.799,-0.116]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-3,-1.5,-2.65,-2.107]],"tone":"main","dashed":true},{"type":"dots","points":[[-2.65,-2.107]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1,-3,-0.299,-0.75]],"tone":"main","dashed":true},{"type":"dots","points":[[-0.299,-0.75]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,0.5,0.8415,-0.09151]],"tone":"main","dashed":true},{"type":"dots","points":[[0.8415,-0.09151]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Point 1 (2.5, 1) is on the open side. Its shortest way to the line has length 2.00.","hi-Latn":"Point 1 (2.5, 1) khuli taraf hai. Line tak uska sabse chhota raasta 2.00 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[0,1,2,3,4,5],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"2.00","tone":"good"},{"label":"Score z","value":"4.00","tone":"main"},{"label":"Nearest point","value":"0.50, 1.00","tone":"second"}]},{"caption":{"en":"Point 2 (-1, 3) is on the shut side. Its shortest way to the line has length 1.50.","hi-Latn":"Point 2 (-1, 3) band taraf hai. Line tak uska sabse chhota raasta 1.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[0,1,2,6,7,8],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-1.50","tone":"bad"},{"label":"Score z","value":"-3.00","tone":"main"},{"label":"Nearest point","value":"0.50, 3.00","tone":"second"}]},{"caption":{"en":"Point 3 (-3, -1.5) is on the shut side. Its shortest way to the line has length 3.50.","hi-Latn":"Point 3 (-3, -1.5) band taraf hai. Line tak uska sabse chhota raasta 3.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[0,1,2,9,10,11],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-3.50","tone":"bad"},{"label":"Score z","value":"-7.00","tone":"main"},{"label":"Nearest point","value":"0.50, -1.50","tone":"second"}]},{"caption":{"en":"Point 4 (1, -3) is on the open side. Its shortest way to the line has length 0.50.","hi-Latn":"Point 4 (1, -3) khuli taraf hai. Line tak uska sabse chhota raasta 0.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[0,1,2,12,13,14],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.50","tone":"good"},{"label":"Score z","value":"1.00","tone":"main"},{"label":"Nearest point","value":"0.50, -3.00","tone":"second"}]},{"caption":{"en":"Point 5 (0.5, 0.5) is on the open side. Its shortest way to the line has length 0.00.","hi-Latn":"Point 5 (0.5, 0.5) khuli taraf hai. Line tak uska sabse chhota raasta 0.00 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[0,1,2,15,16,17],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.00","tone":"good"},{"label":"Score z","value":"0.00","tone":"main"},{"label":"Nearest point","value":"0.50, 0.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"Point 1 (2.5, 1) is on the open side. Its shortest way to the line has length 2.17.","hi-Latn":"Point 1 (2.5, 1) khuli taraf hai. Line tak uska sabse chhota raasta 2.17 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[18,19,2,20,21,5],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"2.17","tone":"good"},{"label":"Score z","value":"4.33","tone":"main"},{"label":"Nearest point","value":"0.62, -0.08","tone":"second"}]},{"caption":{"en":"Point 2 (-1, 3) is on the open side. Its shortest way to the line has length 0.13.","hi-Latn":"Point 2 (-1, 3) khuli taraf hai. Line tak uska sabse chhota raasta 0.13 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[18,19,2,22,23,24],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.13","tone":"good"},{"label":"Score z","value":"0.27","tone":"main"},{"label":"Nearest point","value":"-1.12, 2.93","tone":"second"}]},{"caption":{"en":"Point 3 (-3, -1.5) is on the shut side. Its shortest way to the line has length 3.85.","hi-Latn":"Point 3 (-3, -1.5) band taraf hai. Line tak uska sabse chhota raasta 3.85 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[18,19,2,25,26,11],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-3.85","tone":"bad"},{"label":"Score z","value":"-7.70","tone":"main"},{"label":"Nearest point","value":"0.33, 0.42","tone":"second"}]},{"caption":{"en":"Point 4 (1, -3) is on the shut side. Its shortest way to the line has length 1.13.","hi-Latn":"Point 4 (1, -3) band taraf hai. Line tak uska sabse chhota raasta 1.13 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[18,19,2,27,28,29],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-1.13","tone":"bad"},{"label":"Score z","value":"-2.27","tone":"main"},{"label":"Nearest point","value":"1.98, -2.43","tone":"second"}]},{"caption":{"en":"Point 5 (0.5, 0.5) is on the open side. Its shortest way to the line has length 0.18.","hi-Latn":"Point 5 (0.5, 0.5) khuli taraf hai. Line tak uska sabse chhota raasta 0.18 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[18,19,2,30,31,17],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.18","tone":"good"},{"label":"Score z","value":"0.37","tone":"main"},{"label":"Nearest point","value":"0.34, 0.41","tone":"second"}]}]},{"frames":[{"caption":{"en":"Point 1 (2.5, 1) is on the open side. Its shortest way to the line has length 1.62.","hi-Latn":"Point 1 (2.5, 1) khuli taraf hai. Line tak uska sabse chhota raasta 1.62 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[32,33,2,34,35,5],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"1.62","tone":"good"},{"label":"Score z","value":"3.23","tone":"main"},{"label":"Nearest point","value":"1.69, -0.40","tone":"second"}]},{"caption":{"en":"Point 2 (-1, 3) is on the open side. Its shortest way to the line has length 1.60.","hi-Latn":"Point 2 (-1, 3) khuli taraf hai. Line tak uska sabse chhota raasta 1.60 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[32,33,2,36,37,24],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"1.60","tone":"good"},{"label":"Score z","value":"3.20","tone":"main"},{"label":"Nearest point","value":"-1.80, 1.62","tone":"second"}]},{"caption":{"en":"Point 3 (-3, -1.5) is on the shut side. Its shortest way to the line has length 3.30.","hi-Latn":"Point 3 (-3, -1.5) band taraf hai. Line tak uska sabse chhota raasta 3.30 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[32,33,2,38,39,11],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-3.30","tone":"bad"},{"label":"Score z","value":"-6.60","tone":"main"},{"label":"Nearest point","value":"-1.35, 1.36","tone":"second"}]},{"caption":{"en":"Point 4 (1, -3) is on the shut side. Its shortest way to the line has length 2.60.","hi-Latn":"Point 4 (1, -3) band taraf hai. Line tak uska sabse chhota raasta 2.60 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[32,33,2,40,41,29],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-2.60","tone":"bad"},{"label":"Score z","value":"-5.20","tone":"main"},{"label":"Nearest point","value":"2.30, -0.75","tone":"second"}]},{"caption":{"en":"Point 5 (0.5, 0.5) is on the open side. Its shortest way to the line has length 0.18.","hi-Latn":"Point 5 (0.5, 0.5) khuli taraf hai. Line tak uska sabse chhota raasta 0.18 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[32,33,2,42,43,17],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.18","tone":"good"},{"label":"Score z","value":"0.37","tone":"main"},{"label":"Nearest point","value":"0.41, 0.34","tone":"second"}]}]},{"frames":[{"caption":{"en":"Point 1 (2.5, 1) is on the open side. Its shortest way to the line has length 0.50.","hi-Latn":"Point 1 (2.5, 1) khuli taraf hai. Line tak uska sabse chhota raasta 0.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[44,45,2,46,47,5],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.50","tone":"good"},{"label":"Score z","value":"1.00","tone":"main"},{"label":"Nearest point","value":"2.50, 0.50","tone":"second"}]},{"caption":{"en":"Point 2 (-1, 3) is on the open side. Its shortest way to the line has length 2.50.","hi-Latn":"Point 2 (-1, 3) khuli taraf hai. Line tak uska sabse chhota raasta 2.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[44,45,2,48,49,24],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"2.50","tone":"good"},{"label":"Score z","value":"5.00","tone":"main"},{"label":"Nearest point","value":"-1.00, 0.50","tone":"second"}]},{"caption":{"en":"Point 3 (-3, -1.5) is on the shut side. Its shortest way to the line has length 2.00.","hi-Latn":"Point 3 (-3, -1.5) band taraf hai. Line tak uska sabse chhota raasta 2.00 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[44,45,2,50,51,11],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-2.00","tone":"bad"},{"label":"Score z","value":"-4.00","tone":"main"},{"label":"Nearest point","value":"-3.00, 0.50","tone":"second"}]},{"caption":{"en":"Point 4 (1, -3) is on the shut side. Its shortest way to the line has length 3.50.","hi-Latn":"Point 4 (1, -3) band taraf hai. Line tak uska sabse chhota raasta 3.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[44,45,2,52,53,29],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-3.50","tone":"bad"},{"label":"Score z","value":"-7.00","tone":"main"},{"label":"Nearest point","value":"1.00, 0.50","tone":"second"}]},{"caption":{"en":"Point 5 (0.5, 0.5) is on the open side. Its shortest way to the line has length 0.00.","hi-Latn":"Point 5 (0.5, 0.5) khuli taraf hai. Line tak uska sabse chhota raasta 0.00 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[44,45,2,15,16,17],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.00","tone":"good"},{"label":"Score z","value":"0.00","tone":"main"},{"label":"Nearest point","value":"0.50, 0.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"Point 1 (2.5, 1) is on the shut side. Its shortest way to the line has length 1.56.","hi-Latn":"Point 1 (2.5, 1) band taraf hai. Line tak uska sabse chhota raasta 1.56 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[54,55,2,56,57,58],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-1.56","tone":"bad"},{"label":"Score z","value":"-3.12","tone":"main"},{"label":"Nearest point","value":"1.40, 2.10","tone":"second"}]},{"caption":{"en":"Point 2 (-1, 3) is on the open side. Its shortest way to the line has length 2.33.","hi-Latn":"Point 2 (-1, 3) khuli taraf hai. Line tak uska sabse chhota raasta 2.33 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[54,55,2,59,60,24],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"2.33","tone":"good"},{"label":"Score z","value":"4.66","tone":"main"},{"label":"Nearest point","value":"0.65, 1.35","tone":"second"}]},{"caption":{"en":"Point 3 (-3, -1.5) is on the open side. Its shortest way to the line has length 0.56.","hi-Latn":"Point 3 (-3, -1.5) khuli taraf hai. Line tak uska sabse chhota raasta 0.56 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[54,55,2,61,62,63],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.56","tone":"good"},{"label":"Score z","value":"1.12","tone":"main"},{"label":"Nearest point","value":"-2.60, -1.90","tone":"second"}]},{"caption":{"en":"Point 4 (1, -3) is on the shut side. Its shortest way to the line has length 3.33.","hi-Latn":"Point 4 (1, -3) band taraf hai. Line tak uska sabse chhota raasta 3.33 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[54,55,2,64,65,29],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-3.33","tone":"bad"},{"label":"Score z","value":"-6.66","tone":"main"},{"label":"Nearest point","value":"-1.35, -0.65","tone":"second"}]},{"caption":{"en":"Point 5 (0.5, 0.5) is on the shut side. Its shortest way to the line has length 0.50.","hi-Latn":"Point 5 (0.5, 0.5) band taraf hai. Line tak uska sabse chhota raasta 0.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[54,55,2,66,67,68],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-0.50","tone":"bad"},{"label":"Score z","value":"-1.00","tone":"main"},{"label":"Nearest point","value":"0.15, 0.85","tone":"second"}]}]},{"frames":[{"caption":{"en":"Point 1 (2.5, 1) is on the shut side. Its shortest way to the line has length 3.00.","hi-Latn":"Point 1 (2.5, 1) band taraf hai. Line tak uska sabse chhota raasta 3.00 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[69,70,2,71,72,58],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-3.00","tone":"bad"},{"label":"Score z","value":"-6.00","tone":"main"},{"label":"Nearest point","value":"-0.50, 1.00","tone":"second"}]},{"caption":{"en":"Point 2 (-1, 3) is on the open side. Its shortest way to the line has length 0.50.","hi-Latn":"Point 2 (-1, 3) khuli taraf hai. Line tak uska sabse chhota raasta 0.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[69,70,2,73,74,24],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"0.50","tone":"good"},{"label":"Score z","value":"1.00","tone":"main"},{"label":"Nearest point","value":"-0.50, 3.00","tone":"second"}]},{"caption":{"en":"Point 3 (-3, -1.5) is on the open side. Its shortest way to the line has length 2.50.","hi-Latn":"Point 3 (-3, -1.5) khuli taraf hai. Line tak uska sabse chhota raasta 2.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[69,70,2,75,76,63],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"2.50","tone":"good"},{"label":"Score z","value":"5.00","tone":"main"},{"label":"Nearest point","value":"-0.50, -1.50","tone":"second"}]},{"caption":{"en":"Point 4 (1, -3) is on the shut side. Its shortest way to the line has length 1.50.","hi-Latn":"Point 4 (1, -3) band taraf hai. Line tak uska sabse chhota raasta 1.50 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[69,70,2,77,78,29],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-1.50","tone":"bad"},{"label":"Score z","value":"-3.00","tone":"main"},{"label":"Nearest point","value":"-0.50, -3.00","tone":"second"}]},{"caption":{"en":"Point 5 (0.5, 0.5) is on the shut side. Its shortest way to the line has length 1.00.","hi-Latn":"Point 5 (0.5, 0.5) band taraf hai. Line tak uska sabse chhota raasta 1.00 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[69,70,2,79,80,68],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-1.00","tone":"bad"},{"label":"Score z","value":"-2.00","tone":"main"},{"label":"Nearest point","value":"-0.50, 0.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"Point 1 (2.5, 1) is on the shut side. Its shortest way to the line has length 2.62.","hi-Latn":"Point 1 (2.5, 1) band taraf hai. Line tak uska sabse chhota raasta 2.62 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[81,82,2,83,84,58],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-2.62","tone":"bad"},{"label":"Score z","value":"-5.23","tone":"main"},{"label":"Nearest point","value":"1.19, -1.27","tone":"second"}]},{"caption":{"en":"Point 2 (-1, 3) is on the shut side. Its shortest way to the line has length 2.60.","hi-Latn":"Point 2 (-1, 3) band taraf hai. Line tak uska sabse chhota raasta 2.60 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[81,82,2,85,86,8],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-2.60","tone":"bad"},{"label":"Score z","value":"-5.20","tone":"main"},{"label":"Nearest point","value":"-2.30, 0.75","tone":"second"}]},{"caption":{"en":"Point 3 (-3, -1.5) is on the open side. Its shortest way to the line has length 2.30.","hi-Latn":"Point 3 (-3, -1.5) khuli taraf hai. Line tak uska sabse chhota raasta 2.30 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[81,82,2,87,88,63],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"2.30","tone":"good"},{"label":"Score z","value":"4.60","tone":"main"},{"label":"Nearest point","value":"-1.85, 0.49","tone":"second"}]},{"caption":{"en":"Point 4 (1, -3) is on the open side. Its shortest way to the line has length 1.60.","hi-Latn":"Point 4 (1, -3) khuli taraf hai. Line tak uska sabse chhota raasta 1.60 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[81,82,2,89,90,14],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"1.60","tone":"good"},{"label":"Score z","value":"3.20","tone":"main"},{"label":"Nearest point","value":"1.80, -1.62","tone":"second"}]},{"caption":{"en":"Point 5 (0.5, 0.5) is on the shut side. Its shortest way to the line has length 1.18.","hi-Latn":"Point 5 (0.5, 0.5) band taraf hai. Line tak uska sabse chhota raasta 1.18 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[81,82,2,91,92,68],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-1.18","tone":"bad"},{"label":"Score z","value":"-2.37","tone":"main"},{"label":"Nearest point","value":"-0.09, -0.52","tone":"second"}]}]},{"frames":[{"caption":{"en":"Point 1 (2.5, 1) is on the shut side. Its shortest way to the line has length 0.12.","hi-Latn":"Point 1 (2.5, 1) band taraf hai. Line tak uska sabse chhota raasta 0.12 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[93,94,2,95,96,58],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-0.12","tone":"bad"},{"label":"Score z","value":"-0.23","tone":"main"},{"label":"Nearest point","value":"2.56, 0.90","tone":"second"}]},{"caption":{"en":"Point 2 (-1, 3) is on the shut side. Its shortest way to the line has length 3.60.","hi-Latn":"Point 2 (-1, 3) band taraf hai. Line tak uska sabse chhota raasta 3.60 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[93,94,2,97,98,8],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-3.60","tone":"bad"},{"label":"Score z","value":"-7.20","tone":"main"},{"label":"Nearest point","value":"0.80, -0.12","tone":"second"}]},{"caption":{"en":"Point 3 (-3, -1.5) is on the shut side. Its shortest way to the line has length 0.70.","hi-Latn":"Point 3 (-3, -1.5) band taraf hai. Line tak uska sabse chhota raasta 0.70 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[93,94,2,99,100,11],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-0.70","tone":"bad"},{"label":"Score z","value":"-1.40","tone":"main"},{"label":"Nearest point","value":"-2.65, -2.11","tone":"second"}]},{"caption":{"en":"Point 4 (1, -3) is on the open side. Its shortest way to the line has length 2.60.","hi-Latn":"Point 4 (1, -3) khuli taraf hai. Line tak uska sabse chhota raasta 2.60 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[93,94,2,101,102,14],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"2.60","tone":"good"},{"label":"Score z","value":"5.20","tone":"main"},{"label":"Nearest point","value":"-0.30, -0.75","tone":"second"}]},{"caption":{"en":"Point 5 (0.5, 0.5) is on the shut side. Its shortest way to the line has length 0.68.","hi-Latn":"Point 5 (0.5, 0.5) band taraf hai. Line tak uska sabse chhota raasta 0.68 lamba hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-4.5,4.5],"marks":[93,94,2,103,104,68],"xLabel":"reading 1","yLabel":"reading 2","equal":true}],"readouts":[{"label":"Signed distance","value":"-0.68","tone":"bad"},{"label":"Score z","value":"-1.37","tone":"main"},{"label":"Nearest point","value":"0.84, -0.09","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the signed distance of a point x from the line w · x + b = 0, and which point of the line is nearest?",
+    "back": "The score divided by the length of w: (w · x + b) / ‖w‖. The nearest point is x minus that distance times w / ‖w‖. If w is all zeros there is no line."
+  },
+  "related": [
+    "ml-door-sensor-yes-or-no",
+    "ml-two-doors-one-neuron-mistakes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Faisla badalne se kitni door?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d` aur `b` hain. Agli line mein `d` weights hain. Phir `n` lines aati hain, har ek mein ek point ke `d` coordinates.",
+      "output_format": "Har point ke liye ek line: uska signed distance aur phir uske nearest point ke `d` coordinates, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 30`\n- `the sum of n · d over all cases ≤ 30000`\n- `-100 ≤ coordinate, weight, b ≤ 100, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek point hamesha hota hai.",
+        "no_answer": "Saare weights 0 hon to distance 0 hai aur nearest point wahi point hai, b chahe kuch bhi ho.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Score kis disha mein sabse tez badhta hai? Line tak ka sabse chhota raasta usi disha par chalta hai.",
+        "$x$ se $x - c \\cdot w$ tak chalo, jahan $c$ koi number hai. Naye point ka score likho aur $c$ aisa chuno ki wo 0 ho jaaye.",
+        "Wo number $c = z / (w \\cdot w)$ hai, jahan $w \\cdot w$ weights ke squares ka sum hai. Chalne ki lambai $|c|$ guna $w$ ki lambai hai. Divide karne se pehle $w \\cdot w = 0$ ko sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har point ke liye weights ki disha mein wo kadam nikalo jo score ko 0 kar de, wahan jao, aur dono points ke beech ki doori seedhe naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Weights aur bias ko weights ki lambai se divide karo; tab score khud signed distance hai, aur naye weights ki disha mein utna peeche jaane par nearest point milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(5, 0) ka score 10 hai aur weights ki lambai 5, isliye distance 2 hai; nearest point ka score 3 · 3.8 − 4 · 1.6 − 5 = 0 hai. Case 2 mein saare weights 0 hain, isliye koi line nahi hai."
+            },
+            {
+              "explanation": "Ek reading ho to line bas ek point 3 hai. Case 2 mein score 3 hai aur weights ki lambai bhi 3, isliye distance 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do readings ka map, jisme neuron ki seema line hai, khuli taraf plus ka nishaan hai, aur paanch points hain. Slider se weights ghoomte hain; har point se line tak ka sabse chhota raasta uski lambai ke saath dikhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Point x ki line w · x + b = 0 se signed distance kya hai, aur line ka kaunsa point sabse paas hai?",
+        "back": "Score ko w ki lambai se divide karo: (w · x + b) / ‖w‖. Nearest point x mein se us distance guna w / ‖w‖ ghatane par milta hai. w poora zero ho to koi line nahi hai."
+      }
+    }
+  }
+}

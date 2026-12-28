@@ -2760,14 +2760,15 @@ describe("the theme", () => {
     renderApp(<App client={stubClient()} />);
     const theme = await screen.findByRole("group", { name: "Theme" });
     expect(within(theme).getByRole("button", { name: "Match the computer" })).toHaveAttribute("aria-pressed", "true");
-    expect(document.documentElement).not.toHaveAttribute("data-theme");
+    // Named even when it is the computer's own, as the look needs (ThemeSwitch.tsx): this one is light.
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
 
     await userEvent.click(within(theme).getByRole("button", { name: "Dark" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     expect(localStorage.getItem("parikshaa.console.theme")).toBe("dark");
 
     await userEvent.click(within(theme).getByRole("button", { name: "Match the computer" }));
-    expect(document.documentElement).not.toHaveAttribute("data-theme");
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
     expect(localStorage.getItem("parikshaa.console.theme")).toBeNull();
   });
 });

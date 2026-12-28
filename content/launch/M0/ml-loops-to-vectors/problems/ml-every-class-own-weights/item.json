@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-every-class-own-weights",
+  "version": 1,
+  "title": "Every class has its own marking plan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "einsum",
+      "batch-matmul"
+    ],
+    "patterns": [
+      "batch-matmul",
+      "einsum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of class marking plans, numbers and tests; the classic idea of a batch matrix product followed by a weighted sum.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "From loops to vectors",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `b`, `n`, `d` and `k`; then for each class `n` lines of `d` marks; then for each class `d` lines of `k` weights; then for each class one line of `k` values.",
+  "output_format": "For every case `b` lines, one a class, with the `n` final scores, each with 4 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b, d ≤ 100`\n- `1 ≤ n, k ≤ 2000`\n- `the sum of b · n · d ≤ 80000 and the sum of b · d · k ≤ 80000`\n- `0 ≤ mark ≤ 100, whole numbers`\n- `-5 ≤ weight, value ≤ 5, in steps of 0.25`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of b times n times d is at most 80000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of b times d times k is at most 80000"
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one class, child, paper and skill.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-children-and-papers-mixed.py"
+      },
+      "expect": "FAIL",
+      "why": "Reads the marks as papers by children. It is an error for most shapes and silently wrong when there are as many children as papers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-class-weights-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses the weights of the first class for every class."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-values-of-all-classes-added.py"
+      },
+      "expect": "WA",
+      "why": "Gives the class axis of value another letter, so the values of all classes are added together before they are used."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 2\n10 20 30\n5 0 10\n1 2 3\n4 5 6\n1 0\n0.5 1\n0 2\n0 1\n0 1\n1 0\n0.5 0.5\n1 2\n",
+          "expected": "50.0000 12.5000\n9.0000 24.0000\n",
+          "explanation": "Class 0, child 0: skills 10 + 10 = 20 and 20 + 60 = 80, each counted by half: 50. Class 1, child 0: skills 3 and 1 + 2 = 3, so 1·3 + 2·3 = 9."
+        },
+        {
+          "input": "1\n1 2 2 2\n1 2\n3 4\n1 0\n1 1\n1 -1.5\n",
+          "expected": "0.0000 1.0000\n",
+          "explanation": "Child 0 has skills 1 + 2 = 3 and 2, so 3 - 3 = 0. Child 1 has skills 7 and 4, so 7 - 6 = 1. There are as many children as papers here."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n8\n0.5\n2\n",
+          "note": "one of everything"
+        },
+        {
+          "input": "1\n1 2 3 1\n0 0 0\n0 0 0\n1\n2\n3\n4\n",
+          "note": "all marks 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 2\n100 100\n100 99\n5 5\n5 5\n5 5\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "1\n1 2 2 2\n100 100\n100 99\n-5 5\n-5 5\n5 -5\n",
+          "note": "the smallest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1\n10 20\n10 20\n1\n0\n0\n1\n1\n3\n",
+          "note": "two classes with the same marks and different plans"
+        },
+        {
+          "input": "1\n2 3 3 1\n1 2 3\n4 5 6\n7 8 9\n9 8 7\n6 5 4\n3 2 1\n1\n0\n0\n0\n0\n1\n1\n1\n",
+          "note": "as many children as papers in two classes"
+        },
+        {
+          "input": "1\n1 3 1 4\n2\n4\n6\n1 -1 0.25 0.5\n1 1 4 2\n",
+          "note": "one paper, many skills"
+        },
+        {
+          "input": "1\n3 1 2 2\n1 2\n3 4\n5 6\n1 0\n0 1\n1 1\n1 1\n0 2\n2 0\n1 1\n1 0\n0 1\n",
+          "note": "one child in each of three classes"
+        },
+        {
+          "input": "1\n2 1 1 2\n10\n10\n1 2\n3 4\n1 0\n0 1\n",
+          "note": "as many classes as skills"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          "square"
+        ],
+        [
+          14,
+          20,
+          "cube"
+        ],
+        [
+          15,
+          40,
+          "alone"
+        ],
+        [
+          16,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "many"
+        ],
+        [
+          22,
+          1,
+          "bigsquare"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "full"
+        ],
+        [
+          32,
+          60,
+          "cube"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it on paper for one class first: which shape has marks times weights, and which axis disappears?",
+    "Give one letter each to class, child, paper and skill, and write the letters of every array. The class letter stands in all three arrays and in the answer.",
+    "Step 1 keeps class, child and skill and adds over the papers. Step 2 keeps class and child and adds over the skills, with `value` carrying the class letter too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b * n * d * k)",
+      "space": "O(b * d * (n + k))",
+      "summary": "Four loops, straight from the formula: class, child, skill, paper."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b * n * d * k)",
+      "space": "O(b * n * k)",
+      "summary": "Name the axes b, n, d and k. One einsum adds over the papers, a second one adds over the skills, and the class letter is kept both times."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Marks of three classes with two children each, and beside them the marking plan of the class at work. The slider picks the class; each step works out one skill or one final score.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cls","kind":"choice","label":{"en":"Class at work","hi-Latn":"Kaunsi class"},"values":["A","B","C"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Class A, child 1, skill 1: 8·1 + 6·0.5 + 4·0 = 11. The papers are added up.","hi-Latn":"Class A, bachcha 1, skill 1: 8·1 + 6·0.5 + 4·0 = 11. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4","11",null,null],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[["main","main","main","good",null,null],[null,null,null,null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","0"],["0.5","1"],["0","2"],["1","0.5"]],"tones":[["second",null],["second",null],["second",null],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class A","hi-Latn":"Class A ka plan"}}],"readouts":[{"label":"Class","value":"A","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"11","tone":"good"}]},{"caption":{"en":"Class A, child 1, skill 2: 8·0 + 6·1 + 4·2 = 14. The papers are added up.","hi-Latn":"Class A, bachcha 1, skill 2: 8·0 + 6·1 + 4·2 = 14. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4","11","14",null],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[["main","main","main",null,"good",null],[null,null,null,null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","0"],["0.5","1"],["0","2"],["1","0.5"]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class A","hi-Latn":"Class A ka plan"}}],"readouts":[{"label":"Class","value":"A","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"14","tone":"good"}]},{"caption":{"en":"Class A, child 1, final: 11·1 + 14·0.5 = 18. The skills are added up.","hi-Latn":"Class A, bachcha 1, final: 11·1 + 14·0.5 = 18. Skills jud gayi."},"panels":[{"type":"cells","rows":[["8","6","4","11","14","18"],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[[null,null,null,"main","main","good"],[null,null,null,null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","0"],["0.5","1"],["0","2"],["1","0.5"]],"tones":[[null,null],[null,null],[null,null],["third","third"]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class A","hi-Latn":"Class A ka plan"}}],"readouts":[{"label":"Class","value":"A","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"18","tone":"good"}]},{"caption":{"en":"Class A, child 2, skill 1: 5·1 + 9·0.5 + 2·0 = 9.5. The papers are added up.","hi-Latn":"Class A, bachcha 2, skill 1: 5·1 + 9·0.5 + 2·0 = 9.5. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4","11","14","18"],["5","9","2","9.5",null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[[null,null,null,null,null,null],["main","main","main","good",null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","0"],["0.5","1"],["0","2"],["1","0.5"]],"tones":[["second",null],["second",null],["second",null],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class A","hi-Latn":"Class A ka plan"}}],"readouts":[{"label":"Class","value":"A","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"9.5","tone":"good"}]},{"caption":{"en":"Class A, child 2, skill 2: 5·0 + 9·1 + 2·2 = 13. The papers are added up.","hi-Latn":"Class A, bachcha 2, skill 2: 5·0 + 9·1 + 2·2 = 13. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4","11","14","18"],["5","9","2","9.5","13",null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[[null,null,null,null,null,null],["main","main","main",null,"good",null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","0"],["0.5","1"],["0","2"],["1","0.5"]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class A","hi-Latn":"Class A ka plan"}}],"readouts":[{"label":"Class","value":"A","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"13","tone":"good"}]},{"caption":{"en":"Class A, child 2, final: 9.5·1 + 13·0.5 = 16. The skills are added up.","hi-Latn":"Class A, bachcha 2, final: 9.5·1 + 13·0.5 = 16. Skills jud gayi."},"panels":[{"type":"cells","rows":[["8","6","4","11","14","18"],["5","9","2","9.5","13","16"],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,"main","main","good"],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","0"],["0.5","1"],["0","2"],["1","0.5"]],"tones":[[null,null],[null,null],[null,null],["third","third"]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class A","hi-Latn":"Class A ka plan"}}],"readouts":[{"label":"Class","value":"A","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"16","tone":"good"}]}]},{"frames":[{"caption":{"en":"Class B, child 1, skill 1: 7·0 + 3·1 + 6·2 = 15. The papers are added up.","hi-Latn":"Class B, bachcha 1, skill 1: 7·0 + 3·1 + 6·2 = 15. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6","15",null,null],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["main","main","main","good",null,null],[null,null,null,null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["0","1"],["1","1"],["2","0"],["0.5","2"]],"tones":[["second",null],["second",null],["second",null],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class B","hi-Latn":"Class B ka plan"}}],"readouts":[{"label":"Class","value":"B","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"15","tone":"good"}]},{"caption":{"en":"Class B, child 1, skill 2: 7·1 + 3·1 + 6·0 = 10. The papers are added up.","hi-Latn":"Class B, bachcha 1, skill 2: 7·1 + 3·1 + 6·0 = 10. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6","15","10",null],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["main","main","main",null,"good",null],[null,null,null,null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["0","1"],["1","1"],["2","0"],["0.5","2"]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class B","hi-Latn":"Class B ka plan"}}],"readouts":[{"label":"Class","value":"B","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"10","tone":"good"}]},{"caption":{"en":"Class B, child 1, final: 15·0.5 + 10·2 = 27.5. The skills are added up.","hi-Latn":"Class B, bachcha 1, final: 15·0.5 + 10·2 = 27.5. Skills jud gayi."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6","15","10","27.5"],["4","8","5",null,null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],[null,null,null,"main","main","good"],[null,null,null,null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["0","1"],["1","1"],["2","0"],["0.5","2"]],"tones":[[null,null],[null,null],[null,null],["third","third"]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class B","hi-Latn":"Class B ka plan"}}],"readouts":[{"label":"Class","value":"B","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"27.5","tone":"good"}]},{"caption":{"en":"Class B, child 2, skill 1: 4·0 + 8·1 + 5·2 = 18. The papers are added up.","hi-Latn":"Class B, bachcha 2, skill 1: 4·0 + 8·1 + 5·2 = 18. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6","15","10","27.5"],["4","8","5","18",null,null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],[null,null,null,null,null,null],["main","main","main","good",null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["0","1"],["1","1"],["2","0"],["0.5","2"]],"tones":[["second",null],["second",null],["second",null],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class B","hi-Latn":"Class B ka plan"}}],"readouts":[{"label":"Class","value":"B","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"18","tone":"good"}]},{"caption":{"en":"Class B, child 2, skill 2: 4·1 + 8·1 + 5·0 = 12. The papers are added up.","hi-Latn":"Class B, bachcha 2, skill 2: 4·1 + 8·1 + 5·0 = 12. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6","15","10","27.5"],["4","8","5","18","12",null],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],[null,null,null,null,null,null],["main","main","main",null,"good",null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["0","1"],["1","1"],["2","0"],["0.5","2"]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class B","hi-Latn":"Class B ka plan"}}],"readouts":[{"label":"Class","value":"B","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"12","tone":"good"}]},{"caption":{"en":"Class B, child 2, final: 18·0.5 + 12·2 = 33. The skills are added up.","hi-Latn":"Class B, bachcha 2, final: 18·0.5 + 12·2 = 33. Skills jud gayi."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6","15","10","27.5"],["4","8","5","18","12","33"],["9","2","1",null,null,null],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],[null,null,null,null,null,null],[null,null,null,"main","main","good"],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["0","1"],["1","1"],["2","0"],["0.5","2"]],"tones":[[null,null],[null,null],[null,null],["third","third"]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class B","hi-Latn":"Class B ka plan"}}],"readouts":[{"label":"Class","value":"B","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"33","tone":"good"}]}]},{"frames":[{"caption":{"en":"Class C, child 1, skill 1: 9·1 + 2·0 + 1·1 = 10. The papers are added up.","hi-Latn":"Class C, bachcha 1, skill 1: 9·1 + 2·0 + 1·1 = 10. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1","10",null,null],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["main","main","main","good",null,null],[null,null,null,null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","1"],["0","2"],["1","0"],["2","1"]],"tones":[["second",null],["second",null],["second",null],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class C","hi-Latn":"Class C ka plan"}}],"readouts":[{"label":"Class","value":"C","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"10","tone":"good"}]},{"caption":{"en":"Class C, child 1, skill 2: 9·1 + 2·2 + 1·0 = 13. The papers are added up.","hi-Latn":"Class C, bachcha 1, skill 2: 9·1 + 2·2 + 1·0 = 13. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1","10","13",null],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["main","main","main",null,"good",null],[null,null,null,null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","1"],["0","2"],["1","0"],["2","1"]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class C","hi-Latn":"Class C ka plan"}}],"readouts":[{"label":"Class","value":"C","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"13","tone":"good"}]},{"caption":{"en":"Class C, child 1, final: 10·2 + 13·1 = 33. The skills are added up.","hi-Latn":"Class C, bachcha 1, final: 10·2 + 13·1 = 33. Skills jud gayi."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1","10","13","33"],["6","6","7",null,null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],[null,null,null,"main","main","good"],[null,null,null,null,null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","1"],["0","2"],["1","0"],["2","1"]],"tones":[[null,null],[null,null],[null,null],["third","third"]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class C","hi-Latn":"Class C ka plan"}}],"readouts":[{"label":"Class","value":"C","tone":"main"},{"label":"Child","value":"1"},{"label":"New number","value":"33","tone":"good"}]},{"caption":{"en":"Class C, child 2, skill 1: 6·1 + 6·0 + 7·1 = 13. The papers are added up.","hi-Latn":"Class C, bachcha 2, skill 1: 6·1 + 6·0 + 7·1 = 13. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1","10","13","33"],["6","6","7","13",null,null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],[null,null,null,null,null,null],["main","main","main","good",null,null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","1"],["0","2"],["1","0"],["2","1"]],"tones":[["second",null],["second",null],["second",null],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class C","hi-Latn":"Class C ka plan"}}],"readouts":[{"label":"Class","value":"C","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"13","tone":"good"}]},{"caption":{"en":"Class C, child 2, skill 2: 6·1 + 6·2 + 7·0 = 18. The papers are added up.","hi-Latn":"Class C, bachcha 2, skill 2: 6·1 + 6·2 + 7·0 = 18. Papers jud gaye."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1","10","13","33"],["6","6","7","13","18",null]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],[null,null,null,null,null,null],["main","main","main",null,"good",null]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","1"],["0","2"],["1","0"],["2","1"]],"tones":[[null,"second"],[null,"second"],[null,"second"],[null,null]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class C","hi-Latn":"Class C ka plan"}}],"readouts":[{"label":"Class","value":"C","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"18","tone":"good"}]},{"caption":{"en":"Class C, child 2, final: 13·2 + 18·1 = 44. The skills are added up.","hi-Latn":"Class C, bachcha 2, final: 13·2 + 18·1 = 44. Skills jud gayi."},"panels":[{"type":"cells","rows":[["8","6","4",null,null,null],["5","9","2",null,null,null],["7","3","6",null,null,null],["4","8","5",null,null,null],["9","2","1","10","13","33"],["6","6","7","13","18","44"]],"tones":[["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],[null,null,null,null,null,null],[null,null,null,"main","main","good"]],"rowNames":["A1","A2","B1","B2","C1","C2"],"colNames":["p1","p2","p3","s1","s2","final"],"title":{"en":"Marks of all classes, then results","hi-Latn":"Sab classes ke marks, phir results"}},{"type":"cells","rows":[["1","1"],["0","2"],["1","0"],["2","1"]],"tones":[[null,null],[null,null],[null,null],["third","third"]],"rowNames":["p1","p2","p3","value"],"colNames":["s1","s2"],"title":{"en":"Plan of class C","hi-Latn":"Class C ka plan"}}],"readouts":[{"label":"Class","value":"C","tone":"main"},{"label":"Child","value":"2"},{"label":"New number","value":"44","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You have a stack of tables `(b, n, d)` and a stack `(b, d, k)`. How do you multiply them pair by pair?",
+    "back": "`np.einsum(\"bnd,bdk->bnk\", X, W)`: `b` stays in all, so each slice meets only its own partner; `d` is added up."
+  },
+  "related": [
+    "ml-einsum-matching-letters",
+    "ml-child-totals-subject-averages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har class ka apna marking plan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein `b`, `n`, `d` aur `k` wali line hai; phir har class ke liye `d` marks ki `n` lines; phir har class ke liye `k` weights ki `d` lines; phir har class ke liye `k` values ki ek line.",
+      "output_format": "Har case ke liye `b` lines, har class ki ek, jisme `n` final scores hain, 4 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b, d ≤ 100`\n- `1 ≤ n, k ≤ 2000`\n- `the sum of b · n · d ≤ 80000 and the sum of b · d · k ≤ 80000`\n- `0 ≤ mark ≤ 100, whole numbers`\n- `-5 ≤ weight, value ≤ 5, in steps of 0.25`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek class, bachcha, paper aur skill hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek class ke liye kaagaz par karo: marks guna weights ka shape kya hai, aur kaunsa axis gayab hota hai?",
+        "Class, bachcha, paper aur skill ko ek ek letter do, aur har array ke letters likho. Class ka letter teeno arrays mein hai aur jawab mein bhi.",
+        "Step 1 class, bachcha aur skill rakhta hai aur papers par jodta hai. Step 2 class aur bachcha rakhta hai aur skills par jodta hai, aur `value` mein bhi class ka letter hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Char loops, seedha formula se: class, bachcha, skill, paper."
+        },
+        {
+          "name": "optimal",
+          "summary": "Axes ko b, n, d aur k naam do. Ek einsum papers par jodta hai, doosra skills par, aur class ka letter dono baar rakha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Class 0, bachcha 0: skills 10 + 10 = 20 aur 20 + 60 = 80, dono aadhe gine: 50. Class 1, bachcha 0: skills 3 aur 1 + 2 = 3, isliye 1·3 + 2·3 = 9."
+            },
+            {
+              "explanation": "Bachche 0 ki skills 1 + 2 = 3 aur 2 hain, isliye 3 - 3 = 0. Bachche 1 ki skills 7 aur 4 hain, isliye 7 - 6 = 1. Yahan bachche aur papers barabar hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen classes ke marks, har ek mein do bachche, aur saath mein us class ka marking plan jo abhi chal rahi hai. Slider class chunta hai; har step ek skill ya ek final score nikalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Aapke paas tables ka stack `(b, n, d)` aur stack `(b, d, k)` hai. Inhe pair by pair multiply kaise karoge?",
+        "back": "`np.einsum(\"bnd,bdk->bnk\", X, W)`: `b` sab mein rehta hai, isliye har slice sirf apne partner se milti hai; `d` jud jaata hai."
+      }
+    }
+  }
+}

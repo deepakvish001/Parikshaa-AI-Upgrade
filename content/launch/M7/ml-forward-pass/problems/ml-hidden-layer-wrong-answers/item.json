@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hidden-layer-wrong-answers",
+  "version": 1,
+  "title": "The score card that breaks for big groups",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "forward-pass",
+      "softmax",
+      "debugging"
+    ],
+    "patterns": [
+      "broadcasting",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic idea is a two-layer forward pass whose array shapes are wrong.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d`, `h` and `c`. Then come `n` lines of `X`, `d` lines of `W1`, one line with `b1`, `h` lines of `W2` and one line with `b2`.",
+  "output_format": "For every case `n` lines with `c` shares each, with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`\n- `1 ≤ d, h, c ≤ 64`\n- All numbers of `X`, `W1`, `b1`, `W2` and `b2` over all cases together: `≤ 60000`\n- Every number is from `-10` to `10`, with at most 4 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10,
+      "note": "every number of X, W1, b1, W2 and b2"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one dancer and one prize.",
+    "floating": "Every share is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-shares.py"
+      },
+      "expect": "FAIL",
+      "why": "Repairs the row totals but still adds the hidden bias as a column, one number per dancer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-bias.py"
+      },
+      "expect": "FAIL",
+      "why": "Repairs the bias but divides by a flat array of totals, so each column is divided by some dancer's total."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-totals-down-the-columns.py"
+      },
+      "expect": "WA",
+      "why": "Makes the error go away by adding down each column, so a prize is shared among the dancers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2 2\n1 2 0\n0 1 1\n1 0\n0 1\n1 -1\n0 -1\n1 0\n0 2\n1 0\n",
+          "expected": "0.50000000 0.50000000\n0.88079708 0.11920292\n",
+          "explanation": "The hidden sums are (1, 1) and (1, -1), so after ReLU (1, 1) and (1, 0). The scores are (2, 2) and (2, 0): equal shares first, then `e^2 / (e^2 + 1)`, which is 0.8808."
+        },
+        {
+          "input": "1\n1 2 3 3\n2 1\n1 -1 0\n0 1 2\n0 0 -2\n1 0 0.5\n4 4 4\n3 1 2\n0 0 0\n",
+          "expected": "0.66524096 0.09003057 0.24472847\n",
+          "explanation": "One dancer: the hidden sums are (2, -1, 0), so only the first unit stays on. The scores are (2, 0, 1)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2\n3\n1\n-1\n0.5\n",
+          "note": "one of everything"
+        },
+        {
+          "input": "1\n1 1 1 2\n1\n2\n-1\n1 -1\n0 0.5\n",
+          "note": "one dancer, one hidden unit, two prizes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 3\n10\n-10\n10 -10\n10 10\n10 -10 0\n-10 10 0\n10 -10 0\n",
+          "note": "largest numbers: one prize takes everything"
+        },
+        {
+          "input": "1\n3 2 2 1\n1 2\n3 4\n-5 -6\n1 -1\n0.5 2\n1 2\n3\n-2\n1\n",
+          "note": "one prize only: every share is 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3 2\n1 0\n0 1\n1 1\n1 0 -1\n0 1 2\n3 0 -2\n1 0\n0 1\n0.5 0.5\n0 0\n",
+          "note": "as many dancers as hidden units, other number of prizes"
+        },
+        {
+          "input": "1\n3 1 2 3\n1\n2\n-1\n1 -1\n0 1\n1 0 0.5\n0 1 0\n0 0 0\n",
+          "note": "as many dancers as prizes, other number of hidden units"
+        },
+        {
+          "input": "1\n4 2 1 3\n1 1\n-1 0\n0 2\n2 -3\n1\n0.5\n0.25\n1 2 -1\n0 0 1\n",
+          "note": "one hidden unit and many dancers"
+        },
+        {
+          "input": "1\n1 2 4 2\n1 -1\n1 2 0 -1\n0 1 -1 2\n0.5 -0.5 2 1\n1 0\n0 1\n-1 1\n2 0\n0 0\n",
+          "note": "one dancer and several hidden units"
+        },
+        {
+          "input": "1\n2 2 3 2\n1 1\n2 0\n-1 -2 -3\n-1 0 -1\n-1 -1 -1\n5 -5\n5 -5\n5 -5\n1 0\n",
+          "note": "all hidden units are off, only the output bias speaks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "square"
+        ],
+        [
+          13,
+          30,
+          5,
+          "hidden"
+        ],
+        [
+          14,
+          30,
+          5,
+          "prizes"
+        ],
+        [
+          15,
+          30,
+          6,
+          "one"
+        ],
+        [
+          16,
+          30,
+          5,
+          "strong"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          "square"
+        ],
+        [
+          32,
+          50,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 2 dancers, 3 hidden units and 4 prizes. Write the shape of every array beside its line. Where do two shapes not fit the rule in the statement?",
+    "NumPy lines shapes up from the right. A bias has one number per unit, so it must meet the columns. A total has one number per dancer, so it must meet the rows.",
+    "There are two faults. One turns the hidden bias into a column. The other lets the row totals become a flat array, which then meets the columns; keep them as an `(n, 1)` column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n h (d + c))",
+      "space": "O(h + c)",
+      "summary": "Follow one dancer at a time with plain loops, so no two arrays ever have to line up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n h (d + c))",
+      "space": "O(n (h + c))",
+      "summary": "Add the hidden bias as it is, one number per column, and keep the row totals as a column of shape (n, 1), so each row is divided by its own total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A healthy two-layer network at work. A group of 1, 2 or 4 dancers goes through it as one table, step by step, and dancer 1 is lit all the way to the shares.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"group","kind":"choice","label":{"en":"Dancers sent together","hi-Latn":"Ek saath bheje dancers"},"values":["1","2","4"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Dancers going in: 1. Dancer 1 has measurements 1.00, 0.50.","hi-Latn":"1 dancer andar jaate hain. Dancer 1 ke measurements 1.00, 0.50 hain."},"panels":[{"type":"cells","rows":[["1.00","0.50"]],"tones":[["main","main"]],"rowNames":["dancer 1"],"colNames":["x1","x2"],"title":{"en":"Measurements","hi-Latn":"Measurements"}}],"readouts":[{"label":"Dancers","value":"1","tone":"second"}]},{"caption":{"en":"Each dancer gets 3 hidden sums. Dancer 1: 0.80, -0.30, 0.20.","hi-Latn":"Har dancer ko 3 hidden sums milte hain. Dancer 1: 0.80, -0.30, 0.20."},"panels":[{"type":"cells","rows":[["1.00","0.50"]],"tones":[["main","main"]],"rowNames":["dancer 1"],"colNames":["x1","x2"],"title":{"en":"Measurements","hi-Latn":"Measurements"}},{"type":"cells","rows":[["0.80","-0.30","0.20"]],"tones":[["main","main","main"]],"rowNames":["dancer 1"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"Hidden sums","hi-Latn":"Hidden sums"}}],"readouts":[{"label":"Dancers","value":"1","tone":"second"}]},{"caption":{"en":"ReLU turns negative sums into 0. Dancer 1: 0.80, 0.00, 0.20.","hi-Latn":"ReLU negative sums ko 0 banata hai. Dancer 1: 0.80, 0.00, 0.20."},"panels":[{"type":"cells","rows":[["0.80","-0.30","0.20"]],"tones":[["main","main","main"]],"rowNames":["dancer 1"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"Hidden sums","hi-Latn":"Hidden sums"}},{"type":"cells","rows":[["0.80","0.00","0.20"]],"tones":[["main","main","main"]],"rowNames":["dancer 1"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"After ReLU","hi-Latn":"ReLU ke baad"}}],"readouts":[{"label":"Dancers","value":"1","tone":"second"}]},{"caption":{"en":"The output layer gives 2 prize scores. Dancer 1: 0.80, -0.40.","hi-Latn":"Output layer 2 prize scores deti hai. Dancer 1: 0.80, -0.40."},"panels":[{"type":"cells","rows":[["0.80","0.00","0.20"]],"tones":[["main","main","main"]],"rowNames":["dancer 1"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"After ReLU","hi-Latn":"ReLU ke baad"}},{"type":"cells","rows":[["0.80","-0.40"]],"tones":[["main","main"]],"rowNames":["dancer 1"],"colNames":["prize 1","prize 2"],"title":{"en":"Prize scores","hi-Latn":"Prize scores"}}],"readouts":[{"label":"Dancers","value":"1","tone":"second"}]},{"caption":{"en":"Dancer 1 has shares 0.77, 0.23. Sent alone, the same dancer gets 0.77, 0.23.","hi-Latn":"Dancer 1 ke shares 0.77, 0.23 hain. Akele bhejo to usi dancer ko 0.77, 0.23 milta hai."},"panels":[{"type":"cells","rows":[["0.80","-0.40"]],"tones":[["main","main"]],"rowNames":["dancer 1"],"colNames":["prize 1","prize 2"],"title":{"en":"Prize scores","hi-Latn":"Prize scores"}},{"type":"cells","rows":[["0.77","0.23"]],"tones":[["main","main"]],"rowNames":["dancer 1"],"colNames":["prize 1","prize 2"],"title":{"en":"Shares","hi-Latn":"Shares"}}],"readouts":[{"label":"Dancers","value":"1","tone":"second"},{"label":"Dancer 1 adds to","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Dancers going in: 2. Dancer 1 has measurements 1.00, 0.50.","hi-Latn":"2 dancer andar jaate hain. Dancer 1 ke measurements 1.00, 0.50 hain."},"panels":[{"type":"cells","rows":[["1.00","0.50"],["-1.00","2.00"]],"tones":[["main","main"],[null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["x1","x2"],"title":{"en":"Measurements","hi-Latn":"Measurements"}}],"readouts":[{"label":"Dancers","value":"2","tone":"second"}]},{"caption":{"en":"Each dancer gets 3 hidden sums. Dancer 1: 0.80, -0.30, 0.20.","hi-Latn":"Har dancer ko 3 hidden sums milte hain. Dancer 1: 0.80, -0.30, 0.20."},"panels":[{"type":"cells","rows":[["1.00","0.50"],["-1.00","2.00"]],"tones":[["main","main"],[null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["x1","x2"],"title":{"en":"Measurements","hi-Latn":"Measurements"}},{"type":"cells","rows":[["0.80","-0.30","0.20"],["-0.30","3.20","-2.10"]],"tones":[["main","main","main"],[null,null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"Hidden sums","hi-Latn":"Hidden sums"}}],"readouts":[{"label":"Dancers","value":"2","tone":"second"}]},{"caption":{"en":"ReLU turns negative sums into 0. Dancer 1: 0.80, 0.00, 0.20.","hi-Latn":"ReLU negative sums ko 0 banata hai. Dancer 1: 0.80, 0.00, 0.20."},"panels":[{"type":"cells","rows":[["0.80","-0.30","0.20"],["-0.30","3.20","-2.10"]],"tones":[["main","main","main"],[null,null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"Hidden sums","hi-Latn":"Hidden sums"}},{"type":"cells","rows":[["0.80","0.00","0.20"],["0.00","3.20","0.00"]],"tones":[["main","main","main"],[null,null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"After ReLU","hi-Latn":"ReLU ke baad"}}],"readouts":[{"label":"Dancers","value":"2","tone":"second"}]},{"caption":{"en":"The output layer gives 2 prize scores. Dancer 1: 0.80, -0.40.","hi-Latn":"Output layer 2 prize scores deti hai. Dancer 1: 0.80, -0.40."},"panels":[{"type":"cells","rows":[["0.80","0.00","0.20"],["0.00","3.20","0.00"]],"tones":[["main","main","main"],[null,null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"After ReLU","hi-Latn":"ReLU ke baad"}},{"type":"cells","rows":[["0.80","-0.40"],["-1.50","2.68"]],"tones":[["main","main"],[null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["prize 1","prize 2"],"title":{"en":"Prize scores","hi-Latn":"Prize scores"}}],"readouts":[{"label":"Dancers","value":"2","tone":"second"}]},{"caption":{"en":"Dancer 1 has shares 0.77, 0.23. Sent alone, the same dancer gets 0.77, 0.23.","hi-Latn":"Dancer 1 ke shares 0.77, 0.23 hain. Akele bhejo to usi dancer ko 0.77, 0.23 milta hai."},"panels":[{"type":"cells","rows":[["0.80","-0.40"],["-1.50","2.68"]],"tones":[["main","main"],[null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["prize 1","prize 2"],"title":{"en":"Prize scores","hi-Latn":"Prize scores"}},{"type":"cells","rows":[["0.77","0.23"],["0.02","0.98"]],"tones":[["main","main"],[null,null]],"rowNames":["dancer 1","dancer 2"],"colNames":["prize 1","prize 2"],"title":{"en":"Shares","hi-Latn":"Shares"}}],"readouts":[{"label":"Dancers","value":"2","tone":"second"},{"label":"Dancer 1 adds to","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Dancers going in: 4. Dancer 1 has measurements 1.00, 0.50.","hi-Latn":"4 dancer andar jaate hain. Dancer 1 ke measurements 1.00, 0.50 hain."},"panels":[{"type":"cells","rows":[["1.00","0.50"],["-1.00","2.00"],["0.50","-1.50"],["2.00","1.00"]],"tones":[["main","main"],[null,null],[null,null],[null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["x1","x2"],"title":{"en":"Measurements","hi-Latn":"Measurements"}}],"readouts":[{"label":"Dancers","value":"4","tone":"second"}]},{"caption":{"en":"Each dancer gets 3 hidden sums. Dancer 1: 0.80, -0.30, 0.20.","hi-Latn":"Har dancer ko 3 hidden sums milte hain. Dancer 1: 0.80, -0.30, 0.20."},"panels":[{"type":"cells","rows":[["1.00","0.50"],["-1.00","2.00"],["0.50","-1.50"],["2.00","1.00"]],"tones":[["main","main"],[null,null],[null,null],[null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["x1","x2"],"title":{"en":"Measurements","hi-Latn":"Measurements"}},{"type":"cells","rows":[["0.80","-0.30","0.20"],["-0.30","3.20","-2.10"],["-0.90","-1.80","2.00"],["2.10","-0.80","0.10"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"Hidden sums","hi-Latn":"Hidden sums"}}],"readouts":[{"label":"Dancers","value":"4","tone":"second"}]},{"caption":{"en":"ReLU turns negative sums into 0. Dancer 1: 0.80, 0.00, 0.20.","hi-Latn":"ReLU negative sums ko 0 banata hai. Dancer 1: 0.80, 0.00, 0.20."},"panels":[{"type":"cells","rows":[["0.80","-0.30","0.20"],["-0.30","3.20","-2.10"],["-0.90","-1.80","2.00"],["2.10","-0.80","0.10"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"Hidden sums","hi-Latn":"Hidden sums"}},{"type":"cells","rows":[["0.80","0.00","0.20"],["0.00","3.20","0.00"],["0.00","0.00","2.00"],["2.10","0.00","0.10"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"After ReLU","hi-Latn":"ReLU ke baad"}}],"readouts":[{"label":"Dancers","value":"4","tone":"second"}]},{"caption":{"en":"The output layer gives 2 prize scores. Dancer 1: 0.80, -0.40.","hi-Latn":"Output layer 2 prize scores deti hai. Dancer 1: 0.80, -0.40."},"panels":[{"type":"cells","rows":[["0.80","0.00","0.20"],["0.00","3.20","0.00"],["0.00","0.00","2.00"],["2.10","0.00","0.10"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["unit 1","unit 2","unit 3"],"title":{"en":"After ReLU","hi-Latn":"ReLU ke baad"}},{"type":"cells","rows":[["0.80","-0.40"],["-1.50","2.68"],["0.70","1.00"],["1.81","-0.98"]],"tones":[["main","main"],[null,null],[null,null],[null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["prize 1","prize 2"],"title":{"en":"Prize scores","hi-Latn":"Prize scores"}}],"readouts":[{"label":"Dancers","value":"4","tone":"second"}]},{"caption":{"en":"Dancer 1 has shares 0.77, 0.23. Sent alone, the same dancer gets 0.77, 0.23.","hi-Latn":"Dancer 1 ke shares 0.77, 0.23 hain. Akele bhejo to usi dancer ko 0.77, 0.23 milta hai."},"panels":[{"type":"cells","rows":[["0.80","-0.40"],["-1.50","2.68"],["0.70","1.00"],["1.81","-0.98"]],"tones":[["main","main"],[null,null],[null,null],[null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["prize 1","prize 2"],"title":{"en":"Prize scores","hi-Latn":"Prize scores"}},{"type":"cells","rows":[["0.77","0.23"],["0.02","0.98"],["0.43","0.57"],["0.94","0.06"]],"tones":[["main","main"],[null,null],[null,null],[null,null]],"rowNames":["dancer 1","dancer 2","dancer 3","dancer 4"],"colNames":["prize 1","prize 2"],"title":{"en":"Shares","hi-Latn":"Shares"}}],"readouts":[{"label":"Dancers","value":"4","tone":"second"},{"label":"Dancer 1 adds to","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A layer gives wrong numbers only for some table sizes, with no error. Where do you look first?",
+    "back": "At shapes. NumPy lines them up from the right: a bias of shape (units,) meets the columns, but row totals of shape (n,) do too. Keep the totals as (n, 1), and test with sizes that all differ."
+  },
+  "related": [
+    "ml-whole-batch-one-layer",
+    "ml-judge-scores-to-shares",
+    "ml-shapes-through-the-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Score card jo bade group par bigad jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `h` aur `c` hain. Phir `X` ki `n` lines, `W1` ki `d` lines, `b1` ki ek line, `W2` ki `h` lines aur `b2` ki ek line aati hai.",
+      "output_format": "Har case ke liye `n` lines, har ek mein `c` shares, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`\n- `1 ≤ d, h, c ≤ 64`\n- Saare cases mein `X`, `W1`, `b1`, `W2` aur `b2` ke kul numbers: `≤ 60000`\n- Har number `-10` se `10` tak hai, zyada se zyada 4 decimals",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek dancer aur ek prize hamesha hota hai.",
+        "floating": "Har share 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "2 dancers, 3 hidden units aur 4 prizes lo. Har line ke paas uske array ka shape likho. Kahan do shapes statement ke niyam se nahi milte?",
+        "NumPy shapes ko daayein se milata hai. Bias mein har unit ka ek number hai, isliye use columns se milna chahiye. Total mein har dancer ka ek number hai, isliye use rows se milna chahiye.",
+        "Do galtiyan hain. Ek hidden bias ko column bana deti hai. Doosri row totals ko flat array banne deti hai, jo phir columns se milta hai; unhe `(n, 1)` column hi rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhe loops se ek baar mein ek dancer ka hisaab karo, taaki do arrays ko milane ki zaroorat hi na pade."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hidden bias ko waise hi jodo, har column ka ek number, aur row totals ko (n, 1) shape ke column mein rakho, taaki har row apne hi total se divide ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hidden sums (1, 1) aur (1, -1) hain, ReLU ke baad (1, 1) aur (1, 0). Scores (2, 2) aur (2, 0) hain: pehle barabar shares, phir `e^2 / (e^2 + 1)`, yaani 0.8808."
+            },
+            {
+              "explanation": "Ek dancer: hidden sums (2, -1, 0) hain, isliye sirf pehla unit chalu rehta hai. Scores (2, 0, 1) hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek sahi do-layer network kaam karta hua. 1, 2 ya 4 dancers ka group ek table ban kar step by step guzarta hai, aur dancer 1 shares tak roshan rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Layer sirf kuch table sizes par galat numbers deti hai, bina error ke. Sabse pehle kahan dekhoge?",
+        "back": "Shapes par. NumPy unhe daayein se milata hai: (units,) shape ka bias columns se milta hai, par (n,) shape ke row totals bhi columns se hi milte hain. Totals ko (n, 1) rakho, aur aise sizes se test karo jo sab alag hon."
+      }
+    }
+  }
+}
