@@ -9,7 +9,7 @@ In a round with $s$ recipes left:
 $$n = \left\lfloor \frac{\text{budget}}{s \cdot L} \right\rfloor$$
 
 2. Compare the recipes by the average mark over **all their tasting plates so far**, earlier rounds too.
-3. Keep the best $\lceil s/2 \rceil$. On equal averages the lower recipe number stays.
+3. Keep the best $\lceil s/2 \rceil$. Averages that differ by at most `1e-9` are equal, and then the lower recipe number stays.
 
 `table[a][j]` is the mark that plate number `j` of recipe `a` gets, `j` from 0. Each recipe uses its plates in order. The mess sees only the marks of plates it cooked for tasting.
 

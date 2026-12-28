@@ -9,7 +9,7 @@ Jis round mein $s$ recipes bachi hain:
 $$n = \left\lfloor \frac{\text{budget}}{s \cdot L} \right\rfloor$$
 
 2. Recipes ko **ab tak ki saari tasting plates** ke average mark se compare karo, pichhle rounds bhi milakar.
-3. Sabse achhi $\lceil s/2 \rceil$ rakho. Average barabar ho to chhote number wali recipe rukti hai.
+3. Sabse achhi $\lceil s/2 \rceil$ rakho. Jin averages mein `1e-9` tak ka farq ho wo barabar hain, aur tab chhote number wali recipe rukti hai.
 
 `table[a][j]` wo mark hai jo recipe `a` ki plate number `j` ko milta hai, `j` 0 se. Har recipe apni plates kram se use karti hai. Mess sirf unhi plates ke marks dekhta hai jo usne tasting ke liye banayi.
 
