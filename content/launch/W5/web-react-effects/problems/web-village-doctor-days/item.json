@@ -1,0 +1,993 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-village-doctor-days",
+  "version": 1,
+  "title": "The day the doctor sits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "async"
+    ],
+    "patterns": [
+      "use-effect",
+      "effect-cleanup",
+      "race-condition"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, phone line, timetable, checks and editorial; the public idea of ignoring an answer that comes too late is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Effects",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Pick two villages one after the other and let the first one answer last. Which call does the page believe, and which one should it believe?",
+    "The name of the village is not enough, as a person may come back to it. Each call must know whether it is still the newest one.",
+    "Give each run of the effect a mark of its own that says it still counts, and take that mark away in the clean-up. Look at it when the answer comes and also when the line breaks. The waiting begins in the moment of picking."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "phone-line.ts",
+        "content": {
+          "$file": "start/phone-line.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "doctor-days.tsx",
+        "content": {
+          "$file": "start/doctor-days.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "doctor-days.tsx",
+      "content": {
+        "$file": "reference/doctor-days.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-guard",
+      "why": "Every answer is shown when it comes, so the older village takes the place of the newer one.",
+      "files": [
+        {
+          "path": "doctor-days.tsx",
+          "content": {
+            "$file": "wrong/no-guard/doctor-days.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "village-name-only",
+      "why": "Keeps the answers by the name of the village, so an older call to the same village counts as the newest.",
+      "files": [
+        {
+          "path": "doctor-days.tsx",
+          "content": {
+            "$file": "wrong/village-name-only/doctor-days.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "older-failure",
+      "why": "Only the answer is guarded, so an older line that breaks hides the new village.",
+      "files": [
+        {
+          "path": "doctor-days.tsx",
+          "content": {
+            "$file": "wrong/older-failure/doctor-days.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-days-stay",
+      "why": "Nothing is put back when a village is picked, so the old days stand under the new name.",
+      "files": [
+        {
+          "path": "doctor-days.tsx",
+          "content": {
+            "$file": "wrong/old-days-stay/doctor-days.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "older-last",
+      "hidden": false,
+      "title": {
+        "en": "The older answer comes last",
+        "hg": "Purana jawab sabse baad me"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Pick a village",
+          "say": {
+            "en": "The line above the days should say: Pick a village.",
+            "hg": "Days ke upar ki line me hona chahiye: Pick a village."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Rampur"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Waiting for Rampur…",
+          "say": {
+            "en": "The line above the days should say: Waiting for Rampur….",
+            "hg": "Days ke upar ki line me hona chahiye: Waiting for Rampur…."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Sitapur"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Waiting for Sitapur…",
+          "say": {
+            "en": "The line above the days should say: Waiting for Sitapur….",
+            "hg": "Days ke upar ki line me hona chahiye: Waiting for Sitapur…."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 2: Sitapur answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Sitapur, from call 2",
+          "say": {
+            "en": "The line above the days should say: Sitapur, from call 2.",
+            "hg": "Days ke upar ki line me hona chahiye: Sitapur, from call 2."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Tuesday, 9 to 12, Dr Mehta"
+          ],
+          "say": {
+            "en": "The page should show these days: Tuesday, 9 to 12, Dr Mehta.",
+            "hg": "Page par ye days hone chahiye: Tuesday, 9 to 12, Dr Mehta."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 1: Rampur answers"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Sitapur, from call 2",
+          "say": {
+            "en": "The line above the days should say: Sitapur, from call 2. The answer of an older call changes nothing.",
+            "hg": "Days ke upar ki line me hona chahiye: Sitapur, from call 2. Purane call ka jawab kuch nahi badalta."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Tuesday, 9 to 12, Dr Mehta"
+          ],
+          "say": {
+            "en": "The page should show these days: Tuesday, 9 to 12, Dr Mehta.",
+            "hg": "Page par ye days hone chahiye: Tuesday, 9 to 12, Dr Mehta."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "next-village",
+      "hidden": false,
+      "title": {
+        "en": "The old days go while the page waits",
+        "hg": "Wait ke waqt purane days hat jaate hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Rampur"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".day"
+          },
+          "is": 0,
+          "say": {
+            "en": "No days should stand on the page now.",
+            "hg": "Ab page par koi day nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 1: Rampur answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Rampur, from call 1",
+          "say": {
+            "en": "The line above the days should say: Rampur, from call 1.",
+            "hg": "Days ke upar ki line me hona chahiye: Rampur, from call 1."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Monday, 10 to 1, Dr Rao",
+            "Thursday, 2 to 5, Dr Khan"
+          ],
+          "say": {
+            "en": "The page should show these days: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan.",
+            "hg": "Page par ye days hone chahiye: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Bhanpur"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Waiting for Bhanpur…",
+          "say": {
+            "en": "The line above the days should say: Waiting for Bhanpur….",
+            "hg": "Days ke upar ki line me hona chahiye: Waiting for Bhanpur…."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".day"
+          },
+          "is": 0,
+          "say": {
+            "en": "No days should stand on the page now.",
+            "hg": "Ab page par koi day nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 2: Bhanpur answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Bhanpur, from call 2",
+          "say": {
+            "en": "The line above the days should say: Bhanpur, from call 2.",
+            "hg": "Days ke upar ki line me hona chahiye: Bhanpur, from call 2."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Wednesday, 10 to 2, Dr Khan",
+            "Saturday, 3 to 6, Dr Mehta"
+          ],
+          "say": {
+            "en": "The page should show these days: Wednesday, 10 to 2, Dr Khan; Saturday, 3 to 6, Dr Mehta.",
+            "hg": "Page par ye days hone chahiye: Wednesday, 10 to 2, Dr Khan; Saturday, 3 to 6, Dr Mehta."
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-breaks",
+      "hidden": false,
+      "title": {
+        "en": "The line breaks",
+        "hg": "Line toot jaati hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Sitapur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 1: the line breaks"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "The line to Sitapur broke",
+          "say": {
+            "en": "The line above the days should say: The line to Sitapur broke.",
+            "hg": "Days ke upar ki line me hona chahiye: The line to Sitapur broke."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".day"
+          },
+          "is": 0,
+          "say": {
+            "en": "No days should stand on the page now.",
+            "hg": "Ab page par koi day nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Rampur"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Waiting for Rampur…",
+          "say": {
+            "en": "The line above the days should say: Waiting for Rampur….",
+            "hg": "Days ke upar ki line me hona chahiye: Waiting for Rampur…."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 2: Rampur answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Rampur, from call 2",
+          "say": {
+            "en": "The line above the days should say: Rampur, from call 2.",
+            "hg": "Days ke upar ki line me hona chahiye: Rampur, from call 2."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Monday, 10 to 1, Dr Rao",
+            "Thursday, 2 to 5, Dr Khan"
+          ],
+          "say": {
+            "en": "The page should show these days: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan.",
+            "hg": "Page par ye days hone chahiye: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "older-first",
+      "hidden": true,
+      "title": {
+        "en": "The older answer comes first",
+        "hg": "Purana jawab pehle aata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Bhanpur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Kheri"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Rampur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 1: Bhanpur answers"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Waiting for Rampur…",
+          "say": {
+            "en": "The line above the days should say: Waiting for Rampur…. The answer of an older call changes nothing.",
+            "hg": "Days ke upar ki line me hona chahiye: Waiting for Rampur…. Purane call ka jawab kuch nahi badalta."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".day"
+          },
+          "is": 0,
+          "say": {
+            "en": "No days should stand on the page now.",
+            "hg": "Ab page par koi day nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 3: Rampur answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Rampur, from call 3",
+          "say": {
+            "en": "The line above the days should say: Rampur, from call 3.",
+            "hg": "Days ke upar ki line me hona chahiye: Rampur, from call 3."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Monday, 10 to 1, Dr Rao",
+            "Thursday, 2 to 5, Dr Khan"
+          ],
+          "say": {
+            "en": "The page should show these days: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan.",
+            "hg": "Page par ye days hone chahiye: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 2: Kheri answers"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Rampur, from call 3",
+          "say": {
+            "en": "The line above the days should say: Rampur, from call 3. The answer of an older call changes nothing.",
+            "hg": "Days ke upar ki line me hona chahiye: Rampur, from call 3. Purane call ka jawab kuch nahi badalta."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Monday, 10 to 1, Dr Rao",
+            "Thursday, 2 to 5, Dr Khan"
+          ],
+          "say": {
+            "en": "The page should show these days: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan.",
+            "hg": "Page par ye days hone chahiye: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-village-again",
+      "hidden": true,
+      "title": {
+        "en": "Back to the first village",
+        "hg": "Pehle gaon par wapas"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Rampur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Sitapur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Rampur"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Waiting for Rampur…",
+          "say": {
+            "en": "The line above the days should say: Waiting for Rampur….",
+            "hg": "Days ke upar ki line me hona chahiye: Waiting for Rampur…."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 1: Rampur answers"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Waiting for Rampur…",
+          "say": {
+            "en": "The line above the days should say: Waiting for Rampur…. Only call 3, the newest one, counts.",
+            "hg": "Days ke upar ki line me hona chahiye: Waiting for Rampur…. Sirf call 3 ginta hai, jo sabse naya hai."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".day"
+          },
+          "is": 0,
+          "say": {
+            "en": "No days should stand on the page now.",
+            "hg": "Ab page par koi day nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 3: Rampur answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Rampur, from call 3",
+          "say": {
+            "en": "The line above the days should say: Rampur, from call 3.",
+            "hg": "Days ke upar ki line me hona chahiye: Rampur, from call 3."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Monday, 10 to 1, Dr Rao",
+            "Friday, 2 to 5, Dr Khan"
+          ],
+          "say": {
+            "en": "The page should show these days: Monday, 10 to 1, Dr Rao; Friday, 2 to 5, Dr Khan.",
+            "hg": "Page par ye days hone chahiye: Monday, 10 to 1, Dr Rao; Friday, 2 to 5, Dr Khan."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 2: Sitapur answers"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Rampur, from call 3",
+          "say": {
+            "en": "The line above the days should say: Rampur, from call 3. The answer of an older call changes nothing.",
+            "hg": "Days ke upar ki line me hona chahiye: Rampur, from call 3. Purane call ka jawab kuch nahi badalta."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Monday, 10 to 1, Dr Rao",
+            "Friday, 2 to 5, Dr Khan"
+          ],
+          "say": {
+            "en": "The page should show these days: Monday, 10 to 1, Dr Rao; Friday, 2 to 5, Dr Khan.",
+            "hg": "Page par ye days hone chahiye: Monday, 10 to 1, Dr Rao; Friday, 2 to 5, Dr Khan."
+          }
+        }
+      ]
+    },
+    {
+      "id": "older-line-breaks",
+      "hidden": true,
+      "title": {
+        "en": "An older line breaks",
+        "hg": "Purani line toot-ti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Sitapur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Bhanpur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 1: the line breaks"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Waiting for Bhanpur…",
+          "say": {
+            "en": "The line above the days should say: Waiting for Bhanpur…. An older line that breaks changes nothing.",
+            "hg": "Days ke upar ki line me hona chahiye: Waiting for Bhanpur…. Purani line ka tootna kuch nahi badalta."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 2: Bhanpur answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Bhanpur, from call 2",
+          "say": {
+            "en": "The line above the days should say: Bhanpur, from call 2.",
+            "hg": "Days ke upar ki line me hona chahiye: Bhanpur, from call 2."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Rampur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Sitapur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 4: Sitapur answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Sitapur, from call 4",
+          "say": {
+            "en": "The line above the days should say: Sitapur, from call 4.",
+            "hg": "Days ke upar ki line me hona chahiye: Sitapur, from call 4."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 3: the line breaks"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Sitapur, from call 4",
+          "say": {
+            "en": "The line above the days should say: Sitapur, from call 4. An older line that breaks changes nothing.",
+            "hg": "Days ke upar ki line me hona chahiye: Sitapur, from call 4. Purani line ka tootna kuch nahi badalta."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Tuesday, 9 to 12, Dr Mehta",
+            "Saturday, 9 to 11, Dr Rao"
+          ],
+          "say": {
+            "en": "The page should show these days: Tuesday, 9 to 12, Dr Mehta; Saturday, 9 to 11, Dr Rao.",
+            "hg": "Page par ye days hone chahiye: Tuesday, 9 to 12, Dr Mehta; Saturday, 9 to 11, Dr Rao."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "no-doctor",
+      "hidden": true,
+      "title": {
+        "en": "A village without a doctor",
+        "hg": "Gaon jahan doctor nahi aata"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Rampur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 1: Rampur answers"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".day"
+          },
+          "are": [
+            "Monday, 10 to 1, Dr Rao",
+            "Thursday, 2 to 5, Dr Khan"
+          ],
+          "say": {
+            "en": "The page should show these days: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan.",
+            "hg": "Page par ye days hone chahiye: Monday, 10 to 1, Dr Rao; Thursday, 2 to 5, Dr Khan."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Kheri"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call 2: Kheri answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "No doctor in Kheri this week, from call 2",
+          "say": {
+            "en": "The line above the days should say: No doctor in Kheri this week, from call 2.",
+            "hg": "Days ke upar ki line me hona chahiye: No doctor in Kheri this week, from call 2."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".day"
+          },
+          "is": 0,
+          "say": {
+            "en": "No days should stand on the page now.",
+            "hg": "Ab page par koi day nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Two questions are open, and the older answer comes last. How does an effect keep it off the page?",
+    "back": "Each run has its own `let current = true`, and the clean-up sets it to `false`. The answer and the failure are both used only while `current` is true."
+  },
+  "related": [
+    "web-tanker-ward-list",
+    "web-auto-waiting-fare",
+    "web-herb-garden-search"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doctor kis din baithte hain",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek ke baad ek do gaon chuno aur pehle wale ko sabse baad me jawab dene do. Page kis call ki maanta hai, aur kis ki maanni chahiye?",
+        "Gaon ka naam kaafi nahi hai, kyunki koi us par wapas aa sakta hai. Har call ko pata hona chahiye ki wo ab bhi sabse naya hai ya nahi.",
+        "Effect ke har run ko apna ek nishaan do jo kahe ki wo ab bhi ginta hai, aur clean-up me wo nishaan hata lo. Use jawab aane par bhi dekho aur line tootne par bhi. Wait chunne ke pal se hi shuru hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Do sawaal khule hain, aur purana jawab sabse baad me aata hai. Effect use page se kaise door rakhta hai?",
+        "back": "Har run ka apna `let current = true` hota hai, aur clean-up use `false` karta hai. Jawab aur failure dono tabhi kaam aate hain jab `current` true ho."
+      }
+    }
+  }
+}

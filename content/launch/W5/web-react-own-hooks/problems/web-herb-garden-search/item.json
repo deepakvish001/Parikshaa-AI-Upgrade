@@ -1,0 +1,1007 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-herb-garden-search",
+  "version": 1,
+  "title": "The search in the herb garden",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "hooks"
+    ],
+    "patterns": [
+      "custom-hooks",
+      "debounce",
+      "effect-cleanup",
+      "generics"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, contract, checks and editorial; the public idea of a hook that waits until a value has settled is used, with our own rule for the empty text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Hooks of your own",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The value that comes in and the value that goes out are not the same for a while. Which of the two must the hook remember?",
+    "Start a timer whenever the value changes. What should happen to the timer that is still running from the letter before?",
+    "Let the effect give back a function that stops its timer. An empty text goes into the state in the same effect, without a timer. Compare with the empty text itself, because 0 is false too."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page-clock.ts",
+        "content": {
+          "$file": "start/page-clock.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "garden.ts",
+        "content": {
+          "$file": "start/garden.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "herb-search.tsx",
+        "content": {
+          "$file": "start/herb-search.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "use-settled.ts",
+        "content": {
+          "$file": "start/use-settled.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "use-settled.ts",
+      "content": {
+        "$file": "reference/use-settled.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-clean-up",
+      "why": "No timer is ever stopped, so every letter is still asked, only a second later.",
+      "files": [
+        {
+          "path": "use-settled.ts",
+          "content": {
+            "$file": "wrong/no-clean-up/use-settled.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-waits-too",
+      "why": "The empty text waits like the others, so old results stand under an empty field.",
+      "files": [
+        {
+          "path": "use-settled.ts",
+          "content": {
+            "$file": "wrong/empty-waits-too/use-settled.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-taken-for-empty",
+      "why": "Tests for any false value, so the number 0 does not wait.",
+      "files": [
+        {
+          "path": "use-settled.ts",
+          "content": {
+            "$file": "wrong/zero-is-taken-for-empty/use-settled.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-answer-comes-back",
+      "why": "Hides the old value while the field is empty but keeps it in state, so it returns with the next letter.",
+      "files": [
+        {
+          "path": "use-settled.ts",
+          "content": {
+            "$file": "wrong/old-answer-comes-back/use-settled.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "One question for tulsi",
+        "hg": "tulsi ke liye ek sawaal"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "tulsi"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#asked li"
+          },
+          "is": 0,
+          "say": {
+            "en": "Nothing should have been asked yet.",
+            "hg": "Abhi tak kuch poochha nahi jaana chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Write a name to search",
+          "say": {
+            "en": "For an empty field the page says \"Write a name to search\" at once.",
+            "hg": "Khaali field par page turant \"Write a name to search\" kehta hai."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "1.0 seconds"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Found for tulsi: 1"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#asked li"
+          },
+          "are": [
+            "Asked: tulsi"
+          ],
+          "say": {
+            "en": "The register should have been asked exactly: tulsi.",
+            "hg": "Register se bas ye poochha jaana chahiye: tulsi."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".herb"
+          },
+          "are": [
+            "Tulsi"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "wait-again",
+      "hidden": false,
+      "title": {
+        "en": "Each letter starts the wait again",
+        "hg": "Har letter par intezaar phir se"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "gin"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Half a second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "0.5 seconds"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "ger"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Half a second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "1.0 seconds"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#asked li"
+          },
+          "is": 0,
+          "say": {
+            "en": "Nothing should have been asked yet.",
+            "hg": "Abhi tak kuch poochha nahi jaana chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Half a second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "1.5 seconds"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Found for ginger: 1"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#asked li"
+          },
+          "are": [
+            "Asked: ginger"
+          ],
+          "say": {
+            "en": "The register should have been asked exactly: ginger.",
+            "hg": "Register se bas ye poochha jaana chahiye: ginger."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-at-once",
+      "hidden": false,
+      "title": {
+        "en": "An empty field shows no old herbs",
+        "hg": "Khaali field me purane herbs nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "mint"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Found for mint: 1"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Write a name to search",
+          "say": {
+            "en": "For an empty field the page says \"Write a name to search\" at once.",
+            "hg": "Khaali field par page turant \"Write a name to search\" kehta hai."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".herb"
+          },
+          "is": 0,
+          "say": {
+            "en": "Under an empty field there are no herbs.",
+            "hg": "Khaali field ke neeche koi herb nahi hota."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#asked li"
+          },
+          "are": [
+            "Asked: mint"
+          ],
+          "say": {
+            "en": "The register should have been asked exactly: mint.",
+            "hg": "Register se bas ye poochha jaana chahiye: mint."
+          }
+        }
+      ]
+    },
+    {
+      "id": "beds",
+      "hidden": true,
+      "title": {
+        "en": "The gardener goes only where you stop",
+        "hg": "Gardener wahin jaata hai jahan tum rukte ho"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next bed"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next bed"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next bed"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "1.0 seconds"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "2.0 seconds"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1",
+            "Go to bed 4"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1, 4.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1, 4."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#asked li"
+          },
+          "is": 0,
+          "say": {
+            "en": "Nothing should have been asked yet.",
+            "hg": "Abhi tak kuch poochha nahi jaana chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "bed-zero",
+      "hidden": true,
+      "title": {
+        "en": "Bed 0 waits too",
+        "hg": "Bed 0 bhi rukta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bed before"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#bed"
+          },
+          "is": "Bed 0, seedlings"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next bed"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next bed"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "2.0 seconds"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1",
+            "Go to bed 2"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1, 2.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1, 2."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bed before"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bed before"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1",
+            "Go to bed 2"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1, 2.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1, 2."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "4.0 seconds"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1",
+            "Go to bed 2",
+            "Go to bed 0"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1, 2, 0.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1, 2, 0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-empty",
+      "hidden": true,
+      "title": {
+        "en": "After an empty field the old herbs stay away",
+        "hg": "Khaali field ke baad purane herbs nahi lautte"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "tur"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Found for tur: 1"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Write a name to search",
+          "say": {
+            "en": "For an empty field the page says \"Write a name to search\" at once.",
+            "hg": "Khaali field par page turant \"Write a name to search\" kehta hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "le"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Write a name to search",
+          "say": {
+            "en": "For an empty field the page says \"Write a name to search\" at once.",
+            "hg": "Khaali field par page turant \"Write a name to search\" kehta hai."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".herb"
+          },
+          "is": 0,
+          "say": {
+            "en": "The herbs of the old word should not come back.",
+            "hg": "Purane shabd ke herbs wapas nahi aane chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Found for le: 2"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#asked li"
+          },
+          "are": [
+            "Asked: tur",
+            "Asked: le"
+          ],
+          "say": {
+            "en": "The register should have been asked exactly: tur, le.",
+            "hg": "Register se bas ye poochha jaana chahiye: tur, le."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "both-at-once",
+      "hidden": true,
+      "title": {
+        "en": "A word and a bed, each with its own wait",
+        "hg": "Shabd aur bed, dono ka apna intezaar"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "aj"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next bed"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "1.0 seconds"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#asked li"
+          },
+          "are": [
+            "Asked: aj"
+          ],
+          "say": {
+            "en": "The register should have been asked exactly: aj.",
+            "hg": "Register se bas ye poochha jaana chahiye: aj."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "w"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "2.0 seconds"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#walks li"
+          },
+          "are": [
+            "Go to bed 1",
+            "Go to bed 2"
+          ],
+          "say": {
+            "en": "The gardener should have been sent exactly to: 1, 2.",
+            "hg": "Gardener ko bas in beds par bhejna chahiye: 1, 2."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#asked li"
+          },
+          "are": [
+            "Asked: aj",
+            "Asked: ajw"
+          ],
+          "say": {
+            "en": "The register should have been asked exactly: aj, ajw.",
+            "hg": "Register se bas ye poochha jaana chahiye: aj, ajw."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "ajw"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name of a herb"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "1 second later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#clock"
+          },
+          "is": "3.0 seconds"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "Write a name to search",
+          "say": {
+            "en": "For an empty field the page says \"Write a name to search\" at once.",
+            "hg": "Khaali field par page turant \"Write a name to search\" kehta hai."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#asked li"
+          },
+          "are": [
+            "Asked: aj",
+            "Asked: ajw"
+          ],
+          "say": {
+            "en": "The register should have been asked exactly: aj, ajw.",
+            "hg": "Register se bas ye poochha jaana chahiye: aj, ajw."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Your hook starts a timer whenever its value changes. What does its effect give back?",
+    "back": "A function that stops the timer. React calls it before the next run and when the component leaves, so only the last value gets through."
+  },
+  "related": [
+    "web-terrace-pump-switches",
+    "web-auto-waiting-fare",
+    "web-gaushala-cow-notes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Herb garden ki search",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo value andar aati hai aur jo bahar jaati hai, wo kuch der alag hoti hain. Hook ko dono me se kaun si yaad rakhni hai?",
+        "Value badle to timer shuru karo. Pichhle letter ka jo timer abhi chal raha hai, uska kya hona chahiye?",
+        "Effect se ek function wapas do jo uska timer rok de. Khaali text usi effect me bina timer ke state me jaata hai. Tulna khaali text se hi karo, kyunki 0 bhi false hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Tumhara hook value badalne par timer shuru karta hai. Uska effect kya wapas deta hai?",
+        "back": "Ek function jo timer rok deta hai. React use agli baar chalne se pehle aur component ke jaane par bulata hai, isliye sirf aakhri value nikalti hai."
+      }
+    }
+  }
+}
