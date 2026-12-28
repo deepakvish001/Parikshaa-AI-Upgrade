@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-letter-pairs-learn-merges",
+  "version": 1,
+  "title": "Neighbours that keep meeting become one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "bpe"
+    ],
+    "patterns": [
+      "pair-counting",
+      "greedy",
+      "incremental-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is byte pair encoding for subwords (Sennrich, Haddow and Birch, 2016).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `w`, `k`: the number of words and the most joins allowed. Then come `w` lines, one per word: its weight, its length, and its symbols.",
+  "output_format": "For every case first a line with `r` and the final number of tokens, then `r` lines `a b count`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ w ≤ 3000, 1 ≤ k ≤ 150`\n- `1 ≤ length of a word ≤ 60`\n- `the sum of all lengths over all cases ≤ 30000`\n- `0 ≤ symbol ≤ 255, 1 ≤ weight ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "symbol",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no word has two symbols, print 0 joins and the number of tokens as it is.",
+    "ties": "The largest count, then the smaller first number, then the smaller second number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-seen-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the pair that was met first among equal counts, which depends on the order of the words and not on the stated rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-once-per-word.py"
+      },
+      "expect": "WA",
+      "why": "Counts a pair only once in a word, although the same neighbours can meet there several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-from-the-right.py"
+      },
+      "expect": "WA",
+      "why": "Replaces from right to left, so three equal symbols become the symbol and the new token instead of the new token and the symbol."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3\n5 3 40 12 9\n2 2 40 12\n4 3 77 12 9\n",
+          "expected": "3 13\n12 9 9\n40 256 5\n77 256 4\n",
+          "explanation": "The pair (12, 9) counts 5 + 4 = 9, more than (40, 12) with 5 + 2 = 7, so it becomes 256. After that (40, 256) has 5 and (77, 256) has 4. At the end the words hold 1, 2 and 1 tokens: 5 + 4 + 4 = 13."
+        },
+        {
+          "input": "2\n2 5\n3 2 5 6\n3 2 9 8\n1 4\n7 1 33\n",
+          "expected": "2 6\n5 6 3\n9 8 3\n0 7\n",
+          "explanation": "Both pairs have count 3, and 5 is smaller than 9. After two joins no word has two tokens, so it stops before 5. A word of one symbol allows no join."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 1 0\n",
+          "note": "one symbol, no join"
+        },
+        {
+          "input": "1\n1 1\n4 2 255 0\n",
+          "note": "one pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 150\n100000 5 1 2 3 4 5\n",
+          "note": "more joins allowed than possible"
+        },
+        {
+          "input": "1\n1 150\n100000 60 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9\n",
+          "note": "a word of 60 equal symbols"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n2 4 7 7 7 8\n",
+          "note": "three equal symbols: the join comes first, the rest stays"
+        },
+        {
+          "input": "1\n3 2\n2 2 90 1\n2 2 10 200\n2 2 10 30\n",
+          "note": "a tie where the smaller pair stands later in the list"
+        },
+        {
+          "input": "1\n4 2\n1 3 1 2 3\n1 3 4 1 2\n1 2 1 2\n9 2 8 8\n",
+          "note": "a rare word many times beats a common pair of rare words"
+        },
+        {
+          "input": "1\n2 3\n2 5 3 4 6 3 4\n3 2 6 5\n",
+          "note": "the same neighbours twice in one word"
+        },
+        {
+          "input": "1\n3 5\n5 1 1\n5 1 2\n1 3 2 1 2\n",
+          "note": "no pair crosses from one word to the next"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          5,
+          6,
+          4,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          3,
+          12,
+          2,
+          "runs"
+        ],
+        [
+          14,
+          30,
+          6,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          4,
+          10,
+          3,
+          "runs"
+        ],
+        [
+          16,
+          10,
+          12,
+          8,
+          6,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          10,
+          60,
+          "full"
+        ],
+        [
+          22,
+          1,
+          500,
+          60,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          40,
+          2,
+          "runs"
+        ],
+        [
+          32,
+          60,
+          40,
+          8,
+          8,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one round first: a dictionary from pair to count, where each place in a word adds the weight of that word.",
+    "For the replacement, build a new list for the word with a position that jumps by 2 after a hit and by 1 otherwise. That settles `7 7 7` by itself.",
+    "A join changes only the words that contain the pair. If you remember which words hold which pair, you can take the old pairs of those few words away and add their new ones, and leave all other counts alone."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k·S)",
+      "space": "O(S)",
+      "summary": "In every round count all pairs of all words again from the start, pick the best and rewrite every word."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S + k·P + changed words)",
+      "space": "O(S)",
+      "summary": "Keep the pair counts and the set of words that hold each pair; a join takes the old pairs of only those words out and puts their new pairs in."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four words as rows of letter tiles and bars for their most frequent neighbour pairs. In each round the tallest bar is chosen and its tiles merge in every word. A slider changes how often one word was seen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"camp","kind":"slider","label":{"en":"Times camp was seen","hi-Latn":"camp kitni baar dikha"},"values":["1","5","12"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"At the start every letter is a token of its own: 62 tokens in all.","hi-Latn":"Shuru mein har letter apna ek token hai: kul 62 tokens."},"panels":[{"type":"cells","rows":[["s","t","a","m","p",null],["s","t","a","m","p","s"],["c","a","m","p",null,null],["l","a","m","p","s",null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}}],"readouts":[{"label":"Joins","value":"0"},{"label":"Tokens","value":"62","tone":"main"}]},{"caption":{"en":"Round 1: a and m meet 12 times. 2 pairs tie, the first in order wins.","hi-Latn":"Round 1: a aur m 12 baar milte hain. 2 pairs barabar hain, kram mein pehla jeetta hai."},"panels":[{"type":"cells","rows":[["s","t","a","m","p",null],["s","t","a","m","p","s"],["c","a","m","p",null,null],["l","a","m","p","s",null]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],[null,"main","main",null,null,null],[null,"main","main",null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["a+m","m+p","s+t","t+a","p+s","l+a"],"values":[12,12,9,9,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"0"},{"label":"Tokens","value":"62","tone":"main"}]},{"caption":{"en":"am is one token now, everywhere. The text went from 62 to 50 tokens.","hi-Latn":"am ab har jagah ek token hai. Text 62 se 50 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["s","t","am","p",null,null],["s","t","am","p","s",null],["c","am","p",null,null,null],["l","am","p","s",null,null]],"tones":[[null,null,"good",null,null,null],[null,null,"good",null,null,null],[null,"good",null,null,null,null],[null,"good",null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["a+m","m+p","s+t","t+a","p+s","l+a"],"values":[12,12,9,9,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"1"},{"label":"Tokens","value":"50","tone":"good"}]},{"caption":{"en":"Round 2: am and p meet 12 times, more than any other pair.","hi-Latn":"Round 2: am aur p 12 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["s","t","am","p",null,null],["s","t","am","p","s",null],["c","am","p",null,null,null],["l","am","p","s",null,null]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],[null,"main","main",null,null,null],[null,"main","main",null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["am+p","s+t","t+am","p+s","l+am","c+am"],"values":[12,9,9,5,2,1],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"1"},{"label":"Tokens","value":"50","tone":"main"}]},{"caption":{"en":"amp is one token now, everywhere. The text went from 50 to 38 tokens.","hi-Latn":"amp ab har jagah ek token hai. Text 50 se 38 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["s","t","amp",null,null,null],["s","t","amp","s",null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[[null,null,"good",null,null,null],[null,null,"good",null,null,null],[null,"good",null,null,null,null],[null,"good",null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["am+p","s+t","t+am","p+s","l+am","c+am"],"values":[12,9,9,5,2,1],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"2"},{"label":"Tokens","value":"38","tone":"good"}]},{"caption":{"en":"Round 3: s and t meet 9 times. 2 pairs tie, the first in order wins.","hi-Latn":"Round 3: s aur t 9 baar milte hain. 2 pairs barabar hain, kram mein pehla jeetta hai."},"panels":[{"type":"cells","rows":[["s","t","amp",null,null,null],["s","t","amp","s",null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["main","main","second",null,null,null],["main","main","second",null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["s+t","t+amp","amp+s","l+amp","c+amp"],"values":[9,9,5,2,1],"range":[0,24],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"2"},{"label":"Tokens","value":"38","tone":"main"}]},{"caption":{"en":"st is one token now, everywhere. The text went from 38 to 29 tokens.","hi-Latn":"st ab har jagah ek token hai. Text 38 se 29 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["st","amp",null,null,null,null],["st","amp","s",null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["good","second",null,null,null,null],["good","second",null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["s+t","t+amp","amp+s","l+amp","c+amp"],"values":[9,9,5,2,1],"range":[0,24],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"3"},{"label":"Tokens","value":"29","tone":"good"}]},{"caption":{"en":"Round 4: st and amp meet 9 times, more than any other pair.","hi-Latn":"Round 4: st aur amp 9 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["st","amp",null,null,null,null],["st","amp","s",null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["st+amp","amp+s","l+amp","c+amp"],"values":[9,5,2,1],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"3"},{"label":"Tokens","value":"29","tone":"main"}]},{"caption":{"en":"stamp is one token now, everywhere. The text went from 29 to 20 tokens.","hi-Latn":"stamp ab har jagah ek token hai. Text 29 se 20 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["stamp",null,null,null,null,null],["stamp","s",null,null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["good",null,null,null,null,null],["good",null,null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["st+amp","amp+s","l+amp","c+amp"],"values":[9,5,2,1],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"4"},{"label":"Tokens","value":"20","tone":"good"}]},{"caption":{"en":"Round 5: stamp and s meet 3 times, more than any other pair.","hi-Latn":"Round 5: stamp aur s 3 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["stamp",null,null,null,null,null],["stamp","s",null,null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["second",null,null,null,null,null],["main","main",null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["stamp+s","amp+s","l+amp","c+amp"],"values":[3,2,2,1],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"4"},{"label":"Tokens","value":"20","tone":"main"}]},{"caption":{"en":"stamps is one token now, everywhere. The text went from 20 to 17 tokens.","hi-Latn":"stamps ab har jagah ek token hai. Text 20 se 17 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["stamp",null,null,null,null,null],["stamps",null,null,null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["second",null,null,null,null,null],["good",null,null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","1 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["stamp+s","amp+s","l+amp","c+amp"],"values":[3,2,2,1],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"5"},{"label":"Tokens","value":"17","tone":"good"}]}]},{"frames":[{"caption":{"en":"At the start every letter is a token of its own: 78 tokens in all.","hi-Latn":"Shuru mein har letter apna ek token hai: kul 78 tokens."},"panels":[{"type":"cells","rows":[["s","t","a","m","p",null],["s","t","a","m","p","s"],["c","a","m","p",null,null],["l","a","m","p","s",null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}}],"readouts":[{"label":"Joins","value":"0"},{"label":"Tokens","value":"78","tone":"main"}]},{"caption":{"en":"Round 1: a and m meet 16 times. 2 pairs tie, the first in order wins.","hi-Latn":"Round 1: a aur m 16 baar milte hain. 2 pairs barabar hain, kram mein pehla jeetta hai."},"panels":[{"type":"cells","rows":[["s","t","a","m","p",null],["s","t","a","m","p","s"],["c","a","m","p",null,null],["l","a","m","p","s",null]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],[null,"main","main",null,null,null],[null,"main","main",null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["a+m","m+p","s+t","t+a","c+a","p+s"],"values":[16,16,9,9,5,5],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"0"},{"label":"Tokens","value":"78","tone":"main"}]},{"caption":{"en":"am is one token now, everywhere. The text went from 78 to 62 tokens.","hi-Latn":"am ab har jagah ek token hai. Text 78 se 62 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["s","t","am","p",null,null],["s","t","am","p","s",null],["c","am","p",null,null,null],["l","am","p","s",null,null]],"tones":[[null,null,"good",null,null,null],[null,null,"good",null,null,null],[null,"good",null,null,null,null],[null,"good",null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["a+m","m+p","s+t","t+a","c+a","p+s"],"values":[16,16,9,9,5,5],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"1"},{"label":"Tokens","value":"62","tone":"good"}]},{"caption":{"en":"Round 2: am and p meet 16 times, more than any other pair.","hi-Latn":"Round 2: am aur p 16 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["s","t","am","p",null,null],["s","t","am","p","s",null],["c","am","p",null,null,null],["l","am","p","s",null,null]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],[null,"main","main",null,null,null],[null,"main","main",null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["am+p","s+t","t+am","c+am","p+s","l+am"],"values":[16,9,9,5,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"1"},{"label":"Tokens","value":"62","tone":"main"}]},{"caption":{"en":"amp is one token now, everywhere. The text went from 62 to 46 tokens.","hi-Latn":"amp ab har jagah ek token hai. Text 62 se 46 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["s","t","amp",null,null,null],["s","t","amp","s",null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[[null,null,"good",null,null,null],[null,null,"good",null,null,null],[null,"good",null,null,null,null],[null,"good",null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["am+p","s+t","t+am","c+am","p+s","l+am"],"values":[16,9,9,5,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"2"},{"label":"Tokens","value":"46","tone":"good"}]},{"caption":{"en":"Round 3: s and t meet 9 times. 2 pairs tie, the first in order wins.","hi-Latn":"Round 3: s aur t 9 baar milte hain. 2 pairs barabar hain, kram mein pehla jeetta hai."},"panels":[{"type":"cells","rows":[["s","t","amp",null,null,null],["s","t","amp","s",null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["main","main","second",null,null,null],["main","main","second",null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["s+t","t+amp","amp+s","c+amp","l+amp"],"values":[9,9,5,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"2"},{"label":"Tokens","value":"46","tone":"main"}]},{"caption":{"en":"st is one token now, everywhere. The text went from 46 to 37 tokens.","hi-Latn":"st ab har jagah ek token hai. Text 46 se 37 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["st","amp",null,null,null,null],["st","amp","s",null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["good","second",null,null,null,null],["good","second",null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["s+t","t+amp","amp+s","c+amp","l+amp"],"values":[9,9,5,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"3"},{"label":"Tokens","value":"37","tone":"good"}]},{"caption":{"en":"Round 4: st and amp meet 9 times, more than any other pair.","hi-Latn":"Round 4: st aur amp 9 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["st","amp",null,null,null,null],["st","amp","s",null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["st+amp","amp+s","c+amp","l+amp"],"values":[9,5,5,2],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"3"},{"label":"Tokens","value":"37","tone":"main"}]},{"caption":{"en":"stamp is one token now, everywhere. The text went from 37 to 28 tokens.","hi-Latn":"stamp ab har jagah ek token hai. Text 37 se 28 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["stamp",null,null,null,null,null],["stamp","s",null,null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["good",null,null,null,null,null],["good",null,null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["st+amp","amp+s","c+amp","l+amp"],"values":[9,5,5,2],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"4"},{"label":"Tokens","value":"28","tone":"good"}]},{"caption":{"en":"Round 5: c and amp meet 5 times, more than any other pair.","hi-Latn":"Round 5: c aur amp 5 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["stamp",null,null,null,null,null],["stamp","s",null,null,null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[["second",null,null,null,null,null],["second",null,null,null,null,null],["main","main",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["c+amp","stamp+s","amp+s","l+amp"],"values":[5,3,2,2],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"4"},{"label":"Tokens","value":"28","tone":"main"}]},{"caption":{"en":"camp is one token now, everywhere. The text went from 28 to 23 tokens.","hi-Latn":"camp ab har jagah ek token hai. Text 28 se 23 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["stamp",null,null,null,null,null],["stamp","s",null,null,null,null],["camp",null,null,null,null,null],["l","amp","s",null,null,null]],"tones":[["second",null,null,null,null,null],["second",null,null,null,null,null],["good",null,null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","5 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["c+amp","stamp+s","amp+s","l+amp"],"values":[5,3,2,2],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"5"},{"label":"Tokens","value":"23","tone":"good"}]}]},{"frames":[{"caption":{"en":"At the start every letter is a token of its own: 106 tokens in all.","hi-Latn":"Shuru mein har letter apna ek token hai: kul 106 tokens."},"panels":[{"type":"cells","rows":[["s","t","a","m","p",null],["s","t","a","m","p","s"],["c","a","m","p",null,null],["l","a","m","p","s",null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}}],"readouts":[{"label":"Joins","value":"0"},{"label":"Tokens","value":"106","tone":"main"}]},{"caption":{"en":"Round 1: a and m meet 23 times. 2 pairs tie, the first in order wins.","hi-Latn":"Round 1: a aur m 23 baar milte hain. 2 pairs barabar hain, kram mein pehla jeetta hai."},"panels":[{"type":"cells","rows":[["s","t","a","m","p",null],["s","t","a","m","p","s"],["c","a","m","p",null,null],["l","a","m","p","s",null]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],[null,"main","main",null,null,null],[null,"main","main",null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["a+m","m+p","c+a","s+t","t+a","p+s"],"values":[23,23,12,9,9,5],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"0"},{"label":"Tokens","value":"106","tone":"main"}]},{"caption":{"en":"am is one token now, everywhere. The text went from 106 to 83 tokens.","hi-Latn":"am ab har jagah ek token hai. Text 106 se 83 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["s","t","am","p",null,null],["s","t","am","p","s",null],["c","am","p",null,null,null],["l","am","p","s",null,null]],"tones":[[null,null,"good",null,null,null],[null,null,"good",null,null,null],[null,"good",null,null,null,null],[null,"good",null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["a+m","m+p","c+a","s+t","t+a","p+s"],"values":[23,23,12,9,9,5],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"1"},{"label":"Tokens","value":"83","tone":"good"}]},{"caption":{"en":"Round 2: am and p meet 23 times, more than any other pair.","hi-Latn":"Round 2: am aur p 23 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["s","t","am","p",null,null],["s","t","am","p","s",null],["c","am","p",null,null,null],["l","am","p","s",null,null]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],[null,"main","main",null,null,null],[null,"main","main",null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["am+p","c+am","s+t","t+am","p+s","l+am"],"values":[23,12,9,9,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"1"},{"label":"Tokens","value":"83","tone":"main"}]},{"caption":{"en":"amp is one token now, everywhere. The text went from 83 to 60 tokens.","hi-Latn":"amp ab har jagah ek token hai. Text 83 se 60 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["s","t","amp",null,null,null],["s","t","amp","s",null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[[null,null,"good",null,null,null],[null,null,"good",null,null,null],[null,"good",null,null,null,null],[null,"good",null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["am+p","c+am","s+t","t+am","p+s","l+am"],"values":[23,12,9,9,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"2"},{"label":"Tokens","value":"60","tone":"good"}]},{"caption":{"en":"Round 3: c and amp meet 12 times, more than any other pair.","hi-Latn":"Round 3: c aur amp 12 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["s","t","amp",null,null,null],["s","t","amp","s",null,null],["c","amp",null,null,null,null],["l","amp","s",null,null,null]],"tones":[[null,null,"second",null,null,null],[null,null,"second",null,null,null],["main","main",null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["c+amp","s+t","t+amp","amp+s","l+amp"],"values":[12,9,9,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"2"},{"label":"Tokens","value":"60","tone":"main"}]},{"caption":{"en":"camp is one token now, everywhere. The text went from 60 to 48 tokens.","hi-Latn":"camp ab har jagah ek token hai. Text 60 se 48 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["s","t","amp",null,null,null],["s","t","amp","s",null,null],["camp",null,null,null,null,null],["l","amp","s",null,null,null]],"tones":[[null,null,"second",null,null,null],[null,null,"second",null,null,null],["good",null,null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["c+amp","s+t","t+amp","amp+s","l+amp"],"values":[12,9,9,5,2],"range":[0,24],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"3"},{"label":"Tokens","value":"48","tone":"good"}]},{"caption":{"en":"Round 4: s and t meet 9 times. 2 pairs tie, the first in order wins.","hi-Latn":"Round 4: s aur t 9 baar milte hain. 2 pairs barabar hain, kram mein pehla jeetta hai."},"panels":[{"type":"cells","rows":[["s","t","amp",null,null,null],["s","t","amp","s",null,null],["camp",null,null,null,null,null],["l","amp","s",null,null,null]],"tones":[["main","main","second",null,null,null],["main","main","second",null,null,null],["second",null,null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["s+t","t+amp","amp+s","l+amp"],"values":[9,9,5,2],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"3"},{"label":"Tokens","value":"48","tone":"main"}]},{"caption":{"en":"st is one token now, everywhere. The text went from 48 to 39 tokens.","hi-Latn":"st ab har jagah ek token hai. Text 48 se 39 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["st","amp",null,null,null,null],["st","amp","s",null,null,null],["camp",null,null,null,null,null],["l","amp","s",null,null,null]],"tones":[["good","second",null,null,null,null],["good","second",null,null,null,null],["second",null,null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["s+t","t+amp","amp+s","l+amp"],"values":[9,9,5,2],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"4"},{"label":"Tokens","value":"39","tone":"good"}]},{"caption":{"en":"Round 5: st and amp meet 9 times, more than any other pair.","hi-Latn":"Round 5: st aur amp 9 baar milte hain, har doosre pair se zyada."},"panels":[{"type":"cells","rows":[["st","amp",null,null,null,null],["st","amp","s",null,null,null],["camp",null,null,null,null,null],["l","amp","s",null,null,null]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null],["second",null,null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["st+amp","amp+s","l+amp"],"values":[9,5,2],"range":[0,24],"tones":["main","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"4"},{"label":"Tokens","value":"39","tone":"main"}]},{"caption":{"en":"stamp is one token now, everywhere. The text went from 39 to 30 tokens.","hi-Latn":"stamp ab har jagah ek token hai. Text 39 se 30 tokens par aa gaya."},"panels":[{"type":"cells","rows":[["stamp",null,null,null,null,null],["stamp","s",null,null,null,null],["camp",null,null,null,null,null],["l","amp","s",null,null,null]],"tones":[["good",null,null,null,null,null],["good",null,null,null,null,null],["second",null,null,null,null,null],[null,"second",null,null,null,null]],"rowNames":["6 times","3 times","12 times","2 times"],"title":{"en":"Words and how often they came","hi-Latn":"Words aur kitni baar aaye"}},{"type":"bars","names":["st+amp","amp+s","l+amp"],"values":[9,5,2],"range":[0,24],"tones":["main","mute","mute"],"title":{"en":"Pairs that meet most","hi-Latn":"Sabse zyada milne wale pairs"}}],"readouts":[{"label":"Joins","value":"5"},{"label":"Tokens","value":"30","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does byte pair encoding choose its next token, and what must be counted again after it?",
+    "back": "It joins the neighbour pair with the largest count, each word counted by its weight. Only the words that hold this pair change, so only their pairs need new counts."
+  },
+  "related": [
+    "ml-merge-table-lowest-first",
+    "ml-word-tiles-longest-first",
+    "ml-long-text-merge-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo padosi baar baar milte hain, ek ho jaate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `w`, `k` se shuru hota hai: words ki ginti aur zyada se zyada kitne joins. Phir `w` lines, har word ki ek: uska weight, uski lambai, aur uske symbols.",
+      "output_format": "Har case ke liye pehle ek line mein `r` aur ant ke tokens ki ginti, phir `r` lines `a b count`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ w ≤ 3000, 1 ≤ k ≤ 150`\n- `1 ≤ length of a word ≤ 60`\n- `the sum of all lengths over all cases ≤ 30000`\n- `0 ≤ symbol ≤ 255, 1 ≤ weight ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Jab kisi word mein do symbols na hon, to 0 joins aur tokens ki ginti jaisi hai waisi print karo.",
+        "ties": "Sabse bada count, phir chhota pehla number, phir chhota doosra number."
+      },
+      "hints": [
+        "Pehle ek round karo: pair se count ka dictionary, jisme word ki har jagah us word ka weight jodti hai.",
+        "Replace karne ke liye word ki nayi list banao aur position ko mil jaane par 2 aur warna 1 aage badhao. `7 7 7` ka mamla isse apne aap theek ho jaata hai.",
+        "Ek join sirf un words ko badalta hai jinme wo pair hai. Yaad rakho ki kaunsa pair kaunse words mein hai, to sirf un thode words ke purane pairs hatao aur naye jodo, baaki counts ko mat chhuo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round mein saare words ke saare pairs shuru se gino, sabse achha chuno aur har word dobara likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pair counts aur har pair wale words ka set rakho; join sirf unhi words ke purane pairs nikalta hai aur naye daalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pair (12, 9) ka count 5 + 4 = 9 hai, (40, 12) ke 5 + 2 = 7 se zyada, isliye wo 256 banta hai. Uske baad (40, 256) ka 5 aur (77, 256) ka 4 hai. Ant mein words mein 1, 2 aur 1 tokens hain: 5 + 4 + 4 = 13."
+            },
+            {
+              "explanation": "Dono pairs ka count 3 hai, aur 5, 9 se chhota hai. Do joins ke baad kisi word mein do tokens nahi, isliye 5 se pehle ruk jaate hain. Ek symbol wale word mein koi join nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar words letter tiles ki rows mein, aur unke sabse zyada milne wale padosi pairs ke bars. Har round mein sabse uncha bar chuna jaata hai aur uske tiles har word mein jud jaate hain. Slider ek word ki ginti badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Byte pair encoding agla token kaise chunta hai, aur uske baad kya dobara ginna padta hai?",
+        "back": "Wo sabse bade count wale padosi pair ko jodta hai, har word apne weight ke saath. Sirf us pair wale words badalte hain, isliye sirf unhi ke pairs dobara ginne hote hain."
+      }
+    }
+  }
+}
