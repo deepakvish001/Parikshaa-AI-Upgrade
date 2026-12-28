@@ -107,7 +107,9 @@ Jodne se pehle: `node scripts/content-maths.mjs content/launch/M*` me 0, toleran
 
 ## Staging par live karna: poore kadam
 
-Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kram zaroori hai. Import ke niyam: [STAGING.md](../STAGING.md) 2a.
+**Kahan tak hua (28 Dec 2026):** kadam 1–5 poore (ML 1,163 live, 0 fail); kadam 6 me judge aur `web-judge-servers-on` hare, `web-page-on` ho gaya,
+W10 (40) live; baaki imports ek ke baad ek chal rahe hain: `W0 W1 W2`, `W3 W4 W5`, `W6 W7`, `W8 W11 W12`. **W9 nahi.** Kadam coordinator ya owner ke liye hain.
+*Staging admin* `ssh: … Connection timed out` par laal ho to GitHub ki wo machine VPS tak nahi pahunchi aur kuch nahi chala: wahi command dobara chalao. Kram zaroori hai. Import ke niyam: [STAGING.md](../STAGING.md) 2a.
 
 1. **Merge.** PR #210 ka CI hara, phir `main` me merge. Import sirf `main` se chalta hai.
 2. **Deploy apne aap.** Merge par *Deploy API (VM)* (migrations 0122, 0123, 0124, phir API) aur *Deploy pages (Vercel)* chalte hain. **Dono
