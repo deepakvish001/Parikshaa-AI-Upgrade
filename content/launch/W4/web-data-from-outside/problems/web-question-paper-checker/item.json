@@ -1,0 +1,1116 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-question-paper-checker",
+  "version": 1,
+  "title": "The question paper checker",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "assertion-function",
+      "nested-checks-with-a-path",
+      "unknown-in-catch",
+      "focus-management"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of `unknown` and of functions that check a value are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Data that comes from outside",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the shape of the message: a place and a wish. A small function that gets the value and its place can check one thing and throw both. You need four of them: object, list, text, number.",
+    "Give each check a return type that starts with `asserts`. Then a paper calls the check for a section with the place `sections[1]`, and a section calls the one for a question with a longer place. The first throw ends everything, so the first fault wins.",
+    "What `catch` gets is `unknown`, and it may be `null`. Ask with `instanceof`, from the narrowest kind to the widest, and keep one answer for what is no `Error` at all. For Escape, remember which button was pressed."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "paper.ts",
+        "content": {
+          "$file": "start/paper.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "drawer.ts",
+        "content": {
+          "$file": "start/drawer.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "checker.ts",
+        "content": {
+          "$file": "start/checker.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "checker.ts",
+      "content": {
+        "$file": "reference/checker.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "every-error-is-ours",
+      "why": "Prints the message of any `Error`: the browser's own words for broken JSON and a bare `the drawer is locked` stand where the place in the paper belongs.",
+      "files": [
+        {
+          "path": "checker.ts",
+          "content": {
+            "$file": "wrong/every-error-is-ours/checker.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "level-by-level",
+      "why": "Looks at every section first and at the questions afterwards, so the fault it names is not the first one in the paper.",
+      "files": [
+        {
+          "path": "checker.ts",
+          "content": {
+            "$file": "wrong/level-by-level/checker.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-it-is-an-object",
+      "why": "Silences the types with `as` instead of asking for an object: `null` breaks the check itself, and a list is searched for a title.",
+      "files": [
+        {
+          "path": "checker.ts",
+          "content": {
+            "$file": "wrong/says-it-is-an-object/checker.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escape-loses-the-place",
+      "why": "Empties the message on Escape but leaves the focus on it. The message disappears, and a keyboard user starts again at the top of the page.",
+      "files": [
+        {
+          "path": "checker.ts",
+          "content": {
+            "$file": "wrong/escape-loses-the-place/checker.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-paper",
+      "hidden": false,
+      "title": {
+        "en": "A good paper is shown with its total",
+        "hg": "Sahi paper apne total ke saath dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Class 6 Maths"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#paper h2"
+          },
+          "is": "Maths, class 6"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#paper li"
+          },
+          "are": [
+            "Write 3/4 with 12 below the line. [2]",
+            "How many metres are 2.5 km? [1]",
+            "A bus takes 48 children. How many buses for 200? [5]"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#paper .total"
+          },
+          "is": "Total marks: 8"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "marks-in-quotes",
+      "hidden": false,
+      "title": {
+        "en": "The message says where the paper is wrong",
+        "hg": "Message batata hai ki paper kahan galat hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Class 7 Science"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "sections[1].questions[0].marks should be a number"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Class 6 Maths"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#paper h2"
+          },
+          "is": "Maths, class 6"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#paper li"
+          },
+          "are": [
+            "Write 3/4 with 12 below the line. [2]",
+            "How many metres are 2.5 km? [1]",
+            "A bus takes 48 children. How many buses for 200? [5]"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#paper .total"
+          },
+          "is": "Total marks: 8"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Class 6 Maths"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "other-errors",
+      "hidden": false,
+      "title": {
+        "en": "Every other error has its own words",
+        "hg": "Baaki har error ke apne shabd hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Class 8 History"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "This is not JSON."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Class 9 English"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "The paper did not open: the drawer is locked"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Class 10 Civics"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "The paper did not open."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "escape",
+      "hidden": false,
+      "title": {
+        "en": "Escape goes back to the button",
+        "hg": "Escape button par wapas le jaata hai"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Class 7 Science"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Class 7 Science"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "top-level",
+      "hidden": true,
+      "title": {
+        "en": "Wrong from the outside in",
+        "hg": "Bahar se hi galat"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "null",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "paper should be an object"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "[]",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "paper should be an object"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "7",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "paper should be an object"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "title should be a text"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"title\":\"\",\"sections\":{\"0\":1}}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "sections should be a list"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"title\":\"A\",\"sections\":[[]]}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "sections[0] should be an object"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "deeper",
+      "hidden": true,
+      "title": {
+        "en": "Wrong further inside",
+        "hg": "Aur andar galat"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"title\":\"A\",\"sections\":[{\"name\":\"P\",\"questions\":[]},{\"name\":\"Q\",\"questions\":null}]}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "sections[1].questions should be a list"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"title\":\"A\",\"sections\":[{\"name\":\"P\",\"questions\":[{\"text\":\"q\",\"marks\":1},null]}]}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "sections[0].questions[1] should be an object"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"title\":\"A\",\"sections\":[{\"questions\":[]}]}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "sections[0].name should be a text"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "first-fault",
+      "hidden": true,
+      "title": {
+        "en": "The first fault is the one named",
+        "hg": "Pehli galti ka hi naam aata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"title\":\"A\",\"sections\":[{\"name\":\"P\",\"questions\":[{\"text\":\"q\"}]},{\"name\":2}]}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "sections[0].questions[0].marks should be a number"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"sections\":[{\"name\":\"P\",\"questions\":[{\"marks\":\"1\",\"text\":4}]}],\"title\":\"A\"}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": "sections[0].questions[0].text should be a text"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#fault"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper *"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "nothing-in-it",
+      "hidden": true,
+      "title": {
+        "en": "Zero marks and empty lists are fine",
+        "hg": "0 marks aur khaali lists theek hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"title\":\"\",\"sections\":[{\"name\":\"\",\"questions\":[{\"text\":\"\",\"marks\":0}]},{\"name\":\"B\",\"questions\":[]}]}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#paper .total"
+          },
+          "is": "Total marks: 0"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#paper h3"
+          },
+          "is": 2
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fault"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Paper text"
+          },
+          "text": "{\"title\":\"Plan\",\"sections\":[]}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#paper h2"
+          },
+          "is": "Plan"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#paper .total"
+          },
+          "is": "Total marks: 0"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "Nothing silences the types",
+        "hg": "Types ko kuch chup nahi karata"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in checker.ts: look at the value instead.",
+            "hg": "checker.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checker.ts",
+          "has": ": unknown",
+          "say": {
+            "en": "Keep what `JSON.parse` gives as `unknown` in checker.ts.",
+            "hg": "checker.ts me `JSON.parse` jo deta hai use `unknown` rakho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How does a function with `asserts value is Paper` differ from one with `value is Paper`?",
+    "back": "It answers nothing: it comes back only when the value is right, and throws otherwise. After the call the value is a `Paper`, and the error can say where it was wrong."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Question paper ki jaanch",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Message ka dhaancha dekho: ek jagah aur ek ichchha. Ek chhota function jise value aur uski jagah milti hai, ek cheez jaanch kar dono ko throw kar sakta hai. Aise chaar chahiye: object, list, text, number.",
+        "Har jaanch ko aisa return type do jo `asserts` se shuru ho. Phir paper section ki jaanch ko `sections[1]` jagah ke saath bulata hai, aur section question ki jaanch ko aur lambi jagah ke saath. Pehla throw sab rok deta hai, isliye pehli galti hi jeetti hai.",
+        "`catch` ko jo milta hai wo `unknown` hai, aur wo `null` bhi ho sakta hai. `instanceof` se poochho, sabse chhoti kism se sabse badi tak, aur jo `Error` hai hi nahi uske liye ek jawab rakho. Escape ke liye yaad rakho ki kaunsa button dabaya gaya tha."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`asserts value is Paper` wala function `value is Paper` wale se kaise alag hai?",
+        "back": "Wo koi jawab nahi deta: value sahi ho tabhi laut kar aata hai, warna throw karta hai. Call ke baad value `Paper` hai, aur error bata sakta hai ki galti kahan thi."
+      }
+    }
+  }
+}
