@@ -1,4 +1,6 @@
 import type { CodeQuestion } from "./domain.js";
+import { nextFilesProblems, nextSetupProblems } from "./next-project.js";
+import { serverRunProblems, type ServerPackage, type ServerRuns, type ServerSeed } from "./server-project.js";
 
 /**
  * A web problem's files (Code Studio, docs/learn/CODE-STUDIO.md).
@@ -18,7 +20,7 @@ const PATH = /^(?:[a-z0-9][a-z0-9_-]{0,30}\/)?[a-z0-9][a-z0-9_-]{0,40}(?:\.[a-z0
 export const isWebPath = (path: string): boolean => path.length <= 80 && PATH.test(path);
 
 export type WebFileKind = "html" | "css" | "js" | "jsx" | "ts" | "tsx" | "json" | "svg" | "txt";
-export const webFileKind = (path: string): WebFileKind => (PATH.exec(path)?.[1] ?? "txt") as WebFileKind;
+export const webFileKind = (path: string): WebFileKind => (/\.(html|css|js|jsx|ts|tsx|json|svg)$/.exec(path)?.[1] ?? "txt") as WebFileKind;
 
 export const WEB_CONTENT_TYPE: Readonly<Record<WebFileKind, string>> = {
   html: "text/html; charset=utf-8",
@@ -45,12 +47,21 @@ export interface WebStartFile {
 
 /** What a learner starts from. */
 export interface WebSetup {
-  /** The page that opens: always `index.html`. */
+  /** The page that opens: always `index.html`. With `runs`, the script that is started. */
   readonly entry: string;
   readonly files: readonly WebStartFile[];
   /** Whether files may be added, renamed and deleted. The entry, and a read-only file, never. */
   readonly allowNew: boolean;
+  /** A server side (server-project.ts): these fields, and checks of its own (server-checks.ts). Absent for a page. */
+  readonly runs?: WebRuns;
+  readonly start?: string;
+  readonly packages?: readonly ServerPackage[];
+  readonly env?: Readonly<Record<string, string>>;
+  readonly seed?: ServerSeed;
 }
+
+/** What a project runs, when it is not a plain page: a server or a program in Node, or a Next.js site (next-project.ts), which has file names and limits of its own. */
+export type WebRuns = ServerRuns | "next";
 
 /** A learner's files, by path. */
 export type WebFiles = Readonly<Record<string, string>>;
@@ -59,7 +70,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const bytes = (text: string): number => new TextEncoder().encode(text).length;
 
 /** What is wrong with a set of files; empty when nothing is. */
-export function webFilesProblems(files: unknown): string[] {
+export function webFilesProblems(files: unknown, runs?: WebRuns): string[] {
+  if (runs === "next") return nextFilesProblems(files);
   if (!isRecord(files)) return ["files: an object of path to text"];
   const paths = Object.keys(files);
   const out: string[] = [];
@@ -83,11 +95,12 @@ export function webFilesProblems(files: unknown): string[] {
 
 export const encodeWebFiles = (files: WebFiles): string => JSON.stringify({ files });
 
-/** The files of a stored or sent answer; null when it is not one. */
-export function decodeWebFiles(source: string): WebFiles | null {
+/** The files of a stored or sent answer, for a project that runs so; null when it is not one. */
+export function decodeWebFiles(source: string, runs?: WebRuns): WebFiles | null {
   try {
     const parsed: unknown = JSON.parse(source);
-    if (!isRecord(parsed) || webFilesProblems(parsed["files"]).length > 0) return null;
+    // A Next.js project is never taken for a page or a program, whose file names some of its own are.
+    if (!isRecord(parsed) || (isRecord(parsed["run"]) && parsed["run"]["runs"] === "next" && runs !== "next") || webFilesProblems(parsed["files"], runs).length > 0) return null;
     return { ...(parsed["files"] as Record<string, string>) };
   } catch {
     return null;
@@ -101,9 +114,11 @@ export function webSetupProblems(setup: unknown): string[] {
     return ["files: a list of {path, content, readOnly?}"];
   }
   const list = files as WebStartFile[];
-  const out = webFilesProblems(Object.fromEntries(list.map((f) => [f.path, f.content])));
+  const out = webFilesProblems(Object.fromEntries(list.map((f) => [f.path, f.content])), setup["runs"] as WebRuns | undefined);
   if (new Set(list.map((f) => f.path)).size !== list.length) out.push("files: a path repeats");
   if (typeof setup["allowNew"] !== "boolean") out.push("allowNew: true or false");
+  if (setup["runs"] === "next") return [...out, ...nextSetupProblems(setup["entry"], list.map((f) => f.path))];
+  if (setup["runs"] !== undefined) return [...out, ...serverRunProblems(setup, setup["entry"], list.map((f) => f.path))];
   // One name for every project: the judge is given the files alone.
   if (setup["entry"] !== "index.html" || !list.some((f) => f.path === "index.html")) out.push("entry: index.html, a file of the list");
   return out;
@@ -136,6 +151,6 @@ export function submittedFiles(setup: WebSetup, sent: WebFiles): { readonly file
     files[path] = content;
   }
   for (const f of setup.files) if (f.readOnly === true || (files[f.path] === undefined && (f.path === setup.entry || !setup.allowNew))) files[f.path] = f.content;
-  const problems = webFilesProblems(files);
+  const problems = webFilesProblems(files, setup.runs);
   return problems.length > 0 ? { problem: problems[0]! } : { files };
 }
