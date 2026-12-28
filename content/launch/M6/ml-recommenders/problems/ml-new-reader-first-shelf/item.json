@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-new-reader-first-shelf",
+  "version": 1,
+  "title": "The first shelf for a new reader",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cold-start",
+      "recommenders"
+    ],
+    "patterns": [
+      "damped-mean",
+      "group-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of ranking items for a new user by a damped average rating.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Recommenders",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `n_books`, `m` and `k`; then `n` book numbers; then `n` stars.",
+  "output_format": "For every case two lines: the `k` book numbers, then their `k` scores with 9 decimals. A difference up to `0.000001` in a score is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 80000, the sum of n over all cases ≤ 80000`\n- `1 ≤ k ≤ n_books ≤ 20000, the sum of n_books over all cases ≤ 20000`\n- `0 ≤ m ≤ 1000, a whole number`\n- `1 ≤ stars ≤ 5, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000,
+      "note": "the sum over all cases is at most 80000"
+    },
+    {
+      "name": "n_books",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "stars",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one rating. A book with no rating gets the average of all ratings.",
+    "ties": "Scores rounded to 9 decimals; equal scores in order of the smaller index.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-one-vote.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain average, so a book with one lucky 5-star rating goes to the top."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-averages.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average of the books' averages as the library's average, so a book with one rating counts as much as a book with hundreds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-sort-around.py"
+      },
+      "expect": "WA",
+      "why": "Sorts upwards and reverses, which also reverses the order of equal scores."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-silent-books.py"
+      },
+      "expect": "FAIL",
+      "why": "Counts only up to the largest book number in the log, so later books without a rating do not exist."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 4 2 3\n0 1 1 1 1 2\n5 5 4 5 5 1\n",
+          "expected": "1 0 3\n4.555555556 4.444444444 4.166666667\n",
+          "explanation": "The average of the six ratings is 25/6 = 4.1667. Book 1: (19 + 8.3333) / 6 = 4.5556. Book 0: (5 + 8.3333) / 3 = 4.4444. Book 3 has no rating and gets 4.1667. Book 2 has 3.1111 and is left out."
+        },
+        {
+          "input": "2\n3 3 0 3\n2 0 0\n4 3 5\n2 3 5 3\n1 1\n2 2\n",
+          "expected": "0 1 2\n4.000000000 4.000000000 4.000000000\n0 1 2\n2.000000000 2.000000000 2.000000000\n",
+          "explanation": "In case 1 there are no imaginary ratings, and all three books get 4: book 1 because it has no rating and the average is 4. Equal scores stand in index order. In case 2 every rating is 2, so every score is 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1\n0\n3\n",
+          "note": "one rating, one book"
+        },
+        {
+          "input": "1\n1 2 5 2\n1\n4\n",
+          "note": "one rating, two books"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 1000 3\n0 0 1 1 2\n5 5 1 1 5\n",
+          "note": "the largest m pulls everything to the average"
+        },
+        {
+          "input": "1\n3 6 0 6\n4 4 2\n5 4 1\n",
+          "note": "m is 0 and most books are silent"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9 2 3 1\n0 1 1 1 1 1 1 1 1\n5 5 4 5 5 5 4 5 5\n",
+          "note": "one lucky vote against a steady book"
+        },
+        {
+          "input": "1\n4 7 2 7\n0 0 1 1\n2 3 5 5\n",
+          "note": "the last books of the list have no rating"
+        },
+        {
+          "input": "1\n6 6 4 5\n5 4 3 2 1 0\n3 3 3 3 3 3\n",
+          "note": "equal scores all over"
+        },
+        {
+          "input": "1\n4 5 3 5\n3 3 1 1\n2 4 5 1\n",
+          "note": "books at the average tie with silent ones"
+        },
+        {
+          "input": "1\n10 3 5 3\n0 0 0 0 0 0 0 0 1 2\n1 1 2 1 1 1 1 2 5 5\n",
+          "note": "one book has nearly all votes: the average is of ratings, not of books"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          6,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          12,
+          5,
+          "huge"
+        ],
+        [
+          14,
+          30,
+          8,
+          6,
+          "same"
+        ],
+        [
+          15,
+          50,
+          5,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          80000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          80000,
+          6000,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          900,
+          300,
+          "mix"
+        ],
+        [
+          32,
+          20,
+          200,
+          400,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First forget `m`. What do you need to know about each book to write down its plain average?",
+    "`np.bincount` can count how often each book number appears, and with its `weights` it can add up stars. Tell it how many books there are, so silent books get a 0 too.",
+    "Sort the negative scores with a stable sort: the largest comes first and equal ones keep their index order. Handle the books where the bottom of the fraction is 0 before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · n_books)",
+      "space": "O(n_books)",
+      "summary": "For each book read the whole log again to find its sum and count, then pick the best remaining book k times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + n_books log n_books)",
+      "space": "O(n_books)",
+      "summary": "Count and add up the stars per book in one pass, mix in the m imaginary ratings, and sort the scores once with a stable sort."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six books as bars, sorted by score. A slider adds imaginary ratings: books with few real ratings are pulled to the library's average and the order changes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"slider","label":{"en":"Imaginary ratings m","hi-Latn":"Khayali ratings m"},"values":["0","1","2","3","4","6","8","12","16","24","40","80"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"No imaginary ratings: Atlas, with a single 5, is number 1 with a score of 5.00.","hi-Latn":"Koi khayali rating nahi: Atlas, ek hi 5 ke saath, score 5.00 par number 1 hai."},"panels":[{"type":"bars","names":["Atlas","Birds","Chess","Fables","Drama","Epics"],"values":[5,4.667,4.667,4.062,3.111,1.5],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Atlas","Birds","Chess","Fables","Drama","Epics"],"values":[1,12,3,16,9,2],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Atlas, Birds, Chess","tone":"good"}]}]},{"frames":[{"caption":{"en":"1 imaginary rating of 3.98 each: Atlas falls to 4.49, place 3; Birds, with 12 real ones, has 4.61.","hi-Latn":"1 khayali ratings, har ek 3.98: Atlas 4.49 par, number 3; Birds, 12 asli ratings wali, 4.61 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[4.614,4.494,4.488,4.057,3.198,2.326],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[12,3,1,16,9,2],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"2 imaginary ratings of 3.98 each: Atlas falls to 4.32, place 3; Birds, with 12 real ones, has 4.57.","hi-Latn":"2 khayali ratings, har ek 3.98: Atlas 4.32 par, number 3; Birds, 12 asli ratings wali, 4.57 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[4.568,4.391,4.318,4.053,3.268,2.738],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[12,3,1,16,9,2],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"3 imaginary ratings of 3.98 each: Atlas falls to 4.23, place 3; Birds, with 12 real ones, has 4.53.","hi-Latn":"3 khayali ratings, har ek 3.98: Atlas 4.23 par, number 3; Birds, 12 asli ratings wali, 4.53 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[4.529,4.322,4.233,4.049,3.328,2.986],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[12,3,1,16,9,2],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"4 imaginary ratings of 3.98 each: Atlas falls to 4.18, place 3; Birds, with 12 real ones, has 4.49.","hi-Latn":"4 khayali ratings, har ek 3.98: Atlas 4.18 par, number 3; Birds, 12 asli ratings wali, 4.49 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[4.494,4.272,4.181,4.045,3.377,3.151],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[12,3,1,16,9,2],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"6 imaginary ratings of 3.98 each: Atlas falls to 4.12, place 3; Birds, with 12 real ones, has 4.44.","hi-Latn":"6 khayali ratings, har ek 3.98: Atlas 4.12 par, number 3; Birds, 12 asli ratings wali, 4.44 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[4.437,4.207,4.123,4.039,3.457,3.358],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[12,3,1,16,9,2],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"8 imaginary ratings of 3.98 each: Atlas falls to 4.09, place 3; Birds, with 12 real ones, has 4.39.","hi-Latn":"8 khayali ratings, har ek 3.98: Atlas 4.09 par, number 3; Birds, 12 asli ratings wali, 4.39 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[4.391,4.165,4.09,4.034,3.518,3.481],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Drama","Epics"],"values":[12,3,1,16,9,2],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"12 imaginary ratings of 3.98 each: Atlas falls to 4.06, place 3; Birds, with 12 real ones, has 4.32.","hi-Latn":"12 khayali ratings, har ek 3.98: Atlas 4.06 par, number 3; Birds, 12 asli ratings wali, 4.32 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Epics","Drama"],"values":[4.322,4.115,4.055,4.026,3.623,3.606],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Epics","Drama"],"values":[12,3,1,16,2,9],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"16 imaginary ratings of 3.98 each: Atlas falls to 4.04, place 3; Birds, with 12 real ones, has 4.27.","hi-Latn":"16 khayali ratings, har ek 3.98: Atlas 4.04 par, number 3; Birds, 12 asli ratings wali, 4.27 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Epics","Drama"],"values":[4.272,4.086,4.037,4.02,3.702,3.665],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Epics","Drama"],"values":[12,3,1,16,2,9],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"24 imaginary ratings of 3.98 each: Atlas falls to 4.02, place 3; Birds, with 12 real ones, has 4.21.","hi-Latn":"24 khayali ratings, har ek 3.98: Atlas 4.02 par, number 3; Birds, 12 asli ratings wali, 4.21 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Epics","Drama"],"values":[4.207,4.053,4.018,4.011,3.786,3.741],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Epics","Drama"],"values":[12,3,1,16,2,9],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"40 imaginary ratings of 3.98 each: Atlas falls to 4.00, place 3; Birds, with 12 real ones, has 4.14.","hi-Latn":"40 khayali ratings, har ek 3.98: Atlas 4.00 par, number 3; Birds, 12 asli ratings wali, 4.14 par."},"panels":[{"type":"bars","names":["Birds","Chess","Atlas","Fables","Epics","Drama"],"values":[4.136,4.025,4.002,4.001,3.859,3.818],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Atlas","Fables","Epics","Drama"],"values":[12,3,1,16,2,9],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Atlas","tone":"good"}]}]},{"frames":[{"caption":{"en":"80 imaginary ratings of 3.98 each: Atlas falls to 3.99, place 4; Birds, with 12 real ones, has 4.07.","hi-Latn":"80 khayali ratings, har ek 3.98: Atlas 3.99 par, number 4; Birds, 12 asli ratings wali, 4.07 par."},"panels":[{"type":"bars","names":["Birds","Chess","Fables","Atlas","Epics","Drama"],"values":[4.067,4.002,3.991,3.989,3.916,3.889],"range":[0,5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Score; the first 3 go on the shelf","hi-Latn":"Score; pehli 3 shelf par jaati hain"}},{"type":"bars","names":["Birds","Chess","Fables","Atlas","Epics","Drama"],"values":[12,3,16,1,2,9],"range":[0,16],"tones":["second","second","second","second","second","second"],"title":{"en":"Real ratings of each book","hi-Latn":"Har book ki asli ratings"}}],"readouts":[{"label":"Library average","value":"3.98","tone":"second"},{"label":"On the shelf","value":"Birds, Chess, Fables","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do you show a user you know nothing about, and how do you keep one lucky 5-star rating from winning?",
+    "back": "Show what others liked, by a damped average: (sum + m · overall average) / (count + m). Few ratings stay near the average; many ratings speak for themselves."
+  },
+  "related": [
+    "ml-readers-with-same-taste",
+    "ml-guess-unseen-film-stars",
+    "ml-shelf-only-hits-show"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye reader ki pehli shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `n_books`, `m` aur `k`; phir `n` book numbers; phir `n` stars.",
+      "output_format": "Har case ke liye do lines: `k` book numbers, phir unke `k` scores 9 decimals ke saath. Score mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 80000, the sum of n over all cases ≤ 80000`\n- `1 ≤ k ≤ n_books ≤ 20000, the sum of n_books over all cases ≤ 20000`\n- `0 ≤ m ≤ 1000, a whole number`\n- `1 ≤ stars ≤ 5, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek rating hamesha hoti hai. Jis book ki rating nahi, use saari ratings ka average milta hai.",
+        "ties": "Scores 9 decimals tak round hote hain; barabar scores mein chhota index pehle.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle `m` ko bhool jao. Har book ka seedha average likhne ke liye uske baare mein kya kya pata hona chahiye?",
+        "`np.bincount` gin sakta hai ki har book number kitni baar aaya, aur `weights` ke saath stars jod sakta hai. Use batao ki kul kitni books hain, taaki chup books ko bhi 0 mile.",
+        "Scores ka negative lekar stable sort karo: sabse bada pehle aata hai aur barabar wale apne index ke kram mein rehte hain. Jin books mein fraction ke neeche 0 hai unhe divide se pehle sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har book ke liye poora log phir se padh kar uska sum aur count nikalo, phir k baar bachi hui sabse achhi book chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi baar mein har book ki ginti aur stars ka sum nikalo, m khayali ratings milao, aur scores ko ek baar stable sort se lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhe ratings ka average 25/6 = 4.1667 hai. Book 1: (19 + 8.3333) / 6 = 4.5556. Book 0: (5 + 8.3333) / 3 = 4.4444. Book 3 ki koi rating nahi, use 4.1667 milta hai. Book 2 ka 3.1111 hai, wo bahar rehti hai."
+            },
+            {
+              "explanation": "Case 1 mein khayali ratings nahi hain aur teeno books ko 4 milta hai: book 1 ko isliye ki uski rating nahi aur average 4 hai. Barabar scores index ke kram mein. Case 2 mein har rating 2 hai, isliye har score 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe books bars ki tarah, score ke kram mein. Slider khayali ratings jodta hai: kam asli ratings wali books library ke average ki taraf khinchti hain aur kram badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis user ke baare mein kuch pata nahi use kya dikhayein, aur ek lucky 5-star rating ko jeetne se kaise rokein?",
+        "back": "Jo doosron ko pasand aaya wo dikhao, damped average se: (sum + m · kul average) / (count + m). Kam ratings average ke paas rehti hain; zyada ratings apni baat khud kehti hain."
+      }
+    }
+  }
+}
