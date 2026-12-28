@@ -16,7 +16,8 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  // As in the Studio's preview, whose frame can fetch nothing: one page, one behaviour.
+  "connect-src 'none'",
   "media-src 'none'",
   "frame-src 'none'",
   "worker-src 'none'",

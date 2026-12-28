@@ -89,7 +89,14 @@ export function caseMessage(stdout: string | null): WebWords | null {
 export function VerdictResults({ verdict, words, onEditorial }: { readonly verdict: Verdict; readonly words: Words; readonly onEditorial: (() => void) | null }) {
   const { t } = useLearn();
   const ok = verdict.status === "passed";
-  let hidden = 0;
+  let count = 0;
+  const all = verdict.cases.map((c) => {
+    const check = c.visible ? readWebCheck(c.input ?? "") : null;
+    if (check === null) count += 1;
+    return { c, check, hidden: count };
+  });
+  // What did not pass comes first: it is what the learner looks for, and the panel is small.
+  const rows = [...all.filter((r) => r.c.status !== "passed"), ...all.filter((r) => r.c.status === "passed")];
   return (
     <div className="lw-verdict" data-status={verdict.status}>
       <div className="lw-v-head">
@@ -102,11 +109,9 @@ export function VerdictResults({ verdict, words, onEditorial }: { readonly verdi
       <p className="lw-small">{fill(t(SW.judged), { n: verdict.passed, m: verdict.total })}</p>
       {verdict.compileOutput === null || verdict.compileOutput === "" ? null : <p className="lw-small">{verdict.compileOutput}</p>}
       <ol className="sto-checks">
-        {verdict.cases.map((c) => {
-          const check = c.visible ? readWebCheck(c.input ?? "") : null;
+        {rows.map(({ c, check, hidden }) => {
           const good = c.status === "passed";
           const message = c.visible ? caseMessage(c.stdout) : null;
-          if (check === null) hidden += 1;
           return (
             <CheckRow
               key={c.number}

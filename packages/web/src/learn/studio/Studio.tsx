@@ -53,6 +53,9 @@ export default function Studio(props: StudioProps) {
   return <Work {...props} question={question} setup={setup} />;
 }
 
+/** The file Studio opens on: the first the learner may change, as the work is there; the page itself when none is. */
+const firstToEdit = (setup: WebSetup): string => (setup.files.find((f) => f.readOnly !== true) ?? { path: setup.entry }).path;
+
 function Work({ problem, bar, statement, onEditorial, question, setup }: StudioProps & { readonly question: CandidateCodeQuestion; readonly setup: WebSetup }) {
   const { t, theme, site, notify } = useLearn();
   const { signedIn, client } = useLearnData();
@@ -74,7 +77,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   );
   const paths = Object.keys(files);
   const [tabs, setTabs] = useState<readonly string[]>(() => paths.slice(0, 6));
-  const [active, setActive] = useState<string | null>(setup.entry);
+  const [active, setActive] = useState<string | null>(() => firstToEdit(setup));
   const [tree, setTree] = useState(true);
   // A file that went (a reset, the account's copy) takes its tab along.
   const open = tabs.filter((p) => Object.hasOwn(files, p));
@@ -169,7 +172,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     if (!window.confirm(t(SW.resetConfirm))) return;
     change(startFiles(setup));
     setTabs(setup.files.map((f) => f.path).slice(0, 6));
-    setActive(setup.entry);
+    setActive(firstToEdit(setup));
   };
   const load = (source: string) => {
     const from = decodeWebFiles(source);

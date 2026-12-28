@@ -1,0 +1,131 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { itemsOf, seedWebSite, type WebSite } from "./web-studio-seed.js";
+
+/**
+ * Code Studio, end to end on the real API: a web problem uploaded and published as staff do it, opened in Learn, edited,
+ * seen in the preview, run in the browser, submitted wrong and submitted right to the web judge (a Chromium of its own in
+ * the e2e server), and the draft found again on another device. While the switch is off there is no such problem.
+ */
+test.skip(({ browserName }) => browserName !== "chromium", "The judge is the server's, alike for every browser; once is enough.");
+test.describe.configure({ mode: "serial" });
+
+const SLUG = "tea-bill-split";
+const ITEM = itemsOf("W2").find((i) => i["slug"] === SLUG)!;
+const SCRIPT = (ITEM["reference"] as { path: string; content: string }[]).find((f) => f.path.endsWith(".js"))!;
+const WRONG = (ITEM["wrong"] as { id: string; files: { path: string; content: string }[] }[]).find((w) => w.id === "empty-is-zero")!.files[0]!;
+let web: WebSite;
+
+test.beforeAll(async ({ request }) => {
+  test.setTimeout(180_000);
+  web = await seedWebSite(request, "W2", [SLUG]);
+});
+
+const open = async (page: Page) => {
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${SLUG}?learn_v2=1&learn_full=1`);
+};
+const editor = (page: Page) => page.getByRole("textbox", { name: /your code/ });
+async function write(page: Page, text: string) {
+  await editor(page).click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+  await page.keyboard.press("ControlOrMeta+v");
+}
+
+test("while the switch is off there is no web problem, and no way to submit one", async ({ request }) => {
+  const at = (path = "") => `/api/practice/${web.site}/problems${path}`;
+  expect((await request.get(at(`/${SLUG}`), { headers: web.learner })).status()).toBe(404);
+  expect((await request.post(at(`/${SLUG}/submit`), { headers: web.learner, data: { answer: "{}", language: "web" } })).status()).toBe(404);
+  expect((await request.get(at(`/${SLUG}/draft`), { headers: web.learner })).status()).toBe(404);
+  expect(JSON.stringify(await (await request.get(at())).json())).not.toContain(SLUG);
+  await web.turn(request, true);
+  const served = await request.get(at(`/${SLUG}`), { headers: web.learner });
+  expect(served.status()).toBe(200);
+  // What a learner is sent holds no hidden check, no reference and no wrong answer.
+  const text = await served.text();
+  for (const check of ITEM["checks"] as { id: string; hidden: boolean; title: { en: string } }[]) if (check.hidden) expect(text).not.toContain(check.title.en);
+  expect(text).not.toContain(JSON.stringify(SCRIPT.content).slice(1, 80));
+});
+
+test("open, edit, preview, run, submit wrong, submit right", async ({ page, context, request }) => {
+  test.setTimeout(150_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page);
+  const frame = page.locator("iframe[sandbox]").first();
+  await expect(frame).toBeVisible();
+  expect(await frame.getAttribute("sandbox")).toBe("allow-scripts");
+  const preview = page.frameLocator("iframe[sandbox]").first();
+  await expect(preview.locator("body")).not.toBeEmpty();
+
+  // The starter does not pass here.
+  await page.getByRole("tab", { name: SCRIPT.path, exact: false }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText(/0 of 3 checks pass here/)).toBeVisible({ timeout: 30_000 });
+
+  // A wrong answer that every visible check lets through: only the judge's hidden ones catch it.
+  await write(page, WRONG.content);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText("Every check here passes. Submit to have it judged.")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByText("Not accepted yet")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/5 of 6 checks pass/)).toBeVisible();
+  if (process.env["SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["SHOTS"]}/wrong.png` });
+
+  await write(page, SCRIPT.content);
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByText("Accepted", { exact: true })).toBeVisible({ timeout: 60_000 });
+  const mine = await (await request.get(`/api/practice/${web.site}/problems/${SLUG}/submissions`, { headers: web.learner })).json();
+  expect((mine.submissions as { status: string; language: string }[]).map((s) => [s.status, s.language])).toEqual([["passed", "web"], ["wrong_answer", "web"]]);
+});
+
+test("the files are with the account: another device opens them", async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await open(page);
+  await page.getByRole("tab", { name: SCRIPT.path, exact: false }).first().click();
+  await expect(editor(page)).toContainText(SCRIPT.content.split("\n").find((l) => l.trim().length > 12)!.trim());
+  await context.close();
+});
+
+test("a loop that never ends does not take Studio with it, and the page cannot reach ours", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page);
+  await page.getByRole("tab", { name: SCRIPT.path, exact: false }).first().click();
+  await write(
+    page,
+    `const tried = {};
+for (const [name, reach] of Object.entries({ parent: () => parent.document.title, top: () => top.location.href, cookie: () => document.cookie })) { try { tried[name] = String(reach()); } catch (e) { tried[name] = "refused"; } }
+fetch("/api/health").then(() => "open", () => "refused").then((f) => console.log("reach " + JSON.stringify({ ...tried, fetch: f })));
+while (true) {}`,
+  );
+  await page.getByRole("tab", { name: /Console/ }).click();
+  await expect(page.getByText(/reach \{"parent":"refused","top":"refused","cookie":"refused","fetch":"refused"\}/)).toBeVisible({ timeout: 20_000 });
+  // Studio still answers.
+  await write(page, SCRIPT.content);
+  await expect(editor(page)).not.toContainText("while (true)");
+});
+
+for (const [name, width, height, dark] of [["laptop, light", 1440, 900, false], ["laptop, dark", 1440, 900, true], ["phone, light", 360, 740, false], ["phone, dark", 360, 740, true]] as const) {
+  test(`axe finds nothing serious: ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript((d) => localStorage.setItem("parikshaa.learn.theme", d ? "dark" : "light"), dark);
+    await open(page);
+    await expect(page.getByText(ITEM["title"] as string).last()).toBeVisible();
+    await expect(page.locator(width < 700 ? ".kit-pane-tabs" : ".cm-editor:visible").first()).toBeVisible();
+    // On a phone the panes are tabs: each is looked at.
+    const panes = page.getByRole("tablist", { name: /panes/i }).getByRole("tab");
+    const tabs = width < 700 ? await panes.count() : 0;
+    if (width < 700) expect(tabs).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < Math.max(tabs, 1); i++) {
+      if (tabs > 0) await panes.nth(i).click();
+      await page.waitForTimeout(400);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if (process.env["SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["SHOTS"]}/${name.replace(", ", "-")}-${i}.png` });
+      await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+      // The learner's own page is theirs: the frame is left out.
+      const result = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
+      expect(result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    }
+  });
+}

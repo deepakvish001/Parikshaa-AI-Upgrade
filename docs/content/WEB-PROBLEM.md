@@ -112,6 +112,10 @@ made sentence would name a selector the learner has not heard of.
 - Fonts differ between machines: give text sizes 2 px or more of room (`within`), and never hold a page to an exact text width.
 - One idea a check. A dozen steps on one page is fine when they are one story (add, add, delete).
 
+- The preview's frame can fetch nothing, and neither can the judge's page: give data in a read-only `.js` file, not in a `.json` one to `fetch`.
+- The preview gives project files addresses of its own, so a check never looks for `img[src="a.svg"]`: use the `alt`, a role or a class.
+- To see that something sticks or scrolls, focus an element low on the page and compare places with `placed`: there is no scroll step.
+
 ## Validate
 
 ```
