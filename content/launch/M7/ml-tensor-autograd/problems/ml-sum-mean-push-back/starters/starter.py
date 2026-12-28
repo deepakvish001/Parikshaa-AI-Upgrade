@@ -1,0 +1,60 @@
+import sys
+import numpy as np
+
+
+class Sheet:
+    def __init__(self, value, parents=(), push=None):
+        self.value = np.asarray(value, dtype=np.float64)
+        self.slope = np.zeros(self.value.shape)
+        self.parents = parents
+        self.push = push
+
+    def settle(self, seed):
+        order, seen, todo = [], set(), [(self, False)]
+        while todo:
+            sheet, ready = todo.pop()
+            if ready:
+                order.append(sheet)
+            elif id(sheet) not in seen:
+                seen.add(id(sheet))
+                todo.append((sheet, True))
+                todo += [(p, False) for p in reversed(sheet.parents)]
+        self.slope = self.slope + seed
+        for sheet in reversed(order):
+            if sheet.push is not None:
+                sheet.push()
+
+
+def squeeze(x, how, axis, keepdims):
+    out = Sheet(x.value, (x,))  # the right value
+    def push():
+        pass  # add the share of x into x.slope
+    out.push = push
+    return out
+
+
+def main():
+    rows = sys.stdin.read().split("\n")
+    at = 1
+
+    def show(page):
+        print(*((page.ndim,) + page.shape))
+        print(" ".join("%.6f" % (v + 0.0) for v in page.ravel()))
+
+    for _ in range(int(rows[0])):
+        shape = tuple(int(v) for v in rows[at].split()[1:])
+        x = Sheet(np.array(rows[at + 1].split(), dtype=np.float64).reshape(shape))
+        q = int(rows[at + 2])
+        at += 3
+        for _ in range(q):
+            how, keep, *axes = rows[at].split()
+            seed = np.array(rows[at + 1].split(), dtype=np.float64)
+            at += 2
+            out = squeeze(x, how, None if axes == ["all"] else tuple(int(a) for a in axes), keep == "1")
+            show(out.value)
+            if out.value.size == seed.size:
+                out.settle(seed.reshape(out.value.shape))
+        show(x.slope)
+
+
+main()

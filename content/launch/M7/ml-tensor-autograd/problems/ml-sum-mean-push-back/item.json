@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sum-mean-push-back",
+  "version": 1,
+  "title": "Totals and averages that answer back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "reductions"
+    ],
+    "patterns": [
+      "reduction-backward",
+      "keepdims"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small engine, story, numbers and tests; the classic slope rule of a sum and a mean over chosen axes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A tensor autograd",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with the page `x` in two lines: its shape (number of axes, then the sizes) and its numbers row by row. Then comes `q`, and `q` requests of two lines each. The first is `how keep` and then the axes, or the word `all`; `keep` is 1 or 0. The second holds the numbers of the seed, row by row, as many as the result has.",
+  "output_format": "For every request two lines: the shape of the result and its numbers row by row. After the requests of a case, two more lines for `x.slope` in the same form. Numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`, `1 ≤ q ≤ 5`\n- `x` has 1 to 4 axes, each of size at least 1\n- `N ≤ 60000` for the numbers of `x` in all cases together\n- `-100 ≤ v ≤ 100` for every number `v` of a page or a seed, at most 2 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No axis has size 0, so every group has at least one cell.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-axes-out.py"
+      },
+      "expect": "FAIL",
+      "why": "Adds the slope without putting the squeezed axes back, so it fails, or on a square page quietly spreads along the wrong axis."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-like-a-sum.py"
+      },
+      "expect": "WA",
+      "why": "Sends the full slope back through a mean, as if raising one cell by 1 raised the average by 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-whole-page.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of cells of the page and not by the number behind one result."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-negative-axes.py"
+      },
+      "expect": "FAIL",
+      "why": "Builds the kept shape by looking for each place in `axis`, so an axis written as -1 is never found."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n1 2 3 4 5 9\n2\nsum 0 1\n1 10\nmean 1 0\n2 4 6\n",
+          "expected": "1 2\n6.000000 18.000000\n2 1 3\n2.500000 3.500000 6.000000\n2 2 3\n2.000000 3.000000 4.000000 11.000000 12.000000 13.000000\n",
+          "explanation": "The row totals are 6 and 18; their seeds 1 and 10 go to every cell of their row. The column averages are 2.5, 3.5 and 6; each is over 2 cells, so the seeds 2, 4, 6 give 1, 2, 3 to both cells of their column. Together: 1 + 1, 1 + 2, 1 + 3 and 10 + 1, 10 + 2, 10 + 3."
+        },
+        {
+          "input": "2\n1 4\n2 4 6 8\n1\nmean 0 all\n8\n3 2 1 2\n1 2 3 4\n1\nsum 0 -1 0\n5\n",
+          "expected": "0\n5.000000\n1 4\n2.000000 2.000000 2.000000 2.000000\n1 1\n10.000000\n3 2 1 2\n5.000000 5.000000 5.000000 5.000000\n",
+          "explanation": "In case 1 the average of 4 cells is 5, and its seed 8 is split into 4 parts of 2. In case 2 the axes -1 and 0 go, only the middle axis of size 1 stays: one total, 10, and its seed 5 reaches all 4 cells."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n3\n1\nsum 0 0\n2\n",
+          "note": "one cell, a sum"
+        },
+        {
+          "input": "1\n2 1 1\n-4\n1\nmean 1 all\n-3\n",
+          "note": "one cell, a mean of the whole page, axes kept"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 3 1\n1 2 3 4 5 6 7 8 9 10 11 12\n1\nmean 0 1 -2\n6 12\n",
+          "note": "four axes, two squeezed from the middle, one negative"
+        },
+        {
+          "input": "1\n2 2 2\n1 2 3 4\n5\nsum 1 all\n1\nsum 0 all\n1\nmean 1 all\n4\nmean 0 all\n4\nsum 0 0\n1 2\n",
+          "note": "five requests on one page"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 3\n1 2 3 4 5 6 7 8 9\n1\nsum 0 1\n1 10 100\n",
+          "note": "a square page: the slope of the rows must not spread along the columns"
+        },
+        {
+          "input": "1\n2 3 3\n1 2 3 4 5 6 7 8 9\n1\nmean 0 -1\n3 6 9\n",
+          "note": "a square page with the last axis written as -1"
+        },
+        {
+          "input": "1\n2 1 4\n1 2 3 4\n2\nmean 0 0\n1 2 3 4\nsum 1 0\n1 1 1 1\n",
+          "note": "groups of one cell: an axis of size 1"
+        },
+        {
+          "input": "1\n3 2 3 2\n1 2 3 4 5 6 7 8 9 10 11 12\n2\nmean 0 2 0 1\n24\nmean 1 -1 -3 -2\n12\n",
+          "note": "all axes named one by one, in a mixed order"
+        },
+        {
+          "input": "1\n2 3 2\n1 -1 2 -2 3 -3\n2\nmean 0 0\n3 6\nmean 0 0\n3 6\n",
+          "note": "the same average asked twice: shares add"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          0,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          0,
+          "square"
+        ],
+        [
+          13,
+          30,
+          0,
+          "mean"
+        ],
+        [
+          14,
+          30,
+          0,
+          "sum"
+        ],
+        [
+          15,
+          50,
+          0,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          0,
+          "square"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          12000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          0,
+          "square"
+        ],
+        [
+          32,
+          60,
+          0,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Raise one lap time by 1. By how much does the runner's total rise? And the runner's average over 4 laps?",
+    "Every cell of a group gets the same share: the slope of its own result, divided by the group's size for a mean. So the slope has to be copied over the group.",
+    "NumPy copies along an axis only when the axis is there with size 1. When `keepdims` is false, first give the slope the shape the result would have had with the axes kept."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * N * d)",
+      "space": "O(N)",
+      "summary": "For every cell of the page work out which result it belongs to, count the cells of each result, and hand the seed back cell by cell."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * N)",
+      "space": "O(N)",
+      "summary": "Give the slope the shape with the squeezed axes kept at size 1, divide by the group's size for a mean, and let broadcasting copy it over the page."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A page of lap times with one cell being raised step by step, and a plot of the result that contains it. For a total the result climbs as fast as the cell, for an average only by one part in the number of cells.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"how","kind":"choice","label":{"en":"Result","hi-Latn":"Result"},"values":["total","average"],"start":1},{"id":"over","kind":"choice","label":{"en":"Taken over","hi-Latn":"Kis par"},"values":["runner","lap","page"],"start":0}],"marks":[{"type":"line","points":[[0,0],[8,8]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[8,8]],"tone":"second"},{"type":"dots","points":[[0,0]],"tone":"good","big":true},{"type":"words","at":[1.7,7.2],"text":{"en":"dashed: rises as fast as the cell","hi-Latn":"dashed: cell jitna tez"},"tone":"mute"},{"type":"dots","points":[[1,1]],"tone":"good","big":true},{"type":"dots","points":[[2,2]],"tone":"good","big":true},{"type":"dots","points":[[4,4]],"tone":"good","big":true},{"type":"dots","points":[[6,6]],"tone":"good","big":true},{"type":"dots","points":[[8,8]],"tone":"good","big":true},{"type":"line","points":[[0,0],[8,2]],"tone":"second"},{"type":"dots","points":[[1,0.25]],"tone":"good","big":true},{"type":"dots","points":[[2,0.5]],"tone":"good","big":true},{"type":"dots","points":[[4,1]],"tone":"good","big":true},{"type":"dots","points":[[6,1.5]],"tone":"good","big":true},{"type":"dots","points":[[8,2]],"tone":"good","big":true},{"type":"line","points":[[0,0],[8,2.667]],"tone":"second"},{"type":"dots","points":[[1,0.3333]],"tone":"good","big":true},{"type":"dots","points":[[2,0.6667]],"tone":"good","big":true},{"type":"dots","points":[[4,1.333]],"tone":"good","big":true},{"type":"dots","points":[[6,2]],"tone":"good","big":true},{"type":"dots","points":[[8,2.667]],"tone":"good","big":true},{"type":"line","points":[[0,0],[8,0.6667]],"tone":"second"},{"type":"dots","points":[[1,0.08333]],"tone":"good","big":true},{"type":"dots","points":[[2,0.1667]],"tone":"good","big":true},{"type":"dots","points":[[4,0.3333]],"tone":"good","big":true},{"type":"dots","points":[[6,0.5]],"tone":"good","big":true},{"type":"dots","points":[[8,0.6667]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Runner 1, lap 2 took 64 s. The total over 4 cells is 248. Now raise only this cell.","hi-Latn":"Runner 1, lap 2 mein 64 s lage. 4 cells ka total 248 hai. Ab sirf is cell ko badhao."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,64,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,2,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"248"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 1, the total by 1, to 249. Each step of 1 is worth 1.","hi-Latn":"Cell 1 badha, total 1 badhkar 249 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,65,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,4,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"249"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 2, the total by 2, to 250. Each step of 1 is worth 1.","hi-Latn":"Cell 2 badha, total 2 badhkar 250 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,66,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,5,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"250"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 4, the total by 4, to 252. Each step of 1 is worth 1.","hi-Latn":"Cell 4 badha, total 4 badhkar 252 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,68,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,6,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"252"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 6, the total by 6, to 254. Each step of 1 is worth 1.","hi-Latn":"Cell 6 badha, total 6 badhkar 254 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,70,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,7,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"254"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 8, the total by 8, to 256. Each step of 1 is worth 1.","hi-Latn":"Cell 8 badha, total 8 badhkar 256 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,72,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,8,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"256"},{"label":"Slope","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Runner 1, lap 2 took 64 s. The total over 3 cells is 198. Now raise only this cell.","hi-Latn":"Runner 1, lap 2 mein 64 s lage. 3 cells ka total 198 hai. Ab sirf is cell ko badhao."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,64,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,2,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"198"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 1, the total by 1, to 199. Each step of 1 is worth 1.","hi-Latn":"Cell 1 badha, total 1 badhkar 199 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,65,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,4,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"199"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 2, the total by 2, to 200. Each step of 1 is worth 1.","hi-Latn":"Cell 2 badha, total 2 badhkar 200 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,66,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,5,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"200"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 4, the total by 4, to 202. Each step of 1 is worth 1.","hi-Latn":"Cell 4 badha, total 4 badhkar 202 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,68,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,6,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"202"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 6, the total by 6, to 204. Each step of 1 is worth 1.","hi-Latn":"Cell 6 badha, total 6 badhkar 204 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,70,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,7,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"204"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 8, the total by 8, to 206. Each step of 1 is worth 1.","hi-Latn":"Cell 8 badha, total 8 badhkar 206 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,72,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,8,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"206"},{"label":"Slope","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Runner 1, lap 2 took 64 s. The total over 12 cells is 776. Now raise only this cell.","hi-Latn":"Runner 1, lap 2 mein 64 s lage. 12 cells ka total 776 hai. Ab sirf is cell ko badhao."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,64,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,2,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"776"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 1, the total by 1, to 777. Each step of 1 is worth 1.","hi-Latn":"Cell 1 badha, total 1 badhkar 777 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,65,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,4,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"777"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 2, the total by 2, to 778. Each step of 1 is worth 1.","hi-Latn":"Cell 2 badha, total 2 badhkar 778 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,66,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,5,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"778"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 4, the total by 4, to 780. Each step of 1 is worth 1.","hi-Latn":"Cell 4 badha, total 4 badhkar 780 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,68,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,6,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"780"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 6, the total by 6, to 782. Each step of 1 is worth 1.","hi-Latn":"Cell 6 badha, total 6 badhkar 782 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,70,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,7,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"782"},{"label":"Slope","value":"1","tone":"good"}]},{"caption":{"en":"The cell rose by 8, the total by 8, to 784. Each step of 1 is worth 1.","hi-Latn":"Cell 8 badha, total 8 badhkar 784 hua. 1 ka har kadam 1 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,72,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,1,8,3],"xLabel":"rise of the cell","yLabel":"rise of the total"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"784"},{"label":"Slope","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Runner 1, lap 2 took 64 s. The average over 4 cells is 62. Now raise only this cell.","hi-Latn":"Runner 1, lap 2 mein 64 s lage. 4 cells ka average 62 hai. Ab sirf is cell ko badhao."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,64,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,9,2,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"62"},{"label":"Slope","value":"0.25","tone":"good"}]},{"caption":{"en":"The cell rose by 1, the average by 0.25, to 62.25. Each step of 1 is worth 0.25.","hi-Latn":"Cell 1 badha, average 0.25 badhkar 62.25 hua. 1 ka har kadam 0.25 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,65,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,9,10,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"62.25"},{"label":"Slope","value":"0.25","tone":"good"}]},{"caption":{"en":"The cell rose by 2, the average by 0.5, to 62.5. Each step of 1 is worth 0.25.","hi-Latn":"Cell 2 badha, average 0.5 badhkar 62.5 hua. 1 ka har kadam 0.25 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,66,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,9,11,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"62.5"},{"label":"Slope","value":"0.25","tone":"good"}]},{"caption":{"en":"The cell rose by 4, the average by 1, to 63. Each step of 1 is worth 0.25.","hi-Latn":"Cell 4 badha, average 1 badhkar 63 hua. 1 ka har kadam 0.25 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,68,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,9,12,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"63"},{"label":"Slope","value":"0.25","tone":"good"}]},{"caption":{"en":"The cell rose by 6, the average by 1.5, to 63.5. Each step of 1 is worth 0.25.","hi-Latn":"Cell 6 badha, average 1.5 badhkar 63.5 hua. 1 ka har kadam 0.25 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,70,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,9,13,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"63.5"},{"label":"Slope","value":"0.25","tone":"good"}]},{"caption":{"en":"The cell rose by 8, the average by 2, to 64. Each step of 1 is worth 0.25.","hi-Latn":"Cell 8 badha, average 2 badhkar 64 hua. 1 ka har kadam 0.25 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,72,66],[65,64,68,71]],"tones":[["mute","mute","mute","mute"],["second","second","main","second"],["mute","mute","mute","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,9,14,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"4","tone":"second"},{"label":"Result","value":"64"},{"label":"Slope","value":"0.25","tone":"good"}]}]},{"frames":[{"caption":{"en":"Runner 1, lap 2 took 64 s. The average over 3 cells is 66. Now raise only this cell.","hi-Latn":"Runner 1, lap 2 mein 64 s lage. 3 cells ka average 66 hai. Ab sirf is cell ko badhao."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,64,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,15,2,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"66"},{"label":"Slope","value":"0.333","tone":"good"}]},{"caption":{"en":"The cell rose by 1, the average by 0.333, to 66.333. Each step of 1 is worth 0.333.","hi-Latn":"Cell 1 badha, average 0.333 badhkar 66.333 hua. 1 ka har kadam 0.333 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,65,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,15,16,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"66.333"},{"label":"Slope","value":"0.333","tone":"good"}]},{"caption":{"en":"The cell rose by 2, the average by 0.667, to 66.667. Each step of 1 is worth 0.333.","hi-Latn":"Cell 2 badha, average 0.667 badhkar 66.667 hua. 1 ka har kadam 0.333 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,66,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,15,17,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"66.667"},{"label":"Slope","value":"0.333","tone":"good"}]},{"caption":{"en":"The cell rose by 4, the average by 1.33, to 67.333. Each step of 1 is worth 0.333.","hi-Latn":"Cell 4 badha, average 1.33 badhkar 67.333 hua. 1 ka har kadam 0.333 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,68,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,15,18,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"67.333"},{"label":"Slope","value":"0.333","tone":"good"}]},{"caption":{"en":"The cell rose by 6, the average by 2, to 68. Each step of 1 is worth 0.333.","hi-Latn":"Cell 6 badha, average 2 badhkar 68 hua. 1 ka har kadam 0.333 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,70,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,15,19,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"68"},{"label":"Slope","value":"0.333","tone":"good"}]},{"caption":{"en":"The cell rose by 8, the average by 2.67, to 68.667. Each step of 1 is worth 0.333.","hi-Latn":"Cell 8 badha, average 2.67 badhkar 68.667 hua. 1 ka har kadam 0.333 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,72,66],[65,64,68,71]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,15,20,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"3","tone":"second"},{"label":"Result","value":"68.667"},{"label":"Slope","value":"0.333","tone":"good"}]}]},{"frames":[{"caption":{"en":"Runner 1, lap 2 took 64 s. The average over 12 cells is 64.667. Now raise only this cell.","hi-Latn":"Runner 1, lap 2 mein 64 s lage. 12 cells ka average 64.667 hai. Ab sirf is cell ko badhao."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,64,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,21,2,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"64.667"},{"label":"Slope","value":"0.0833","tone":"good"}]},{"caption":{"en":"The cell rose by 1, the average by 0.0833, to 64.75. Each step of 1 is worth 0.0833.","hi-Latn":"Cell 1 badha, average 0.0833 badhkar 64.75 hua. 1 ka har kadam 0.0833 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,65,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,21,22,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"64.75"},{"label":"Slope","value":"0.0833","tone":"good"}]},{"caption":{"en":"The cell rose by 2, the average by 0.167, to 64.833. Each step of 1 is worth 0.0833.","hi-Latn":"Cell 2 badha, average 0.167 badhkar 64.833 hua. 1 ka har kadam 0.0833 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,66,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,21,23,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"64.833"},{"label":"Slope","value":"0.0833","tone":"good"}]},{"caption":{"en":"The cell rose by 4, the average by 0.333, to 65. Each step of 1 is worth 0.0833.","hi-Latn":"Cell 4 badha, average 0.333 badhkar 65 hua. 1 ka har kadam 0.0833 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,68,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,21,24,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"65"},{"label":"Slope","value":"0.0833","tone":"good"}]},{"caption":{"en":"The cell rose by 6, the average by 0.5, to 65.167. Each step of 1 is worth 0.0833.","hi-Latn":"Cell 6 badha, average 0.5 badhkar 65.167 hua. 1 ka har kadam 0.0833 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,70,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,21,25,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"65.167"},{"label":"Slope","value":"0.0833","tone":"good"}]},{"caption":{"en":"The cell rose by 8, the average by 0.667, to 65.333. Each step of 1 is worth 0.0833.","hi-Latn":"Cell 8 badha, average 0.667 badhkar 65.333 hua. 1 ka har kadam 0.0833 ke barabar hai."},"panels":[{"type":"cells","rows":[[61,63,66,70],[58,60,72,66],[65,64,68,71]],"tones":[["second","second","second","second"],["second","second","main","second"],["second","second","second","second"]],"rowNames":["runner 0","runner 1","runner 2"],"colNames":["lap 0","lap 1","lap 2","lap 3"],"title":{"en":"Lap times in seconds","hi-Latn":"Lap times seconds mein"}},{"type":"plot","x":[0,8.4],"y":[0,8.4],"marks":[0,21,26,3],"xLabel":"rise of the cell","yLabel":"rise of the average"}],"readouts":[{"label":"Cells in the group","value":"12","tone":"second"},{"label":"Result","value":"65.333"},{"label":"Slope","value":"0.0833","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a sum or a mean over some axes send back to its page?",
+    "back": "Every cell of a group gets the slope of its own result; for a mean divided by the number of cells in the group. Put the squeezed axes back with size 1 first, then the copy spreads along the right axes."
+  },
+  "related": [
+    "ml-shrink-undo-broadcast",
+    "ml-sheet-matmul-push",
+    "ml-push-through-plus-times"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Total aur average jo wapas jawab dete hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case page `x` se shuru hota hai, do lines mein: shape (axes ki ginti, phir sizes) aur numbers row by row. Phir `q`, aur `q` requests, har ek do lines ki. Pehli line `how keep` aur phir axes, ya shabd `all`; `keep` 1 ya 0 hai. Doosri line mein seed ke numbers hain, row by row, utne jitne result mein hain.",
+      "output_format": "Har request ke liye do lines: result ki shape aur uske numbers row by row. Case ki requests ke baad `x.slope` ke liye usi roop mein do aur lines. Numbers 6 decimals ke saath hain. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`, `1 ≤ q ≤ 5`\n- `x` mein 1 se 4 axes, har ek ka size kam se kam 1\n- `N ≤ 60000`, saare cases mein `x` ke numbers milakar\n- `-100 ≤ v ≤ 100` page ya seed ke har number `v` ke liye, zyada se zyada 2 decimals",
+      "statement_rules": {
+        "output_when_empty": "Kisi axis ka size 0 nahi hota, isliye har group mein kam se kam ek cell hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek lap time ko 1 badhao. Runner ka total kitna badhta hai? Aur 4 laps par uska average?",
+        "Group ke har cell ko ek hi hissa milta hai: apne result ka slope, mean ho to group ke size se divide kiya hua. Isliye slope ko poore group par copy karna hai.",
+        "NumPy kisi axis par tabhi copy karta hai jab wo axis size 1 ke saath maujood ho. `keepdims` false ho to pehle slope ko wo shape do jo axes rakhne par result ki hoti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Page ke har cell ke liye nikalo ki wo kis result ka hai, har result ke cells gino, aur seed ko ek ek cell mein wapas do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Slope ko wo shape do jisme squeeze hue axes size 1 ke saath hain, mean ho to group ke size se divide karo, aur broadcasting se use page par copy hone do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rows ke totals 6 aur 18 hain; unke seeds 1 aur 10 apni row ke har cell ko milte hain. Columns ke averages 2.5, 3.5 aur 6 hain; har ek 2 cells ka hai, isliye seeds 2, 4, 6 apne column ke dono cells ko 1, 2, 3 dete hain. Milakar: 1 + 1, 1 + 2, 1 + 3 aur 10 + 1, 10 + 2, 10 + 3."
+            },
+            {
+              "explanation": "Case 1 mein 4 cells ka average 5 hai, aur uska seed 8, 2 ke 4 hisson mein bant jaata hai. Case 2 mein axes -1 aur 0 jaate hain, sirf size 1 wala beech ka axis rehta hai: ek total, 10, aur uska seed 5 saare 4 cells tak pahunchta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Lap times ka page jisme ek cell dheere dheere badhaya jaata hai, aur us result ka plot jisme wo cell hai. Total cell jitni tezi se hi badhta hai, average cells ki ginti ke ek hisse jitna."
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch axes par sum ya mean apne page ko wapas kya bhejta hai?",
+        "back": "Group ke har cell ko apne result ka slope milta hai; mean ho to group ke cells ki ginti se divide kiya hua. Pehle squeeze hue axes ko size 1 ke saath wapas rakho, tab copy sahi axes par phailti hai."
+      }
+    }
+  }
+}

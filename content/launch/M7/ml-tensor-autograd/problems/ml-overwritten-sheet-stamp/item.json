@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-overwritten-sheet-stamp",
+  "version": 1,
+  "title": "The page someone wrote over",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "memory"
+    ],
+    "patterns": [
+      "version-counter",
+      "reverse-walk"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small engine, story, numbers and tests; the classic idea of a version counter that guards saved arrays against in-place changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A tensor autograd",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n m`: the numbers in a sheet and the lines of the tape. Then come the `m` lines as above; `leaf` is followed by its `n` numbers. The driver gives them to you as tuples: `(\"leaf\", array)`, `(\"mul\", i, j)`, `(\"tanh\", i)`, `(\"nudge\", i, c)`, and so on.",
+  "output_format": "For every case either one line `stale k i`, or one line for each leaf with its `n` slopes, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`, `1 ≤ n ≤ 10000`, `1 ≤ m ≤ 900`\n- `W ≤ 10000000`, where `W` is `n` times `m`, summed over all cases\n- `-3 ≤ v ≤ 3` for every number `v` of a leaf or a nudge, at most 2 decimals\n- All values and slopes stay between -1000000 and 1000000\n- The first line of a tape is a `leaf`, and a line only names sheets made before it",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 900
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every tape has at least one leaf; a leaf alone has slope 1 in every cell.",
+    "ties": "The first stale push in falling order of the sheet numbers; inside a `mul` the first input.",
+    "floating": "Slopes are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-looks-at-the-stamp.py"
+      },
+      "expect": "WA",
+      "why": "Pushes with whatever the page holds now, which gives slopes that look fine and are wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-change-is-bad.py"
+      },
+      "expect": "WA",
+      "why": "Calls a page stale if it was ever changed, even when the change came before the operation read it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blames-the-input.py"
+      },
+      "expect": "WA",
+      "why": "Lets tanh and exp note their input, but they need their own result: it misses a changed result and stops for a harmless change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-sheets-nobody-needs.py"
+      },
+      "expect": "WA",
+      "why": "Checks every sheet of the tape before the walk, so it stops for sheets the last one is not made from."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 5\nleaf 2 3\nleaf 1 -1\nmul 0 1\nnudge 1 0.5\nadd 2 0\n2 5\nleaf 2 3\nleaf 1 -1\nmul 0 1\nnudge 2 0.5\nadd 2 0\n",
+          "expected": "stale 2 1\n2.000000 0.000000\n2.000000 3.000000\n",
+          "explanation": "In case 1 sheet 2 needs the old numbers of sheet 1, which was nudged after the `mul`. In case 2 the nudge hits the product itself, which no push needs: sheet 0 gets 1 from the `add` and 1 or -1 from the `mul`, sheet 1 gets 2 and 3."
+        },
+        {
+          "input": "2\n1 4\nleaf 0\nexp 0\nnudge 1 1\nmul 1 1\n1 6\nleaf 1\nleaf 0.5\nexp 1\nnudge 2 1\nnudge 0 2\nmul 0 0\n",
+          "expected": "stale 1 1\n6.000000\n0.000000\n",
+          "explanation": "In case 1 the `mul` runs after the nudge and is fine, but `exp` kept its own result, and that was changed. In case 2 the changed `exp` takes no part. Sheet 0 is 3 when it is squared, so its slope is 3 + 3 = 6; sheet 1 gets 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\nleaf 1 2 3\nnudge 0 1\n",
+          "note": "a leaf alone, nudged"
+        },
+        {
+          "input": "1\n2 2\nleaf 0 0.5\ntanh 0\n",
+          "note": "one tanh, nothing changed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4\nleaf 3 -3\nnudge 0 -3\nleaf -3 3\nmul 0 1\n",
+          "note": "numbers at both ends, a change before use only"
+        },
+        {
+          "input": "2\n1 3\nleaf 1\ntanh 0\nnudge 1 3\n1 4\nleaf 1\nleaf 2\nadd 0 1\nnudge 2 -3\n",
+          "note": "the last sheet itself is changed at the very end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 4\nleaf 2\nleaf 3\nmul 0 1\nnudge 0 0\n1 5\nleaf 2\nleaf 3\nmul 0 1\nnudge 1 1\nnudge 1 -1\n",
+          "note": "a nudge of 0, and one that is taken back"
+        },
+        {
+          "input": "1\n1 5\nleaf 2\nleaf 3\nmul 1 0\nnudge 0 1\nnudge 1 1\n",
+          "note": "both inputs of a mul changed: the first input is named, not the smaller number"
+        },
+        {
+          "input": "1\n1 6\nleaf 0.5\ntanh 0\nmul 1 0\nnudge 0 1\nnudge 1 1\nadd 2 2\n",
+          "note": "two stale pushes: the larger sheet number stops first"
+        },
+        {
+          "input": "1\n2 5\nleaf 0.5 -1\ntanh 0\nexp 0\nnudge 0 2\nmul 1 2\n",
+          "note": "the input of tanh and exp may change afterwards"
+        },
+        {
+          "input": "1\n1 6\nleaf 1.5\nleaf -2\nmul 0 1\nnudge 1 1\nexp 0\nadd 3 0\n",
+          "note": "a stale sheet that takes no part, and a leaf that takes no part"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          2,
+          10,
+          "clean"
+        ],
+        [
+          13,
+          50,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          3,
+          14,
+          "clean"
+        ],
+        [
+          15,
+          50,
+          2,
+          14,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          1,
+          9,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          890,
+          "long"
+        ],
+        [
+          22,
+          5,
+          2000,
+          890,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          10000,
+          890,
+          "late"
+        ],
+        [
+          32,
+          60,
+          100,
+          14,
+          "clean"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A changed page is no trouble in itself. Ask of each push only: which pages do I read, and have they changed since I ran?",
+    "When an operation runs, write down the number of each page it keeps together with that page's stamp at this moment. Which page does `tanh` write down?",
+    "On the way back, mark the last sheet as taking part. A sheet without the mark is skipped, stale or not; a sheet with it checks its notes first and then marks its inputs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m + m^2)",
+      "space": "O(n * m)",
+      "summary": "Keep no stamps: remember the tape line of every nudge, and before each push look whether the page it reads was nudged on a line after the operation."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "summary": "Count the changes of each sheet, note the count beside every page an operation keeps, and compare the two before the push."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small network of four sheets, w and x multiplied to p and tanh of p giving y, with the stamp of each sheet. A nudge changes one of them at the moment you choose; on the way back each push compares the stamp it kept with the stamp now.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"nudge","kind":"choice","label":{"en":"What is nudged, and when","hi-Latn":"Kya aur kab badla"},"values":["no nudge","w, before mul","w, after mul","p, at the end","y, at the end"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Two leaves, w and x. Both stamps are 0.","hi-Latn":"Do leaves, w aur x. Dono stamps 0 hain."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"main"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"main"}],"edges":[],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["-","-","-","-"]],"tones":[["mute","mute","mute","mute"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"p = w * x = 1. Its push will need w and x, so it notes their stamps 0 and 0.","hi-Latn":"p = w * x = 1. Iske push ko w aur x chahiye, isliye ye unke stamps 0 aur 0 likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"y = tanh(p) = 0.762. Its push needs only y itself, so it notes the stamp of y.","hi-Latn":"y = tanh(p) = 0.762. Iske push ko sirf y chahiye, isliye ye y ka stamp likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"mute"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"mute"},{"from":"x","to":"p","text":"mul","tone":"mute"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Way back: the stamp of y fits. p gets 1 - y*y = 0.42.","hi-Latn":"Wapsi: y ka stamp milta hai. p ko 1 - y*y = 0.42 milta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"good"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"good"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slope of y","value":"1"},{"label":"Slope of p","value":"0.42"}]},{"caption":{"en":"Both stamps fit. w gets 0.84 and x gets 0.21.","hi-Latn":"Dono stamps milte hain. w ko 0.84 aur x ko 0.21 milta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"good"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"good"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"good"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"mute"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"mute"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slope of y","value":"1"},{"label":"Slope of p","value":"0.42"},{"label":"Slope of w","value":"0.84"},{"label":"Slope of x","value":"0.21"}]}]},{"frames":[{"caption":{"en":"Two leaves, w and x. Both stamps are 0.","hi-Latn":"Do leaves, w aur x. Dono stamps 0 hain."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"main"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"main"}],"edges":[],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["-","-","-","-"]],"tones":[["mute","mute","mute","mute"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Nudge: w goes up by 0.5 in place, to 1. Its stamp is now 1.","hi-Latn":"Nudge: w usi jagah 0.5 badhkar 1 hua. Uska stamp ab 1 hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"third"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"}],"edges":[],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["-","-","-","-"]],"tones":[["mute","mute","mute","mute"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"p = w * x = 2. Its push will need w and x, so it notes their stamps 1 and 0.","hi-Latn":"p = w * x = 2. Iske push ko w aur x chahiye, isliye ye unke stamps 1 aur 0 likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 2 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","1","1"],["p","x","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"y = tanh(p) = 0.964. Its push needs only y itself, so it notes the stamp of y.","hi-Latn":"y = tanh(p) = 0.964. Iske push ko sirf y chahiye, isliye ye y ka stamp likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 2 (0)","tone":"mute"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.964 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"mute"},{"from":"x","to":"p","text":"mul","tone":"mute"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","1","1"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Way back: the stamp of y fits. p gets 1 - y*y = 0.0707.","hi-Latn":"Wapsi: y ka stamp milta hai. p ko 1 - y*y = 0.0707 milta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 2 (0)","tone":"good"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.964 (0)","tone":"good"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","1","1"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slope of y","value":"1"},{"label":"Slope of p","value":"0.0707"}]},{"caption":{"en":"Both stamps fit. w gets 0.141 and x gets 0.0707. The nudge of w did no harm.","hi-Latn":"Dono stamps milte hain. w ko 0.141 aur x ko 0.0707 milta hai. w ke nudge se kuch nahi bigda."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"good"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"good"},{"id":"p","x":0.5,"y":0.5,"text":"p 2 (0)","tone":"good"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.964 (0)","tone":"mute"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"mute"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","1","1"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slope of y","value":"1"},{"label":"Slope of p","value":"0.0707"},{"label":"Slope of w","value":"0.141"},{"label":"Slope of x","value":"0.0707"}]}]},{"frames":[{"caption":{"en":"Two leaves, w and x. Both stamps are 0.","hi-Latn":"Do leaves, w aur x. Dono stamps 0 hain."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"main"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"main"}],"edges":[],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["-","-","-","-"]],"tones":[["mute","mute","mute","mute"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"p = w * x = 1. Its push will need w and x, so it notes their stamps 0 and 0.","hi-Latn":"p = w * x = 1. Iske push ko w aur x chahiye, isliye ye unke stamps 0 aur 0 likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Nudge: w goes up by 0.5 in place, to 1. Its stamp is now 1.","hi-Latn":"Nudge: w usi jagah 0.5 badhkar 1 hua. Uska stamp ab 1 hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"third"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"mute"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"mute"},{"from":"x","to":"p","text":"mul","tone":"mute"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","1"],["p","x","0","0"]],"tones":[["mute","mute","second","bad"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"y = tanh(p) = 0.762. Its push needs only y itself, so it notes the stamp of y.","hi-Latn":"y = tanh(p) = 0.762. Iske push ko sirf y chahiye, isliye ye y ka stamp likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"mute"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"mute"},{"from":"x","to":"p","text":"mul","tone":"mute"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","1"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","bad"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Way back: the stamp of y fits. p gets 1 - y*y = 0.42.","hi-Latn":"Wapsi: y ka stamp milta hai. p ko 1 - y*y = 0.42 milta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"good"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"good"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","1"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","bad"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slope of y","value":"1"},{"label":"Slope of p","value":"0.42"}]},{"caption":{"en":"The push of p needs w, kept with stamp 0, but the stamp is 1 now. Stop.","hi-Latn":"p ke push ko w chahiye, rakha stamp 0 tha, par ab 1 hai. Ruko."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 1 (1)","tone":"bad"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"bad"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"mute"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"mute"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","1"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","bad"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Stopped at","value":"p","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Two leaves, w and x. Both stamps are 0.","hi-Latn":"Do leaves, w aur x. Dono stamps 0 hain."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"main"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"main"}],"edges":[],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["-","-","-","-"]],"tones":[["mute","mute","mute","mute"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"p = w * x = 1. Its push will need w and x, so it notes their stamps 0 and 0.","hi-Latn":"p = w * x = 1. Iske push ko w aur x chahiye, isliye ye unke stamps 0 aur 0 likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"y = tanh(p) = 0.762. Its push needs only y itself, so it notes the stamp of y.","hi-Latn":"y = tanh(p) = 0.762. Iske push ko sirf y chahiye, isliye ye y ka stamp likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"mute"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"mute"},{"from":"x","to":"p","text":"mul","tone":"mute"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Nudge: p goes up by 0.5 in place, to 1.5. Its stamp is now 1.","hi-Latn":"Nudge: p usi jagah 0.5 badhkar 1.5 hua. Uska stamp ab 1 hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1.5 (1)","tone":"third"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"mute"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"mute"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Way back: the stamp of y fits. p gets 1 - y*y = 0.42.","hi-Latn":"Wapsi: y ka stamp milta hai. p ko 1 - y*y = 0.42 milta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1.5 (1)","tone":"good"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"good"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slope of y","value":"1"},{"label":"Slope of p","value":"0.42"}]},{"caption":{"en":"Both stamps fit. w gets 0.84 and x gets 0.21. The nudge of p did no harm.","hi-Latn":"Dono stamps milte hain. w ko 0.84 aur x ko 0.21 milta hai. p ke nudge se kuch nahi bigda."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"good"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"good"},{"id":"p","x":0.5,"y":0.5,"text":"p 1.5 (1)","tone":"good"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"mute"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"},{"from":"p","to":"y","text":"tanh","tone":"mute"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slope of y","value":"1"},{"label":"Slope of p","value":"0.42"},{"label":"Slope of w","value":"0.84"},{"label":"Slope of x","value":"0.21"}]}]},{"frames":[{"caption":{"en":"Two leaves, w and x. Both stamps are 0.","hi-Latn":"Do leaves, w aur x. Dono stamps 0 hain."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"main"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"main"}],"edges":[],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["-","-","-","-"]],"tones":[["mute","mute","mute","mute"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"p = w * x = 1. Its push will need w and x, so it notes their stamps 0 and 0.","hi-Latn":"p = w * x = 1. Iske push ko w aur x chahiye, isliye ye unke stamps 0 aur 0 likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"second"},{"from":"x","to":"p","text":"mul","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"y = tanh(p) = 0.762. Its push needs only y itself, so it notes the stamp of y.","hi-Latn":"y = tanh(p) = 0.762. Iske push ko sirf y chahiye, isliye ye y ka stamp likhta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"mute"},{"id":"y","x":0.88,"y":0.5,"text":"y 0.762 (0)","tone":"main"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"mute"},{"from":"x","to":"p","text":"mul","tone":"mute"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","0"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","good"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Nudge: y goes up by 0.5 in place, to 1.26. Its stamp is now 1.","hi-Latn":"Nudge: y usi jagah 0.5 badhkar 1.26 hua. Uska stamp ab 1 hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"mute"},{"id":"y","x":0.88,"y":0.5,"text":"y 1.26 (1)","tone":"third"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"mute"},{"from":"x","to":"p","text":"mul","tone":"mute"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","1"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","bad"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Slopes","value":"none yet"}]},{"caption":{"en":"Way back: the push of y needs y, kept with stamp 0, but the stamp is 1 now. Stop.","hi-Latn":"Wapsi: y ke push ko y chahiye, rakha stamp 0 tha, par ab 1 hai. Ruko."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.1,"y":0.8,"text":"w 0.5 (0)","tone":"mute"},{"id":"x","x":0.1,"y":0.2,"text":"x 2 (0)","tone":"mute"},{"id":"p","x":0.5,"y":0.5,"text":"p 1 (0)","tone":"mute"},{"id":"y","x":0.88,"y":0.5,"text":"y 1.26 (1)","tone":"bad"}],"edges":[{"from":"w","to":"p","text":"mul","tone":"mute"},{"from":"x","to":"p","text":"mul","tone":"mute"},{"from":"p","to":"y","text":"tanh","tone":"second"}],"title":{"en":"Sheets: value (stamp)","hi-Latn":"Sheets: value (stamp)"}},{"type":"cells","rows":[["p","w","0","0"],["p","x","0","0"],["y","y","0","1"]],"tones":[["mute","mute","second","good"],["mute","mute","second","good"],["mute","mute","second","bad"]],"colNames":["push of","needs","kept","now"],"title":{"en":"Stamps","hi-Latn":"Stamps"}}],"readouts":[{"label":"Stopped at","value":"y","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When is a change in place dangerous for the way back, and how is it noticed?",
+    "back": "Only when an operation still needs the old numbers. Each sheet counts its changes in a stamp. An operation notes the stamps of the pages it keeps (tanh and exp keep their own result) and compares them before its push."
+  },
+  "related": [
+    "ml-cut-the-ledger-line",
+    "ml-ledger-order-first",
+    "ml-sheet-matmul-push"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo page jis par kisi ne likh diya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `n m` se shuru hota hai: ek sheet mein kitne numbers, aur tape ki kitni lines. Phir upar jaisi `m` lines hain; `leaf` ke baad uske `n` numbers aate hain. Driver tumhe ye tuples ki tarah deta hai: `(\"leaf\", array)`, `(\"mul\", i, j)`, `(\"tanh\", i)`, `(\"nudge\", i, c)`, aur aise hi.",
+      "output_format": "Har case ke liye ya to ek line `stale k i`, ya har leaf ke liye ek line jisme uske `n` slopes hain, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`, `1 ≤ n ≤ 10000`, `1 ≤ m ≤ 900`\n- `W ≤ 10000000`, jahan `W` saare cases mein `n` guna `m` ka sum hai\n- `-3 ≤ v ≤ 3` leaf ya nudge ke har number `v` ke liye, zyada se zyada 2 decimals\n- Saari values aur slopes -1000000 aur 1000000 ke beech rehte hain\n- Tape ki pehli line `leaf` hai, aur koi line sirf usse pehle bani sheets ka number leti hai",
+      "statement_rules": {
+        "output_when_empty": "Har tape mein kam se kam ek leaf hai; akeli leaf ka slope har cell mein 1 hai.",
+        "ties": "Sheet number ke ghatte kram mein pehla stale push; `mul` ke andar pehla input.",
+        "floating": "Slopes 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Badla hua page apne aap mein koi pareshani nahi hai. Har push se bas ye poochho: main kaunse pages padhta hoon, aur mere chalne ke baad kya wo badle?",
+        "Jab operation chale, to jo page wo rakhta hai uska number aur us waqt ka stamp likh lo. `tanh` kaunsa page likhta hai?",
+        "Wapas aate waqt aakhri sheet par nishaan lagao ki wo hissa le rahi hai. Bina nishaan ki sheet chhod do, stale ho ya nahi; nishaan wali pehle apne notes jaanchti hai, phir apne inputs par nishaan lagati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stamps mat rakho: har nudge ki tape line yaad rakho, aur har push se pehle dekho ki jo page wo padhta hai wo operation ke baad ki kisi line par nudge hua ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sheet ke badlaav gino, operation jo page rakhta hai uske saath ginti likho, aur push se pehle dono ko milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein sheet 2 ko sheet 1 ke purane numbers chahiye, jo `mul` ke baad nudge hui. Case 2 mein nudge product par hi lagta hai, jo kisi push ko nahi chahiye: sheet 0 ko `add` se 1 aur `mul` se 1 ya -1 milta hai, sheet 1 ko 2 aur 3."
+            },
+            {
+              "explanation": "Case 1 mein `mul` nudge ke baad chala, wo theek hai, par `exp` ne apna hi result rakha tha, aur wahi badal gaya. Case 2 mein badla hua `exp` hissa hi nahi leta. Square hote waqt sheet 0, 3 hai, isliye uska slope 3 + 3 = 6 hai; sheet 1 ko 0 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar sheets ka chhota network, w aur x ka product p aur p ka tanh y, har sheet ke stamp ke saath. Nudge tumhare chune hue waqt par ek sheet ko badalta hai; wapas aate waqt har push apna rakha stamp abhi ke stamp se milata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Usi jagah kiya hua badlaav wapsi ke liye kab khatarnak hai, aur pata kaise chalta hai?",
+        "back": "Sirf tab jab kisi operation ko abhi purane numbers chahiye. Har sheet apne badlaav ek stamp mein ginti hai. Operation jo pages rakhta hai unke stamps likhta hai (tanh aur exp apna hi result rakhte hain) aur push se pehle milata hai."
+      }
+    }
+  }
+}

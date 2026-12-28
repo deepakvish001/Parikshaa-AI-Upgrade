@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-yes-no-loss-from-logit",
+  "version": 1,
+  "title": "Very sure and very wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1160,
+  "tags": {
+    "topics": [
+      "numpy",
+      "loss-functions",
+      "classification"
+    ],
+    "patterns": [
+      "log-sum-exp",
+      "numerical-stability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of binary cross-entropy worked out safely from logits with a weight for the positive class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Loss functions",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `yes_weight`; then the `n` logits; then the `n` labels.",
+  "output_format": "For every case two lines with 6 decimals: the `n` losses, then their mean. A difference up to `0.000001` is accepted, absolute or relative.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ logit ≤ 1000, at most 3 decimals`\n- `0.1 ≤ yes_weight ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "yes_weight",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "logit",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pot.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative. nan and inf are never right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-the-chance.py"
+      },
+      "expect": "WA",
+      "why": "Works out the chance first and keeps it away from 0 and 1 by a tiny number, so no loss can pass about 27.6."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weight-on-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the losses of the pots that did not crack by the weight as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-the-weights.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the sum of the weights, but this loss asks for the mean over the n rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-one-plus-exp.py"
+      },
+      "expect": "WA",
+      "why": "Has the right formula but lets exp overflow, so a logit of 1000 gives inf."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3\n0 0 1000 -1000\n1 0 1 1\n",
+          "expected": "2.079442 0.693147 0.000000 3000.000000\n750.693147\n",
+          "explanation": "At logit 0 the chance is one half, so the loss is log 2 = 0.693147, three times that for a cracked pot. The third pot was a sure and right yes. The last was a sure and wrong no: 1000 times 3."
+        },
+        {
+          "input": "1\n2 5\n2 2\n0 1\n",
+          "expected": "2.126928 0.634640\n1.380784\n",
+          "explanation": "The chance of a crack is 0.880797. The pot that did not crack costs -log(0.119203) = 2.126928, and the cracked one costs 5 times 0.126928."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.5\n1\n",
+          "note": "one cracked pot, no weight to speak of"
+        },
+        {
+          "input": "1\n1 7\n0.5\n0\n",
+          "note": "one pot that did not crack"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 100\n1000 1000 -1000 -1000\n1 0 1 0\n",
+          "note": "the largest logits, right and wrong"
+        },
+        {
+          "input": "1\n4 0.1\n3 -3 3 -3\n1 1 0 0\n",
+          "note": "the smallest weight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1\n36 37 38 -36 -37 -38\n0 0 0 1 1 1\n",
+          "note": "logits where 1 - p is rounded to 0 but the loss is not yet large"
+        },
+        {
+          "input": "1\n6 2\n709 710 711 -709 -710 -711\n0 0 0 1 1 1\n",
+          "note": "around the point where exp overflows"
+        },
+        {
+          "input": "1\n3 4\n1 -1 0\n1 1 1\n",
+          "note": "all pots cracked: a mean over weights would lose the weight"
+        },
+        {
+          "input": "1\n3 40\n1 -1 0\n0 0 0\n",
+          "note": "no pot cracked: the weight must not matter"
+        },
+        {
+          "input": "1\n4 9\n50 -50 800 -800\n1 0 1 0\n",
+          "note": "sure and right everywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "calm"
+        ],
+        [
+          12,
+          30,
+          6,
+          "mid"
+        ],
+        [
+          13,
+          30,
+          6,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          10,
+          "calm"
+        ],
+        [
+          15,
+          40,
+          10,
+          "huge"
+        ],
+        [
+          16,
+          60,
+          3,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          300,
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Put the formula of $p$ into $-\\log(p)$ on paper. What is left after the minus sign goes in?",
+    "$-\\log(p) = \\log(1 + \\exp(-z))$ and $-\\log(1 - p) = \\log(1 + \\exp(z))$: the same function, with the sign of $z$ turned.",
+    "When the power is large, take it out of the log: $\\log(1 + \\exp(a)) = a + \\log(1 + \\exp(-a))$. NumPy also has a function that adds two numbers given by their logs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Follow the formula as it stands, but with 60-digit decimal numbers that can hold even exp(1000), one pot at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Join the log and the chance on paper into log(1 + exp(a)) and let NumPy work that out from the logs, without ever forming a huge number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two loss curves over the logit, one for a pot that cracked and one for a pot that did not. A point slides from a sure no to a sure yes on both curves, and bars show the chance of each answer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"weight","kind":"choice","label":{"en":"Weight of cracked pots","hi-Latn":"Crack hue pots ka weight"},"values":["1","2","3"],"start":0}],"marks":[{"type":"line","points":[[-6.4,6.402],[-6.08,6.082],[-5.76,5.763],[-5.44,5.444],[-5.12,5.126],[-4.8,4.808],[-4.48,4.491],[-4.16,4.175],[-3.84,3.861],[-3.52,3.549],[-3.2,3.24],[-2.88,2.935],[-2.56,2.634],[-2.24,2.341],[-1.92,2.057],[-1.6,1.784],[-1.28,1.525],[-0.96,1.284],[-0.64,1.063],[-0.32,0.8659],[0,0.6931],[0.32,0.5459],[0.64,0.4235],[0.96,0.3242],[1.28,0.2453],[1.6,0.1839],[1.92,0.1368],[2.24,0.1012],[2.56,0.07446],[2.88,0.05462],[3.2,0.03995],[3.52,0.02917],[3.84,0.02127],[4.16,0.01549],[4.48,0.01127],[4.8,0.008196],[5.12,0.005958],[5.44,0.00433],[5.76,0.003146],[6.08,0.002286],[6.4,0.00166]],"tone":"main"},{"type":"line","points":[[-6.4,0.00166],[-6.08,0.002286],[-5.76,0.003146],[-5.44,0.00433],[-5.12,0.005958],[-4.8,0.008196],[-4.48,0.01127],[-4.16,0.01549],[-3.84,0.02127],[-3.52,0.02917],[-3.2,0.03995],[-2.88,0.05462],[-2.56,0.07446],[-2.24,0.1012],[-1.92,0.1368],[-1.6,0.1839],[-1.28,0.2453],[-0.96,0.3242],[-0.64,0.4235],[-0.32,0.5459],[0,0.6931],[0.32,0.8659],[0.64,1.063],[0.96,1.284],[1.28,1.525],[1.6,1.784],[1.92,2.057],[2.24,2.341],[2.56,2.634],[2.88,2.935],[3.2,3.24],[3.52,3.549],[3.84,3.861],[4.16,4.175],[4.48,4.491],[4.8,4.808],[5.12,5.126],[5.44,5.444],[5.76,5.763],[6.08,6.082],[6.4,6.402]],"tone":"second","dashed":true},{"type":"dots","points":[[-6,6.002]],"tone":"main","big":true},{"type":"dots","points":[[-6,0.002476]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-5,5.007]],"tone":"main","big":true},{"type":"dots","points":[[-5,0.006715]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-4,4.018]],"tone":"main","big":true},{"type":"dots","points":[[-4,0.01815]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-3,3.049]],"tone":"main","big":true},{"type":"dots","points":[[-3,0.04859]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-2,2.127]],"tone":"main","big":true},{"type":"dots","points":[[-2,0.1269]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1,1.313]],"tone":"main","big":true},{"type":"dots","points":[[-1,0.3133]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.6931]],"tone":"main","big":true},{"type":"dots","points":[[0,0.6931]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,0.3133]],"tone":"main","big":true},{"type":"dots","points":[[1,1.313]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,0.1269]],"tone":"main","big":true},{"type":"dots","points":[[2,2.127]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,0.04859]],"tone":"main","big":true},{"type":"dots","points":[[3,3.049]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[4,0.01815]],"tone":"main","big":true},{"type":"dots","points":[[4,4.018]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,0.006715]],"tone":"main","big":true},{"type":"dots","points":[[5,5.007]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[6,0.002476]],"tone":"main","big":true},{"type":"dots","points":[[6,6.002]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[-6.4,12.8],[-6.08,12.16],[-5.76,11.53],[-5.44,10.89],[-5.12,10.25],[-4.8,9.616],[-4.48,8.983],[-4.16,8.351],[-3.84,7.723],[-3.52,7.098],[-3.2,6.48],[-2.88,5.869],[-2.56,5.269],[-2.24,4.682],[-1.92,4.114],[-1.6,3.568],[-1.28,3.051],[-0.96,2.568],[-0.64,2.127],[-0.32,1.732],[0,1.386],[0.32,1.092],[0.64,0.847],[0.96,0.6484],[1.28,0.4907],[1.6,0.3678],[1.92,0.2736],[2.24,0.2023],[2.56,0.1489],[2.88,0.1092],[3.2,0.07991],[3.52,0.05834],[3.84,0.04253],[4.16,0.03097],[4.48,0.02254],[4.8,0.01639],[5.12,0.01192],[5.44,0.00866],[5.76,0.006292],[6.08,0.004571],[6.4,0.00332]],"tone":"main"},{"type":"dots","points":[[-6,12]],"tone":"main","big":true},{"type":"dots","points":[[-5,10.01]],"tone":"main","big":true},{"type":"dots","points":[[-4,8.036]],"tone":"main","big":true},{"type":"dots","points":[[-3,6.097]],"tone":"main","big":true},{"type":"dots","points":[[-2,4.254]],"tone":"main","big":true},{"type":"dots","points":[[-1,2.627]],"tone":"main","big":true},{"type":"dots","points":[[0,1.386]],"tone":"main","big":true},{"type":"dots","points":[[1,0.6265]],"tone":"main","big":true},{"type":"dots","points":[[2,0.2539]],"tone":"main","big":true},{"type":"dots","points":[[3,0.09717]],"tone":"main","big":true},{"type":"dots","points":[[4,0.0363]],"tone":"main","big":true},{"type":"dots","points":[[5,0.01343]],"tone":"main","big":true},{"type":"dots","points":[[6,0.004951]],"tone":"main","big":true},{"type":"line","points":[[-6.4,19.2],[-6.08,18.25],[-5.76,17.29],[-5.44,16.33],[-5.12,15.38],[-4.8,14.42],[-4.48,13.47],[-4.16,12.53],[-3.84,11.58],[-3.52,10.65],[-3.2,9.72],[-2.88,8.804],[-2.56,7.903],[-2.24,7.023],[-1.92,6.17],[-1.6,5.352],[-1.28,4.576],[-0.96,3.853],[-0.64,3.19],[-0.32,2.598],[0,2.079],[0.32,1.638],[0.64,1.27],[0.96,0.9725],[1.28,0.736],[1.6,0.5517],[1.92,0.4104],[2.24,0.3035],[2.56,0.2234],[2.88,0.1638],[3.2,0.1199],[3.52,0.08751],[3.84,0.0638],[4.16,0.04646],[4.48,0.03381],[4.8,0.02459],[5.12,0.01787],[5.44,0.01299],[5.76,0.009438],[6.08,0.006857],[6.4,0.004981]],"tone":"main"},{"type":"dots","points":[[-6,18.01]],"tone":"main","big":true},{"type":"dots","points":[[-5,15.02]],"tone":"main","big":true},{"type":"dots","points":[[-4,12.05]],"tone":"main","big":true},{"type":"dots","points":[[-3,9.146]],"tone":"main","big":true},{"type":"dots","points":[[-2,6.381]],"tone":"main","big":true},{"type":"dots","points":[[-1,3.94]],"tone":"main","big":true},{"type":"dots","points":[[0,2.079]],"tone":"main","big":true},{"type":"dots","points":[[1,0.9398]],"tone":"main","big":true},{"type":"dots","points":[[2,0.3808]],"tone":"main","big":true},{"type":"dots","points":[[3,0.1458]],"tone":"main","big":true},{"type":"dots","points":[[4,0.05445]],"tone":"main","big":true},{"type":"dots","points":[[5,0.02015]],"tone":"main","big":true},{"type":"dots","points":[[6,0.007427]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Logit -6 gives a crack the chance 0.0025. If it cracked the loss is 6.00, if not 0.00.","hi-Latn":"Logit -6 crack ko 0.0025 chance deta hai. Crack hua to loss 6.00, nahi hua to 0.00."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,2,3],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.002473,0.9975],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"6.002","tone":"main"},{"label":"Loss if not","value":"0.002","tone":"second"}]},{"caption":{"en":"Logit -5 gives a crack the chance 0.0067. If it cracked the loss is 5.01, if not 0.01.","hi-Latn":"Logit -5 crack ko 0.0067 chance deta hai. Crack hua to loss 5.01, nahi hua to 0.01."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,4,5],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.006693,0.9933],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"5.007","tone":"main"},{"label":"Loss if not","value":"0.007","tone":"second"}]},{"caption":{"en":"Logit -4 gives a crack the chance 0.0180. If it cracked the loss is 4.02, if not 0.02.","hi-Latn":"Logit -4 crack ko 0.0180 chance deta hai. Crack hua to loss 4.02, nahi hua to 0.02."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,6,7],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.01799,0.982],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"4.018","tone":"main"},{"label":"Loss if not","value":"0.018","tone":"second"}]},{"caption":{"en":"Logit -3 gives a crack the chance 0.0474. If it cracked the loss is 3.05, if not 0.05.","hi-Latn":"Logit -3 crack ko 0.0474 chance deta hai. Crack hua to loss 3.05, nahi hua to 0.05."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,8,9],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.04743,0.9526],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"3.049","tone":"main"},{"label":"Loss if not","value":"0.049","tone":"second"}]},{"caption":{"en":"Logit -2 gives a crack the chance 0.1192. If it cracked the loss is 2.13, if not 0.13.","hi-Latn":"Logit -2 crack ko 0.1192 chance deta hai. Crack hua to loss 2.13, nahi hua to 0.13."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,10,11],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.1192,0.8808],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"2.127","tone":"main"},{"label":"Loss if not","value":"0.127","tone":"second"}]},{"caption":{"en":"Logit -1 gives a crack the chance 0.2689. If it cracked the loss is 1.31, if not 0.31.","hi-Latn":"Logit -1 crack ko 0.2689 chance deta hai. Crack hua to loss 1.31, nahi hua to 0.31."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,12,13],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.2689,0.7311],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"1.313","tone":"main"},{"label":"Loss if not","value":"0.313","tone":"second"}]},{"caption":{"en":"Logit 0 gives a crack the chance 0.5000. If it cracked the loss is 0.69, if not 0.69.","hi-Latn":"Logit 0 crack ko 0.5000 chance deta hai. Crack hua to loss 0.69, nahi hua to 0.69."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,14,15],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.693","tone":"main"},{"label":"Loss if not","value":"0.693","tone":"second"}]},{"caption":{"en":"Logit 1 gives a crack the chance 0.7311. If it cracked the loss is 0.31, if not 1.31.","hi-Latn":"Logit 1 crack ko 0.7311 chance deta hai. Crack hua to loss 0.31, nahi hua to 1.31."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,16,17],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.7311,0.2689],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.313","tone":"main"},{"label":"Loss if not","value":"1.313","tone":"second"}]},{"caption":{"en":"Logit 2 gives a crack the chance 0.8808. If it cracked the loss is 0.13, if not 2.13.","hi-Latn":"Logit 2 crack ko 0.8808 chance deta hai. Crack hua to loss 0.13, nahi hua to 2.13."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,18,19],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.8808,0.1192],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.127","tone":"main"},{"label":"Loss if not","value":"2.127","tone":"second"}]},{"caption":{"en":"Logit 3 gives a crack the chance 0.9526. If it cracked the loss is 0.05, if not 3.05.","hi-Latn":"Logit 3 crack ko 0.9526 chance deta hai. Crack hua to loss 0.05, nahi hua to 3.05."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,20,21],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9526,0.04743],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.049","tone":"main"},{"label":"Loss if not","value":"3.049","tone":"second"}]},{"caption":{"en":"Logit 4 gives a crack the chance 0.9820. If it cracked the loss is 0.02, if not 4.02.","hi-Latn":"Logit 4 crack ko 0.9820 chance deta hai. Crack hua to loss 0.02, nahi hua to 4.02."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,22,23],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.982,0.01799],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.018","tone":"main"},{"label":"Loss if not","value":"4.018","tone":"second"}]},{"caption":{"en":"Logit 5 gives a crack the chance 0.9933. If it cracked the loss is 0.01, if not 5.01.","hi-Latn":"Logit 5 crack ko 0.9933 chance deta hai. Crack hua to loss 0.01, nahi hua to 5.01."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,24,25],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9933,0.006693],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.007","tone":"main"},{"label":"Loss if not","value":"5.007","tone":"second"}]},{"caption":{"en":"Logit 6 gives a crack the chance 0.9975. If it cracked the loss is 0.00, if not 6.00.","hi-Latn":"Logit 6 crack ko 0.9975 chance deta hai. Crack hua to loss 0.00, nahi hua to 6.00."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[0,1,26,27],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9975,0.002473],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.002","tone":"main"},{"label":"Loss if not","value":"6.002","tone":"second"}]}]},{"frames":[{"caption":{"en":"Logit -6 gives a crack the chance 0.0025. If it cracked the loss is 12.00, if not 0.00.","hi-Latn":"Logit -6 crack ko 0.0025 chance deta hai. Crack hua to loss 12.00, nahi hua to 0.00."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,29,3],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.002473,0.9975],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"12.005","tone":"main"},{"label":"Loss if not","value":"0.002","tone":"second"}]},{"caption":{"en":"Logit -5 gives a crack the chance 0.0067. If it cracked the loss is 10.01, if not 0.01.","hi-Latn":"Logit -5 crack ko 0.0067 chance deta hai. Crack hua to loss 10.01, nahi hua to 0.01."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,30,5],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.006693,0.9933],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"10.013","tone":"main"},{"label":"Loss if not","value":"0.007","tone":"second"}]},{"caption":{"en":"Logit -4 gives a crack the chance 0.0180. If it cracked the loss is 8.04, if not 0.02.","hi-Latn":"Logit -4 crack ko 0.0180 chance deta hai. Crack hua to loss 8.04, nahi hua to 0.02."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,31,7],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.01799,0.982],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"8.036","tone":"main"},{"label":"Loss if not","value":"0.018","tone":"second"}]},{"caption":{"en":"Logit -3 gives a crack the chance 0.0474. If it cracked the loss is 6.10, if not 0.05.","hi-Latn":"Logit -3 crack ko 0.0474 chance deta hai. Crack hua to loss 6.10, nahi hua to 0.05."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,32,9],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.04743,0.9526],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"6.097","tone":"main"},{"label":"Loss if not","value":"0.049","tone":"second"}]},{"caption":{"en":"Logit -2 gives a crack the chance 0.1192. If it cracked the loss is 4.25, if not 0.13.","hi-Latn":"Logit -2 crack ko 0.1192 chance deta hai. Crack hua to loss 4.25, nahi hua to 0.13."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,33,11],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.1192,0.8808],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"4.254","tone":"main"},{"label":"Loss if not","value":"0.127","tone":"second"}]},{"caption":{"en":"Logit -1 gives a crack the chance 0.2689. If it cracked the loss is 2.63, if not 0.31.","hi-Latn":"Logit -1 crack ko 0.2689 chance deta hai. Crack hua to loss 2.63, nahi hua to 0.31."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,34,13],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.2689,0.7311],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"2.627","tone":"main"},{"label":"Loss if not","value":"0.313","tone":"second"}]},{"caption":{"en":"Logit 0 gives a crack the chance 0.5000. If it cracked the loss is 1.39, if not 0.69.","hi-Latn":"Logit 0 crack ko 0.5000 chance deta hai. Crack hua to loss 1.39, nahi hua to 0.69."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,35,15],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"1.386","tone":"main"},{"label":"Loss if not","value":"0.693","tone":"second"}]},{"caption":{"en":"Logit 1 gives a crack the chance 0.7311. If it cracked the loss is 0.63, if not 1.31.","hi-Latn":"Logit 1 crack ko 0.7311 chance deta hai. Crack hua to loss 0.63, nahi hua to 1.31."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,36,17],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.7311,0.2689],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.627","tone":"main"},{"label":"Loss if not","value":"1.313","tone":"second"}]},{"caption":{"en":"Logit 2 gives a crack the chance 0.8808. If it cracked the loss is 0.25, if not 2.13.","hi-Latn":"Logit 2 crack ko 0.8808 chance deta hai. Crack hua to loss 0.25, nahi hua to 2.13."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,37,19],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.8808,0.1192],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.254","tone":"main"},{"label":"Loss if not","value":"2.127","tone":"second"}]},{"caption":{"en":"Logit 3 gives a crack the chance 0.9526. If it cracked the loss is 0.10, if not 3.05.","hi-Latn":"Logit 3 crack ko 0.9526 chance deta hai. Crack hua to loss 0.10, nahi hua to 3.05."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,38,21],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9526,0.04743],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.097","tone":"main"},{"label":"Loss if not","value":"3.049","tone":"second"}]},{"caption":{"en":"Logit 4 gives a crack the chance 0.9820. If it cracked the loss is 0.04, if not 4.02.","hi-Latn":"Logit 4 crack ko 0.9820 chance deta hai. Crack hua to loss 0.04, nahi hua to 4.02."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,39,23],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.982,0.01799],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.036","tone":"main"},{"label":"Loss if not","value":"4.018","tone":"second"}]},{"caption":{"en":"Logit 5 gives a crack the chance 0.9933. If it cracked the loss is 0.01, if not 5.01.","hi-Latn":"Logit 5 crack ko 0.9933 chance deta hai. Crack hua to loss 0.01, nahi hua to 5.01."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,40,25],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9933,0.006693],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.013","tone":"main"},{"label":"Loss if not","value":"5.007","tone":"second"}]},{"caption":{"en":"Logit 6 gives a crack the chance 0.9975. If it cracked the loss is 0.00, if not 6.00.","hi-Latn":"Logit 6 crack ko 0.9975 chance deta hai. Crack hua to loss 0.00, nahi hua to 6.00."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[28,1,41,27],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9975,0.002473],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.005","tone":"main"},{"label":"Loss if not","value":"6.002","tone":"second"}]}]},{"frames":[{"caption":{"en":"Logit -6 gives a crack the chance 0.0025. If it cracked the loss is 18.01, if not 0.00.","hi-Latn":"Logit -6 crack ko 0.0025 chance deta hai. Crack hua to loss 18.01, nahi hua to 0.00."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,43,3],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.002473,0.9975],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"18.007","tone":"main"},{"label":"Loss if not","value":"0.002","tone":"second"}]},{"caption":{"en":"Logit -5 gives a crack the chance 0.0067. If it cracked the loss is 15.02, if not 0.01.","hi-Latn":"Logit -5 crack ko 0.0067 chance deta hai. Crack hua to loss 15.02, nahi hua to 0.01."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,44,5],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.006693,0.9933],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"15.020","tone":"main"},{"label":"Loss if not","value":"0.007","tone":"second"}]},{"caption":{"en":"Logit -4 gives a crack the chance 0.0180. If it cracked the loss is 12.05, if not 0.02.","hi-Latn":"Logit -4 crack ko 0.0180 chance deta hai. Crack hua to loss 12.05, nahi hua to 0.02."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,45,7],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.01799,0.982],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"12.054","tone":"main"},{"label":"Loss if not","value":"0.018","tone":"second"}]},{"caption":{"en":"Logit -3 gives a crack the chance 0.0474. If it cracked the loss is 9.15, if not 0.05.","hi-Latn":"Logit -3 crack ko 0.0474 chance deta hai. Crack hua to loss 9.15, nahi hua to 0.05."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,46,9],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.04743,0.9526],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"9.146","tone":"main"},{"label":"Loss if not","value":"0.049","tone":"second"}]},{"caption":{"en":"Logit -2 gives a crack the chance 0.1192. If it cracked the loss is 6.38, if not 0.13.","hi-Latn":"Logit -2 crack ko 0.1192 chance deta hai. Crack hua to loss 6.38, nahi hua to 0.13."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,47,11],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.1192,0.8808],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"6.381","tone":"main"},{"label":"Loss if not","value":"0.127","tone":"second"}]},{"caption":{"en":"Logit -1 gives a crack the chance 0.2689. If it cracked the loss is 3.94, if not 0.31.","hi-Latn":"Logit -1 crack ko 0.2689 chance deta hai. Crack hua to loss 3.94, nahi hua to 0.31."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,48,13],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.2689,0.7311],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"3.940","tone":"main"},{"label":"Loss if not","value":"0.313","tone":"second"}]},{"caption":{"en":"Logit 0 gives a crack the chance 0.5000. If it cracked the loss is 2.08, if not 0.69.","hi-Latn":"Logit 0 crack ko 0.5000 chance deta hai. Crack hua to loss 2.08, nahi hua to 0.69."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,49,15],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"2.079","tone":"main"},{"label":"Loss if not","value":"0.693","tone":"second"}]},{"caption":{"en":"Logit 1 gives a crack the chance 0.7311. If it cracked the loss is 0.94, if not 1.31.","hi-Latn":"Logit 1 crack ko 0.7311 chance deta hai. Crack hua to loss 0.94, nahi hua to 1.31."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,50,17],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.7311,0.2689],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.940","tone":"main"},{"label":"Loss if not","value":"1.313","tone":"second"}]},{"caption":{"en":"Logit 2 gives a crack the chance 0.8808. If it cracked the loss is 0.38, if not 2.13.","hi-Latn":"Logit 2 crack ko 0.8808 chance deta hai. Crack hua to loss 0.38, nahi hua to 2.13."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,51,19],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.8808,0.1192],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.381","tone":"main"},{"label":"Loss if not","value":"2.127","tone":"second"}]},{"caption":{"en":"Logit 3 gives a crack the chance 0.9526. If it cracked the loss is 0.15, if not 3.05.","hi-Latn":"Logit 3 crack ko 0.9526 chance deta hai. Crack hua to loss 0.15, nahi hua to 3.05."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,52,21],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9526,0.04743],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.146","tone":"main"},{"label":"Loss if not","value":"3.049","tone":"second"}]},{"caption":{"en":"Logit 4 gives a crack the chance 0.9820. If it cracked the loss is 0.05, if not 4.02.","hi-Latn":"Logit 4 crack ko 0.9820 chance deta hai. Crack hua to loss 0.05, nahi hua to 4.02."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,53,23],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.982,0.01799],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.054","tone":"main"},{"label":"Loss if not","value":"4.018","tone":"second"}]},{"caption":{"en":"Logit 5 gives a crack the chance 0.9933. If it cracked the loss is 0.02, if not 5.01.","hi-Latn":"Logit 5 crack ko 0.9933 chance deta hai. Crack hua to loss 0.02, nahi hua to 5.01."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,54,25],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9933,0.006693],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.020","tone":"main"},{"label":"Loss if not","value":"5.007","tone":"second"}]},{"caption":{"en":"Logit 6 gives a crack the chance 0.9975. If it cracked the loss is 0.01, if not 6.00.","hi-Latn":"Logit 6 crack ko 0.9975 chance deta hai. Crack hua to loss 0.01, nahi hua to 6.00."},"panels":[{"type":"plot","x":[-6.5,6.5],"y":[0,20],"marks":[42,1,55,27],"xLabel":"logit z","yLabel":"loss","title":{"en":"Solid: it cracked, dashed: it did not","hi-Latn":"Solid: crack hua, dashed: nahi hua"}},{"type":"bars","names":["crack","no crack"],"values":[0.9975,0.002473],"range":[0,1],"tones":["main","second"],"title":{"en":"Chance given by the model","hi-Latn":"Model ka diya chance"}}],"readouts":[{"label":"Loss if cracked","value":"0.007","tone":"main"},{"label":"Loss if not","value":"6.002","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you work out the yes or no loss from a logit without overflow?",
+    "back": "Join log and sigmoid on paper: log(1 + exp(-z)) for a yes, log(1 + exp(z)) for a no. Work that out with a log-add function, never through p."
+  },
+  "related": [
+    "ml-square-or-plain-miss",
+    "ml-class-loss-skip-the-blanks",
+    "ml-loss-that-eyes-hard-ones",
+    "ml-own-op-own-push"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pakka yakeen, par bilkul galat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `yes_weight`; phir `n` logits; phir `n` labels.",
+      "output_format": "Har case ke liye do lines, 6 decimals ke saath: `n` losses, phir unka mean. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ logit ≤ 1000, at most 3 decimals`\n- `0.1 ≤ yes_weight ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pot hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative. nan aur inf kabhi sahi nahi hain."
+      },
+      "hints": [
+        "Kaagaz par $p$ ka formula $-\\log(p)$ mein daalo. Minus sign andar jaane ke baad kya bachta hai?",
+        "$-\\log(p) = \\log(1 + \\exp(-z))$ aur $-\\log(1 - p) = \\log(1 + \\exp(z))$: function ek hi hai, bas $z$ ka sign ulta hai.",
+        "Power badi ho to use log se baahar nikaalo: $\\log(1 + \\exp(a)) = a + \\log(1 + \\exp(-a))$. NumPy mein ek function bhi hai jo do numbers ko unke logs se jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Formula ko jaisa hai waisa hi chalao, lekin 60 digit ke decimal numbers mein jo exp(1000) bhi rakh sakte hain, ek ek pot karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log aur chance ko kaagaz par jodkar log(1 + exp(a)) banao aur NumPy se use logs ke zariye nikalwao, bina koi bahut bada number banaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Logit 0 par chance aadha hai, isliye loss log 2 = 0.693147 hai, aur crack hue pot ke liye uska teen guna. Teesra pot pakka aur sahi haan tha. Aakhri pakka aur galat nahi tha: 1000 guna 3."
+            },
+            {
+              "explanation": "Crack ka chance 0.880797 hai. Jo pot crack nahi hua uski cost -log(0.119203) = 2.126928 hai, aur crack hue pot ki 5 guna 0.126928."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Logit par do loss curves, ek crack hue pot ke liye aur ek theek pot ke liye. Dono curves par ek point \"pakka nahi\" se \"pakka haan\" tak chalta hai, aur bars dono jawabon ka chance dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Logit se haan ya na wala loss bina overflow ke kaise nikaalte hain?",
+        "back": "Kaagaz par log aur sigmoid ko jodo: haan ke liye log(1 + exp(-z)), na ke liye log(1 + exp(z)). Ise log-add function se nikaalo, p ke raaste kabhi nahi."
+      }
+    }
+  }
+}

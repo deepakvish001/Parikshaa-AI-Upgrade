@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-miss-that-bends-straight",
+  "version": 1,
+  "title": "Gentle near zero, straight far away",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "loss-functions",
+      "regression"
+    ],
+    "patterns": [
+      "piecewise-function",
+      "clipping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the Huber loss and its slope, with a limit for every item.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Loss functions",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`; then the `n` guesses; then the `n` targets; then the `n` limits.",
+  "output_format": "For every case two lines with 8 decimals: the mean loss, then the `n` slopes. A difference up to `0.000001` is accepted, absolute or relative.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ guess, target ≤ 1000, at most 2 decimals`\n- `0.01 ≤ limit ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "guess",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "target",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.01"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one item.",
+    "ties": "At a miss equal to the limit both rules give the same cost and the same slope.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-without-the-shift.py"
+      },
+      "expect": "WA",
+      "why": "Uses limit times the size for the far part, so the cost jumps at the limit instead of joining the bowl."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-of-one-item.py"
+      },
+      "expect": "WA",
+      "why": "Returns the slope of each item's own cost and forgets that the mean divides it by n."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-far-slope-is-one.py"
+      },
+      "expect": "WA",
+      "why": "Takes the sign of the miss as the slope of the straight part, which is right only when the limit is 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-limit-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses one limit for the whole batch although every item has its own."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n2.5 1 7 4\n2 3 4 3\n1 1 2 1\n",
+          "expected": "1.53125000\n0.12500000 -0.25000000 0.50000000 0.25000000\n",
+          "explanation": "The misses are 0.5, -2, 3 and 1. The costs are 0.125, 1.5, 4 and 0.5, whose mean is 6.125 / 4. The slopes 0.5, -1, 2 and 1 are shared by 4."
+        },
+        {
+          "input": "2\n1\n10\n0\n10\n2\n0 0\n10 0\n0.5 3\n",
+          "expected": "50.00000000\n10.00000000\n2.43750000\n-0.25000000 0.00000000\n",
+          "explanation": "In case 1 the miss is equal to the limit, so both rules give 50. In case 2 the miss is -10 with limit 0.5: the cost is 0.5 times 9.75, that is 4.875, and the mean halves it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n3\n2.5\n2\n",
+          "note": "one item inside the limit"
+        },
+        {
+          "input": "1\n1\n-8\n2\n3\n",
+          "note": "one item far on the left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000 -1000 1000 -1000\n-1000 1000 -1000 1000\n0.01 0.01 100 100\n",
+          "note": "the largest misses with the smallest and the largest limit"
+        },
+        {
+          "input": "1\n6\n2 -2 1.99 -1.99 2.01 -2.01\n0 0 0 0 0 0\n2 2 2 2 2 2\n",
+          "note": "misses exactly at the limit, just inside and just outside"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n4 -5 0\n4 -5 0\n1 2 3\n",
+          "note": "no miss at all"
+        },
+        {
+          "input": "1\n5\n6 6 6 6 6\n0 0 0 0 0\n0.5 2 5 6 50\n",
+          "note": "the same miss under different limits"
+        },
+        {
+          "input": "1\n4\n3 -3 7 -7\n0 0 0 0\n90 1 2 4\n",
+          "note": "the first limit is not like the others"
+        },
+        {
+          "input": "2\n3\n5 -5 0.3\n0 0 0\n1 1 1\n3\n5 -5 0.3\n0 0 0\n4 4 4\n",
+          "note": "limit 1 everywhere: a slope of plus or minus one is right here, then limit 4 where it is not"
+        },
+        {
+          "input": "1\n4\n0.4 -0.4 0.05 -0.9\n0 0 0 0\n0.1 0.2 0.3 0.4\n",
+          "note": "limits under 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "edge"
+        ],
+        [
+          13,
+          30,
+          6,
+          "far"
+        ],
+        [
+          14,
+          30,
+          6,
+          "near"
+        ],
+        [
+          15,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "edge"
+        ],
+        [
+          32,
+          60,
+          300,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out both costs for every item. Which array of yes and no tells you the one to keep?",
+    "The slope of $e^2 / 2$ is $e$. The straight part climbs by the limit for each unit, to the right or to the left.",
+    "So one item's slope is its miss, held between minus the limit and plus the limit. The mean shares it by `n`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Go item by item with an if for each of the three pieces: left line, bowl in the middle, right line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Work out the bowl and the line for all items at once, pick one with a mask, and get the slope by holding the miss between the two limits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The cost as a curve that is a bowl in the middle and a straight line outside the limit, with a point moving from left to right and its tangent. A second plot shows the slope, which stops growing at the limit.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"choice","label":{"en":"Limit","hi-Latn":"Limit"},"values":["1","2.5"],"start":1}],"marks":[{"type":"rects","boxes":[[-1,-2,1,10.5]],"tone":"mute"},{"type":"line","points":[[-4.2,8.82],[-3.9,7.605],[-3.6,6.48],[-3.3,5.445],[-3,4.5],[-2.7,3.645],[-2.4,2.88],[-2.1,2.205],[-1.8,1.62],[-1.5,1.125],[-1.2,0.72],[-0.9,0.405],[-0.6,0.18],[-0.3,0.045],[0,0],[0.3,0.045],[0.6,0.18],[0.9,0.405],[1.2,0.72],[1.5,1.125],[1.8,1.62],[2.1,2.205],[2.4,2.88],[2.7,3.645],[3,4.5],[3.3,5.445],[3.6,6.48],[3.9,7.605],[4.2,8.82]],"tone":"third","dashed":true},{"type":"line","points":[[-5.2,4.7],[-5,4.5],[-4.8,4.3],[-4.6,4.1],[-4.4,3.9],[-4.2,3.7],[-4,3.5],[-3.8,3.3],[-3.6,3.1],[-3.4,2.9],[-3.2,2.7],[-3,2.5],[-2.8,2.3],[-2.6,2.1],[-2.4,1.9],[-2.2,1.7],[-2,1.5],[-1.8,1.3],[-1.6,1.1],[-1.4,0.9],[-1.2,0.7],[-1,0.5],[-0.8,0.32],[-0.6,0.18],[-0.4,0.08],[-0.2,0.02],[8.882e-16,3.944e-31],[0.2,0.02],[0.4,0.08],[0.6,0.18],[0.8,0.32],[1,0.5],[1.2,0.7],[1.4,0.9],[1.6,1.1],[1.8,1.3],[2,1.5],[2.2,1.7],[2.4,1.9],[2.6,2.1],[2.8,2.3],[3,2.5],[3.2,2.7],[3.4,2.9],[3.6,3.1],[3.8,3.3],[4,3.5],[4.2,3.7],[4.4,3.9],[4.6,4.1],[4.8,4.3],[5,4.5],[5.2,4.7]],"tone":"main"},{"type":"line","points":[[-5.2,4.7],[-2.8,2.3]],"tone":"second"},{"type":"dots","points":[[-4,3.5]],"tone":"bad","big":true},{"type":"line","points":[[-4.4,-4.4],[4.4,4.4]],"tone":"third","dashed":true},{"type":"line","points":[[-5.2,-1],[-1,-1],[1,1],[5.2,1]],"tone":"main"},{"type":"dots","points":[[-4,-1]],"tone":"bad","big":true},{"type":"line","points":[[-4.7,4.2],[-2.3,1.8]],"tone":"second"},{"type":"dots","points":[[-3.5,3]],"tone":"bad","big":true},{"type":"dots","points":[[-3.5,-1]],"tone":"bad","big":true},{"type":"line","points":[[-4.2,3.7],[-1.8,1.3]],"tone":"second"},{"type":"dots","points":[[-3,2.5]],"tone":"bad","big":true},{"type":"dots","points":[[-3,-1]],"tone":"bad","big":true},{"type":"line","points":[[-3.7,3.2],[-1.3,0.8]],"tone":"second"},{"type":"dots","points":[[-2.5,2]],"tone":"bad","big":true},{"type":"dots","points":[[-2.5,-1]],"tone":"bad","big":true},{"type":"line","points":[[-3.2,2.7],[-0.8,0.3]],"tone":"second"},{"type":"dots","points":[[-2,1.5]],"tone":"bad","big":true},{"type":"dots","points":[[-2,-1]],"tone":"bad","big":true},{"type":"line","points":[[-2.7,2.2],[-0.3,-0.2]],"tone":"second"},{"type":"dots","points":[[-1.5,1]],"tone":"bad","big":true},{"type":"dots","points":[[-1.5,-1]],"tone":"bad","big":true},{"type":"line","points":[[-2.2,1.7],[0.2,-0.7]],"tone":"second"},{"type":"dots","points":[[-1,0.5]],"tone":"good","big":true},{"type":"dots","points":[[-1,-1]],"tone":"good","big":true},{"type":"line","points":[[-1.7,0.725],[0.7,-0.475]],"tone":"second"},{"type":"dots","points":[[-0.5,0.125]],"tone":"good","big":true},{"type":"dots","points":[[-0.5,-0.5]],"tone":"good","big":true},{"type":"line","points":[[-1.2,0],[1.2,0]],"tone":"second"},{"type":"dots","points":[[0,0]],"tone":"good","big":true},{"type":"line","points":[[-0.7,-0.475],[1.7,0.725]],"tone":"second"},{"type":"dots","points":[[0.5,0.125]],"tone":"good","big":true},{"type":"dots","points":[[0.5,0.5]],"tone":"good","big":true},{"type":"line","points":[[-0.2,-0.7],[2.2,1.7]],"tone":"second"},{"type":"dots","points":[[1,0.5]],"tone":"good","big":true},{"type":"dots","points":[[1,1]],"tone":"good","big":true},{"type":"line","points":[[0.3,-0.2],[2.7,2.2]],"tone":"second"},{"type":"dots","points":[[1.5,1]],"tone":"bad","big":true},{"type":"line","points":[[0.8,0.3],[3.2,2.7]],"tone":"second"},{"type":"dots","points":[[2,1.5]],"tone":"bad","big":true},{"type":"dots","points":[[2,1]],"tone":"bad","big":true},{"type":"line","points":[[1.3,0.8],[3.7,3.2]],"tone":"second"},{"type":"dots","points":[[2.5,2]],"tone":"bad","big":true},{"type":"dots","points":[[2.5,1]],"tone":"bad","big":true},{"type":"line","points":[[1.8,1.3],[4.2,3.7]],"tone":"second"},{"type":"dots","points":[[3,2.5]],"tone":"bad","big":true},{"type":"dots","points":[[3,1]],"tone":"bad","big":true},{"type":"line","points":[[2.3,1.8],[4.7,4.2]],"tone":"second"},{"type":"dots","points":[[3.5,3]],"tone":"bad","big":true},{"type":"dots","points":[[3.5,1]],"tone":"bad","big":true},{"type":"line","points":[[2.8,2.3],[5.2,4.7]],"tone":"second"},{"type":"dots","points":[[4,3.5]],"tone":"bad","big":true},{"type":"dots","points":[[4,1]],"tone":"bad","big":true},{"type":"rects","boxes":[[-2.5,-2,2.5,10.5]],"tone":"mute"},{"type":"line","points":[[-5.2,9.875],[-5,9.375],[-4.8,8.875],[-4.6,8.375],[-4.4,7.875],[-4.2,7.375],[-4,6.875],[-3.8,6.375],[-3.6,5.875],[-3.4,5.375],[-3.2,4.875],[-3,4.375],[-2.8,3.875],[-2.6,3.375],[-2.4,2.88],[-2.2,2.42],[-2,2],[-1.8,1.62],[-1.6,1.28],[-1.4,0.98],[-1.2,0.72],[-1,0.5],[-0.8,0.32],[-0.6,0.18],[-0.4,0.08],[-0.2,0.02],[8.882e-16,3.944e-31],[0.2,0.02],[0.4,0.08],[0.6,0.18],[0.8,0.32],[1,0.5],[1.2,0.72],[1.4,0.98],[1.6,1.28],[1.8,1.62],[2,2],[2.2,2.42],[2.4,2.88],[2.6,3.375],[2.8,3.875],[3,4.375],[3.2,4.875],[3.4,5.375],[3.6,5.875],[3.8,6.375],[4,6.875],[4.2,7.375],[4.4,7.875],[4.6,8.375],[4.8,8.875],[5,9.375],[5.2,9.875]],"tone":"main"},{"type":"line","points":[[-5.2,9.875],[-2.8,3.875]],"tone":"second"},{"type":"dots","points":[[-4,6.875]],"tone":"bad","big":true},{"type":"line","points":[[-5.2,-2.5],[-2.5,-2.5],[2.5,2.5],[5.2,2.5]],"tone":"main"},{"type":"dots","points":[[-4,-2.5]],"tone":"bad","big":true},{"type":"line","points":[[-4.7,8.625],[-2.3,2.625]],"tone":"second"},{"type":"dots","points":[[-3.5,5.625]],"tone":"bad","big":true},{"type":"dots","points":[[-3.5,-2.5]],"tone":"bad","big":true},{"type":"line","points":[[-4.2,7.375],[-1.8,1.375]],"tone":"second"},{"type":"dots","points":[[-3,4.375]],"tone":"bad","big":true},{"type":"dots","points":[[-3,-2.5]],"tone":"bad","big":true},{"type":"line","points":[[-3.7,6.125],[-1.3,0.125]],"tone":"second"},{"type":"dots","points":[[-2.5,3.125]],"tone":"good","big":true},{"type":"dots","points":[[-2.5,-2.5]],"tone":"good","big":true},{"type":"line","points":[[-3.2,4.4],[-0.8,-0.4]],"tone":"second"},{"type":"dots","points":[[-2,2]],"tone":"good","big":true},{"type":"dots","points":[[-2,-2]],"tone":"good","big":true},{"type":"line","points":[[-2.7,2.925],[-0.3,-0.675]],"tone":"second"},{"type":"dots","points":[[-1.5,1.125]],"tone":"good","big":true},{"type":"dots","points":[[-1.5,-1.5]],"tone":"good","big":true},{"type":"line","points":[[0.3,-0.675],[2.7,2.925]],"tone":"second"},{"type":"dots","points":[[1.5,1.125]],"tone":"good","big":true},{"type":"dots","points":[[1.5,1.5]],"tone":"good","big":true},{"type":"line","points":[[0.8,-0.4],[3.2,4.4]],"tone":"second"},{"type":"dots","points":[[2,2]],"tone":"good","big":true},{"type":"line","points":[[1.3,0.125],[3.7,6.125]],"tone":"second"},{"type":"dots","points":[[2.5,3.125]],"tone":"good","big":true},{"type":"dots","points":[[2.5,2.5]],"tone":"good","big":true},{"type":"line","points":[[1.8,1.375],[4.2,7.375]],"tone":"second"},{"type":"dots","points":[[3,4.375]],"tone":"bad","big":true},{"type":"line","points":[[2.3,2.625],[4.7,8.625]],"tone":"second"},{"type":"dots","points":[[3.5,5.625]],"tone":"bad","big":true},{"type":"dots","points":[[3.5,2.5]],"tone":"bad","big":true},{"type":"line","points":[[2.8,3.875],[5.2,9.875]],"tone":"second"},{"type":"dots","points":[[4,6.875]],"tone":"bad","big":true},{"type":"dots","points":[[4,2.5]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Miss -4.0 is past the limit 1: the cost is 3.50 and the slope is held at -1.0.","hi-Latn":"Miss -4.0 limit 1 ke paar hai: cost 3.50 hai aur slope -1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,3,4],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,7],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"3.50","tone":"main"},{"label":"Slope","value":"-1.0","tone":"second"},{"label":"Half square","value":"8.00","tone":"third"}]},{"caption":{"en":"Miss -3.5 is past the limit 1: the cost is 3.00 and the slope is held at -1.0.","hi-Latn":"Miss -3.5 limit 1 ke paar hai: cost 3.00 hai aur slope -1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,8,9],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,10],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"3.00","tone":"main"},{"label":"Slope","value":"-1.0","tone":"second"},{"label":"Half square","value":"6.12","tone":"third"}]},{"caption":{"en":"Miss -3.0 is past the limit 1: the cost is 2.50 and the slope is held at -1.0.","hi-Latn":"Miss -3.0 limit 1 ke paar hai: cost 2.50 hai aur slope -1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,11,12],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,13],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"2.50","tone":"main"},{"label":"Slope","value":"-1.0","tone":"second"},{"label":"Half square","value":"4.50","tone":"third"}]},{"caption":{"en":"Miss -2.5 is past the limit 1: the cost is 2.00 and the slope is held at -1.0.","hi-Latn":"Miss -2.5 limit 1 ke paar hai: cost 2.00 hai aur slope -1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,14,15],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,16],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"2.00","tone":"main"},{"label":"Slope","value":"-1.0","tone":"second"},{"label":"Half square","value":"3.12","tone":"third"}]},{"caption":{"en":"Miss -2.0 is past the limit 1: the cost is 1.50 and the slope is held at -1.0.","hi-Latn":"Miss -2.0 limit 1 ke paar hai: cost 1.50 hai aur slope -1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,17,18],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,19],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"1.50","tone":"main"},{"label":"Slope","value":"-1.0","tone":"second"},{"label":"Half square","value":"2.00","tone":"third"}]},{"caption":{"en":"Miss -1.5 is past the limit 1: the cost is 1.00 and the slope is held at -1.0.","hi-Latn":"Miss -1.5 limit 1 ke paar hai: cost 1.00 hai aur slope -1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,20,21],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,22],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"1.00","tone":"main"},{"label":"Slope","value":"-1.0","tone":"second"},{"label":"Half square","value":"1.12","tone":"third"}]},{"caption":{"en":"Miss -1.0 is inside the limit 1: the cost is 0.50 and the slope is the miss itself.","hi-Latn":"Miss -1.0 limit 1 ke andar hai: cost 0.50 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,23,24],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,25],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.50","tone":"main"},{"label":"Slope","value":"-1.0","tone":"second"},{"label":"Half square","value":"0.50","tone":"third"}]},{"caption":{"en":"Miss -0.5 is inside the limit 1: the cost is 0.12 and the slope is the miss itself.","hi-Latn":"Miss -0.5 limit 1 ke andar hai: cost 0.12 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,26,27],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,28],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.12","tone":"main"},{"label":"Slope","value":"-0.5","tone":"second"},{"label":"Half square","value":"0.12","tone":"third"}]},{"caption":{"en":"Miss 0.0 is inside the limit 1: the cost is 0.00 and the slope is the miss itself.","hi-Latn":"Miss 0.0 limit 1 ke andar hai: cost 0.00 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,29,30],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,30],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.00","tone":"main"},{"label":"Slope","value":"0.0","tone":"second"},{"label":"Half square","value":"0.00","tone":"third"}]},{"caption":{"en":"Miss 0.5 is inside the limit 1: the cost is 0.12 and the slope is the miss itself.","hi-Latn":"Miss 0.5 limit 1 ke andar hai: cost 0.12 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,31,32],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,33],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.12","tone":"main"},{"label":"Slope","value":"0.5","tone":"second"},{"label":"Half square","value":"0.12","tone":"third"}]},{"caption":{"en":"Miss 1.0 is inside the limit 1: the cost is 0.50 and the slope is the miss itself.","hi-Latn":"Miss 1.0 limit 1 ke andar hai: cost 0.50 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,34,35],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,36],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.50","tone":"main"},{"label":"Slope","value":"1.0","tone":"second"},{"label":"Half square","value":"0.50","tone":"third"}]},{"caption":{"en":"Miss 1.5 is past the limit 1: the cost is 1.00 and the slope is held at 1.0.","hi-Latn":"Miss 1.5 limit 1 ke paar hai: cost 1.00 hai aur slope 1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,37,38],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,38],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"1.00","tone":"main"},{"label":"Slope","value":"1.0","tone":"second"},{"label":"Half square","value":"1.12","tone":"third"}]},{"caption":{"en":"Miss 2.0 is past the limit 1: the cost is 1.50 and the slope is held at 1.0.","hi-Latn":"Miss 2.0 limit 1 ke paar hai: cost 1.50 hai aur slope 1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,39,40],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,41],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"1.50","tone":"main"},{"label":"Slope","value":"1.0","tone":"second"},{"label":"Half square","value":"2.00","tone":"third"}]},{"caption":{"en":"Miss 2.5 is past the limit 1: the cost is 2.00 and the slope is held at 1.0.","hi-Latn":"Miss 2.5 limit 1 ke paar hai: cost 2.00 hai aur slope 1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,42,43],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,44],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"2.00","tone":"main"},{"label":"Slope","value":"1.0","tone":"second"},{"label":"Half square","value":"3.12","tone":"third"}]},{"caption":{"en":"Miss 3.0 is past the limit 1: the cost is 2.50 and the slope is held at 1.0.","hi-Latn":"Miss 3.0 limit 1 ke paar hai: cost 2.50 hai aur slope 1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,45,46],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,47],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"2.50","tone":"main"},{"label":"Slope","value":"1.0","tone":"second"},{"label":"Half square","value":"4.50","tone":"third"}]},{"caption":{"en":"Miss 3.5 is past the limit 1: the cost is 3.00 and the slope is held at 1.0.","hi-Latn":"Miss 3.5 limit 1 ke paar hai: cost 3.00 hai aur slope 1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,48,49],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,50],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"3.00","tone":"main"},{"label":"Slope","value":"1.0","tone":"second"},{"label":"Half square","value":"6.12","tone":"third"}]},{"caption":{"en":"Miss 4.0 is past the limit 1: the cost is 3.50 and the slope is held at 1.0.","hi-Latn":"Miss 4.0 limit 1 ke paar hai: cost 3.50 hai aur slope 1.0 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[0,1,2,51,52],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,6,53],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"3.50","tone":"main"},{"label":"Slope","value":"1.0","tone":"second"},{"label":"Half square","value":"8.00","tone":"third"}]}]},{"frames":[{"caption":{"en":"Miss -4.0 is past the limit 2.5: the cost is 6.88 and the slope is held at -2.5.","hi-Latn":"Miss -4.0 limit 2.5 ke paar hai: cost 6.88 hai aur slope -2.5 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,56,57],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,59],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"6.88","tone":"main"},{"label":"Slope","value":"-2.5","tone":"second"},{"label":"Half square","value":"8.00","tone":"third"}]},{"caption":{"en":"Miss -3.5 is past the limit 2.5: the cost is 5.62 and the slope is held at -2.5.","hi-Latn":"Miss -3.5 limit 2.5 ke paar hai: cost 5.62 hai aur slope -2.5 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,60,61],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,62],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"5.62","tone":"main"},{"label":"Slope","value":"-2.5","tone":"second"},{"label":"Half square","value":"6.12","tone":"third"}]},{"caption":{"en":"Miss -3.0 is past the limit 2.5: the cost is 4.38 and the slope is held at -2.5.","hi-Latn":"Miss -3.0 limit 2.5 ke paar hai: cost 4.38 hai aur slope -2.5 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,63,64],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,65],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"4.38","tone":"main"},{"label":"Slope","value":"-2.5","tone":"second"},{"label":"Half square","value":"4.50","tone":"third"}]},{"caption":{"en":"Miss -2.5 is inside the limit 2.5: the cost is 3.12 and the slope is the miss itself.","hi-Latn":"Miss -2.5 limit 2.5 ke andar hai: cost 3.12 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,66,67],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,68],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"3.12","tone":"main"},{"label":"Slope","value":"-2.5","tone":"second"},{"label":"Half square","value":"3.12","tone":"third"}]},{"caption":{"en":"Miss -2.0 is inside the limit 2.5: the cost is 2.00 and the slope is the miss itself.","hi-Latn":"Miss -2.0 limit 2.5 ke andar hai: cost 2.00 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,69,70],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,71],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"2.00","tone":"main"},{"label":"Slope","value":"-2.0","tone":"second"},{"label":"Half square","value":"2.00","tone":"third"}]},{"caption":{"en":"Miss -1.5 is inside the limit 2.5: the cost is 1.12 and the slope is the miss itself.","hi-Latn":"Miss -1.5 limit 2.5 ke andar hai: cost 1.12 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,72,73],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,74],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"1.12","tone":"main"},{"label":"Slope","value":"-1.5","tone":"second"},{"label":"Half square","value":"1.12","tone":"third"}]},{"caption":{"en":"Miss -1.0 is inside the limit 2.5: the cost is 0.50 and the slope is the miss itself.","hi-Latn":"Miss -1.0 limit 2.5 ke andar hai: cost 0.50 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,23,24],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,25],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.50","tone":"main"},{"label":"Slope","value":"-1.0","tone":"second"},{"label":"Half square","value":"0.50","tone":"third"}]},{"caption":{"en":"Miss -0.5 is inside the limit 2.5: the cost is 0.12 and the slope is the miss itself.","hi-Latn":"Miss -0.5 limit 2.5 ke andar hai: cost 0.12 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,26,27],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,28],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.12","tone":"main"},{"label":"Slope","value":"-0.5","tone":"second"},{"label":"Half square","value":"0.12","tone":"third"}]},{"caption":{"en":"Miss 0.0 is inside the limit 2.5: the cost is 0.00 and the slope is the miss itself.","hi-Latn":"Miss 0.0 limit 2.5 ke andar hai: cost 0.00 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,29,30],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,30],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.00","tone":"main"},{"label":"Slope","value":"0.0","tone":"second"},{"label":"Half square","value":"0.00","tone":"third"}]},{"caption":{"en":"Miss 0.5 is inside the limit 2.5: the cost is 0.12 and the slope is the miss itself.","hi-Latn":"Miss 0.5 limit 2.5 ke andar hai: cost 0.12 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,31,32],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,33],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.12","tone":"main"},{"label":"Slope","value":"0.5","tone":"second"},{"label":"Half square","value":"0.12","tone":"third"}]},{"caption":{"en":"Miss 1.0 is inside the limit 2.5: the cost is 0.50 and the slope is the miss itself.","hi-Latn":"Miss 1.0 limit 2.5 ke andar hai: cost 0.50 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,34,35],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,36],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"0.50","tone":"main"},{"label":"Slope","value":"1.0","tone":"second"},{"label":"Half square","value":"0.50","tone":"third"}]},{"caption":{"en":"Miss 1.5 is inside the limit 2.5: the cost is 1.12 and the slope is the miss itself.","hi-Latn":"Miss 1.5 limit 2.5 ke andar hai: cost 1.12 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,75,76],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,77],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"1.12","tone":"main"},{"label":"Slope","value":"1.5","tone":"second"},{"label":"Half square","value":"1.12","tone":"third"}]},{"caption":{"en":"Miss 2.0 is inside the limit 2.5: the cost is 2.00 and the slope is the miss itself.","hi-Latn":"Miss 2.0 limit 2.5 ke andar hai: cost 2.00 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,78,79],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,79],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"2.00","tone":"main"},{"label":"Slope","value":"2.0","tone":"second"},{"label":"Half square","value":"2.00","tone":"third"}]},{"caption":{"en":"Miss 2.5 is inside the limit 2.5: the cost is 3.12 and the slope is the miss itself.","hi-Latn":"Miss 2.5 limit 2.5 ke andar hai: cost 3.12 hai aur slope khud miss hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,80,81],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,82],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"3.12","tone":"main"},{"label":"Slope","value":"2.5","tone":"second"},{"label":"Half square","value":"3.12","tone":"third"}]},{"caption":{"en":"Miss 3.0 is past the limit 2.5: the cost is 4.38 and the slope is held at 2.5.","hi-Latn":"Miss 3.0 limit 2.5 ke paar hai: cost 4.38 hai aur slope 2.5 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,83,84],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,46],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"4.38","tone":"main"},{"label":"Slope","value":"2.5","tone":"second"},{"label":"Half square","value":"4.50","tone":"third"}]},{"caption":{"en":"Miss 3.5 is past the limit 2.5: the cost is 5.62 and the slope is held at 2.5.","hi-Latn":"Miss 3.5 limit 2.5 ke paar hai: cost 5.62 hai aur slope 2.5 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,85,86],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,87],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"5.62","tone":"main"},{"label":"Slope","value":"2.5","tone":"second"},{"label":"Half square","value":"6.12","tone":"third"}]},{"caption":{"en":"Miss 4.0 is past the limit 2.5: the cost is 6.88 and the slope is held at 2.5.","hi-Latn":"Miss 4.0 limit 2.5 ke paar hai: cost 6.88 hai aur slope 2.5 par ruka hai."},"panels":[{"type":"plot","x":[-5.5,5.5],"y":[-2,10.5],"marks":[54,1,55,88,89],"xLabel":"miss","yLabel":"cost","title":{"en":"Solid: this loss, dashed: half square","hi-Latn":"Solid: ye loss, dashed: aadha square"}},{"type":"plot","x":[-5.5,5.5],"y":[-4.5,4.5],"marks":[5,58,90],"xLabel":"miss","yLabel":"slope","title":{"en":"Slope of the cost","hi-Latn":"Cost ka slope"}}],"readouts":[{"label":"Cost","value":"6.88","tone":"main"},{"label":"Slope","value":"2.5","tone":"second"},{"label":"Half square","value":"8.00","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the slope of a loss that is half the square near zero and a straight line past a limit?",
+    "back": "The miss itself, held between minus the limit and plus the limit. So one far item can never pull harder than its limit."
+  },
+  "related": [
+    "ml-square-or-plain-miss",
+    "ml-margin-or-pay",
+    "ml-push-power-tanh-exp"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zero ke paas naram, door jaakar seedha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`; phir `n` guesses; phir `n` targets; phir `n` limits.",
+      "output_format": "Har case ke liye do lines, 8 decimals ke saath: mean loss, phir `n` slopes. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ guess, target ≤ 1000, at most 2 decimals`\n- `0.01 ≤ limit ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek item hamesha hota hai.",
+        "ties": "Miss limit ke barabar ho to dono rules same cost aur same slope dete hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Har item ke liye dono costs nikaalo. Haan aur na ka kaunsa array batata hai ki kaunsi rakhni hai?",
+        "$e^2 / 2$ ka slope $e$ hai. Seedha hissa har unit par limit jitna chadhta hai, daayein ya baayein.",
+        "Isliye ek item ka slope uska miss hai, minus limit aur plus limit ke beech roka hua. Mean use `n` se baant deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Item by item chalo aur teeno hisson ke liye ek ek if lagao: baayin line, beech ka bowl, daayin line."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare items ke liye bowl aur line ek saath nikaalo, mask se ek chuno, aur miss ko dono limits ke beech rok kar slope pao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Misses 0.5, -2, 3 aur 1 hain. Costs 0.125, 1.5, 4 aur 0.5 hain, jinka mean 6.125 / 4 hai. Slopes 0.5, -1, 2 aur 1 ko 4 se baanta jaata hai."
+            },
+            {
+              "explanation": "Case 1 mein miss limit ke barabar hai, isliye dono rules 50 dete hain. Case 2 mein miss -10 aur limit 0.5 hai: cost 0.5 guna 9.75, yaani 4.875 hai, aur mean use aadha kar deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Cost ka curve, jo beech mein bowl hai aur limit ke baahar seedhi line, us par ek point baayein se daayein chalta hai aur uska tangent dikhta hai. Doosra plot slope dikhata hai, jo limit par badhna band kar deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jo loss zero ke paas aadha square aur limit ke paar seedhi line hai, uska slope kya hai?",
+        "back": "Khud miss, minus limit aur plus limit ke beech roka hua. Isliye ek door ka item apni limit se zyada zor se kabhi nahi kheench sakta."
+      }
+    }
+  }
+}
