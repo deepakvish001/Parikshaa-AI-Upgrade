@@ -155,7 +155,7 @@ export class Engine {
   /** The documents a filter finds, in the order the server would give them: by the index that serves it, and sorted if asked. */
   private read(coll: Collection | undefined, q: Val, ctx: Context, how: { sort?: Doc | undefined; natural?: "forward" | "backward" | undefined; hint?: Val } = {}): Ordered & { ask: Ask } {
     const filter = isDoc(q) ? q : {};
-    const ask: Ask = { filter, match: this.filter(q, ctx), sort: how.sort, natural: how.natural, hint: how.hint, collated: ctx.collated };
+    const ask: Ask = { filter, match: this.filter(q, ctx), matcher: (f) => this.filter(f, ctx), sort: how.sort, natural: how.natural, hint: how.hint, collated: ctx.collated };
     return coll ? { ...read(coll, ask), ask } : { plan: { kind: "all", backward: false, sort: false, or: false }, docs: [], ask };
   }
   private find(coll: Collection | undefined, q: Val, ctx: Context, hint?: Val): Doc[] {
@@ -721,6 +721,7 @@ export class Engine {
         told.limit = Number(next()[1]);
         stages = stages.slice(1);
       }
+      if (next()[0] === "$unset") stages = [{ $project: Object.fromEntries([next()[1]].flat().map((f) => [f, 0])) }, ...stages.slice(1)];
       const [op, spec] = next();
       if (op === "$project" || op === "$group") {
         const n = needsOf(op, spec);
