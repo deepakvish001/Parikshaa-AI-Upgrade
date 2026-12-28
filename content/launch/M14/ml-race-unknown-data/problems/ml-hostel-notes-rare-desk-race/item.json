@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hostel-notes-rare-desk-race",
+  "version": 1,
+  "title": "Complaint notes and the quiet desks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text",
+      "class-imbalance",
+      "metrics"
+    ],
+    "patterns": [
+      "naive-bayes",
+      "smoothing",
+      "macro-f1"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data maker, numbers and tests; the classic idea of a smoothed word-count model judged by macro-F1 on uneven classes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a ticket of five whole numbers: two receipt numbers for the judge, which carry no clue, then `n`, `k` and `m`. Then come `n` lines, each with a desk number and the words of an old note, and `m` lines with the words of a fresh note.",
+  "output_format": "For every case one line with `m` desk numbers, in the order of the fresh notes. The file is accepted when its score is at least `0.7`.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `8 ≤ n ≤ 3000`\n- `2 ≤ k ≤ 6`\n- `6 ≤ m ≤ 1000`\n- 6 to 14 words in a note, each word of 4 or 6 small letters\n- at least 4 old notes and 3 fresh notes for every desk",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 8,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 6,
+      "max": 1000
+    },
+    {
+      "name": "word",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one fresh note, and no note is empty.",
+    "multiple_answers": "Any list of desks that reaches a file score of 0.7 is accepted.",
+    "floating": "The score is a mean of fractions; the judge leaves a slack of 0.000000001 at the bar."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busiest-desk-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Sends every note to the busiest desk; many notes are right, but every quiet desk scores 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-desk-of-the-most-alike-note.py"
+      },
+      "expect": "WA",
+      "why": "Copies the desk of the old note with the most shared words; the shared words are mostly everyday ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-counts-not-shares.py"
+      },
+      "expect": "WA",
+      "why": "Adds up raw word counts for each desk, so the desk with the most text wins nearly every note."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 12 2 6\n0 jomuko buka mepa nomebe geki gete kakuti riso tudo mepa pikedi poba nomebe\n0 gulu gulu sago nomebe gulu mepa jomuko sago\n1 gibi gete sago gete mepa meso gada noda noda jejoka gete\n0 gulu poba mepa tudo geki poba sago gulu biladu riso biladu buka\n1 kugala ripo noda biladu tode ripo ripo\n0 dani tere kakuti suji poba mepa sago nomebe\n1 ripo pikedi komape pibe meko biladu sakujo kugala meko kisi\n0 nomebe jomuko gulu poba buka mepa kisi leso buka tere gulu gulu\n1 kugala noda biladu meko kato sakujo kugala\n0 geki sebore nomebe buka beku pibe poba\n0 tudo beku pibe tibi bike sebore\n0 sojo poba sojo buka sago mepa gulu nomebe mepa biladu tudo buka buka\nkato gada kato gada kugala tode jaleko pesi\nbuka sebore meso kato gimu biladu tibi tudo\npoba lubi kato buka gulu buka potige sago gada buka sago gulu riso mepa\nkomape tode meko komape tode kugala kisi jejoka noda sebore noda kato\nmepa gulu gulu gulu lubi ripo\nkato noda biladu noda kato jomuko tode kato bita mepa gete\n",
+          "expected": "1 0 0 1 0 1\n",
+          "explanation": "Two desks and six fresh notes. All six are sent rightly, so both desks have F1 = 1 and the file scores 1."
+        },
+        {
+          "input": "1\n2 1 12 3 9\n1 dulo sone remo mugu bini sudi jana\n1 duliti pipopi bini rabibi dulo mugu pipopi tosujo badaba sone dulo logo nelodi\n0 balu duta giko tulu balu giko giko natoki taru natoki giko tenu digu metabu\n1 jasi nelodi boda jana mopigi remo natoki nelodi nelodi duta nelodi pipopi dulo\n0 nonime natoki nonime nuku nonime boda giko natoki logo giko pugo dari dale\n0 sikuju nuku natoki nonime natoki mugu tajo giko nuku natoki sikuju logo\n2 pusuro paru pusuro mopigi nakare dabe mure seto pipopi debu mure duta\n1 tajo dulo tajo dulo nelodi paru nelodi\n2 sudi debu seto nokuso nokuso dale tosujo\n2 sikuju sola dale dabe mure duta\n0 jebe gepu sola badaba taru digu metabu natoki natoki nonime dari nuku\n2 debu dabe sola sola sola duta duta duta gepu\ngiko logo dulo nosele natoki natoki debu nonime natoki\ntajo biresa nelodi nelodi sikuju nolutu nokuso dulo jana nonime mugu sone\nduliti gamo jana dale tamube debu nolutu boda\nnupi seto seto dale seto mure nokuso debu sudi sola pipopi giko\ndigu pipopi nuku sone tosujo natoki remo nonime dari nuku nonime nupi dale\ndale debu debu boda rabibi nelodi mute seto bikege paru mure nokuso dari\nmure dale mure mure nokuso dabe dari mure seto paru\njebe nelodi sikuju nelodi jana sone jana dabe mure dale rabibi tajo nolutu tajo\ntajo mopigi digu jebe dale dari dari\n",
+          "expected": "0 1 1 2 0 2 2 1 0\n",
+          "explanation": "Three desks and nine fresh notes. The score is the mean of the three F1 values, and it is at least 0.7 here."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          6,
+          1,
+          60,
+          2,
+          30
+        ],
+        [
+          202,
+          6,
+          1,
+          60,
+          3,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          211,
+          6,
+          0,
+          150,
+          2,
+          80
+        ],
+        [
+          212,
+          4,
+          0,
+          1500,
+          6,
+          500
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          221,
+          8,
+          2,
+          400,
+          4,
+          150
+        ],
+        [
+          222,
+          8,
+          3,
+          400,
+          5,
+          150
+        ],
+        [
+          223,
+          8,
+          2,
+          500,
+          5,
+          200
+        ],
+        [
+          224,
+          8,
+          3,
+          300,
+          3,
+          120
+        ],
+        [
+          225,
+          8,
+          9,
+          400,
+          4,
+          150
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          231,
+          8,
+          0,
+          300,
+          4,
+          120
+        ],
+        [
+          232,
+          8,
+          0,
+          400,
+          5,
+          150
+        ],
+        [
+          233,
+          8,
+          0,
+          350,
+          4,
+          120
+        ],
+        [
+          234,
+          8,
+          9,
+          450,
+          5,
+          150
+        ],
+        [
+          235,
+          8,
+          9,
+          400,
+          4,
+          160
+        ],
+        [
+          236,
+          8,
+          2,
+          400,
+          4,
+          200
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          241,
+          2,
+          0,
+          3000,
+          6,
+          1000
+        ],
+        [
+          242,
+          6,
+          9,
+          1200,
+          5,
+          400
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          251,
+          8,
+          2,
+          600,
+          5,
+          240
+        ],
+        [
+          252,
+          8,
+          3,
+          400,
+          5,
+          200
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Which words of a note really tell you something? A word seen at every desk says little, however often it comes.",
+    "For each desk estimate the share of its words that is this word. A busy desk has large counts of everything, so compare shares and not counts.",
+    "Add the logs of the shares over the words of the note, plus the log of the desk's share of notes, and take the largest sum. A word a quiet desk never used needs a small share instead of 0, and with so few notes a small added count works better than a big one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(words · k)",
+      "space": "O(vocabulary · k)",
+      "summary": "Weigh each word by how rare it is among the notes, average the weighted notes of each desk, and send a fresh note to the desk whose average points most the same way."
+    },
+    {
+      "name": "optimal",
+      "time": "O(words · k)",
+      "space": "O(vocabulary · k)",
+      "summary": "Count words per desk, add a small count of 0.2 to each, turn the counts into log shares, and add them up over the words of a note together with the log share of the desk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of true desk against chosen desk fills up note by note, and bars show the F1 of each of three desks. With everything sent to the mess the share of right notes looks good while two bars stay at zero.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"plan","kind":"choice","label":{"en":"How notes are sent","hi-Latn":"Notes kaise bheje"},"values":["All to mess","Read each note"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Note 1 belongs to mess and went to mess. 1 of 1 notes are right, the mean F1 is 0.33.","hi-Latn":"Note 1 mess ka hai aur mess ko gaya. 1 mein se 1 notes sahi, mean F1 0.33 hai."},"panels":[{"type":"cells","rows":[[1,0,0],[0,0,0],[0,0,0]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[1,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"1 of 1","tone":"second"},{"label":"Mean F1","value":"0.33","tone":"main"}]},{"caption":{"en":"Note 2 belongs to mess and went to mess. 2 of 2 notes are right, the mean F1 is 0.33.","hi-Latn":"Note 2 mess ka hai aur mess ko gaya. 2 mein se 2 notes sahi, mean F1 0.33 hai."},"panels":[{"type":"cells","rows":[[2,0,0],[0,0,0],[0,0,0]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[1,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"2 of 2","tone":"second"},{"label":"Mean F1","value":"0.33","tone":"main"}]},{"caption":{"en":"Note 3 belongs to water and went to mess. 2 of 3 notes are right, the mean F1 is 0.27.","hi-Latn":"Note 3 water ka hai aur mess ko gaya. 3 mein se 2 notes sahi, mean F1 0.27 hai."},"panels":[{"type":"cells","rows":[[2,0,0],[1,0,0],[0,0,0]],"tones":[["good",null,null],["main",null,null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"2 of 3","tone":"second"},{"label":"Mean F1","value":"0.27","tone":"main"}]},{"caption":{"en":"Note 4 belongs to mess and went to mess. 3 of 4 notes are right, the mean F1 is 0.29.","hi-Latn":"Note 4 mess ka hai aur mess ko gaya. 4 mein se 3 notes sahi, mean F1 0.29 hai."},"panels":[{"type":"cells","rows":[[3,0,0],[1,0,0],[0,0,0]],"tones":[["main",null,null],["bad",null,null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8571,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"3 of 4","tone":"second"},{"label":"Mean F1","value":"0.29","tone":"main"}]},{"caption":{"en":"Note 5 belongs to mess and went to mess. 4 of 5 notes are right, the mean F1 is 0.30.","hi-Latn":"Note 5 mess ka hai aur mess ko gaya. 5 mein se 4 notes sahi, mean F1 0.30 hai."},"panels":[{"type":"cells","rows":[[4,0,0],[1,0,0],[0,0,0]],"tones":[["main",null,null],["bad",null,null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8889,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"4 of 5","tone":"second"},{"label":"Mean F1","value":"0.30","tone":"main"}]},{"caption":{"en":"Note 6 belongs to mess and went to mess. 5 of 6 notes are right, the mean F1 is 0.30.","hi-Latn":"Note 6 mess ka hai aur mess ko gaya. 6 mein se 5 notes sahi, mean F1 0.30 hai."},"panels":[{"type":"cells","rows":[[5,0,0],[1,0,0],[0,0,0]],"tones":[["main",null,null],["bad",null,null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.9091,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"5 of 6","tone":"second"},{"label":"Mean F1","value":"0.30","tone":"main"}]},{"caption":{"en":"Note 7 belongs to lights and went to mess. 5 of 7 notes are right, the mean F1 is 0.28.","hi-Latn":"Note 7 lights ka hai aur mess ko gaya. 7 mein se 5 notes sahi, mean F1 0.28 hai."},"panels":[{"type":"cells","rows":[[5,0,0],[1,0,0],[1,0,0]],"tones":[["good",null,null],["bad",null,null],["main",null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8333,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"5 of 7","tone":"second"},{"label":"Mean F1","value":"0.28","tone":"main"}]},{"caption":{"en":"Note 8 belongs to mess and went to mess. 6 of 8 notes are right, the mean F1 is 0.29.","hi-Latn":"Note 8 mess ka hai aur mess ko gaya. 8 mein se 6 notes sahi, mean F1 0.29 hai."},"panels":[{"type":"cells","rows":[[6,0,0],[1,0,0],[1,0,0]],"tones":[["main",null,null],["bad",null,null],["bad",null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8571,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"6 of 8","tone":"second"},{"label":"Mean F1","value":"0.29","tone":"main"}]},{"caption":{"en":"Note 9 belongs to mess and went to mess. 7 of 9 notes are right, the mean F1 is 0.29.","hi-Latn":"Note 9 mess ka hai aur mess ko gaya. 9 mein se 7 notes sahi, mean F1 0.29 hai."},"panels":[{"type":"cells","rows":[[7,0,0],[1,0,0],[1,0,0]],"tones":[["main",null,null],["bad",null,null],["bad",null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.875,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"7 of 9","tone":"second"},{"label":"Mean F1","value":"0.29","tone":"main"}]},{"caption":{"en":"Note 10 belongs to water and went to mess. 7 of 10 notes are right, the mean F1 is 0.27.","hi-Latn":"Note 10 water ka hai aur mess ko gaya. 10 mein se 7 notes sahi, mean F1 0.27 hai."},"panels":[{"type":"cells","rows":[[7,0,0],[2,0,0],[1,0,0]],"tones":[["good",null,null],["main",null,null],["bad",null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8235,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"7 of 10","tone":"second"},{"label":"Mean F1","value":"0.27","tone":"main"}]},{"caption":{"en":"Note 11 belongs to mess and went to mess. 8 of 11 notes are right, the mean F1 is 0.28.","hi-Latn":"Note 11 mess ka hai aur mess ko gaya. 11 mein se 8 notes sahi, mean F1 0.28 hai."},"panels":[{"type":"cells","rows":[[8,0,0],[2,0,0],[1,0,0]],"tones":[["main",null,null],["bad",null,null],["bad",null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8421,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"8 of 11","tone":"second"},{"label":"Mean F1","value":"0.28","tone":"main"}]},{"caption":{"en":"Note 12 belongs to mess and went to mess. 9 of 12 notes are right, the mean F1 is 0.29.","hi-Latn":"Note 12 mess ka hai aur mess ko gaya. 12 mein se 9 notes sahi, mean F1 0.29 hai."},"panels":[{"type":"cells","rows":[[9,0,0],[2,0,0],[1,0,0]],"tones":[["main",null,null],["bad",null,null],["bad",null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8571,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"9 of 12","tone":"second"},{"label":"Mean F1","value":"0.29","tone":"main"}]}]},{"frames":[{"caption":{"en":"Note 1 belongs to mess and went to mess. 1 of 1 notes are right, the mean F1 is 0.33.","hi-Latn":"Note 1 mess ka hai aur mess ko gaya. 1 mein se 1 notes sahi, mean F1 0.33 hai."},"panels":[{"type":"cells","rows":[[1,0,0],[0,0,0],[0,0,0]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[1,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"1 of 1","tone":"second"},{"label":"Mean F1","value":"0.33","tone":"main"}]},{"caption":{"en":"Note 2 belongs to mess and went to mess. 2 of 2 notes are right, the mean F1 is 0.33.","hi-Latn":"Note 2 mess ka hai aur mess ko gaya. 2 mein se 2 notes sahi, mean F1 0.33 hai."},"panels":[{"type":"cells","rows":[[2,0,0],[0,0,0],[0,0,0]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[1,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"2 of 2","tone":"second"},{"label":"Mean F1","value":"0.33","tone":"main"}]},{"caption":{"en":"Note 3 belongs to water and went to water. 3 of 3 notes are right, the mean F1 is 0.67.","hi-Latn":"Note 3 water ka hai aur water ko gaya. 3 mein se 3 notes sahi, mean F1 0.67 hai."},"panels":[{"type":"cells","rows":[[2,0,0],[0,1,0],[0,0,0]],"tones":[["good",null,null],[null,"main",null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[1,1,0],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"3 of 3","tone":"second"},{"label":"Mean F1","value":"0.67","tone":"main"}]},{"caption":{"en":"Note 4 belongs to mess and went to mess. 4 of 4 notes are right, the mean F1 is 0.67.","hi-Latn":"Note 4 mess ka hai aur mess ko gaya. 4 mein se 4 notes sahi, mean F1 0.67 hai."},"panels":[{"type":"cells","rows":[[3,0,0],[0,1,0],[0,0,0]],"tones":[["main",null,null],[null,"good",null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[1,1,0],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"4 of 4","tone":"second"},{"label":"Mean F1","value":"0.67","tone":"main"}]},{"caption":{"en":"Note 5 belongs to mess and went to lights. 4 of 5 notes are right, the mean F1 is 0.62.","hi-Latn":"Note 5 mess ka hai aur lights ko gaya. 5 mein se 4 notes sahi, mean F1 0.62 hai."},"panels":[{"type":"cells","rows":[[3,0,1],[0,1,0],[0,0,0]],"tones":[["good",null,"main"],[null,"good",null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8571,1,0],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"4 of 5","tone":"second"},{"label":"Mean F1","value":"0.62","tone":"main"}]},{"caption":{"en":"Note 6 belongs to mess and went to mess. 5 of 6 notes are right, the mean F1 is 0.63.","hi-Latn":"Note 6 mess ka hai aur mess ko gaya. 6 mein se 5 notes sahi, mean F1 0.63 hai."},"panels":[{"type":"cells","rows":[[4,0,1],[0,1,0],[0,0,0]],"tones":[["main",null,"bad"],[null,"good",null],[null,null,null]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8889,1,0],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"5 of 6","tone":"second"},{"label":"Mean F1","value":"0.63","tone":"main"}]},{"caption":{"en":"Note 7 belongs to lights and went to lights. 6 of 7 notes are right, the mean F1 is 0.85.","hi-Latn":"Note 7 lights ka hai aur lights ko gaya. 7 mein se 6 notes sahi, mean F1 0.85 hai."},"panels":[{"type":"cells","rows":[[4,0,1],[0,1,0],[0,0,1]],"tones":[["good",null,"bad"],[null,"good",null],[null,null,"main"]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8889,1,0.6667],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"6 of 7","tone":"second"},{"label":"Mean F1","value":"0.85","tone":"main"}]},{"caption":{"en":"Note 8 belongs to mess and went to mess. 7 of 8 notes are right, the mean F1 is 0.86.","hi-Latn":"Note 8 mess ka hai aur mess ko gaya. 8 mein se 7 notes sahi, mean F1 0.86 hai."},"panels":[{"type":"cells","rows":[[5,0,1],[0,1,0],[0,0,1]],"tones":[["main",null,"bad"],[null,"good",null],[null,null,"good"]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.9091,1,0.6667],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"7 of 8","tone":"second"},{"label":"Mean F1","value":"0.86","tone":"main"}]},{"caption":{"en":"Note 9 belongs to mess and went to mess. 8 of 9 notes are right, the mean F1 is 0.86.","hi-Latn":"Note 9 mess ka hai aur mess ko gaya. 9 mein se 8 notes sahi, mean F1 0.86 hai."},"panels":[{"type":"cells","rows":[[6,0,1],[0,1,0],[0,0,1]],"tones":[["main",null,"bad"],[null,"good",null],[null,null,"good"]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.9231,1,0.6667],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"8 of 9","tone":"second"},{"label":"Mean F1","value":"0.86","tone":"main"}]},{"caption":{"en":"Note 10 belongs to water and went to water. 9 of 10 notes are right, the mean F1 is 0.86.","hi-Latn":"Note 10 water ka hai aur water ko gaya. 10 mein se 9 notes sahi, mean F1 0.86 hai."},"panels":[{"type":"cells","rows":[[6,0,1],[0,2,0],[0,0,1]],"tones":[["good",null,"bad"],[null,"main",null],[null,null,"good"]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.9231,1,0.6667],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"9 of 10","tone":"second"},{"label":"Mean F1","value":"0.86","tone":"main"}]},{"caption":{"en":"Note 11 belongs to mess and went to water. 9 of 11 notes are right, the mean F1 is 0.77.","hi-Latn":"Note 11 mess ka hai aur water ko gaya. 11 mein se 9 notes sahi, mean F1 0.77 hai."},"panels":[{"type":"cells","rows":[[6,1,1],[0,2,0],[0,0,1]],"tones":[["good","main","bad"],[null,"good",null],[null,null,"good"]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.8571,0.8,0.6667],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"9 of 11","tone":"second"},{"label":"Mean F1","value":"0.77","tone":"main"}]},{"caption":{"en":"Note 12 belongs to mess and went to mess. 10 of 12 notes are right, the mean F1 is 0.78.","hi-Latn":"Note 12 mess ka hai aur mess ko gaya. 12 mein se 10 notes sahi, mean F1 0.78 hai."},"panels":[{"type":"cells","rows":[[7,1,1],[0,2,0],[0,0,1]],"tones":[["main","bad","bad"],[null,"good",null],[null,null,"good"]],"rowNames":["mess","water","lights"],"colNames":["mess","water","lights"],"title":{"en":"Rows: true desk, columns: sent to","hi-Latn":"Rows: asli desk, columns: kahan bheja"}},{"type":"bars","names":["mess","water","lights"],"values":[0.875,0.8,0.6667],"range":[0,1],"tones":["good","good","bad"],"title":{"en":"F1 of each desk","hi-Latn":"Har desk ka F1"}}],"readouts":[{"label":"Right","value":"10 of 12","tone":"second"},{"label":"Mean F1","value":"0.78","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Classes are very uneven and the metric is macro-F1. Why do accuracy habits fail, and what is a strong first model for short text?",
+    "back": "Macro-F1 counts a class of 5 notes as much as one of 500, so ignoring it costs a full share. Compare word shares per class in logs with a small added count, not raw counts."
+  },
+  "related": [
+    "ml-juice-or-shop-crate-race",
+    "ml-cold-store-question-marks-race"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Complaint notes aur shaant desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek ticket se shuru hota hai jismein paanch whole numbers hain: do judge ke receipt numbers, jinmein koi ishaara nahi, phir `n`, `k` aur `m`. Phir `n` lines aati hain, har ek mein desk number aur purane note ke words, aur `m` lines jinmein naye note ke words hain.",
+      "output_format": "Har case ke liye ek line jismein `m` desk numbers hon, naye notes ke kram mein. File tab accept hoti hai jab score kam se kam `0.7` ho.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `8 ≤ n ≤ 3000`\n- `2 ≤ k ≤ 6`\n- `6 ≤ m ≤ 1000`\n- ek note mein 6 se 14 words, har word 4 ya 6 chhote letters ka\n- har desk ke kam se kam 4 purane aur 3 naye notes",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naya note hamesha hota hai, aur koi note khaali nahi.",
+        "multiple_answers": "Desks ki jo bhi list file score 0.7 tak pahunche, wo accept hai.",
+        "floating": "Score fractions ka mean hai; judge bar par 0.000000001 ki chhoot deta hai."
+      },
+      "hints": [
+        "Note ke kaunse words sach mein kuch batate hain? Jo word har desk par dikhta hai wo kam bolta hai, chahe kitni baar aaye.",
+        "Har desk ke liye andaaza lagao ki uske words mein is word ka hissa kitna hai. Vyast desk par har cheez ki ginti badi hoti hai, isliye hisse compare karo, ginti nahi.",
+        "Note ke words par hisson ke log jodo, saath mein desk ke notes ke hisse ka log, aur sabse bada sum lo. Jo word shaant desk ne kabhi nahi likha use 0 ki jagah chhota hissa chahiye, aur itne kam notes mein chhoti jodi hui ginti badi se behtar chalti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word ko uski notes mein rarity se tolo, har desk ke tole hue notes ka average lo, aur naya note us desk ko do jiska average sabse milti disha mein ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har desk ke words gino, har ginti mein 0.2 jodo, use log hisson mein badlo, aur note ke words par unhe desk ke log hisse ke saath jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do desks aur chhe naye notes. Chhe ke chhe sahi bheje gaye, isliye dono desks ka F1 = 1 hai aur file ka score 1 hai."
+            },
+            {
+              "explanation": "Teen desks aur nau naye notes. Score teeno F1 values ka mean hai, aur yahan wo kam se kam 0.7 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Asli desk aur chuni hui desk ki table note dar note bharti hai, aur bars teen desks ka F1 dikhate hain. Sab kuch mess ko bhejne par sahi notes ka hissa achha lagta hai, par do bars zero par rehte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Classes bahut uneven hain aur metric macro-F1 hai. Accuracy wali aadat kyun fail hoti hai, aur chhote text ka achha pehla model kya hai?",
+        "back": "Macro-F1 mein 5 notes wali class ka wazan 500 wali jitna hai, isliye use chhodna poora hissa khota hai. Har class mein words ke hisse log mein compare karo, chhoti jodi hui ginti ke saath, raw ginti nahi."
+      }
+    }
+  }
+}

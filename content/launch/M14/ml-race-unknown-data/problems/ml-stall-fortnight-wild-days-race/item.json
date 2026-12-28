@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stall-fortnight-wild-days-race",
+  "version": 1,
+  "title": "The stall's next fourteen days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "time-series",
+      "robust-statistics"
+    ],
+    "patterns": [
+      "robust-regression",
+      "median-of-slopes",
+      "seasonal-pattern"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data maker, numbers and tests; the classic idea of a trend and a weekly pattern estimated with medians.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: a ticket of three whole numbers (two receipt numbers for the judge, which carry no clue, then `n`), and the `n` daily sales, oldest first.",
+  "output_format": "For every case one line with 14 numbers, here with 3 decimals. The file is accepted when the mean of $E$ is at most `0.06`.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `28 ≤ n ≤ 730`\n- `0 ≤ sales[i] ≤ 200000`, whole numbers\n- at most 13 wild days in every 100, and in a calm case none",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 28,
+      "max": 730
+    },
+    {
+      "name": "sales",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least 28 days of history.",
+    "multiple_answers": "Any 14 numbers a case that keep the mean error at or below 0.06 are accepted.",
+    "floating": "The judge leaves a slack of 0.000000001 at the bar."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-the-last-week.py"
+      },
+      "expect": "WA",
+      "why": "Repeats the last seven days twice, so a wild day of the last week is ordered again, two times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-mean-for-every-day.py"
+      },
+      "expect": "WA",
+      "why": "Orders the mean of the history every day and so ignores the weekday, the trend and the pull of the wild days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-least-squares-on-all-days.py"
+      },
+      "expect": "WA",
+      "why": "Fits the trend and the weekdays to every day, and squared errors let a few festival days bend the whole line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 28\n214 211 232 243 163 152 245 200 194 214 223 146 137 226 185 178 198 213 130 122 210 171 161 183 199 116 104 193\n",
+          "expected": "152.897 146.397 167.147 181.370 99.147 89.147 178.897 137.055 130.555 151.305 165.529 83.305 73.305 163.055\n",
+          "explanation": "Four calm weeks of one stall. The printed numbers continue its weekly pattern along its slow trend, and their error E is far below 0.06."
+        },
+        {
+          "input": "2\n8 0 56\n264 177 210 352 206 278 253 289 163 226 338 213 283 290 313 200 211 364 210 310 249 1751 217 225 0 233 318 271 328 241 228 365 247 309 272 348 238 269 398 261 318 270 347 225 267 401 248 334 329 361 229 275 407 1099 0 318\n9 0 63\n523 1854 665 765 804 627 952 581 871 709 738 801 647 924 662 808 697 781 853 634 1022 563 865 741 0 881 769 1045 720 882 771 842 893 701 1079 700 0 765 873 907 813 1097 767 966 781 869 967 4511 1160 819 1012 833 969 975 889 1179 2693 990 882 896 1019 891 1228\n",
+          "expected": "365.039 255.563 283.188 418.610 280.380 356.380 325.813 374.886 265.411 293.036 428.457 290.227 366.227 335.661\n833.732 1052.115 912.133 989.521 1051.688 905.648 1227.910 864.070 1082.453 942.470 1019.859 1082.026 935.985 1258.248\n",
+          "explanation": "Two stalls with wild days in the history, one of them in the last week. The numbers follow the usual days, and the mean of the two errors is under the bar."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          10,
+          1,
+          28
+        ],
+        [
+          402,
+          10,
+          1,
+          35
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          411,
+          20,
+          0,
+          56
+        ],
+        [
+          412,
+          20,
+          0,
+          730
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          421,
+          20,
+          2,
+          84
+        ],
+        [
+          422,
+          20,
+          3,
+          91
+        ],
+        [
+          423,
+          20,
+          3,
+          60
+        ],
+        [
+          424,
+          20,
+          0,
+          100
+        ],
+        [
+          425,
+          20,
+          9,
+          121
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          431,
+          20,
+          0,
+          70
+        ],
+        [
+          432,
+          20,
+          0,
+          85
+        ],
+        [
+          433,
+          20,
+          9,
+          98
+        ],
+        [
+          434,
+          20,
+          9,
+          111
+        ],
+        [
+          435,
+          20,
+          3,
+          140
+        ],
+        [
+          436,
+          20,
+          0,
+          180
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          441,
+          20,
+          9,
+          700
+        ],
+        [
+          442,
+          20,
+          0,
+          500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          451,
+          20,
+          3,
+          63
+        ],
+        [
+          452,
+          20,
+          3,
+          365
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "What does one festival day do to a mean, and what does it do to a median?",
+    "Two days that are a whole number of weeks apart share the weekday. Their difference, divided by the days between, is a guess at the trend, and there are very many such pairs.",
+    "Take the middle one of all those guesses as the trend and remove it from the history. Then the middle value of each weekday is that weekday's level. Add the trend back for the days to come."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Take the median slope over all pairs of days on the same weekday, remove it, and use the median of each weekday."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Start from the median slope and weekday medians, throw out the days that lie far from that line, and fit the trend and the seven weekday levels to the rest by least squares."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six weeks of sales at a stall with two festival days that shoot up and one empty day. The learner stands on one day after another and sees the forecast of the next seven days by a simple rule, with its error.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"Rule","hi-Latn":"Rule"},"values":["Copy last week","Mean of all"],"start":0}],"marks":[{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83],[21,72],[22,77],[23,73],[24,69],[25,66],[26,0],[27,87],[28,72],[29,80],[30,185],[31,72],[32,68],[33,86],[34,89],[35,77],[36,82],[37,79],[38,75],[39,69],[40,92],[41,96]],"tone":"mute"},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84]],"tone":"second"},{"type":"line","points":[[14,62],[15,71],[16,71],[17,62],[18,55],[19,74],[20,84]],"tone":"main"},{"type":"dots","points":[[14,62],[15,71],[16,71],[17,62],[18,55],[19,74],[20,84]],"tone":"main"},{"type":"dots","points":[[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[13.5,-5,13.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70]],"tone":"second"},{"type":"line","points":[[16,71],[17,62],[18,55],[19,74],[20,84],[21,67],[22,70]],"tone":"main"},{"type":"dots","points":[[16,71],[17,62],[18,55],[19,74],[20,84],[21,67],[22,70]],"tone":"main"},{"type":"dots","points":[[16,71],[17,210],[18,60],[19,79],[20,83],[21,72],[22,77]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[15.5,-5,15.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210]],"tone":"second"},{"type":"line","points":[[18,55],[19,74],[20,84],[21,67],[22,70],[23,71],[24,210]],"tone":"main"},{"type":"dots","points":[[18,55],[19,74],[20,84],[21,67],[22,70],[23,71],[24,210]],"tone":"main"},{"type":"dots","points":[[18,60],[19,79],[20,83],[21,72],[22,77],[23,73],[24,69]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[17.5,-5,17.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79]],"tone":"second"},{"type":"line","points":[[20,84],[21,67],[22,70],[23,71],[24,210],[25,60],[26,79]],"tone":"main"},{"type":"dots","points":[[20,84],[21,67],[22,70],[23,71],[24,210],[25,60],[26,79]],"tone":"main"},{"type":"dots","points":[[20,83],[21,72],[22,77],[23,73],[24,69],[25,66],[26,0]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[19.5,-5,19.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83],[21,72]],"tone":"second"},{"type":"line","points":[[22,70],[23,71],[24,210],[25,60],[26,79],[27,83],[28,72]],"tone":"main"},{"type":"dots","points":[[22,70],[23,71],[24,210],[25,60],[26,79],[27,83],[28,72]],"tone":"main"},{"type":"dots","points":[[22,77],[23,73],[24,69],[25,66],[26,0],[27,87],[28,72]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[21.5,-5,21.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83],[21,72],[22,77],[23,73]],"tone":"second"},{"type":"line","points":[[24,210],[25,60],[26,79],[27,83],[28,72],[29,77],[30,73]],"tone":"main"},{"type":"dots","points":[[24,210],[25,60],[26,79],[27,83],[28,72],[29,77],[30,73]],"tone":"main"},{"type":"dots","points":[[24,69],[25,66],[26,0],[27,87],[28,72],[29,80],[30,185]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[23.5,-5,23.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83],[21,72],[22,77],[23,73],[24,69],[25,66]],"tone":"second"},{"type":"line","points":[[26,79],[27,83],[28,72],[29,77],[30,73],[31,69],[32,66]],"tone":"main"},{"type":"dots","points":[[26,79],[27,83],[28,72],[29,77],[30,73],[31,69],[32,66]],"tone":"main"},{"type":"dots","points":[[26,0],[27,87],[28,72],[29,80],[30,185],[31,72],[32,68]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[25.5,-5,25.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83],[21,72],[22,77],[23,73],[24,69],[25,66],[26,0],[27,87]],"tone":"second"},{"type":"line","points":[[28,72],[29,77],[30,73],[31,69],[32,66],[33,0],[34,87]],"tone":"main"},{"type":"dots","points":[[28,72],[29,77],[30,73],[31,69],[32,66],[33,0],[34,87]],"tone":"main"},{"type":"dots","points":[[28,72],[29,80],[30,185],[31,72],[32,68],[33,86],[34,89]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[27.5,-5,27.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83],[21,72],[22,77],[23,73],[24,69],[25,66],[26,0],[27,87],[28,72],[29,80]],"tone":"second"},{"type":"line","points":[[30,73],[31,69],[32,66],[33,0],[34,87],[35,72],[36,80]],"tone":"main"},{"type":"dots","points":[[30,73],[31,69],[32,66],[33,0],[34,87],[35,72],[36,80]],"tone":"main"},{"type":"dots","points":[[30,185],[31,72],[32,68],[33,86],[34,89],[35,77],[36,82]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[29.5,-5,29.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83],[21,72],[22,77],[23,73],[24,69],[25,66],[26,0],[27,87],[28,72],[29,80],[30,185],[31,72]],"tone":"second"},{"type":"line","points":[[32,66],[33,0],[34,87],[35,72],[36,80],[37,185],[38,72]],"tone":"main"},{"type":"dots","points":[[32,66],[33,0],[34,87],[35,72],[36,80],[37,185],[38,72]],"tone":"main"},{"type":"dots","points":[[32,68],[33,86],[34,89],[35,77],[36,82],[37,79],[38,75]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[31.5,-5,31.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[0,58],[1,64],[2,64],[3,58],[4,56],[5,73],[6,76],[7,62],[8,71],[9,71],[10,62],[11,55],[12,74],[13,84],[14,67],[15,70],[16,71],[17,210],[18,60],[19,79],[20,83],[21,72],[22,77],[23,73],[24,69],[25,66],[26,0],[27,87],[28,72],[29,80],[30,185],[31,72],[32,68],[33,86]],"tone":"second"},{"type":"line","points":[[34,87],[35,72],[36,80],[37,185],[38,72],[39,68],[40,86]],"tone":"main"},{"type":"dots","points":[[34,87],[35,72],[36,80],[37,185],[38,72],[39,68],[40,86]],"tone":"main"},{"type":"dots","points":[[34,89],[35,77],[36,82],[37,79],[38,75],[39,69],[40,92]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[33.5,-5,33.5,225]],"tone":"mute","dashed":true},{"type":"line","points":[[14,66.29],[15,66.29],[16,66.29],[17,66.29],[18,66.29],[19,66.29],[20,66.29]],"tone":"main"},{"type":"dots","points":[[14,66.29],[15,66.29],[16,66.29],[17,66.29],[18,66.29],[19,66.29],[20,66.29]],"tone":"main"},{"type":"line","points":[[16,66.56],[17,66.56],[18,66.56],[19,66.56],[20,66.56],[21,66.56],[22,66.56]],"tone":"main"},{"type":"dots","points":[[16,66.56],[17,66.56],[18,66.56],[19,66.56],[20,66.56],[21,66.56],[22,66.56]],"tone":"main"},{"type":"line","points":[[18,74.78],[19,74.78],[20,74.78],[21,74.78],[22,74.78],[23,74.78],[24,74.78]],"tone":"main"},{"type":"dots","points":[[18,74.78],[19,74.78],[20,74.78],[21,74.78],[22,74.78],[23,74.78],[24,74.78]],"tone":"main"},{"type":"line","points":[[20,74.25],[21,74.25],[22,74.25],[23,74.25],[24,74.25],[25,74.25],[26,74.25]],"tone":"main"},{"type":"dots","points":[[20,74.25],[21,74.25],[22,74.25],[23,74.25],[24,74.25],[25,74.25],[26,74.25]],"tone":"main"},{"type":"line","points":[[22,74.55],[23,74.55],[24,74.55],[25,74.55],[26,74.55],[27,74.55],[28,74.55]],"tone":"main"},{"type":"dots","points":[[22,74.55],[23,74.55],[24,74.55],[25,74.55],[26,74.55],[27,74.55],[28,74.55]],"tone":"main"},{"type":"line","points":[[24,74.58],[25,74.58],[26,74.58],[27,74.58],[28,74.58],[29,74.58],[30,74.58]],"tone":"main"},{"type":"dots","points":[[24,74.58],[25,74.58],[26,74.58],[27,74.58],[28,74.58],[29,74.58],[30,74.58]],"tone":"main"},{"type":"line","points":[[26,74.04],[27,74.04],[28,74.04],[29,74.04],[30,74.04],[31,74.04],[32,74.04]],"tone":"main"},{"type":"dots","points":[[26,74.04],[27,74.04],[28,74.04],[29,74.04],[30,74.04],[31,74.04],[32,74.04]],"tone":"main"},{"type":"line","points":[[28,71.86],[29,71.86],[30,71.86],[31,71.86],[32,71.86],[33,71.86],[34,71.86]],"tone":"main"},{"type":"dots","points":[[28,71.86],[29,71.86],[30,71.86],[31,71.86],[32,71.86],[33,71.86],[34,71.86]],"tone":"main"},{"type":"line","points":[[30,72.13],[31,72.13],[32,72.13],[33,72.13],[34,72.13],[35,72.13],[36,72.13]],"tone":"main"},{"type":"dots","points":[[30,72.13],[31,72.13],[32,72.13],[33,72.13],[34,72.13],[35,72.13],[36,72.13]],"tone":"main"},{"type":"line","points":[[32,75.66],[33,75.66],[34,75.66],[35,75.66],[36,75.66],[37,75.66],[38,75.66]],"tone":"main"},{"type":"dots","points":[[32,75.66],[33,75.66],[34,75.66],[35,75.66],[36,75.66],[37,75.66],[38,75.66]],"tone":"main"},{"type":"line","points":[[34,75.74],[35,75.74],[36,75.74],[37,75.74],[38,75.74],[39,75.74],[40,75.74]],"tone":"main"},{"type":"dots","points":[[34,75.74],[35,75.74],[36,75.74],[37,75.74],[38,75.74],[39,75.74],[40,75.74]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"On day 14 the error over the next 7 days is 0.26. The week just past was calm.","hi-Latn":"Din 14 par agle 7 din ki galti 0.26 hai. Beeta hafta shaant tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,1,2,3,4,5],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 14"},{"label":"Error","value":"0.26","tone":"bad"}]},{"caption":{"en":"On day 16 the error over the next 7 days is 0.26. The week just past was calm.","hi-Latn":"Din 16 par agle 7 din ki galti 0.26 hai. Beeta hafta shaant tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,6,7,8,9,10],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 16"},{"label":"Error","value":"0.26","tone":"bad"}]},{"caption":{"en":"On day 18 the error over the next 7 days is 0.32. A wild day is in the week just past.","hi-Latn":"Din 18 par agle 7 din ki galti 0.32 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,11,12,13,14,15],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 18"},{"label":"Error","value":"0.32","tone":"bad"}]},{"caption":{"en":"On day 20 the error over the next 7 days is 0.55. A wild day is in the week just past.","hi-Latn":"Din 20 par agle 7 din ki galti 0.55 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,16,17,18,19,20],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 20"},{"label":"Error","value":"0.55","tone":"bad"}]},{"caption":{"en":"On day 22 the error over the next 7 days is 0.54. A wild day is in the week just past.","hi-Latn":"Din 22 par agle 7 din ki galti 0.54 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,21,22,23,24,25],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 22"},{"label":"Error","value":"0.54","tone":"bad"}]},{"caption":{"en":"On day 24 the error over the next 7 days is 0.62. A wild day is in the week just past.","hi-Latn":"Din 24 par agle 7 din ki galti 0.62 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,26,27,28,29,30],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 24"},{"label":"Error","value":"0.62","tone":"bad"}]},{"caption":{"en":"On day 26 the error over the next 7 days is 0.36. The week just past was calm.","hi-Latn":"Din 26 par agle 7 din ki galti 0.36 hai. Beeta hafta shaant tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,31,32,33,34,35],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 26"},{"label":"Error","value":"0.36","tone":"bad"}]},{"caption":{"en":"On day 28 the error over the next 7 days is 0.32. A wild day is in the week just past.","hi-Latn":"Din 28 par agle 7 din ki galti 0.32 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,36,37,38,39,40],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 28"},{"label":"Error","value":"0.32","tone":"bad"}]},{"caption":{"en":"On day 30 the error over the next 7 days is 0.32. A wild day is in the week just past.","hi-Latn":"Din 30 par agle 7 din ki galti 0.32 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,41,42,43,44,45],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 30"},{"label":"Error","value":"0.32","tone":"bad"}]},{"caption":{"en":"On day 32 the error over the next 7 days is 0.37. A wild day is in the week just past.","hi-Latn":"Din 32 par agle 7 din ki galti 0.37 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,46,47,48,49,50],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 32"},{"label":"Error","value":"0.37","tone":"bad"}]},{"caption":{"en":"On day 34 the error over the next 7 days is 0.22. A wild day is in the week just past.","hi-Latn":"Din 34 par agle 7 din ki galti 0.22 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,51,52,53,54,55],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 34"},{"label":"Error","value":"0.22","tone":"bad"}]}]},{"frames":[{"caption":{"en":"On day 14 the error over the next 7 days is 0.29. The week just past was calm.","hi-Latn":"Din 14 par agle 7 din ki galti 0.29 hai. Beeta hafta shaant tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,1,56,57,4,5],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 14"},{"label":"Error","value":"0.29","tone":"bad"}]},{"caption":{"en":"On day 16 the error over the next 7 days is 0.31. The week just past was calm.","hi-Latn":"Din 16 par agle 7 din ki galti 0.31 hai. Beeta hafta shaant tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,6,58,59,9,10],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 16"},{"label":"Error","value":"0.31","tone":"bad"}]},{"caption":{"en":"On day 18 the error over the next 7 days is 0.08. A wild day is in the week just past.","hi-Latn":"Din 18 par agle 7 din ki galti 0.08 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,11,60,61,14,15],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 18"},{"label":"Error","value":"0.08","tone":"main"}]},{"caption":{"en":"On day 20 the error over the next 7 days is 0.23. A wild day is in the week just past.","hi-Latn":"Din 20 par agle 7 din ki galti 0.23 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,16,62,63,19,20],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 20"},{"label":"Error","value":"0.23","tone":"bad"}]},{"caption":{"en":"On day 22 the error over the next 7 days is 0.24. A wild day is in the week just past.","hi-Latn":"Din 22 par agle 7 din ki galti 0.24 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,21,64,65,24,25],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 22"},{"label":"Error","value":"0.24","tone":"bad"}]},{"caption":{"en":"On day 24 the error over the next 7 days is 0.39. A wild day is in the week just past.","hi-Latn":"Din 24 par agle 7 din ki galti 0.39 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,26,66,67,29,30],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 24"},{"label":"Error","value":"0.39","tone":"bad"}]},{"caption":{"en":"On day 26 the error over the next 7 days is 0.38. The week just past was calm.","hi-Latn":"Din 26 par agle 7 din ki galti 0.38 hai. Beeta hafta shaant tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,31,68,69,34,35],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 26"},{"label":"Error","value":"0.38","tone":"bad"}]},{"caption":{"en":"On day 28 the error over the next 7 days is 0.24. A wild day is in the week just past.","hi-Latn":"Din 28 par agle 7 din ki galti 0.24 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,36,70,71,39,40],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 28"},{"label":"Error","value":"0.24","tone":"bad"}]},{"caption":{"en":"On day 30 the error over the next 7 days is 0.25. A wild day is in the week just past.","hi-Latn":"Din 30 par agle 7 din ki galti 0.25 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,41,72,73,44,45],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 30"},{"label":"Error","value":"0.25","tone":"bad"}]},{"caption":{"en":"On day 32 the error over the next 7 days is 0.08. A wild day is in the week just past.","hi-Latn":"Din 32 par agle 7 din ki galti 0.08 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,46,74,75,49,50],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 32"},{"label":"Error","value":"0.08","tone":"main"}]},{"caption":{"en":"On day 34 the error over the next 7 days is 0.08. A wild day is in the week just past.","hi-Latn":"Din 34 par agle 7 din ki galti 0.08 hai. Beete hafte mein ek ajeeb din tha."},"panels":[{"type":"plot","x":[0,42],"y":[-5,225],"marks":[0,51,76,77,54,55],"xLabel":"day","yLabel":"pieces sold","title":{"en":"Circles: forecast, crosses: what came","hi-Latn":"Gol: andaaza, cross: jo hua"}}],"readouts":[{"label":"Today","value":"day 34"},{"label":"Error","value":"0.08","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A series has a trend, a weekly pattern and a few wild days nobody marked. How do you forecast without being fooled?",
+    "back": "Estimate with medians: the median slope over pairs of the same weekday, then the median of each weekday. Drop the days far from that line and refit if you want the last bit."
+  },
+  "related": [
+    "ml-cold-store-question-marks-race",
+    "ml-fourteen-mangoes-forty-lights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stall ke agle chaudah din",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: teen whole numbers ka ticket (do judge ke receipt numbers, jinmein koi ishaara nahi, phir `n`), aur `n` din ki bikri, sabse purani pehle.",
+      "output_format": "Har case ke liye ek line jismein 14 numbers hon, yahan 3 decimals ke saath. File tab accept hoti hai jab $E$ ka mean zyada se zyada `0.06` ho.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `28 ≤ n ≤ 730`\n- `0 ≤ sales[i] ≤ 200000`, whole numbers\n- har 100 din mein zyada se zyada 13 ajeeb din, aur shaant case mein ek bhi nahi",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 28 din ki history hamesha hoti hai.",
+        "multiple_answers": "Har case ke koi bhi 14 numbers jinse mean galti 0.06 ya kam rahe, accept hain.",
+        "floating": "Judge bar par 0.000000001 ki chhoot deta hai."
+      },
+      "hints": [
+        "Ek festival ka din mean ke saath kya karta hai, aur median ke saath kya?",
+        "Jin do dinon ke beech poore hafte hon unka weekday ek hi hota hai. Unka farq, beech ke dinon se bhaag dekar, trend ka ek andaaza hai, aur aisi jodiyan bahut saari hain.",
+        "Un saare andaazon mein se beech wala trend maan lo aur use history se hata do. Phir har weekday ki beech wali value us weekday ka level hai. Aane wale dinon ke liye trend wapas jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi weekday ke dinon ki saari jodiyon ke slope ka median lo, use hatao, aur har weekday ka median lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Median slope aur weekday medians se shuru karo, us line se door ke din hatao, aur baaki par trend aur saat weekday levels least squares se fit karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek stall ke chaar shaant hafte. Print hue numbers uske weekly pattern ko dheeme trend par aage badhate hain, aur unki galti E 0.06 se bahut neeche hai."
+            },
+            {
+              "explanation": "Do stalls jinki history mein ajeeb din hain, ek aakhri hafte mein bhi. Numbers aam dinon ke peeche chalte hain, aur dono galtiyon ka mean bar ke neeche hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek stall ki chhe hafte ki bikri, jismein do festival ke din upar uchhalte hain aur ek din khaali hai. Learner ek ek din par khada hota hai aur ek seedhe rule se agle saat din ka andaaza aur uski galti dekhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Series mein trend hai, weekly pattern hai aur kuch ajeeb din jinhe kisi ne mark nahi kiya. Dhokha khaye bina forecast kaise karoge?",
+        "back": "Median se andaaza lagao: ek hi weekday ki jodiyon ke slope ka median, phir har weekday ka median. Us line se door ke din hatao aur thoda aur sudhaar chahiye to dobara fit karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-cold-store-question-marks-race",
+  "version": 1,
+  "title": "Question marks from the cold store",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "missing-data",
+      "classification"
+    ],
+    "patterns": [
+      "missing-indicators",
+      "logistic-regression",
+      "regularization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data maker, numbers and tests; the classic idea that values missing not at random carry information.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a ticket of five whole numbers: two receipt numbers for the judge, which carry no clue, then `n`, `d` and `m`. Then come `n` lines with `d` readings and the label 0 or 1, and `m` lines with `d` readings. A missing reading is the sign `?`.",
+  "output_format": "For every case one line with `m` chances, here with 6 decimals. The file is accepted when its mean loss is at most `0.38`.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `16 ≤ n ≤ 2000`\n- `3 ≤ d ≤ 16`\n- `8 ≤ m ≤ 500`\n- `-20000 < every reading < 20000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 16,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 3,
+      "max": 16
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 8,
+      "max": 500
+    },
+    {
+      "name": "reading",
+      "type": "float",
+      "min": -20000,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one fresh lot, and both labels occur in the training rows.",
+    "multiple_answers": "Any chances whose mean loss over the file is at most 0.38 are accepted. A number below 0 or above 1 is refused.",
+    "floating": "The judge leaves a slack of 0.000000001 at the bar."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-in-every-gap.py"
+      },
+      "expect": "WA",
+      "why": "Fills each gap with the column mean and forgets that it was a gap, so the clerk's habit is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-share-for-every-lot.py"
+      },
+      "expect": "WA",
+      "why": "Gives every lot the share of spoiled lots in the training rows and never looks at a reading."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-yes-or-no-instead-of-chance.py"
+      },
+      "expect": "WA",
+      "why": "Rounds each chance to 0 or 1, so every single miss costs the full price of a sure answer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 20 3 8\n? 870.950 162.529 0\n0.019 ? ? 1\n? ? ? 0\n0.053 ? ? 1\n-0.004 224.578 277.490 1\n? 593.573 196.837 0\n0.261 -145.177 485.547 1\n? 808.324 ? 0\n? 436.670 -157.549 0\n-0.018 246.927 329.344 1\n? 881.265 57.456 0\n-0.412 482.930 ? 1\n? 781.347 180.059 0\n? 713.785 56.554 0\n-0.383 ? 169.026 1\n? 194.613 393.415 1\n? 356.258 ? 0\n-0.113 175.359 ? 1\n0.241 ? ? 1\n? ? ? 1\n? 777.662 ?\n? 684.394 ?\n? 505.787 ?\n? 594.887 ?\n? 1327.770 39.053\n0.059 ? 288.375\n? ? 85.922\n0.510 71.456 ?\n",
+          "expected": "0.100333 0.133046 0.220468 0.172513 0.006377 0.954270 0.352441 0.883946\n",
+          "explanation": "One small store with three readings. The chances are high for the lots that did spoil and low for the others, and the mean loss is under 0.38."
+        },
+        {
+          "input": "2\n1 1 24 3 8\n? 870.950 162.529 0\n0.019 ? ? 1\n? ? ? 0\n0.053 ? ? 1\n-0.004 224.578 277.490 1\n? 593.573 196.837 0\n0.261 -145.177 485.547 1\n? 808.324 ? 0\n? 436.670 -157.549 0\n-0.018 246.927 329.344 1\n? 881.265 57.456 0\n-0.412 482.930 ? 1\n? 781.347 180.059 0\n? 713.785 56.554 0\n-0.383 ? 169.026 1\n? 194.613 393.415 1\n? 356.258 ? 0\n-0.113 175.359 ? 1\n0.241 ? ? 1\n? ? ? 1\n? 777.662 ? 0\n? 684.394 ? 0\n? 505.787 ? 0\n? 594.887 ? 0\n? 1327.770 39.053\n0.059 ? 288.375\n? ? 85.922\n0.510 71.456 ?\n? ? ?\n-0.035 ? 98.701\n? 857.756 98.936\n0.121 -205.302 ?\n2 1 24 4 8\n3182.015 1551.429 0.081 0.470 0\n2727.938 1978.113 ? 0.311 1\n? 2787.244 0.226 0.304 0\n1640.070 2618.821 0.627 0.322 1\n2937.738 2229.799 0.776 0.278 1\n3571.065 1825.519 0.322 ? 0\n4458.660 1325.970 ? ? 0\n3224.193 2124.120 0.332 ? 0\n? 1852.186 0.435 ? 0\n3347.184 ? 0.324 ? 0\n3971.552 ? ? ? 0\n3714.405 2635.813 0.344 ? 0\n2350.675 2394.073 0.774 -0.078 1\n? 2288.233 0.285 ? 0\n4035.936 2288.090 0.063 ? 0\n3676.685 2809.594 0.222 ? 0\n? 3001.542 ? 0.048 1\n2710.620 2619.917 ? 0.358 1\n1995.243 ? 0.803 0.128 1\n1935.036 1809.375 ? -0.237 1\n3174.883 2514.931 0.445 -0.139 1\n2615.500 2328.402 0.907 0.024 1\n2657.788 3417.470 0.999 0.216 1\n? 2408.991 ? ? 0\n4350.147 ? ? ?\n3020.466 ? 0.737 -0.073\n960.287 2527.251 0.605 0.226\n1599.410 1959.705 1.010 0.280\n1130.520 2089.999 0.992 -0.073\n3148.716 ? ? 0.260\n? 2659.136 0.403 ?\n3243.165 3220.674 0.295 ?\n",
+          "expected": "0.003353 0.968317 0.381524 0.833412 0.476638 0.912157 0.029417 0.966310\n0.054889 0.884157 0.982830 0.986283 0.997278 0.698686 0.054275 0.145497\n",
+          "explanation": "Two stores with their own clerks. The file is judged by the mean of the two losses, which is under the bar."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          8,
+          1,
+          100,
+          3,
+          40
+        ],
+        [
+          302,
+          8,
+          1,
+          100,
+          4,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          311,
+          8,
+          1,
+          80,
+          5,
+          60
+        ],
+        [
+          312,
+          4,
+          0,
+          800,
+          16,
+          200
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          321,
+          10,
+          2,
+          400,
+          8,
+          120
+        ],
+        [
+          322,
+          10,
+          3,
+          400,
+          9,
+          120
+        ],
+        [
+          323,
+          10,
+          4,
+          400,
+          9,
+          120
+        ],
+        [
+          324,
+          10,
+          2,
+          450,
+          12,
+          120
+        ],
+        [
+          325,
+          10,
+          9,
+          400,
+          10,
+          120
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          331,
+          10,
+          0,
+          400,
+          8,
+          120
+        ],
+        [
+          332,
+          10,
+          0,
+          400,
+          9,
+          120
+        ],
+        [
+          333,
+          10,
+          9,
+          400,
+          8,
+          120
+        ],
+        [
+          334,
+          10,
+          9,
+          450,
+          11,
+          120
+        ],
+        [
+          335,
+          10,
+          3,
+          400,
+          8,
+          120
+        ],
+        [
+          336,
+          10,
+          0,
+          400,
+          12,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          341,
+          2,
+          0,
+          2000,
+          16,
+          500
+        ],
+        [
+          342,
+          4,
+          9,
+          1000,
+          16,
+          250
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          351,
+          10,
+          2,
+          500,
+          8,
+          120
+        ],
+        [
+          352,
+          10,
+          0,
+          600,
+          10,
+          120
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Read the clerk's words again. If he skipped a reading because of what he saw, what does the question mark itself tell you?",
+    "In each column compare how often lots that spoiled and lots that stayed fine have a question mark. Putting the mean in its place wipes this out.",
+    "Give the model two columns for each reading: the value with the gap filled in, and a 0/1 column that says \"was missing\". Then train a model that gives chances, with a small penalty on its weights."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m) · d)",
+      "space": "O(d)",
+      "summary": "Treat every column on its own: learn how often it is missing for each label and a bell curve of its values for each label, and add up the evidence."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d^2)",
+      "space": "O(n · d)",
+      "summary": "Fill the gaps with the column mean, add one 0/1 column a reading for \"was missing\", scale, and train a logistic regression with a small penalty by Newton steps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A curve of the loss for one lot against the chance that was said, with a dot that slides along it. Beside it, bars show the loss of five lots when all of them get that same chance.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"truth","kind":"choice","label":{"en":"What happened","hi-Latn":"Kya hua"},"values":["spoiled","fine"],"start":0}],"marks":[{"type":"line","points":[[0.016,4.135],[0.0281,3.572],[0.0402,3.214],[0.0523,2.951],[0.0644,2.743],[0.0765,2.57],[0.0886,2.424],[0.1007,2.296],[0.1128,2.182],[0.1249,2.08],[0.137,1.988],[0.1491,1.903],[0.1612,1.825],[0.1733,1.753],[0.1854,1.685],[0.1975,1.622],[0.2096,1.563],[0.2217,1.506],[0.2338,1.453],[0.2459,1.403],[0.258,1.355],[0.2701,1.309],[0.2822,1.265],[0.2943,1.223],[0.3064,1.183],[0.3185,1.144],[0.3306,1.107],[0.3427,1.071],[0.3548,1.036],[0.3669,1.003],[0.379,0.9702],[0.3911,0.9388],[0.4032,0.9083],[0.4153,0.8788],[0.4274,0.85],[0.4395,0.8221],[0.4516,0.795],[0.4637,0.7685],[0.4758,0.7428],[0.4879,0.7176],[0.5,0.6931],[0.5121,0.6692],[0.5242,0.6459],[0.5363,0.6231],[0.5484,0.6008],[0.5605,0.5789],[0.5726,0.5576],[0.5847,0.5367],[0.5968,0.5162],[0.6089,0.4961],[0.621,0.4764],[0.6331,0.4571],[0.6452,0.4382],[0.6573,0.4196],[0.6694,0.4014],[0.6815,0.3835],[0.6936,0.3659],[0.7057,0.3486],[0.7178,0.3316],[0.7299,0.3148],[0.742,0.2984],[0.7541,0.2822],[0.7662,0.2663],[0.7783,0.2506],[0.7904,0.2352],[0.8025,0.22],[0.8146,0.2051],[0.8267,0.1903],[0.8388,0.1758],[0.8509,0.1615],[0.863,0.1473],[0.8751,0.1334],[0.8872,0.1197],[0.8993,0.1061],[0.9114,0.09277],[0.9235,0.07958],[0.9356,0.06657],[0.9477,0.05372],[0.9598,0.04103],[0.9719,0.0285],[0.984,0.01613]],"tone":"second"},{"type":"segments","pairs":[[0.02,0,0.02,3.912]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.02,3.912]],"tone":"main","big":true},{"type":"segments","pairs":[[0.1,0,0.1,2.303]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1,2.303]],"tone":"main","big":true},{"type":"segments","pairs":[[0.2,0,0.2,1.609]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.2,1.609]],"tone":"main","big":true},{"type":"segments","pairs":[[0.3,0,0.3,1.204]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3,1.204]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4,0,0.4,0.9163]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.4,0.9163]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,0,0.5,0.6931]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5,0.6931]],"tone":"main","big":true},{"type":"segments","pairs":[[0.6,0,0.6,0.5108]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6,0.5108]],"tone":"main","big":true},{"type":"segments","pairs":[[0.7,0,0.7,0.3567]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.7,0.3567]],"tone":"main","big":true},{"type":"segments","pairs":[[0.8,0,0.8,0.2231]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8,0.2231]],"tone":"main","big":true},{"type":"segments","pairs":[[0.9,0,0.9,0.1054]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.9,0.1054]],"tone":"main","big":true},{"type":"segments","pairs":[[0.98,0,0.98,0.0202]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.98,0.0202]],"tone":"main","big":true},{"type":"line","points":[[0.016,0.01613],[0.0281,0.0285],[0.0402,0.04103],[0.0523,0.05372],[0.0644,0.06657],[0.0765,0.07958],[0.0886,0.09277],[0.1007,0.1061],[0.1128,0.1197],[0.1249,0.1334],[0.137,0.1473],[0.1491,0.1615],[0.1612,0.1758],[0.1733,0.1903],[0.1854,0.2051],[0.1975,0.22],[0.2096,0.2352],[0.2217,0.2506],[0.2338,0.2663],[0.2459,0.2822],[0.258,0.2984],[0.2701,0.3148],[0.2822,0.3316],[0.2943,0.3486],[0.3064,0.3659],[0.3185,0.3835],[0.3306,0.4014],[0.3427,0.4196],[0.3548,0.4382],[0.3669,0.4571],[0.379,0.4764],[0.3911,0.4961],[0.4032,0.5162],[0.4153,0.5367],[0.4274,0.5576],[0.4395,0.5789],[0.4516,0.6008],[0.4637,0.6231],[0.4758,0.6459],[0.4879,0.6692],[0.5,0.6931],[0.5121,0.7176],[0.5242,0.7428],[0.5363,0.7685],[0.5484,0.795],[0.5605,0.8221],[0.5726,0.85],[0.5847,0.8788],[0.5968,0.9083],[0.6089,0.9388],[0.621,0.9702],[0.6331,1.003],[0.6452,1.036],[0.6573,1.071],[0.6694,1.107],[0.6815,1.144],[0.6936,1.183],[0.7057,1.223],[0.7178,1.265],[0.7299,1.309],[0.742,1.355],[0.7541,1.403],[0.7662,1.453],[0.7783,1.506],[0.7904,1.563],[0.8025,1.622],[0.8146,1.685],[0.8267,1.753],[0.8388,1.825],[0.8509,1.903],[0.863,1.988],[0.8751,2.08],[0.8872,2.182],[0.8993,2.296],[0.9114,2.424],[0.9235,2.57],[0.9356,2.743],[0.9477,2.951],[0.9598,3.214],[0.9719,3.572],[0.984,4.135]],"tone":"second"},{"type":"segments","pairs":[[0.02,0,0.02,0.0202]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.02,0.0202]],"tone":"main","big":true},{"type":"segments","pairs":[[0.1,0,0.1,0.1054]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1,0.1054]],"tone":"main","big":true},{"type":"segments","pairs":[[0.2,0,0.2,0.2231]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.2,0.2231]],"tone":"main","big":true},{"type":"segments","pairs":[[0.3,0,0.3,0.3567]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3,0.3567]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4,0,0.4,0.5108]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.4,0.5108]],"tone":"main","big":true},{"type":"segments","pairs":[[0.6,0,0.6,0.9163]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6,0.9163]],"tone":"main","big":true},{"type":"segments","pairs":[[0.7,0,0.7,1.204]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.7,1.204]],"tone":"main","big":true},{"type":"segments","pairs":[[0.8,0,0.8,1.609]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8,1.609]],"tone":"main","big":true},{"type":"segments","pairs":[[0.9,0,0.9,2.303]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.9,2.303]],"tone":"main","big":true},{"type":"segments","pairs":[[0.98,0,0.98,3.912]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.98,3.912]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Saying 0.02 costs 3.91 if this lot is spoiled. Said for all five lots, it costs 1.58 on average.","hi-Latn":"0.02 bolne par is lot ka loss 3.91 hai. Paanchon lots ke liye yahi bolo to average 1.58 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,2],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[3.912,0.0202,0.0202,3.912,0.0202],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.02","tone":"main"},{"label":"Loss","value":"3.91","tone":"bad"},{"label":"Mean of 5","value":"1.58"}]},{"caption":{"en":"Saying 0.10 costs 2.30 if this lot is spoiled. Said for all five lots, it costs 0.98 on average.","hi-Latn":"0.10 bolne par is lot ka loss 2.30 hai. Paanchon lots ke liye yahi bolo to average 0.98 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,3,4],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[2.303,0.1054,0.1054,2.303,0.1054],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.10","tone":"main"},{"label":"Loss","value":"2.30","tone":"bad"},{"label":"Mean of 5","value":"0.98"}]},{"caption":{"en":"Saying 0.20 costs 1.61 if this lot is spoiled. Said for all five lots, it costs 0.78 on average.","hi-Latn":"0.20 bolne par is lot ka loss 1.61 hai. Paanchon lots ke liye yahi bolo to average 0.78 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,5,6],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[1.609,0.2231,0.2231,1.609,0.2231],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.20","tone":"main"},{"label":"Loss","value":"1.61","tone":"bad"},{"label":"Mean of 5","value":"0.78"}]},{"caption":{"en":"Saying 0.30 costs 1.20 if this lot is spoiled. Said for all five lots, it costs 0.70 on average.","hi-Latn":"0.30 bolne par is lot ka loss 1.20 hai. Paanchon lots ke liye yahi bolo to average 0.70 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,7,8],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[1.204,0.3567,0.3567,1.204,0.3567],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.30","tone":"main"},{"label":"Loss","value":"1.20","tone":"bad"},{"label":"Mean of 5","value":"0.70"}]},{"caption":{"en":"Saying 0.40 costs 0.92 if this lot is spoiled. Said for all five lots, it costs 0.67 on average.","hi-Latn":"0.40 bolne par is lot ka loss 0.92 hai. Paanchon lots ke liye yahi bolo to average 0.67 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,9,10],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.9163,0.5108,0.5108,0.9163,0.5108],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.40","tone":"main"},{"label":"Loss","value":"0.92","tone":"bad"},{"label":"Mean of 5","value":"0.67"}]},{"caption":{"en":"Saying 0.50 costs 0.69 if this lot is spoiled. Said for all five lots, it costs 0.69 on average.","hi-Latn":"0.50 bolne par is lot ka loss 0.69 hai. Paanchon lots ke liye yahi bolo to average 0.69 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,11,12],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.6931,0.6931,0.6931,0.6931,0.6931],"range":[0,4.2],"tones":["good","good","good","good","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.50","tone":"main"},{"label":"Loss","value":"0.69","tone":"good"},{"label":"Mean of 5","value":"0.69"}]},{"caption":{"en":"Saying 0.60 costs 0.51 if this lot is spoiled. Said for all five lots, it costs 0.75 on average.","hi-Latn":"0.60 bolne par is lot ka loss 0.51 hai. Paanchon lots ke liye yahi bolo to average 0.75 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,13,14],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.5108,0.9163,0.9163,0.5108,0.9163],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.60","tone":"main"},{"label":"Loss","value":"0.51","tone":"good"},{"label":"Mean of 5","value":"0.75"}]},{"caption":{"en":"Saying 0.70 costs 0.36 if this lot is spoiled. Said for all five lots, it costs 0.87 on average.","hi-Latn":"0.70 bolne par is lot ka loss 0.36 hai. Paanchon lots ke liye yahi bolo to average 0.87 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,15,16],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.3567,1.204,1.204,0.3567,1.204],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.70","tone":"main"},{"label":"Loss","value":"0.36","tone":"good"},{"label":"Mean of 5","value":"0.87"}]},{"caption":{"en":"Saying 0.80 costs 0.22 if this lot is spoiled. Said for all five lots, it costs 1.05 on average.","hi-Latn":"0.80 bolne par is lot ka loss 0.22 hai. Paanchon lots ke liye yahi bolo to average 1.05 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,17,18],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.2231,1.609,1.609,0.2231,1.609],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.80","tone":"main"},{"label":"Loss","value":"0.22","tone":"good"},{"label":"Mean of 5","value":"1.05"}]},{"caption":{"en":"Saying 0.90 costs 0.11 if this lot is spoiled. Said for all five lots, it costs 1.42 on average.","hi-Latn":"0.90 bolne par is lot ka loss 0.11 hai. Paanchon lots ke liye yahi bolo to average 1.42 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,19,20],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.1054,2.303,2.303,0.1054,2.303],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.90","tone":"main"},{"label":"Loss","value":"0.11","tone":"good"},{"label":"Mean of 5","value":"1.42"}]},{"caption":{"en":"Saying 0.98 costs 0.02 if this lot is spoiled. Said for all five lots, it costs 2.36 on average.","hi-Latn":"0.98 bolne par is lot ka loss 0.02 hai. Paanchon lots ke liye yahi bolo to average 2.36 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,21,22],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is spoiled","hi-Latn":"Ek lot jo kharaab hua"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.0202,3.912,3.912,0.0202,3.912],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.98","tone":"main"},{"label":"Loss","value":"0.02","tone":"good"},{"label":"Mean of 5","value":"2.36"}]}]},{"frames":[{"caption":{"en":"Saying 0.02 costs 0.02 if this lot is fine. Said for all five lots, it costs 1.58 on average.","hi-Latn":"0.02 bolne par is lot ka loss 0.02 hai. Paanchon lots ke liye yahi bolo to average 1.58 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,24,25],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[3.912,0.0202,0.0202,3.912,0.0202],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.02","tone":"main"},{"label":"Loss","value":"0.02","tone":"good"},{"label":"Mean of 5","value":"1.58"}]},{"caption":{"en":"Saying 0.10 costs 0.11 if this lot is fine. Said for all five lots, it costs 0.98 on average.","hi-Latn":"0.10 bolne par is lot ka loss 0.11 hai. Paanchon lots ke liye yahi bolo to average 0.98 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,26,27],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[2.303,0.1054,0.1054,2.303,0.1054],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.10","tone":"main"},{"label":"Loss","value":"0.11","tone":"good"},{"label":"Mean of 5","value":"0.98"}]},{"caption":{"en":"Saying 0.20 costs 0.22 if this lot is fine. Said for all five lots, it costs 0.78 on average.","hi-Latn":"0.20 bolne par is lot ka loss 0.22 hai. Paanchon lots ke liye yahi bolo to average 0.78 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,28,29],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[1.609,0.2231,0.2231,1.609,0.2231],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.20","tone":"main"},{"label":"Loss","value":"0.22","tone":"good"},{"label":"Mean of 5","value":"0.78"}]},{"caption":{"en":"Saying 0.30 costs 0.36 if this lot is fine. Said for all five lots, it costs 0.70 on average.","hi-Latn":"0.30 bolne par is lot ka loss 0.36 hai. Paanchon lots ke liye yahi bolo to average 0.70 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,30,31],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[1.204,0.3567,0.3567,1.204,0.3567],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.30","tone":"main"},{"label":"Loss","value":"0.36","tone":"good"},{"label":"Mean of 5","value":"0.70"}]},{"caption":{"en":"Saying 0.40 costs 0.51 if this lot is fine. Said for all five lots, it costs 0.67 on average.","hi-Latn":"0.40 bolne par is lot ka loss 0.51 hai. Paanchon lots ke liye yahi bolo to average 0.67 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,32,33],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.9163,0.5108,0.5108,0.9163,0.5108],"range":[0,4.2],"tones":["bad","good","good","bad","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.40","tone":"main"},{"label":"Loss","value":"0.51","tone":"good"},{"label":"Mean of 5","value":"0.67"}]},{"caption":{"en":"Saying 0.50 costs 0.69 if this lot is fine. Said for all five lots, it costs 0.69 on average.","hi-Latn":"0.50 bolne par is lot ka loss 0.69 hai. Paanchon lots ke liye yahi bolo to average 0.69 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,11,12],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.6931,0.6931,0.6931,0.6931,0.6931],"range":[0,4.2],"tones":["good","good","good","good","good"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.50","tone":"main"},{"label":"Loss","value":"0.69","tone":"good"},{"label":"Mean of 5","value":"0.69"}]},{"caption":{"en":"Saying 0.60 costs 0.92 if this lot is fine. Said for all five lots, it costs 0.75 on average.","hi-Latn":"0.60 bolne par is lot ka loss 0.92 hai. Paanchon lots ke liye yahi bolo to average 0.75 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,34,35],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.5108,0.9163,0.9163,0.5108,0.9163],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.60","tone":"main"},{"label":"Loss","value":"0.92","tone":"bad"},{"label":"Mean of 5","value":"0.75"}]},{"caption":{"en":"Saying 0.70 costs 1.20 if this lot is fine. Said for all five lots, it costs 0.87 on average.","hi-Latn":"0.70 bolne par is lot ka loss 1.20 hai. Paanchon lots ke liye yahi bolo to average 0.87 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,36,37],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.3567,1.204,1.204,0.3567,1.204],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.70","tone":"main"},{"label":"Loss","value":"1.20","tone":"bad"},{"label":"Mean of 5","value":"0.87"}]},{"caption":{"en":"Saying 0.80 costs 1.61 if this lot is fine. Said for all five lots, it costs 1.05 on average.","hi-Latn":"0.80 bolne par is lot ka loss 1.61 hai. Paanchon lots ke liye yahi bolo to average 1.05 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,38,39],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.2231,1.609,1.609,0.2231,1.609],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.80","tone":"main"},{"label":"Loss","value":"1.61","tone":"bad"},{"label":"Mean of 5","value":"1.05"}]},{"caption":{"en":"Saying 0.90 costs 2.30 if this lot is fine. Said for all five lots, it costs 1.42 on average.","hi-Latn":"0.90 bolne par is lot ka loss 2.30 hai. Paanchon lots ke liye yahi bolo to average 1.42 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,40,41],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.1054,2.303,2.303,0.1054,2.303],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.90","tone":"main"},{"label":"Loss","value":"2.30","tone":"bad"},{"label":"Mean of 5","value":"1.42"}]},{"caption":{"en":"Saying 0.98 costs 3.91 if this lot is fine. Said for all five lots, it costs 2.36 on average.","hi-Latn":"0.98 bolne par is lot ka loss 3.91 hai. Paanchon lots ke liye yahi bolo to average 2.36 lagta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[23,42,43],"xLabel":"chance said","yLabel":"loss","title":{"en":"One lot that is fine","hi-Latn":"Ek lot jo theek raha"}},{"type":"bars","names":["lot 1: 1","lot 2: 0","lot 3: 0","lot 4: 1","lot 5: 0"],"values":[0.0202,3.912,3.912,0.0202,3.912],"range":[0,4.2],"tones":["good","bad","bad","good","bad"],"title":{"en":"Five lots, same chance (label shown)","hi-Latn":"Paanch lots, wahi chance (label saath)"}}],"readouts":[{"label":"Chance","value":"0.98","tone":"main"},{"label":"Loss","value":"3.91","tone":"bad"},{"label":"Mean of 5","value":"2.36"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Many readings are missing. Before you fill the gaps, what should you ask, and what should you keep?",
+    "back": "Ask why they are missing. If the reason is tied to the answer, the gap itself is a clue: keep a 0/1 \"was missing\" column beside each filled column."
+  },
+  "related": [
+    "ml-juice-or-shop-crate-race",
+    "ml-hostel-notes-rare-desk-race"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cold store ke question marks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek ticket se shuru hota hai jismein paanch whole numbers hain: do judge ke receipt numbers, jinmein koi ishaara nahi, phir `n`, `d` aur `m`. Phir `n` lines aati hain jinmein `d` readings aur label 0 ya 1 hai, aur `m` lines jinmein `d` readings hain. Gaayab reading ka nishaan `?` hai.",
+      "output_format": "Har case ke liye ek line jismein `m` chances hon, yahan 6 decimals ke saath. File tab accept hoti hai jab mean loss zyada se zyada `0.38` ho.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `16 ≤ n ≤ 2000`\n- `3 ≤ d ≤ 16`\n- `8 ≤ m ≤ 500`\n- `-20000 < every reading < 20000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naya lot hamesha hota hai, aur training rows mein dono labels aate hain.",
+        "multiple_answers": "Jin chances ka poori file par mean loss 0.38 ya kam ho, wo accept hain. 0 se neeche ya 1 se upar ka number mana hai.",
+        "floating": "Judge bar par 0.000000001 ki chhoot deta hai."
+      },
+      "hints": [
+        "Clerk ki baat dobara padho. Agar usne kuch dekh kar reading chhodi, to question mark khud kya batata hai?",
+        "Har column mein dekho ki kharaab hue lots aur theek rahe lots mein question mark kitni baar aata hai. Mean rakh dene se ye baat mit jaati hai.",
+        "Model ko har reading ke liye do column do: bhari hui jagah ke saath value, aur ek 0/1 column jo kahe \"gaayab tha\". Phir aisa model train karo jo chance de, weights par chhote penalty ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column ko alag dekho: har label ke liye seekho ki wo kitni baar gaayab hai aur uski values ka bell curve kya hai, aur saboot jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khaali jagah column ke mean se bharo, har reading ke liye \"gaayab tha\" ka 0/1 column jodo, scale karo, aur chhote penalty wali logistic regression Newton steps se train karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen readings wala ek chhota store. Jo lots sach mein kharaab hue unke chances oonche hain aur baaki ke neeche, aur mean loss 0.38 se kam hai."
+            },
+            {
+              "explanation": "Do stores, dono ke apne clerk. File ko dono loss ke mean se jaancha jaata hai, jo bar ke neeche hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek lot ke loss ka curve us chance ke saamne jo bola gaya, aur us par khisakta ek dot. Saath mein bars paanch lots ka loss dikhate hain jab sabko wahi chance diya jaaye."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saari readings gaayab hain. Khaali jagah bharne se pehle kya poochna chahiye, aur kya bacha kar rakhna chahiye?",
+        "back": "Pucho ki wo gaayab kyun hain. Agar wajah jawab se judi hai to khaali jagah khud ek ishaara hai: har bhare hue column ke saath \"gaayab tha\" ka 0/1 column rakho."
+      }
+    }
+  }
+}

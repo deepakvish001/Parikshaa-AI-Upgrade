@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-juice-or-shop-crate-race",
+  "version": 1,
+  "title": "Crates for the shop, crates for juice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tabular",
+      "features"
+    ],
+    "patterns": [
+      "feature-crosses",
+      "log-transform",
+      "interval-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data maker, numbers and tests; the classic idea of building a feature from two columns before fitting a simple rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a ticket of five whole numbers: two receipt numbers for the judge, which carry no clue, then `n`, `d` and `m`. Then come `n` lines with `d` numbers and the word 0 or 1, and `m` lines with `d` numbers.",
+  "output_format": "For every case one line with `m` values, 0 or 1, in the order of the fresh crates. The file is accepted when its accuracy is at least `0.88`.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `20 ≤ n ≤ 2000`\n- `2 ≤ d ≤ 10`\n- `8 ≤ m ≤ 600`\n- `0 < every number < 10^7`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 20,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 8,
+      "max": 600
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one fresh crate.",
+    "multiple_answers": "Any list of words that reaches the accuracy of 0.88 over the file is accepted.",
+    "floating": "The accuracy is a share of whole counts, so no rounding is involved."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-common-word.py"
+      },
+      "expect": "WA",
+      "why": "Says the more common word for every crate, which is right only about half of the time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-straight-line-on-raw-columns.py"
+      },
+      "expect": "WA",
+      "why": "Fits a straight-line rule on the scaled columns as they are; the words do not split along any straight line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nine-nearest-crates.py"
+      },
+      "expect": "WA",
+      "why": "Scales each column and asks the nine nearest crates; the columns that do not matter drown the two that do."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8 1 24 2 8\n0.56956 3145.2 0\n0.5756 3452.2 0\n1.5533 2014.2 0\n1.0432 964.77 0\n0.30062 4279.6 0\n0.87312 2400.1 1\n0.45434 8505 0\n1.4473 3980.4 1\n1.7145 1895.6 0\n1.3016 1197.6 0\n2.2855 4311.1 1\n1.4653 1671.1 0\n0.51288 4548.6 0\n0.74435 3986.9 0\n0.6222 2837.1 1\n0.66769 1583.3 1\n0.82479 6431.8 0\n0.57247 992.16 1\n1.7933 1949.9 0\n1.4618 2269.2 1\n1.5016 3681.6 1\n0.8484 1487.4 1\n2.5754 10903 1\n4.2838 4547.8 0\n2.0637 8246.7\n1.4374 1361.6\n1.5671 7027.9\n1.1942 3747.9\n2.1979 4146.6\n0.72645 3005.5\n0.72791 3354.2\n1.5582 16142\n",
+          "expected": "1 0 1 1 1 1 1 0\n",
+          "explanation": "Eight fresh crates of one small notebook. These words get all of them right; with only 8 crates, 7 right would be 0.875 and miss the bar."
+        },
+        {
+          "input": "2\n1 1 26 3 10\n1.1098 1160.8 127.8 0\n0.54683 320.68 527.03 0\n1.2191 552.85 425.4 0\n0.3694 1731 285.15 1\n0.31632 993.71 415.97 1\n0.67977 968.2 596.63 0\n0.22222 1060.8 1320.6 0\n0.42001 693.22 260.24 1\n0.43724 698.28 213.11 1\n0.82991 1799.7 277.19 1\n0.28147 545.12 110.22 1\n0.1876 361.85 354.76 0\n0.37797 3190.9 255.13 0\n0.4353 676.95 137.97 1\n0.18501 1252.8 423.32 1\n0.17539 773.6 369.56 1\n0.21895 135.78 207.44 0\n0.25801 126.71 355.81 0\n0.11308 652.31 400.52 0\n0.73819 463.3 256.63 1\n0.085034 545.3 1200.2 0\n0.37373 2181.1 175.8 0\n0.16703 826.19 297.36 1\n0.39442 601.81 301.34 1\n0.20494 976.33 226.25 1\n0.66654 509.74 224.29 1\n0.37759 1414.1 114.06\n0.19646 1335 110.41\n0.58784 382.38 407.31\n0.38029 934.81 218.49\n0.24325 583.28 525.74\n0.4182 1207.1 586.43\n0.21624 1090.7 315.72\n0.36774 617.47 450.64\n0.64363 561.58 462.79\n0.79637 1046.5 371.8\n2 1 24 2 10\n1765.8 1786.6 0\n1886.6 3468.4 1\n10855 2653.6 0\n2054.7 3195.2 1\n5389.2 3067.3 0\n1356.8 5984 1\n2122.2 2393.9 0\n2663.8 3582.9 1\n6629.9 2750.4 0\n6300.5 1533.3 1\n6340.3 1676.5 1\n1240.9 9143 1\n4816.8 5911.7 0\n1624 3241.3 1\n5244.9 2079.2 1\n1570 6663.4 1\n1571.4 3274.1 0\n2744.6 1507 0\n2100.5 5794.7 1\n4281.9 2198.3 1\n1875.2 9648.2 0\n1612.3 2721.4 0\n2062.7 2172.9 0\n898.5 2522.8 0\n7174.3 4347.6\n4029.1 2287.7\n6157.6 3664.4\n3542.4 8137.9\n1098.1 2390.9\n3948.9 8047.6\n2948.2 2423.9\n4379.1 5596.9\n3394.8 2675.9\n4511.9 2923.3\n",
+          "expected": "0 0 0 1 0 1 1 0 0 1\n0 1 0 0 0 0 1 0 1 1\n",
+          "explanation": "Two notebooks with their own columns and rules. The accuracy is taken over the 20 fresh crates of both together, so 18 right words are enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          6,
+          1,
+          120,
+          2,
+          40
+        ],
+        [
+          102,
+          6,
+          1,
+          150,
+          3,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          111,
+          6,
+          0,
+          300,
+          2,
+          80
+        ],
+        [
+          112,
+          6,
+          0,
+          400,
+          10,
+          80
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          121,
+          8,
+          2,
+          300,
+          4,
+          60
+        ],
+        [
+          122,
+          8,
+          2,
+          300,
+          7,
+          60
+        ],
+        [
+          123,
+          8,
+          3,
+          300,
+          5,
+          60
+        ],
+        [
+          124,
+          8,
+          4,
+          300,
+          5,
+          60
+        ],
+        [
+          125,
+          8,
+          9,
+          260,
+          6,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          131,
+          8,
+          0,
+          200,
+          4,
+          60
+        ],
+        [
+          132,
+          8,
+          0,
+          250,
+          5,
+          60
+        ],
+        [
+          133,
+          8,
+          9,
+          300,
+          6,
+          60
+        ],
+        [
+          134,
+          8,
+          9,
+          220,
+          5,
+          60
+        ],
+        [
+          135,
+          8,
+          3,
+          260,
+          7,
+          60
+        ],
+        [
+          136,
+          8,
+          4,
+          320,
+          8,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          141,
+          2,
+          0,
+          2000,
+          10,
+          600
+        ],
+        [
+          142,
+          4,
+          9,
+          1200,
+          9,
+          400
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          151,
+          6,
+          4,
+          600,
+          10,
+          150
+        ],
+        [
+          152,
+          8,
+          0,
+          240,
+          9,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "If no column alone says anything, ask what two columns say together. What would a buyer work out from a weight and a price?",
+    "Make new columns: the ratio and the product of every pair. In logs these are just differences and sums, so wildly different units stop mattering.",
+    "For each new column, find the one stretch of values where the training words agree best with \"inside\" (or with \"outside\"). Keep the new column whose best stretch is right most often."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d^2 · n log n)",
+      "space": "O(n)",
+      "summary": "Make the ratio and product of each pair, cut each into 16 equal groups of rows, and try every run of groups as the inside."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d^2 · n log n)",
+      "space": "O(d^2 · n)",
+      "summary": "Take logs, make the difference and the sum of every pair, and find the best interval of each made column with one running sum over its sorted rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Thirty crates on one column of the notebook, shop crates in the upper lane and juice crates in the lower lane. A cut moves along the column and the share it gets right stays near one half.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"col","kind":"choice","label":{"en":"Column","hi-Latn":"Column"},"values":["A","B","C"],"start":0}],"marks":[{"type":"rects","boxes":[[4.472,-0.6,49.2,1.6]],"tone":"mute"},{"type":"dots","points":[[27.82,1],[15.15,1.12],[44.65,1.12],[19.57,0.88],[17.2,1],[15.3,1.12],[21.89,0.88],[17.18,1],[24.47,1.12],[34.96,0.88],[33.94,1],[21.84,1.12],[13.35,0.88],[23.75,1],[19.65,0.88],[22.28,1],[27.85,0.88],[24.65,1.12]],"tone":"good"},{"type":"dots","points":[[20.02,-0.12],[31.48,-0.12],[8.501,0],[14.47,-0.12],[29.1,0],[10.94,0.12],[45.55,0],[30.84,0.12],[26.46,-0.12],[8.606,0.12],[11.83,0.12],[28.92,0]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[4.472,-0.6,4.472,1.6]],"tone":"main"},{"type":"segments","pairs":[[0,0.88,49.2,0.88]],"tone":"good","dashed":true},{"type":"dots","points":[[4.472,0.6]],"tone":"main"},{"type":"rects","boxes":[[8.945,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[8.945,-0.6,8.945,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667]],"tone":"main"},{"type":"rects","boxes":[[13.42,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[13.42,-0.6,13.42,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7]],"tone":"main"},{"type":"rects","boxes":[[17.89,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[17.89,-0.6,17.89,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6]],"tone":"main"},{"type":"rects","boxes":[[22.36,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[22.36,-0.6,22.36,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333]],"tone":"main"},{"type":"rects","boxes":[[26.83,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[26.83,-0.6,26.83,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6]],"tone":"main"},{"type":"rects","boxes":[[31.31,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[31.31,-0.6,31.31,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6],[31.31,0.5667]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6],[31.31,0.5667]],"tone":"main"},{"type":"rects","boxes":[[35.78,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[35.78,-0.6,35.78,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6],[31.31,0.5667],[35.78,0.6]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6],[31.31,0.5667],[35.78,0.6]],"tone":"main"},{"type":"rects","boxes":[[40.25,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[40.25,-0.6,40.25,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6],[31.31,0.5667],[35.78,0.6],[40.25,0.6]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6],[31.31,0.5667],[35.78,0.6],[40.25,0.6]],"tone":"main"},{"type":"rects","boxes":[[44.72,-0.6,49.2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[44.72,-0.6,44.72,1.6]],"tone":"main"},{"type":"dots","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6],[31.31,0.5667],[35.78,0.6],[40.25,0.6],[44.72,0.6333]],"tone":"main"},{"type":"line","points":[[4.472,0.6],[8.945,0.6667],[13.42,0.7],[17.89,0.6],[22.36,0.5333],[26.83,0.6],[31.31,0.5667],[35.78,0.6],[40.25,0.6],[44.72,0.6333]],"tone":"main"},{"type":"rects","boxes":[[30.23,-0.6,332.5,1.6]],"tone":"mute"},{"type":"dots","points":[[307.5,1],[81.92,1.12],[221.2,1.12],[195.5,0.88],[118.7,1],[113.6,1.12],[116.7,0.88],[190.2,1],[230.6,1.12],[307.9,0.88],[243.1,1],[148.6,1.12],[73.78,0.88],[183.6,1],[200.8,0.88],[195.5,1],[193.8,0.88],[194.1,1.12]],"tone":"good"},{"type":"dots","points":[[237.6,-0.12],[147,-0.12],[158.6,0],[209.5,-0.12],[112,0],[139.1,0.12],[178.4,0],[140.1,0.12],[124.5,-0.12],[128.7,0.12],[165.1,0.12],[67.46,0]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[30.23,-0.6,30.23,1.6]],"tone":"main"},{"type":"segments","pairs":[[0,0.88,332.5,0.88]],"tone":"good","dashed":true},{"type":"dots","points":[[30.23,0.6]],"tone":"main"},{"type":"rects","boxes":[[60.46,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[60.46,-0.6,60.46,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6]],"tone":"main"},{"type":"rects","boxes":[[90.69,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[90.69,-0.6,90.69,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667]],"tone":"main"},{"type":"rects","boxes":[[120.9,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[120.9,-0.6,120.9,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5]],"tone":"main"},{"type":"rects","boxes":[[151.2,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[151.2,-0.6,151.2,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333]],"tone":"main"},{"type":"rects","boxes":[[181.4,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[181.4,-0.6,181.4,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333]],"tone":"main"},{"type":"rects","boxes":[[211.6,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[211.6,-0.6,211.6,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333],[211.6,0.5333]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333],[211.6,0.5333]],"tone":"main"},{"type":"rects","boxes":[[241.9,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[241.9,-0.6,241.9,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333],[211.6,0.5333],[241.9,0.5]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333],[211.6,0.5333],[241.9,0.5]],"tone":"main"},{"type":"rects","boxes":[[272.1,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[272.1,-0.6,272.1,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333],[211.6,0.5333],[241.9,0.5],[272.1,0.5333]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333],[211.6,0.5333],[241.9,0.5],[272.1,0.5333]],"tone":"main"},{"type":"rects","boxes":[[302.3,-0.6,332.5,1.6]],"tone":"mute"},{"type":"segments","pairs":[[302.3,-0.6,302.3,1.6]],"tone":"main"},{"type":"dots","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333],[211.6,0.5333],[241.9,0.5],[272.1,0.5333],[302.3,0.5333]],"tone":"main"},{"type":"line","points":[[30.23,0.6],[60.46,0.6],[90.69,0.5667],[120.9,0.5],[151.2,0.6333],[181.4,0.7333],[211.6,0.5333],[241.9,0.5],[272.1,0.5333],[302.3,0.5333]],"tone":"main"},{"type":"rects","boxes":[[0.7361,-0.6,8.097,1.6]],"tone":"mute"},{"type":"dots","points":[[1.58,1],[2.59,1.12],[4.167,1.12],[3.655,0.88],[2.581,1],[2.393,1.12],[2.835,0.88],[2.291,1],[2.128,1.12],[4.417,0.88],[7.497,1],[3.566,1.12],[1.828,0.88],[1.362,1],[4.726,0.88],[1.661,1],[3.869,0.88],[1.377,1.12]],"tone":"good"},{"type":"dots","points":[[3.795,-0.12],[3.398,-0.12],[1.807,0],[1.325,-0.12],[2.126,0],[2.432,0.12],[2.1,0],[3.551,0.12],[1.14,-0.12],[2.498,0.12],[3.666,0.12],[1.954,0]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[0.7361,-0.6,0.7361,1.6]],"tone":"main"},{"type":"segments","pairs":[[0,0.88,8.097,0.88]],"tone":"good","dashed":true},{"type":"dots","points":[[0.7361,0.6]],"tone":"main"},{"type":"rects","boxes":[[1.472,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[1.472,-0.6,1.472,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6]],"tone":"main"},{"type":"rects","boxes":[[2.208,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[2.208,-0.6,2.208,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6]],"tone":"main"},{"type":"rects","boxes":[[2.944,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[2.944,-0.6,2.944,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5]],"tone":"main"},{"type":"rects","boxes":[[3.68,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[3.68,-0.6,3.68,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333]],"tone":"main"},{"type":"rects","boxes":[[4.417,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[4.417,-0.6,4.417,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5]],"tone":"main"},{"type":"rects","boxes":[[5.153,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[5.153,-0.6,5.153,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5],[5.153,0.5667]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5],[5.153,0.5667]],"tone":"main"},{"type":"rects","boxes":[[5.889,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[5.889,-0.6,5.889,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5],[5.153,0.5667],[5.889,0.5667]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5],[5.153,0.5667],[5.889,0.5667]],"tone":"main"},{"type":"rects","boxes":[[6.625,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[6.625,-0.6,6.625,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5],[5.153,0.5667],[5.889,0.5667],[6.625,0.5667]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5],[5.153,0.5667],[5.889,0.5667],[6.625,0.5667]],"tone":"main"},{"type":"rects","boxes":[[7.361,-0.6,8.097,1.6]],"tone":"mute"},{"type":"segments","pairs":[[7.361,-0.6,7.361,1.6]],"tone":"main"},{"type":"dots","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5],[5.153,0.5667],[5.889,0.5667],[6.625,0.5667],[7.361,0.5667]],"tone":"main"},{"type":"line","points":[[0.7361,0.6],[1.472,0.6],[2.208,0.6],[2.944,0.5],[3.68,0.5333],[4.417,0.5],[5.153,0.5667],[5.889,0.5667],[6.625,0.5667],[7.361,0.5667]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Cut column A at 4.5: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 4.5 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[0,1,2,3],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,5],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"4.5","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column A at 8.9: at best 67% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 8.9 par kaato: 30 petiyon mein zyada se zyada 67% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[6,1,2,7],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,8,9],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"8.9","tone":"main"},{"label":"Right","value":"67%","tone":"main"}]},{"caption":{"en":"Cut column A at 13.4: at best 70% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 13.4 par kaato: 30 petiyon mein zyada se zyada 70% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[10,1,2,11],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,12,13],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"13.4","tone":"main"},{"label":"Right","value":"70%","tone":"main"}]},{"caption":{"en":"Cut column A at 17.9: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 17.9 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[14,1,2,15],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,16,17],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"17.9","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column A at 22.4: at best 53% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 22.4 par kaato: 30 petiyon mein zyada se zyada 53% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[18,1,2,19],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,20,21],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"22.4","tone":"main"},{"label":"Right","value":"53%","tone":"main"}]},{"caption":{"en":"Cut column A at 26.8: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 26.8 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[22,1,2,23],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,24,25],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"26.8","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column A at 31.3: at best 57% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 31.3 par kaato: 30 petiyon mein zyada se zyada 57% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[26,1,2,27],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,28,29],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"31.3","tone":"main"},{"label":"Right","value":"57%","tone":"main"}]},{"caption":{"en":"Cut column A at 35.8: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 35.8 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[30,1,2,31],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,32,33],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"35.8","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column A at 40.3: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 40.3 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[34,1,2,35],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,36,37],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"40.3","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column A at 44.7: at best 63% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column A ko 44.7 par kaato: 30 petiyon mein zyada se zyada 63% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,49.2],"y":[-0.6,1.6],"marks":[38,1,2,39],"xLabel":"column A","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,49.2],"y":[0.4,1],"marks":[4,40,41],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"44.7","tone":"main"},{"label":"Right","value":"63%","tone":"main"}]}]},{"frames":[{"caption":{"en":"Cut column B at 30.2: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 30.2 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[42,43,44,45],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,47],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"30.2","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column B at 60.5: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 60.5 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[48,43,44,49],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,50,51],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"60.5","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column B at 90.7: at best 57% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 90.7 par kaato: 30 petiyon mein zyada se zyada 57% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[52,43,44,53],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,54,55],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"90.7","tone":"main"},{"label":"Right","value":"57%","tone":"main"}]},{"caption":{"en":"Cut column B at 120.9: at best 50% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 120.9 par kaato: 30 petiyon mein zyada se zyada 50% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[56,43,44,57],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,58,59],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"120.9","tone":"main"},{"label":"Right","value":"50%","tone":"main"}]},{"caption":{"en":"Cut column B at 151.2: at best 63% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 151.2 par kaato: 30 petiyon mein zyada se zyada 63% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[60,43,44,61],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,62,63],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"151.2","tone":"main"},{"label":"Right","value":"63%","tone":"main"}]},{"caption":{"en":"Cut column B at 181.4: at best 73% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 181.4 par kaato: 30 petiyon mein zyada se zyada 73% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[64,43,44,65],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,66,67],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"181.4","tone":"main"},{"label":"Right","value":"73%","tone":"main"}]},{"caption":{"en":"Cut column B at 211.6: at best 53% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 211.6 par kaato: 30 petiyon mein zyada se zyada 53% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[68,43,44,69],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,70,71],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"211.6","tone":"main"},{"label":"Right","value":"53%","tone":"main"}]},{"caption":{"en":"Cut column B at 241.9: at best 50% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 241.9 par kaato: 30 petiyon mein zyada se zyada 50% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[72,43,44,73],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,74,75],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"241.9","tone":"main"},{"label":"Right","value":"50%","tone":"main"}]},{"caption":{"en":"Cut column B at 272.1: at best 53% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 272.1 par kaato: 30 petiyon mein zyada se zyada 53% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[76,43,44,77],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,78,79],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"272.1","tone":"main"},{"label":"Right","value":"53%","tone":"main"}]},{"caption":{"en":"Cut column B at 302.3: at best 53% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column B ko 302.3 par kaato: 30 petiyon mein zyada se zyada 53% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,332.5],"y":[-0.6,1.6],"marks":[80,43,44,81],"xLabel":"column B","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,332.5],"y":[0.4,1],"marks":[46,82,83],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"302.3","tone":"main"},{"label":"Right","value":"53%","tone":"main"}]}]},{"frames":[{"caption":{"en":"Cut column C at 0.7: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 0.7 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[84,85,86,87],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,89],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"0.7","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column C at 1.5: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 1.5 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[90,85,86,91],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,92,93],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"1.5","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column C at 2.2: at best 60% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 2.2 par kaato: 30 petiyon mein zyada se zyada 60% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[94,85,86,95],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,96,97],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"2.2","tone":"main"},{"label":"Right","value":"60%","tone":"main"}]},{"caption":{"en":"Cut column C at 2.9: at best 50% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 2.9 par kaato: 30 petiyon mein zyada se zyada 50% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[98,85,86,99],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,100,101],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"2.9","tone":"main"},{"label":"Right","value":"50%","tone":"main"}]},{"caption":{"en":"Cut column C at 3.7: at best 53% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 3.7 par kaato: 30 petiyon mein zyada se zyada 53% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[102,85,86,103],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,104,105],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"3.7","tone":"main"},{"label":"Right","value":"53%","tone":"main"}]},{"caption":{"en":"Cut column C at 4.4: at best 50% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 4.4 par kaato: 30 petiyon mein zyada se zyada 50% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[106,85,86,107],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,108,109],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"4.4","tone":"main"},{"label":"Right","value":"50%","tone":"main"}]},{"caption":{"en":"Cut column C at 5.2: at best 57% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 5.2 par kaato: 30 petiyon mein zyada se zyada 57% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[110,85,86,111],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,112,113],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"5.2","tone":"main"},{"label":"Right","value":"57%","tone":"main"}]},{"caption":{"en":"Cut column C at 5.9: at best 57% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 5.9 par kaato: 30 petiyon mein zyada se zyada 57% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[114,85,86,115],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,116,117],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"5.9","tone":"main"},{"label":"Right","value":"57%","tone":"main"}]},{"caption":{"en":"Cut column C at 6.6: at best 57% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 6.6 par kaato: 30 petiyon mein zyada se zyada 57% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[118,85,86,119],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,120,121],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"6.6","tone":"main"},{"label":"Right","value":"57%","tone":"main"}]},{"caption":{"en":"Cut column C at 7.4: at best 57% of the 30 crates come out right. The bar is 88%.","hi-Latn":"Column C ko 7.4 par kaato: 30 petiyon mein zyada se zyada 57% sahi. Bar 88% hai."},"panels":[{"type":"plot","x":[0,8.097],"y":[-0.6,1.6],"marks":[122,85,86,123],"xLabel":"column C","title":{"en":"Shop above, juice below","hi-Latn":"Dukaan upar, juice neeche"}},{"type":"plot","x":[0,8.097],"y":[0.4,1],"marks":[88,124,125],"xLabel":"cut","yLabel":"share right","title":{"en":"Dashed line: the bar","hi-Latn":"Tooti line: bar"}}],"readouts":[{"label":"Cut","value":"7.4","tone":"main"},{"label":"Right","value":"57%","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "No single column separates the classes and a straight line fails too. What do you try before a bigger model?",
+    "back": "Build features from pairs: ratios and products, which are differences and sums of logs. Then look for an interval, not only a cut, because too little and too much can mean the same."
+  },
+  "related": [
+    "ml-hostel-notes-rare-desk-race",
+    "ml-cold-store-question-marks-race"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan wali peti, juice wali peti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek ticket se shuru hota hai jismein paanch whole numbers hain: do judge ke receipt numbers, jinmein koi ishaara nahi, phir `n`, `d` aur `m`. Phir `n` lines aati hain jinmein `d` numbers aur shabd 0 ya 1 hai, aur `m` lines jinmein `d` numbers hain.",
+      "output_format": "Har case ke liye ek line jismein `m` values hon, 0 ya 1, nayi petiyon ke kram mein. File tab accept hoti hai jab accuracy kam se kam `0.88` ho.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `20 ≤ n ≤ 2000`\n- `2 ≤ d ≤ 10`\n- `8 ≤ m ≤ 600`\n- `0 < every number < 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek nayi peti hamesha hoti hai.",
+        "multiple_answers": "Jo bhi list poori file par 0.88 ki accuracy tak pahunche, wo accept hai.",
+        "floating": "Accuracy poori gintiyon ka hissa hai, isliye rounding ka sawaal nahi."
+      },
+      "hints": [
+        "Agar akela column kuch nahi bolta, to pucho do columns milkar kya bolte hain. Weight aur price se ek khareedaar kya nikalega?",
+        "Naye columns banao: har jodi ka ratio aur product. Log mein ye sirf farq aur jod hain, isliye alag alag units ka asar khatm ho jaata hai.",
+        "Har naye column mein values ka wo ek hissa dhoondo jahan training ke shabd \"andar\" (ya \"baahar\") se sabse zyada milte hain. Wo naya column rakho jiska sabse achha hissa sabse zyada baar sahi ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jodi ka ratio aur product banao, use rows ke 16 barabar groups mein kaato, aur groups ke har lagataar tukde ko andar maan kar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log lo, har jodi ka farq aur jod banao, aur har naye column ka sabse achha interval uski sorted rows par ek running sum se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek chhoti notebook ki aath nayi petiyan. Ye shabd sab sahi hain; sirf 8 petiyon mein 7 sahi hote to 0.875 hota aur bar chhoot jaata."
+            },
+            {
+              "explanation": "Do notebooks, dono ke apne columns aur rules. Accuracy dono ki 20 nayi petiyon par ek saath nikalti hai, isliye 18 sahi shabd kaafi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Notebook ke ek column par tees petiyan, dukaan wali upar ki lane mein aur juice wali neeche ki lane mein. Ek cut column par chalta hai aur uske sahi hone ka hissa aadhe ke paas hi rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Koi ek column classes ko alag nahi karta aur seedhi line bhi fail hai. Bade model se pehle kya aazmaoge?",
+        "back": "Jodiyon se features banao: ratio aur product, jo log ke farq aur jod hain. Phir sirf cut nahi, ek interval dhoondo, kyunki bahut kam aur bahut zyada ka matlab ek ho sakta hai."
+      }
+    }
+  }
+}
