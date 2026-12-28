@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
     n, p, s = ints(3, 1, 100000)
-    need(n >= 2 and p <= 500 and p < n and s <= 200, "order is below n and at most 500, steps at most 200")
+    need(n >= 2 and p <= 1000 and p < n and s <= 200, "order is below n and at most 1000, steps at most 200")
     total += n
     row = line().split()
     need(len(row) == n and all(0 <= float(x) <= 1000 for x in row), "n loads from 0 to 1000")
