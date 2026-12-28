@@ -1,6 +1,6 @@
 import type { ContentType } from "@parikshaa/store";
 import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem, WebItem } from "./content/types.js";
-import { encodeWebFiles, familyOf, nextCheckProblems, serverCheckProblems, serverRunOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
+import { encodeWebFiles, familyOf, nextCheckProblems, serverCheckProblems, runOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { extrasRules } from "./content-extras.js";
 import { starterRules } from "./content-starters.js";
 import { mediaRefProblems } from "./content-media-refs.js";
@@ -414,6 +414,7 @@ export const webSetup = (item: Pick<WebItem, "setup">) => ({
   ...(item.setup.packages === undefined ? {} : { packages: item.setup.packages }),
   ...(item.setup.env === undefined ? {} : { env: item.setup.env }),
   ...(item.setup.seed === undefined ? {} : { seed: item.setup.seed }),
+  ...(item.setup.cache_components === undefined ? {} : { cacheComponents: item.setup.cache_components }),
 });
 
 const WEB_EDITORIAL_WORDS = 120;
@@ -433,7 +434,8 @@ function web(item: WebItem, r: RuleReport) {
   if (familyOf(item.slug) !== "web") r.errors.push("slug: a web problem's starts with web-");
   // The web judge opens index.html.
   const runs = item.setup.runs;
-  if (runs === undefined || runs === "next") for (const k of ["start", "packages", "env", "seed"] as const) if (item.setup[k] !== undefined) r.errors.push(`setup.${k}: only for a server or a program`);
+  for (const k of runs === undefined ? (["start", "packages", "env", "seed"] as const) : runs === "next" ? (["start", "packages", "seed"] as const) : []) if (item.setup[k] !== undefined) r.errors.push(`setup.${k}: only for a server or a program`);
+  if (runs !== "next" && item.setup.cache_components !== undefined) r.errors.push("setup.cache_components: only for next");
   if (runs === undefined && item.setup.entry !== "index.html") r.errors.push("setup.entry: index.html");
   const start = new Map(item.setup.files.map((f) => [f.path, f]));
   const files = webVersions(item);
@@ -468,7 +470,7 @@ function web(item: WebItem, r: RuleReport) {
 /** An item's check as the judge and the Studio read it (core `WebCheck`, or `ServerCheck` for a server side): what a test's input holds. */
 export const webCheck = ({ id: _id, hidden: _hidden, ...check }: WebItem["checks"][number]) => check;
 /** How a web item's project runs on the judge; null for a page. */
-export const webRun = (item: Pick<WebItem, "setup">) => (item.setup.runs === "next" ? { runs: item.setup.runs } : serverRunOf(webSetup(item)));
+export const webRun = (item: Pick<WebItem, "setup">) => runOf(webSetup(item));
 
 function mcq(item: McqItem, r: RuleReport) {
   if (item.kind === "mcq") {
