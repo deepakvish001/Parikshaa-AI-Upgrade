@@ -1,0 +1,1399 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-mela-work-board",
+  "version": 1,
+  "title": "The mela work board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "components",
+      "lists",
+      "state"
+    ],
+    "patterns": [
+      "order-per-column",
+      "undo-history"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w3",
+      "module": "Moving things",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three things decide what is on the page: the order in each day, the chosen person, and the moves made so far. Which of them does the filter change? Only one.",
+    "Keep the full order of every day, with the unseen cards in it, and filter only while drawing. For a move, look for the seen neighbour in the full order.",
+    "Let every move make new arrays and leave the old ones alone. Then the old order can be kept as it is, in a list, and undo only has to take it out again."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "work.js",
+        "content": {
+          "$file": "start/work.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "place-on-screen",
+      "why": "The place among the seen cards is used as the place in the whole day, so the card lands wrong while a filter is on.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/place-on-screen/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-last-move",
+      "why": "Only the last move is remembered, so the second undo does nothing.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/only-the-last-move/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "undo-by-moving-back",
+      "why": "Undo makes the opposite move with today's filter, so a card comes back to another place than it had.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/undo-by-moving-back/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "room-by-seen-cards",
+      "why": "Only the seen cards are counted against the room, so a full day takes one more while a filter is on.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/room-by-seen-cards/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "start",
+      "hidden": false,
+      "title": {
+        "en": "The board, and one person's cards",
+        "hg": "Board, aur ek insaan ke cards"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#saturday .job"
+          },
+          "are": [
+            "Welcome the artists"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".count"
+          },
+          "are": [
+            "2 of 2",
+            "5 of 5",
+            "1 of 1"
+          ]
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Later: Paint the gate"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Raju"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Level the ground"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Chalk the stall plots"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#saturday .card"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".count"
+          },
+          "are": [
+            "1 of 2",
+            "2 of 5",
+            "0 of 1"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "days",
+      "hidden": false,
+      "title": {
+        "en": "To another day, until it is full",
+        "hg": "Doosre din me, jab tak wo bhar na jaaye"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Earlier: Put up the tents"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground",
+            "Put up the tents"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".count"
+          },
+          "are": [
+            "3 of 3",
+            "4 of 4",
+            "1 of 1"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Earlier: Put up the tents"
+          },
+          "say": {
+            "en": "The focus should be on `Earlier: Put up the tents`.",
+            "hg": "Focus `Earlier: Put up the tents` par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Earlier: Chalk the stall plots"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "Thursday is full"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Earlier: Chalk the stall plots"
+          },
+          "say": {
+            "en": "The focus should be on `Earlier: Chalk the stall plots`.",
+            "hg": "Focus `Earlier: Chalk the stall plots` par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Later: Hang the lights"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#saturday .job"
+          },
+          "are": [
+            "Welcome the artists",
+            "Hang the lights"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Later: Hang the lights"
+          },
+          "say": {
+            "en": "The focus should be on `Later: Hang the lights`.",
+            "hg": "Focus `Later: Hang the lights` par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "up-past-seen",
+      "hidden": false,
+      "title": {
+        "en": "Up, past the next card that is seen",
+        "hg": "Up, agle dikhte card ke paar"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Raju"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Up: Chalk the stall plots"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Chalk the stall plots",
+            "Put up the tents"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Up: Chalk the stall plots"
+          },
+          "say": {
+            "en": "The focus should be on `Up: Chalk the stall plots`.",
+            "hg": "Focus `Up: Chalk the stall plots` par hona chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Everyone"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Chalk the stall plots",
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Fill the water tanks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "undo-twice",
+      "hidden": false,
+      "title": {
+        "en": "Two moves, taken back one by one",
+        "hg": "Do moves, ek-ek karke wapas"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Down: Paint the gate"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Level the ground",
+            "Paint the gate"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Later: Put up the tents"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#saturday .job"
+          },
+          "are": [
+            "Welcome the artists",
+            "Put up the tents"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#saturday .job"
+          },
+          "are": [
+            "Welcome the artists"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Level the ground",
+            "Paint the gate"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Later: Put up the tents"
+          },
+          "say": {
+            "en": "The focus should be on `Later: Put up the tents`.",
+            "hg": "Focus `Later: Put up the tents` par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Down: Paint the gate"
+          },
+          "say": {
+            "en": "The focus should be on `Down: Paint the gate`.",
+            "hg": "Focus `Down: Paint the gate` par hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "down-past-seen",
+      "hidden": true,
+      "title": {
+        "en": "Down past unseen cards, and a second filter",
+        "hg": "Chhupe cards ke paar Down, aur doosra filter"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Raju"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Down: Put up the tents"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Chalk the stall plots",
+            "Put up the tents"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Down: Put up the tents"
+          },
+          "say": {
+            "en": "The focus should be on `Down: Put up the tents`.",
+            "hg": "Focus `Down: Put up the tents` par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Down: Put up the tents"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "Cannot go further"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Down: Put up the tents"
+          },
+          "say": {
+            "en": "The focus should be on `Down: Put up the tents`.",
+            "hg": "Focus `Down: Put up the tents` par hona chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Everyone"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Put up the tents",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Salim"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Up: Fill the water tanks"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Everyone"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Fill the water tanks",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Put up the tents"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unseen-count",
+      "hidden": true,
+      "title": {
+        "en": "Unseen cards take room and keep the end",
+        "hg": "Chhupe cards bhi jagah lete hain"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Raju"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Earlier: Put up the tents"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Level the ground",
+            "Put up the tents"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".count"
+          },
+          "are": [
+            "2 of 3",
+            "1 of 4",
+            "0 of 1"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Earlier: Chalk the stall plots"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "Thursday is full",
+          "say": {
+            "en": "Thursday already holds 3 cards, one of them not seen.",
+            "hg": "Thursday me pehle se 3 cards hain, unme se ek chhupa hai."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Chalk the stall plots"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Later: Chalk the stall plots"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Everyone"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground",
+            "Put up the tents"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#saturday .job"
+          },
+          "are": [
+            "Welcome the artists",
+            "Chalk the stall plots"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "undo-other-filter",
+      "hidden": true,
+      "title": {
+        "en": "Undo after the filter has changed",
+        "hg": "Filter badalne ke baad undo"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Raju"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Down: Put up the tents"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Salim"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Hang the lights",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Hang the lights",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#undo"
+          },
+          "say": {
+            "en": "The card is not seen now, so the focus should stay on Undo.",
+            "hg": "Card abhi nahi dikhta, isliye focus Undo par hi rehna chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Everyone"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ],
+          "say": {
+            "en": "After the undo every card should be exactly where it was, the unseen ones too.",
+            "hg": "Undo ke baad har card theek wahin hona chahiye jahan tha, chhupe hue bhi."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Later: Hang the lights"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Meena"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#undo"
+          },
+          "say": {
+            "en": "The card is not seen now, so the focus should stay on Undo.",
+            "hg": "Card abhi nahi dikhta, isliye focus Undo par hi rehna chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#who"
+          },
+          "value": "Everyone"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#saturday .job"
+          },
+          "are": [
+            "Welcome the artists"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": true,
+      "title": {
+        "en": "A refused move is not a move",
+        "hg": "Mana hua move, move nahi hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "Nothing to undo"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#undo"
+          },
+          "say": {
+            "en": "The focus should stay on Undo.",
+            "hg": "Focus Undo par hi rehna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Later: Paint the gate"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks",
+            "Paint the gate"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Later: Welcome the artists"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "Cannot go further"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Up: Welcome the artists"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "Cannot go further"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Up: Welcome the artists"
+          },
+          "say": {
+            "en": "The focus should be on `Up: Welcome the artists`.",
+            "hg": "Focus `Up: Welcome the artists` par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": ""
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Later: Paint the gate"
+          },
+          "say": {
+            "en": "The focus should be on `Later: Paint the gate`.",
+            "hg": "Focus `Later: Paint the gate` par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "Nothing to undo"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-way-back",
+      "hidden": true,
+      "title": {
+        "en": "Five moves with the keyboard, and all the way back",
+        "hg": "Keyboard se paanch moves, aur poora wapas"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Earlier: Welcome the artists"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#saturday .card"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".count"
+          },
+          "are": [
+            "2 of 2",
+            "6 of 6",
+            "0 of 0"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground",
+            "Welcome the artists"
+          ]
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Later: Level the ground"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#saturday .job"
+          },
+          "are": [
+            "Level the ground"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Welcome the artists"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Up: Fill the water tanks"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Fill the water tanks",
+            "Chalk the stall plots"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks",
+            "Level the ground"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground",
+            "Welcome the artists"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Later: Level the ground"
+          },
+          "say": {
+            "en": "The focus should be on `Later: Level the ground`.",
+            "hg": "Focus `Later: Level the ground` par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#thursday .job"
+          },
+          "are": [
+            "Paint the gate",
+            "Level the ground"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#friday .job"
+          },
+          "are": [
+            "Put up the tents",
+            "Hang the lights",
+            "Test the giant wheel",
+            "Chalk the stall plots",
+            "Fill the water tanks"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#saturday .job"
+          },
+          "are": [
+            "Welcome the artists"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Earlier: Welcome the artists"
+          },
+          "say": {
+            "en": "The focus should be on `Earlier: Welcome the artists`.",
+            "hg": "Focus `Earlier: Welcome the artists` par hona chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".count"
+          },
+          "are": [
+            "2 of 2",
+            "5 of 5",
+            "1 of 1"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A list can be filtered and re-ordered. Which order do you keep?",
+    "back": "The full one, with the unseen rows in it. The filter is applied only while drawing."
+  },
+  "related": [
+    "web-farewell-show-order",
+    "web-relay-team-lists"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ka kaam board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen cheezein tay karti hain ki page par kya hai: har din ka order, chuna hua insaan, aur ab tak ke moves. Filter inme se kya badalta hai? Sirf ek.",
+        "Har din ka poora order rakho, chhupe cards ke saath, aur filter sirf draw karte waqt karo. Move ke liye dikhta padosi poore order me dhoondho.",
+        "Har move ko naye arrays banane do aur purane ko mat chhedo. Tab purana order jaisa hai waisa ek list me rakha ja sakta hai, aur undo ko bas use nikaalna hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek list filter bhi hoti hai aur uska order bhi badalta hai. Kaunsa order rakhte ho?",
+        "back": "Poora wala, chhupi rows ke saath. Filter sirf draw karte waqt lagta hai."
+      }
+    }
+  }
+}
