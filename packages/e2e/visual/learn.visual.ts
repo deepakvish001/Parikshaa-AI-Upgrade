@@ -289,7 +289,7 @@ for (const theme of ["dark", "light"] as const) {
 
     test("the Aur sheet", async ({ page }) => {
       await open(page, "", theme);
-      await page.getByRole("navigation", { name: "Main tabs" }).getByRole("button", { name: "More" }).click();
+      await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
       await expect(page.getByRole("dialog", { name: "More" })).toBeVisible();
       await page.mouse.move(0, 0);
       await expect(page).toHaveScreenshot(`learn-sheet-390-${theme}.png`, { mask: masks(page) });

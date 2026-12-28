@@ -137,7 +137,8 @@ async function look(page: Page): Promise<Seen> {
     ([player, fallback, state]) => {
       const text = (e: Element) => (e.textContent ?? "").trim();
       return {
-        rawPipes: [...document.querySelectorAll("p, li")].map(text).filter((t) => /^\|.*\|$/.test(t)).slice(0, 5),
+        // A table's row left as text ("| a | b |", "|---|"), not a line of lengths ("|c| = |a| + |b|").
+        rawPipes: [...document.querySelectorAll("p, li")].map(text).filter((t) => /^\|(?:\s.*\s|[\s:|-]+)\|$/.test(t)).slice(0, 5),
         tables: document.querySelectorAll("table").length,
         images: document.images.length,
         brokenImages: [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.currentSrc || i.src),

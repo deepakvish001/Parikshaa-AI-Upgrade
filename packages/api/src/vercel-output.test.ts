@@ -157,6 +157,11 @@ describe("the outside pages (TP8, learn-public.ts)", () => {
   it("with a site at the root, hands over its pages and asks for the landing page at / alone", () => {
     for (const path of ["blog", "blog/two-pointers", "pricing", "hall-of-fame", "terms", "privacy-policy", "refund-policy", "sitemap.xml", "robots.txt"]) expect(route(rooted, `/${path}`, FILES).dest, path).toBe(`${API}/api/${path}`);
     for (const path of ["/", "/exam", "/blogs", "/privacy", "/practice/demo/blog"]) expect(route(rooted, path, FILES).dest, path).toBe("/index.html");
+    // The page the root's function asks for may be kept by the CDN; nothing else of the API's is, and not where no site has the root.
+    const kept = { "x-vercel-enable-rewrite-caching": "1" };
+    expect(route(rooted, "/api/site-root", FILES)).toMatchObject({ dest: `${API}/api/site-root`, headers: kept });
+    expect(route(rooted, "/api/health", FILES).headers).not.toMatchObject(kept);
+    expect(route(plain, "/api/site-root", FILES).headers).not.toMatchObject(kept);
     expect(rooted.filter((r) => r.middlewarePath !== undefined)).toEqual([{ src: "^/$", middlewarePath: "_middleware", continue: true }]);
   });
 
@@ -176,7 +181,8 @@ describe("the outside pages (TP8, learn-public.ts)", () => {
       const shown = await root(new Request("https://x.test/?utm_source=a"));
       expect(await shown.text()).toBe("<h1>Hello</h1>");
       expect(shown.headers.get("content-security-policy")).toBe(pagePolicy("/"));
-      expect(asked).toEqual(["https://x.test/api/site-root?utm_source=a"]);
+      // Without the campaign's words: one page for all, so the CDN's copy serves every visit.
+      expect(asked).toEqual(["https://x.test/api/site-root"]);
       // An invitation is never held up, and nothing is asked.
       expect(await goesOn("https://x.test/?invite=a.b.c")).toBe(true);
       // The landing page has no second language to ask for.

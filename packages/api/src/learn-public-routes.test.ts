@@ -9,6 +9,7 @@ import { LearnPublic } from "./learn-public.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { landsHere } from "./learn-public-routes.js";
 import { PUBLIC_LIMIT, SCREEN_LIMIT } from "./learn-public-routes.js";
+import { PUBLIC_CSS } from "./public-style.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -160,7 +161,10 @@ describe("the landing page", () => {
     expect(["/", "/?utm_source=x"].map(landsHere)).toEqual([true, true]);
     expect(["/?invite=1", "/?demo", "/?lang=hg"].map(landsHere)).toEqual([false, false, false]);
     // The same page from Vercel's root; and the other site cannot take the address.
-    expect((await html("/site-root")).statusCode).toBe(200);
+    const root = await html("/site-root");
+    expect(root.statusCode).toBe(200);
+    // Vercel's root asks for it: an old copy for a day while a new one is made, so no visit waits for this server.
+    expect(root.headers["cache-control"]).toBe("public, max-age=0, s-maxage=60, stale-while-revalidate=86400");
     expect((await html("/robots.txt")).payload).toContain("Sitemap: https://exam.test/sitemap.xml");
 
     // Staff's own words are theirs to judge while Courses is off.
@@ -210,8 +214,7 @@ describe("the landing page", () => {
   });
 
   it("serves its typefaces from one address, for good, and nothing else there", async () => {
-    const page = await ok("POST", editor, "/practice-admin/public/preview", { kind: "landing", draft: landing() });
-    const fonts = [...new Set([...(page.html as string).matchAll(/\/site\/-\/fonts\/[\w.-]+/g)].map((m) => m[0]))];
+    const fonts = [...new Set([...PUBLIC_CSS.matchAll(/\/site\/-\/fonts\/[\w.-]+/g)].map((m) => m[0]))];
     expect(fonts).toHaveLength(4);
     for (const path of fonts) {
       const res = await call("GET", null, path);

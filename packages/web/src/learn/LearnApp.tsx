@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useR
 import { lazy } from "../lazy-chunk.ts";
 import { optional } from "./optional.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarCheck, Ellipsis, Focus, FolderTree, GraduationCap, House, Layers, LayoutGrid, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Trophy, Undo2, X } from "lucide-react";
+import { ArrowLeft, CalendarCheck, Ellipsis, Focus, FolderTree, GraduationCap, House, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Trophy, Undo2, X } from "lucide-react";
 import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -181,6 +181,7 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
 
 /** The pages shown without the side bar: signing in and up, a forgotten password's two, and onboarding. */
 export const BARE = ["signin", "signup", FORGOT, RESET, "onboarding"] as const;
+const BARE_TITLES: ReadonlyMap<string, Tri> = new Map<string, Tri>([["signin", T.tabSignin], ["signup", T.tabSignup], [FORGOT, T.tabForgot], [RESET, T.tabReset], ["onboarding", T.tabOnboarding]]);
 export type BareRoute = (typeof BARE)[number];
 /** A stage test's problem is one too: null for its editorial, which the shell shows. */
 const testWorkOf = (route: string | null): RegExpExecArray | null => {
@@ -391,7 +392,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   const screen = own === undefined || over === undefined ? own : { ...own, group: over.group, under: over.id };
   // The side bar and the tabs mark the screen a sub-page belongs to (`sheet/<track>` is the sheet's; a course's page is under Courses).
   const place = screen?.under ?? screen?.id ?? route;
-  const title = named !== null && named.path === path ? named.title : screen === undefined ? t(T.notHereTitle) : t(screen.title);
+  const title = named !== null && named.path === path ? named.title : t(screen?.title ?? BARE_TITLES.get(route ?? "") ?? T.notHereTitle);
   useEffect(() => {
     document.title = `${title} · Parikshaa Learn`;
   }, [title]);
@@ -561,7 +562,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
           {route === "ide" ? null : <PageFoot />}
         </div>
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
-        {phone && !quiet ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} {...toggle} more={more} openMore={() => setMore(true)} /> : null}
+        {phone && !quiet ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} {...toggle} /> : null}
         {more ? <MoreSheet route={place} nav={nav} {...toggle} onClose={() => setMore(false)} /> : null}
         {searchDialog}
       </div>
@@ -1163,8 +1164,6 @@ function BottomTabs({
   nav,
   ai,
   toggleAi,
-  more,
-  openMore,
 }: {
   readonly route: string | null;
   readonly launch: boolean;
@@ -1172,16 +1171,14 @@ function BottomTabs({
   readonly nav: readonly LearnScreen[];
   readonly ai: boolean;
   readonly toggleAi?: () => void;
-  readonly more: boolean;
-  readonly openMore: () => void;
 }) {
   const { t } = useLearn();
   const config = useSettings();
-  const news = useNews();
   const tab = route === null ? null : tabOf(route);
-  // The mock's five: the plan, the problems, the plans to follow, the mocks and the contests, each while it is on and the
-  // first four that are; then "More". Launch mode: Aaj, Courses and Sahayak (the top bar's menu still opens the sheet).
-  const tabs: readonly (readonly [string, ReactNode, Tri])[] = launch
+  // The mock's five (docs/learn/mock-v7, app.js): each while its screen is on; the top bar's menu has every other. A launch
+  // site that shows neither the plan nor the problems yet has Aaj, Courses and Sahayak.
+  const few = launch && !nav.some((s) => s.id === "plan" || s.id === "practice");
+  const tabs: readonly (readonly [string, ReactNode, Tri])[] = few
     ? [
         ["aaj", <House aria-hidden="true" />, T.tabToday],
         ["courses", <GraduationCap aria-hidden="true" />, T.tabCourses],
@@ -1190,7 +1187,6 @@ function BottomTabs({
         ["aaj", <House aria-hidden="true" />, T.tabToday],
         ["plan", <CalendarCheck aria-hidden="true" />, T.tabPlan],
         ["practice", <CodeXml aria-hidden="true" />, T.tabPractice],
-        ["study-plans", <Layers aria-hidden="true" />, T.tabPlans],
         ["courses", <GraduationCap aria-hidden="true" />, T.tabCourses],
         ["contests", <Trophy aria-hidden="true" />, T.tabContests],
       ];
@@ -1199,7 +1195,6 @@ function BottomTabs({
       const screen = nav.find((s) => s.id === id);
       return screen === undefined ? [] : [{ id, icon, label, soon: screen.soon === true }];
     })
-    .slice(0, 4)
     .map(({ id, icon, label, soon }) => (
       <ScreenLink key={id} to={opensAt(id, config)} className={`ln-tab${tab === id ? " ln-on" : ""}`} current={route === id}>
         {icon}
@@ -1214,12 +1209,11 @@ function BottomTabs({
         </span>
       </ScreenLink>
     ));
-  // Sahayak has a tab in launch mode; in the full app it is in the "More" sheet, so that the tabs are the mock's.
-  const count = items.length + (toggleAi === undefined || !launch ? 0 : 1) + (launch ? 0 : 1);
+  const sahayak = few && toggleAi !== undefined;
   return (
-    <nav className={`ln-tabs${launch ? " ln-tabs-3" : ""}`} aria-label={t(T.phoneNav)} style={{ gridTemplateColumns: `repeat(${count}, minmax(min-content, 1fr))` }}>
+    <nav className={`ln-tabs${few ? " ln-tabs-3" : ""}`} aria-label={t(T.phoneNav)} style={{ gridTemplateColumns: `repeat(${items.length + (sahayak ? 1 : 0)}, minmax(min-content, 1fr))` }}>
       {items}
-      {toggleAi === undefined || !launch ? null : (
+      {sahayak ? (
         <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
           <Sparkles aria-hidden="true" />
           <span className="ln-soon-pair">
@@ -1227,14 +1221,7 @@ function BottomTabs({
             <SoonTag />
           </span>
         </button>
-      )}
-      {launch ? null : (
-        <button type="button" className={`ln-tab${more ? " ln-on" : ""}`} onClick={openMore} aria-haspopup="dialog" aria-expanded={more}>
-          <LayoutGrid aria-hidden="true" />
-          <span>{t(T.more)}</span>
-          <NewCount n={news("reports") + news("posts")} corner />
-        </button>
-      )}
+      ) : null}
     </nav>
   );
 }

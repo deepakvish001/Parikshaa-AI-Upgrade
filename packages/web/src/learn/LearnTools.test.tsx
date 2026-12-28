@@ -216,7 +216,7 @@ describe("aptitude by topic", () => {
     const start = await screen.findByRole("button", { name: "Take it again" });
     // On a phone it is in the "More" sheet.
     const inSheet = async () => {
-      await userEvent.click(within(screen.getByRole("navigation", { name: "Main tabs" })).getByRole("button", { name: /^More/ }));
+      await userEvent.click(screen.getByRole("button", { name: "Menu" }));
       const sheet = await screen.findByRole("dialog", { name: "More" });
       const found = within(sheet).queryByRole("button", { name: /Sahayak/ }) !== null;
       await userEvent.click(within(sheet).getByRole("button", { name: "Close" }));

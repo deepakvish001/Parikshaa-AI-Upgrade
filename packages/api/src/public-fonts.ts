@@ -53,9 +53,10 @@ export function publicFont(file: string): Buffer | null {
 }
 
 /**
- * What stands in when a font is not there in time: the phone's or computer's own, scaled so that a line takes the room it
- * takes in ours. The faces are `font-display: optional`: a view keeps what it was first drawn in, so nothing ever moves
- * (scaling alone cannot promise that: machines round glyphs differently), and the next page has ours from the cache.
+ * What stands in until a font has come: the phone's or computer's own, scaled so that a line takes the room it takes in
+ * ours. The faces are `font-display: swap`: a visit reads at once and always ends in our own letters (owner, 28 Dec 2026;
+ * `optional` left a whole first visit in Arial). A line may still break anew in the change on some machine and width, so
+ * the home page, the first thing anyone sees of us, carries its two faces itself (`carried`) and never changes at all.
  * Each number is our face's width over the other's for the pages' own words at that weight, then moved by under one and a half percent to where the landing page's lines break alike at the most
  * widths. learn-public.spec.ts (e2e) measures both against the real files in Chromium, so a wrong one is not missed.
  * Arial and Liberation Sans share their widths; Roboto is what a phone with Android has.
@@ -70,7 +71,7 @@ export const STAND_INS = [
 
 const percent = (n: number) => `${Math.round(n * 10) / 10}%`;
 export const FONT_CSS: string = [
-  ...PUBLIC_FACES.map((f) => `@font-face{font-family:"${f.family}";font-style:normal;font-display:optional;font-weight:${f.weight};src:url("${address(f.name)}") format("woff2");unicode-range:${f.range}}`),
+  ...PUBLIC_FACES.map((f) => `@font-face{font-family:"${f.family}";font-style:normal;font-display:swap;font-weight:${f.weight};src:url("${address(f.name)}") format("woff2");unicode-range:${f.range}}`),
   ...STAND_INS.flatMap((s) =>
     ([400, 700] as const).flatMap((w) =>
       s.local[w].length === 0
@@ -83,3 +84,7 @@ export const FONT_CSS: string = [
 export const TEXT_FAMILY = `"Instrument Sans","Instrument near Arial","Instrument near Roboto",system-ui,-apple-system,"Segoe UI",sans-serif`;
 export const HEADLINE_FAMILY = `"Instrument Headline","Headline near Arial","Headline near Roboto",${TEXT_FAMILY}`;
 export const CODE_FAMILY = `"JetBrains Mono","Mono near Courier",ui-monospace,SFMono-Regular,Consolas,monospace`;
+
+/** A stylesheet with the words' and the headline's faces in it (40 KB, asked for by the first visit anyway): right from the first paint. */
+export const carried = (css: string): string =>
+  (["instrument-sans", "headline"] as const).reduce((all, name) => all.replace(`url("${address(name)}")`, `url("data:font/woff2;base64,${files.get(name)!.bytes.toString("base64")}")`), css);

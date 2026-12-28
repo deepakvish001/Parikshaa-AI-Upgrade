@@ -61,7 +61,6 @@ describe("the counts", () => {
     at("/help");
     const { unmount } = renderLearn();
     const menu = await screen.findByRole("button", { name: `${T.menu[0]} 3 new` });
-    expect(screen.getByRole("button", { name: `${T.more[0]} 3 new` })).toBeInTheDocument();
     await userEvent.click(menu);
     const sheet = screen.getByRole("dialog", { name: T.more[0] });
     expect(within(sheet).getByRole("link", { name: "My reports 1 new" })).toBeInTheDocument();

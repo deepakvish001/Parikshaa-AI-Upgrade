@@ -275,11 +275,12 @@ describe("Learn v2's shell", () => {
     renderLearn();
     expect(screen.queryByRole("navigation", { name: en(T.nav) })).not.toBeInTheDocument();
     const tabs = screen.getByRole("navigation", { name: en(T.phoneNav) });
-    const controls = within(tabs).getAllByRole("link").concat(within(tabs).getAllByRole("button"));
-    expect(controls.map((c) => c.textContent)).toEqual(["Today", "My Prep", "Problems", "Plans", "More"]);
+    expect(within(tabs).getAllByRole("link").map((c) => c.textContent)).toEqual(["Today", "My Prep", "Problems", "Courses", "Contests"]);
+    expect(within(tabs).queryByRole("button")).not.toBeInTheDocument();
+    const openMore = () => userEvent.click(screen.getByRole("button", { name: en(T.menu) }));
     expect(within(tabs).getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
 
-    await userEvent.click(within(tabs).getByRole("button", { name: "More" }));
+    await openMore();
     const sheet = screen.getByRole("dialog", { name: "More" });
     for (const s of SHOWN) expect(within(sheet).getByRole("link", { name: en(s.title) })).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("link", { name: "Revision" }));
@@ -292,7 +293,7 @@ describe("Learn v2's shell", () => {
     expect(within(tabs).getByRole("link", { name: "Problems" })).toHaveAttribute("aria-current", "page");
 
     // Sahayak is asked from the sheet: one tap more than a tab, on every page.
-    await userEvent.click(within(tabs).getByRole("button", { name: "More" }));
+    await openMore();
     await userEvent.click(within(screen.getByRole("dialog", { name: "More" })).getByRole("button", { name: en(T.askSahayak) }));
     const pane = screen.getByRole("dialog", { name: "Sahayak" });
     expect(within(pane).getByRole("button", { name: en(T.close) })).toHaveFocus();
@@ -504,10 +505,10 @@ describe("axe", () => {
     mockMedia(phone);
     const { container } = renderLearn();
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("button", { name: en(T.menu) }));
     expect(await violations(container)).toEqual([]);
     await userEvent.keyboard("{Escape}");
-    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("button", { name: en(T.menu) }));
     await userEvent.click(screen.getByRole("button", { name: en(T.askSahayak) }));
     expect(await violations(container)).toEqual([]);
   });
