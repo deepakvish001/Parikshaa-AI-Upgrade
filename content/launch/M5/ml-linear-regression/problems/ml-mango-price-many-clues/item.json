@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-mango-price-many-clues",
+  "version": 1,
+  "title": "Mango prices from many clues",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-regression",
+      "normal-equations"
+    ],
+    "patterns": [
+      "normal-equations",
+      "design-matrix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is least squares with several features through the normal equations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Linear regression",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m`. Then come `n` lines with `d` clues and the price at the end, and then `m` lines with the `d` clues of a new crate.",
+  "output_format": "For every case two lines: the `d + 1` numbers of `theta`, then the `m` guessed prices, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 8`\n- `d + 1 ≤ n ≤ 10000`\n- `1 ≤ m ≤ 1000`\n- `the sum of (n + m) · (d + 1) over all cases ≤ 100000`\n- `-10 ≤ clue ≤ 10, at most 2 decimals`\n- `-1000 ≤ price ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 10000,
+      "note": "at least d + 1"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "clue",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least d + 1 sold crates and one new crate.",
+    "no_answer": "The columns of the table with the ones are never a mix of each other, so exactly one answer exists.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-column-of-ones.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the base price and reports 0 for it, so the weights bend to make up for it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-clue-alone.py"
+      },
+      "expect": "WA",
+      "why": "Fits every clue by itself with its own line, which is right only when the clues have nothing to do with each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-crates-without-base.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the new crates by the weights but forgets to add the base price."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n0 0 10\n1 0 13\n0 1 8\n1 1 11\n2 3\n0 -1\n",
+          "expected": "10.000000 3.000000 -2.000000\n10.000000 12.000000\n",
+          "explanation": "10 + 3 · (first clue) - 2 · (second clue) meets all four prices exactly. The new crates cost 10 + 6 - 6 = 10 and 10 + 0 + 2 = 12."
+        },
+        {
+          "input": "1\n4 1 3\n0 5\n0 7\n2 9\n2 11\n1\n0\n4\n",
+          "expected": "6.000000 2.000000\n8.000000 6.000000 14.000000\n",
+          "explanation": "At clue 0 the prices 5 and 7 average to 6, at clue 2 they average to 10. The line through these averages misses every crate by 1, and no line does better."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n1 4\n3 10\n2\n",
+          "note": "two crates, one clue: the line meets both"
+        },
+        {
+          "input": "1\n2 1 2\n-10 -1000\n10 1000\n10\n-10\n",
+          "note": "one clue at the ends of its range"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9 8 1\n0 0 0 0 0 0 0 0 100\n1 0 0 0 0 0 0 0 101\n0 1 0 0 0 0 0 0 98\n0 0 1 0 0 0 0 0 103\n0 0 0 1 0 0 0 0 96\n0 0 0 0 1 0 0 0 105\n0 0 0 0 0 1 0 0 94\n0 0 0 0 0 0 1 0 107\n0 0 0 0 0 0 0 1 92\n1 2 3 4 5 6 7 8\n",
+          "note": "exactly d + 1 crates with 8 clues"
+        },
+        {
+          "input": "1\n5 2 2\n-10 -10 -1000\n10 -10 1000\n-10 10 1000\n10 10 -1000\n0 1 1000\n10 10\n-10 0\n",
+          "note": "largest prices on both sides"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 2\n1 2 7\n2 1 7\n3 5 7\n4 4 7\n0 1 7\n9 9\n-3 2\n",
+          "note": "all prices equal: every weight is 0"
+        },
+        {
+          "input": "1\n5 2 2\n1 1 20\n2 3 25\n3 2 31\n4 5 34\n5 4 42\n1 5\n5 1\n",
+          "note": "the two clues move together: one alone would take the credit of both"
+        },
+        {
+          "input": "1\n6 1 2\n2 10\n2 14\n2 12\n5 30\n5 30\n8 41\n2\n0\n",
+          "note": "the same crate sold several times at different prices"
+        },
+        {
+          "input": "1\n5 2 1\n-1 -4 3\n-2 -1 9\n-7 -3 2\n-5 -9 -6\n-3 -2 5\n-10 -10\n",
+          "note": "two crates more than unknowns, one new crate, negative clues"
+        },
+        {
+          "input": "2\n6 3 2\n1 0 2 5\n0 1 1 6\n2 2 0 9\n3 1 1 11\n1 3 2 8\n0 0 3 1\n1 1 1\n2 0 5\n3 1 1\n4 1\n5 2\n6 6\n7\n",
+          "note": "three clues, cases of different shapes one after the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          "any"
+        ],
+        [
+          12,
+          40,
+          1,
+          4,
+          "tight"
+        ],
+        [
+          13,
+          30,
+          10,
+          4,
+          "tied"
+        ],
+        [
+          14,
+          30,
+          8,
+          3,
+          "whole"
+        ],
+        [
+          15,
+          25,
+          20,
+          6,
+          "high"
+        ],
+        [
+          16,
+          25,
+          8,
+          5,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          8,
+          "full"
+        ],
+        [
+          22,
+          60,
+          100,
+          8,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          6,
+          "high"
+        ],
+        [
+          32,
+          60,
+          60,
+          6,
+          "tied"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build the table with the ones first and check its shape on paper: `n` rows, `d + 1` columns. The base price is then a weight like the others.",
+    "Multiply out the balance rule: the unknown list stands on one side with a square table of `d + 1` rows, and a known list stands on the other.",
+    "NumPy can solve a square system directly. The new crates need the same column of ones in front before you multiply them by the answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(d^2)",
+      "summary": "Write each of the d + 1 balance equations with plain sums, then remove the unknowns one by one as on paper."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(n d)",
+      "summary": "Put a column of ones in front, build the small square table A-transpose times A and the list A-transpose times y, solve once, and multiply the new rows by the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight sold crates. For each one a table multiplies its clues by the weights, and a dot shows the guessed price against the real one; the diagonal means a perfect guess. A choice uses one, two or three clues.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"clues","kind":"choice","label":{"en":"Clues used","hi-Latn":"Kitne ishaare"},"values":["1","2","3"],"start":2}],"marks":[{"type":"line","points":[[30,30],[90,90]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[52,52,52,52.29]],"tone":"bad"},{"type":"dots","points":[[52,52.29]],"tone":"second"},{"type":"dots","points":[[52,52.29]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,52.29],[58,58,58,59.59]],"tone":"bad"},{"type":"dots","points":[[52,52.29],[58,59.59]],"tone":"second"},{"type":"dots","points":[[58,59.59]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,52.29],[58,58,58,59.59],[71,71,71,74.18]],"tone":"bad"},{"type":"dots","points":[[52,52.29],[58,59.59],[71,74.18]],"tone":"second"},{"type":"dots","points":[[71,74.18]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,52.29],[58,58,58,59.59],[71,71,71,74.18],[60,60,60,45]],"tone":"bad"},{"type":"dots","points":[[52,52.29],[58,59.59],[71,74.18],[60,45]],"tone":"second"},{"type":"dots","points":[[60,45]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,52.29],[58,58,58,59.59],[71,71,71,74.18],[60,60,60,45],[70,70,70,66.88]],"tone":"bad"},{"type":"dots","points":[[52,52.29],[58,59.59],[71,74.18],[60,45],[70,66.88]],"tone":"second"},{"type":"dots","points":[[70,66.88]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,52.29],[58,58,58,59.59],[71,71,71,74.18],[60,60,60,45],[70,70,70,66.88],[39,39,39,52.29]],"tone":"bad"},{"type":"dots","points":[[52,52.29],[58,59.59],[71,74.18],[60,45],[70,66.88],[39,52.29]],"tone":"second"},{"type":"dots","points":[[39,52.29]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,52.29],[58,58,58,59.59],[71,71,71,74.18],[60,60,60,45],[70,70,70,66.88],[39,39,39,52.29],[84,84,84,74.18]],"tone":"bad"},{"type":"dots","points":[[52,52.29],[58,59.59],[71,74.18],[60,45],[70,66.88],[39,52.29],[84,74.18]],"tone":"second"},{"type":"dots","points":[[84,74.18]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,52.29],[58,58,58,59.59],[71,71,71,74.18],[60,60,60,45],[70,70,70,66.88],[39,39,39,52.29],[84,84,84,74.18],[50,50,50,59.59]],"tone":"bad"},{"type":"dots","points":[[52,52.29],[58,59.59],[71,74.18],[60,45],[70,66.88],[39,52.29],[84,74.18],[50,59.59]],"tone":"second"},{"type":"dots","points":[[50,59.59]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,45.1]],"tone":"bad"},{"type":"dots","points":[[52,45.1]],"tone":"second"},{"type":"dots","points":[[52,45.1]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,45.1],[58,58,58,61.35]],"tone":"bad"},{"type":"dots","points":[[52,45.1],[58,61.35]],"tone":"second"},{"type":"dots","points":[[58,61.35]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,45.1],[58,58,58,61.35],[71,71,71,69.83]],"tone":"bad"},{"type":"dots","points":[[52,45.1],[58,61.35],[71,69.83]],"tone":"second"},{"type":"dots","points":[[71,69.83]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,45.1],[58,58,58,61.35],[71,71,71,69.83],[60,60,60,50.86]],"tone":"bad"},{"type":"dots","points":[[52,45.1],[58,61.35],[71,69.83],[60,50.86]],"tone":"second"},{"type":"dots","points":[[60,50.86]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,45.1],[58,58,58,61.35],[71,71,71,69.83],[60,60,60,50.86],[70,70,70,74.59]],"tone":"bad"},{"type":"dots","points":[[52,45.1],[58,61.35],[71,69.83],[60,50.86],[70,74.59]],"tone":"second"},{"type":"dots","points":[[70,74.59]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,45.1],[58,58,58,61.35],[71,71,71,69.83],[60,60,60,50.86],[70,70,70,74.59],[39,39,39,52.1]],"tone":"bad"},{"type":"dots","points":[[52,45.1],[58,61.35],[71,69.83],[60,50.86],[70,74.59],[39,52.1]],"tone":"second"},{"type":"dots","points":[[39,52.1]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,45.1],[58,58,58,61.35],[71,71,71,69.83],[60,60,60,50.86],[70,70,70,74.59],[39,39,39,52.1],[84,84,84,76.83]],"tone":"bad"},{"type":"dots","points":[[52,45.1],[58,61.35],[71,69.83],[60,50.86],[70,74.59],[39,52.1],[84,76.83]],"tone":"second"},{"type":"dots","points":[[84,76.83]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,45.1],[58,58,58,61.35],[71,71,71,69.83],[60,60,60,50.86],[70,70,70,74.59],[39,39,39,52.1],[84,84,84,76.83],[50,50,50,53.34]],"tone":"bad"},{"type":"dots","points":[[52,45.1],[58,61.35],[71,69.83],[60,50.86],[70,74.59],[39,52.1],[84,76.83],[50,53.34]],"tone":"second"},{"type":"dots","points":[[50,53.34]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,50.31]],"tone":"bad"},{"type":"dots","points":[[52,50.31]],"tone":"second"},{"type":"dots","points":[[52,50.31]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,50.31],[58,58,58,57.54]],"tone":"bad"},{"type":"dots","points":[[52,50.31],[58,57.54]],"tone":"second"},{"type":"dots","points":[[58,57.54]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,50.31],[58,58,58,57.54],[71,71,71,71.38]],"tone":"bad"},{"type":"dots","points":[[52,50.31],[58,57.54],[71,71.38]],"tone":"second"},{"type":"dots","points":[[71,71.38]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,50.31],[58,58,58,57.54],[71,71,71,71.38],[60,60,60,60.71]],"tone":"bad"},{"type":"dots","points":[[52,50.31],[58,57.54],[71,71.38],[60,60.71]],"tone":"second"},{"type":"dots","points":[[60,60.71]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,50.31],[58,58,58,57.54],[71,71,71,71.38],[60,60,60,60.71],[70,70,70,68.62]],"tone":"bad"},{"type":"dots","points":[[52,50.31],[58,57.54],[71,71.38],[60,60.71],[70,68.62]],"tone":"second"},{"type":"dots","points":[[70,68.62]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,50.31],[58,58,58,57.54],[71,71,71,71.38],[60,60,60,60.71],[70,70,70,68.62],[39,39,39,39.99]],"tone":"bad"},{"type":"dots","points":[[52,50.31],[58,57.54],[71,71.38],[60,60.71],[70,68.62],[39,39.99]],"tone":"second"},{"type":"dots","points":[[39,39.99]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,50.31],[58,58,58,57.54],[71,71,71,71.38],[60,60,60,60.71],[70,70,70,68.62],[39,39,39,39.99],[84,84,84,84.68]],"tone":"bad"},{"type":"dots","points":[[52,50.31],[58,57.54],[71,71.38],[60,60.71],[70,68.62],[39,39.99],[84,84.68]],"tone":"second"},{"type":"dots","points":[[84,84.68]],"tone":"main","big":true},{"type":"segments","pairs":[[52,52,52,50.31],[58,58,58,57.54],[71,71,71,71.38],[60,60,60,60.71],[70,70,70,68.62],[39,39,39,39.99],[84,84,84,84.68],[50,50,50,50.77]],"tone":"bad"},{"type":"dots","points":[[52,50.31],[58,57.54],[71,71.38],[60,60.71],[70,68.62],[39,39.99],[84,84.68],[50,50.77]],"tone":"second"},{"type":"dots","points":[[50,50.77]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Crate 1: the products add up to 52.3. The real price is 52, so the miss is -0.3.","hi-Latn":"Peti 1: products ka sum 52.3 hai. Asli bhaav 52 hai, isliye galti -0.3 hai."},"panels":[{"type":"cells","rows":[["base","1","8.5","8.5"],["sweetness","6.0","7.3","43.8"],["weight","2.1","unused","0"],["days old","1.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 1","hi-Latn":"Peti 1"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,1,2,3],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"52.3","tone":"main"},{"label":"miss","value":"-0.3","tone":"bad"},{"label":"squares, all crates","value":"612.6","tone":"second"}]},{"caption":{"en":"Crate 2: the products add up to 59.6. The real price is 58, so the miss is -1.6.","hi-Latn":"Peti 2: products ka sum 59.6 hai. Asli bhaav 58 hai, isliye galti -1.6 hai."},"panels":[{"type":"cells","rows":[["base","1","8.5","8.5"],["sweetness","7.0","7.3","51.1"],["weight","3.0","unused","0"],["days old","4.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 2","hi-Latn":"Peti 2"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,4,5,6],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"59.6","tone":"main"},{"label":"miss","value":"-1.6","tone":"bad"},{"label":"squares, all crates","value":"612.6","tone":"second"}]},{"caption":{"en":"Crate 3: the products add up to 74.2. The real price is 71, so the miss is -3.2.","hi-Latn":"Peti 3: products ka sum 74.2 hai. Asli bhaav 71 hai, isliye galti -3.2 hai."},"panels":[{"type":"cells","rows":[["base","1","8.5","8.5"],["sweetness","9.0","7.3","65.6"],["weight","2.4","unused","0"],["days old","2.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 3","hi-Latn":"Peti 3"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,7,8,9],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"74.2","tone":"main"},{"label":"miss","value":"-3.2","tone":"bad"},{"label":"squares, all crates","value":"612.6","tone":"second"}]},{"caption":{"en":"Crate 4: the products add up to 45.0. The real price is 60, so the miss is 15.0.","hi-Latn":"Peti 4: products ka sum 45.0 hai. Asli bhaav 60 hai, isliye galti 15.0 hai."},"panels":[{"type":"cells","rows":[["base","1","8.5","8.5"],["sweetness","5.0","7.3","36.5"],["weight","3.4","unused","0"],["days old","1.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 4","hi-Latn":"Peti 4"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,10,11,12],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"45.0","tone":"main"},{"label":"miss","value":"15.0","tone":"bad"},{"label":"squares, all crates","value":"612.6","tone":"second"}]},{"caption":{"en":"Crate 5: the products add up to 66.9. The real price is 70, so the miss is 3.1.","hi-Latn":"Peti 5: products ka sum 66.9 hai. Asli bhaav 70 hai, isliye galti 3.1 hai."},"panels":[{"type":"cells","rows":[["base","1","8.5","8.5"],["sweetness","8.0","7.3","58.4"],["weight","3.6","unused","0"],["days old","5.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 5","hi-Latn":"Peti 5"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,13,14,15],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"66.9","tone":"main"},{"label":"miss","value":"3.1","tone":"bad"},{"label":"squares, all crates","value":"612.6","tone":"second"}]},{"caption":{"en":"Crate 6: the products add up to 52.3. The real price is 39, so the miss is -13.3.","hi-Latn":"Peti 6: products ka sum 52.3 hai. Asli bhaav 39 hai, isliye galti -13.3 hai."},"panels":[{"type":"cells","rows":[["base","1","8.5","8.5"],["sweetness","6.0","7.3","43.8"],["weight","2.8","unused","0"],["days old","6.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 6","hi-Latn":"Peti 6"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,16,17,18],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"52.3","tone":"main"},{"label":"miss","value":"-13.3","tone":"bad"},{"label":"squares, all crates","value":"612.6","tone":"second"}]},{"caption":{"en":"Crate 7: the products add up to 74.2. The real price is 84, so the miss is 9.8.","hi-Latn":"Peti 7: products ka sum 74.2 hai. Asli bhaav 84 hai, isliye galti 9.8 hai."},"panels":[{"type":"cells","rows":[["base","1","8.5","8.5"],["sweetness","9.0","7.3","65.6"],["weight","3.1","unused","0"],["days old","1.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 7","hi-Latn":"Peti 7"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,19,20,21],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"74.2","tone":"main"},{"label":"miss","value":"9.8","tone":"bad"},{"label":"squares, all crates","value":"612.6","tone":"second"}]},{"caption":{"en":"Crate 8: the products add up to 59.6. The real price is 50, so the miss is -9.6.","hi-Latn":"Peti 8: products ka sum 59.6 hai. Asli bhaav 50 hai, isliye galti -9.6 hai."},"panels":[{"type":"cells","rows":[["base","1","8.5","8.5"],["sweetness","7.0","7.3","51.1"],["weight","2.2","unused","0"],["days old","3.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 8","hi-Latn":"Peti 8"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,22,23,24],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"59.6","tone":"main"},{"label":"miss","value":"-9.6","tone":"bad"},{"label":"squares, all crates","value":"612.6","tone":"second"}]}]},{"frames":[{"caption":{"en":"Crate 1: the products add up to 45.1. The real price is 52, so the miss is 6.9.","hi-Latn":"Peti 1: products ka sum 45.1 hai. Asli bhaav 52 hai, isliye galti 6.9 hai."},"panels":[{"type":"cells","rows":[["base","1","-19.4","-19.4"],["sweetness","6.0","7.2","43.5"],["weight","2.1","10.0","21.0"],["days old","1.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 1","hi-Latn":"Peti 1"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,25,26,27],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"45.1","tone":"main"},{"label":"miss","value":"6.9","tone":"bad"},{"label":"squares, all crates","value":"399.0","tone":"second"}]},{"caption":{"en":"Crate 2: the products add up to 61.3. The real price is 58, so the miss is -3.3.","hi-Latn":"Peti 2: products ka sum 61.3 hai. Asli bhaav 58 hai, isliye galti -3.3 hai."},"panels":[{"type":"cells","rows":[["base","1","-19.4","-19.4"],["sweetness","7.0","7.2","50.7"],["weight","3.0","10.0","30.0"],["days old","4.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 2","hi-Latn":"Peti 2"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,28,29,30],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"61.3","tone":"main"},{"label":"miss","value":"-3.3","tone":"bad"},{"label":"squares, all crates","value":"399.0","tone":"second"}]},{"caption":{"en":"Crate 3: the products add up to 69.8. The real price is 71, so the miss is 1.2.","hi-Latn":"Peti 3: products ka sum 69.8 hai. Asli bhaav 71 hai, isliye galti 1.2 hai."},"panels":[{"type":"cells","rows":[["base","1","-19.4","-19.4"],["sweetness","9.0","7.2","65.2"],["weight","2.4","10.0","24.0"],["days old","2.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 3","hi-Latn":"Peti 3"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,31,32,33],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"69.8","tone":"main"},{"label":"miss","value":"1.2","tone":"bad"},{"label":"squares, all crates","value":"399.0","tone":"second"}]},{"caption":{"en":"Crate 4: the products add up to 50.9. The real price is 60, so the miss is 9.1.","hi-Latn":"Peti 4: products ka sum 50.9 hai. Asli bhaav 60 hai, isliye galti 9.1 hai."},"panels":[{"type":"cells","rows":[["base","1","-19.4","-19.4"],["sweetness","5.0","7.2","36.2"],["weight","3.4","10.0","34.0"],["days old","1.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 4","hi-Latn":"Peti 4"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,34,35,36],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"50.9","tone":"main"},{"label":"miss","value":"9.1","tone":"bad"},{"label":"squares, all crates","value":"399.0","tone":"second"}]},{"caption":{"en":"Crate 5: the products add up to 74.6. The real price is 70, so the miss is -4.6.","hi-Latn":"Peti 5: products ka sum 74.6 hai. Asli bhaav 70 hai, isliye galti -4.6 hai."},"panels":[{"type":"cells","rows":[["base","1","-19.4","-19.4"],["sweetness","8.0","7.2","57.9"],["weight","3.6","10.0","36.0"],["days old","5.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 5","hi-Latn":"Peti 5"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,37,38,39],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"74.6","tone":"main"},{"label":"miss","value":"-4.6","tone":"bad"},{"label":"squares, all crates","value":"399.0","tone":"second"}]},{"caption":{"en":"Crate 6: the products add up to 52.1. The real price is 39, so the miss is -13.1.","hi-Latn":"Peti 6: products ka sum 52.1 hai. Asli bhaav 39 hai, isliye galti -13.1 hai."},"panels":[{"type":"cells","rows":[["base","1","-19.4","-19.4"],["sweetness","6.0","7.2","43.5"],["weight","2.8","10.0","28.0"],["days old","6.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 6","hi-Latn":"Peti 6"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,40,41,42],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"52.1","tone":"main"},{"label":"miss","value":"-13.1","tone":"bad"},{"label":"squares, all crates","value":"399.0","tone":"second"}]},{"caption":{"en":"Crate 7: the products add up to 76.8. The real price is 84, so the miss is 7.2.","hi-Latn":"Peti 7: products ka sum 76.8 hai. Asli bhaav 84 hai, isliye galti 7.2 hai."},"panels":[{"type":"cells","rows":[["base","1","-19.4","-19.4"],["sweetness","9.0","7.2","65.2"],["weight","3.1","10.0","31.0"],["days old","1.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 7","hi-Latn":"Peti 7"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,43,44,45],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"76.8","tone":"main"},{"label":"miss","value":"7.2","tone":"bad"},{"label":"squares, all crates","value":"399.0","tone":"second"}]},{"caption":{"en":"Crate 8: the products add up to 53.3. The real price is 50, so the miss is -3.3.","hi-Latn":"Peti 8: products ka sum 53.3 hai. Asli bhaav 50 hai, isliye galti -3.3 hai."},"panels":[{"type":"cells","rows":[["base","1","-19.4","-19.4"],["sweetness","7.0","7.2","50.7"],["weight","2.2","10.0","22.0"],["days old","3.0","unused","0"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 8","hi-Latn":"Peti 8"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,46,47,48],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"53.3","tone":"main"},{"label":"miss","value":"-3.3","tone":"bad"},{"label":"squares, all crates","value":"399.0","tone":"second"}]}]},{"frames":[{"caption":{"en":"Crate 1: the products add up to 50.3. The real price is 52, so the miss is 1.7.","hi-Latn":"Peti 1: products ka sum 50.3 hai. Asli bhaav 52 hai, isliye galti 1.7 hai."},"panels":[{"type":"cells","rows":[["base","1","-15.8","-15.8"],["sweetness","6.0","7.0","42.0"],["weight","2.1","13.4","28.1"],["days old","1.0","-3.9","-3.9"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 1","hi-Latn":"Peti 1"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,49,50,51],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"50.3","tone":"main"},{"label":"miss","value":"1.7","tone":"bad"},{"label":"squares, all crates","value":"7.6","tone":"second"}]},{"caption":{"en":"Crate 2: the products add up to 57.5. The real price is 58, so the miss is 0.5.","hi-Latn":"Peti 2: products ka sum 57.5 hai. Asli bhaav 58 hai, isliye galti 0.5 hai."},"panels":[{"type":"cells","rows":[["base","1","-15.8","-15.8"],["sweetness","7.0","7.0","49.0"],["weight","3.0","13.4","40.1"],["days old","4.0","-3.9","-15.7"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 2","hi-Latn":"Peti 2"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,52,53,54],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"57.5","tone":"main"},{"label":"miss","value":"0.5","tone":"bad"},{"label":"squares, all crates","value":"7.6","tone":"second"}]},{"caption":{"en":"Crate 3: the products add up to 71.4. The real price is 71, so the miss is -0.4.","hi-Latn":"Peti 3: products ka sum 71.4 hai. Asli bhaav 71 hai, isliye galti -0.4 hai."},"panels":[{"type":"cells","rows":[["base","1","-15.8","-15.8"],["sweetness","9.0","7.0","63.0"],["weight","2.4","13.4","32.1"],["days old","2.0","-3.9","-7.9"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 3","hi-Latn":"Peti 3"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,55,56,57],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"71.4","tone":"main"},{"label":"miss","value":"-0.4","tone":"bad"},{"label":"squares, all crates","value":"7.6","tone":"second"}]},{"caption":{"en":"Crate 4: the products add up to 60.7. The real price is 60, so the miss is -0.7.","hi-Latn":"Peti 4: products ka sum 60.7 hai. Asli bhaav 60 hai, isliye galti -0.7 hai."},"panels":[{"type":"cells","rows":[["base","1","-15.8","-15.8"],["sweetness","5.0","7.0","35.0"],["weight","3.4","13.4","45.5"],["days old","1.0","-3.9","-3.9"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 4","hi-Latn":"Peti 4"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,58,59,60],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"60.7","tone":"main"},{"label":"miss","value":"-0.7","tone":"bad"},{"label":"squares, all crates","value":"7.6","tone":"second"}]},{"caption":{"en":"Crate 5: the products add up to 68.6. The real price is 70, so the miss is 1.4.","hi-Latn":"Peti 5: products ka sum 68.6 hai. Asli bhaav 70 hai, isliye galti 1.4 hai."},"panels":[{"type":"cells","rows":[["base","1","-15.8","-15.8"],["sweetness","8.0","7.0","56.0"],["weight","3.6","13.4","48.2"],["days old","5.0","-3.9","-19.7"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 5","hi-Latn":"Peti 5"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,61,62,63],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"68.6","tone":"main"},{"label":"miss","value":"1.4","tone":"bad"},{"label":"squares, all crates","value":"7.6","tone":"second"}]},{"caption":{"en":"Crate 6: the products add up to 40.0. The real price is 39, so the miss is -1.0.","hi-Latn":"Peti 6: products ka sum 40.0 hai. Asli bhaav 39 hai, isliye galti -1.0 hai."},"panels":[{"type":"cells","rows":[["base","1","-15.8","-15.8"],["sweetness","6.0","7.0","42.0"],["weight","2.8","13.4","37.5"],["days old","6.0","-3.9","-23.6"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 6","hi-Latn":"Peti 6"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,64,65,66],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"40.0","tone":"main"},{"label":"miss","value":"-1.0","tone":"bad"},{"label":"squares, all crates","value":"7.6","tone":"second"}]},{"caption":{"en":"Crate 7: the products add up to 84.7. The real price is 84, so the miss is -0.7.","hi-Latn":"Peti 7: products ka sum 84.7 hai. Asli bhaav 84 hai, isliye galti -0.7 hai."},"panels":[{"type":"cells","rows":[["base","1","-15.8","-15.8"],["sweetness","9.0","7.0","63.0"],["weight","3.1","13.4","41.5"],["days old","1.0","-3.9","-3.9"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 7","hi-Latn":"Peti 7"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,67,68,69],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"84.7","tone":"main"},{"label":"miss","value":"-0.7","tone":"bad"},{"label":"squares, all crates","value":"7.6","tone":"second"}]},{"caption":{"en":"Crate 8: the products add up to 50.8. The real price is 50, so the miss is -0.8.","hi-Latn":"Peti 8: products ka sum 50.8 hai. Asli bhaav 50 hai, isliye galti -0.8 hai."},"panels":[{"type":"cells","rows":[["base","1","-15.8","-15.8"],["sweetness","7.0","7.0","49.0"],["weight","2.2","13.4","29.4"],["days old","3.0","-3.9","-11.8"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["clue","value","weight","product"],"title":{"en":"Crate 8","hi-Latn":"Peti 8"}},{"type":"plot","x":[30,90],"y":[30,90],"marks":[0,70,71,72],"xLabel":"real price","yLabel":"guessed price"}],"readouts":[{"label":"guess","value":"50.8","tone":"main"},{"label":"miss","value":"-0.8","tone":"bad"},{"label":"squares, all crates","value":"7.6","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fit several features with a base value in one step?",
+    "back": "Put a column of ones in front of X to get A. At the best fit the misses balance against every column: solve (A-transpose A) theta = A-transpose y. New rows need the same base value added."
+  },
+  "related": [
+    "ml-rent-line-by-hand",
+    "ml-centred-rent-goes-wrong",
+    "ml-trusted-brokers-fit",
+    "ml-twin-clues-smallest-weights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai ishaaron se aam ka bhaav",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein `d` ishaare aur ant mein bhaav, aur phir `m` lines, har ek mein nayi peti ke `d` ishaare.",
+      "output_format": "Har case ke liye do lines: `theta` ke `d + 1` numbers, phir `m` andaze wale bhaav, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 8`\n- `d + 1 ≤ n ≤ 10000`\n- `1 ≤ m ≤ 1000`\n- `the sum of (n + m) · (d + 1) over all cases ≤ 100000`\n- `-10 ≤ clue ≤ 10, at most 2 decimals`\n- `-1000 ≤ price ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam d + 1 biki hui petiyan aur ek nayi peti hamesha hoti hai.",
+        "no_answer": "Ones wali table ke columns kabhi ek doosre ka mix nahi hote, isliye jawab ek hi hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ones wali table banao aur kaagaz par uska shape dekho: `n` rows, `d + 1` columns. Tab base price bhi baaki jaisa ek weight ban jaata hai.",
+        "Balance wale rule ko khol kar likho: ek taraf unknown list `d + 1` rows wali square table ke saath aati hai, aur doosri taraf ek jaani hui list.",
+        "NumPy square system seedha solve kar deta hai. Nayi petiyon ko bhi jawab se guna karne se pehle aage wahi ones ka column chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Balance ki d + 1 equations ko seedhe sums se likho, phir kaagaz ki tarah ek ek unknown hatate jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aage ones ka column lagao, A-transpose guna A ki chhoti square table aur A-transpose guna y ki list banao, ek baar solve karo, aur nayi rows ko jawab se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 + 3 · (pehla ishaara) - 2 · (doosra ishaara) chaaron bhaav bilkul sahi deta hai. Nayi petiyan 10 + 6 - 6 = 10 aur 10 + 0 + 2 = 12 ki hain."
+            },
+            {
+              "explanation": "Ishaara 0 par bhaav 5 aur 7 ka average 6 hai, ishaara 2 par average 10 hai. In average se guzarti line har peti par 1 chookti hai, aur koi line isse behtar nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath biki hui petiyan. Har ek ke liye table ishaaron ko weights se guna karti hai, aur ek dot andaze wala bhaav asli bhaav ke saamne dikhata hai; tirchhi line matlab bilkul sahi. Choice se ek, do ya teen ishaare lete hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai features aur ek base value ek hi step mein kaise fit karte hain?",
+        "back": "X ke aage ones ka column lagao, wo A hai. Sabse achhe fit par galtiyan har column ke saath balance hoti hain: (A-transpose A) theta = A-transpose y solve karo. Nayi rows mein bhi base value jodo."
+      }
+    }
+  }
+}

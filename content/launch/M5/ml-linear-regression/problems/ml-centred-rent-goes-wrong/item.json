@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-centred-rent-goes-wrong",
+  "version": 1,
+  "title": "The lonely room gets the average rent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-regression",
+      "centring"
+    ],
+    "patterns": [
+      "centring",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic idea is recovering the intercept after centring the features.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Linear regression",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m`. Then come `n` lines with `d` clues and the rent at the end, and then `m` lines with the `d` clues of a new room.",
+  "output_format": "For every case two lines: `b` and the `d` weights, then the `m` guessed rents, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 6`\n- `d + 1 ≤ n ≤ 10000`\n- `1 ≤ m ≤ 1000`\n- `the sum of (n + m) · (d + 1) over all cases ≤ 100000`\n- `0 ≤ clue ≤ 100, at most 1 decimal`\n- `-1000 ≤ rent ≤ 1000, in tens of rupees, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 10000,
+      "note": "at least d + 1"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "clue",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "rent",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least d + 1 known rooms and one new room.",
+    "no_answer": "No clue is constant and no clue is a mix of the others, so exactly one answer exists.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-broken-starter.py"
+      },
+      "expect": "WA",
+      "why": "This is the starter: it measures new rooms from their own average and reports the average rent as the base."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-new-rooms.py"
+      },
+      "expect": "WA",
+      "why": "Measures the new rooms from the known averages, but still reports the average rent as the base rent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-averages-off-twice.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the base rent and also centres the new rooms, so the known averages are taken away two times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-average-for-all-clues.py"
+      },
+      "expect": "WA",
+      "why": "Takes one average over the whole table instead of one for each clue, which works only with a single clue."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1\n10 50\n20 70\n30 90\n40\n",
+          "expected": "30.000000 2.000000\n110.000000\n",
+          "explanation": "The three rooms lie on 30 + 2 · area, so a room of 40 costs 110. The starter says 70, the average of the known rents, and gives 70 as the base too."
+        },
+        {
+          "input": "1\n4 2 2\n0 0 20\n4 0 28\n0 2 14\n4 2 22\n2 1\n4 1\n",
+          "expected": "20.000000 2.000000 -3.000000\n21.000000 25.000000\n",
+          "explanation": "The rooms follow 20 + 2 · (first clue) - 3 · (second clue). The new rooms cost 20 + 4 - 3 = 21 and 20 + 8 - 3 = 25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n5 40\n9 60\n9\n",
+          "note": "two known rooms and one new room that equals one of them"
+        },
+        {
+          "input": "1\n2 1 1\n50 10\n100 -10\n0\n",
+          "note": "the new room has clue 0, so its rent is the base"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 3\n0 0 -1000\n100 0 1000\n0 100 1000\n100 100 -1000\n0 0\n100 100\n50 0\n",
+          "note": "clues and rents at the ends of their ranges"
+        },
+        {
+          "input": "1\n7 6 2\n0 0 0 0 0 0 300\n100 0 0 0 0 0 400\n0 100 0 0 0 0 250\n0 0 100 0 0 0 390\n0 0 0 100 0 0 310\n0 0 0 0 100 0 205\n0 0 0 0 0 100 300\n10 20 30 40 50 60\n60 50 40 30 20 10\n",
+          "note": "exactly d + 1 rooms with 6 clues"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n10 -15\n20 -5\n30 5\n40 15\n10\n25\n",
+          "note": "the known averages are 0 only for the rent, not for the clue"
+        },
+        {
+          "input": "1\n3 1 3\n10 12\n20 25\n30 31\n10\n20\n30\n",
+          "note": "the new rooms have the same average as the known ones"
+        },
+        {
+          "input": "1\n4 2 2\n1 7 44\n3 2 44\n8 5 44\n6 9 44\n100 100\n0 0\n",
+          "note": "all rents are equal: the weights are 0 and the base is that rent"
+        },
+        {
+          "input": "2\n4 2 1\n10 1 60\n20 2 75\n30 1 98\n40 4 101\n25 3\n4 2 3\n10 1 60\n20 2 75\n30 1 98\n40 4 101\n25 3\n90 10\n0 0\n",
+          "note": "the same new room alone and in company"
+        },
+        {
+          "input": "1\n5 3 2\n90.5 0.1 10 120\n95 0.9 12 131.5\n99.9 0.4 19 128\n92 0.7 15 117\n97.3 0.2 11 140.4\n94 0.5 14\n0 0 0\n",
+          "note": "clues of very different size"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          "any"
+        ],
+        [
+          12,
+          40,
+          4,
+          3,
+          "alone"
+        ],
+        [
+          13,
+          30,
+          10,
+          4,
+          "tied"
+        ],
+        [
+          14,
+          30,
+          8,
+          3,
+          "whole"
+        ],
+        [
+          15,
+          25,
+          20,
+          4,
+          "high"
+        ],
+        [
+          16,
+          25,
+          12,
+          6,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          6,
+          "full"
+        ],
+        [
+          22,
+          60,
+          150,
+          6,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          80,
+          5,
+          "high"
+        ],
+        [
+          32,
+          60,
+          80,
+          5,
+          "alone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one new room alone and follow its clues through the program by hand. What is left of them before the weights are used?",
+    "The model was learnt from distances to the averages of the known rooms. A new room must be measured from the same place, and the averages must not be learnt again.",
+    "Write the centred line as rent minus average rent = weights times (clues minus known averages). Open the bracket: everything without a clue in it belongs to the base rent."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(d^2)",
+      "summary": "Do not centre at all: treat the base rent as one more unknown, write the d + 1 balance equations and solve them as on paper."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(n d)",
+      "summary": "Keep the centred fit for the weights, take the weighted averages of the known rooms off the average rent to get the base, and use base plus weights on the raw clues of new rooms."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A cloud of seven rooms with its best line slides, step by step, until its middle sits at the point 0, 0. The tilt of the line stays the same while its height at area 0 changes. A choice changes the rooms.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rooms","kind":"choice","label":{"en":"Rooms","hi-Latn":"Kamre"},"values":["near the station","far away"],"start":0}],"marks":[{"type":"segments","pairs":[[0,-80,0,270],[-35,0,90,0]],"tone":"mute"},{"type":"dots","points":[[28,128],[36,150],[44,149],[52,181],[60,190],[71,226],[80,233]],"tone":"mute"},{"type":"line","points":[[-35,-5.698],[90,257.5]],"tone":"second"},{"type":"dots","points":[[28,128],[36,150],[44,149],[52,181],[60,190],[71,226],[80,233]],"tone":"main","big":true},{"type":"dots","points":[[53,179.6]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,67.99]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-14.2],[90,249]],"tone":"second"},{"type":"dots","points":[[21.38,105.6],[29.38,127.6],[37.38,126.6],[45.38,158.6],[53.38,167.6],[64.38,203.6],[73.38,210.6]],"tone":"main","big":true},{"type":"dots","points":[[46.38,157.1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,59.49]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-22.7],[90,240.5]],"tone":"second"},{"type":"dots","points":[[14.75,83.11],[22.75,105.1],[30.75,104.1],[38.75,136.1],[46.75,145.1],[57.75,181.1],[66.75,188.1]],"tone":"main","big":true},{"type":"dots","points":[[39.75,134.7]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,50.99]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-31.19],[90,232]],"tone":"second"},{"type":"dots","points":[[8.125,60.66],[16.12,82.66],[24.12,81.66],[32.12,113.7],[40.12,122.7],[51.12,158.7],[60.12,165.7]],"tone":"main","big":true},{"type":"dots","points":[[33.12,112.2]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,42.49]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-39.69],[90,223.5]],"tone":"second"},{"type":"dots","points":[[1.5,38.21],[9.5,60.21],[17.5,59.21],[25.5,91.21],[33.5,100.2],[44.5,136.2],[53.5,143.2]],"tone":"main","big":true},{"type":"dots","points":[[26.5,89.79]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,33.99]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-48.19],[90,215]],"tone":"second"},{"type":"dots","points":[[-5.125,15.77],[2.875,37.77],[10.88,36.77],[18.88,68.77],[26.88,77.77],[37.88,113.8],[46.88,120.8]],"tone":"main","big":true},{"type":"dots","points":[[19.88,67.34]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,25.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-56.69],[90,206.5]],"tone":"second"},{"type":"dots","points":[[-11.75,-6.679],[-3.75,15.32],[4.25,14.32],[12.25,46.32],[20.25,55.32],[31.25,91.32],[40.25,98.32]],"tone":"main","big":true},{"type":"dots","points":[[13.25,44.89]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,17]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-65.19],[90,198]],"tone":"second"},{"type":"dots","points":[[-18.38,-29.12],[-10.38,-7.125],[-2.375,-8.125],[5.625,23.88],[13.62,32.88],[24.62,68.88],[33.62,75.88]],"tone":"main","big":true},{"type":"dots","points":[[6.625,22.45]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,8.499]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-73.69],[90,189.5]],"tone":"second"},{"type":"dots","points":[[-25,-51.57],[-17,-29.57],[-9,-30.57],[-1,1.429],[7,10.43],[18,46.43],[27,53.43]],"tone":"main","big":true},{"type":"dots","points":[[0,0]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[28,92],[36,90],[44,111],[52,108],[60,126],[71,128],[80,143]],"tone":"mute"},{"type":"line","points":[[-35,25.5],[90,151.2]],"tone":"second"},{"type":"dots","points":[[28,92],[36,90],[44,111],[52,108],[60,126],[71,128],[80,143]],"tone":"main","big":true},{"type":"dots","points":[[53,114]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,60.7]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,17.91],[90,143.6]],"tone":"second"},{"type":"dots","points":[[21.38,77.75],[29.38,75.75],[37.38,96.75],[45.38,93.75],[53.38,111.8],[64.38,113.8],[73.38,128.8]],"tone":"main","big":true},{"type":"dots","points":[[46.38,99.75]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,53.11]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,10.32],[90,136]],"tone":"second"},{"type":"dots","points":[[14.75,63.5],[22.75,61.5],[30.75,82.5],[38.75,79.5],[46.75,97.5],[57.75,99.5],[66.75,114.5]],"tone":"main","big":true},{"type":"dots","points":[[39.75,85.5]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,45.52]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,2.735],[90,128.5]],"tone":"second"},{"type":"dots","points":[[8.125,49.25],[16.12,47.25],[24.12,68.25],[32.12,65.25],[40.12,83.25],[51.12,85.25],[60.12,100.2]],"tone":"main","big":true},{"type":"dots","points":[[33.12,71.25]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,37.94]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-4.852],[90,120.9]],"tone":"second"},{"type":"dots","points":[[1.5,35],[9.5,33],[17.5,54],[25.5,51],[33.5,69],[44.5,71],[53.5,86]],"tone":"main","big":true},{"type":"dots","points":[[26.5,57]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,30.35]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-12.44],[90,113.3]],"tone":"second"},{"type":"dots","points":[[-5.125,20.75],[2.875,18.75],[10.88,39.75],[18.88,36.75],[26.88,54.75],[37.88,56.75],[46.88,71.75]],"tone":"main","big":true},{"type":"dots","points":[[19.88,42.75]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,22.76]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-20.03],[90,105.7]],"tone":"second"},{"type":"dots","points":[[-11.75,6.5],[-3.75,4.5],[4.25,25.5],[12.25,22.5],[20.25,40.5],[31.25,42.5],[40.25,57.5]],"tone":"main","big":true},{"type":"dots","points":[[13.25,28.5]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,15.17]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-27.61],[90,98.1]],"tone":"second"},{"type":"dots","points":[[-18.38,-7.75],[-10.38,-9.75],[-2.375,11.25],[5.625,8.25],[13.62,26.25],[24.62,28.25],[33.62,43.25]],"tone":"main","big":true},{"type":"dots","points":[[6.625,14.25]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,7.587]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-35,-35.2],[90,90.51]],"tone":"second"},{"type":"dots","points":[[-25,-22],[-17,-24],[-9,-3],[-1,-6],[7,12],[18,14],[27,29]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Moved left by 0.0 and down by 0.0. The tilt is still 2.11; at area 0 the line stands at 68.0.","hi-Latn":"Baayein 0.0 aur neeche 0.0 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 68.0 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,2,3,4,5],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"68.0","tone":"bad"},{"label":"middle","value":"53.0, 179.6","tone":"third"}]},{"caption":{"en":"Moved left by 6.6 and down by 22.4. The tilt is still 2.11; at area 0 the line stands at 59.5.","hi-Latn":"Baayein 6.6 aur neeche 22.4 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 59.5 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,6,7,8,9],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"59.5","tone":"bad"},{"label":"middle","value":"46.4, 157.1","tone":"third"}]},{"caption":{"en":"Moved left by 13.2 and down by 44.9. The tilt is still 2.11; at area 0 the line stands at 51.0.","hi-Latn":"Baayein 13.2 aur neeche 44.9 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 51.0 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,10,11,12,13],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"51.0","tone":"bad"},{"label":"middle","value":"39.8, 134.7","tone":"third"}]},{"caption":{"en":"Moved left by 19.9 and down by 67.3. The tilt is still 2.11; at area 0 the line stands at 42.5.","hi-Latn":"Baayein 19.9 aur neeche 67.3 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 42.5 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,14,15,16,17],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"42.5","tone":"bad"},{"label":"middle","value":"33.1, 112.2","tone":"third"}]},{"caption":{"en":"Moved left by 26.5 and down by 89.8. The tilt is still 2.11; at area 0 the line stands at 34.0.","hi-Latn":"Baayein 26.5 aur neeche 89.8 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 34.0 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,18,19,20,21],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"34.0","tone":"bad"},{"label":"middle","value":"26.5, 89.8","tone":"third"}]},{"caption":{"en":"Moved left by 33.1 and down by 112.2. The tilt is still 2.11; at area 0 the line stands at 25.5.","hi-Latn":"Baayein 33.1 aur neeche 112.2 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 25.5 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,22,23,24,25],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"25.5","tone":"bad"},{"label":"middle","value":"19.9, 67.3","tone":"third"}]},{"caption":{"en":"Moved left by 39.8 and down by 134.7. The tilt is still 2.11; at area 0 the line stands at 17.0.","hi-Latn":"Baayein 39.8 aur neeche 134.7 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 17.0 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,26,27,28,29],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"17.0","tone":"bad"},{"label":"middle","value":"13.2, 44.9","tone":"third"}]},{"caption":{"en":"Moved left by 46.4 and down by 157.1. The tilt is still 2.11; at area 0 the line stands at 8.5.","hi-Latn":"Baayein 46.4 aur neeche 157.1 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 8.5 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,30,31,32,33],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"8.5","tone":"bad"},{"label":"middle","value":"6.6, 22.4","tone":"third"}]},{"caption":{"en":"Moved left by 53.0 and down by 179.6. The tilt is still 2.11; at area 0 the line stands at 0.0.","hi-Latn":"Baayein 53.0 aur neeche 179.6 khiska. Dhalaan ab bhi 2.11 hai; area 0 par line 0.0 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,1,34,35,36,37],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"2.11","tone":"second"},{"label":"height at area 0","value":"0.0","tone":"bad"},{"label":"middle","value":"0.0, 0.0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Moved left by 0.0 and down by 0.0. The tilt is still 1.01; at area 0 the line stands at 60.7.","hi-Latn":"Baayein 0.0 aur neeche 0.0 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 60.7 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,39,40,41,42],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"60.7","tone":"bad"},{"label":"middle","value":"53.0, 114.0","tone":"third"}]},{"caption":{"en":"Moved left by 6.6 and down by 14.2. The tilt is still 1.01; at area 0 the line stands at 53.1.","hi-Latn":"Baayein 6.6 aur neeche 14.2 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 53.1 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,43,44,45,46],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"53.1","tone":"bad"},{"label":"middle","value":"46.4, 99.8","tone":"third"}]},{"caption":{"en":"Moved left by 13.2 and down by 28.5. The tilt is still 1.01; at area 0 the line stands at 45.5.","hi-Latn":"Baayein 13.2 aur neeche 28.5 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 45.5 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,47,48,49,50],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"45.5","tone":"bad"},{"label":"middle","value":"39.8, 85.5","tone":"third"}]},{"caption":{"en":"Moved left by 19.9 and down by 42.8. The tilt is still 1.01; at area 0 the line stands at 37.9.","hi-Latn":"Baayein 19.9 aur neeche 42.8 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 37.9 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,51,52,53,54],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"37.9","tone":"bad"},{"label":"middle","value":"33.1, 71.2","tone":"third"}]},{"caption":{"en":"Moved left by 26.5 and down by 57.0. The tilt is still 1.01; at area 0 the line stands at 30.3.","hi-Latn":"Baayein 26.5 aur neeche 57.0 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 30.3 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,55,56,57,58],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"30.3","tone":"bad"},{"label":"middle","value":"26.5, 57.0","tone":"third"}]},{"caption":{"en":"Moved left by 33.1 and down by 71.2. The tilt is still 1.01; at area 0 the line stands at 22.8.","hi-Latn":"Baayein 33.1 aur neeche 71.2 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 22.8 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,59,60,61,62],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"22.8","tone":"bad"},{"label":"middle","value":"19.9, 42.8","tone":"third"}]},{"caption":{"en":"Moved left by 39.8 and down by 85.5. The tilt is still 1.01; at area 0 the line stands at 15.2.","hi-Latn":"Baayein 39.8 aur neeche 85.5 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 15.2 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,63,64,65,66],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"15.2","tone":"bad"},{"label":"middle","value":"13.2, 28.5","tone":"third"}]},{"caption":{"en":"Moved left by 46.4 and down by 99.8. The tilt is still 1.01; at area 0 the line stands at 7.6.","hi-Latn":"Baayein 46.4 aur neeche 99.8 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 7.6 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,67,68,69,70],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"7.6","tone":"bad"},{"label":"middle","value":"6.6, 14.2","tone":"third"}]},{"caption":{"en":"Moved left by 53.0 and down by 114.0. The tilt is still 1.01; at area 0 the line stands at 0.0.","hi-Latn":"Baayein 53.0 aur neeche 114.0 khiska. Dhalaan ab bhi 1.01 hai; area 0 par line 0.0 par hai."},"panels":[{"type":"plot","x":[-35,90],"y":[-80,270],"marks":[0,38,71,72,36,37],"xLabel":"area","yLabel":"rent"}],"readouts":[{"label":"tilt","value":"1.01","tone":"second"},{"label":"height at area 0","value":"0.0","tone":"bad"},{"label":"middle","value":"0.0, 0.0","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A model was fitted on centred features. How do you use it on new rows?",
+    "back": "Never average the new rows. Base = mean of y minus (means of the known features) times the weights; then guess = base + raw features times weights. Or centre new rows with the known means and add the mean of y."
+  },
+  "related": [
+    "ml-rent-line-by-hand",
+    "ml-mango-price-many-clues",
+    "ml-one-flat-pulls-the-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Akele kamre ko average kiraya hi milta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein `d` ishaare aur ant mein kiraya, aur phir `m` lines, har ek mein naye kamre ke `d` ishaare.",
+      "output_format": "Har case ke liye do lines: `b` aur `d` weights, phir `m` andaze wale kiraye, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 6`\n- `d + 1 ≤ n ≤ 10000`\n- `1 ≤ m ≤ 1000`\n- `the sum of (n + m) · (d + 1) over all cases ≤ 100000`\n- `0 ≤ clue ≤ 100, at most 1 decimal`\n- `-1000 ≤ rent ≤ 1000, in tens of rupees, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam d + 1 jaane hue kamre aur ek naya kamra hamesha hota hai.",
+        "no_answer": "Koi ishaara constant nahi hai aur na doosron ka mix hai, isliye jawab ek hi hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek naya kamra akela lo aur haath se program mein uske ishaaron ke peeche chalo. Weights lagne se pehle unmein se kya bachta hai?",
+        "Model ne jaane hue kamron ke average se doori par seekha hai. Naye kamre ko bhi usi jagah se naapna hai, aur average dobara nahi seekhne hain.",
+        "Centre ki hui line aise likho: kiraya minus average kiraya = weights guna (ishaare minus jaane hue average). Bracket kholo: jisme koi ishaara nahi, wo sab base kiraye mein jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Centre karo hi mat: base kiraye ko ek aur unknown maano, balance ki d + 1 equations likho aur kaagaz ki tarah solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Weights ke liye centre wala fit rakho, average kiraye mein se jaane hue average guna weights ghata kar base nikalo, aur naye kamron ke asli ishaaron par base plus weights lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno kamre 30 + 2 · area par hain, isliye 40 wala kamra 110 ka hai. Starter 70 kehta hai, yaani jaane hue kirayon ka average, aur base bhi 70 batata hai."
+            },
+            {
+              "explanation": "Kamre 20 + 2 · (pehla ishaara) - 3 · (doosra ishaara) par chalte hain. Naye kamre 20 + 4 - 3 = 21 aur 20 + 8 - 3 = 25 ke hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat kamron ka ek jhund apni sabse achhi line ke saath kadam kadam khisakta hai, jab tak uska beech 0, 0 par na aa jaaye. Line ki dhalaan wahi rehti hai, area 0 par uski oonchai badalti hai. Choice se kamre badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Model centre kiye hue features par fit hua hai. Nayi rows par use kaise lagate hain?",
+        "back": "Nayi rows ka average kabhi mat lo. Base = y ka mean minus (jaane hue features ke means) guna weights; phir andaza = base + asli features guna weights. Ya nayi rows ko jaane hue means se centre karo aur y ka mean jodo."
+      }
+    }
+  }
+}

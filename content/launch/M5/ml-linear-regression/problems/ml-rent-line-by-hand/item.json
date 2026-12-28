@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rent-line-by-hand",
+  "version": 1,
+  "title": "A rent line by hand",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-regression"
+    ],
+    "patterns": [
+      "means",
+      "least-squares-line"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the least-squares line through points with one feature.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Linear regression",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, the number of flats; then the `n` sizes; then the `n` rents.",
+  "output_format": "For every case one line: the slope and the intercept, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `5 ≤ size ≤ 500, whole numbers`\n- `1 ≤ rent ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 5,
+      "max": 500
+    },
+    {
+      "name": "rent",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one flat.",
+    "no_answer": "When all sizes are equal (also with one flat) the slope is 0 and the intercept is the average rent.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-smallest-and-largest.py"
+      },
+      "expect": "WA",
+      "why": "Draws the slope through the smallest and the largest flat only, so the flats between them have no say."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-number-averages.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the averages down to whole numbers, which is right only when they happen to be whole."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-through-zero.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to take the averages away, so the slope is that of a line forced through size 0 and rent 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n20 30 40\n90 150 150\n",
+          "expected": "3.000000 40.000000\n",
+          "explanation": "The averages are 30 and 130. The upper sum is (-10)(-40) + 0 + (10)(20) = 600 and the lower one is 200, so the slope is 3. The intercept is 130 - 3 · 30 = 40."
+        },
+        {
+          "input": "2\n2\n25 25\n80 100\n1\n60\n210\n",
+          "expected": "0.000000 90.000000\n0.000000 210.000000\n",
+          "explanation": "In case 1 both sizes are 25, so the slope is 0 and the intercept is the average rent 90. One flat alone is the same situation."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5\n1\n",
+          "note": "one flat at the smallest values"
+        },
+        {
+          "input": "1\n2\n10 13\n7 20\n",
+          "note": "two flats, the line passes through both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n5 500 5 500\n1 1000 1000 1\n",
+          "note": "both ends of the size and of the rent"
+        },
+        {
+          "input": "1\n3\n499 500 500\n1 1000 1000\n",
+          "note": "the steepest line there is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n77 77 77 77 77\n10 25 31 44 90\n",
+          "note": "all sizes equal, different rents"
+        },
+        {
+          "input": "1\n4\n10 20 35 90\n300 300 300 300\n",
+          "note": "all rents equal: the slope is 0 with a real division"
+        },
+        {
+          "input": "1\n4\n10 20 30 45\n400 370 290 100\n",
+          "note": "the rent falls with the size"
+        },
+        {
+          "input": "1\n5\n41 12 30 33 7\n100 55 98 71 60\n",
+          "note": "averages that are not whole numbers, order mixed"
+        },
+        {
+          "input": "2\n6\n20 21 22 20 23 400\n50 52 51 49 55 60\n3\n50 51 53\n900 2 450\n",
+          "note": "one flat far from the others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "any"
+        ],
+        [
+          12,
+          40,
+          3,
+          "few"
+        ],
+        [
+          13,
+          30,
+          5,
+          "same"
+        ],
+        [
+          14,
+          40,
+          8,
+          "line"
+        ],
+        [
+          15,
+          40,
+          6,
+          "far"
+        ],
+        [
+          16,
+          30,
+          20,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          1600,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "far"
+        ],
+        [
+          32,
+          60,
+          1500,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find the two averages first. NumPy gives them with one call each, and so can a sum divided by the count.",
+    "Make two new arrays: how far each size is from the average size, and how far each rent is from the average rent. Both sums of the formula use only these.",
+    "Work out the lower sum before you divide. If it is 0, answer with slope 0 and the average rent; otherwise divide, then get the intercept from the averages."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Use whole-number sums only: n times the sum of products minus the product of the sums, over the same with sizes twice."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take the average away from both arrays, multiply and add for the two sums, then divide; the averages give the intercept."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six flats as dots, with the average flat in the middle. Step by step a box is drawn from the average flat to each dot, the two sums grow, and at the end the line appears. A choice changes the colony.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"colony","kind":"choice","label":{"en":"Colony","hi-Latn":"Colony"},"values":["rent grows","rent falls"],"start":0}],"marks":[{"type":"dots","points":[[30,110],[45,95],[55,165],[70,180],[85,260],[105,270]],"tone":"mute","big":true},{"type":"segments","pairs":[[65,50,65,320],[20,180,115,180]],"tone":"mute","dashed":true},{"type":"dots","points":[[65,180]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[30,110,65,180]],"tone":"main"},{"type":"dots","points":[[30,110]],"tone":"main","big":true},{"type":"rects","boxes":[[45,95,65,180]],"tone":"main"},{"type":"dots","points":[[45,95]],"tone":"main","big":true},{"type":"rects","boxes":[[55,165,65,180]],"tone":"main"},{"type":"dots","points":[[55,165]],"tone":"main","big":true},{"type":"rects","boxes":[[65,180,70,180]],"tone":"main"},{"type":"dots","points":[[70,180]],"tone":"main","big":true},{"type":"rects","boxes":[[65,180,85,260]],"tone":"main"},{"type":"dots","points":[[85,260]],"tone":"main","big":true},{"type":"rects","boxes":[[65,180,105,270]],"tone":"main"},{"type":"dots","points":[[105,270]],"tone":"main","big":true},{"type":"line","points":[[20,66],[115,306.7]],"tone":"good"},{"type":"dots","points":[[30,250],[45,270],[55,190],[70,205],[85,120],[105,135]],"tone":"mute","big":true},{"type":"segments","pairs":[[65,50,65,320],[20,195,115,195]],"tone":"mute","dashed":true},{"type":"dots","points":[[65,195]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[30,195,65,250]],"tone":"second"},{"type":"dots","points":[[30,250]],"tone":"second","big":true},{"type":"rects","boxes":[[45,195,65,270]],"tone":"second"},{"type":"dots","points":[[45,270]],"tone":"second","big":true},{"type":"rects","boxes":[[55,190,65,195]],"tone":"main"},{"type":"dots","points":[[55,190]],"tone":"main","big":true},{"type":"rects","boxes":[[65,195,70,205]],"tone":"main"},{"type":"dots","points":[[70,205]],"tone":"main","big":true},{"type":"rects","boxes":[[65,120,85,195]],"tone":"second"},{"type":"dots","points":[[85,120]],"tone":"second","big":true},{"type":"rects","boxes":[[65,135,105,195]],"tone":"second"},{"type":"dots","points":[[105,135]],"tone":"second","big":true},{"type":"line","points":[[20,281.7],[115,98.67]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"The square is the average flat: size 65, rent 180.","hi-Latn":"Square average flat hai: size 65, kiraya 180."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[0,1,2],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"0"},{"label":"lower sum","value":"0","tone":"mute"}]},{"caption":{"en":"Flat of size 30: -35 times -70 gives 2450 for the upper sum.","hi-Latn":"Size 30 ka flat: -35 guna -70, upar wale sum mein 2450."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[3,4,0,1,2],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"2450"},{"label":"lower sum","value":"1225","tone":"mute"}]},{"caption":{"en":"Flat of size 45: -20 times -85 gives 1700 for the upper sum.","hi-Latn":"Size 45 ka flat: -20 guna -85, upar wale sum mein 1700."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[5,6,0,1,2],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"4150"},{"label":"lower sum","value":"1625","tone":"mute"}]},{"caption":{"en":"Flat of size 55: -10 times -15 gives 150 for the upper sum.","hi-Latn":"Size 55 ka flat: -10 guna -15, upar wale sum mein 150."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[7,8,0,1,2],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"4300"},{"label":"lower sum","value":"1725","tone":"mute"}]},{"caption":{"en":"Flat of size 70: 5 times 0 gives 0 for the upper sum.","hi-Latn":"Size 70 ka flat: 5 guna 0, upar wale sum mein 0."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[9,10,0,1,2],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"4300"},{"label":"lower sum","value":"1750","tone":"mute"}]},{"caption":{"en":"Flat of size 85: 20 times 80 gives 1600 for the upper sum.","hi-Latn":"Size 85 ka flat: 20 guna 80, upar wale sum mein 1600."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[11,12,0,1,2],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"5900"},{"label":"lower sum","value":"2150","tone":"mute"}]},{"caption":{"en":"Flat of size 105: 40 times 90 gives 3600 for the upper sum.","hi-Latn":"Size 105 ka flat: 40 guna 90, upar wale sum mein 3600."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[13,14,0,1,2],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"9500"},{"label":"lower sum","value":"3750","tone":"mute"}]},{"caption":{"en":"9500 over 3750 gives the slope 2.533. One more square metre changes the rent by that much.","hi-Latn":"9500 bata 3750 se slope 2.533 mila. Ek square metre badhne par kiraya itna badalta hai."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[15,0,1,2],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"9500"},{"label":"lower sum","value":"3750","tone":"mute"},{"label":"slope","value":"2.533","tone":"good"},{"label":"intercept","value":"15.3","tone":"good"}]}]},{"frames":[{"caption":{"en":"The square is the average flat: size 65, rent 195.","hi-Latn":"Square average flat hai: size 65, kiraya 195."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[16,17,18],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"0"},{"label":"lower sum","value":"0","tone":"mute"}]},{"caption":{"en":"Flat of size 30: -35 times 55 gives -1925 for the upper sum.","hi-Latn":"Size 30 ka flat: -35 guna 55, upar wale sum mein -1925."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[19,20,16,17,18],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"-1925"},{"label":"lower sum","value":"1225","tone":"mute"}]},{"caption":{"en":"Flat of size 45: -20 times 75 gives -1500 for the upper sum.","hi-Latn":"Size 45 ka flat: -20 guna 75, upar wale sum mein -1500."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[21,22,16,17,18],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"-3425"},{"label":"lower sum","value":"1625","tone":"mute"}]},{"caption":{"en":"Flat of size 55: -10 times -5 gives 50 for the upper sum.","hi-Latn":"Size 55 ka flat: -10 guna -5, upar wale sum mein 50."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[23,24,16,17,18],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"-3375"},{"label":"lower sum","value":"1725","tone":"mute"}]},{"caption":{"en":"Flat of size 70: 5 times 10 gives 50 for the upper sum.","hi-Latn":"Size 70 ka flat: 5 guna 10, upar wale sum mein 50."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[25,26,16,17,18],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"-3325"},{"label":"lower sum","value":"1750","tone":"mute"}]},{"caption":{"en":"Flat of size 85: 20 times -75 gives -1500 for the upper sum.","hi-Latn":"Size 85 ka flat: 20 guna -75, upar wale sum mein -1500."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[27,28,16,17,18],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"-4825"},{"label":"lower sum","value":"2150","tone":"mute"}]},{"caption":{"en":"Flat of size 105: 40 times -60 gives -2400 for the upper sum.","hi-Latn":"Size 105 ka flat: 40 guna -60, upar wale sum mein -2400."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[29,30,16,17,18],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"-7225"},{"label":"lower sum","value":"3750","tone":"mute"}]},{"caption":{"en":"-7225 over 3750 gives the slope -1.927. One more square metre changes the rent by that much.","hi-Latn":"-7225 bata 3750 se slope -1.927 mila. Ek square metre badhne par kiraya itna badalta hai."},"panels":[{"type":"plot","x":[20,115],"y":[50,320],"marks":[31,16,17,18],"xLabel":"size","yLabel":"rent"}],"readouts":[{"label":"upper sum","value":"-7225"},{"label":"lower sum","value":"3750","tone":"mute"},{"label":"slope","value":"-1.927","tone":"good"},{"label":"intercept","value":"320.2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the best straight line for one feature from averages?",
+    "back": "Take the averages away from x and y. Slope is the sum of products over the sum of squares of x. The intercept is the average of y minus slope times the average of x. If all x are equal, the slope is 0."
+  },
+  "related": [
+    "ml-leftovers-of-a-cloth-line",
+    "ml-mango-price-many-clues",
+    "ml-centred-rent-goes-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Haath se kiraye ki line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, flats ki ginti; phir `n` sizes; phir `n` kiraye.",
+      "output_format": "Har case ke liye ek line: slope aur intercept, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `5 ≤ size ≤ 500, whole numbers`\n- `1 ≤ rent ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek flat hamesha hota hai.",
+        "no_answer": "Saare size barabar hon (ek hi flat ho tab bhi) to slope 0 hai aur intercept average kiraya hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle dono average nikalo. NumPy har ek ko ek call mein deta hai, aur sum ko ginti se divide karke bhi milta hai.",
+        "Do naye arrays banao: har size average size se kitna door hai, aur har kiraya average kiraye se kitna door hai. Formule ke dono sum bas inhi se bante hain.",
+        "Divide karne se pehle neeche wala sum nikalo. Wo 0 ho to slope 0 aur average kiraya jawab hai; warna divide karo, phir average se intercept nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf poore numbers ke sum lo: n guna products ka sum minus dono sums ka product, aur neeche yahi cheez size ke saath do baar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono arrays se average ghatao, guna karke jodo to dono sum mil jaate hain, phir divide karo; average se intercept milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Average 30 aur 130 hain. Upar ka sum (-10)(-40) + 0 + (10)(20) = 600 hai aur neeche ka 200, isliye slope 3 hai. Intercept 130 - 3 · 30 = 40 hai."
+            },
+            {
+              "explanation": "Case 1 mein dono size 25 hain, isliye slope 0 hai aur intercept average kiraya 90 hai. Akela ek flat bhi yahi haalat hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe flats dots ki tarah, beech mein average flat. Har step mein average flat se ek dot tak box banta hai, dono sum badhte hain, aur ant mein line dikhti hai. Ek choice se colony badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek feature ke liye sabse achhi seedhi line average se kaise nikalti hai?",
+        "back": "x aur y se unka average ghatao. Slope products ka sum bata x ke squares ka sum hai. Intercept y ka average minus slope guna x ka average hai. Saare x barabar hon to slope 0."
+      }
+    }
+  }
+}
