@@ -1,0 +1,355 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-dam-camera-copies",
+  "version": 1,
+  "title": "The camera's half pictures",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "streams",
+      "files"
+    ],
+    "patterns": [
+      "pipeline-and-cleanup"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Buffers and streams",
+      "position": 7
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cameras, weak line, day files, checks and editorial; the common idea of writing to a temporary file through pipeline and renaming it at the end is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down what is in the folder, and which streams are open, at the moment the line breaks. Who closes and removes each of these in the starter?",
+    "pipe hands on data but not errors. node:stream/promises has a function that joins streams, waits for the end, and closes all of them if one fails.",
+    "In a try: that function with the source and a write stream to the .part file, then rename. In the catch: remove the .part file, even if it may not exist, and throw the same error again."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "keep.js",
+        "content": {
+          "$file": "start/keep.js"
+        }
+      },
+      {
+        "path": "camera.js",
+        "content": {
+          "$file": "start/camera.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "day.txt",
+        "content": {
+          "$file": "start/day.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "keep.js",
+      "content": {
+        "$file": "reference/keep.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "pipe-alone",
+      "why": "Joins the streams with pipe alone, so the camera's error reaches nobody and ends the program.",
+      "files": [
+        {
+          "path": "keep.js",
+          "content": {
+            "$file": "wrong/pipe-alone/keep.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves-the-part",
+      "why": "Uses pipeline but does not clean up, so the half picture stays in the folder.",
+      "files": [
+        {
+          "path": "keep.js",
+          "content": {
+            "$file": "wrong/leaves-the-part/keep.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "removes-the-good-copy",
+      "why": "Cleans up too much: the good picture from before is deleted as well.",
+      "files": [
+        {
+          "path": "keep.js",
+          "content": {
+            "$file": "wrong/removes-the-good-copy/keep.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opens-too-early",
+      "why": "Opens the file before the pipeline, so when that fails nobody closes the camera's stream.",
+      "files": [
+        {
+          "path": "keep.js",
+          "content": {
+            "$file": "wrong/opens-too-early/keep.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "whole-picture",
+      "hidden": false,
+      "title": {
+        "en": "A picture that comes whole",
+        "hg": "Tasveer jo poori aati hai"
+      },
+      "files": {
+        "whole.txt": "photos/gate.jpg whole Two men at the gate.\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "whole.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "photos/gate.jpg\n  while it comes: gate.jpg.part\n  kept\n  photos: gate.jpg \"Two men at the gate.\"",
+          "say": {
+            "en": "While the picture comes only gate.jpg.part may be there; when keep() is done, only gate.jpg.",
+            "hg": "Tasveer aate waqt sirf gate.jpg.part ho; keep() ho jaaye to sirf gate.jpg."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "day",
+      "hidden": false,
+      "title": {
+        "en": "The day of day.txt: the line breaks in the middle",
+        "hg": "day.txt ka din: line beech me tootti hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "day.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "Unhandled 'error' event",
+          "say": {
+            "en": "The camera's stream failed and nobody listened to it, so its error ended the whole program. The error must reach the caller of keep().",
+            "hg": "Camera ki stream fail hui aur use koi sun nahi raha tha, isliye uske error ne poora program khatam kar diya. Error keep() ke caller tak pahunchna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "photos/noon.jpg\n  while it comes: noon.jpg.part\n  kept\n  photos: noon.jpg \"The gate is shut.\"\nphotos/dusk.jpg\n  while it comes: dusk.jpg.part, noon.jpg\n  failed: LINE_BROKE\n  photos: noon.jpg \"The gate is shut.\"",
+          "say": {
+            "en": "When the line breaks, nothing of the dusk picture may be left, and keep() is rejected with the camera's error.",
+            "hg": "Line toote to dusk ki tasveer ka kuch nahi bachna chahiye, aur keep() camera ke error ke saath reject hota hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "older-copy",
+      "hidden": false,
+      "title": {
+        "en": "There is a good picture from before",
+        "hg": "Pehle ki ek achhi tasveer hai"
+      },
+      "files": {
+        "wall.txt": "photos/wall.jpg whole The wall is dry.\nphotos/wall.jpg breaks 1 Water over the wall!\nphotos/wall.jpg whole The wall is wet.\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "wall.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "Unhandled 'error' event",
+          "say": {
+            "en": "The camera's stream failed and nobody listened to it, so its error ended the whole program. The error must reach the caller of keep().",
+            "hg": "Camera ki stream fail hui aur use koi sun nahi raha tha, isliye uske error ne poora program khatam kar diya. Error keep() ke caller tak pahunchna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "photos/wall.jpg\n  while it comes: wall.jpg.part\n  kept\n  photos: wall.jpg \"The wall is dry.\"\nphotos/wall.jpg\n  while it comes: wall.jpg, wall.jpg.part\n  failed: LINE_BROKE\n  photos: wall.jpg \"The wall is dry.\"\nphotos/wall.jpg\n  while it comes: wall.jpg, wall.jpg.part\n  kept\n  photos: wall.jpg \"The wall is wet.\"",
+          "say": {
+            "en": "A broken picture must leave the older wall.jpg as it was. Only a whole one takes its place.",
+            "hg": "Tooti hui tasveer purani wall.jpg ko waisi hi chhode jaisi thi. Sirf poori tasveer uski jagah leti hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "breaks-at-once",
+      "hidden": true,
+      "title": {
+        "en": "The line breaks before the first piece, then it works",
+        "hg": "Line pehle tukde se pehle tootti hai, phir chalti hai"
+      },
+      "files": {
+        "bad.txt": "photos/road.jpg breaks 0 Snow on the road.\nphotos/road.jpg whole Snow on the road.\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "bad.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "Unhandled 'error' event",
+          "say": {
+            "en": "The camera's stream failed and nobody listened to it, so its error ended the whole program. The error must reach the caller of keep().",
+            "hg": "Camera ki stream fail hui aur use koi sun nahi raha tha, isliye uske error ne poora program khatam kar diya. Error keep() ke caller tak pahunchna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "photos/road.jpg\n  failed: LINE_BROKE\n  photos: empty\nphotos/road.jpg\n  while it comes: road.jpg.part\n  kept\n  photos: road.jpg \"Snow on the road.\"",
+          "say": {
+            "en": "Even if nothing came at all, no file is left, also no empty one. The next try is a new start.",
+            "hg": "Kuch bhi na aaya ho tab bhi koi file nahi bachti, khaali bhi nahi. Agli koshish nayi shuruaat hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "no-folder",
+      "hidden": true,
+      "title": {
+        "en": "The file cannot be written",
+        "hg": "File likhi nahi ja sakti"
+      },
+      "files": {
+        "cellar.txt": "cellar/pump.jpg whole The pump runs.\nphotos/pump.jpg whole The pump runs.\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "cellar.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "Unhandled 'error' event",
+          "say": {
+            "en": "The camera's stream failed and nobody listened to it, so its error ended the whole program. The error must reach the caller of keep().",
+            "hg": "Camera ki stream fail hui aur use koi sun nahi raha tha, isliye uske error ne poora program khatam kar diya. Error keep() ke caller tak pahunchna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "still open",
+          "say": {
+            "en": "The file could not be opened, and keep() left the camera's stream open. Every failure must close both.",
+            "hg": "File khul nahi saki, aur keep() ne camera ki stream khuli chhod di. Har failure me dono band hone chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "cellar/pump.jpg\n  failed: ENOENT\n  photos: empty\nphotos/pump.jpg\n  while it comes: pump.jpg.part\n  kept\n  photos: pump.jpg \"The pump runs.\"",
+          "say": {
+            "en": "There is no folder cellar. keep() is rejected with the file's own error, ENOENT.",
+            "hg": "cellar naam ka folder nahi hai. keep() file ke apne error ENOENT ke saath reject hota hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Camera ki aadhi tasveerein",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likho ki line tootne ke pal folder me kya hai, aur kaun si streams khuli hain. Starter me inme se har ek ko kaun band karta ya hataata hai?",
+        "pipe data aage deta hai par error nahi. node:stream/promises me ek function hai jo streams jodta hai, end ka intezaar karta hai, aur ek bhi fail ho to sabko band karta hai.",
+        "try me: wahi function, source aur .part file ki write stream ke saath, phir rename. catch me: .part file hatao, chahe wo ho hi na, aur wahi error phir throw karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,995 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-rangoli-dot-colours",
+  "version": 1,
+  "title": "The colours of the rangoli",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "state"
+    ],
+    "patterns": [
+      "reducer",
+      "immutable-update",
+      "undo"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public ideas of a reducer that changes nothing it is given and of undo are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Reducer and context",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Watch the line of steps: it counts down, yet the dots stay. So the patterns kept for Undo are not what you think they are.",
+    "The floor is a list of rows, and each row is a list too. If you write into a row, every pattern that holds this row changes with it.",
+    "For each step make a new floor with new rows where something changes, two of them because of the twin. Keep the old floor untouched among the past ones."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pattern.ts",
+        "content": {
+          "$file": "start/pattern.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "courtyard.tsx",
+        "content": {
+          "$file": "start/courtyard.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "dot-floor.tsx",
+        "content": {
+          "$file": "start/dot-floor.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rangoli.tsx",
+        "content": {
+          "$file": "start/rangoli.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "rangoli.tsx",
+      "content": {
+        "$file": "reference/rangoli.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "twin-row-written-into",
+      "why": "Copies the row of the dot, but writes the twin into the old row, so Undo leaves the twin coloured.",
+      "files": [
+        {
+          "path": "rangoli.tsx",
+          "content": {
+            "$file": "wrong/twin-row-written-into/rangoli.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-colour-is-a-step",
+      "why": "Keeps a step although nothing changed.",
+      "files": [
+        {
+          "path": "rangoli.tsx",
+          "content": {
+            "$file": "wrong/same-colour-is-a-step/rangoli.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "start-again-forgets",
+      "why": "Start pattern throws the steps away, so it cannot be undone.",
+      "files": [
+        {
+          "path": "rangoli.tsx",
+          "content": {
+            "$file": "wrong/start-again-forgets/rangoli.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-one-step-back",
+      "why": "Remembers only the last pattern, so a second Undo is not possible.",
+      "files": [
+        {
+          "path": "rangoli.tsx",
+          "content": {
+            "$file": "wrong/only-one-step-back/rangoli.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Two dots, then both undone",
+        "hg": "Do dots, phir dono undo"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "No steps yet"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Green"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 1, plain"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 1, green"
+          },
+          "say": {
+            "en": "Row 1, dot 1 should be green now.",
+            "hg": "Row 1, dot 1 ab green hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 5, dot 1, green"
+          },
+          "say": {
+            "en": "Row 5, dot 1 should be green now.",
+            "hg": "Row 5, dot 1 ab green hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "1 step"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Yellow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 3, plain"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 4, dot 3, yellow"
+          },
+          "say": {
+            "en": "Row 4, dot 3 should be yellow now.",
+            "hg": "Row 4, dot 3 ab yellow hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "2 steps"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 3, plain"
+          },
+          "say": {
+            "en": "Row 2, dot 3 should be plain now.",
+            "hg": "Row 2, dot 3 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 1, green"
+          },
+          "say": {
+            "en": "Row 1, dot 1 should be green now.",
+            "hg": "Row 1, dot 1 ab green hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "1 step"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 1, plain"
+          },
+          "say": {
+            "en": "Row 1, dot 1 should be plain now.",
+            "hg": "Row 1, dot 1 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "No steps yet"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "start-pattern",
+      "hidden": false,
+      "title": {
+        "en": "The start pattern comes back",
+        "hg": "Start pattern wapas aata hai"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dot.plain"
+          },
+          "is": 14,
+          "say": {
+            "en": "14 dots of the floor should be plain now.",
+            "hg": "Floor ke 14 dots ab plain hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 2, plain"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 2, red"
+          },
+          "say": {
+            "en": "Row 3, dot 2 should be red now.",
+            "hg": "Row 3, dot 2 ab red hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 1, plain"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dot.plain"
+          },
+          "is": 11,
+          "say": {
+            "en": "11 dots of the floor should be plain now.",
+            "hg": "Floor ke 11 dots ab plain hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start pattern"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 2, plain"
+          },
+          "say": {
+            "en": "Row 3, dot 2 should be plain now.",
+            "hg": "Row 3, dot 2 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 1, plain"
+          },
+          "say": {
+            "en": "Row 2, dot 1 should be plain now.",
+            "hg": "Row 2, dot 1 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dot.plain"
+          },
+          "is": 14,
+          "say": {
+            "en": "14 dots of the floor should be plain now.",
+            "hg": "Floor ke 14 dots ab plain hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "paint-over",
+      "hidden": false,
+      "title": {
+        "en": "One colour over another, and back",
+        "hg": "Ek colour par doosra, aur wapas"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 3, yellow"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 3, red"
+          },
+          "say": {
+            "en": "Row 3, dot 3 should be red now.",
+            "hg": "Row 3, dot 3 ab red hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 3, yellow"
+          },
+          "say": {
+            "en": "Row 3, dot 3 should be yellow now.",
+            "hg": "Row 3, dot 3 ab yellow hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "White"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 3, yellow"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 3, white"
+          },
+          "say": {
+            "en": "Row 3, dot 3 should be white now.",
+            "hg": "Row 3, dot 3 ab white hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "1 step"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dot.plain"
+          },
+          "is": 14,
+          "say": {
+            "en": "14 dots of the floor should be plain now.",
+            "hg": "Floor ke 14 dots ab plain hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "twins-undone",
+      "hidden": true,
+      "title": {
+        "en": "Undo takes the twin back too",
+        "hg": "Undo twin ko bhi wapas laata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "White"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 4, dot 2, plain"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 2, white"
+          },
+          "say": {
+            "en": "Row 2, dot 2 should be white now.",
+            "hg": "Row 2, dot 2 ab white hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 4, dot 2, plain"
+          },
+          "say": {
+            "en": "Row 4, dot 2 should be plain now.",
+            "hg": "Row 4, dot 2 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 2, plain"
+          },
+          "say": {
+            "en": "Row 2, dot 2 should be plain now.",
+            "hg": "Row 2, dot 2 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dot.plain"
+          },
+          "is": 14,
+          "say": {
+            "en": "14 dots of the floor should be plain now.",
+            "hg": "Floor ke 14 dots ab plain hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-change-no-step",
+      "hidden": true,
+      "title": {
+        "en": "The same colour again is no step",
+        "hg": "Wahi colour dobara koi step nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 2, red"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "No steps yet"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start pattern"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "No steps yet"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 1, plain"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 4, dot 1, red"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "1 step"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 4, dot 1, plain"
+          },
+          "say": {
+            "en": "Row 4, dot 1 should be plain now.",
+            "hg": "Row 4, dot 1 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Yellow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 2, red"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Red"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 2, yellow"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "2 steps"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start pattern"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "2 steps",
+          "say": {
+            "en": "The floor was painted back to the start pattern by hand: Start pattern changes nothing, so it is no step.",
+            "hg": "Floor haath se hi start pattern jaisa ho gaya tha: Start pattern kuch nahi badalta, isliye wo step nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "undo-start-pattern",
+      "hidden": true,
+      "title": {
+        "en": "Start pattern can be undone",
+        "hg": "Start pattern ko bhi undo kar sakte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Green"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 5, dot 3, plain"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 4, plain"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start pattern"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dot.plain"
+          },
+          "is": 14,
+          "say": {
+            "en": "14 dots of the floor should be plain now.",
+            "hg": "Floor ke 14 dots ab plain hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "3 steps"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 3, green"
+          },
+          "say": {
+            "en": "Row 1, dot 3 should be green now.",
+            "hg": "Row 1, dot 3 ab green hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 4, green"
+          },
+          "say": {
+            "en": "Row 3, dot 4 should be green now.",
+            "hg": "Row 3, dot 4 ab green hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "2 steps"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 3, dot 4, plain"
+          },
+          "say": {
+            "en": "Row 3, dot 4 should be plain now.",
+            "hg": "Row 3, dot 4 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 5, dot 3, green"
+          },
+          "say": {
+            "en": "Row 5, dot 3 should be green now.",
+            "hg": "Row 5, dot 3 ab green hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-after-undo",
+      "hidden": true,
+      "title": {
+        "en": "Work goes on after Undo",
+        "hg": "Undo ke baad kaam chalta rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 1, plain"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 3, plain"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Yellow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 2, plain"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "2 steps"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 2, dot 2, plain"
+          },
+          "say": {
+            "en": "Row 2, dot 2 should be plain now.",
+            "hg": "Row 2, dot 2 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 3, plain"
+          },
+          "say": {
+            "en": "Row 1, dot 3 should be plain now.",
+            "hg": "Row 1, dot 3 ab plain hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Row 1, dot 1, red"
+          },
+          "say": {
+            "en": "Row 1, dot 1 should be red now.",
+            "hg": "Row 1, dot 1 ab red hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dot.plain"
+          },
+          "is": 14,
+          "say": {
+            "en": "14 dots of the floor should be plain now.",
+            "hg": "Floor ke 14 dots ab plain hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#steps"
+          },
+          "is": "No steps yet"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Undo keeps the old states, but shows no difference. What is the usual cause?",
+    "back": "The state was changed in place, so the old and the new state are the same object. Make a new array, and a new row for each row that changes."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangoli ke colours",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Steps wali line dekho: ginti ghatti hai, par dots waise hi rehte hain. Yaani Undo ke liye rakhe patterns wo nahi hain jo tum samajh rahe ho.",
+        "Floor rows ki list hai, aur har row bhi ek list hai. Kisi row ke andar likhoge to jis-jis pattern me wo row hai, sab badal jaate hain.",
+        "Har step par naya floor banao, aur jahan kuch badle wahan nayi rows, twin ki wajah se do. Purane floor ko bina chhue past me rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Undo purani states rakhta hai, par koi fark nahi dikhta. Aam wajah kya hai?",
+        "back": "State ko usi jagah badal diya gaya, isliye purani aur nayi state ek hi object hai. Naya array banao, aur jo row badle uski nayi row."
+      }
+    }
+  }
+}

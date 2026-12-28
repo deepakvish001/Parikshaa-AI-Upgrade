@@ -1,0 +1,1228 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-register-new-register",
+  "version": 1,
+  "title": "Two shapes in one register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "schema-versioning",
+      "polymorphic-documents",
+      "lazy-migration"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own shop, API, files, checks and editorial; the common idea of a version field and of moving documents over bit by bit is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Modelling: embed or refer",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write one small function that takes any document and gives the job in the new shape. Every read goes through it, and the rest of the program never hears of the old one.",
+    "Write a second one that makes one old document new. The move needs it for many, a changed phone needs it for one.",
+    "Between reading an old job and writing the new shape, somebody else may have been there. What must still be true of the document when your update reaches it, and how can the update ask for that itself?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "jobs": [
+        {
+          "no": "J-104",
+          "customer": "Iyer, Meenakshi, 9840055667",
+          "item": "mixer 1000W"
+        },
+        {
+          "no": "J-101",
+          "customer": "Asha Pawar, 9820011223",
+          "item": "mixer 750W",
+          "note": "Call after 6"
+        },
+        {
+          "no": "J-105",
+          "customer": {
+            "name": "Gurpreet Kaur",
+            "phone": "9815098150"
+          },
+          "gadget": {
+            "kind": "phone",
+            "imei": "012345678901234"
+          },
+          "v": 2
+        },
+        {
+          "no": "J-102",
+          "customer": "Imran Qureshi, 9820033445",
+          "item": "phone 351234567890123"
+        },
+        {
+          "no": "J-103",
+          "customer": {
+            "name": "Lalthanmawia Sailo",
+            "phone": "9862012345"
+          },
+          "gadget": {
+            "kind": "mixer",
+            "watts": 500
+          },
+          "v": 2,
+          "note": "Jar is chipped"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        }
+      },
+      {
+        "path": "old.js",
+        "content": {
+          "$file": "start/old.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "fail.js",
+        "content": {
+          "$file": "start/fail.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "store.js",
+      "content": {
+        "$file": "reference/store.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "asks-the-new-shape-only",
+      "why": "The list asks for `gadget.kind` alone, a field that no old job has, so they are missing without any error.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/asks-the-new-shape-only/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "writes-back-what-it-read",
+      "why": "Replaces the whole document with the one read earlier, whatever has happened since, so a phone changed during the move goes back to the old one.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/writes-back-what-it-read/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stuck-at-the-front",
+      "why": "Takes the first `limit` old jobs, readable or not. Once the unreadable ones stand in front, every move gets the same ones and moves nothing.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/stuck-at-the-front/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "moves-what-it-cannot-read",
+      "why": "Gives an unreadable job the new shape too, with no gadget and without its `item`: the only text that said what it was is gone.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/moves-what-it-cannot-read/store.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-face",
+      "hidden": false,
+      "title": {
+        "en": "Old or new, a job is shown in the new shape",
+        "hg": "Purana ho ya naya, job naye shape me dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs/J-101"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "J-101",
+            "customer": {
+              "name": "Asha Pawar",
+              "phone": "9820011223"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 750
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "This read took more than one trip.",
+            "hg": "Is read me ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-102"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "J-102",
+            "customer": {
+              "name": "Imran Qureshi",
+              "phone": "9820033445"
+            },
+            "gadget": {
+              "kind": "phone",
+              "imei": "351234567890123"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-103"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "J-103",
+            "customer": {
+              "name": "Lalthanmawia Sailo",
+              "phone": "9862012345"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 500
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "both-in-a-list",
+      "hidden": false,
+      "title": {
+        "en": "The list finds both shapes",
+        "hg": "List me dono shapes milte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs?kind=mixer"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": "J-101",
+              "customer": {
+                "name": "Asha Pawar",
+                "phone": "9820011223"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 750
+              }
+            },
+            {
+              "no": "J-103",
+              "customer": {
+                "name": "Lalthanmawia Sailo",
+                "phone": "9862012345"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 500
+              }
+            },
+            {
+              "no": "J-104",
+              "customer": {
+                "name": "Iyer, Meenakshi",
+                "phone": "9840055667"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 1000
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "This read took more than one trip.",
+            "hg": "Is read me ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs?kind=mixer&minWatts=750"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": "J-101",
+              "customer": {
+                "name": "Asha Pawar",
+                "phone": "9820011223"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 750
+              }
+            },
+            {
+              "no": "J-104",
+              "customer": {
+                "name": "Iyer, Meenakshi",
+                "phone": "9840055667"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 1000
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/jobs?kind=phone"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": "J-102",
+              "customer": {
+                "name": "Imran Qureshi",
+                "phone": "9820033445"
+              },
+              "gadget": {
+                "kind": "phone",
+                "imei": "351234567890123"
+              }
+            },
+            {
+              "no": "J-105",
+              "customer": {
+                "name": "Gurpreet Kaur",
+                "phone": "9815098150"
+              },
+              "gadget": {
+                "kind": "phone",
+                "imei": "012345678901234"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-new-job",
+      "hidden": false,
+      "title": {
+        "en": "A new job is written in the new shape, or not at all",
+        "hg": "Naya job naye shape me likha jaata hai, ya likha hi nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "no": "J-106",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 550
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "J-106",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 550
+            }
+          }
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "no": "J-106",
+            "v": 2,
+            "gadget.watts": 550
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "no": "J-107",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "mixer"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "no": "J-107",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": "550"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "no": "J-107",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 0
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "no": "J-107",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "phone",
+              "imei": 351234567890123
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "no": "J-107",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "phone",
+              "watts": 5
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "no": "J-107",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "phone",
+              "imei": "3512"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "no": "J-107",
+            "customer": {
+              "name": "Nilofer Ansari",
+              "phone": "9833010101"
+            },
+            "gadget": {
+              "kind": "radio",
+              "watts": 20
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "move-bit-by-bit",
+      "hidden": false,
+      "title": {
+        "en": "Moved over bit by bit",
+        "hg": "Thoda-thoda karke badla"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/move?limit=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "moved": 2,
+            "left": 1
+          }
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "v": 2
+          },
+          "count": 4
+        },
+        {
+          "do": "request",
+          "path": "/jobs?kind=mixer"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": "J-101",
+              "customer": {
+                "name": "Asha Pawar",
+                "phone": "9820011223"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 750
+              }
+            },
+            {
+              "no": "J-103",
+              "customer": {
+                "name": "Lalthanmawia Sailo",
+                "phone": "9862012345"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 500
+              }
+            },
+            {
+              "no": "J-104",
+              "customer": {
+                "name": "Iyer, Meenakshi",
+                "phone": "9840055667"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 1000
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/move?limit=2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "moved": 1,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/move?limit=2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "moved": 0,
+            "left": 0
+          }
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "v": {
+              "$exists": false
+            }
+          },
+          "count": 0
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "item": {
+              "$exists": true
+            }
+          },
+          "count": 0
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "no": "J-101"
+          },
+          "count": 1,
+          "has": {
+            "v": 2,
+            "customer": {
+              "name": "Asha Pawar",
+              "phone": "9820011223"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 750
+            },
+            "note": "Call after 6"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-104"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "J-104",
+            "customer": {
+              "name": "Iyer, Meenakshi",
+              "phone": "9840055667"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-can-read-it",
+      "hidden": true,
+      "title": {
+        "en": "Items that nobody can read",
+        "hg": "Items jo kisi se padhe nahi jaate"
+      },
+      "seed": {
+        "jobs": [
+          {
+            "no": "J-201",
+            "customer": "Suresh Kamble, 9730011111",
+            "item": "radio"
+          },
+          {
+            "no": "J-202",
+            "customer": "Anjali Das, 9730022222",
+            "item": "mixer, very old"
+          },
+          {
+            "no": "J-203",
+            "customer": "Harish Bhat, 9730033333",
+            "item": "mixer 600W"
+          },
+          {
+            "no": "J-204",
+            "customer": "Zoya Khan, 9730044444",
+            "item": "phone 351234567890999"
+          },
+          {
+            "no": "J-205",
+            "customer": "Nabam Tado, 9730055555",
+            "item": "mixer 450W"
+          },
+          {
+            "no": "J-206",
+            "customer": "Leela Menon, 9730066666",
+            "item": "phone lost its number"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs/J-201"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "J-201",
+            "customer": {
+              "name": "Suresh Kamble",
+              "phone": "9730011111"
+            },
+            "gadget": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs?kind=mixer&minWatts=500"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": "J-203",
+              "customer": {
+                "name": "Harish Bhat",
+                "phone": "9730033333"
+              },
+              "gadget": {
+                "kind": "mixer",
+                "watts": 600
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/move?limit=2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "moved": 2,
+            "left": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/move?limit=2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "moved": 1,
+            "left": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/move?limit=2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "moved": 0,
+            "left": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/jobs/J-201/phone",
+          "json": {
+            "phone": "9730099999"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "v": {
+              "$exists": false
+            }
+          },
+          "count": 3
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "no": "J-201"
+          },
+          "has": {
+            "customer": "Suresh Kamble, 9730011111",
+            "item": "radio"
+          }
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "v": 2
+          },
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "a-new-phone",
+      "hidden": true,
+      "title": {
+        "en": "A new phone number on an old job and on a new one",
+        "hg": "Purane aur naye job par naya phone number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/jobs/J-104/phone",
+          "json": {
+            "phone": "9000000004"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "J-104",
+            "customer": {
+              "name": "Iyer, Meenakshi",
+              "phone": "9000000004"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 1000
+            }
+          }
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "no": "J-104",
+            "v": 2,
+            "customer.phone": "9000000004",
+            "item": {
+              "$exists": false
+            }
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/jobs/J-103/phone",
+          "json": {
+            "phone": "9000000003"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.customer",
+          "is": {
+            "name": "Lalthanmawia Sailo",
+            "phone": "9000000003"
+          }
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "no": "J-103",
+            "note": "Jar is chipped"
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/jobs/J-999/phone",
+          "json": {
+            "phone": "9000000009"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "count": 5
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/move?limit=10"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "moved": 2,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-104"
+        },
+        {
+          "expect": "json",
+          "at": "$.customer.phone",
+          "is": "9000000004"
+        }
+      ]
+    },
+    {
+      "id": "while-people-work",
+      "hidden": true,
+      "title": {
+        "en": "Two moves while people change phones",
+        "hg": "Do moves, aur beech me log phone badal rahe hain"
+      },
+      "seed": {
+        "jobs": [
+          {
+            "no": "J-301",
+            "customer": "Bhavna Solanki, 9876500001",
+            "item": "mixer 500W"
+          },
+          {
+            "no": "J-302",
+            "customer": "Tenzin Dorje, 9876500002",
+            "item": "phone 860123456789011"
+          },
+          {
+            "no": "J-303",
+            "customer": "Rukmini Naidu, 9876500003",
+            "item": "mixer 600W"
+          },
+          {
+            "no": "J-304",
+            "customer": "Arup Ghosh, 9876500004",
+            "item": "phone 860123456789013"
+          },
+          {
+            "no": "J-305",
+            "customer": "Kavita Munda, 9876500005",
+            "item": "mixer 700W"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "PUT",
+              "path": "/jobs/J-305/phone",
+              "json": {
+                "phone": "9000000005"
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/jobs/J-304/phone",
+              "json": {
+                "phone": "9000000004"
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/jobs/J-301/phone",
+              "json": {
+                "phone": "9000000001"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/move?limit=10"
+            },
+            {
+              "method": "POST",
+              "path": "/move?limit=10"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-305"
+        },
+        {
+          "expect": "json",
+          "at": "$.customer",
+          "is": {
+            "name": "Kavita Munda",
+            "phone": "9000000005"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-304"
+        },
+        {
+          "expect": "json",
+          "at": "$.customer",
+          "is": {
+            "name": "Arup Ghosh",
+            "phone": "9000000004"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-301"
+        },
+        {
+          "expect": "json",
+          "at": "$.customer",
+          "is": {
+            "name": "Bhavna Solanki",
+            "phone": "9000000001"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-302"
+        },
+        {
+          "expect": "json",
+          "at": "$.customer",
+          "is": {
+            "name": "Tenzin Dorje",
+            "phone": "9876500002"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/move?limit=10"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "moved": 0,
+            "left": 0
+          }
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "v": {
+              "$exists": false
+            }
+          },
+          "count": 0
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "item": {
+              "$exists": true
+            }
+          },
+          "count": 0
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "v": 2
+          },
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek register me do shapes",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek chhota function likho jo koi bhi document le aur job ko naye shape me de. Har read usi se guzre, aur baaki program ko purane shape ka pata hi na chale.",
+        "Doosra function likho jo ek purane document ko naya banaye. Move ko wo bahuton ke liye chahiye, badle hue phone ko ek ke liye.",
+        "Purana job padhne aur naya shape likhne ke beech koi aur wahan aa chuka ho sakta hai. Jab tumhara update pahunche, tab document ke baare me kya sach hona chahiye, aur update khud ye kaise pooch sakta hai?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

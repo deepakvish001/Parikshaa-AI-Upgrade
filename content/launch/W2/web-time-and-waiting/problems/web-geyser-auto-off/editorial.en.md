@@ -27,18 +27,18 @@ function switchOff() {
 function switchOn() {
   clearTimeout(timer);
   show(true);
-  timer = setTimeout(switchOff, 2000);
+  timer = setTimeout(switchOff, 10000);
 }
 ```
 
-Follow the example: the first press sets an alarm for 2 seconds. The second press, at 1.5 seconds, cancels it and sets a new one for 3.5 seconds. Only one alarm is ever waiting.
+Follow the example: the first press sets an alarm for 10 seconds. The second press, at 8 seconds, cancels it and sets a new one for 18 seconds. Only one alarm is ever waiting.
 
-Note `setTimeout(switchOff, 2000)`: we hand over the function. With `switchOff()` it would run at once.
+Note `setTimeout(switchOff, 10000)`: we hand over the function. With `switchOff()` it would run at once.
 
 ## Common mistakes
 
-- **Not cancelling at all.** Every press leaves its own alarm. The first one rings at 2 seconds and stops a turn that began at 1.5.
-- **Ignoring the second press.** Then the 2 seconds are counted from the first press, not from the last.
+- **Not cancelling at all.** Every press leaves its own alarm. The first one rings at 10 seconds and stops a turn that began at 8.
+- **Ignoring the second press.** Then the 10 seconds are counted from the first press, not from the last.
 - **"Off now" only changes the text.** It looks right, until someone switches on again quickly. The forgotten alarm is still waiting, and it ends the new turn too early.
 - **`let timer` inside the click function.** Each click then has its own variable and cannot see the older alarm.
 

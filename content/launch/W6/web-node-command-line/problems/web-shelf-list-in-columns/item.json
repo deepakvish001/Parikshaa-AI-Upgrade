@@ -1,0 +1,365 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-shelf-list-in-columns",
+  "version": 1,
+  "title": "The shelf list on the wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "command-line"
+    ],
+    "patterns": [
+      "aligned-columns",
+      "stdout-and-stderr"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library, list, rules for skipped lines, checks and editorial; the common idea of printing a table on the terminal is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Command line programs",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do it in three rounds: read and sort out the lines, then measure, then print. A width cannot be known while you still read.",
+    "Put the headings and the books into one list of rows. A column's width is the greatest length in that column, and the headings are measured like every other row.",
+    "padEnd fills on the right, padStart on the left; join the cells of a row with two spaces. Count the line numbers before you drop the empty lines, and write everything that is not the table with console.error."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "shelf.js",
+    "start": "node shelf.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "shelf.js",
+        "content": {
+          "$file": "start/shelf.js"
+        }
+      },
+      {
+        "path": "books.txt",
+        "content": {
+          "$file": "start/books.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "shelf.js",
+      "content": {
+        "$file": "reference/shelf.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "measured-with-skipped",
+      "why": "Measures every line, so a long title that is not even in the table makes its column wide.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/measured-with-skipped/shelf.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skipped-on-stdout",
+      "why": "Names the skipped lines with console.log, so they are printed on the wall list.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/skipped-on-stdout/shelf.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-line-numbers",
+      "why": "Throws the empty lines away first and then counts, so the numbers do not fit the file.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/wrong-line-numbers/shelf.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skips-in-silence",
+      "why": "Ends with 0 although lines were skipped: a script takes the table for whole.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/skips-in-silence/shelf.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "wall-list",
+      "hidden": false,
+      "title": {
+        "en": "The list of books.txt",
+        "hg": "books.txt ki list"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "books.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Title         Author            Copies  Pages\nGodan         Munshi Premchand       3    328\nMalgudi Days  R. K. Narayan         12    264\nTamas         Bhisham Sahni          1    312\nRaag Darbari  Shrilal Shukla         2    335"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "books: 4, skipped: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "from-stdin",
+      "hidden": false,
+      "title": {
+        "en": "With - or no name it reads standard input",
+        "hg": "- ya bina naam ke standard input padhta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "-"
+          ],
+          "stdin": "Gaban; Munshi Premchand; 2; 280\nNirmala; Munshi Premchand; 10; 1040\n"
+        },
+        {
+          "expect": "output",
+          "is": "Title    Author            Copies  Pages\nGaban    Munshi Premchand       2    280\nNirmala  Munshi Premchand      10   1040"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Godan; Premchand; 3; 328"
+        },
+        {
+          "expect": "output",
+          "is": "Title  Author     Copies  Pages\nGodan  Premchand       3    328"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "a-skipped-line",
+      "hidden": false,
+      "title": {
+        "en": "A skipped line is named, the table stands",
+        "hg": "Skip hui line ka naam aata hai, table bani rehti hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "-"
+          ],
+          "stdin": "Gaban; Munshi Premchand; 2; 280\nNirmala; Munshi Premchand; 10; 1040\nTamas; Bhisham Sahni\n"
+        },
+        {
+          "expect": "output",
+          "is": "Title    Author            Copies  Pages\nGaban    Munshi Premchand       2    280\nNirmala  Munshi Premchand      10   1040"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "line 3 skipped: Tamas; Bhisham Sahni\nbooks: 2, skipped: 1"
+        },
+        {
+          "expect": "exit",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "no-file",
+      "hidden": false,
+      "title": {
+        "en": "A file that is not there",
+        "hg": "File jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "old.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "cannot read old.txt"
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "long-titles",
+      "hidden": true,
+      "title": {
+        "en": "Long titles, and a file from Windows",
+        "hg": "Lambe titles, aur Windows ki file"
+      },
+      "files": {
+        "new.txt": "The Autobiography of an Unknown Indian;Nirad C. Chaudhuri;1;506\r\n\r\nKamala ;  Uma;125;96\r\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "new.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Title                                   Author              Copies  Pages\nThe Autobiography of an Unknown Indian  Nirad C. Chaudhuri       1    506\nKamala                                  Uma                    125     96"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "books: 2, skipped: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "no-books",
+      "hidden": true,
+      "title": {
+        "en": "An empty list",
+        "hg": "Khaali list"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "-"
+          ],
+          "stdin": "\n"
+        },
+        {
+          "expect": "output",
+          "is": "Title  Author  Copies  Pages"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "books: 0, skipped: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "many-skipped",
+      "hidden": true,
+      "title": {
+        "en": "Every reason to skip, with the right line numbers",
+        "hg": "Skip hone ki har wajah, sahi line number ke saath"
+      },
+      "files": {
+        "mixed.txt": "\nA History of the Railway Town and Its People;; 2; 410\nGodan; Premchand; 3; 328\n\nKafan; Premchand; two; 64\nIdgah; Premchand; 4; 48; torn\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "mixed.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Title  Author     Copies  Pages\nGodan  Premchand       3    328"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "line 2 skipped: A History of the Railway Town and Its People;; 2; 410\nline 5 skipped: Kafan; Premchand; two; 64\nline 6 skipped: Idgah; Premchand; 4; 48; torn\nbooks: 1, skipped: 3"
+        },
+        {
+          "expect": "exit",
+          "is": 3
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Deewar par lagi shelf list",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen round me karo: lines padh kar alag karo, phir naapo, phir print karo. Padhte-padhte width pata nahi chal sakti.",
+        "Headings aur kitabon ko rows ki ek hi list me rakho. Column ki width us column ki sabse badi length hai, aur headings baaki rows ki tarah hi naape jaate hain.",
+        "padEnd right me bharta hai, padStart left me; row ke cells ko do space se jodo. Line number khaali lines hatane se pehle gino, aur jo table nahi hai use console.error se likho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

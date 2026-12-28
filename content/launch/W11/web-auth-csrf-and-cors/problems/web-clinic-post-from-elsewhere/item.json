@@ -1,0 +1,1137 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-post-from-elsewhere",
+  "version": 1,
+  "title": "Sent from somewhere else",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "csrf",
+      "fetch-metadata",
+      "origin-check"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, files, checks and editorial; the public Fetch Metadata and Origin headers are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "CORS and CSRF",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Every request that changes something carries a sign of where it came from. The browser writes that sign, and a page cannot. Which header do you look at first, and which one if it is missing?",
+    "Four questions, in order: does it only read? Is it the mobile app, with a token and no cookie at all? What does Sec-Fetch-Site say? If it is missing, is Origin exactly ours? If nothing says yes, the answer is no.",
+    "Take our origin once out of SITE_URL with the URL class, so that a path or a last slash does no harm. If Sec-Fetch-Site is there, it alone decides, and only two of its values pass. Else the Origin must be equal to ours; a missing one is not equal."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "env": {
+      "SITE_URL": "https://www.clinic.example/booking"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "guard.js",
+        "content": {
+          "$file": "start/guard.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clinic.js",
+        "content": {
+          "$file": "start/clinic.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "guard.js",
+      "content": {
+        "$file": "reference/guard.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "starts-alike",
+      "why": "Lets every origin pass that begins with ours, such as https://www.clinic.example.other.example.",
+      "files": [
+        {
+          "path": "guard.js",
+          "content": {
+            "$file": "wrong/starts-alike/guard.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-said-so",
+      "why": "Lets a request pass when both headers are missing.",
+      "files": [
+        {
+          "path": "guard.js",
+          "content": {
+            "$file": "wrong/nobody-said-so/guard.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-authorization",
+      "why": "Skips the check for any Authorization header, although the patient's cookie came along.",
+      "files": [
+        {
+          "path": "guard.js",
+          "content": {
+            "$file": "wrong/any-authorization/guard.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-post",
+      "why": "Guards POST alone, so a PUT from another page still changes the phone number.",
+      "files": [
+        {
+          "path": "guard.js",
+          "content": {
+            "$file": "wrong/only-post/guard.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "another-page-sends",
+      "hidden": false,
+      "title": {
+        "en": "A form on another page cannot cancel",
+        "hg": "Doosre page ka form cancel nahi kar sakta"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://www.clinic.example",
+            "sec-fetch-site": "same-origin"
+          },
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://doctor-deals.example",
+            "sec-fetch-site": "cross-site"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A page of another site sent this, and it went through with the patient's cookie.",
+            "hg": "Ye kisi aur site ke page ne bheja, aur patient ki cookie ke saath chal gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://news.clinic.example",
+            "sec-fetch-site": "same-site"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "same-site is not same-origin: another host under clinic.example sent this.",
+            "hg": "same-site aur same-origin ek nahi: ye clinic.example ke neeche ke kisi aur host ne bheja."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].status",
+          "is": "booked"
+        }
+      ]
+    },
+    {
+      "id": "our-page-sends",
+      "hidden": false,
+      "title": {
+        "en": "Our own pages work as before",
+        "hg": "Hamare apne page pehle jaise chalte hain"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://www.clinic.example",
+            "sec-fetch-site": "same-origin"
+          },
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://www.clinic.example",
+            "sec-fetch-site": "same-origin"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].status",
+          "is": "cancelled"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a3/cancel",
+          "headers": {
+            "sec-fetch-site": "none"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "none means that the person started it, not a page. It may pass.",
+            "hg": "none ka matlab hai ki ye kisi page ne nahi, khud insaan ne shuru kiya. Ye ja sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[1].status",
+          "is": "cancelled"
+        }
+      ]
+    },
+    {
+      "id": "an-older-browser",
+      "hidden": false,
+      "title": {
+        "en": "A browser without Sec-Fetch-Site",
+        "hg": "Bina Sec-Fetch-Site wala browser"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://www.clinic.example"
+          },
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://doctor-deals.example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A page of another site sent this, and it went through with the patient's cookie.",
+            "hg": "Ye kisi aur site ke page ne bheja, aur patient ki cookie ke saath chal gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "Neither header is there, so nobody says where this came from. That is a 403.",
+            "hg": "Dono header nahi hain, yaani koi nahi batata ki ye kahan se aaya. Iska jawab 403 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].status",
+          "is": "booked"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://www.clinic.example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].status",
+          "is": "cancelled"
+        }
+      ]
+    },
+    {
+      "id": "the-mobile-app",
+      "hidden": false,
+      "title": {
+        "en": "The mobile app sends a token and no cookie",
+        "hg": "Mobile app token bhejti hai, cookie nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "authorization": "Bearer app-of-kavita-example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "The mobile app sends no cookie and neither of the two headers. Its token is enough.",
+            "hg": "Mobile app na cookie bhejti hai, na un do me se koi header. Uska token kaafi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/phone",
+          "headers": {
+            "authorization": "Bearer app-of-kavita-example"
+          },
+          "json": {
+            "phone": "+91 90000 00078"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "+91 90000 00078"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a3/cancel",
+          "headers": {
+            "authorization": "Bearer app-of-nobody"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "authorization": "Bearer app-of-kavita-example"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].status",
+          "is": [
+            "cancelled",
+            "booked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "look-alikes",
+      "hidden": true,
+      "title": {
+        "en": "Origins that look like ours",
+        "hg": "Hamare jaise dikhne wale origin"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://www.clinic.example"
+          },
+          "form": {
+            "phone": "+91 90000 00034",
+            "pin": "3141"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "headers": {
+            "origin": "https://www.clinic.example.other.example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This origin only looks like ours. Compare the whole origin.",
+            "hg": "Ye origin hamare jaisa sirf dikhta hai. Poora origin milao."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "headers": {
+            "origin": "https://www.clinic.example:8443"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This origin only looks like ours. Compare the whole origin.",
+            "hg": "Ye origin hamare jaisa sirf dikhta hai. Poora origin milao."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "headers": {
+            "origin": "http://www.clinic.example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This origin only looks like ours. Compare the whole origin.",
+            "hg": "Ye origin hamare jaisa sirf dikhta hai. Poora origin milao."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "headers": {
+            "origin": "https://clinic.example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This origin only looks like ours. Compare the whole origin.",
+            "hg": "Ye origin hamare jaisa sirf dikhta hai. Poora origin milao."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "headers": {
+            "origin": "null"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This origin only looks like ours. Compare the whole origin.",
+            "hg": "Ye origin hamare jaisa sirf dikhta hai. Poora origin milao."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "headers": {
+            "origin": "https://pages.example",
+            "host": "pages.example",
+            "x-forwarded-host": "pages.example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "Our own address comes from SITE_URL. Host is written by whoever sends the request.",
+            "hg": "Hamara apna address SITE_URL se aata hai. Host me wahi hota hai jo bhejne wale ne likha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].status",
+          "is": "booked"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "headers": {
+            "origin": "https://www.clinic.example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cookie-and-authorization",
+      "hidden": true,
+      "title": {
+        "en": "A cookie comes along with an Authorization header",
+        "hg": "Cookie aur Authorization header, dono saath"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://www.clinic.example",
+            "sec-fetch-site": "same-origin"
+          },
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://doctor-deals.example",
+            "sec-fetch-site": "cross-site",
+            "authorization": "Basic some-name-and-word"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A cookie came along, so the browser may have been used. An Authorization header does not change that.",
+            "hg": "Cookie saath aayi hai, yaani ho sakta hai browser ka istemaal hua ho. Authorization header se ye nahi badalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://doctor-deals.example",
+            "sec-fetch-site": "cross-site",
+            "authorization": "Bearer something"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A cookie came along, so the browser may have been used. An Authorization header does not change that.",
+            "hg": "Cookie saath aayi hai, yaani ho sakta hai browser ka istemaal hua ho. Authorization header se ye nahi badalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://doctor-deals.example",
+            "sec-fetch-site": "cross-site",
+            "authorization": "Bearer app-of-kavita-example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A cookie came along, so the browser may have been used. An Authorization header does not change that.",
+            "hg": "Cookie saath aayi hai, yaani ho sakta hai browser ka istemaal hua ho. Authorization header se ye nahi badalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "authorization": "Bearer something"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "Neither header is there, so nobody says where this came from. That is a 403.",
+            "hg": "Dono header nahi hain, yaani koi nahi batata ki ye kahan se aaya. Iska jawab 403 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].status",
+          "is": "booked"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://www.clinic.example",
+            "sec-fetch-site": "same-origin",
+            "authorization": "Bearer app-of-kavita-example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-change",
+      "hidden": true,
+      "title": {
+        "en": "Every change is guarded, and reading is free",
+        "hg": "Har badlaav par pehra, padhna khula"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://doctor-deals.example",
+            "sec-fetch-site": "cross-site"
+          },
+          "form": {
+            "phone": "+91 90000 00034",
+            "pin": "3141"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "Logging in changes something too: the patient would go on in somebody else's account.",
+            "hg": "Login bhi kuch badalta hai: patient kisi aur ke account me kaam karta rehta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://www.clinic.example",
+            "sec-fetch-site": "same-origin"
+          },
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/phone",
+          "headers": {
+            "origin": "https://news.clinic.example",
+            "sec-fetch-site": "same-site"
+          },
+          "json": {
+            "phone": "+91 90000 00099"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "same-site is not same-origin: another host under clinic.example sent this.",
+            "hg": "same-site aur same-origin ek nahi: ye clinic.example ke neeche ke kisi aur host ne bheja."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/phone",
+          "headers": {
+            "sec-fetch-site": "cross-site"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A link from another page only reads. It must still open.",
+            "hg": "Doosre page ka link sirf padhta hai. Wo ab bhi khulna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "+91 90000 00012"
+        },
+        {
+          "do": "request",
+          "method": "HEAD",
+          "path": "/appointments",
+          "headers": {
+            "sec-fetch-site": "cross-site"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/phone",
+          "headers": {
+            "origin": "https://www.clinic.example",
+            "sec-fetch-site": "same-origin"
+          },
+          "json": {
+            "phone": "+91 90000 00099"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "another-address",
+      "hidden": true,
+      "title": {
+        "en": "The site moves to another address",
+        "hg": "Site doosre address par chali jaati hai"
+      },
+      "cookies": true,
+      "env": {
+        "SITE_URL": "http://localhost:8080/booking/"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "http://localhost:8080"
+          },
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "https://www.clinic.example"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A page of another site sent this, and it went through with the patient's cookie.",
+            "hg": "Ye kisi aur site ke page ne bheja, aur patient ki cookie ke saath chal gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "http://localhost"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This origin only looks like ours. Compare the whole origin.",
+            "hg": "Ye origin hamare jaisa sirf dikhta hai. Poora origin milao."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].status",
+          "is": "booked"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "headers": {
+            "origin": "http://localhost:8080"
+          },
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This came from our own page, and it was refused.",
+            "hg": "Ye hamare apne page se aaya tha, phir bhi mana ho gaya."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-links-that-cancel",
+    "web-clinic-two-fronts-one-login"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kahin aur se bheja gaya",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo request kuch badalti hai, uske saath ek nishaan aata hai ki wo kahan se aayi. Ye nishaan browser likhta hai, page nahi likh sakta. Pehle kaunsa header dekhoge, aur wo na ho to kaunsa?",
+        "Chaar sawaal, isi kram me: kya ye sirf padhti hai? Kya ye mobile app hai, token ke saath aur bina kisi cookie ke? Sec-Fetch-Site kya kehta hai? Wo na ho, to kya Origin bilkul hamara hai? Kahin se haan na mile, to jawab na hai.",
+        "SITE_URL se apna origin ek baar URL class se nikaal lo, taaki path ya aakhri slash se kuch na bigde. Sec-Fetch-Site ho to akela wahi tay karta hai, aur uski sirf do values jaati hain. Warna Origin hamare origin ke barabar ho; jo hai hi nahi wo barabar nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

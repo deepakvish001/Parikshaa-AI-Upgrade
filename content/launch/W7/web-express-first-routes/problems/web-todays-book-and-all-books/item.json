@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-todays-book-and-all-books",
+  "version": 1,
+  "title": "Today's book and all the books",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "route-order"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own register, screen at the gate, routes, checks and editorial; the common idea of a special address beside a general one is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "First routes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The route for today's book is right, yet it never runs. Who answered the request before it?",
+    "Be Express: take the word today and go down the file from the top. Which is the first route whose address fits, and what does it do with that word?",
+    "An address with :number fits every word. Let the routes for the exact words today and count stand above it, and leave the rest to it."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "count-still-below",
+      "why": "Moves today's route up but writes the count at the end of the file, where the general route has already answered.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/count-still-below/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "today-when-not-found",
+      "why": "Sends today's book whenever no number fits, so a wrong number gets a book instead of 404.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/today-when-not-found/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-address",
+      "why": "Gives the general route another address, so the books can no longer be found under /books/14.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/another-address/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "count-typed-in",
+      "why": "Types 4 as the count, which is wrong as soon as the register changes.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/count-typed-in/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "today",
+      "hidden": false,
+      "title": {
+        "en": "The screen shows today's book",
+        "hg": "Screen par aaj ki book aati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/today"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 14,
+            "title": "Gitanjali",
+            "author": "Rabindranath Tagore"
+          }
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "hidden": false,
+      "title": {
+        "en": "How many books there are",
+        "hg": "Kitni books hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/count"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "by-number",
+      "hidden": false,
+      "title": {
+        "en": "All books, and one by its number",
+        "hg": "Saari books, aur number se ek book"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "number": 11,
+              "title": "Godan",
+              "author": "Premchand"
+            },
+            {
+              "number": 12,
+              "title": "Malgudi Days",
+              "author": "R. K. Narayan"
+            },
+            {
+              "number": 14,
+              "title": "Gitanjali",
+              "author": "Rabindranath Tagore"
+            },
+            {
+              "number": 17,
+              "title": "Train to Pakistan",
+              "author": "Khushwant Singh"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books/14"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 14,
+            "title": "Gitanjali",
+            "author": "Rabindranath Tagore"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/11"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 11,
+            "title": "Godan",
+            "author": "Premchand"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-such-book",
+      "hidden": false,
+      "title": {
+        "en": "A number that no book has",
+        "hg": "Aisa number jo kisi book ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-morning",
+      "hidden": true,
+      "title": {
+        "en": "Another morning, other books",
+        "hg": "Doosri subah, doosri books"
+      },
+      "files": {
+        "books.js": "export const books = [{\"number\":3,\"title\":\"Nirmala\",\"author\":\"Premchand\"},{\"number\":8,\"title\":\"Pinjar\",\"author\":\"Amrita Pritam\"}];\nexport const todaysNumber = 8;\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/today"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 8,
+            "title": "Pinjar",
+            "author": "Amrita Pritam"
+          },
+          "say": {
+            "en": "books.js was changed: today's number is now 8, and GET /books/today must answer with that book.",
+            "hg": "books.js badal gayi: aaj ka number ab 8 hai, aur GET /books/today me wahi book aani chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/count"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 2
+          },
+          "say": {
+            "en": "books.js now holds 2 books, and GET /books/count must say so.",
+            "hg": "books.js me ab 2 books hain, aur GET /books/count ko yahi kehna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 3,
+            "title": "Nirmala",
+            "author": "Premchand"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/14"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-words",
+      "hidden": true,
+      "title": {
+        "en": "Any other word is no book either",
+        "hg": "Koi aur word bhi book nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/tomorrow"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/17"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 17,
+            "title": "Train to Pakistan",
+            "author": "Khushwant Singh"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaj ki book aur saari books",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aaj ki book ka route sahi hai, phir bhi wo kabhi nahi chalta. Usse pehle request ka jawab kisne diya?",
+        "Khud Express bano: today word lo aur file me upar se neeche aao. Pehla kaunsa route hai jiska address match hota hai, aur wo us word ka kya karta hai?",
+        ":number wala address har word se match hota hai. today aur count ke apne routes uske upar rakho, aur baaki uske liye chhod do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

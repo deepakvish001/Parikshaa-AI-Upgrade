@@ -3,7 +3,7 @@ import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Panes, PHONE_QUERY, useMedia, usePanes } from "@parikshaa/brand/kit";
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";
-import { decodeWebFiles, encodeWebFiles, readWebCheck, startFiles, WEB_LIMITS, webFilesProblems, webSetupOf, type WebFiles, type WebSetup } from "@parikshaa/core/web";
+import { decodeWebFiles, encodeWebFiles, startFiles, WEB_LIMITS, webFilesProblems, webSetupOf, type WebFiles, type WebSetup } from "@parikshaa/core/web";
 import { ApiError } from "../../api.ts";
 import { PlainCode } from "../../components/PlainCode.tsx";
 import type { CodeEditor as TheEditor } from "../../components/CodeEditor.tsx";
@@ -23,8 +23,9 @@ import { FileList, KindMark } from "./FileList.tsx";
 import { Close, Files, Page, Play, RotateCcw, Send } from "./glyphs.tsx";
 import { languageOf, modeOf } from "./modes.ts";
 import { Preview } from "./Preview.tsx";
-import { BuildProblems, ConsoleLines, RunResults, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
-import { runChecks, type CheckResult } from "./run.ts";
+import { BuildProblems, ConsoleLines, RunResults, shownCheck, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
+import { useJudgedRun } from "./judged-run.ts";
+import type { CheckResult } from "./run.ts";
 import { SW } from "./words.ts";
 import "./studio.css";
 
@@ -34,6 +35,14 @@ import "./studio.css";
  * ours; Run does the visible checks there at once, and Submit sends the files to the judge, whose word alone counts.
  */
 const CodeEditor = lazy(() => import("../../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })), (props: Parameters<typeof TheEditor>[0]) => <PlainCode {...props} className="lw-plain" />);
+
+/** Run itself, with the checks' engine: fetched once the page stands, so it is there without a network too. */
+const runChunk = () => import("./run.ts");
+
+/** The panel of a problem with a server side, in the preview's place: a chunk of its own, which a page's problem never asks for. */
+const Requests = lazy(() => import("./Requests.tsx"));
+/** What the compiler and the preview are given of a project that has no page of its own to show. */
+const NO_PAGE: WebFiles = {};
 
 type Pane = "stmt" | "code" | "view";
 
@@ -95,7 +104,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     if (at !== null) document.getElementById(`${id}-t-${at}`)?.parentElement?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [at, id, phoneTab]);
 
-  const checks = useMemo(() => question.samples.flatMap((s) => readWebCheck(s.input) ?? []), [question.samples]);
+  const checks = useMemo(() => question.samples.flatMap((s) => shownCheck(s.input) ?? []), [question.samples]);
   const hg = langOf(problem.textLanguage) === "en-IN";
   const words: Words = (w) => (hg ? w.hg : w.en);
   const [panel, setPanel] = useState<"tests" | "problems" | "console">("tests");
@@ -106,7 +115,11 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   const [lines, setLines] = useState<readonly ConsoleLine[]>([]);
   const [share, setShare] = useState(38);
   const errors = lines.filter((l) => l.kind === "crash" || l.level === "error").length;
-  const building = useBuild(files);
+  /** How the project runs, when it is not a page: a server or a program on the judge, for Run too; a Next.js site on Submit alone. */
+  const { runs } = setup;
+  const judged = runs === "server" || runs === "program";
+  const judgedRun = useJudgedRun(problem.slug, test?.calls(client) ?? client);
+  const building = useBuild(runs === undefined ? files : NO_PAGE);
   const problems = building.needed ? building.build.errors : [];
   const typeErrors = problems.some((e) => e.kind === "type");
   // The panel says which run had nothing to check, until the code builds again.
@@ -150,12 +163,18 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     // Without its chunk the Problems panel still has them all.
     if (underlined !== null) mark(underlined).catch(() => undefined);
   }, [underlined, mark, tabs]);
-  const tooLarge = webFilesProblems(files).length > 0;
+  const tooLarge = webFilesProblems(files, runs).length > 0;
 
+  // A page runs in this browser, for anyone; the judge takes a learner's program, one at a time.
+  const canRun = runs !== "next" && !running && !tooLarge && (!judged || (signedIn && online && !judgedRun.busy));
   const runNo = useRef(0);
-  useEffect(() => () => void (runNo.current = -1), []);
+  useEffect(() => {
+    // A failure is told when Run is pressed, which asks again.
+    if (runs === undefined) runChunk().catch(() => undefined);
+    return () => void (runNo.current = -1);
+  }, [runs]);
   const run = async () => {
-    if (running || tooLarge) return;
+    if (!canRun) return;
     const no = ++runNo.current;
     setPanel("tests");
     setVerdict(null);
@@ -165,6 +184,19 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     setRanOn(files);
     const told: (CheckResult | undefined)[] = [];
     try {
+      if (judged) {
+        const seen = await judgedRun.run(files);
+        if (seen === null) setRanOn((was) => (runNo.current === no ? null : was));
+        else if (runNo.current === no) setResults(seen.map((s) => s.result));
+        return;
+      }
+      const chunk = await runChunk().catch(() => null);
+      if (runNo.current !== no) return;
+      if (chunk === null) {
+        setRanOn(null);
+        notify({ tone: "error", text: t(SW.runLost) });
+        return;
+      }
       const page = await building.now(files);
       if (runNo.current !== no) return;
       if (page === null) {
@@ -173,7 +205,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
         setPanel("problems");
         return;
       }
-      await runChecks(
+      await chunk.runChecks(
         checks,
         files,
         page,
@@ -230,11 +262,11 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     setActive(firstToEdit(setup));
   };
   const load = (source: string) => {
-    const from = decodeWebFiles(source);
+    const from = decodeWebFiles(source, runs);
     if (from !== null) change({ ...from });
   };
 
-  const labels: Readonly<Record<Pane, string>> = { stmt: t(SW.problem), code: t(SW.code), view: t(SW.preview) };
+  const labels: Readonly<Record<Pane, string>> = { stmt: t(SW.problem), code: t(SW.code), view: t(runs === undefined ? SW.preview : runs === "server" ? SW.requests : runs === "program" ? SW.runs : SW.site) };
   const icons: Readonly<Record<Pane, ReactNode>> = { stmt: <FileText />, code: <CodeXml />, view: <Page /> };
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(SW.panes)}>
@@ -247,7 +279,9 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     </div>
   );
   const dark = theme === "dark" || settings.colours === "dark";
-  const away = submit.error instanceof ApiError && (submit.error.status === 503 || ["judge_busy", "runner_unavailable"].includes(submit.error.code));
+  const isAway = (error: unknown): boolean => error instanceof ApiError && (error.status === 503 || ["judge_busy", "runner_unavailable"].includes(error.code));
+  const away = isAway(submit.error);
+  const tooFast = judgedRun.error instanceof ApiError && judgedRun.error.status === 429;
 
   const code = (
     <div className="lw-codepane sto-code">
@@ -349,7 +383,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
       <div className="lw-box lw-box-tests" id={`${id}-box`} style={{ "--share": `${share}%` } as CSSProperties}>
         <section className="lw-console" aria-label={t(SW.results)}>
           <div className="lw-console-tabs" role="tablist" aria-label={t(SW.results)}>
-            {(building.needed ? (["tests", "problems", "console"] as const) : (["tests", "console"] as const)).map((name) => (
+            {(runs !== undefined ? (["tests"] as const) : building.needed ? (["tests", "problems", "console"] as const) : (["tests", "console"] as const)).map((name) => (
               <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={panel === name} aria-controls={`${id}-panel`} className={panel === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setPanel(name)}>
                 {t(SW[name])}
                 {name === "problems" && problems.length > 0 ? <span className="lw-count sto-errors">{problems.length}</span> : null}
@@ -369,7 +403,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
               <BuildProblems build={building.build} run={ranBroken} onOpen={goTo} again={building.again} />
             ) : submit.isPending ? (
               <p className="ln-faint" role="status">
-                {t(SW.judging)}
+                {t(runs === "next" ? SW.buildingSite : SW.judging)}
               </p>
             ) : submit.isError ? (
               away ? (
@@ -381,8 +415,23 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
               )
             ) : verdict !== null ? (
               <VerdictResults verdict={verdict.verdict} words={words} onOpen={goTo} onEditorial={test === null ? () => (onEditorial(), setPhoneTab("stmt"), panes.show("stmt")) : null} />
+            ) : judgedRun.error !== null && !judgedRun.busy ? (
+              tooFast || isAway(judgedRun.error) ? (
+                <p className="ln-notice ln-notice-info" role="status">
+                  {t(tooFast ? SW.tooFast : SW.awayRun)}
+                </p>
+              ) : (
+                <Trouble error={judgedRun.error} onRetry={() => void run()} headingLevel={3} />
+              )
             ) : (
-              <RunResults checks={checks} results={results} running={running} changed={ranOn !== null && ranOn !== files} words={words} />
+              <RunResults
+                checks={checks}
+                results={results}
+                running={running}
+                changed={ranOn !== null && ranOn !== files}
+                words={words}
+                {...(judged ? { note: t(SW.serverNote), wait: `${t(SW.serverRunning)}${judgedRun.ahead === null ? "" : ` ${judgedRun.ahead === 0 ? t(SW.aheadNone) : fill(t(SW.ahead), { n: judgedRun.ahead })}`}` } : runs === "next" ? { note: t(SW.noRunNote) } : {})}
+              />
             )}
           </div>
         </section>
@@ -402,10 +451,12 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
           )}
           <span className="ln-grow" />
           <span className="ln-faint lw-small lw-aside lw-keys">{t(SW.shortcuts)}</span>
-          <button type="button" className="ln-btn ln-btn-sm" disabled={running || submit.isPending || tooLarge} onClick={() => void run()} aria-keyshortcuts="Control+Enter">
-            <Play />
-            {t(running ? SW.running : SW.run)}
-          </button>
+          {runs === "next" || (judged && !signedIn) ? null : (
+            <button type="button" className="ln-btn ln-btn-sm" disabled={!canRun || submit.isPending} onClick={() => void run()} aria-keyshortcuts="Control+Enter">
+              <Play />
+              {t(running ? SW.running : SW.run)}
+            </button>
+          )}
           {signedIn ? (
             <button type="button" className="ln-btn ln-btn-sm ln-btn-go" disabled={!canSubmit} onClick={doSubmit} aria-keyshortcuts="Control+'">
               <Send />
@@ -444,7 +495,17 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
             weight: 0.3,
             min: 280,
             rail: false,
-            content: <Preview building={building} onProblems={() => (setPanel("problems"), setPhoneTab("code"), panes.show("code"))} entry={setup.entry} fresh={() => setLines([])} hear={(line) => setLines((was) => (was.length >= 400 ? was : [...was, line]))} />,
+            content: judged ? (
+              <Suspense fallback={null}>
+                <Requests program={runs === "program"} start={setup.start ?? "node"} checks={checks} run={judgedRun} send={(ask) => void judgedRun.send(files, ask)} canSend={canRun && !submit.isPending} words={words} />
+              </Suspense>
+            ) : runs === "next" ? (
+              <div className="sto-stuck">
+                <p>{t(SW.noRun)}</p>
+              </div>
+            ) : (
+              <Preview building={building} onProblems={() => (setPanel("problems"), setPhoneTab("code"), panes.show("code"))} entry={setup.entry} fresh={() => setLines([])} hear={(line) => setLines((was) => (was.length >= 400 ? was : [...was, line]))} />
+            ),
           },
         ]}
       />

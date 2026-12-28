@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-camp-time-booking",
+  "version": 1,
+  "title": "A time at the camp",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "forms",
+      "caching"
+    ],
+    "patterns": [
+      "revalidate-path",
+      "redirect"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Forms and server actions",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/actions.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/actions.ts",
+        "content": {
+          "$file": "start/app/actions.ts"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/slots/page.tsx",
+        "content": {
+          "$file": "start/app/slots/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/slots/new/page.tsx",
+        "content": {
+          "$file": "start/app/slots/new/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/bookings.ts",
+        "content": {
+          "$file": "start/lib/bookings.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/actions.ts",
+      "content": {
+        "$file": "reference/app/actions.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "goes-but-old",
+      "why": "Goes to the list, but tells no page that it is out of date, so the list is the one from the build.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/goes-but-old/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-forgotten",
+      "why": "Only the list is made new; the number on the home page stays old.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/home-forgotten/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "redirect-comes-first",
+      "why": "redirect ends the function, so the lines after it never run.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/redirect-comes-first/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "redirect-caught",
+      "why": "redirect works by throwing, and the catch around it takes that for a failure.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/redirect-caught/app/actions.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "list",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "After booking, the list opens with the new line",
+        "hg": "Booking ke baad list nayi line ke saath khulti hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/slots/new"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Imran Qureshi"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "11:00"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/slots"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "10:00 Harpreet Gill",
+            "10:30 Sunita Pawar",
+            "11:00 Imran Qureshi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "From the home page by the links, without loading a page",
+        "hg": "Home page se links ke raaste, page load hue bina"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Book a time"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Divya Nair"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/slots"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "nth": -1
+          },
+          "is": "10:00 Divya Nair"
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "no-name",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Without a name nobody is booked, and the form stays",
+        "hg": "Naam ke bina booking nahi hoti, aur form wahin rehta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/slots/new"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "  "
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "10:30"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "address",
+          "is": "/slots/new"
+        },
+        {
+          "do": "open",
+          "path": "/slots"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Someone else who opens the home page sees the new number",
+        "hg": "Koi aur home page kholta hai to use naya number dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/slots/new"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Pema Bhutia"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "10:30"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/slots"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Booked so far: 3"
+        },
+        {
+          "do": "request",
+          "path": "/slots"
+        },
+        {
+          "expect": "body",
+          "has": "10:30 Pema Bhutia"
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Two bookings one after the other",
+        "hg": "Ek ke baad ek, do bookings"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/slots/new"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Ramesh Oraon"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "10:00"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/slots"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Book a time"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Sita Oraon"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "11:00"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/slots"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "10:00 Harpreet Gill",
+            "10:30 Sunita Pawar",
+            "10:00 Ramesh Oraon",
+            "11:00 Sita Oraon"
+          ]
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Booked so far: 4"
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Two things are missing: somebody has to say which pages are old, and somebody has to send the browser on.",
+    "Both pages that read the bookings were drawn at build time. Name each of them after the booking is kept, then go to the list.",
+    "Going to another page ends the function on the spot, by throwing. So it is the last line, and no catch stands around it."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Camp me ek time",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do cheezein kam hain: kisi ko batana hai ki kaunse pages purane ho gaye, aur browser ko aage bhejna hai.",
+        "Bookings padhne wale dono pages build ke time bane the. Booking rakhne ke baad dono ka naam lo, phir list par jao.",
+        "Doosre page par jaana function ko wahin khatam kar deta hai, throw karke. Isliye wo aakhri line hai, aur uske aas-paas koi catch nahi hota."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

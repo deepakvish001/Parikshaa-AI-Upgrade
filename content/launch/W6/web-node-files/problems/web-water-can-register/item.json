@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-water-can-register",
+  "version": 1,
+  "title": "The water can register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "files",
+      "json"
+    ],
+    "patterns": [
+      "json-file-that-may-be-missing"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own register of water cans, its log, rules, checks and editorial; only Node's own file functions are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Paths and files",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Think of three mornings: the register is not there yet, it is there and good, it is there and broken. What should happen on each?",
+    "Reading a missing file and parsing a broken text both throw. The error itself tells you which of the two it was.",
+    "In the catch, go on with an empty object only if the error's code is ENOENT; for all else print the line on standard error and end with 1. After that add the cans, write the whole register, and append one line to the log."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "cans.js",
+    "start": "node cans.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "cans.js",
+        "content": {
+          "$file": "start/cans.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "cans.js",
+      "content": {
+        "$file": "reference/cans.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "every-error-is-new",
+      "why": "Takes every error for a first day, so a broken register is written over and its numbers are lost.",
+      "files": [
+        {
+          "path": "cans.js",
+          "content": {
+            "$file": "wrong/every-error-is-new/cans.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "log-written-anew",
+      "why": "Uses writeFile for the log, so only the newest line is left.",
+      "files": [
+        {
+          "path": "cans.js",
+          "content": {
+            "$file": "wrong/log-written-anew/cans.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "log-first",
+      "why": "Adds to the log before the register has been read, so a run that fails leaves a line all the same.",
+      "files": [
+        {
+          "path": "cans.js",
+          "content": {
+            "$file": "wrong/log-first/cans.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "four-blocks-ready",
+      "why": "Gives the blocks a 0 only when there is no file, so a block missing from an older register becomes NaN.",
+      "files": [
+        {
+          "path": "cans.js",
+          "content": {
+            "$file": "wrong/four-blocks-ready/cans.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-day",
+      "hidden": false,
+      "title": {
+        "en": "The first day",
+        "hg": "Pehla din"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "A",
+            "3"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Block A: 3"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "file",
+          "path": "cans.json",
+          "at": "$.A",
+          "is": 3
+        },
+        {
+          "expect": "file",
+          "path": "log.txt",
+          "is": "A 3"
+        }
+      ]
+    },
+    {
+      "id": "three-runs",
+      "hidden": false,
+      "title": {
+        "en": "Three runs, one after another",
+        "hg": "Teen runs, ek ke baad ek"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "A",
+            "3"
+          ]
+        },
+        {
+          "do": "run",
+          "args": [
+            "B",
+            "2"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Block B: 2"
+        },
+        {
+          "do": "run",
+          "args": [
+            "A",
+            "4"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Block A: 7"
+        },
+        {
+          "expect": "file",
+          "path": "cans.json",
+          "at": "$.A",
+          "is": 7
+        },
+        {
+          "expect": "file",
+          "path": "cans.json",
+          "at": "$.B",
+          "is": 2
+        },
+        {
+          "expect": "file",
+          "path": "log.txt",
+          "is": "A 3\nB 2\nA 4"
+        }
+      ]
+    },
+    {
+      "id": "broken",
+      "hidden": false,
+      "title": {
+        "en": "A broken register",
+        "hg": "Toota hua register"
+      },
+      "files": {
+        "cans.json": "{\"A\": 5, \"B\""
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "A",
+            "3"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "cans.json",
+          "is": "{\"A\": 5, \"B\"",
+          "say": {
+            "en": "cans.json was broken. It must stay exactly as it was.",
+            "hg": "cans.json tooti hui thi. Wo bilkul waisi hi rehni chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Cannot read cans.json"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "file",
+          "path": "log.txt",
+          "absent": true,
+          "say": {
+            "en": "This run could not read the register, so it must leave nothing in log.txt.",
+            "hg": "Is run me register padha nahi ja saka, isliye log.txt me kuch nahi jaana chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "older-register",
+      "hidden": true,
+      "title": {
+        "en": "A register with only two blocks",
+        "hg": "Sirf do blocks wala register"
+      },
+      "files": {
+        "cans.json": "{\n  \"D\": 40,\n  \"B\": 6\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "C",
+            "5"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Block C: 5"
+        },
+        {
+          "do": "run",
+          "args": [
+            "D",
+            "12"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Block D: 52"
+        },
+        {
+          "do": "run",
+          "args": [
+            "C",
+            "10"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Block C: 15"
+        },
+        {
+          "expect": "file",
+          "path": "cans.json",
+          "at": "$.D",
+          "is": 52
+        },
+        {
+          "expect": "file",
+          "path": "cans.json",
+          "at": "$.C",
+          "is": 15
+        },
+        {
+          "expect": "file",
+          "path": "cans.json",
+          "at": "$.B",
+          "is": 6,
+          "say": {
+            "en": "Block B had 6 cans before this day and took none. Its total must stay.",
+            "hg": "Block B ke is din se pehle 6 cans the aur usne aur nahi liye. Uska total wahi rehna chahiye."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log.txt",
+          "is": "C 5\nD 12\nC 10"
+        }
+      ]
+    },
+    {
+      "id": "nothing-in-it",
+      "hidden": true,
+      "title": {
+        "en": "A register with no text in it",
+        "hg": "Register jisme koi text nahi"
+      },
+      "files": {
+        "cans.json": "",
+        "log.txt": "B 9\nD 2\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "B",
+            "4"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "cans.json",
+          "is": "",
+          "say": {
+            "en": "cans.json was broken. It must stay exactly as it was.",
+            "hg": "cans.json tooti hui thi. Wo bilkul waisi hi rehni chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Cannot read cans.json"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "file",
+          "path": "log.txt",
+          "is": "B 9\nD 2",
+          "say": {
+            "en": "This run could not read the register, so it must leave nothing in log.txt.",
+            "hg": "Is run me register padha nahi ja saka, isliye log.txt me kuch nahi jaana chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-menu-for-the-board",
+    "web-laundry-old-scale",
+    "web-block-can-orders"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paani ke cans ka register",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen subah socho: register abhi hai hi nahi, hai aur sahi hai, hai par toota hua hai. Har ek me kya hona chahiye?",
+        "Jo file nahi hai use padhna, aur toote hue text ko parse karna, dono throw karte hain. Dono me se kaun sa tha, ye error khud batata hai.",
+        "catch me khaali object ke saath aage tabhi badho jab error ka code ENOENT ho; baaki sab me standard error par wo line print karo aur 1 ke saath khatam karo. Uske baad cans jodo, poora register likho, aur log me ek line append karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

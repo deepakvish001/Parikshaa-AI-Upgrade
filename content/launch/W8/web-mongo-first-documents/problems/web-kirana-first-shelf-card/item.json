@@ -1,0 +1,342 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-first-shelf-card",
+  "version": 1,
+  "title": "The first card on the shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "node"
+    ],
+    "patterns": [
+      "insert-one",
+      "field-types"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, program, data, checks and editorial; the common first step of saving one document is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "First documents",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A document is written like a JavaScript object. First write that object with its four fields, then think about how to hand it over.",
+    "The words of a command are always text. The table says which fields must be numbers and which one is true or false.",
+    "A collection has a method that inserts one document. It gives a promise, so wait for it before the next line runs."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "add.js",
+    "start": "node add.js",
+    "packages": [
+      "mongodb"
+    ],
+    "seed": {
+      "products": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "add.js",
+        "content": {
+          "$file": "start/add.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "add.js",
+      "content": {
+        "$file": "reference/add.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "price-as-text",
+      "why": "Saves the words of the command as they came, so price and stock are text.",
+      "files": [
+        {
+          "path": "add.js",
+          "content": {
+            "$file": "wrong/price-as-text/add.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrapped-card",
+      "why": "Puts the card inside another object, so the document has one field called product.",
+      "files": [
+        {
+          "path": "add.js",
+          "content": {
+            "$file": "wrong/wrapped-card/add.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-on-shelf",
+      "why": "Writes true for onShelf even when there is no packet left.",
+      "files": [
+        {
+          "path": "add.js",
+          "content": {
+            "$file": "wrong/always-on-shelf/add.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-number",
+      "why": "Gives every document the _id 1, so the second card is refused.",
+      "files": [
+        {
+          "path": "add.js",
+          "content": {
+            "$file": "wrong/own-number/add.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-card",
+      "hidden": false,
+      "title": {
+        "en": "The toor dal card is in products",
+        "hg": "Toor dal ka card products me hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "Toor dal 1 kg",
+            "168",
+            "24"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 1,
+          "say": {
+            "en": "After one command the collection products should hold exactly one document.",
+            "hg": "Ek command ke baad collection products me theek ek document hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "name": "Toor dal 1 kg"
+          }
+        },
+        {
+          "expect": "output",
+          "is": "Added Toor dal 1 kg"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "hidden": false,
+      "title": {
+        "en": "price and stock are numbers",
+        "hg": "price aur stock number hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "Toor dal 1 kg",
+            "168",
+            "24"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "price": 168,
+            "stock": 24
+          },
+          "say": {
+            "en": "price should be the number 168 and stock the number 24. Text such as \"168\" is not a number.",
+            "hg": "price number 168 hona chahiye aur stock number 24. \"168\" jaisa text number nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact-fields",
+      "hidden": false,
+      "title": {
+        "en": "All four fields, and none more",
+        "hg": "Chaaron fields, aur ek bhi zyada nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "Haldi 100 g",
+            "38",
+            "12"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "name": "Haldi 100 g",
+            "price": 38,
+            "stock": 12,
+            "onShelf": true
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The document should have name, price, stock, onShelf and the _id that MongoDB adds, and no other field.",
+            "hg": "Document me name, price, stock, onShelf aur MongoDB ka joda hua _id hona chahiye, aur koi field nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sold-out",
+      "hidden": true,
+      "title": {
+        "en": "A card with no packet left",
+        "hg": "Aisa card jisme ek bhi packet nahi bacha"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "Kala namak 200 g",
+            "22",
+            "0"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "name": "Kala namak 200 g",
+            "price": 22,
+            "stock": 0,
+            "onShelf": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-cards",
+      "hidden": true,
+      "title": {
+        "en": "The same command twice makes two cards, each with an _id of its own",
+        "hg": "Wahi command do baar, do card, har ek ka apna _id"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "Besan 500 g",
+            "62.5",
+            "9"
+          ]
+        },
+        {
+          "do": "run",
+          "args": [
+            "Besan 500 g",
+            "62.5",
+            "9"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Besan 500 g",
+            "price": 62.5,
+            "_id": {
+              "$type": "objectId"
+            }
+          },
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What are the three steps from a Node program to the place where documents lie?",
+    "back": "Client, database, collection: `client.db().collection(\"products\")`. Then `await products.insertOne({…})`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf ka pehla card",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Document JavaScript object ki tarah likha jaata hai. Pehle chaaron fields wala object likho, phir socho ki use dena kaise hai.",
+        "Command ke words hamesha text hote hain. Table batata hai ki kaunse fields number hone chahiye aur kaunsa true ya false.",
+        "Collection ke paas ek document insert karne ka method hota hai. Wo promise deta hai, isliye agli line se pehle uska intezaar karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Node program se documents ki jagah tak ke teen kadam kaunse hain?",
+        "back": "Client, database, collection: `client.db().collection(\"products\")`. Phir `await products.insertOne({…})`."
+      }
+    }
+  }
+}

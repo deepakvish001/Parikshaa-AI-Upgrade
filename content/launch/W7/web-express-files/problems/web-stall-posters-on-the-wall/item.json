@@ -1,0 +1,518 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-stall-posters-on-the-wall",
+  "version": 1,
+  "title": "Posters on the market's wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "static-files",
+      "not-found-handler"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, files, checks and editorial; the common idea of serving one public folder is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Files up and down",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Try /sellers.json on the starter. Which folder has the server been told to hand out?",
+    "The middleware that hands out a folder can be given an address in front of it, and it should be told only the folder that visitors may see.",
+    "It does not answer when it finds nothing: it passes the request on. So the last thing in the file can be one function, for every address and every method, that answers 404 in JSON."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "sellers.json",
+        "content": {
+          "$file": "start/sellers.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public-index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/wall.css",
+        "content": {
+          "$file": "start/public-wall.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/exam-guides.svg",
+        "content": {
+          "$file": "start/public-exam-guides.svg"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "html-404",
+      "why": "Leaves what is not found to Express, which answers with its own HTML page.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/html-404/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "beside-too",
+      "why": "Adds the right folder but keeps the old line, so the whole project is still handed out.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/beside-too/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "get-only-404",
+      "why": "Catches unknown addresses with `app.get`, so a POST still gets the HTML page.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/get-only-404/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixed-list",
+      "why": "Writes the names of today's files into the code, so tomorrow's poster is not found.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/fixed-list/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "page-and-poster",
+      "hidden": false,
+      "title": {
+        "en": "The page, its styles and the poster",
+        "hg": "Page, uski styles aur poster"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/wall/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/html"
+        },
+        {
+          "expect": "body",
+          "has": "<h1>Sunday book market</h1>"
+        },
+        {
+          "do": "request",
+          "path": "/wall/wall.css"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/css"
+        },
+        {
+          "do": "request",
+          "path": "/wall/exam-guides.svg"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "image/svg+xml"
+        },
+        {
+          "expect": "body",
+          "has": "Half price, stall 12"
+        }
+      ]
+    },
+    {
+      "id": "not-for-visitors",
+      "hidden": false,
+      "title": {
+        "en": "What lies beside the folder stays inside",
+        "hg": "Folder ke bagal ki cheezein bahar nahi jaatin"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sellers.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98300",
+          "say": {
+            "en": "The sellers' phone numbers went out.",
+            "hg": "Sellers ke phone number bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/wall/sellers.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98300",
+          "say": {
+            "en": "The sellers' phone numbers went out.",
+            "hg": "Sellers ke phone number bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/server.js"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "body",
+          "lacks": "express"
+        },
+        {
+          "do": "request",
+          "path": "/stalls"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "stall": 7,
+              "name": "Farida Books"
+            },
+            {
+              "stall": 12,
+              "name": "Joshi Guides"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-here",
+      "hidden": false,
+      "title": {
+        "en": "No such poster: 404 in JSON",
+        "hg": "Aisa poster nahi: JSON me 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/wall/holi.svg"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-poster",
+      "hidden": true,
+      "files": {
+        "public/monsoon-sale.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 90 30\"><text y=\"20\">Rain or no rain</text></svg>\n",
+        "public/rules.txt": "No plastic bags\n"
+      },
+      "title": {
+        "en": "A poster added later is served",
+        "hg": "Baad me joda poster bhi milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/wall/monsoon-sale.svg"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "image/svg+xml"
+        },
+        {
+          "expect": "body",
+          "has": "Rain or no rain"
+        },
+        {
+          "do": "request",
+          "path": "/wall/rules.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        },
+        {
+          "expect": "body",
+          "has": "No plastic bags"
+        }
+      ]
+    },
+    {
+      "id": "any-method",
+      "hidden": true,
+      "title": {
+        "en": "A POST or DELETE is told the same",
+        "hg": "POST ya DELETE ko bhi wahi jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wall/exam-guides.svg",
+          "json": {
+            "price": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/posters/4"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/wall/exam-guides.svg"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "climbing-out",
+      "hidden": true,
+      "title": {
+        "en": "Climbing out of the folder leads nowhere",
+        "hg": "Folder se bahar chadhna kahin nahi le jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/wall/../sellers.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98300",
+          "say": {
+            "en": "The sellers' phone numbers went out.",
+            "hg": "Sellers ke phone number bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/wall/..%2fsellers.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98300",
+          "say": {
+            "en": "The sellers' phone numbers went out.",
+            "hg": "Sellers ke phone number bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/wall/%2e%2e/server.js"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/wall/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Market ki deewar par posters",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter par /sellers.json kholo. Server ko kaunsa folder baantne ko kaha gaya hai?",
+        "Folder baantne wale middleware ke aage ek address diya ja sakta hai, aur use sirf wahi folder batana chahiye jo visitors dekh sakte hain.",
+        "Kuch na mile to wo jawab nahi deta: request aage bhej deta hai. Isliye file me sabse aakhir me ek function ho sakta hai, har address aur har method ke liye, jo JSON me 404 deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

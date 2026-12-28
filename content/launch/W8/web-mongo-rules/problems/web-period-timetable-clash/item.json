@@ -1,0 +1,831 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-period-timetable-clash",
+  "version": 1,
+  "title": "One period, one place",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "compound-unique-index",
+      "duplicate-key-error"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Unique, and other rules",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Say the rule for a teacher in one full sentence. How many fields of the document does this sentence speak of?",
+    "The database can hold a rule over several fields together: two documents clash only if all of these fields are equal. Room, teacher and class are three rules, not one.",
+    "The error of a refused write tells in `keyPattern` which rule it was. `day` and `period` are in every rule, so look for the third field. A refused `updateOne` throws the same error as a refused insert."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "entries": [
+        {
+          "_id": {
+            "$oid": "66a000000000000000000001"
+          },
+          "day": "Mon",
+          "period": 2,
+          "room": "R4",
+          "teacher": "Prabhat Jha",
+          "cls": "9A"
+        },
+        {
+          "_id": {
+            "$oid": "66a000000000000000000002"
+          },
+          "day": "Mon",
+          "period": 3,
+          "room": "R5",
+          "teacher": "Sushma Negi",
+          "cls": "8C"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "timetable.js",
+        "content": {
+          "$file": "start/timetable.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "timetable.js",
+      "content": {
+        "$file": "reference/timetable.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-rule-for-all",
+      "why": "One rule over all five fields refuses only an exact copy.",
+      "files": [
+        {
+          "path": "timetable.js",
+          "content": {
+            "$file": "wrong/one-rule-for-all/timetable.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "forgets-the-day",
+      "why": "The rules leave out the day: a teacher with period 2 on Monday has none on Tuesday.",
+      "files": [
+        {
+          "path": "timetable.js",
+          "content": {
+            "$file": "wrong/forgets-the-day/timetable.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "names-the-day",
+      "why": "Says the first field of the rule, which is always the day.",
+      "files": [
+        {
+          "path": "timetable.js",
+          "content": {
+            "$file": "wrong/names-the-day/timetable.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "move-not-caught",
+      "why": "Handles the refusal when an entry is new, but not when one is moved.",
+      "files": [
+        {
+          "path": "timetable.js",
+          "content": {
+            "$file": "wrong/move-not-caught/timetable.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "free-periods",
+      "hidden": false,
+      "title": {
+        "en": "What is free can be used",
+        "hg": "Jo free hai wo lag sakta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Mon",
+            "period": 3,
+            "room": "R4",
+            "teacher": "Prabhat Jha",
+            "cls": "9A"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "In period 3 on Monday R4, Prabhat Jha and 9A are all free: expected 201.",
+            "hg": "Monday ko period 3 me R4, Prabhat Jha aur 9A sab free hain: 201 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Mon",
+            "period": 2,
+            "room": "Lab",
+            "teacher": "Sushma Negi",
+            "cls": "8C"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].cls",
+          "is": [
+            "9A",
+            "8C",
+            "9A",
+            "8C"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "busy",
+      "hidden": false,
+      "title": {
+        "en": "Room, teacher or class is busy",
+        "hg": "Room, teacher ya class busy hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Mon",
+            "period": 2,
+            "room": "Lab",
+            "teacher": "Prabhat Jha",
+            "cls": "10B"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": "teacher"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Mon",
+            "period": 2,
+            "room": "R4",
+            "teacher": "Sushma Negi",
+            "cls": "10B"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": "room"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Mon",
+            "period": 3,
+            "room": "Lab",
+            "teacher": "Prabhat Jha",
+            "cls": "8C"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": "cls"
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "count": 2,
+          "say": {
+            "en": "Three entries were refused: there should still be two.",
+            "hg": "Teen entries ko mana kiya gaya: ab bhi do hi honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Mon",
+            "period": 2,
+            "room": "Lab",
+            "teacher": "Sushma Negi",
+            "cls": "10B"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "hidden": false,
+      "title": {
+        "en": "An entry moves to another period",
+        "hg": "Entry doosre period me jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/entries/66a000000000000000000002",
+          "json": {
+            "day": "Mon",
+            "period": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "66a000000000000000000002",
+            "day": "Mon",
+            "period": 4,
+            "room": "R5",
+            "teacher": "Sushma Negi",
+            "cls": "8C"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Mon",
+            "period": 3,
+            "room": "R5",
+            "teacher": "Sushma Negi",
+            "cls": "8C"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The old period of the entry that moved is free again: expected 201.",
+            "hg": "Jo entry chali gayi uska purana period phir free hai: 201 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/entries/66a000000000000000000002",
+          "json": {
+            "day": "Mon",
+            "period": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].period",
+          "is": [
+            2,
+            3,
+            4
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "other-days",
+      "hidden": true,
+      "title": {
+        "en": "The same period on another day",
+        "hg": "Wahi period kisi aur din"
+      },
+      "seed": {
+        "entries": [
+          {
+            "_id": {
+              "$oid": "66a000000000000000000022"
+            },
+            "day": "Tue",
+            "period": 5,
+            "room": "R9",
+            "teacher": "Mercy Lyngdoh",
+            "cls": "6E"
+          },
+          {
+            "_id": {
+              "$oid": "66a000000000000000000021"
+            },
+            "day": "Tue",
+            "period": 6,
+            "room": "R9",
+            "teacher": "Mercy Lyngdoh",
+            "cls": "6E"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Fri",
+            "period": 5,
+            "room": "Hall",
+            "teacher": "Anwar Baig",
+            "cls": "7D"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Sat",
+            "period": 5,
+            "room": "Hall",
+            "teacher": "Anwar Baig",
+            "cls": "7D"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries",
+          "json": {
+            "day": "Fri",
+            "period": 5,
+            "room": "R1",
+            "teacher": "Anwar Baig",
+            "cls": "6E"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": "teacher"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/entries/66a000000000000000000021",
+          "json": {
+            "day": "Wed",
+            "period": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/entries/66a000000000000000000021",
+          "json": {
+            "day": "Thu",
+            "period": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.day",
+          "is": "Thu"
+        }
+      ]
+    },
+    {
+      "id": "move-into-a-clash",
+      "hidden": true,
+      "title": {
+        "en": "A move into a busy period",
+        "hg": "Busy period me le jaana"
+      },
+      "seed": {
+        "entries": [
+          {
+            "_id": {
+              "$oid": "66a000000000000000000033"
+            },
+            "day": "Wed",
+            "period": 2,
+            "room": "R2",
+            "teacher": "Ganesh Patra",
+            "cls": "6A"
+          },
+          {
+            "_id": {
+              "$oid": "66a000000000000000000034"
+            },
+            "day": "Wed",
+            "period": 3,
+            "room": "Lab",
+            "teacher": "Rehana Sheikh",
+            "cls": "6B"
+          },
+          {
+            "_id": {
+              "$oid": "66a000000000000000000035"
+            },
+            "day": "Wed",
+            "period": 4,
+            "room": "R3",
+            "teacher": "Rehana Sheikh",
+            "cls": "11C"
+          },
+          {
+            "_id": {
+              "$oid": "66a000000000000000000031"
+            },
+            "day": "Wed",
+            "period": 1,
+            "room": "Lab",
+            "teacher": "Ganesh Patra",
+            "cls": "11C"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/entries/66a000000000000000000033",
+          "json": {
+            "day": "Wed",
+            "period": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The teacher is busy in the new period: expected 409.",
+            "hg": "Naye period me teacher busy hai: 409 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": "teacher"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/entries/66a000000000000000000034",
+          "json": {
+            "day": "Wed",
+            "period": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The room is busy in the new period: expected 409.",
+            "hg": "Naye period me room busy hai: 409 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": "room"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/entries/66a000000000000000000035",
+          "json": {
+            "day": "Wed",
+            "period": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The class is busy in the new period: expected 409.",
+            "hg": "Naye period me class busy hai: 409 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": "cls"
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].period",
+          "is": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "An entry that could not be moved should stay in its old period.",
+            "hg": "Jo entry ja nahi saki, use apne purane period me hi rehna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/entries/66a000000000000000000033",
+          "json": {
+            "day": "Wed",
+            "period": 6
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": true,
+      "title": {
+        "en": "Many at the same moment",
+        "hg": "Ek hi pal me kai"
+      },
+      "seed": {
+        "entries": []
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 1,
+                "room": "R1",
+                "teacher": "Kusum Rathore",
+                "cls": "10F"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 1,
+                "room": "R2",
+                "teacher": "Kusum Rathore",
+                "cls": "11F"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 1,
+                "room": "R3",
+                "teacher": "Kusum Rathore",
+                "cls": "12F"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 1,
+                "room": "R4",
+                "teacher": "Kusum Rathore",
+                "cls": "13F"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 1,
+                "room": "R5",
+                "teacher": "Kusum Rathore",
+                "cls": "14F"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 4
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 2,
+                "room": "R1",
+                "teacher": "Teacher 1",
+                "cls": "10F"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 2,
+                "room": "R2",
+                "teacher": "Teacher 2",
+                "cls": "11F"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 2,
+                "room": "R3",
+                "teacher": "Teacher 3",
+                "cls": "12F"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 2,
+                "room": "R4",
+                "teacher": "Teacher 4",
+                "cls": "13F"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries",
+              "json": {
+                "day": "Thu",
+                "period": 2,
+                "room": "R5",
+                "teacher": "Teacher 5",
+                "cls": "14F"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek period, ek hi jagah",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teacher wala rule ek poore sentence me bolo. Is sentence me document ke kitne fields aate hain?",
+        "Database kai fields par ek saath rule rakh sakta hai: do documents tabhi takraate hain jab ye saare fields barabar hon. Room, teacher aur class teen rules hain, ek nahi.",
+        "Mana kiye gaye write ka error `keyPattern` me batata hai ki kaun sa rule tha. `day` aur `period` har rule me hain, isliye teesra field dhundho. Mana kiya gaya `updateOne` bhi wahi error throw karta hai jo mana kiya gaya insert."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,559 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-todays-match-not-found",
+  "version": 1,
+  "title": "Today's match has no number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "route-order",
+      "route-hidden-by-another"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Following a request",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Open the network panel and look at what the screen asks for, and at the status and the words that come back.",
+    "Search the project for the exact words on the screen. They stand in one place only. Is that the code that you expected to answer this request?",
+    "Two pieces of code can both answer this address, and the first one that fits takes it. Follow the request through `server.js` from top to bottom."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "TODAY": "2026-11-08"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/matches.js",
+        "content": {
+          "$file": "start/routes/matches.js"
+        }
+      },
+      {
+        "path": "routes/screen.js",
+        "content": {
+          "$file": "start/routes/screen.js"
+        }
+      },
+      {
+        "path": "data/matches.js",
+        "content": {
+          "$file": "start/data/matches.js"
+        }
+      },
+      {
+        "path": "data/matches.json",
+        "content": {
+          "$file": "start/data/matches.json"
+        }
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/gate.js",
+        "content": {
+          "$file": "start/public/gate.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-today",
+      "why": "Puts today above the match numbers and forgets the next match, which is hidden in the same way.",
+      "files": [
+        {
+          "path": "routes/matches.js",
+          "content": {
+            "$file": "wrong/only-today/routes/matches.js"
+          }
+        },
+        {
+          "path": "routes/screen.js",
+          "content": {
+            "$file": "wrong/only-today/routes/screen.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-today/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-of-the-list",
+      "why": "Answers the word inside the route for numbers, with the first match of the list and not with today's.",
+      "files": [
+        {
+          "path": "routes/matches.js",
+          "content": {
+            "$file": "wrong/first-of-the-list/routes/matches.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-of-the-list/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "found-by-the-page",
+      "why": "The page looks for the match in the list by itself. The address still answers 404, so the pavilion screen stays empty.",
+      "files": [
+        {
+          "path": "public/gate.js",
+          "content": {
+            "$file": "wrong/found-by-the-page/public/gate.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/found-by-the-page/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-is-fine",
+      "why": "Repairs the order, but a day without a match gets 200 and null in place of 404.",
+      "files": [
+        {
+          "path": "routes/screen.js",
+          "content": {
+            "$file": "wrong/nothing-is-fine/routes/screen.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "gate-screen",
+      "hidden": false,
+      "title": {
+        "en": "The gate screen gets today's match",
+        "hg": "Gate ki screen ko aaj ka match milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/matches/today"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "date": "2026-11-08",
+            "time": "09:30",
+            "home": "Shivaji Cricket Club",
+            "away": "Deolali Union",
+            "overs": 40,
+            "entry": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixtures",
+      "hidden": false,
+      "title": {
+        "en": "The page and the fixtures list, by date and time",
+        "hg": "Page aur fixtures list, date aur time ke hisaab se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Shivaji Ground"
+        },
+        {
+          "do": "request",
+          "path": "/api/matches"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            3,
+            7,
+            12,
+            9,
+            11
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[2]",
+          "is": {
+            "id": 12,
+            "date": "2026-11-15",
+            "time": "08:00",
+            "home": "Deolali Union",
+            "away": "Godavari Eleven",
+            "overs": 40,
+            "entry": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-match",
+      "hidden": false,
+      "title": {
+        "en": "One match by its number",
+        "hg": "Number se ek match"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/matches/9"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.away",
+          "is": "Satpur Workers"
+        },
+        {
+          "do": "request",
+          "path": "/api/matches/7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "date": "2026-11-08",
+            "time": "09:30",
+            "home": "Shivaji Cricket Club",
+            "away": "Deolali Union",
+            "overs": 40,
+            "entry": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobodys-number",
+      "hidden": false,
+      "title": {
+        "en": "A number that no match has: 404",
+        "hg": "Aisa number jo kisi match ka nahi: 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/matches/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/matches/sunday"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/matches/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.home",
+          "is": "Panchavati Boys"
+        }
+      ]
+    },
+    {
+      "id": "next-match",
+      "hidden": true,
+      "title": {
+        "en": "The next match",
+        "hg": "Agla match"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/matches/next"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 12,
+            "date": "2026-11-15",
+            "time": "08:00",
+            "home": "Deolali Union",
+            "away": "Godavari Eleven",
+            "overs": 40,
+            "entry": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/matches/today"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 7
+        }
+      ]
+    },
+    {
+      "id": "day-without-match",
+      "hidden": true,
+      "env": {
+        "TODAY": "2026-11-23"
+      },
+      "title": {
+        "en": "A day without a match, after the last one",
+        "hg": "Bina match ka din, aakhri match ke baad"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/matches/today"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No match today"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/matches/next"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more matches this season"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/matches/11"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.overs",
+          "is": 20
+        }
+      ]
+    },
+    {
+      "id": "another-season",
+      "hidden": true,
+      "env": {
+        "TODAY": "2026-12-27"
+      },
+      "files": {
+        "data/matches.json": "[{\"id\":21,\"date\":\"2026-12-27\",\"time\":\"09:00\",\"home\":\"Igatpuri Hills\",\"away\":\"Satpur Workers\",\"overs\":40,\"entry\":25},{\"id\":18,\"date\":\"2027-01-03\",\"time\":\"13:30\",\"home\":\"Satpur Workers\",\"away\":\"Trimbak Town\",\"overs\":20,\"entry\":0},{\"id\":16,\"date\":\"2026-12-20\",\"time\":\"10:00\",\"home\":\"Trimbak Town\",\"away\":\"Igatpuri Hills\",\"overs\":40,\"entry\":25}]"
+      },
+      "title": {
+        "en": "Another day, with other fixtures",
+        "hg": "Doosra din, doosre fixtures"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/matches/today"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 21,
+            "date": "2026-12-27",
+            "time": "09:00",
+            "home": "Igatpuri Hills",
+            "away": "Satpur Workers",
+            "overs": 40,
+            "entry": 25
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/matches/next"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 18,
+            "date": "2027-01-03",
+            "time": "13:30",
+            "home": "Satpur Workers",
+            "away": "Trimbak Town",
+            "overs": 20,
+            "entry": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/matches"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            16,
+            21,
+            18
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaj ke match ka number hi nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Network panel kholo aur dekho screen kya maangti hai, aur wapas kaunsa status aur kaunse words aate hain.",
+        "Screen ke bilkul wahi words project me dhoondho. Wo ek hi jagah hain. Kya tumhe lagta tha ki is request ka jawab wahi code dega?",
+        "Is address ka jawab do code de sakte hain, aur jo pehle fit ho wahi use le leta hai. `server.js` me request ke saath upar se neeche chalo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

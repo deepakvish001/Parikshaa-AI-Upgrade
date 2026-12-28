@@ -1,0 +1,1644 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-phone-repair-bench",
+  "version": 1,
+  "title": "The phone repair bench",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "accessibility"
+    ],
+    "patterns": [
+      "state-design",
+      "undo-history",
+      "keyboard-navigation",
+      "focus-management"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public ideas of a board of lists, undo and moving by keyboard are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Interview rounds",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down what the page must remember while a phone is in the hand. What does Escape need, and what does it need if nothing on the saved board has changed yet?",
+    "Keep the saved board, and next to it only which phone is held and the spot where it would land. The board on the page follows from both. A move is taken back by putting one phone at one spot, too.",
+    "Undo needs only the phone and the list and place it left, not the whole board: then a new phone stays. A card that changes its list is a new element, so focus its handle after the page is drawn, by the phone's id."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "jobs.ts",
+        "content": {
+          "$file": "start/jobs.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "board.tsx",
+        "content": {
+          "$file": "start/board.tsx"
+        }
+      },
+      {
+        "path": "job-card.tsx",
+        "content": {
+          "$file": "start/job-card.tsx"
+        }
+      },
+      {
+        "path": "moves.ts",
+        "content": {
+          "$file": "start/moves.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "board.tsx",
+      "content": {
+        "$file": "reference/board.tsx"
+      }
+    },
+    {
+      "path": "job-card.tsx",
+      "content": {
+        "$file": "reference/job-card.tsx"
+      }
+    },
+    {
+      "path": "moves.ts",
+      "content": {
+        "$file": "reference/moves.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "last-undo-drops-focus",
+      "why": "Undo becomes disabled after the last move, and nobody gives the focus a new place.",
+      "files": [
+        {
+          "path": "board.tsx",
+          "content": {
+            "$file": "wrong/last-undo-drops-focus/board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "room-by-saved-order",
+      "why": "Counts the room on the saved board, where the held phone still fills its old list, so it cannot go back to a full one.",
+      "files": [
+        {
+          "path": "moves.ts",
+          "content": {
+            "$file": "wrong/room-by-saved-order/moves.ts"
+          }
+        },
+        {
+          "path": "board.tsx",
+          "content": {
+            "$file": "wrong/room-by-saved-order/board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "undo-by-whole-boards",
+      "why": "Keeps the whole board for each move, so Undo also takes away a phone that was added since.",
+      "files": [
+        {
+          "path": "board.tsx",
+          "content": {
+            "$file": "wrong/undo-by-whole-boards/board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-arrow-a-step",
+      "why": "Keeps every arrow as a move of its own, so Undo goes back one arrow at a time.",
+      "files": [
+        {
+          "path": "board.tsx",
+          "content": {
+            "$file": "wrong/every-arrow-a-step/board.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Pick up, move, put down",
+        "hg": "Uthao, khiskao, rakho"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Meena's phone"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Picked up. Meena's phone: Received, place 3 of 4"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Move Meena's phone"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".card.held"
+          },
+          "is": 1
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card.held .owner"
+          },
+          "is": "Meena"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Meena's phone: On the bench, place 3 of 3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#bench .count"
+          },
+          "is": "3 of 3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#received .count"
+          },
+          "is": "3"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Meena's phone"
+          },
+          "say": {
+            "en": "The focus has left the handle of the phone.",
+            "hg": "Focus phone ke handle se hat gaya."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Farida",
+            "Meena",
+            "Gopal"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Meena's phone: On the bench, place 2 of 3"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Put down. Meena's phone: On the bench, place 2 of 3"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Meena's phone"
+          },
+          "say": {
+            "en": "The focus has left the handle of the phone.",
+            "hg": "Focus phone ke handle se hat gaya."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Move Meena's phone"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".held"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Salim"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Move Joseph's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Joseph's phone: Waiting for a part, place 2 of 2"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting .owner"
+          },
+          "are": [
+            "Harpreet",
+            "Joseph"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Farida",
+            "Meena",
+            "Gopal"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Joseph's phone"
+          },
+          "say": {
+            "en": "The focus has left the handle of the phone.",
+            "hg": "Focus phone ke handle se hat gaya."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "put-back",
+      "hidden": false,
+      "title": {
+        "en": "Escape puts it back in its place",
+        "hg": "Escape use apni jagah wapas rakhta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move Joseph's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Meena",
+            "Joseph",
+            "Salim"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting .owner"
+          },
+          "are": [
+            "Harpreet",
+            "Joseph"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Salim"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting .owner"
+          },
+          "are": [
+            "Harpreet"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Put back. Joseph's phone: Received, place 2 of 4"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Joseph's phone"
+          },
+          "say": {
+            "en": "The focus has left the handle of the phone.",
+            "hg": "Focus phone ke handle se hat gaya."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".held"
+          },
+          "is": 0
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "send-on",
+      "hidden": false,
+      "title": {
+        "en": "Send on goes to the next list with room",
+        "hg": "Send on jagah wali agli list me bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send on Asha's phone"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Put down. Asha's phone: On the bench, place 3 of 3"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Asha's phone"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#bench .count"
+          },
+          "is": "3 of 3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send on Joseph's phone"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting .owner"
+          },
+          "are": [
+            "Harpreet",
+            "Joseph"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Put down. Joseph's phone: Waiting for a part, place 2 of 2"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Joseph's phone"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send on Harpreet's phone"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ready .owner"
+          },
+          "are": [
+            "Kavita",
+            "Imran",
+            "Harpreet"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Send on Harpreet's phone"
+          },
+          "is": 0
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Harpreet's phone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "undo",
+      "hidden": false,
+      "title": {
+        "en": "Undo takes back one move at a time",
+        "hg": "Undo ek baar me ek move wapas leta hai"
+      },
+      "steps": [
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Gopal's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Gopal",
+            "Farida"
+          ]
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send on Joseph's phone"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Gopal",
+            "Farida",
+            "Joseph"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Salim"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Gopal",
+            "Farida"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Undone. Joseph's phone: Received, place 2 of 4"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Farida",
+            "Gopal"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Undone. Gopal's phone: On the bench, place 2 of 2"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Gopal's phone"
+          },
+          "say": {
+            "en": "Undo is disabled now, so the focus belongs on the handle of the phone just taken back.",
+            "hg": "Undo ab disabled hai, isliye focus us phone ke handle par hona chahiye jo abhi wapas liya gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-job",
+      "hidden": false,
+      "title": {
+        "en": "A new phone comes last in Received",
+        "hg": "Naya phone Received me aakhir me aata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Whose phone?"
+          },
+          "text": "  Tenzin "
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add job"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Salim",
+            "Tenzin"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#received .count"
+          },
+          "is": "5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Added. Tenzin's phone: Received, place 5 of 5"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Whose phone?"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Whose phone?"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Whose phone?"
+          },
+          "text": "   "
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#form-error"
+          },
+          "is": "Write a name first"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received .card"
+          },
+          "is": 5
+        }
+      ]
+    },
+    {
+      "id": "place-and-room",
+      "hidden": true,
+      "title": {
+        "en": "A phone lifted from a full list can go back",
+        "hg": "Full list se uthaya phone wapas ja sakta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send on Asha's phone"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#bench .count"
+          },
+          "is": "3 of 3"
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Gopal's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Gopal's phone: Waiting for a part, place 2 of 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#bench .count"
+          },
+          "is": "2 of 3"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Farida",
+            "Gopal",
+            "Asha"
+          ],
+          "say": {
+            "en": "The phone in the hand has left the bench, so there is room for it to come back.",
+            "hg": "Haath wala phone bench se ja chuka hai, isliye uske wapas aane ki jagah hai."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#bench .count"
+          },
+          "is": "3 of 3"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Joseph",
+            "Gopal",
+            "Meena",
+            "Salim"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Farida",
+            "Gopal",
+            "Asha"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Salim's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Salim's phone: Waiting for a part, place 2 of 2"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Salim's phone: Ready, place 2 of 3"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Joseph",
+            "Salim",
+            "Meena"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Salim's phone: Received, place 2 of 3"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Salim's phone"
+          },
+          "say": {
+            "en": "The focus has left the handle of the phone.",
+            "hg": "Focus phone ke handle se hat gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "others-rest",
+      "hidden": true,
+      "title": {
+        "en": "All else rests while a phone is held",
+        "hg": "Phone haath me ho to baaki sab ruka rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send on Farida's phone"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Asha's phone"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Add job"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Whose phone?"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move Joseph's phone"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Send on Joseph's phone"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Send on Asha's phone"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move Asha's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Picked up. Asha's phone: Received, place 1 of 4"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Salim"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Add job"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "label": "Whose phone?"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move Joseph's phone"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Send on Asha's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Salim"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Move Imran's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Picked up. Imran's phone: Ready, place 2 of 2"
+        }
+      ]
+    },
+    {
+      "id": "one-move",
+      "hidden": true,
+      "title": {
+        "en": "Many arrows are one move",
+        "hg": "Bahut saare arrows ek hi move hain"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Kavita's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Farida",
+            "Kavita",
+            "Gopal"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Kavita's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Put down. Kavita's phone: On the bench, place 2 of 3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ready .owner"
+          },
+          "are": [
+            "Kavita",
+            "Imran"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Farida",
+            "Gopal"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Undone. Kavita's phone: Ready, place 1 of 2"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Kavita's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Asha's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          },
+          "say": {
+            "en": "The phone is back in its old place, so there is no move to take back.",
+            "hg": "Phone apni purani jagah par hai, isliye wapas lene ko koi move nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "job-stays",
+      "hidden": true,
+      "title": {
+        "en": "Undo leaves a new phone where it is",
+        "hg": "Undo naye phone ko wahin rehne deta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send on Salim's phone"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Whose phone?"
+          },
+          "text": "Asha"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Asha"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Salim",
+            "Asha"
+          ],
+          "say": {
+            "en": "After Undo, Salim's phone is fourth again and the new phone stays, last in Received.",
+            "hg": "Undo ke baad Salim ka phone phir chautha hai aur naya phone Received me aakhir me rehta hai."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "Undone. Salim's phone: Received, place 4 of 5"
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Move Asha's phone",
+            "nth": 1
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Asha",
+            "Meena",
+            "Salim"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Asha's phone",
+            "nth": 1
+          },
+          "say": {
+            "en": "The focus has left the handle of the phone.",
+            "hg": "Focus phone ke handle se hat gaya."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send on Asha's phone",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Salim"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#bench .owner"
+          },
+          "are": [
+            "Farida",
+            "Gopal",
+            "Asha"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#received .owner"
+          },
+          "are": [
+            "Asha",
+            "Joseph",
+            "Meena",
+            "Salim",
+            "Asha"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "Works on a phone screen",
+        "hg": "Phone ki screen par chalta hai"
+      },
+      "width": 375,
+      "height": 740,
+      "steps": [
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Move Farida's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ready .owner"
+          },
+          "are": [
+            "Farida",
+            "Kavita",
+            "Imran"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move Farida's phone"
+          },
+          "say": {
+            "en": "The focus has left the handle of the phone.",
+            "hg": "Focus phone ke handle se hat gaya."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": ".handle"
+          },
+          "minWidth": 44,
+          "minHeight": 44
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels"
+        },
+        {
+          "expect": "a11y",
+          "rule": "ids"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A card is moved about before it is put down, and may be put back. What do you keep in state?",
+    "back": "The saved order, and apart from it the held card with the spot where it would land. The page shows one laid over the other. Escape drops the held part, putting down saves it as one move."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone repair ki bench",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likho ki jab phone haath me hai tab page ko kya yaad rakhna hai. Escape ko kya chahiye, aur agar saved board me abhi kuch badla hi nahi to kya chahiye?",
+        "Saved board rakho, aur uske saath sirf ye ki kaun sa phone haath me hai aur wo kahan rakha jaayega. Page ka board in dono se nikalta hai. Move wapas lena bhi ek phone ko ek jagah par rakhna hi hai.",
+        "Undo ko sirf phone, aur wo list aur jagah chahiye jo usne chhodi, poora board nahi: tab naya phone bacha rehta hai. List badalne wala card naya element hota hai, isliye page banne ke baad phone ki id se uske handle par focus karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Card rakhne se pehle idhar-udhar khiskaya jaata hai, aur wapas bhi rakha ja sakta hai. State me kya rakhoge?",
+        "back": "Saved order, aur usse alag haath wala card aur wo jagah jahan wo rakha jaayega. Page ek ke upar doosra dikhata hai. Escape haath wala hissa chhod deta hai, rakhna use ek move ki tarah save karta hai."
+      }
+    }
+  }
+}

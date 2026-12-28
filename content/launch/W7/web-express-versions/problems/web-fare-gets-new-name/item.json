@@ -1,0 +1,753 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-fare-gets-new-name",
+  "version": 1,
+  "title": "From rupees to paise in two steps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "rename-in-two-steps",
+      "deprecation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the headers come from RFC 9745 and RFC 8594.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Versions and change",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Keep one amount only, in paise. The other name is made at the moment of answering.",
+    "First find out which names are in the body, then turn both into whole paise, and only then compare. Think of a fare of 0 while you do it.",
+    "Set the three headers and note the caller in the PUT itself, as soon as you see the old name and before the body is judged. Deprecation wants seconds, a Date gives milliseconds; for Sunset a Date has a method that writes this very form."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "fares.js",
+        "content": {
+          "$file": "start/fares.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "warns-everyone",
+      "why": "Puts Deprecation and Sunset on every answer, so those who have changed are warned too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/warns-everyone/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-nothing",
+      "why": "Asks with || and truth whether a field was sent, so a fare of 0 counts as none.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-is-nothing/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-rounded",
+      "why": "Does not round 19.99 * 100, so it is no whole number of paise.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/not-rounded/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-name-lives-on",
+      "why": "Step 2 takes the old name out of the answers but still accepts it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/old-name-lives-on/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "both-names",
+      "hidden": false,
+      "title": {
+        "en": "Step 1: both names in answers, either one accepted",
+        "hg": "Step 1: jawab me dono naam, bhejne me koi bhi ek"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/fares/12A"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "fare": 15,
+            "farePaise": 1500
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "json": {
+            "fare": 17
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "fare": 17,
+            "farePaise": 1700
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "json": {
+            "farePaise": 1850
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "fare": 18.5,
+            "farePaise": 1850
+          }
+        },
+        {
+          "do": "request",
+          "path": "/fares/12A"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "fare": 18.5,
+            "farePaise": 1850
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-the-same-amount",
+      "hidden": false,
+      "title": {
+        "en": "Two amounts that do not agree, or none",
+        "hg": "Do rakam jo milti nahi, ya koi bhi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "json": {
+            "fare": 17,
+            "farePaise": 1500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/fares/12A"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "fare": 15,
+            "farePaise": 1500
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "json": {
+            "fare": 17,
+            "farePaise": 1700
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "fare": 17,
+            "farePaise": 1700
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-caller-is-told",
+      "hidden": false,
+      "title": {
+        "en": "Who sends the old name is told",
+        "hg": "Purana naam bhejne wale ko bataya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "headers": {
+            "x-app": "conductor-app"
+          },
+          "json": {
+            "fare": 17
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "deprecation",
+          "is": "@1798761600"
+        },
+        {
+          "expect": "header",
+          "name": "sunset",
+          "is": "Thu, 01 Jul 2027 00:00:00 GMT"
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</help/fare-paise>; rel=\"deprecation\""
+        },
+        {
+          "do": "request",
+          "path": "/old-callers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "apps": [
+              "conductor-app"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "step-two",
+      "hidden": false,
+      "env": {
+        "STEP": "2"
+      },
+      "title": {
+        "en": "Step 2: the old name is gone",
+        "hg": "Step 2: purana naam gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/fares/12A"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "farePaise": 1500
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "json": {
+            "farePaise": 1700
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "farePaise": 1700
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "json": {
+            "fare": 18
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/12A",
+          "json": {
+            "fare": 18,
+            "farePaise": 1800
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/fares/12A"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "farePaise": 1700
+          }
+        }
+      ]
+    },
+    {
+      "id": "others-are-left-alone",
+      "hidden": true,
+      "title": {
+        "en": "Who has changed is not warned, and the list has each name once",
+        "hg": "Jo badal chuka hai use warning nahi, aur list me har naam ek baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/21G",
+          "headers": {
+            "x-app": "passenger-app"
+          },
+          "json": {
+            "farePaise": 2400
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "deprecation",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "sunset",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/fares/21G",
+          "headers": {
+            "x-app": "stop-screen"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "deprecation",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "sunset",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/21G",
+          "headers": {
+            "x-app": "ticket-machine"
+          },
+          "json": {
+            "fare": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "deprecation",
+          "is": "@1798761600"
+        },
+        {
+          "expect": "header",
+          "name": "sunset",
+          "is": "Thu, 01 Jul 2027 00:00:00 GMT"
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</help/fare-paise>; rel=\"deprecation\""
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/Airport",
+          "headers": {
+            "x-app": "ticket-machine"
+          },
+          "json": {
+            "fare": 99,
+            "farePaise": 9900
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "deprecation",
+          "is": "@1798761600"
+        },
+        {
+          "expect": "header",
+          "name": "sunset",
+          "is": "Thu, 01 Jul 2027 00:00:00 GMT"
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</help/fare-paise>; rel=\"deprecation\""
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/Airport",
+          "json": {
+            "fare": 95
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "deprecation",
+          "is": "@1798761600"
+        },
+        {
+          "expect": "header",
+          "name": "sunset",
+          "is": "Thu, 01 Jul 2027 00:00:00 GMT"
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</help/fare-paise>; rel=\"deprecation\""
+        },
+        {
+          "do": "request",
+          "path": "/old-callers"
+        },
+        {
+          "expect": "header",
+          "name": "deprecation",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "sunset",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.apps",
+          "anyOrder": true,
+          "is": [
+            "ticket-machine",
+            "unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero-and-paise",
+      "hidden": true,
+      "title": {
+        "en": "A free ride, and a fare with paise",
+        "hg": "Free ride, aur paise wala fare"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/Airport",
+          "json": {
+            "farePaise": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Airport",
+            "fare": 0,
+            "farePaise": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/Airport",
+          "json": {
+            "fare": 19.99
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Airport",
+            "fare": 19.99,
+            "farePaise": 1999
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/Airport",
+          "json": {
+            "fare": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Airport",
+            "fare": 0,
+            "farePaise": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/Airport",
+          "json": {
+            "fare": 0,
+            "farePaise": 1200
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/fares/Airport",
+          "json": {
+            "fare": 19.99,
+            "farePaise": 1999
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Airport",
+            "fare": 19.99,
+            "farePaise": 1999
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A field of a public API gets a new name. What are the two steps, and how do old callers hear of it?",
+    "back": "Step 1: both names in answers, either accepted, unequal ones refused; who sends the old name gets Deprecation and Sunset headers and is noted. Step 2, after the date: the old name is gone from answers and refused."
+  },
+  "related": [
+    "web-pass-api-two-shapes",
+    "web-old-bus-app-addresses",
+    "web-timetable-by-api-date"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rupees se paise tak, do step me",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Rakam ek hi rakho, paise me. Doosra naam jawab dete waqt banta hai.",
+        "Pehle dekho ki body me kaun se naam hain, phir dono ko poore paise me badlo, aur tab milao. Ye karte waqt 0 wale fare ko yaad rakho.",
+        "Teeno header lagana aur bhejne wale ka naam likhna PUT ke andar hi karo, purana naam dikhte hi, body jaanchne se pehle. Deprecation ko seconds chahiye, Date milliseconds deta hai; Sunset ka form Date ka ek method seedha likh deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Public API ke ek field ka naam badalna hai. Do step kaun se hain, aur purane callers ko kaise pata chalta hai?",
+        "back": "Step 1: jawab me dono naam, bhejne me koi bhi ek, alag rakam ho to mana; purana naam bhejne wale ko Deprecation aur Sunset header milte hain aur uska naam likha jaata hai. Step 2, tareekh ke baad: purana naam jawab me nahi, aur bhejo to mana."
+      }
+    }
+  }
+}

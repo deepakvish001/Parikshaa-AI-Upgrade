@@ -1,0 +1,749 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-results-board-search",
+  "version": 1,
+  "title": "Search the results board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "zod"
+    ],
+    "patterns": [
+      "query-validation",
+      "text-to-number"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, API, files, checks and editorial; the common idea of filtering a list by an address's query is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Validation with zod",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Everything in a query is a text, or a list of texts when a name comes twice. Print the query for a few of the odd addresses and see what you really get.",
+    "Look at the text first, and make a number of it only when it is right. The other way round, an empty text turns into a number without any complaint. And \"was not sent\" is not the same as \"is 0\".",
+    "A number is a text of one or more digits, changed into a number after that check. A date is a text too: the library has a ready check for a day of the calendar. Leave each parameter optional, and in the filter ask whether it is undefined."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "results.js",
+        "content": {
+          "$file": "start/results.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "empty-becomes-zero",
+      "why": "Lets the library turn the text into a number: an empty value becomes 0, and 1e1 becomes 10.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-becomes-zero/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-no-filter",
+      "why": "Asks `if (maxPoints)` after making it a number, so 0 counts as not asked and everyone is shown.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-is-no-filter/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-like-a-date",
+      "why": "Looks only at the pattern of the date, so 30 February is taken.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looks-like-a-date/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-one-counts",
+      "why": "Quietly takes the last value when a parameter comes twice.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/last-one-counts/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-searches",
+      "hidden": false,
+      "title": {
+        "en": "The whole list, and one filter at a time",
+        "hg": "Poori list, aur ek-ek filter"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 6
+        },
+        {
+          "do": "request",
+          "path": "/results?minAge=15"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Arjun Rawat",
+            "Noor Fatima",
+            "Gurpreet Sandhu"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/results?maxPoints=5"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Arjun Rawat",
+            "Lalrinpuii",
+            "Kavya Hegde"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "days-included",
+      "hidden": false,
+      "title": {
+        "en": "From one day to another, both days included",
+        "hg": "Ek din se doosre din tak, dono din shaamil"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results?from=2026-11-14&to=2026-11-15"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "athlete": "Sushila Tudu",
+              "event": "Long jump",
+              "age": 13,
+              "points": 8,
+              "date": "2026-11-14"
+            },
+            {
+              "athlete": "Noor Fatima",
+              "event": "Shot put",
+              "age": 15,
+              "points": 10,
+              "date": "2026-11-15"
+            },
+            {
+              "athlete": "Kavya Hegde",
+              "event": "800 m",
+              "age": 14,
+              "points": 0,
+              "date": "2026-11-15"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/results?from=2026-11-17"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "empty-value",
+      "hidden": false,
+      "title": {
+        "en": "A parameter without a value",
+        "hg": "Bina value ka parameter"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results?minAge="
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?minAge=` is a mistake: the status must be 400.",
+            "hg": "`?minAge=` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?to="
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?to=` is a mistake: the status must be 400.",
+            "hg": "`?to=` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?minAge=17"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Gurpreet Sandhu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-a-number",
+      "hidden": false,
+      "title": {
+        "en": "Texts that only look like numbers",
+        "hg": "Text jo bas number jaise dikhte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results?minAge=12abc"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?minAge=12abc` is a mistake: the status must be 400.",
+            "hg": "`?minAge=12abc` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?maxPoints=1e1"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?maxPoints=1e1` is a mistake: the status must be 400.",
+            "hg": "`?maxPoints=1e1` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?minAge=-3"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?minAge=-3` is a mistake: the status must be 400.",
+            "hg": "`?minAge=-3` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "hidden": true,
+      "title": {
+        "en": "0 is a value too",
+        "hg": "0 bhi ek value hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results?maxPoints=0"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Arjun Rawat",
+            "Kavya Hegde"
+          ],
+          "say": {
+            "en": "`?maxPoints=0` asks for those with 0 points and nobody else.",
+            "hg": "`?maxPoints=0` sirf 0 points walon ko maangta hai, aur kisi ko nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?minAge=0"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 6
+        },
+        {
+          "do": "request",
+          "path": "/results?maxPoints="
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?maxPoints=` is a mistake: the status must be 400.",
+            "hg": "`?maxPoints=` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "days-of-the-calendar",
+      "hidden": true,
+      "title": {
+        "en": "Days that no calendar has, and other ways to write a date",
+        "hg": "Jo din calendar me nahi, aur date likhne ke doosre tareeke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results?from=2026-02-30"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?from=2026-02-30` is a mistake: the status must be 400.",
+            "hg": "`?from=2026-02-30` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?to=2026-11-31"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?to=2026-11-31` is a mistake: the status must be 400.",
+            "hg": "`?to=2026-11-31` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?from=15-11-2026"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?from=15-11-2026` is a mistake: the status must be 400.",
+            "hg": "`?from=15-11-2026` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?to=2026-11-5"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?to=2026-11-5` is a mistake: the status must be 400.",
+            "hg": "`?to=2026-11-5` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?from="
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?from=` is a mistake: the status must be 400.",
+            "hg": "`?from=` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?to=2026-11-13"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Arjun Rawat",
+            "Lalrinpuii"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sent-twice",
+      "hidden": true,
+      "title": {
+        "en": "The same parameter twice",
+        "hg": "Wahi parameter do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results?minAge=12&minAge=15"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?minAge=12&minAge=15` is a mistake: the status must be 400.",
+            "hg": "`?minAge=12&minAge=15` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?from=2026-11-14&from=2026-11-14"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?from=2026-11-14&from=2026-11-14` is a mistake: the status must be 400.",
+            "hg": "`?from=2026-11-14&from=2026-11-14` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?maxPoints=4.5"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`?maxPoints=4.5` is a mistake: the status must be 400.",
+            "hg": "`?maxPoints=4.5` galat hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results?minAge=16&maxPoints=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Arjun Rawat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "another-board",
+      "hidden": true,
+      "title": {
+        "en": "Another year's board, all the filters together",
+        "hg": "Doosre saal ka board, saare filter saath me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results?minAge=16&maxPoints=5&from=2024-02-29&to=2024-03-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Mohan Bhil"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/results?to=2024-02-29"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Mohan Bhil",
+            "Anjali Nair",
+            "Zoya Shaikh"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/results?minAge=9&from=2024-03-01"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Pema Lhamo",
+            "Ratan Mahato"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/results?minAge=18"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ],
+      "files": {
+        "results.js": "export const results = [\n  { athlete: \"Pema Lhamo\", event: \"High jump\", age: 11, points: 3, date: \"2024-03-01\" },\n  { athlete: \"Mohan Bhil\", event: \"Javelin\", age: 17, points: 0, date: \"2024-02-29\" },\n  { athlete: \"Anjali Nair\", event: \"High jump\", age: 16, points: 9, date: \"2024-02-29\" },\n  { athlete: \"Zoya Shaikh\", event: \"Javelin\", age: 16, points: 4, date: \"2024-02-28\" },\n  { athlete: \"Ratan Mahato\", event: \"200 m\", age: 9, points: 0, date: \"2024-03-02\" },\n];\n"
+      }
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-athlete-entry-form",
+    "web-coach-contact-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Results board me search",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Query me sab kuch text hota hai, aur ek naam do baar aaye to texts ki list. Kuch ajeeb addresses ke liye query print karo aur dekho ki asal me kya milta hai.",
+        "Pehle text ko dekho, aur sahi ho tabhi use number banao. Ulta karoge to khaali text bina kisi shikayat ke number ban jaata hai. Aur \"bheja nahi gaya\" aur \"0 hai\" ek baat nahi hai.",
+        "Number yaani ek ya zyada digits ka text, jo is check ke baad number banta hai. Date bhi text hi hai: calendar ke asli din ke liye library me ready check hai. Har parameter ko optional rakho, aur filter me poocho ki wo undefined hai ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

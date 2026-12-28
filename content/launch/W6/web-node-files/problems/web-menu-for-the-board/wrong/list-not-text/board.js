@@ -1,0 +1,10 @@
+import { readFile, writeFile } from "node:fs/promises";
+
+const [from, to] = process.argv.slice(2);
+
+const menu = await readFile(from, "utf8");
+const lines = menu.split("\n").filter((line) => line !== "");
+const dishes = lines.map((line) => line.replace(", ", ": ₹"));
+
+await writeFile(to, ["Tonight at the mess", ...dishes]);
+console.log(`Dishes on the board: ${dishes.length}`);

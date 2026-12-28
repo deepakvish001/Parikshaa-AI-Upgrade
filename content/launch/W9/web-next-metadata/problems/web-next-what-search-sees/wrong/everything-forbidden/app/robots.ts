@@ -1,0 +1,6 @@
+import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/camps";
+
+export default function robots(): MetadataRoute.Robots {
+  return { rules: { userAgent: "*", disallow: "/" }, sitemap: `${SITE}/sitemap.xml` };
+}

@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-laundry-old-scale",
+  "version": 1,
+  "title": "The laundry's old scale",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "promises"
+    ],
+    "patterns": [
+      "callback-to-promise"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, scale, files, checks and editorial; only the common task of putting a callback into a promise is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Promises and await",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Start with scale.js. The return inside the callback gives the weight to the old scale, not to you. What does weighBag itself return today?",
+    "Let weighBag return a new promise at once, and call the scale inside it. In the callback decide by the error: one way when it is there, the other when it is null.",
+    "In desk.js wait for the weight in a try and print it; in the catch write the line on standard error and set the exit code; put the switching off in a finally."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "desk.js",
+    "start": "node desk.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "scale.js",
+        "content": {
+          "$file": "start/scale.js"
+        }
+      },
+      {
+        "path": "desk.js",
+        "content": {
+          "$file": "start/desk.js"
+        }
+      },
+      {
+        "path": "old-scale.js",
+        "content": {
+          "$file": "start/old-scale.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bags.js",
+        "content": {
+          "$file": "start/bags.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "scale.js",
+      "content": {
+        "$file": "reference/scale.js"
+      }
+    },
+    {
+      "path": "desk.js",
+      "content": {
+        "$file": "reference/desk.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "error-swallowed",
+      "why": "Prints the error inside weighBag and then resolves, so every other caller is told that all went well.",
+      "files": [
+        {
+          "path": "scale.js",
+          "content": {
+            "$file": "wrong/error-swallowed/scale.js"
+          }
+        },
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/error-swallowed/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "throw-in-callback",
+      "why": "Throws inside the callback, where no try can catch it, so the program crashes with the scale still on.",
+      "files": [
+        {
+          "path": "scale.js",
+          "content": {
+            "$file": "wrong/throw-in-callback/scale.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-no-weight",
+      "why": "Decides by the weight instead of the error, so an empty bag of 0 kg becomes a failure.",
+      "files": [
+        {
+          "path": "scale.js",
+          "content": {
+            "$file": "wrong/zero-is-no-weight/scale.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "off-after-success",
+      "why": "Switches the scale off only after a good weighing, so it stays on after a failure.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/off-after-success/desk.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "bag-a12",
+      "hidden": false,
+      "title": {
+        "en": "The weight of A-12",
+        "hg": "A-12 ka wazan"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "A-12"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "A-12: 4.5 kg\nScale switched off"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "no-such-bag",
+      "hidden": false,
+      "title": {
+        "en": "A bag that is not there",
+        "hg": "Jo bag hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "D-40"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "D-40: no such bag",
+          "say": {
+            "en": "Standard error must hold one plain line and nothing else: D-40: no such bag",
+            "hg": "Standard error par sirf ek seedhi line honi chahiye: D-40: no such bag"
+          }
+        },
+        {
+          "expect": "output",
+          "is": "Scale switched off",
+          "say": {
+            "en": "After the failure, standard output must hold only the line of switchOff().",
+            "hg": "Fail hone ke baad standard output par sirf switchOff() ki line honi chahiye."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "too-heavy",
+      "hidden": false,
+      "title": {
+        "en": "A bag that is too heavy",
+        "hg": "Bahut bhaari bag"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "C-21"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "C-21: too heavy for the scale"
+        },
+        {
+          "expect": "output",
+          "is": "Scale switched off"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "next-shelf",
+      "hidden": true,
+      "title": {
+        "en": "Other bags on the shelf",
+        "hg": "Shelf par doosre bags"
+      },
+      "files": {
+        "bags.js": "export const bags = {\n  \"B-15\": 0,\n  \"D-02\": 10,\n  \"D-31\": 10.5,\n  \"C-08\": 3.2,\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "B-15"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "B-15: 0 kg\nScale switched off"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "D-31"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "D-31: too heavy for the scale"
+        },
+        {
+          "expect": "output",
+          "is": "Scale switched off"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "do": "run",
+          "args": [
+            "D-02"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "D-02: 10 kg\nScale switched off"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "other-program",
+      "hidden": true,
+      "title": {
+        "en": "Another program uses your weighBag",
+        "hg": "Ek aur program tumhara weighBag use karta hai"
+      },
+      "files": {
+        "bags.js": "export const bags = {\n  \"B-15\": 0,\n  \"D-02\": 10,\n  \"D-31\": 10.5,\n  \"C-08\": 3.2,\n};\n",
+        "desk.js": "import { switchOff } from \"./old-scale.js\";\nimport { weighBag } from \"./scale.js\";\n\nfor (const bag of process.argv.slice(2)) {\n  try {\n    const kg = await weighBag(bag);\n    console.log(`${bag} is washed: ${kg} kg`);\n  } catch (error) {\n    console.log(`${bag} is sent back: ${error.message}`);\n  }\n}\nswitchOff();\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "C-08",
+            "A-12",
+            "D-02"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "C-08 is washed: 3.2 kg\nA-12 is sent back: no such bag\nD-02 is washed: 10 kg\nScale switched off",
+          "say": {
+            "en": "Another program called your weighBag for three bags, and A-12 is not on its shelf. The promise for that bag must fail with the scale's own error; the other two must give their weights.",
+            "hg": "Ek aur program ne tumhare weighBag ko teen bags ke liye call kiya, aur A-12 uski shelf par nahi hai. Us bag ka promise scale ke apne error ke saath fail hona chahiye; baaki do ko apna wazan dena chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "",
+          "say": {
+            "en": "weighBag itself must print nothing.",
+            "hg": "weighBag ko khud kuch print nahi karna hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-cans-left-tonight",
+    "web-office-printer-busy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Laundry ka purana scale",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "scale.js se shuru karo. Callback ke andar ka return wazan ko purane scale ko deta hai, tumhe nahi. Abhi weighBag khud kya return karta hai?",
+        "weighBag turant ek naya promise return kare, aur scale ko usi ke andar call karo. Callback me faisla error se karo: error hai to ek raasta, null hai to doosra.",
+        "desk.js me try ke andar wazan ka intezaar karo aur use print karo; catch me standard error par line likho aur exit code set karo; scale band karna finally me rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

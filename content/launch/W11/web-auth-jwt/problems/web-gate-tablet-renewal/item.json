@@ -1,0 +1,1690 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gate-tablet-renewal",
+  "version": 1,
+  "title": "The gate tablet that stays signed in",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "login",
+      "jwt",
+      "concurrency"
+    ],
+    "patterns": [
+      "refresh-token-rotation",
+      "reuse-ends-the-family",
+      "compare-and-set"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tokens: JWT",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The guard and the thief hold the same text, and you cannot tell them apart. What will happen sooner or later if every token works only once?",
+    "Keep a row for each token with its hash, its family and whether it is spent, and keep the spent ones. Then look at `change` in `store.js`: it can ask and write in one step, and it says how many rows it found.",
+    "In `renew`: find the row, insert the next token into the same family, then `await change({ hash, spent: false }, { spent: true })`. If that gives 1, return the next token. If it gives 0, remove all rows of the family and return `null`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser",
+      "jsonwebtoken"
+    ],
+    "env": {
+      "PASS_SECRET": "example-only-not-a-real-secret"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "families.js",
+        "content": {
+          "$file": "start/families.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pass.js",
+        "content": {
+          "$file": "start/pass.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "guards.js",
+        "content": {
+          "$file": "start/guards.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "families.js",
+      "content": {
+        "$file": "reference/families.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "family-lives-on",
+      "why": "Refuses the spent token and does nothing more, so a thief who renewed first keeps the newest one.",
+      "files": [
+        {
+          "path": "families.js",
+          "content": {
+            "$file": "wrong/family-lives-on/families.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ends-every-login",
+      "why": "Ends all logins of the guard when one old token comes back.",
+      "files": [
+        {
+          "path": "families.js",
+          "content": {
+            "$file": "wrong/ends-every-login/families.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "look-then-write",
+      "why": "Looks whether the token is spent and writes it afterwards, so two at the same moment both get a next one.",
+      "files": [
+        {
+          "path": "families.js",
+          "content": {
+            "$file": "wrong/look-then-write/families.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-one-survives",
+      "why": "Spends the old token before the next one is in the store. The family ends in between, and the next one outlives it.",
+      "files": [
+        {
+          "path": "families.js",
+          "content": {
+            "$file": "wrong/new-one-survives/families.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-long-shift",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "The tablet through a long shift",
+        "hg": "Lambi shift me tablet"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "guard": "Lobsang",
+            "inside": [
+              "Electrician, C-404",
+              "Two cousins, A-019"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 10
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is the newest token of its family and it was refused.",
+            "hg": "Yeh apni family ka sabse naya token hai, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "guard": "Lobsang",
+            "inside": [
+              "Electrician, C-404",
+              "Two cousins, A-019"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 300
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is the newest token of its family and it was refused.",
+            "hg": "Yeh apni family ka sabse naya token hai, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "guard": "Lobsang",
+            "inside": [
+              "Electrician, C-404",
+              "Two cousins, A-019"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 300
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is the newest token of its family and it was refused.",
+            "hg": "Yeh apni family ka sabse naya token hai, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "a-copied-token",
+      "hidden": false,
+      "title": {
+        "en": "Two people hold the same token",
+        "hg": "Ek hi token do logon ke paas"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "copied": "header:set-cookie",
+            "copiedLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{copied}}"
+          },
+          "save": {
+            "thief": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{copied}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This long token was used before. It must work only once.",
+            "hg": "Yeh long token pehle use ho chuka hai. Use sirf ek baar chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{thief}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A spent token came back, so two people hold tokens of this family. Its newest one still works, and it may be the thief's.",
+            "hg": "Ek spent token wapas aaya, yaani is family ke tokens do logon ke paas hain. Sabse naya ab bhi chal raha hai, aur wo chor ka ho sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "again": "header:set-cookie",
+            "againLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{again}}"
+          },
+          "save": {
+            "next": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{next}}"
+          },
+          "save": {
+            "last": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is the newest token of its family and it was refused.",
+            "hg": "Yeh apni family ka sabse naya token hai, phir bhi mana ho gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-other-logins",
+      "hidden": false,
+      "title": {
+        "en": "One family ends, the others live",
+        "hg": "Ek family khatam, baaki chalti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "gate": "header:set-cookie",
+            "gateLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "office": "header:set-cookie",
+            "officeLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-11",
+            "password": "eight umbrellas in a row"
+          },
+          "save": {
+            "parvathi": "header:set-cookie",
+            "parvathiLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{gate}}"
+          },
+          "save": {
+            "gate2": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{gate}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This long token was used before. It must work only once.",
+            "hg": "Yeh long token pehle use ho chuka hai. Use sirf ek baar chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{gate2}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A spent token came back, so two people hold tokens of this family. Its newest one still works, and it may be the thief's.",
+            "hg": "Ek spent token wapas aaya, yaani is family ke tokens do logon ke paas hain. Sabse naya ab bhi chal raha hai, aur wo chor ka ho sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{office}}"
+          },
+          "save": {
+            "office2": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This login did nothing wrong. Only the family of the spent token ends.",
+            "hg": "Is login ne kuch galat nahi kiya. Sirf spent token wali family khatam hoti hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{parvathi}}"
+          },
+          "save": {
+            "parvathi2": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This login did nothing wrong. Only the family of the spent token ends.",
+            "hg": "Is login ne kuch galat nahi kiya. Sirf spent token wali family khatam hoti hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "renewal=a-text-that-nobody-gave"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{office2}}"
+          },
+          "save": {
+            "office3": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This login did nothing wrong. Only the family of the spent token ends.",
+            "hg": "Is login ne kuch galat nahi kiya. Sirf spent token wali family khatam hoti hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "logging-out",
+      "hidden": false,
+      "title": {
+        "en": "After logout the pass lives out its ten minutes",
+        "hg": "Logout ke baad pass apne das minute poore karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-11",
+            "password": "eight umbrellas in a row"
+          },
+          "save": {
+            "other": "header:set-cookie",
+            "otherLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-11",
+            "password": "eight umbrellas in a row"
+          },
+          "save": {
+            "mine": "header:set-cookie",
+            "mineLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew/logout",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Somebody logged out at that very moment. No token of the family may work after it.",
+            "hg": "Theek usi pal kisi ne logout kiya. Uske baad family ka koi token nahi chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A pass that is out cannot be called back. It opens until its end.",
+            "hg": "Diya hua pass wapas nahi bulaya ja sakta. Wo apne end tak kholta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "guard": "Parvathi",
+            "inside": [
+              "Electrician, C-404",
+              "Two cousins, A-019"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 10
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew/logout"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{other}}"
+          },
+          "save": {
+            "other2": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This login did nothing wrong. Only the family of the spent token ends.",
+            "hg": "Is login ne kuch galat nahi kiya. Sirf spent token wali family khatam hoti hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-the-same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Twice at the same moment, and a logout in between",
+        "hg": "Ek hi pal me do baar, aur beech me logout"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "one": "header:set-cookie",
+            "oneLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "calm": "header:set-cookie",
+            "calmLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/renew",
+              "headers": {
+                "cookie": "{{one}}"
+              },
+              "save": {
+                "a": "header:set-cookie"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/renew",
+              "headers": {
+                "cookie": "{{one}}"
+              },
+              "save": {
+                "b": "header:set-cookie"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1,
+          "say": {
+            "en": "Two renewals with one token at the same moment. One should get 200 and the other 401.",
+            "hg": "Ek hi token se ek hi pal me do renewals. Ek ko 200 milna chahiye aur doosre ko 401."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "times": 1,
+          "say": {
+            "en": "Two renewals with one token at the same moment. One should get 200 and the other 401.",
+            "hg": "Ek hi token se ek hi pal me do renewals. Ek ko 200 milna chahiye aur doosre ko 401."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "After two renewals with one token the family is over, and the token that was just given out must be dead too. It still works.",
+            "hg": "Ek token se do renewals ke baad family khatam hai, aur abhi-abhi diya gaya token bhi band hona chahiye. Wo ab bhi chal raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{b}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "After two renewals with one token the family is over, and the token that was just given out must be dead too. It still works.",
+            "hg": "Ek token se do renewals ke baad family khatam hai, aur abhi-abhi diya gaya token bhi band hona chahiye. Wo ab bhi chal raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{one}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "After two renewals with one token the family is over, and the token that was just given out must be dead too. It still works.",
+            "hg": "Ek token se do renewals ke baad family khatam hai, aur abhi-abhi diya gaya token bhi band hona chahiye. Wo ab bhi chal raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-11",
+            "password": "eight umbrellas in a row"
+          },
+          "save": {
+            "two": "header:set-cookie",
+            "twoLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/renew",
+              "headers": {
+                "cookie": "{{two}}"
+              },
+              "save": {
+                "c": "header:set-cookie"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/renew/logout",
+              "headers": {
+                "cookie": "{{two}}"
+              },
+              "save": {
+                "d": "header:set-cookie"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "of": 0,
+          "oneOf": [
+            200,
+            401
+          ]
+        },
+        {
+          "expect": "status",
+          "of": 1,
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{c}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Somebody logged out at that very moment. No token of the family may work after it.",
+            "hg": "Theek usi pal kisi ne logout kiya. Uske baad family ka koi token nahi chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{two}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Somebody logged out at that very moment. No token of the family may work after it.",
+            "hg": "Theek usi pal kisi ne logout kiya. Uske baad family ka koi token nahi chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{calm}}"
+          },
+          "save": {
+            "calm2": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This login did nothing wrong. Only the family of the spent token ends.",
+            "hg": "Is login ne kuch galat nahi kiya. Sirf spent token wali family khatam hoti hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "an-old-one-comes-back",
+      "hidden": true,
+      "title": {
+        "en": "A token from many renewals ago",
+        "hg": "Kai renewals pehle ka token"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-11",
+            "password": "eight umbrellas in a row"
+          },
+          "save": {
+            "first": "header:set-cookie",
+            "firstLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{first}}"
+          },
+          "save": {
+            "second": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{second}}"
+          },
+          "save": {
+            "third": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is the newest token of its family and it was refused.",
+            "hg": "Yeh apni family ka sabse naya token hai, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{third}}"
+          },
+          "save": {
+            "fourth": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is the newest token of its family and it was refused.",
+            "hg": "Yeh apni family ka sabse naya token hai, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{first}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This long token was used before. It must work only once.",
+            "hg": "Yeh long token pehle use ho chuka hai. Use sirf ek baar chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{fourth}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A spent token came back, so two people hold tokens of this family. Its newest one still works, and it may be the thief's.",
+            "hg": "Ek spent token wapas aaya, yaani is family ke tokens do logon ke paas hain. Sabse naya ab bhi chal raha hai, aur wo chor ka ho sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "old": "header:set-cookie",
+            "oldLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{old}}"
+          },
+          "save": {
+            "new": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew/logout",
+          "headers": {
+            "cookie": "{{old}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{new}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Logout came with a spent token of this family. It ends the family all the same.",
+            "hg": "Logout is family ke spent token ke saath aaya. Family phir bhi khatam hoti hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fourteen-days",
+      "hidden": true,
+      "title": {
+        "en": "One minute before 14 days, and 14 days",
+        "hg": "14 din se ek minute pehle, aur theek 14 din"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "a": "header:set-cookie",
+            "aLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-11",
+            "password": "eight umbrellas in a row"
+          },
+          "save": {
+            "p": "header:set-cookie",
+            "pLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 20159
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{a}}"
+          },
+          "save": {
+            "b": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is the newest token of its family and it was refused.",
+            "hg": "Yeh apni family ka sabse naya token hai, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{p}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This token is 14 days old, so it is over.",
+            "hg": "Yeh token 14 din purana hai, yaani khatam."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 20158
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{b}}"
+          },
+          "save": {
+            "c": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Each token has 14 days of its own, from the moment it was given.",
+            "hg": "Har token ke apne 14 din hain, jis pal wo diya gaya tab se."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 20160
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{c}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This token is 14 days old, so it is over.",
+            "hg": "Yeh token 14 din purana hai, yaani khatam."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-11",
+            "password": "eight umbrellas in a row"
+          },
+          "save": {
+            "q": "header:set-cookie",
+            "qLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{q}}"
+          },
+          "save": {
+            "r": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "a-copy-of-the-store",
+      "hidden": true,
+      "title": {
+        "en": "What the store holds, and a restart",
+        "hg": "Store me kya hai, aur ek restart"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-07",
+            "password": "a red kettle on the stove"
+          },
+          "save": {
+            "z": "header:set-cookie",
+            "zLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-11",
+            "password": "eight umbrellas in a row"
+          },
+          "save": {
+            "a": "header:set-cookie",
+            "aLong": "cookie:renewal",
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{zLong}}",
+            "other": "{{aLong}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "The long tokens of two logins are the same in half of their places or more. That is not random: one can be worked out from the other.",
+            "hg": "Do logins ke long tokens aadhi ya usse zyada jagahon par ek jaise hain. Yeh random nahi hai: ek se doosra nikaala ja sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/store",
+          "headers": {
+            "cookie": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.holdsIt",
+          "is": false,
+          "say": {
+            "en": "The long token, or a piece of it, is written in the store. A copy of the store opens the gate.",
+            "hg": "Long token ya uska tukda store me likha hai. Store ki copy se gate khul jaayega."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.empty",
+          "is": false,
+          "say": {
+            "en": "Nothing was written into the store.",
+            "hg": "Store me kuch likha hi nahi gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{a}}"
+          },
+          "save": {
+            "b": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/practice/store",
+          "headers": {
+            "cookie": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.holdsIt",
+          "is": false,
+          "say": {
+            "en": "The long token, or a piece of it, is written in the store. A copy of the store opens the gate.",
+            "hg": "Long token ya uska tukda store me likha hai. Store ki copy se gate khul jaayega."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/store",
+          "headers": {
+            "cookie": "{{b}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.holdsIt",
+          "is": false,
+          "say": {
+            "en": "The long token, or a piece of it, is written in the store. A copy of the store opens the gate.",
+            "hg": "Long token ya uska tukda store me likha hai. Store ki copy se gate khul jaayega."
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{b}}"
+          },
+          "save": {
+            "c": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "After a restart the family is unknown. Is everything kept in store.js?",
+            "hg": "Restart ke baad family anjaan hai. Kya sab kuch store.js me rakha hai?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This long token was used before. It must work only once.",
+            "hg": "Yeh long token pehle use ho chuka hai. Use sirf ek baar chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/renew",
+          "headers": {
+            "cookie": "{{c}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A spent token came back, so two people hold tokens of this family. Its newest one still works, and it may be the thief's.",
+            "hg": "Ek spent token wapas aaya, yaani is family ke tokens do logon ke paas hain. Sabse naya ab bhi chal raha hai, aur wo chor ka ho sakta hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate ka tablet jo signed in rehta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Guard aur chor ke paas ek hi text hai, aur aap unme fark nahi kar sakte. Agar har token sirf ek baar chale, to kabhi na kabhi kya hoga?",
+        "Har token ki ek row rakho jisme uska hash, uski family aur wo spent hai ya nahi yeh likha ho, aur spent rows ko bhi rakho. Phir `store.js` me `change` dekho: wo ek hi kadam me pooch bhi sakta hai aur likh bhi, aur batata hai ki kitni rows mili.",
+        "`renew` me: row dhoondho, agla token usi family me insert karo, phir `await change({ hash, spent: false }, { spent: true })`. 1 mile to agla token do. 0 mile to family ki saari rows remove karo aur `null` do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

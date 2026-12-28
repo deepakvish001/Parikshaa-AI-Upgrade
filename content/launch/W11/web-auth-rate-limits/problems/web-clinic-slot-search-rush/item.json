@@ -1,0 +1,1136 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-slot-search-rush",
+  "version": 1,
+  "title": "The slot search rush",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "rate-limit",
+      "fixed-window"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a fixed window rate limit is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Rate limits",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For each partner you need to remember two things: which minute it is, and how many searches came in it. What kind of object finds something quickly by a name?",
+    "All moments of one clock minute give the same whole number when you divide the milliseconds by a minute's length and drop the rest. If the number you stored is another one, the old count is over.",
+    "Look before you add: with five already used, answer 429. The next minute begins at the present number plus one, times a minute's length; from there to now are the milliseconds to wait. Turn them into seconds and round up."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "limiter.js",
+        "content": {
+          "$file": "start/limiter.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "who.js",
+        "content": {
+          "$file": "start/who.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "slots.js",
+        "content": {
+          "$file": "start/slots.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "limiter.js",
+      "content": {
+        "$file": "reference/limiter.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-for-all",
+      "why": "Keeps one counter for everybody, so a noisy partner locks out the others.",
+      "files": [
+        {
+          "path": "limiter.js",
+          "content": {
+            "$file": "wrong/one-for-all/limiter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-sixty",
+      "why": "Always answers Retry-After: 60, however little of the minute is left.",
+      "files": [
+        {
+          "path": "limiter.js",
+          "content": {
+            "$file": "wrong/always-sixty/limiter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "computer-clock",
+      "why": "Takes the minute from Date.now(), so the clock it was given has no effect.",
+      "files": [
+        {
+          "path": "limiter.js",
+          "content": {
+            "$file": "wrong/computer-clock/limiter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "from-first-search",
+      "why": "Lets the minute begin with the partner's first search instead of on the clock.",
+      "files": [
+        {
+          "path": "limiter.js",
+          "content": {
+            "$file": "wrong/from-first-search/limiter.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sixth-is-refused",
+      "hidden": false,
+      "title": {
+        "en": "Five searches pass, the sixth waits",
+        "hg": "Paanch searches chalti hain, chhathi rukti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 20
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "40"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "others-go-on",
+      "hidden": false,
+      "title": {
+        "en": "One noisy partner does not stop the others",
+        "hg": "Ek shor karne wala partner baakiyon ko nahi rokta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "The reception tablet has a limit of 5 too.",
+            "hg": "Reception ke tablet ki limit bhi 5 hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-minute",
+      "hidden": false,
+      "title": {
+        "en": "The next minute begins at 0 again",
+        "hg": "Agla minute phir 0 se shuru"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 59
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        }
+      ]
+    },
+    {
+      "id": "minute-of-the-clock",
+      "hidden": true,
+      "title": {
+        "en": "The minute is the clock's, not the caller's",
+        "hg": "Minute ghadi ka hai, caller ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 45
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 15
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key tablet-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        }
+      ]
+    },
+    {
+      "id": "half-a-second",
+      "hidden": true,
+      "title": {
+        "en": "Half a second left is rounded up to 1",
+        "hg": "Aadha second bacha ho to 1 kaha jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 107.4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "13"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 12.1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "1"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 0.5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "refused-ones-are-forgotten",
+      "hidden": true,
+      "title": {
+        "en": "Many refused searches do not touch the next minute",
+        "hg": "Mana hui searches agle minute ko nahi chhootin"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "authorization": "Key shanti-41"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 185
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key shanti-41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "authorization": "Key jeevan-77"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-report-copies"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Slot search ki bheed",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har partner ke liye do cheezein yaad rakhni hain: kaun sa minute hai, aur usme kitni searches aayi. Naam se jaldi dhoondhne ke liye kaun sa object achha hai?",
+        "Ek clock minute ke saare pal ek hi poora number dete hain, jab milliseconds ko minute ki lambai se divide karke baaki chhod do. Rakha hua number alag hai, to purani ginti khatam.",
+        "Jodne se pehle dekho: paanch ho chuki hain to 429 do. Agla minute wahan shuru hota hai jahan abhi ka number plus ek, guna minute ki lambai; wahan se abhi tak ke milliseconds rukna hai. Unhe seconds me badlo aur upar round karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

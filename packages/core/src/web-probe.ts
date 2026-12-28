@@ -11,6 +11,15 @@
  * `webProbe` is sent as text (`webProbeSource`), so it must stay whole: no import, no name from outside its body.
  */
 
+/** What `webProbe` keeps of a script's hand between two deeds. */
+interface Hand {
+  at: Element | null;
+  /** Each parent up from it, with what stood after. */
+  trail: (readonly [parent: Node, next: Node | null])[];
+  free: boolean;
+  heard: boolean;
+}
+
 /** Which element: a CSS selector, a role with its accessible name, or a field by its label; `text` and `nth` narrow it. */
 export interface WebTarget {
   readonly css?: string;
@@ -147,6 +156,8 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
     }
     return true;
   };
+  /** Whether the keyboard can stop at it: rendered, though it may be transparent, as a link that shows itself only with the focus is. */
+  const rendered = (el: Element): boolean => el.checkVisibility({ visibilityProperty: true });
   const find = (on: WebTarget): Element[] => {
     const base = on.css !== undefined ? on.css : on.label !== undefined ? "input, select, textarea" : "body *";
     let all = [...document.querySelectorAll(base)];
@@ -194,6 +205,15 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
     if (!visible(el)) return { kind: "error", why: "hidden", detail: describe(el) };
     if (el.matches(":disabled")) return { kind: "error", why: "disabled", detail: describe(el) };
     return el;
+  };
+  /** An element's middle on the screen, what a pointer would meet there, and what is in its way if anything is. */
+  const middleOf = (el: Element): { readonly x: number; readonly y: number; readonly top: Element | null; readonly covered: string | null } => {
+    const box = el.getBoundingClientRect();
+    const x = Math.min(Math.max(box.left + box.width / 2, 0), innerWidth - 1);
+    const y = Math.min(Math.max(box.top + box.height / 2, 0), innerHeight - 1);
+    const top = document.elementFromPoint(x, y);
+    const reaches = top === null || el.contains(top) || top.contains(el) || [...((el as HTMLInputElement).labels ?? [])].some((l) => l.contains(top));
+    return { x, y, top, covered: reaches ? null : describe(top) };
   };
   const setValue = (el: HTMLInputElement, value: string): void => {
     // Past a value setter a framework or the page put on the element itself.
@@ -254,7 +274,7 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
     if (at.tagName !== "INPUT" && at.tagName !== "TEXTAREA") return;
     const field = at as HTMLInputElement;
     if (field.type === "radio" && arrow) {
-      const group = ([...document.querySelectorAll("input[type=radio]")] as HTMLInputElement[]).filter((r) => r.name === field.name && r.form === field.form && !r.disabled && visible(r));
+      const group = ([...document.querySelectorAll("input[type=radio]")] as HTMLInputElement[]).filter((r) => r.name === field.name && r.form === field.form && !r.disabled && rendered(r));
       const next = group[(group.indexOf(field) + (key === "ArrowDown" || key === "ArrowRight" ? 1 : -1) + group.length) % group.length];
       if (next === undefined || next === field) return;
       next.focus();
@@ -286,7 +306,7 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
   const focusables = (): HTMLElement[] => {
     const modal = [...document.querySelectorAll("dialog")].filter((d) => d.matches(":modal")).at(-1);
     const all = ([...(modal ?? document).querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]")] as HTMLElement[]).filter((el) => {
-      if (el.tabIndex < 0 || el.matches(":disabled") || el.closest("[inert]") !== null || !visible(el)) return false;
+      if (el.tabIndex < 0 || el.matches(":disabled") || el.closest("[inert]") !== null || !rendered(el)) return false;
       const radio = el as HTMLInputElement;
       if (el.tagName !== "INPUT" || radio.type !== "radio" || radio.name === "") return true;
       const group = ([...document.querySelectorAll("input[type=radio]")] as HTMLInputElement[]).filter((r) => r.name === radio.name && r.form === radio.form && !r.disabled);
@@ -295,12 +315,52 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
     const order = (el: HTMLElement): number => (el.tabIndex > 0 ? el.tabIndex : Infinity);
     return all.map((el, i) => ({ el, i })).sort((x, y) => (order(x.el) === order(y.el) ? x.i - y.i : order(x.el) - order(y.el))).map((x) => x.el);
   };
+  /**
+   * What a browser remembers between two keys and a script does not: where the focus last was, so that Tab goes on from
+   * there though the element has been hidden or taken away; and whether anything was done since the last Escape, for a
+   * second one in a row closes a dialog whatever the page says.
+   */
+  const hand = ((globalThis as unknown as { __parikshaaHand?: Hand }).__parikshaaHand ??= { at: null, trail: [], free: false, heard: false });
+  const remember = (el: Element | null): void => {
+    if (el === null || el === document.body || el === document.documentElement) return;
+    hand.at = el;
+    hand.trail = [];
+    for (let at: Node = el; at.parentNode !== null; at = at.parentNode) hand.trail.push([at.parentNode, at.nextSibling]);
+  };
+  if (input.op === "act") {
+    if (!hand.heard) document.addEventListener("focusin", (event) => event.target instanceof Element && remember(event.target), true);
+    hand.heard = true;
+    remember(document.activeElement);
+  }
+  /** Where Tab goes from here. */
+  const nextStop = (back: boolean): HTMLElement | undefined => {
+    const all = focusables();
+    const active = document.activeElement;
+    const from = active !== null && active !== document.body ? active : hand.at;
+    const i = from === null ? -1 : all.indexOf(from as HTMLElement);
+    if (i >= 0) return all[(i + (back ? -1 : 1) + all.length) % all.length];
+    let is = (_el: Element): boolean => false;
+    if (from?.isConnected === true) is = (el) => (from.compareDocumentPosition(el) & (back ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING)) !== 0;
+    else {
+      // It was taken away: the place it left, by what still stands around it.
+      const left = hand.trail.find(([parent, next]) => parent.isConnected && (next === null || next.parentNode === parent));
+      if (left !== undefined) {
+        const place = document.createRange();
+        if (left[1] === null) place.setStart(left[0], left[0].childNodes.length);
+        else place.setStartBefore(left[1]);
+        is = (el) => (place.comparePoint(el, 0) >= 0) !== back;
+      }
+    }
+    const those = all.filter((el) => el.tabIndex === 0 && is(el));
+    return (back ? those.at(-1) : those[0]) ?? (back ? all.at(-1) : all[0]);
+  };
   /** Focus as a pointer gives it (`byHand`), which shows no ring on a button, or as the keyboard does. */
   const focusFrom = (el: Element, byHand = false): void => {
     for (let at: Element | null = el; at !== null; at = at.parentElement) {
       if (at.matches("a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]") && !at.matches(":disabled")) return (at as HTMLElement).focus(byHand ? ({ focusVisible: at.matches("input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file]), textarea, [contenteditable]") } as FocusOptions) : undefined);
     }
     (document.activeElement as HTMLElement | null)?.blur?.();
+    remember(el);
   };
 
   try {
@@ -351,12 +411,8 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
       case "point": {
         const el = target(input.on);
         if (!(el instanceof Element)) return el;
-        const box = el.getBoundingClientRect();
-        const x = Math.min(Math.max(box.left + box.width / 2, 0), innerWidth - 1);
-        const y = Math.min(Math.max(box.top + box.height / 2, 0), innerHeight - 1);
-        const top = document.elementFromPoint(x, y);
-        const reaches = top === null || el.contains(top) || top.contains(el) || [...((el as HTMLInputElement).labels ?? [])].some((l) => l.contains(top));
-        return { kind: "point", x, y, covered: reaches ? null : describe(top) };
+        const { x, y, covered } = middleOf(el);
+        return { kind: "point", x, y, covered };
       }
       case "place": {
         const el = one(input.on);
@@ -399,14 +455,17 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
           const [mod, plain] = key.startsWith("Shift+") ? [true, key.slice(6)] : [false, key];
           const code = plain === "Space" ? " " : plain;
           const go = at.dispatchEvent(new KeyboardEvent("keydown", { key: code, bubbles: true, cancelable: true, composed: true, shiftKey: mod }));
+          if (["Tab", "Enter", "Space"].includes(plain) || (plain !== "Escape" && isField(at))) hand.free = true;
           if (go && plain === "Tab") {
-            const all = focusables();
-            const i = all.indexOf(at);
-            all[(i + (mod ? -1 : 1) + all.length) % Math.max(all.length, 1)]?.focus();
+            nextStop(mod)?.focus();
           } else if (go && plain === "Escape") {
             // What a browser does for a real key: the top modal dialog is asked, then closed.
             const modal = [...document.querySelectorAll("dialog")].filter((d) => d.matches(":modal")).at(-1);
-            if (modal?.dispatchEvent(new Event("cancel", { cancelable: true })) === true) modal.close();
+            if (modal !== undefined) {
+              const goes = modal.dispatchEvent(new Event("cancel", { cancelable: hand.free }));
+              hand.free = false;
+              if (goes) modal.close("");
+            }
           } else if (go && (plain === "Enter" || plain === "Space")) {
             const button = at.matches("button, summary, input[type=submit], input[type=button], input[type=reset]") || (plain === "Enter" && at.matches("a[href]")) || (plain === "Space" && at.matches("input[type=checkbox], input[type=radio]"));
             if (button) at.click();
@@ -424,19 +483,25 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
         if (input.act === "focus") focusFrom(el);
         else if (input.act === "hover") for (const type of ["pointerover", "pointerenter", "mouseover", "mouseenter", "pointermove", "mousemove"]) mouse(el, type);
         else if (input.act === "click" || input.act === "dblclick") {
+          // As on the judge: what is in the way is told, and else the click is for whatever stands there (an icon in a button; what holds an `inert` one).
+          const { top, covered } = middleOf(el);
+          if (covered !== null) return { kind: "error", why: "hidden", detail: covered };
+          const at = top ?? el;
+          hand.free = true;
           for (let n = 1; n <= (input.act === "dblclick" ? 2 : 1); n++) {
-            mouse(el, "pointerdown", n);
-            if (mouse(el, "mousedown", n)) focusFrom(el, true);
-            mouse(el, "pointerup", n);
-            mouse(el, "mouseup", n);
-            if (typeof (el as HTMLElement).click === "function") (el as HTMLElement).click();
-            else mouse(el, "click", n);
+            mouse(at, "pointerdown", n);
+            if (mouse(at, "mousedown", n)) focusFrom(at, true);
+            mouse(at, "pointerup", n);
+            mouse(at, "mouseup", n);
+            if (typeof (at as HTMLElement).click === "function") (at as HTMLElement).click();
+            else mouse(at, "click", n);
           }
-          if (input.act === "dblclick") mouse(el, "dblclick", 2);
+          if (input.act === "dblclick") mouse(at, "dblclick", 2);
         } else {
           if (!isField(el) || el.tagName === "SELECT") return { kind: "error", why: "not_field", detail: describe(el) };
           const box = el as HTMLInputElement;
           box.focus();
+          hand.free = true;
           if (/^(date|time|month|week|color|range|datetime-local)$/.test(box.type)) {
             // Chosen, not written: whole.
             setValue(box, input.text ?? "");

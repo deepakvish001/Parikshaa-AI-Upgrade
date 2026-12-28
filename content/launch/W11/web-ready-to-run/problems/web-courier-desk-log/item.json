@@ -1,0 +1,890 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-courier-desk-log",
+  "version": 1,
+  "title": "Which lines are hers?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "deploy"
+    ],
+    "patterns": [
+      "structured-log",
+      "request-id"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; the common idea of JSON logs with a request id is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "A server ready for real people",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "shelf.js only needs something that has info, warn and error. Who could make such a thing for one request alone, and what would it already know?",
+    "Status and time are known when the answer is finished, not when the request comes in. And think of the place of this middleware: which answers are given before your code is reached?",
+    "The lines from shelf.js bring their own secrets, and one of them lies inside another object. JSON.stringify can ask you about every field it writes. And look at everything an address may hold."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "log.js",
+        "content": {
+          "$file": "start/log.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "shelf.js",
+        "content": {
+          "$file": "start/shelf.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "print.js",
+        "content": {
+          "$file": "start/print.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "log.js",
+      "content": {
+        "$file": "reference/log.js"
+      }
+    },
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-id-for-all",
+      "why": "Keeps the id in one variable of the module, so requests that run together share the last one.",
+      "files": [
+        {
+          "path": "log.js",
+          "content": {
+            "$file": "wrong/one-id-for-all/log.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hides-the-top-only",
+      "why": "Hides the secrets of the line itself, but not the token inside another field.",
+      "files": [
+        {
+          "path": "log.js",
+          "content": {
+            "$file": "wrong/hides-the-top-only/log.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "logs-the-whole-address",
+      "why": "Logs the address with what follows the question mark, and the token stands there.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/logs-the-whole-address/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takes-any-id",
+      "why": "Takes over whatever the caller sends as an id.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/takes-any-id/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-request",
+      "hidden": false,
+      "title": {
+        "en": "One login, three lines, one id; then two requests without an id",
+        "hg": "Ek login, teen lines, ek id; phir bina id ki do requests"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-request-id": "desk-7"
+          },
+          "json": {
+            "name": "Farida",
+            "password": "kite-and-string"
+          },
+          "save": {
+            "token": "$.token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-request-id",
+          "is": "desk-7"
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "count": 3,
+          "say": {
+            "en": "log-lines.json should hold 3 lines by now: one JSON object for each thing that happened, each printed once with print.",
+            "hg": "log-lines.json me ab 3 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[*].requestId",
+          "is": [
+            "desk-7",
+            "desk-7",
+            "desk-7"
+          ],
+          "say": {
+            "en": "Not every line of this request holds its id.",
+            "hg": "Is request ki har line me uski id nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "has": [
+            {
+              "message": "login tried",
+              "level": "info",
+              "name": "Farida"
+            },
+            {
+              "message": "shift opened",
+              "level": "info"
+            },
+            {
+              "message": "request",
+              "level": "info",
+              "method": "POST",
+              "path": "/login",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[2].ms",
+          "type": "integer",
+          "min": 0,
+          "max": 4000
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[2].time",
+          "has": "Z"
+        },
+        {
+          "do": "request",
+          "method": "GET",
+          "path": "/slips/P-1",
+          "save": {
+            "first": "header:x-request-id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "GET",
+          "path": "/slips/P-1",
+          "save": {
+            "second": "header:x-request-id"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-request-id",
+          "lacks": "{{first}}",
+          "say": {
+            "en": "Two requests have the same id.",
+            "hg": "Do requests ki id ek hi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "count": 5,
+          "say": {
+            "en": "log-lines.json should hold 5 lines by now: one JSON object for each thing that happened, each printed once with print.",
+            "hg": "log-lines.json me ab 5 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[*].requestId",
+          "is": [
+            "desk-7",
+            "desk-7",
+            "desk-7",
+            "{{first}}",
+            "{{second}}"
+          ],
+          "say": {
+            "en": "A line does not hold the id that its answer gave back in X-Request-Id.",
+            "hg": "Kisi line me wo id nahi hai jo uske jawab ne X-Request-Id me lautayi."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[3]",
+          "has": {
+            "level": "warn",
+            "message": "request",
+            "method": "GET",
+            "path": "/slips/P-1",
+            "status": 401
+          }
+        }
+      ]
+    },
+    {
+      "id": "it-failed",
+      "hidden": false,
+      "title": {
+        "en": "The shelf breaks: why, then the request",
+        "hg": "Shelf toot gayi: pehle kyun, phir request"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-request-id": "desk-1"
+          },
+          "json": {
+            "name": "Farida",
+            "password": "kite-and-string"
+          },
+          "save": {
+            "token": "$.token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels",
+          "headers": {
+            "authorization": "Bearer {{token}}",
+            "x-request-id": "desk-2"
+          },
+          "json": {
+            "to": "Surat",
+            "grams": 45000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "count": 6,
+          "say": {
+            "en": "log-lines.json should hold 6 lines by now: one JSON object for each thing that happened, each printed once with print.",
+            "hg": "log-lines.json me ab 6 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[4]",
+          "has": {
+            "level": "error",
+            "message": "failed",
+            "error": "the shelf broke",
+            "requestId": "desk-2"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[5]",
+          "has": {
+            "level": "error",
+            "message": "request",
+            "path": "/parcels",
+            "status": 500,
+            "requestId": "desk-2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-password",
+      "hidden": false,
+      "title": {
+        "en": "The password is not in the log",
+        "hg": "Password log me nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-request-id": "desk-3"
+          },
+          "json": {
+            "name": "Joseph",
+            "password": "seven-tamarinds"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-request-id": "desk-4"
+          },
+          "json": {
+            "name": "Joseph",
+            "password": "six-tamarinds"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "count": 5,
+          "say": {
+            "en": "log-lines.json should hold 5 lines by now: one JSON object for each thing that happened, each printed once with print.",
+            "hg": "log-lines.json me ab 5 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "has": [
+            {
+              "message": "login tried",
+              "name": "Joseph",
+              "password": "[hidden]"
+            },
+            {
+              "level": "warn",
+              "message": "request",
+              "status": 401,
+              "requestId": "desk-4"
+            }
+          ]
+        },
+        {
+          "expect": "log",
+          "lacks": "tamarinds",
+          "say": {
+            "en": "A password is in the log. Everyone who reads the log can now log in.",
+            "hg": "Log me password hai. Ab log padhne wala har koi login kar sakta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": true,
+      "title": {
+        "en": "Three parcels at the same moment",
+        "hg": "Ek hi pal me teen parcels"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "name": "Farida",
+            "password": "kite-and-string"
+          },
+          "save": {
+            "token": "$.token"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/parcels",
+              "headers": {
+                "authorization": "Bearer {{token}}",
+                "x-request-id": "c-1"
+              },
+              "json": {
+                "to": "Surat",
+                "grams": 900
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/parcels",
+              "headers": {
+                "authorization": "Bearer {{token}}",
+                "x-request-id": "c-2"
+              },
+              "json": {
+                "to": "Rajkot",
+                "grams": 1200
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/parcels",
+              "headers": {
+                "authorization": "Bearer {{token}}",
+                "x-request-id": "c-3"
+              },
+              "json": {
+                "to": "Bhuj",
+                "grams": 31000
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 2
+        },
+        {
+          "expect": "header",
+          "name": "x-request-id",
+          "is": "c-2",
+          "of": 1
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "count": 12,
+          "say": {
+            "en": "log-lines.json should hold 12 lines by now: one JSON object for each thing that happened, each printed once with print.",
+            "hg": "log-lines.json me ab 12 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "has": [
+            {
+              "requestId": "c-1",
+              "message": "parcel weighed",
+              "to": "Surat"
+            },
+            {
+              "requestId": "c-1",
+              "message": "parcel shelved",
+              "to": "Surat"
+            },
+            {
+              "requestId": "c-2",
+              "message": "parcel weighed",
+              "to": "Rajkot"
+            },
+            {
+              "requestId": "c-2",
+              "message": "parcel shelved",
+              "to": "Rajkot"
+            },
+            {
+              "requestId": "c-3",
+              "message": "failed",
+              "error": "the shelf broke"
+            },
+            {
+              "requestId": "c-1",
+              "message": "request",
+              "status": 201
+            },
+            {
+              "requestId": "c-3",
+              "message": "request",
+              "status": 500
+            }
+          ],
+          "say": {
+            "en": "A line written while three requests ran holds the id of another request.",
+            "hg": "Teen requests ke chalte likhi gayi ek line me kisi aur request ki id hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "token",
+      "hidden": true,
+      "title": {
+        "en": "The token is nowhere in the log",
+        "hg": "Token log me kahin nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-request-id": "d-1"
+          },
+          "json": {
+            "name": "Farida",
+            "password": "kite-and-string"
+          },
+          "save": {
+            "token": "$.token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels",
+          "headers": {
+            "authorization": "Bearer {{token}}",
+            "x-request-id": "d-2"
+          },
+          "json": {
+            "to": "Anand",
+            "grams": 400
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "GET",
+          "path": "/slips/{{id}}?token={{token}}",
+          "headers": {
+            "x-request-id": "d-3"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[1].shift",
+          "is": {
+            "name": "Farida",
+            "token": "[hidden]"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "has": {
+            "message": "request",
+            "method": "GET",
+            "path": "/slips/P-1",
+            "status": 200,
+            "requestId": "d-3"
+          },
+          "say": {
+            "en": "The line of GET /slips/P-1 is missing, or its path holds more than /slips/P-1.",
+            "hg": "GET /slips/P-1 ki line nahi hai, ya uske path me /slips/P-1 se zyada kuch hai."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "{{token}}",
+          "say": {
+            "en": "A token is in the log. Whoever reads it can work in Farida's name.",
+            "hg": "Log me token hai. Jo use padhe wo Farida ke naam se kaam kar sakta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-ids",
+      "hidden": true,
+      "title": {
+        "en": "Ids that are not right, and a body that is not JSON",
+        "hg": "Ids jo sahi nahi hain, aur ek body jo JSON nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "GET",
+          "path": "/nowhere",
+          "headers": {
+            "x-request-id": "desk 7"
+          },
+          "save": {
+            "got1": "header:x-request-id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-request-id",
+          "lacks": "desk 7",
+          "say": {
+            "en": "An id that is not right was taken over as it came.",
+            "hg": "Jo id sahi nahi thi wo waisi hi le li gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "GET",
+          "path": "/nowhere",
+          "headers": {
+            "x-request-id": "desk_7"
+          },
+          "save": {
+            "got2": "header:x-request-id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-request-id",
+          "lacks": "desk_7",
+          "say": {
+            "en": "An id that is not right was taken over as it came.",
+            "hg": "Jo id sahi nahi thi wo waisi hi le li gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "GET",
+          "path": "/nowhere",
+          "headers": {
+            "x-request-id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "save": {
+            "got3": "header:x-request-id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-request-id",
+          "lacks": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "say": {
+            "en": "An id that is not right was taken over as it came.",
+            "hg": "Jo id sahi nahi thi wo waisi hi le li gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "GET",
+          "path": "/nowhere",
+          "headers": {
+            "x-request-id": "A9-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-request-id",
+          "is": "A9-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[*].requestId",
+          "is": [
+            "{{got1}}",
+            "{{got2}}",
+            "{{got3}}",
+            "A9-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "say": {
+            "en": "A line does not hold the id that its answer gave back in X-Request-Id.",
+            "hg": "Kisi line me wo id nahi hai jo uske jawab ne X-Request-Id me lautayi."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[3]",
+          "has": {
+            "message": "request",
+            "level": "warn",
+            "path": "/nowhere",
+            "status": 404
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "content-type": "application/json",
+            "x-request-id": "e-1"
+          },
+          "body": "{\"name\": \"Fari"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "x-request-id",
+          "is": "e-1"
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "has": {
+            "message": "request",
+            "level": "warn",
+            "method": "POST",
+            "path": "/login",
+            "status": 400,
+            "requestId": "e-1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-request-id": "e-2"
+          },
+          "json": {
+            "name": "Farida",
+            "password": "kite-and-string"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$",
+          "count": 8,
+          "say": {
+            "en": "log-lines.json should hold 8 lines by now: one JSON object for each thing that happened, each printed once with print.",
+            "hg": "log-lines.json me ab 8 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-branch-office-settings",
+    "web-evening-closing-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Uski lines kaun si hain?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "shelf.js ko bas aisi cheez chahiye jisme info, warn aur error hon. Sirf ek request ke liye aisi cheez kaun bana sakta hai, aur use pehle se kya pata hoga?",
+        "Status aur time jawab khatam hone par pata chalte hain, request aane par nahi. Aur is middleware ki jagah socho: kaun se jawab aapke code tak pahunchne se pehle hi chale jaate hain?",
+        "shelf.js ki lines apne secrets saath laati hain, aur ek secret doosre object ke andar hai. JSON.stringify har likhe jaane wale field ke baare me aapse pooch sakta hai. Aur dekho ki address me kya-kya ho sakta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,557 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-weather-from-the-pass",
+  "version": 1,
+  "title": "The weather from the pass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "errors"
+    ],
+    "patterns": [
+      "error-boundary",
+      "retry",
+      "global-error",
+      "expected-failure"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Loading, streaming and errors",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/weather/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/weather/page.tsx",
+        "content": {
+          "$file": "start/app/weather/page.tsx"
+        }
+      },
+      {
+        "path": "app/weather/error.tsx",
+        "content": {
+          "$file": "start/app/weather/error.tsx"
+        }
+      },
+      {
+        "path": "app/global-error.tsx",
+        "content": {
+          "$file": "start/app/global-error.tsx"
+        }
+      },
+      {
+        "path": "lib/post.ts",
+        "content": {
+          "$file": "start/lib/post.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/route.ts",
+        "content": {
+          "$file": "start/app/desk/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/weather/page.tsx",
+      "content": {
+        "$file": "reference/app/weather/page.tsx"
+      }
+    },
+    {
+      "path": "app/weather/error.tsx",
+      "content": {
+        "$file": "reference/app/weather/error.tsx"
+      }
+    },
+    {
+      "path": "app/global-error.tsx",
+      "content": {
+        "$file": "reference/app/global-error.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-resets",
+      "why": "Clears the error without asking the server again, so the same failed answer is drawn once more.",
+      "files": [
+        {
+          "path": "app/weather/error.tsx",
+          "content": {
+            "$file": "wrong/only-resets/app/weather/error.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-is-an-error",
+      "why": "Throws when the post is closed, so every night visitors read that the line is broken.",
+      "files": [
+        {
+          "path": "app/weather/page.tsx",
+          "content": {
+            "$file": "wrong/closed-is-an-error/app/weather/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "caught-in-the-page",
+      "why": "Catches the broken line in the page and says that the post is closed, which is not true.",
+      "files": [
+        {
+          "path": "app/weather/page.tsx",
+          "content": {
+            "$file": "wrong/caught-in-the-page/app/weather/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-a-client-part",
+      "why": "Leaves out \"use client\": an error boundary has to run in the browser, and the project does not build.",
+      "files": [
+        {
+          "path": "app/weather/error.tsx",
+          "content": {
+            "$file": "wrong/not-a-client-part/app/weather/error.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-way-back",
+      "why": "Says that something is wrong but offers nothing to do about it.",
+      "files": [
+        {
+          "path": "app/global-error.tsx",
+          "content": {
+            "$file": "wrong/no-way-back/app/global-error.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "weather",
+      "hidden": false,
+      "title": {
+        "en": "The post's report is listed",
+        "hg": "Post ki report list me hai"
+      },
+      "path": "/weather",
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Weather at the pass"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Light snow since noon",
+            "Wind from the north",
+            "The path is open"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "line-down",
+      "hidden": false,
+      "title": {
+        "en": "A broken line takes only this page",
+        "hg": "Tooti line sirf ye page leti hai"
+      },
+      "path": "/weather",
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "line": "down"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "The line to the post is down"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "link",
+            "name": "Weather"
+          },
+          "say": {
+            "en": "The club's green bar is gone: the error should be shown inside the layout.",
+            "hg": "Club ki hari patti gayab hai: error layout ke andar dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "main",
+            "text": "Bhuvan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "hidden": false,
+      "title": {
+        "en": "Try again brings the weather once the line is repaired",
+        "hg": "Line theek hone par Try again mausam laata hai"
+      },
+      "path": "/weather",
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "line": "down"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "The line to the post is down"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "line": "up"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Wind from the north"
+          },
+          "say": {
+            "en": "The line is repaired, and Try again still does not bring the weather.",
+            "hg": "Line theek ho gayi, par Try again phir bhi mausam nahi laata."
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "hidden": false,
+      "title": {
+        "en": "A closed post is no error",
+        "hg": "Band post koi error nahi hai"
+      },
+      "path": "/weather",
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "open": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/weather"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Weather at the pass"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "The post opens at 6:00"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main button"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "everywhere",
+      "hidden": true,
+      "title": {
+        "en": "When the layout itself fails, there is still a page",
+        "hg": "Layout hi fail ho jaaye tab bhi ek page hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "board": "fallen"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Our site has a problem"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "html"
+          },
+          "name": "lang",
+          "is": "en"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "board": "up"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Walk with us"
+          }
+        }
+      ]
+    },
+    {
+      "id": "still-down",
+      "hidden": true,
+      "title": {
+        "en": "Trying too early does no harm",
+        "hg": "Bahut jaldi koshish karne se kuch nahi bigadta"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Walk with us"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "line": "down"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Weather"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "The line to the post is down"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "The line to the post is down"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "line": "up",
+            "open": false
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "The post opens at 6:00"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Pagdandi Trekking Club"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Walk with us"
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Sort the three cases first: which one is an answer, which one spoils a single page, which one spoils them all?",
+    "An error file gets props from Next.js. One of them only draws again what is there, another one asks the server again before it draws.",
+    "Leave the broken line uncaught in the page, so that it reaches `error.tsx`. There, call `retry` at the click. `global-error.tsx` works alike, but it brings its own `html` and `body`."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-poster-short-codes",
+    "web-hut-bookings-tonight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pass se mausam ki khabar",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle teeno cases ko alag karo: kaunsa ek jawab hai, kaunsa ek page bigaadta hai, kaunsa sab?",
+        "Error file ko Next.js se props milte hain. Ek sirf wahi phir draw karta hai jo pehle se hai, doosra draw karne se pehle server se phir poochta hai.",
+        "Tooti line ko page me mat pakdo, taaki wo `error.tsx` tak pahunche. Wahan click par `retry` bulao. `global-error.tsx` bhi aise hi chalta hai, par apna `html` aur `body` khud laata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

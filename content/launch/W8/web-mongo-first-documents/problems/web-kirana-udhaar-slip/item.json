@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-udhaar-slip",
+  "version": 1,
+  "title": "Read me the slip number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "node"
+    ],
+    "patterns": [
+      "object-id",
+      "input-check"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own udhaar slips, messages, exit codes, checks and editorial; the common step of turning text into an ObjectId is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "First documents",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The number from the command is text, but the _id in the database is an ObjectId. Text and ObjectId are never equal.",
+    "Before you make an ObjectId, ask whether the text can be one. That gives you the third outcome. The other two come from what the search returns.",
+    "Go through it in this order: not valid, then message and exit code 2. Otherwise search with a new ObjectId. For null, message and exit code 1. Else print, with the paise divided by 100 and two decimals."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "slip.js",
+    "start": "node slip.js",
+    "packages": [
+      "mongodb"
+    ],
+    "seed": {
+      "slips": [
+        {
+          "_id": {
+            "$oid": "665f00000000000000000001"
+          },
+          "customer": "Harpreet Singh",
+          "paise": 46000,
+          "paid": true
+        },
+        {
+          "_id": {
+            "$oid": "665f00000000000000000003"
+          },
+          "customer": "Sunita Rao",
+          "paise": 8250,
+          "paid": false
+        },
+        {
+          "_id": {
+            "$oid": "665f00000000000000000007"
+          },
+          "customer": "Joseph D'Souza",
+          "paise": 123450,
+          "paid": true
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "slip.js",
+        "content": {
+          "$file": "start/slip.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "slip.js",
+      "content": {
+        "$file": "reference/slip.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "number-as-text",
+      "why": "Searches with the text itself, so no slip is ever found.",
+      "files": [
+        {
+          "path": "slip.js",
+          "content": {
+            "$file": "wrong/number-as-text/slip.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-guard",
+      "why": "Makes an ObjectId of whatever was typed and falls over with an error.",
+      "files": [
+        {
+          "path": "slip.js",
+          "content": {
+            "$file": "wrong/no-guard/slip.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-length",
+      "why": "Asks only for 24 characters, so 24 wrong letters still throw.",
+      "files": [
+        {
+          "path": "slip.js",
+          "content": {
+            "$file": "wrong/only-the-length/slip.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-message-for-both",
+      "why": "Gives the same message and exit code for a wrong number and for a missing slip.",
+      "files": [
+        {
+          "path": "slip.js",
+          "content": {
+            "$file": "wrong/one-message-for-both/slip.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "slip-there",
+      "hidden": false,
+      "title": {
+        "en": "Two slips, one not paid and one paid",
+        "hg": "Do slips, ek baaki aur ek paid"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "665f00000000000000000003"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Sunita Rao: ₹82.50, Not paid"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "665f00000000000000000007"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Joseph D'Souza: ₹1234.50, Paid"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "no-such-slip",
+      "hidden": false,
+      "title": {
+        "en": "A proper number that no slip has",
+        "hg": "Sahi dhang ka number, par aisi slip nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "665f00000000000000000099"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "No slip has this number"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "not-a-number",
+      "hidden": false,
+      "title": {
+        "en": "abc is not a slip number",
+        "hg": "abc slip number nahi hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "abc"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "This is not a slip number",
+          "say": {
+            "en": "For abc the program should print: This is not a slip number",
+            "hg": "abc par program ko print karna chahiye: This is not a slip number"
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "nearly-right",
+      "hidden": true,
+      "title": {
+        "en": "Texts that are nearly slip numbers",
+        "hg": "Text jo lagbhag slip number jaise hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "665f0000000000000000000"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "This is not a slip number",
+          "say": {
+            "en": "23 characters are not a slip number.",
+            "hg": "23 characters ka text slip number nahi hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "do": "run",
+          "args": [
+            "665f0000000000000000000x"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "This is not a slip number",
+          "say": {
+            "en": "24 characters with an x among them are not a slip number.",
+            "hg": "24 characters jinme ek x ho, slip number nahi hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "do": "run",
+          "args": [
+            "sharmakirana"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "This is not a slip number",
+          "say": {
+            "en": "A word of 12 letters is not a slip number.",
+            "hg": "12 letters ka word slip number nahi hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "do": "run",
+          "args": [
+            ""
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "This is not a slip number",
+          "say": {
+            "en": "An empty text is not a slip number.",
+            "hg": "Khaali text slip number nahi hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "capitals",
+      "hidden": true,
+      "title": {
+        "en": "Capital letters mean the same slip",
+        "hg": "Capital letters se bhi wahi slip"
+      },
+      "seed": {
+        "slips": [
+          {
+            "_id": {
+              "$oid": "665f00000000000000000001"
+            },
+            "customer": "Meena Kumari",
+            "paise": 100,
+            "paid": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000002"
+            },
+            "customer": "Abdul Karim",
+            "paise": 91999,
+            "paid": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "665F00000000000000000002"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Abdul Karim: ₹919.99, Not paid"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "665F00000000000000000003"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "No slip has this number"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "small-amounts",
+      "hidden": true,
+      "title": {
+        "en": "Five paise, and whole rupees",
+        "hg": "Paanch paise, aur poore rupaye"
+      },
+      "seed": {
+        "slips": [
+          {
+            "_id": {
+              "$oid": "665f00000000000000000011"
+            },
+            "customer": "Lakshmi Iyer",
+            "paise": 5,
+            "paid": false
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000012"
+            },
+            "customer": "Ravi Teja",
+            "paise": 30000,
+            "paid": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "665f00000000000000000011"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Lakshmi Iyer: ₹0.05, Not paid"
+        },
+        {
+          "do": "run",
+          "args": [
+            "665f00000000000000000012"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ravi Teja: ₹300.00, Paid"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why does `findOne({ _id: \"665f…\" })` find nothing although the number is right?",
+    "back": "The `_id` is an `ObjectId`, not text. Ask `ObjectId.isValid(text)`, then search with `new ObjectId(text)`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Slip number bataiye",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Command se aaya number text hai, par database ka _id ek ObjectId hai. Text aur ObjectId kabhi barabar nahi hote.",
+        "ObjectId banane se pehle poocho ki text se wo ban sakta hai ya nahi. Isse teesra nateeja mil jaata hai. Baaki do is par hain ki search kya return karta hai.",
+        "Is order me chalo: valid nahi, to message aur exit code 2. Warna naye ObjectId se dhoondho. null aaye to message aur exit code 1. Nahi to print karo, paise ko 100 se divide karke, do decimals ke saath."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Number sahi hone par bhi `findOne({ _id: \"665f…\" })` kuch kyun nahi dhoondh paata?",
+        "back": "`_id` ek `ObjectId` hai, text nahi. Pehle `ObjectId.isValid(text)` poocho, phir `new ObjectId(text)` se dhoondho."
+      }
+    }
+  }
+}

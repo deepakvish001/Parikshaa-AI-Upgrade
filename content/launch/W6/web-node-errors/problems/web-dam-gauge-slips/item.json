@@ -1,0 +1,314 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-dam-gauge-slips",
+  "version": 1,
+  "title": "Slips from the dam's gauge",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "node",
+      "errors"
+    ],
+    "patterns": [
+      "throw-an-error"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: the dam's gauge, its slips, the driver and the checks are our own; only the plain idea of throwing an Error is common.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Errors in a program",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What can main.js do with a wrong slip? Look at its two ways: the lines after the call, and the catch.",
+    "Look for the wrong slips first, one kind after another, and leave the function there. The number is returned only at the end.",
+    "The catch reads error.message, so what you throw must be an object made with new Error and the text. And remember that 0 counts as false in an if."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "gauge.js",
+        "content": {
+          "$file": "start/gauge.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "monday.txt",
+        "content": {
+          "$file": "start/monday.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "tuesday.txt",
+        "content": {
+          "$file": "start/tuesday.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "gauge.js",
+      "content": {
+        "$file": "reference/gauge.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "throws-text",
+      "why": "Throws the bare text, so the catch finds no message in it and prints undefined.",
+      "files": [
+        {
+          "path": "gauge.js",
+          "content": {
+            "$file": "wrong/throws-text/gauge.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gives-null",
+      "why": "Returns null for a slip it cannot read, so main.js notes it as if it were a level.",
+      "files": [
+        {
+          "path": "gauge.js",
+          "content": {
+            "$file": "wrong/gives-null/gauge.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loses-zero",
+      "why": "Tests the number with !level, so the right level 0 is refused as well.",
+      "files": [
+        {
+          "path": "gauge.js",
+          "content": {
+            "$file": "wrong/loses-zero/gauge.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-the-start",
+      "why": "Uses parseFloat alone, which reads 412,6 m as 412 and never looks at the unit.",
+      "files": [
+        {
+          "path": "gauge.js",
+          "content": {
+            "$file": "wrong/reads-the-start/gauge.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "monday",
+      "hidden": false,
+      "title": {
+        "en": "Monday's slips: three levels, three refusals",
+        "hg": "Monday ki parchiyan: teen level, teen inkaar"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "monday.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "lacks": "undefined",
+          "say": {
+            "en": "The catch prints error.message and there is none. What was thrown is not an Error.",
+            "hg": "catch error.message print karta hai aur wahan kuch hai hi nahi. Jo throw hua wo Error nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "noted: 412.6 m\nrefused: not a level: fog\nnoted: 415 m\nrefused: empty slip\nrefused: above the dam: 512 m\nnoted: 409.5 m\nhighest: 415 m"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "tuesday",
+      "hidden": false,
+      "title": {
+        "en": "450 m is still a right level",
+        "hg": "450 m bhi sahi level hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "tuesday.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "noted: 448.2 m\nnoted: 450 m\nnoted: 449.9 m\nhighest: 450 m"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "one-slip",
+      "hidden": false,
+      "title": {
+        "en": "A day with one slip",
+        "hg": "Ek hi parchi wala din"
+      },
+      "files": {
+        "one.txt": "398 m\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "one.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "noted: 398 m\nhighest: 398 m"
+        }
+      ]
+    },
+    {
+      "id": "dry-dam",
+      "hidden": true,
+      "title": {
+        "en": "0 m is a level like any other",
+        "hg": "0 m bhi ek level hai"
+      },
+      "files": {
+        "may.txt": "0 m\n0.4 m\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "may.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "noted: 0 m\nnoted: 0.4 m\nhighest: 0.4 m",
+          "say": {
+            "en": "0 m is a right level: the dam was emptied for repair. Do not refuse it.",
+            "hg": "0 m sahi level hai: dam marammat ke liye khaali kiya gaya tha. Use mana mat karo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nearly-right",
+      "hidden": true,
+      "title": {
+        "en": "A comma, feet, no unit, below zero",
+        "hg": "Comma, feet, bina unit, zero se neeche"
+      },
+      "files": {
+        "odd.txt": "412,6 m\n398 ft\n405\n-2 m\n401.5 m\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "odd.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "refused: not a level: 412,6 m\nrefused: not a level: 398 ft\nrefused: not a level: 405\nrefused: not a level: -2 m\nnoted: 401.5 m\nhighest: 401.5 m"
+        }
+      ]
+    },
+    {
+      "id": "all-refused",
+      "hidden": true,
+      "title": {
+        "en": "A day on which every slip is refused",
+        "hg": "Din jab har parchi mana ho"
+      },
+      "files": {
+        "storm.txt": "450.1 m\n\nno light\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "storm.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "refused: above the dam: 450.1 m\nrefused: empty slip\nrefused: not a level: no light\nhighest: none"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dam ke gauge ki parchiyan",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "main.js galat parchi ke saath kya kar sakta hai? Uske do raaste dekho: call ke baad ki lines, aur catch.",
+        "Pehle galat parchiyan pehchaano, ek-ek kism karke, aur function wahin chhod do. Number sirf end me return hota hai.",
+        "catch error.message padhta hai, isliye jo throw karo wo new Error aur text se bana object ho. Aur yaad rakho ki if me 0 false gina jaata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

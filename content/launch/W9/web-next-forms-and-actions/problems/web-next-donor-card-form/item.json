@@ -1,0 +1,662 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-donor-card-form",
+  "version": 1,
+  "title": "The form that loses everything",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "forms",
+      "accessibility"
+    ],
+    "patterns": [
+      "use-action-state",
+      "form-errors",
+      "progressive-enhancement"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Forms and server actions",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/donor-form.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "components/donor-form.tsx",
+        "content": {
+          "$file": "start/components/donor-form.tsx"
+        }
+      },
+      {
+        "path": "app/actions.ts",
+        "content": {
+          "$file": "start/app/actions.ts"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/groups.ts",
+        "content": {
+          "$file": "start/lib/groups.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/donors.ts",
+        "content": {
+          "$file": "start/lib/donors.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "components/donor-form.tsx",
+      "content": {
+        "$file": "reference/components/donor-form.tsx"
+      }
+    },
+    {
+      "path": "app/actions.ts",
+      "content": {
+        "$file": "reference/app/actions.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "fields-go-empty",
+      "why": "The answer does not bring back what was typed, so React empties the fields after the action.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/fields-go-empty/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "choice-forgotten",
+      "why": "The typed fields come back, but the select takes its defaultValue only when it is first drawn.",
+      "files": [
+        {
+          "path": "components/donor-form.tsx",
+          "content": {
+            "$file": "wrong/choice-forgotten/components/donor-form.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-at-a-time",
+      "why": "Stops at the first mistake, so the person learns of the second only after the next try.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/one-at-a-time/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "needs-the-script",
+      "why": "A function of the browser stands between the form and the action, so the form does nothing until the script has come.",
+      "files": [
+        {
+          "path": "components/donor-form.tsx",
+          "content": {
+            "$file": "wrong/needs-the-script/components/donor-form.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "mobile",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "A short mobile number: the message is beside its field",
+        "hg": "Chhota mobile number: message usi field ke paas hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Anita Joshi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "98765"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "AB-"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Register"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "Write a mobile number of 10 digits.",
+          "say": {
+            "en": "Under the field there should be \"Write a mobile number of 10 digits.\".",
+            "hg": "Field ke neeche \"Write a mobile number of 10 digits.\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Mobile number"
+          },
+          "name": "aria-invalid",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Mobile number"
+          },
+          "name": "aria-describedby",
+          "has": "mobile-error"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "2 people have registered."
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "typed",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "What was typed and chosen is still there",
+        "hg": "Jo likha aur chuna tha wo wahin hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Anita Joshi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "98765"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "AB-"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Register"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "Write a mobile number of 10 digits.",
+          "say": {
+            "en": "Under the field there should be \"Write a mobile number of 10 digits.\".",
+            "hg": "Field ke neeche \"Write a mobile number of 10 digits.\" hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name"
+          },
+          "is": "Anita Joshi"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Mobile number"
+          },
+          "is": "98765"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Blood group"
+          },
+          "is": "AB-"
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "A good form is kept and thanked, and its fields are empty again",
+        "hg": "Sahi form rakha jaata hai, thank you aata hai, aur fields phir khaali hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Anita Joshi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "98765 43210"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "AB-"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Register"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "text": "Thank you"
+          },
+          "is": "Thank you, Anita Joshi. We will call 9876543210."
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "3 people have registered."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Mobile number"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Blood group"
+          },
+          "is": ""
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "all-wrong",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "An empty form names all three mistakes",
+        "hg": "Khaali form teeno galtiyan batata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "  "
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Register"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#name-error"
+          },
+          "is": "Write your name.",
+          "say": {
+            "en": "Under the field there should be \"Write your name.\".",
+            "hg": "Field ke neeche \"Write your name.\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "Write a mobile number of 10 digits.",
+          "say": {
+            "en": "Under the field there should be \"Write a mobile number of 10 digits.\".",
+            "hg": "Field ke neeche \"Write a mobile number of 10 digits.\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#group-error"
+          },
+          "is": "Choose a blood group.",
+          "say": {
+            "en": "Under the field there should be \"Choose a blood group.\".",
+            "hg": "Field ke neeche \"Choose a blood group.\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Name"
+          },
+          "name": "aria-invalid",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Blood group"
+          },
+          "name": "aria-invalid",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "then-right",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "A mistake put right loses its message, then the form goes through",
+        "hg": "Theek ki hui galti ka message hat jaata hai, phir form chala jaata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "5123456789"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "O+"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Register"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#name-error"
+          },
+          "is": "Write your name.",
+          "say": {
+            "en": "Under the field there should be \"Write your name.\".",
+            "hg": "Field ke neeche \"Write your name.\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "Write a mobile number of 10 digits.",
+          "say": {
+            "en": "Under the field there should be \"Write a mobile number of 10 digits.\".",
+            "hg": "Field ke neeche \"Write a mobile number of 10 digits.\" hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Bhavesh Solanki",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "B-"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Register"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Write your name."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "Write a mobile number of 10 digits.",
+          "say": {
+            "en": "Under the field there should be \"Write a mobile number of 10 digits.\".",
+            "hg": "Field ke neeche \"Write a mobile number of 10 digits.\" hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name"
+          },
+          "is": "Bhavesh Solanki"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Blood group"
+          },
+          "is": "B-"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "6123456789",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Register"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Thank you, Bhavesh Solanki. We will call 6123456789."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Write a mobile number of 10 digits."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "3 people have registered."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-script",
+      "hidden": true,
+      "title": {
+        "en": "The form can be sent before the script has come",
+        "hg": "Script aane se pehle bhi form bheja ja sakta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "javascript:",
+          "say": {
+            "en": "Until the script has come, this form does nothing: it calls a function of the browser. Give it the action itself.",
+            "hg": "Script aane tak ye form kuch nahi karta: wo browser ka function call karta hai. Use seedha action do."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "method=\"POST\"",
+          "say": {
+            "en": "The form in the HTML that the server sends does not go to the server action.",
+            "hg": "Server ke bheje HTML me form server action tak nahi jaata."
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The action knows what was wrong, and the form has to hear of it. An action may give something back, and a hook of React keeps the last answer.",
+    "Let the answer carry three things: a message for each field, what was typed, and the thanks. React empties a form after its action, so the fields need their old values as defaultValue.",
+    "Two traps at the end. A select looks at its defaultValue only when it is first drawn: a key that changes with the value has it drawn anew. And give the form the very function that useActionState returns, not a function around it."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Form jo sab kuch bhula deta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Action jaanta hai ki kya galat tha, aur form ko ye pata chalna chahiye. Action kuch wapas de sakta hai, aur React ka ek hook aakhri jawab rakhta hai.",
+        "Jawab me teen cheezein ho: har field ka message, jo likha gaya tha, aur thank you. Action ke baad React form khaali kar deta hai, isliye fields ko purani values defaultValue me chahiye.",
+        "Aakhir me do jaal hain. Select apna defaultValue sirf pehli baar bante waqt dekhta hai: value ke saath badalne wali key use naya banwati hai. Aur form ko wahi function do jo useActionState se milta hai, uske upar apna function nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

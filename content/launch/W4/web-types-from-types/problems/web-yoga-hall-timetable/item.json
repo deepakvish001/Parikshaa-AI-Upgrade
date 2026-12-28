@@ -1,0 +1,773 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-yoga-hall-timetable",
+  "version": 1,
+  "title": "The yoga hall is not free",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "satisfies",
+      "template-literal-type"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, rules, checks and editorial; the public idea of checking a plan's keys without widening it is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types from types",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A misspelt name is a text like any other. So `string` is too wide for the key: only 14 texts are right.",
+    "A type can be written like a template text, with types in the `${ }`. And there is a word that checks an object against a type without giving it that type.",
+    "To look up a key from the page, view the plan as a week where any slot may be missing. For the free slots, build each key from `days` and `slots` and keep those that are not there."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hall.ts",
+        "content": {
+          "$file": "start/hall.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "week.ts",
+        "content": {
+          "$file": "start/week.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "week.ts",
+      "content": {
+        "$file": "reference/week.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "closed-counted-as-free",
+      "why": "Counts every slot without a class as free, so a closed morning is offered.",
+      "files": [
+        {
+          "path": "week.ts",
+          "content": {
+            "$file": "wrong/closed-counted-as-free/week.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-mats-is-no-news",
+      "why": "Prints `mats left: 0` for a class that is full.",
+      "files": [
+        {
+          "path": "week.ts",
+          "content": {
+            "$file": "wrong/no-mats-is-no-news/week.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plan-made-wide",
+      "why": "Writes the wide type on the plan itself, so it checks the names but forgets what stands under each.",
+      "files": [
+        {
+          "path": "week.ts",
+          "content": {
+            "$file": "wrong/plan-made-wide/week.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-text-as-key",
+      "why": "Makes the key `any`, so the misspelt day stays in the plan.",
+      "files": [
+        {
+          "path": "week.ts",
+          "content": {
+            "$file": "wrong/any-text-as-key/week.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "thursday",
+      "hidden": false,
+      "title": {
+        "en": "Thursday morning is Meera's",
+        "hg": "Thursday subah Meera ki hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Thu"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "morning"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Thu morning: Meera, mats left: 9"
+        }
+      ]
+    },
+    {
+      "id": "free-slots",
+      "hidden": false,
+      "title": {
+        "en": "The free slots in order",
+        "hg": "Free slots order me"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#free li"
+          },
+          "are": [
+            "Tue evening",
+            "Wed morning",
+            "Thu evening",
+            "Sat evening"
+          ],
+          "say": {
+            "en": "The free slots should be Tue evening, Wed morning, Thu evening, Sat evening, in this order.",
+            "hg": "Free slots ye hone chahiye: Tue evening, Wed morning, Thu evening, Sat evening, isi order me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "free-and-closed",
+      "hidden": false,
+      "title": {
+        "en": "Free is not the same as closed",
+        "hg": "Free aur closed alag hain"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Tue"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "evening"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Tue evening: Free to book"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Mon"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "morning"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Mon morning: Closed"
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "hidden": true,
+      "title": {
+        "en": "No mats left is full",
+        "hg": "Mats nahi bachi to full"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Tue"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "morning"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Tue morning: Meera, full"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Fri"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "evening"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Fri evening: Joseph, full"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Fri"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "morning"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Fri morning: Farhan, mats left: 2"
+        }
+      ]
+    },
+    {
+      "id": "whole-week",
+      "hidden": true,
+      "title": {
+        "en": "The whole week",
+        "hg": "Poora hafta"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#week td"
+          },
+          "are": [
+            "Closed",
+            "Farhan, mats left: 6",
+            "Meera, full",
+            "Free to book",
+            "Free to book",
+            "Joseph, mats left: 3",
+            "Meera, mats left: 9",
+            "Free to book",
+            "Farhan, mats left: 2",
+            "Joseph, full",
+            "Sukhwinder, mats left: 12",
+            "Free to book",
+            "Closed",
+            "Closed"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "On a phone, one question after another",
+        "hg": "Phone par, ek ke baad ek sawaal"
+      },
+      "width": 375,
+      "height": 720,
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Sun"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "evening"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Sun evening: Closed"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Sat"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Time"
+          },
+          "value": "morning"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Sat morning: Sukhwinder, mats left: 12"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#free li"
+          },
+          "are": [
+            "Tue evening",
+            "Wed morning",
+            "Thu evening",
+            "Sat evening"
+          ],
+          "say": {
+            "en": "The free slots should be Tue evening, Wed morning, Thu evening, Sat evening, in this order.",
+            "hg": "Free slots ye hone chahiye: Tue evening, Wed morning, Thu evening, Sat evening, isi order me."
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "worked-out",
+      "hidden": true,
+      "title": {
+        "en": "Free slots are worked out",
+        "hg": "Free slots nikaale gaye hain"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "Tue evening",
+          "say": {
+            "en": "Work the free slots out: the name \"Tue evening\" should not stand in week.ts.",
+            "hg": "Free slots nikaalo: \"Tue evening\" naam week.ts me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "Wed morning",
+          "say": {
+            "en": "Work the free slots out: the name \"Wed morning\" should not stand in week.ts.",
+            "hg": "Free slots nikaalo: \"Wed morning\" naam week.ts me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "Thu evening",
+          "say": {
+            "en": "Work the free slots out: the name \"Thu evening\" should not stand in week.ts.",
+            "hg": "Free slots nikaalo: \"Thu evening\" naam week.ts me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "Sat evening",
+          "say": {
+            "en": "Work the free slots out: the name \"Sat evening\" should not stand in week.ts.",
+            "hg": "Free slots nikaalo: \"Sat evening\" naam week.ts me nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any`, and no `as` other than `as const`",
+        "hg": "`any` nahi, aur `as const` ke alawa `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as unknown",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as never",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as SlotKey",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as Day",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as Slot",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as Session",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as string",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as keyof",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as Partial",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as Record",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as typeof",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "week.ts",
+          "lacks": "as `",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in week.ts: let the types show what is wrong.",
+            "hg": "week.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What is the difference between `const plan: Week = {…}` and `const plan = {…} satisfies Week`?",
+    "back": "Both check the object. With `: Week` the plan then has only that wide type; with `satisfies` it keeps its own narrow type."
+  },
+  "related": [
+    "web-dhobi-rate-slip",
+    "web-housing-member-edit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yoga hall khaali nahi hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Galat likha naam bhi baaki texts jaisa hi text hai. Isliye key ke liye `string` bahut chauda hai: sirf 14 texts sahi hain.",
+        "Type ko template text ki tarah likha ja sakta hai, `${ }` me types ke saath. Aur ek shabd hai jo object ko type se jaanchta hai, par use wo type nahi deta.",
+        "Page se aayi key dhoondhne ke liye plan ko aise hafte ki tarah dekho jisme koi bhi slot na ho sakta ho. Free slots ke liye har key `days` aur `slots` se banao aur jo wahan nahi hain unhe rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`const plan: Week = {…}` aur `const plan = {…} satisfies Week` me kya farq hai?",
+        "back": "Dono object ko jaanchte hain. `: Week` ke baad plan ki sirf wahi chaudi type rehti hai; `satisfies` me wo apni pakki type rakhta hai."
+      }
+    }
+  }
+}

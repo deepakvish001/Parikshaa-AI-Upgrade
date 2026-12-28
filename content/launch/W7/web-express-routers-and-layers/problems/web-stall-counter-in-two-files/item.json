@@ -1,0 +1,533 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-stall-counter-in-two-files",
+  "version": 1,
+  "title": "The stall counter in two files",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "router",
+      "app-and-listen-apart"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Routers and layers",
+      "position": 1
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a router that is mounted, and of an app apart from the file that listens, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Inside the router an address begins where the router was put. So the list is not at /books there. What is left of the address?",
+    "The router cannot know its own address, but each request can tell how it got in. Print the few properties of `req` that hold a piece of the address and compare them.",
+    "One property holds the path up to the place where this router was put, without the question mark and all after it, even through two levels. The new address is that, a slash and the id."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        }
+      },
+      {
+        "path": "stock.js",
+        "content": {
+          "$file": "start/stock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "books.json",
+        "content": {
+          "$file": "start/books.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app.js",
+      "content": {
+        "$file": "reference/app.js"
+      }
+    },
+    {
+      "path": "books.js",
+      "content": {
+        "$file": "reference/books.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "address-by-heart",
+      "why": "Writes `/books/` into Location, so the address is wrong as soon as the router hangs somewhere else.",
+      "files": [
+        {
+          "path": "books.js",
+          "content": {
+            "$file": "wrong/address-by-heart/books.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-address-inside",
+      "why": "Writes the whole address in the router and mounts it at the root: put at another place, the router finds nothing.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/whole-address-inside/app.js"
+          }
+        },
+        {
+          "path": "books.js",
+          "content": {
+            "$file": "wrong/whole-address-inside/books.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "question-in-address",
+      "why": "Builds Location from the whole address of the request, so a question mark and what follows end up in the middle.",
+      "files": [
+        {
+          "path": "books.js",
+          "content": {
+            "$file": "wrong/question-in-address/books.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-with-200",
+      "why": "Sends what the stock gave without a look: an unknown book is 200 with an empty body.",
+      "files": [
+        {
+          "path": "books.js",
+          "content": {
+            "$file": "wrong/nothing-with-200/books.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "all-the-books",
+      "hidden": false,
+      "title": {
+        "en": "The list and the stall's name",
+        "hg": "List aur stall ka naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Quicker Arithmetic",
+              "price": 180
+            },
+            {
+              "id": 2,
+              "title": "Indian Polity Notes",
+              "price": 240
+            },
+            {
+              "id": 3,
+              "title": "Railway Exam Guide",
+              "price": 95
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "Ravi Book Corner"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-book",
+      "hidden": false,
+      "title": {
+        "en": "One book, and one that is not there",
+        "hg": "Ek kitab, aur ek jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "title": "Indian Polity Notes",
+            "price": 240
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-book",
+      "hidden": false,
+      "title": {
+        "en": "A new book and its address",
+        "hg": "Nayi kitab aur uska address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          },
+          "save": {
+            "where": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/4"
+        },
+        {
+          "do": "request",
+          "path": "{{where}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.title",
+          "is": "Atlas"
+        }
+      ]
+    },
+    {
+      "id": "inside-the-market",
+      "hidden": true,
+      "files": {
+        "books.json": "[{\"id\": 7, \"title\": \"Tally Made Easy\", \"price\": 60}]\n",
+        "server.js": "import express from \"express\";\nimport { app } from \"./app.js\";\n\nconst market = express();\nmarket.use(\"/market\", app);\nmarket.listen(process.env.PORT, () => console.log(\"The market is open\"));\n"
+      },
+      "title": {
+        "en": "The app put at /market",
+        "hg": "App /market par laga hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/market/books/7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "title": "Tally Made Easy",
+            "price": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/market/books",
+          "json": {
+            "title": "Bus Routes 1998",
+            "price": 20
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/market/books/8"
+        },
+        {
+          "do": "request",
+          "path": "/market/books/8"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.title",
+          "is": "Bus Routes 1998"
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "router-on-its-own",
+      "hidden": true,
+      "files": {
+        "server.js": "import express from \"express\";\nimport { books } from \"./books.js\";\n\nconst market = express();\nmarket.use(express.json());\nmarket.use(\"/sunday\", books);\nmarket.use(\"/lane/two/old-books\", books);\nmarket.listen(process.env.PORT, () => console.log(\"The lane is open\"));\n"
+      },
+      "title": {
+        "en": "Only the router, at two other addresses",
+        "hg": "Sirf router, do doosre address par"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sunday"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sunday",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/sunday/4"
+        },
+        {
+          "do": "request",
+          "path": "/sunday/4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lane/two/old-books",
+          "json": {
+            "title": "Sums for Class 8",
+            "price": 45
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/lane/two/old-books/5"
+        },
+        {
+          "do": "request",
+          "path": "/lane/two/old-books/6"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        }
+      ]
+    },
+    {
+      "id": "with-a-question-mark",
+      "hidden": true,
+      "title": {
+        "en": "A new book, sent with something after a ?",
+        "hg": "Nayi kitab, ? ke baad kuch ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books?from=phone",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/4"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books?from=desk&seller=12",
+          "json": {
+            "title": "Physics Tricks",
+            "price": 110
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/5"
+        },
+        {
+          "do": "request",
+          "path": "/books/5"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 5,
+            "title": "Physics Tricks",
+            "price": 110
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Stall ka counter, do files me",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Router ke andar address wahan se shuru hota hai jahan router lagaya gaya. To list wahan /books par nahi hai. Address me kya bachta hai?",
+        "Router apna address nahi jaan sakta, par har request bata sakti hai ki wo kaise andar aayi. `req` ki jin properties me address ka tukda hai unhe print karke compare karo.",
+        "Ek property me us jagah tak ka path hota hai jahan ye router laga hai, question mark aur uske baad ke hisse ke bina, do level ke andar bhi. Naya address hai: wo, ek slash aur id."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

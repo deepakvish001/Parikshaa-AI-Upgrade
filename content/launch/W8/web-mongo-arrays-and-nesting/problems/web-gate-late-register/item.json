@@ -1,0 +1,883 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gate-late-register",
+  "version": 1,
+  "title": "Late at the school gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "conditional-update",
+      "positional-update"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Arrays and nested data",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down the steps of `oneMore` for one monitor. Then imagine that ten others do something between any two of your steps. After which step is what you knew no longer true?",
+    "What must be true for a step belongs into the filter of that very update. What it answers then tells you whether it was true, and what to do if it was not.",
+    "Two updates are enough: one that fits only if the class has a row, one that fits only if it has none. If neither fits although the day is there, somebody was quicker: try again."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "days": [
+        {
+          "_id": "2026-07-14",
+          "rows": [
+            {
+              "cls": "7B",
+              "late": 3
+            },
+            {
+              "cls": "6A",
+              "late": 1
+            }
+          ]
+        },
+        {
+          "_id": "2026-07-15",
+          "rows": []
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "register.js",
+      "content": {
+        "$file": "reference/register.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "finds-then-writes",
+      "why": "Reads the day, changes the rows in JavaScript and writes them back: presses of the same moment are lost.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/finds-then-writes/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-rows-for-a-class",
+      "why": "Adds a row without asking once more that there is none: a class gets several rows.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/two-rows-for-a-class/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gives-up-too-early",
+      "why": "Asks for the right thing in both updates, but when another monitor was quicker it says that there is no such day.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/gives-up-too-early/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row-stays-at-zero",
+      "why": "Counts down to zero and leaves the row there.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/row-stays-at-zero/register.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-more",
+      "hidden": false,
+      "title": {
+        "en": "One more, with and without a row",
+        "hg": "Ek aur, row ke saath aur bina row ke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/days/2026-07-14/late/7B"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cls": "7B",
+            "late": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/days/2026-07-14/late/7B"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14/late/7B"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cls": "7B",
+            "late": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14/late/8D"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cls": "8D",
+            "late": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/days/2026-07-14/late/8D"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/days/2026-07-14/late/8D"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "cls": "7B",
+              "late": 4
+            },
+            {
+              "cls": "6A",
+              "late": 1
+            },
+            {
+              "cls": "8D",
+              "late": 2
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "one-less",
+      "hidden": false,
+      "title": {
+        "en": "One less, down to no row",
+        "hg": "Ek kam, row hatne tak"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/days/2026-07-14/late/7B"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14/late/7B"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cls": "7B",
+            "late": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/days/2026-07-14/late/6A"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "cls": "7B",
+              "late": 2
+            }
+          ],
+          "say": {
+            "en": "6A had 1, and it was taken back. Its row should be gone, and 7B should have 2.",
+            "hg": "6A me 1 tha, aur wo wapas le liya gaya. Uski row hat jaani chahiye, aur 7B me 2 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/days/2026-07-14/late/6A"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14/late/6A"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cls": "6A",
+            "late": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/days/2026-07-14/late/6A"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "cls": "7B",
+              "late": 2
+            },
+            {
+              "cls": "6A",
+              "late": 1
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "no-such-day",
+      "hidden": false,
+      "title": {
+        "en": "A day that is not there",
+        "hg": "Jo din hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/days/2026-07-16/late/7B"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/days/2026-07-16/late/7B"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-16/late/7B"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "days",
+          "find": {},
+          "count": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/days/2026-07-15/late/7B"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-15"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "cls": "7B",
+              "late": 1
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "cls": "7B",
+              "late": 3
+            },
+            {
+              "cls": "6A",
+              "late": 1
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "ten-for-7b",
+      "hidden": false,
+      "title": {
+        "en": "Ten presses for 7B at once",
+        "hg": "7B ke liye ek saath das press"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-07-14/late/7B"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-07-14"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "cls": "7B",
+              "late": 13
+            },
+            {
+              "cls": "6A",
+              "late": 1
+            }
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "7B had 3, and ten monitors pressed at the same moment. It should have 13 now.",
+            "hg": "7B me 3 the, aur das monitors ne ek hi pal me dabaya. Ab 13 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-class-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Many at once for classes without a row",
+        "hg": "Bina row wali classes ke liye ek saath kai press"
+      },
+      "seed": {
+        "days": [
+          {
+            "_id": "2026-08-02",
+            "rows": [
+              {
+                "cls": "10C",
+                "late": 1
+              }
+            ]
+          },
+          {
+            "_id": "2026-08-03",
+            "rows": [
+              {
+                "cls": "9A",
+                "late": 2
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/10C"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "say": {
+            "en": "Twelve monitors pressed at the same moment for a class without a row. Every press should be taken: 204.",
+            "hg": "Barah monitors ne ek hi pal me aisi class ka button dabaya jiski row nahi hai. Har press liya jaana chahiye: 204."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-08-03"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "cls": "9A",
+              "late": 2
+            },
+            {
+              "cls": "10C",
+              "late": 12
+            }
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "10C should have one single row with 12.",
+            "hg": "10C ki ek hi row honi chahiye, 12 ke saath."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/5B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/9A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/11E"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/5B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/9A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/11E"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/5B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/9A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/11E"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/5B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/9A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/11E"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/5B"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/9A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-08-03/late/11E"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-08-03"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "cls": "9A",
+              "late": 7
+            },
+            {
+              "cls": "10C",
+              "late": 12
+            },
+            {
+              "cls": "5B",
+              "late": 5
+            },
+            {
+              "cls": "11E",
+              "late": 5
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "five-take-back",
+      "hidden": true,
+      "title": {
+        "en": "Five take back at once, with 3 in the row",
+        "hg": "Row me 3, aur paanch ek saath wapas lete hain"
+      },
+      "seed": {
+        "days": [
+          {
+            "_id": "2026-09-21",
+            "rows": [
+              {
+                "cls": "12F",
+                "late": 3
+              },
+              {
+                "cls": "4A",
+                "late": 1
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "DELETE",
+              "path": "/days/2026-09-21/late/12F"
+            },
+            {
+              "method": "DELETE",
+              "path": "/days/2026-09-21/late/12F"
+            },
+            {
+              "method": "DELETE",
+              "path": "/days/2026-09-21/late/12F"
+            },
+            {
+              "method": "DELETE",
+              "path": "/days/2026-09-21/late/12F"
+            },
+            {
+              "method": "DELETE",
+              "path": "/days/2026-09-21/late/12F"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "times": 2
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-09-21"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "cls": "4A",
+              "late": 1
+            }
+          ],
+          "say": {
+            "en": "12F had 3, and five were taken back at once: three count, then its row should be gone.",
+            "hg": "12F me 3 the, aur paanch ek saath wapas liye gaye: teen gine jaate hain, phir uski row hat jaani chahiye."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/days/2026-09-21/late/4A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-09-21/late/4A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-09-21/late/4A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-09-21/late/4A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-09-21/late/4A"
+            },
+            {
+              "method": "POST",
+              "path": "/days/2026-09-21/late/4A"
+            },
+            {
+              "method": "DELETE",
+              "path": "/days/2026-09-21/late/4A"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/days/2026-09-21"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "cls": "4A",
+              "late": 6
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School ke gate par late",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek monitor ke liye `oneMore` ke kadam likho. Phir socho ki aapke kinhi do kadmon ke beech das aur log kuch kar dete hain. Kis kadam ke baad wo baat sach nahi rehti jo aap jaante the?",
+        "Kisi kadam ke liye jo sach hona chahiye, wo usi update ke filter me likha jaata hai. Phir uska jawab batata hai ki wo sach tha ya nahi, aur nahi tha to kya karna hai.",
+        "Do updates kaafi hain: ek jo tabhi fit ho jab class ki row hai, ek jo tabhi fit ho jab nahi hai. Din hai phir bhi dono fit nahi hue to koi aapse tez tha: dobara koshish karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

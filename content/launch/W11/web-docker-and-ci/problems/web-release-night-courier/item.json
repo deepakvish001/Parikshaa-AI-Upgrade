@@ -1,0 +1,620 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-release-night-courier",
+  "version": 1,
+  "title": "A night without phone calls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "deploy"
+    ],
+    "patterns": [
+      "release-rollback"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server room, reader, checks and editorial; the common ideas of images named by commit, a readiness check and a way back are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Dockerfile and CI",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down for each moment of the night which version runs and what its name is. At which moment can you still ask for the name that you will need if things go wrong?",
+    "A step can hand a text to later steps through `GITHUB_OUTPUT`, and they read it by the step's `id`. And there is a function for `if` that lets a step run just when one before it was red.",
+    "Both ways, push and hand, share almost every step: only the name differs, and one step is left out. For the two at the same moment look up `concurrency`, and read closely what each of its settings does to a run that has begun."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "night.js",
+    "start": "node night.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "release.yml",
+        "content": {
+          "$file": "start/release.yml"
+        }
+      },
+      {
+        "path": "night.js",
+        "content": {
+          "$file": "start/night.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "project.js",
+        "content": {
+          "$file": "start/project.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "workflow.js",
+        "content": {
+          "$file": "start/workflow.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shell.js",
+        "content": {
+          "$file": "start/shell.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "yaml.js",
+        "content": {
+          "$file": "start/yaml.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "release.yml",
+      "content": {
+        "$file": "reference/release.yml"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "previous-commit",
+      "why": "Goes back to the commit before this one, which need not be the version that ran.",
+      "files": [
+        {
+          "path": "release.yml",
+          "content": {
+            "$file": "wrong/previous-commit/release.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "green-after-all",
+      "why": "Puts the old version back and lets the run end green, so nobody hears of the bad night.",
+      "files": [
+        {
+          "path": "release.yml",
+          "content": {
+            "$file": "wrong/green-after-all/release.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cuts-off-the-first",
+      "why": "Lets a new run cancel the one that is at work.",
+      "files": [
+        {
+          "path": "release.yml",
+          "content": {
+            "$file": "wrong/cuts-off-the-first/release.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "turn-for-each-event",
+      "why": "Lets pushes wait for each other, but not for somebody who starts it by hand.",
+      "files": [
+        {
+          "path": "release.yml",
+          "content": {
+            "$file": "wrong/turn-for-each-event/release.yml"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good",
+      "hidden": false,
+      "title": {
+        "en": "A good night",
+        "hg": "Ek achhi raat"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "good"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "release.yml cannot be read. The output says at which line, and why.",
+            "hg": "release.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npush 8d2f6b1: green\n",
+          "say": {
+            "en": "The run of \"push 8d2f6b1\" is not green, though everything could go well.",
+            "hg": "\"push 8d2f6b1\" ka run green nahi hai, jabki sab theek ja sakta tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nrunning: 8d2f6b1, ready\n",
+          "say": {
+            "en": "At the end 8d2f6b1 should run and be ready.",
+            "hg": "End me 8d2f6b1 chalna chahiye, aur ready hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nbuilt: 8d2f6b1\n",
+          "say": {
+            "en": "Not exactly these images were built: 8d2f6b1.",
+            "hg": "Bilkul yahi images nahi bani: 8d2f6b1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad",
+      "hidden": false,
+      "title": {
+        "en": "A bad night: the version from before runs again",
+        "hg": "Ek kharab raat: pehle wala version phir chalta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "bad"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "release.yml cannot be read. The output says at which line, and why.",
+            "hg": "release.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nrunning: 3c9e0a7, ready\n",
+          "say": {
+            "en": "At the end 3c9e0a7 should run and be ready.",
+            "hg": "End me 3c9e0a7 chalna chahiye, aur ready hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npush 8d2f6b1: red\n",
+          "say": {
+            "en": "The run of \"push 8d2f6b1\" is not red, though something went wrong in it.",
+            "hg": "\"push 8d2f6b1\" ka run red nahi hai, jabki usme kuch galat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nbuilt: 8d2f6b1\n",
+          "say": {
+            "en": "Not exactly these images were built: 8d2f6b1.",
+            "hg": "Bilkul yahi images nahi bani: 8d2f6b1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "hidden": false,
+      "title": {
+        "en": "Back to an older version by hand",
+        "hg": "Haath se purane version par lautna"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "back"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "release.yml cannot be read. The output says at which line, and why.",
+            "hg": "release.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nby hand 1f7b3d2: green\n",
+          "say": {
+            "en": "The run of \"by hand 1f7b3d2\" is not green, though everything could go well.",
+            "hg": "\"by hand 1f7b3d2\" ka run green nahi hai, jabki sab theek ja sakta tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nrunning: 1f7b3d2, ready\n",
+          "say": {
+            "en": "At the end 1f7b3d2 should run and be ready.",
+            "hg": "End me 1f7b3d2 chalna chahiye, aur ready hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nbuilt: nothing\n",
+          "say": {
+            "en": "An image was built, and here nothing should be built.",
+            "hg": "Image bani, jabki yahan kuch build nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "busy",
+      "hidden": false,
+      "title": {
+        "en": "Two pushes at the same moment, the first one bad",
+        "hg": "Ek hi pal me do push, pehla kharab"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "busy"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "release.yml cannot be read. The output says at which line, and why.",
+            "hg": "release.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\ntwo at once on the server: no",
+          "say": {
+            "en": "Two runs worked on the server at the same time.",
+            "hg": "Do runs ek hi samay server par kaam kar rahe the."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npush 8d2f6b1: red\n",
+          "say": {
+            "en": "The run of \"push 8d2f6b1\" is not red, though something went wrong in it.",
+            "hg": "\"push 8d2f6b1\" ka run red nahi hai, jabki usme kuch galat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npush a40c5e9: green\n",
+          "say": {
+            "en": "The run of \"push a40c5e9\" is not green, though everything could go well.",
+            "hg": "\"push a40c5e9\" ka run green nahi hai, jabki sab theek ja sakta tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nrunning: a40c5e9, ready\n",
+          "say": {
+            "en": "At the end a40c5e9 should run and be ready.",
+            "hg": "End me a40c5e9 chalna chahiye, aur ready hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-bad",
+      "hidden": true,
+      "title": {
+        "en": "Another night",
+        "hg": "Ek aur raat"
+      },
+      "files": {
+        "project.js": "// Other nights in the same server room.\nexport const nights = {\n  two: { running: \"5b1e8c3\", store: [\"2a9d4f7\", \"5b1e8c3\"], sick: [\"7c3a1d8\", \"e02b6f4\"], events: [{ push: \"7c3a1d8\" }, { push: \"e02b6f4\" }] },\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "two"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "release.yml cannot be read. The output says at which line, and why.",
+            "hg": "release.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npush 7c3a1d8: red\n",
+          "say": {
+            "en": "The run of \"push 7c3a1d8\" is not red, though something went wrong in it.",
+            "hg": "\"push 7c3a1d8\" ka run red nahi hai, jabki usme kuch galat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npush e02b6f4: red\n",
+          "say": {
+            "en": "The run of \"push e02b6f4\" is not red, though something went wrong in it.",
+            "hg": "\"push e02b6f4\" ka run red nahi hai, jabki usme kuch galat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nrunning: 5b1e8c3, ready\n",
+          "say": {
+            "en": "At the end 5b1e8c3 should run and be ready.",
+            "hg": "End me 5b1e8c3 chalna chahiye, aur ready hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nbuilt: 7c3a1d8 e02b6f4\n",
+          "say": {
+            "en": "Not exactly these images were built: 7c3a1d8 e02b6f4.",
+            "hg": "Bilkul yahi images nahi bani: 7c3a1d8 e02b6f4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hand-bad",
+      "hidden": true,
+      "title": {
+        "en": "By hand, and it goes wrong",
+        "hg": "Haath se, aur galat ho jaata hai"
+      },
+      "files": {
+        "project.js": "// Other nights in the same server room.\nexport const nights = {\n  hand: { running: \"5b1e8c3\", store: [\"2a9d4f7\", \"5b1e8c3\"], sick: [\"2a9d4f7\"], events: [{ byHand: \"2a9d4f7\" }, { byHand: \"6d6d6d6\" }, { byHand: \"\" }] },\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "hand"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "release.yml cannot be read. The output says at which line, and why.",
+            "hg": "release.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nby hand 2a9d4f7: red\n",
+          "say": {
+            "en": "The run of \"by hand 2a9d4f7\" is not red, though something went wrong in it.",
+            "hg": "\"by hand 2a9d4f7\" ka run red nahi hai, jabki usme kuch galat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nby hand 6d6d6d6: red\n",
+          "say": {
+            "en": "The run of \"by hand 6d6d6d6\" is not red, though something went wrong in it.",
+            "hg": "\"by hand 6d6d6d6\" ka run red nahi hai, jabki usme kuch galat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nby hand without a version: did not start\n",
+          "say": {
+            "en": "The workflow can be started by hand without saying which version.",
+            "hg": "Workflow haath se bina version bataye shuru ho sakta hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nrunning: 5b1e8c3, ready\n",
+          "say": {
+            "en": "At the end 5b1e8c3 should run and be ready.",
+            "hg": "End me 5b1e8c3 chalna chahiye, aur ready hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nbuilt: nothing\n",
+          "say": {
+            "en": "An image was built, and here nothing should be built.",
+            "hg": "Image bani, jabki yahan kuch build nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-image",
+      "hidden": true,
+      "title": {
+        "en": "A build that fails, and another branch",
+        "hg": "Build jo fail hota hai, aur ek doosri branch"
+      },
+      "files": {
+        "project.js": "// Other nights in the same server room.\nexport const nights = {\n  stuck: { running: \"5b1e8c3\", store: [\"5b1e8c3\"], unbuilt: [\"b7e1a90\"], events: [{ push: \"b7e1a90\" }, { push: \"c4d8f12\", branch: \"new-labels\" }] },\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "stuck"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "release.yml cannot be read. The output says at which line, and why.",
+            "hg": "release.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npush b7e1a90: red\n",
+          "say": {
+            "en": "The run of \"push b7e1a90\" is not red, though something went wrong in it.",
+            "hg": "\"push b7e1a90\" ka run red nahi hai, jabki usme kuch galat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nrunning: 5b1e8c3, ready\n",
+          "say": {
+            "en": "At the end 5b1e8c3 should run and be ready.",
+            "hg": "End me 5b1e8c3 chalna chahiye, aur ready hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nbuilt: nothing\n",
+          "say": {
+            "en": "An image was built, and here nothing should be built.",
+            "hg": "Image bani, jabki yahan kuch build nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "busy-hand",
+      "hidden": true,
+      "title": {
+        "en": "A push and a hand at the same moment",
+        "hg": "Ek hi pal me push aur haath"
+      },
+      "files": {
+        "project.js": "// Other nights in the same server room.\nexport const nights = {\n  both: { running: \"5b1e8c3\", store: [\"2a9d4f7\", \"5b1e8c3\"], sick: [\"7c3a1d8\"], events: [[{ push: \"7c3a1d8\" }, { byHand: \"2a9d4f7\" }]] },\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "both"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "release.yml cannot be read. The output says at which line, and why.",
+            "hg": "release.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\ntwo at once on the server: no",
+          "say": {
+            "en": "Two runs worked on the server at the same time.",
+            "hg": "Do runs ek hi samay server par kaam kar rahe the."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npush 7c3a1d8: red\n",
+          "say": {
+            "en": "The run of \"push 7c3a1d8\" is not red, though something went wrong in it.",
+            "hg": "\"push 7c3a1d8\" ka run red nahi hai, jabki usme kuch galat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nby hand 2a9d4f7: green\n",
+          "say": {
+            "en": "The run of \"by hand 2a9d4f7\" is not green, though everything could go well.",
+            "hg": "\"by hand 2a9d4f7\" ka run green nahi hai, jabki sab theek ja sakta tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nrunning: 2a9d4f7, ready\n",
+          "say": {
+            "en": "At the end 2a9d4f7 should run and be ready.",
+            "hg": "End me 2a9d4f7 chalna chahiye, aur ready hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nbuilt: 7c3a1d8\n",
+          "say": {
+            "en": "Not exactly these images were built: 7c3a1d8.",
+            "hg": "Bilkul yahi images nahi bani: 7c3a1d8."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-courier-tests-and-deploy",
+    "web-courier-repo-workflow",
+    "web-parcel-api-image-review"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina phone call wali raat",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Raat ke har pal ke liye likho ki kaunsa version chal raha hai aur uska naam kya hai. Kis pal tak aap wo naam pooch sakte ho jo galat hone par kaam aayega?",
+        "Step apna text `GITHUB_OUTPUT` ke zariye baad ke steps ko de sakta hai, aur wo use step ki `id` se padhte hain. Aur `if` ke liye ek function hai jisse step tabhi chalta hai jab usse pehle koi red hua ho.",
+        "Push aur haath, dono raaston ke lagbhag saare steps ek jaise hain: sirf naam alag hai, aur ek step chhoot jaata hai. Ek hi pal ke do events ke liye `concurrency` dekho, aur dhyan se padho ki uski har setting shuru ho chuke run ke saath kya karti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

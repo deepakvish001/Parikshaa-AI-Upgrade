@@ -45,6 +45,19 @@ const message = (t: TestResult | undefined): string => (JSON.parse(t?.stdout ?? 
 const page = (body: string, head = "") => `<!doctype html><html lang="en"><head><title>T</title>${head}</head><body>${body}</body></html>`;
 
 describe.skipIf(chromium === null)("the web judge", { timeout: 60_000 }, () => {
+  it("waits for a page a link opens before it acts on it, and finds what the last page kept", async () => {
+    const files = {
+      "index.html": page(`<button onclick="localStorage.n = 'kept'">Keep</button><a href="two.html">Two</a>`),
+      "two.html": page(`<button id="b">Go</button><p></p>`, `<script defer src="slow.js"></script><script defer src="last.js"></script>`),
+      "slow.js": "const until = performance.now() + 150; while (performance.now() < until);",
+      "last.js": `b.onclick = () => { document.querySelector("p").textContent = localStorage.n; };`,
+    };
+    const go = check({ do: "click", on: { role: "button", name: "Keep" } }, { do: "click", on: { role: "link", name: "Two" } }, { do: "click", on: { css: "#b" } }, { expect: "text", on: { css: "p" }, is: "kept" });
+    expect(statuses(await judge(files, [go, go, go, go]))).toEqual(["passed", "passed", "passed", "passed"]);
+    // One that never stops loading itself holds nobody.
+    const again = await judge({ "index.html": page(`<button>Go</button><script>setTimeout(() => location.reload(), 5)</script>`) }, [check({ do: "click", on: { css: "button" } }, { expect: "count", on: { css: "button" }, is: 1 })]);
+    expect(again).toHaveLength(1);
+  });
   it("clicks, types, presses and reads as a user does", async () => {
     const files = {
       "index.html": page(

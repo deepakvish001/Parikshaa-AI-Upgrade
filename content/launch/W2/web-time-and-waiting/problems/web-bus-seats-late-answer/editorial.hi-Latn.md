@@ -17,10 +17,10 @@ const mine = ++latest;
 **3. Jo pehle aaye uska intezaar karo.**
 
 ```js
-const seats = await Promise.race([askSeats(bus), noAnswer(2000)]);
+const seats = await Promise.race([askSeats(bus), noAnswer(10000)]);
 ```
 
-`noAnswer(2000)` ek promise hai jo 2 seconds baad `null` par resolve hota hai. `Promise.race` pehla result leta hai aur doosre ko chhod deta hai. Isliye 3.2 seconds baad aaya jawab bina kisi extra code ke chhoot jaata hai.
+`noAnswer(10000)` ek promise hai jo 10 seconds baad `null` par resolve hota hai. `Promise.race` pehla result leta hai aur doosre ko chhod deta hai. Isliye 14 seconds baad aaya jawab bina kisi extra code ke chhoot jaata hai.
 
 **4. Token dekho, phir likho.**
 
@@ -34,12 +34,12 @@ Ye ek line `await` ke baad aur **kuch bhi** likhne se pehle aati hai. Ye purane 
 
 ## Pune, Pune ko chala kar dekho
 
-Pehle press ko token 1 milta hai aur 1.8 seconds lagte hain. Doosre ko token 2 milta hai aur 0.3 seconds me 3 seats aati hain, kyunki ek bik gayi. Jab 4 wali purani list aati hai, 1 aur 2 barabar nahi, isliye wo chhod di jaati hai.
+Pehle press ko token 1 milta hai aur 6 seconds lagte hain. Doosre ko token 2 milta hai aur 0.3 seconds me 3 seats aati hain, kyunki ek bik gayi. Jab 4 wali purani list aati hai, 1 aur 2 barabar nahi, isliye wo chhod di jaati hai.
 
 ## Aam galtiyan
 
 - **Naam milana.** `chosen === bus` Pune aur Bhopal ke liye sahi lagta hai. Par Pune, Bhopal, Pune me pehla Pune jawab bhi test paas kar leta hai aur biki hui seat wapas le aata hai.
-- **Timer jisse koi nahi poochhta.** Message wale `setTimeout` ko bhi token ka test chahiye, warna Nagpur ke 2 seconds Surat ke upar likh dete hain.
+- **Timer jisse koi nahi poochhta.** Message wale `setTimeout` ko bhi token ka test chahiye, warna Nagpur ke 10 seconds Surat ke upar likh dete hain.
 - **`await` se pehle test karna.** Us pal har sawaal sabse naya hota hai. Test ka matlab intezaar ke baad hi hai.
 - **Dheeme office par bharosa.** Sabse naya na hona aur bahut der se aana do alag cases hain. Dono ka ant chup rehna hai.
 

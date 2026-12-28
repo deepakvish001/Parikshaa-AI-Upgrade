@@ -1,0 +1,963 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-complaint-draft",
+  "version": 1,
+  "title": "The complaint that was half written",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "login",
+      "cookies",
+      "express"
+    ],
+    "patterns": [
+      "new-session-id-at-login",
+      "session-fixation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Sessions and cookies",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Think of somebody who knew the cookie's id before the login. What does that id open a moment after it, and who chose it in the first place?",
+    "A login should end one session and begin another. Only the draft walks over from the old one to the new one. And an id that is not in the `Map` was not made by you, so do not use it.",
+    "In `logIn`: read the old draft, delete the old id from `sessions`, make a random id and keep a new object with the draft and the flat under it. In `withSession`: if the `Map` has nothing for the cookie's id, do the same with an empty draft."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "session.js",
+        "content": {
+          "$file": "start/session.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "session.js",
+      "content": {
+        "$file": "reference/session.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "same-id-kept",
+      "why": "Writes the flat into the session that is there, so the id from before the login becomes a login.",
+      "files": [
+        {
+          "path": "session.js",
+          "content": {
+            "$file": "wrong/same-id-kept/session.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-id-still-opens",
+      "why": "Makes a new id, but the old one still points to the same session.",
+      "files": [
+        {
+          "path": "session.js",
+          "content": {
+            "$file": "wrong/old-id-still-opens/session.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "draft-lost",
+      "why": "Begins an empty session at login, and the half written text is gone.",
+      "files": [
+        {
+          "path": "session.js",
+          "content": {
+            "$file": "wrong/draft-lost/session.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takes-any-id",
+      "why": "Keeps a session under whatever id the browser sends, so an attacker can choose it.",
+      "files": [
+        {
+          "path": "session.js",
+          "content": {
+            "$file": "wrong/takes-any-id/session.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-draft-stays",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Write, log in, send",
+        "hg": "Likho, login karo, bhejo"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/draft"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "The lift stops at 3"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-102",
+            "password": "two lanterns on the terrace"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/draft"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "The lift stops at 3"
+          },
+          "say": {
+            "en": "The draft from before the login is not there any more.",
+            "hg": "Login se pehle ka draft ab nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "E-102"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "E-102",
+            "text": "The lift stops at 3"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draft"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-old-id",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "After login the old id is unknown",
+        "hg": "Login ke baad purani id anjaan hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "No water on the fourth floor"
+          },
+          "save": {
+            "before": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "a carrom board in the rain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "sid=",
+          "say": {
+            "en": "Login sent no new id, so the id from before the login is now a login. Whoever knew it is logged in too.",
+            "hg": "Login ne nayi id nahi bheji, isliye login se pehle wali id ab login ban gayi hai. Jo use jaanta tha wo bhi logged in hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Secure"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "SameSite=Lax"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Path=/"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "B-118"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draft"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "No water on the fourth floor"
+          },
+          "say": {
+            "en": "The draft from before the login is not there any more.",
+            "hg": "Login se pehle ka draft ab nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{before}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The id from before the login opens the person's account. Whoever knew it is logged in too.",
+            "hg": "Login se pehle wali id person ka account khol rahi hai. Jo use jaanta tha wo bhi logged in hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draft",
+          "headers": {
+            "cookie": "{{before}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          },
+          "say": {
+            "en": "The id from before the login still reads the person's draft.",
+            "hg": "Login se pehle wali id ab bhi person ka draft padh rahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-wrong-password",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "A wrong password changes nothing",
+        "hg": "Galat password se kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "Dogs bark in the parking"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-102",
+            "password": "two lanterns on the balcony"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/draft"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "Dogs bark in the parking"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-102",
+            "password": "two lanterns on the terrace"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/draft"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "Dogs bark in the parking"
+          },
+          "say": {
+            "en": "The draft from before the login is not there any more.",
+            "hg": "Login se pehle ka draft ab nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-made-up-id",
+      "hidden": true,
+      "title": {
+        "en": "An id that the server never made",
+        "hg": "Aisi id jo server ne banayi hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "The guard sleeps at night"
+          },
+          "headers": {
+            "cookie": "sid=planted-planted-planted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/draft",
+          "headers": {
+            "cookie": "sid=planted-planted-planted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          },
+          "say": {
+            "en": "The server kept a session under an id that it never made. Whoever chose that id can read the visitor's draft.",
+            "hg": "Server ne aisi id ke neeche session rakh liya jo usne banayi hi nahi. Jisne wo id chuni wo visitor ka draft padh sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "The guard sleeps at night"
+          },
+          "headers": {
+            "cookie": "sid=planted-planted-planted"
+          },
+          "save": {
+            "mine": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "lacks": "planted",
+          "say": {
+            "en": "The server kept a session under an id that it never made. Whoever chose that id can read the visitor's draft.",
+            "hg": "Server ne aisi id ke neeche session rakh liya jo usne banayi hi nahi. Jisne wo id chuni wo visitor ka draft padh sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draft",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "The guard sleeps at night"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "a carrom board in the rain"
+          },
+          "headers": {
+            "cookie": "sid=planted-planted-planted"
+          },
+          "save": {
+            "in": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=planted-planted-planted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The id from before the login opens the person's account. Whoever knew it is logged in too.",
+            "hg": "Login se pehle wali id person ka account khol rahi hai. Jo use jaanta tha wo bhi logged in hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{in}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "B-118"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-planted-cookie",
+      "hidden": true,
+      "title": {
+        "en": "A stranger's cookie in a neighbour's browser",
+        "hg": "Padosi ke browser me anjaan aadmi ki cookie"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "a carrom board in the rain"
+          },
+          "save": {
+            "bait": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "Please paint the stairs"
+          },
+          "headers": {
+            "cookie": "{{bait}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-102",
+            "password": "two lanterns on the terrace"
+          },
+          "headers": {
+            "cookie": "{{bait}}"
+          },
+          "save": {
+            "mine": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{bait}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The id from before the login opens the person's account. Whoever knew it is logged in too.",
+            "hg": "Login se pehle wali id person ka account khol rahi hai. Jo use jaanta tha wo bhi logged in hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draft",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          },
+          "say": {
+            "en": "The person who was logged in before had written this draft. It went to the next person.",
+            "hg": "Yeh draft us person ka tha jo pehle logged in tha. Wo agle person ko mil gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "I will not pay the dues"
+          },
+          "headers": {
+            "cookie": "{{bait}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "The bulb in the lobby is gone"
+          },
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/draft",
+          "headers": {
+            "cookie": "{{bait}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          },
+          "say": {
+            "en": "The id from before the login still has a session. After a login it should be unknown.",
+            "hg": "Login se pehle wali id ka session ab bhi hai. Login ke baad wo anjaan honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "cookie": "{{bait}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The id from before the login opens the person's account. Whoever knew it is logged in too.",
+            "hg": "Login se pehle wali id person ka account khol rahi hai. Jo use jaanta tha wo bhi logged in hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "E-102",
+            "text": "The bulb in the lobby is gone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "straight-to-login",
+      "hidden": true,
+      "title": {
+        "en": "Login without a draft, and two visitors",
+        "hg": "Bina draft ke login, aur do visitors"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-102",
+            "password": "two lanterns on the terrace"
+          },
+          "save": {
+            "k": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/draft",
+          "headers": {
+            "cookie": "{{k}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "The pump is loud"
+          },
+          "save": {
+            "v": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/draft",
+          "json": {
+            "text": "The gate does not close"
+          },
+          "headers": {
+            "cookie": "{{k}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "a carrom board in the rain"
+          },
+          "headers": {
+            "cookie": "{{v}}"
+          },
+          "save": {
+            "y": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{k}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "E-102"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "cookie": "{{y}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "B-118",
+            "text": "The pump is loud"
+          },
+          "say": {
+            "en": "The draft from before the login is not there any more.",
+            "hg": "Login se pehle ka draft ab nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "cookie": "{{k}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "E-102",
+            "text": "The gate does not close"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadhi likhi hui complaint",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Us aadmi ke baare me socho jo login se pehle hi cookie ki id jaanta tha. Login ke ek pal baad wo id kya kholti hai, aur use chuna kisne tha?",
+        "Login ko ek session khatam karke doosra shuru karna chahiye. Purane se naye me sirf draft jaata hai. Aur jo id `Map` me nahi hai wo aapne nahi banayi, isliye use mat lo.",
+        "`logIn` me: purana draft padho, purani id ko `sessions` se delete karo, random id banao aur uske neeche draft aur flat wala naya object rakho. `withSession` me: agar cookie ki id ke liye `Map` me kuch nahi hai, to khaali draft ke saath yahi karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

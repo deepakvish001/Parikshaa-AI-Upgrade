@@ -1,0 +1,547 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-day-book",
+  "version": 1,
+  "title": "The day book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express",
+      "dates"
+    ],
+    "patterns": [
+      "day-as-a-range",
+      "projection"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, day book, data, checks and editorial; the common idea of a day as a half-open range of time is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Finding documents",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A day is not one value but a piece of time. Which moment is its first, and which moment is the first that no longer belongs to it?",
+    "Say the zone when you make the first moment out of the text, or the server's own clock decides. The end of the day is found by adding hours, not by changing the text.",
+    "Keep a sale if it is at or after this midnight and before the next one. In project, name the three fields you want, and say of the one field that always comes that you do not want it."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "sales": [
+        {
+          "item": "Paneer 200 g",
+          "paise": 9000,
+          "at": {
+            "$date": "2026-11-04T01:40:00.000Z"
+          },
+          "phone": "55500 22222"
+        },
+        {
+          "item": "Bread",
+          "paise": 4500,
+          "at": {
+            "$date": "2026-11-02T18:45:00.000Z"
+          },
+          "phone": "55500 11111"
+        },
+        {
+          "item": "Toor dal 1 kg",
+          "paise": 16800,
+          "at": {
+            "$date": "2026-11-03T13:10:00.000Z"
+          },
+          "phone": "55500 33333"
+        },
+        {
+          "item": "Sugar 1 kg",
+          "paise": 4600,
+          "at": {
+            "$date": "2026-11-01T15:35:00.000Z"
+          }
+        },
+        {
+          "item": "Milk 1 l",
+          "paise": 6800,
+          "at": {
+            "$date": "2026-11-03T00:50:00.000Z"
+          }
+        },
+        {
+          "item": "Eggs 6",
+          "paise": 4200,
+          "at": {
+            "$date": "2026-11-03T23:20:00.000Z"
+          },
+          "phone": "55500 44444"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "day-book.js",
+        "content": {
+          "$file": "start/day-book.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "day-book.js",
+      "content": {
+        "$file": "reference/day-book.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "utc-day",
+      "why": "Takes the day from midnight in London, so the early morning in India falls into the day before.",
+      "files": [
+        {
+          "path": "day-book.js",
+          "content": {
+            "$file": "wrong/utc-day/day-book.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "until-2359",
+      "why": "Ends the day at 23:59:59, so a sale in the middle of the last second is in no day.",
+      "files": [
+        {
+          "path": "day-book.js",
+          "content": {
+            "$file": "wrong/until-2359/day-book.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-midnight-in",
+      "why": "Lets a sale at exactly the next midnight in, so it is counted in two days.",
+      "files": [
+        {
+          "path": "day-book.js",
+          "content": {
+            "$file": "wrong/next-midnight-in/day-book.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-id",
+      "why": "Names the wanted fields but does not refuse _id, which then comes along.",
+      "files": [
+        {
+          "path": "day-book.js",
+          "content": {
+            "$file": "wrong/keeps-id/day-book.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "third-november",
+      "hidden": false,
+      "title": {
+        "en": "The sales of 3 November",
+        "hg": "3 November ki bikri"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sales?day=2026-11-03"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].item",
+          "is": [
+            "Bread",
+            "Milk 1 l",
+            "Toor dal 1 kg"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "On 3 November in India, bread (00:15), milk (06:20) and toor dal (18:40) were sold. The eggs went at 04:50 on 4 November.",
+            "hg": "India me 3 November ko bread (00:15), milk (06:20) aur toor dal (18:40) bike. Eggs 4 November ko 04:50 par gaye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-three-fields",
+      "hidden": false,
+      "title": {
+        "en": "Only item, paise and at",
+        "hg": "Sirf item, paise aur at"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sales?day=2026-11-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "item": "Sugar 1 kg",
+              "paise": 4600,
+              "at": "2026-11-01T15:35:00.000Z"
+            }
+          ],
+          "say": {
+            "en": "1 November has one sale, and it should hold exactly item, paise and at. No _id.",
+            "hg": "1 November ki ek bikri hai, aur usme theek item, paise aur at hone chahiye. _id nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sales?day=2026-11-04"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "55500",
+          "say": {
+            "en": "The answer must not hold a phone number.",
+            "hg": "Jawab me phone number nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet-day",
+      "hidden": false,
+      "title": {
+        "en": "A day without sales, and a day that is none",
+        "hg": "Bina bikri ka din, aur aisa din jo hota hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sales?day=2026-11-05"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "Nothing was sold on 5 November, so the answer is [].",
+            "hg": "5 November ko kuch nahi bika, isliye jawab [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sales?day=2026-13-40"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        }
+      ]
+    },
+    {
+      "id": "both-midnights",
+      "hidden": true,
+      "title": {
+        "en": "Sales exactly at midnight and in the last second",
+        "hg": "Theek aadhi raat ki aur aakhri second ki bikri"
+      },
+      "seed": {
+        "sales": [
+          {
+            "item": "Candle",
+            "paise": 1000,
+            "at": {
+              "$date": "2026-08-15T18:30:00.000Z"
+            }
+          },
+          {
+            "item": "Flag",
+            "paise": 2500,
+            "at": {
+              "$date": "2026-08-14T18:30:00.000Z"
+            }
+          },
+          {
+            "item": "Torch cell",
+            "paise": 3000,
+            "at": {
+              "$date": "2026-08-15T18:29:59.500Z"
+            }
+          },
+          {
+            "item": "Agarbatti",
+            "paise": 2000,
+            "at": {
+              "$date": "2026-08-14T18:29:59.999Z"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sales?day=2026-08-15"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].item",
+          "is": [
+            "Flag",
+            "Torch cell"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "15 August holds the sale at exactly 00:00 and the one at 23:59:59.500, but not the one at exactly the next midnight.",
+            "hg": "15 August me theek 00:00 wali aur 23:59:59.500 wali bikri aati hai, par theek agli aadhi raat wali nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sales?day=2026-08-16"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].item",
+          "is": [
+            "Candle"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/sales?day=2026-08-14"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].item",
+          "is": [
+            "Agarbatti"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "ends-of-months",
+      "hidden": true,
+      "title": {
+        "en": "The last day of a month and of a year",
+        "hg": "Mahine aur saal ka aakhri din"
+      },
+      "seed": {
+        "sales": [
+          {
+            "item": "Cake",
+            "paise": 45000,
+            "at": {
+              "$date": "2026-12-31T18:50:00.000Z"
+            }
+          },
+          {
+            "item": "Cold drink",
+            "paise": 9500,
+            "at": {
+              "$date": "2026-12-31T17:00:00.000Z"
+            }
+          },
+          {
+            "item": "Chips",
+            "paise": 2000,
+            "at": {
+              "$date": "2026-12-30T21:30:00.000Z"
+            }
+          },
+          {
+            "item": "Tea 250 g",
+            "paise": 14000,
+            "at": {
+              "$date": "2028-02-29T03:30:00.000Z"
+            }
+          },
+          {
+            "item": "Rusk",
+            "paise": 5000,
+            "at": {
+              "$date": "2028-02-29T20:30:00.000Z"
+            }
+          },
+          {
+            "item": "Rice 5 kg",
+            "paise": 41000,
+            "at": {
+              "$date": "2026-11-30T13:30:00.000Z"
+            }
+          },
+          {
+            "item": "Soap",
+            "paise": 3800,
+            "at": {
+              "$date": "2026-11-30T23:30:00.000Z"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sales?day=2026-12-31"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "anyOrder": true,
+          "is": [
+            {
+              "item": "Chips",
+              "paise": 2000,
+              "at": "2026-12-30T21:30:00.000Z"
+            },
+            {
+              "item": "Cold drink",
+              "paise": 9500,
+              "at": "2026-12-31T17:00:00.000Z"
+            }
+          ],
+          "say": {
+            "en": "31 December holds the chips and the cold drink. The cake was sold in the new year.",
+            "hg": "31 December me chips aur cold drink aate hain. Cake naye saal me bika."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sales?day=2027-01-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].item",
+          "is": [
+            "Cake"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/sales?day=2028-02-29"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].item",
+          "is": [
+            "Tea 250 g"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/sales?day=2026-11-30"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].item",
+          "is": [
+            "Rice 5 kg"
+          ],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Which filter finds all documents of one Indian day?",
+    "back": "From its midnight, and before the next: `{ at: { $gte: start, $lt: next } }`, with `start` made from a text that ends in `+05:30`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Din bhar ka hisaab",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Din ek value nahi, waqt ka ek tukda hai. Uska pehla pal kaunsa hai, aur wo pehla pal kaunsa jo ab us din ka nahi raha?",
+        "Text se pehla pal banate waqt zone batao, warna server ki apni ghadi tay karegi. Din ka end ghante jod kar milta hai, text badal kar nahi.",
+        "Bikri tab rakho jab wo is aadhi raat par ya uske baad ho, aur agli aadhi raat se pehle. project me apne teeno fields ke naam do, aur jo field hamesha aa jaata hai uske liye bolo ki nahi chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "India ke ek din ke saare documents kaunsa filter dhoondhta hai?",
+        "back": "Us din ki aadhi raat se, agli aadhi raat se pehle tak: `{ at: { $gte: start, $lt: next } }`, jahan `start` `+05:30` par khatam hone wale text se bana ho."
+      }
+    }
+  }
+}

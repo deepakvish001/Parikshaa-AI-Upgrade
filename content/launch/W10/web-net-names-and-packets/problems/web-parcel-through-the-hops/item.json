@@ -1,0 +1,560 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-parcel-through-the-hops",
+  "version": 1,
+  "title": "A parcel from office to office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "tcp",
+      "simulation"
+    ],
+    "patterns": [
+      "longest-prefix-match",
+      "forwarding-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is how IP routers choose the next hop and count down the hop limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Names and packets",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r` and `q`, the numbers of routers and packets. Then come the tables of routers 1 to `r`: a line with `m`, then `m` lines `block target`. Then `q` lines follow, each with the router where the packet starts, its destination address and its hop limit.",
+  "output_format": "For every packet one line: the number of the router where it ended, a space, and `delivered`, `no route` or `hop limit`.",
+  "constraints": "- `1 ≤ r ≤ 100`, `1 ≤ q ≤ 1000`\n- `0 ≤ m ≤ 40` for every router\n- `0 ≤ p ≤ 32`; the bits of a block after the first `p` are 0\n- No block stands twice in one table; a target is never the router itself\n- `1 ≤ hop limit ≤ 255`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 32
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one packet; a router with an empty table answers `no route`.",
+    "ties": "Two covering lines never have the same `p`, because no block stands twice in a table."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-first-line-that-covers.js"
+      },
+      "expect": "WA",
+      "why": "Takes the first covering line of the table instead of the one with the largest `p`."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-counts-before-looking.js"
+      },
+      "expect": "WA",
+      "why": "Takes 1 off as soon as the packet reaches a router, so a packet with 1 left is dropped at the router that should deliver it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shift-by-thirty-two.js"
+      },
+      "expect": "WA",
+      "why": "Compares with `>>> (32 - p)`; in JavaScript a shift by 32 shifts by 0, so the block `/0` covers almost nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-mask-turns-negative.js"
+      },
+      "expect": "WA",
+      "why": "`&` gives a signed number in JavaScript, so addresses from 128.0.0.0 on never equal their block."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n2\n10.5.0.0/16 2\n10.0.0.0/8 3\n1\n10.5.1.0/24 here\n2\n10.9.0.0/16 here\n10.0.0.0/8 1\n1 10.5.1.20 5\n1 10.5.2.20 5\n1 10.7.0.1 4\n3 10.9.4.4 2\n",
+          "expected": "2 delivered\n2 no route\n3 hop limit\n3 delivered\n",
+          "explanation": "Packet 1 goes from router 1 to 2 by the `/16` line and is delivered there. For packet 2, router 2 has no covering line. Packet 3 goes 1, 3, 1, 3 while its limit falls 4, 3, 2, 1, and router 3 makes it 0. Packet 4 is delivered where it starts."
+        },
+        {
+          "input": "2 3\n2\n192.168.0.0/16 2\n192.168.7.0/24 here\n1\n192.168.0.0/17 here\n1 192.168.7.7 1\n1 192.168.1.1 1\n1 192.168.200.1 9\n",
+          "expected": "1 delivered\n1 hop limit\n2 no route\n",
+          "explanation": "Both lines of router 1 cover 192.168.7.7 and `/24` is larger, so it is delivered even with limit 1. The second packet must move on, and 1 becomes 0. The block `/17` covers 192.168.0.0 to 192.168.127.255, so 192.168.200.1 has no line at router 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n1 10.0.0.1 1\n",
+          "note": "one router with an empty table"
+        },
+        {
+          "input": "1 1\n1\n0.0.0.0/0 here\n1 203.0.113.9 1\n",
+          "note": "one router that delivers everything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n2\n255.255.255.255/32 here\n0.0.0.0/32 2\n1\n0.0.0.0/0 here\n1 255.255.255.255 255\n1 0.0.0.0 1\n1 0.0.0.0 2\n1 0.0.0.1 255\n",
+          "note": "the largest and the smallest address, blocks of one address"
+        },
+        {
+          "input": "2 4\n1\n0.0.0.0/0 2\n1\n0.0.0.0/0 1\n1 10.0.0.1 255\n1 10.0.0.1 254\n2 10.0.0.1 255\n2 10.0.0.1 1\n",
+          "note": "a circle of two with the limits 255 and 254"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n3\n0.0.0.0/0 3\n10.0.0.0/8 2\n10.1.0.0/16 here\n1\n10.0.0.0/8 here\n1\n0.0.0.0/0 here\n1 10.1.2.3 5\n1 10.2.2.3 5\n1 172.16.0.1 5\n",
+          "note": "the line for everything is only used when nothing longer covers"
+        },
+        {
+          "input": "4 3\n1\n10.0.0.0/8 2\n1\n10.0.0.0/8 3\n1\n10.0.0.0/8 4\n1\n10.0.0.0/8 here\n1 10.1.1.1 4\n1 10.1.1.1 3\n1 10.1.1.1 1\n",
+          "note": "exactly enough hops, and one too few"
+        },
+        {
+          "input": "2 4\n2\n192.0.2.128/25 here\n192.0.2.0/24 2\n1\n128.0.0.0/1 here\n1 192.0.2.127 3\n1 192.0.2.128 3\n1 192.0.2.255 1\n1 192.0.3.0 3\n",
+          "note": "the address above 127 and a block that ends inside a number"
+        },
+        {
+          "input": "2 2\n2\n10.4.0.0/14 here\n10.4.0.0/30 2\n2\n10.4.0.0/16 1\n10.4.0.2/31 here\n1 10.4.0.1 6\n1 10.4.0.3 6\n",
+          "note": "a longer block sends the packet back, a shorter one would deliver"
+        },
+        {
+          "input": "2 2\n1\n10.0.0.0/24 2\n0\n1 10.0.1.0 1\n1 10.0.0.255 2\n",
+          "note": "hop limit 1 at a router without a route: the look at the table comes first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n2\n10.0.0.0/9 here\n10.128.0.0/9 2\n0\n1 10.127.255.255 1\n1 10.128.0.0 1\n1 11.0.0.0 1\n",
+          "note": "all three results at the same router"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          10,
+          4,
+          "zero"
+        ],
+        [
+          5,
+          5,
+          12,
+          4,
+          "zero"
+        ],
+        [
+          6,
+          4,
+          12,
+          5,
+          "exact"
+        ],
+        [
+          7,
+          6,
+          14,
+          6,
+          "exact"
+        ],
+        [
+          8,
+          4,
+          12,
+          5,
+          "odd"
+        ],
+        [
+          9,
+          6,
+          14,
+          7,
+          "odd"
+        ],
+        [
+          10,
+          4,
+          12,
+          5,
+          "high"
+        ],
+        [
+          11,
+          5,
+          12,
+          5,
+          "high"
+        ],
+        [
+          12,
+          4,
+          12,
+          5,
+          "low"
+        ],
+        [
+          13,
+          3,
+          10,
+          2,
+          "ring"
+        ],
+        [
+          14,
+          7,
+          14,
+          3,
+          "ring"
+        ],
+        [
+          15,
+          6,
+          14,
+          2,
+          "chain"
+        ],
+        [
+          16,
+          9,
+          18,
+          3,
+          "chain"
+        ],
+        [
+          17,
+          5,
+          14,
+          8,
+          "nested"
+        ],
+        [
+          18,
+          1,
+          8,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          1000,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          1000,
+          40,
+          "odd"
+        ],
+        [
+          23,
+          60,
+          1000,
+          40,
+          "full"
+        ],
+        [
+          24,
+          100,
+          1000,
+          40,
+          "high"
+        ],
+        [
+          25,
+          30,
+          1000,
+          40,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          1000,
+          40,
+          "nested"
+        ],
+        [
+          32,
+          100,
+          1000,
+          6,
+          "chain"
+        ],
+        [
+          33,
+          97,
+          1000,
+          5,
+          "ring"
+        ],
+        [
+          34,
+          2,
+          1000,
+          40,
+          "nested"
+        ],
+        [
+          35,
+          50,
+          1000,
+          40,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Play one packet with a finger on paper: which two things change when it moves on?",
+    "Write the choice at one router first: go through all its lines and keep the best covering one. The walk is then a loop around it.",
+    "Two addresses share their first `p` bits when dividing both by 2^(32 − p) and rounding down gives the same number. This way works for every `p`, also for 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · L · m)",
+      "space": "O(1)",
+      "summary": "Follow each packet for at most L = 255 hops and look at every line of the table at each router."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · L · m)",
+      "space": "O(1)",
+      "summary": "The same walk: the hop limit already ends every circle, and one pass over a table finds the covering line with the largest `p`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five routers joined by lines, and under them the table of the router that holds the packet. The packet moves from router to router, the covering table lines light up, and its hop limit falls by one each time it moves on.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"goal","kind":"choice","label":{"en":"To","hi-Latn":"Kahan"},"values":["10.2.5.5","10.8.0.1","10.6.9.9","10.6.1.4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Router 1 holds the packet for 10.2.5.5. Lines that cover it: 1.","hi-Latn":"Packet router 1 ke paas hai, jaana hai 10.2.5.5. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["second","second","second"],[null,null,null]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"4","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"The line /8 is chosen. The hop limit goes from 4 to 3 and the packet leaves for router 2.","hi-Latn":"Line /8 chuni gayi. Hop limit 4 se 3 hua aur packet router 2 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2","tone":"main"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["main","main","main"],[null,null,null]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"3","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"Router 2 holds the packet for 10.2.5.5. Lines that cover it: 2.","hi-Latn":"Packet router 2 ke paas hai, jaana hai 10.2.5.5. Cover karne wali lines: 2."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"main"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2","tone":"second"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","to 4"],["10.0.0.0","/8","to 5"]],"tones":[["second","second","second"],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 2","hi-Latn":"Router 2 ki table"}}],"readouts":[{"label":"Hop limit","value":"3","tone":"main"},{"label":"Router","value":"2"}]},{"caption":{"en":"The line /16 is chosen. The hop limit goes from 3 to 2 and the packet leaves for router 4.","hi-Latn":"Line /16 chuni gayi. Hop limit 3 se 2 hua aur packet router 4 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"main"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2","tone":"second"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4","tone":"main"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","to 4"],["10.0.0.0","/8","to 5"]],"tones":[["main","main","main"],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 2","hi-Latn":"Router 2 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"2"}]},{"caption":{"en":"Router 4 holds the packet for 10.2.5.5. Lines that cover it: 1.","hi-Latn":"Packet router 4 ke paas hai, jaana hai 10.2.5.5. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"main"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4","tone":"second"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","here"],["10.6.1.0","/24","here"]],"tones":[["second","second","second"],[null,null,null]],"colNames":["block","p","target"],"title":{"en":"Table of router 4","hi-Latn":"Router 4 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"4"}]},{"caption":{"en":"The line /16 says here. Router 4 delivers the packet.","hi-Latn":"Line /16 mein here hai. Router 4 packet pahuncha deta hai."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"good"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4","tone":"second"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","here"],["10.6.1.0","/24","here"]],"tones":[["main","main","main"],[null,null,null]],"colNames":["block","p","target"],"title":{"en":"Table of router 4","hi-Latn":"Router 4 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"4"}]}]},{"frames":[{"caption":{"en":"Router 1 holds the packet for 10.8.0.1. Lines that cover it: 1.","hi-Latn":"Packet router 1 ke paas hai, jaana hai 10.8.0.1. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["second","second","second"],[null,null,null]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"4","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"The line /8 is chosen. The hop limit goes from 4 to 3 and the packet leaves for router 2.","hi-Latn":"Line /8 chuni gayi. Hop limit 4 se 3 hua aur packet router 2 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2","tone":"main"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["main","main","main"],[null,null,null]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"3","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"Router 2 holds the packet for 10.8.0.1. Lines that cover it: 1.","hi-Latn":"Packet router 2 ke paas hai, jaana hai 10.8.0.1. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"main"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2","tone":"second"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","to 4"],["10.0.0.0","/8","to 5"]],"tones":[[null,null,null],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 2","hi-Latn":"Router 2 ki table"}}],"readouts":[{"label":"Hop limit","value":"3","tone":"main"},{"label":"Router","value":"2"}]},{"caption":{"en":"The line /8 is chosen. The hop limit goes from 3 to 2 and the packet leaves for router 5.","hi-Latn":"Line /8 chuni gayi. Hop limit 3 se 2 hua aur packet router 5 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"main"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2","tone":"second"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5","tone":"main"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","to 4"],["10.0.0.0","/8","to 5"]],"tones":[[null,null,null],["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 2","hi-Latn":"Router 2 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"2"}]},{"caption":{"en":"Router 5 holds the packet for 10.8.0.1. Lines that cover it: 1.","hi-Latn":"Packet router 5 ke paas hai, jaana hai 10.8.0.1. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"main"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5","tone":"second"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.8.0.0","/16","to 2"]],"tones":[["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 5","hi-Latn":"Router 5 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"5"}]},{"caption":{"en":"The line /16 is chosen. The hop limit goes from 2 to 1 and the packet leaves for router 2.","hi-Latn":"Line /16 chuni gayi. Hop limit 2 se 1 hua aur packet router 2 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"main"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r5","to":"r2","tone":"main"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.8.0.0","/16","to 2"]],"tones":[["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 5","hi-Latn":"Router 5 ki table"}}],"readouts":[{"label":"Hop limit","value":"1","tone":"main"},{"label":"Router","value":"5"}]},{"caption":{"en":"Router 2 holds the packet for 10.8.0.1. Lines that cover it: 1.","hi-Latn":"Packet router 2 ke paas hai, jaana hai 10.8.0.1. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"main"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r5","to":"r2","tone":"second"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","to 4"],["10.0.0.0","/8","to 5"]],"tones":[[null,null,null],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 2","hi-Latn":"Router 2 ki table"}}],"readouts":[{"label":"Hop limit","value":"1","tone":"main"},{"label":"Router","value":"2"}]},{"caption":{"en":"One taken off leaves 0. Router 2 drops the packet: hop limit.","hi-Latn":"Ek ghatane par 0 bacha. Router 2 packet gira deta hai: hop limit."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"bad"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r5","to":"r2","tone":"second"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","to 4"],["10.0.0.0","/8","to 5"]],"tones":[[null,null,null],["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 2","hi-Latn":"Router 2 ki table"}}],"readouts":[{"label":"Hop limit","value":"0","tone":"bad"},{"label":"Router","value":"2"}]}]},{"frames":[{"caption":{"en":"Router 1 holds the packet for 10.6.9.9. Lines that cover it: 2.","hi-Latn":"Packet router 1 ke paas hai, jaana hai 10.6.9.9. Cover karne wali lines: 2."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["second","second","second"],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"4","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"The line /16 is chosen. The hop limit goes from 4 to 3 and the packet leaves for router 3.","hi-Latn":"Line /16 chuni gayi. Hop limit 4 se 3 hua aur packet router 3 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3","tone":"main"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["second","second","second"],["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"3","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"Router 3 holds the packet for 10.6.9.9. Lines that cover it: 1.","hi-Latn":"Packet router 3 ke paas hai, jaana hai 10.6.9.9. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"main"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3","tone":"second"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.6.1.0","/24","to 4"],["10.6.0.0","/16","to 1"]],"tones":[[null,null,null],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 3","hi-Latn":"Router 3 ki table"}}],"readouts":[{"label":"Hop limit","value":"3","tone":"main"},{"label":"Router","value":"3"}]},{"caption":{"en":"The line /16 is chosen. The hop limit goes from 3 to 2 and the packet leaves for router 1.","hi-Latn":"Line /16 chuni gayi. Hop limit 3 se 2 hua aur packet router 1 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"main"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r3","to":"r1","tone":"main"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.6.1.0","/24","to 4"],["10.6.0.0","/16","to 1"]],"tones":[[null,null,null],["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 3","hi-Latn":"Router 3 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"3"}]},{"caption":{"en":"Router 1 holds the packet for 10.6.9.9. Lines that cover it: 2.","hi-Latn":"Packet router 1 ke paas hai, jaana hai 10.6.9.9. Cover karne wali lines: 2."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r3","to":"r1","tone":"second"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["second","second","second"],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"The line /16 is chosen. The hop limit goes from 2 to 1 and the packet leaves for router 3.","hi-Latn":"Line /16 chuni gayi. Hop limit 2 se 1 hua aur packet router 3 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3","tone":"main"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["second","second","second"],["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"1","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"Router 3 holds the packet for 10.6.9.9. Lines that cover it: 1.","hi-Latn":"Packet router 3 ke paas hai, jaana hai 10.6.9.9. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"main"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3","tone":"second"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.6.1.0","/24","to 4"],["10.6.0.0","/16","to 1"]],"tones":[[null,null,null],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 3","hi-Latn":"Router 3 ki table"}}],"readouts":[{"label":"Hop limit","value":"1","tone":"main"},{"label":"Router","value":"3"}]},{"caption":{"en":"One taken off leaves 0. Router 3 drops the packet: hop limit.","hi-Latn":"Ek ghatane par 0 bacha. Router 3 packet gira deta hai: hop limit."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"bad"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3","tone":"second"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.6.1.0","/24","to 4"],["10.6.0.0","/16","to 1"]],"tones":[[null,null,null],["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 3","hi-Latn":"Router 3 ki table"}}],"readouts":[{"label":"Hop limit","value":"0","tone":"bad"},{"label":"Router","value":"3"}]}]},{"frames":[{"caption":{"en":"Router 1 holds the packet for 10.6.1.4. Lines that cover it: 2.","hi-Latn":"Packet router 1 ke paas hai, jaana hai 10.6.1.4. Cover karne wali lines: 2."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["second","second","second"],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"4","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"The line /16 is chosen. The hop limit goes from 4 to 3 and the packet leaves for router 3.","hi-Latn":"Line /16 chuni gayi. Hop limit 4 se 3 hua aur packet router 3 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"main"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3","tone":"main"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.0.0.0","/8","to 2"],["10.6.0.0","/16","to 3"]],"tones":[["second","second","second"],["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 1","hi-Latn":"Router 1 ki table"}}],"readouts":[{"label":"Hop limit","value":"3","tone":"main"},{"label":"Router","value":"1"}]},{"caption":{"en":"Router 3 holds the packet for 10.6.1.4. Lines that cover it: 2.","hi-Latn":"Packet router 3 ke paas hai, jaana hai 10.6.1.4. Cover karne wali lines: 2."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"main"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3","tone":"second"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.6.1.0","/24","to 4"],["10.6.0.0","/16","to 1"]],"tones":[["second","second","second"],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 3","hi-Latn":"Router 3 ki table"}}],"readouts":[{"label":"Hop limit","value":"3","tone":"main"},{"label":"Router","value":"3"}]},{"caption":{"en":"The line /24 is chosen. The hop limit goes from 3 to 2 and the packet leaves for router 4.","hi-Latn":"Line /24 chuni gayi. Hop limit 3 se 2 hua aur packet router 4 ki taraf nikla."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"main"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"mute"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3","tone":"second"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4","tone":"main"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.6.1.0","/24","to 4"],["10.6.0.0","/16","to 1"]],"tones":[["main","main","main"],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 3","hi-Latn":"Router 3 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"3"}]},{"caption":{"en":"Router 4 holds the packet for 10.6.1.4. Lines that cover it: 1.","hi-Latn":"Packet router 4 ke paas hai, jaana hai 10.6.1.4. Cover karne wali lines: 1."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"main"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4","tone":"second"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","here"],["10.6.1.0","/24","here"]],"tones":[[null,null,null],["second","second","second"]],"colNames":["block","p","target"],"title":{"en":"Table of router 4","hi-Latn":"Router 4 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"4"}]},{"caption":{"en":"The line /24 says here. Router 4 delivers the packet.","hi-Latn":"Line /24 mein here hai. Router 4 packet pahuncha deta hai."},"panels":[{"type":"net","nodes":[{"id":"r1","x":0.08,"y":0.5,"text":"Router 1","tone":"mute"},{"id":"r2","x":0.5,"y":0.14,"text":"Router 2","tone":"mute"},{"id":"r3","x":0.5,"y":0.86,"text":"Router 3","tone":"mute"},{"id":"r4","x":0.92,"y":0.86,"text":"Router 4","tone":"good"},{"id":"r5","x":0.92,"y":0.14,"text":"Router 5","tone":"mute"}],"edges":[{"from":"r1","to":"r2"},{"from":"r1","to":"r3"},{"from":"r2","to":"r4"},{"from":"r2","to":"r5"},{"from":"r3","to":"r4","tone":"second"}],"title":{"en":"The way of the packet","hi-Latn":"Packet ka raasta"}},{"type":"cells","rows":[["10.2.0.0","/16","here"],["10.6.1.0","/24","here"]],"tones":[[null,null,null],["main","main","main"]],"colNames":["block","p","target"],"title":{"en":"Table of router 4","hi-Latn":"Router 4 ki table"}}],"readouts":[{"label":"Hop limit","value":"2","tone":"main"},{"label":"Router","value":"4"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a router choose the next hop, and what stops a packet that goes in circles?",
+    "back": "Of all table lines that cover the address it takes the longest prefix. Every hand-over takes 1 off the hop limit; at 0 the packet is dropped."
+  },
+  "related": [
+    "web-hostel-floor-address-block",
+    "web-name-to-number-lookup",
+    "web-window-full-of-packets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Office se office jaata parcel",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r` aur `q` hain, routers aur packets ki ginti. Phir router 1 se `r` tak ki tables: ek line mein `m`, phir `m` lines `block target`. Phir `q` lines, har ek mein wo router jahan se packet shuru hota hai, uska destination address aur uska hop limit.",
+      "output_format": "Har packet ke liye ek line: jis router par wo khatam hua uska number, ek space, aur `delivered`, `no route` ya `hop limit`.",
+      "constraints": "- `1 ≤ r ≤ 100`, `1 ≤ q ≤ 1000`\n- `0 ≤ m ≤ 40` har router ke liye\n- `0 ≤ p ≤ 32`; block ke pehle `p` bits ke baad ke bits 0 hain\n- Ek table mein koi block do baar nahi aata; target kabhi wahi router nahi hota\n- `1 ≤ hop limit ≤ 255`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek packet hamesha hota hai; khaali table wala router `no route` deta hai.",
+        "ties": "Cover karne wali do lines ka `p` kabhi barabar nahi hota, kyunki table mein koi block do baar nahi aata."
+      },
+      "hints": [
+        "Ek packet ko kaagaz par ungli se chalao: aage badhne par kaunsi do cheezein badalti hain?",
+        "Pehle ek router ka chunaav likho: uski saari lines dekho aur sabse achhi cover karne wali rakho. Phir safar bas uske aas paas ek loop hai.",
+        "Do addresses ke pehle `p` bits ek jaise hain jab dono ko 2^(32 − p) se divide karke neeche round karne par ek hi number aaye. Ye tareeka har `p` par chalta hai, 0 par bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har packet ke saath zyada se zyada L = 255 hops chalo aur har router par table ki har line dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi safar: hop limit har chakkar ko khud khatam karta hai, aur table ka ek pass sabse bade `p` wali cover karne wali line de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Packet 1 `/16` wali line se router 1 se 2 jaata hai aur wahan deliver hota hai. Packet 2 ke liye router 2 mein cover karne wali line nahi hai. Packet 3 ka raasta 1, 3, 1, 3 hai, limit 4, 3, 2, 1 girti hai, aur router 3 use 0 kar deta hai. Packet 4 jahan se shuru hua wahin deliver hota hai."
+            },
+            {
+              "explanation": "Router 1 ki dono lines 192.168.7.7 ko cover karti hain aur `/24` bada hai, isliye limit 1 par bhi deliver ho jaata hai. Doosre packet ko aage jaana hai, aur 1 se 0 ho jaata hai. Block `/17` 192.168.0.0 se 192.168.127.255 tak cover karta hai, isliye 192.168.200.1 ke liye router 2 mein line nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch routers lines se jude hain, aur neeche us router ki table hai jiske paas packet hai. Packet router se router jaata hai, cover karne wali lines chamakti hain, aur aage badhne par hop limit ek ek karke ghatta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Router agla hop kaise chunta hai, aur gol ghoomte packet ko kya rokta hai?",
+        "back": "Address ko cover karne wali lines mein se wo sabse lamba prefix leta hai. Har baar aage dene par hop limit 1 ghatta hai; 0 par packet gir jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,980 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-stall-file-moved-house",
+  "version": 1,
+  "title": "The old stall file moves house",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "safe-refactoring",
+      "circular-import"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Routers and layers",
+      "position": 8
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, old program, API, files, checks and editorial; the common ideas of moving code without changing it and of breaking an import circle are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Go through the old file from top to bottom and note what stands before what. Which answer has no `X-Stall`? Which address would be swallowed by another one if the two changed places?",
+    "Some lines of the old file run while it is being loaded, not during a request. One of them needs both parts at once. Which file has not run yet when that line is reached?",
+    "What books and holds both need can live in a third file that imports neither of them. `books.js` and `holds.js` take it from there, and can still export the functions that are asked of them."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": true,
+    "files": [
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        }
+      },
+      {
+        "path": "holds.js",
+        "content": {
+          "$file": "start/holds.js"
+        }
+      },
+      {
+        "path": "old-stall.js",
+        "content": {
+          "$file": "start/old-stall.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "stall.json",
+        "content": {
+          "$file": "start/stall.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app.js",
+      "content": {
+        "$file": "reference/app.js"
+      }
+    },
+    {
+      "path": "books.js",
+      "content": {
+        "$file": "reference/books.js"
+      }
+    },
+    {
+      "path": "holds.js",
+      "content": {
+        "$file": "reference/holds.js"
+      }
+    },
+    {
+      "path": "register.js",
+      "content": {
+        "$file": "reference/register.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "circle-from-one-side",
+      "why": "The two files import each other, and `app.js` imports them in the one order that works. A program that begins with `books.js` does not start.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/circle-from-one-side/app.js"
+          }
+        },
+        {
+          "path": "books.js",
+          "content": {
+            "$file": "wrong/circle-from-one-side/books.js"
+          }
+        },
+        {
+          "path": "holds.js",
+          "content": {
+            "$file": "wrong/circle-from-one-side/holds.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-shelf-for-each",
+      "why": "Each file reads `stall.json` for itself, so the holds do not know a book that was added later.",
+      "files": [
+        {
+          "path": "books.js",
+          "content": {
+            "$file": "wrong/a-shelf-for-each/books.js"
+          }
+        },
+        {
+          "path": "holds.js",
+          "content": {
+            "$file": "wrong/a-shelf-for-each/holds.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-error-shape",
+      "why": "Gives the holds the same error shape as the books. It is tidier, and the callers no longer find `code`.",
+      "files": [
+        {
+          "path": "holds.js",
+          "content": {
+            "$file": "wrong/one-error-shape/holds.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tidies-the-ids",
+      "why": "Reads ids with `Number` in place of `parseInt`, so the old links with a title behind the id are dead.",
+      "files": [
+        {
+          "path": "books.js",
+          "content": {
+            "$file": "wrong/tidies-the-ids/books.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-books",
+      "hidden": false,
+      "files": {
+        "old-stall.js": "throw new Error(\"old-stall.js has been thrown away: import nothing from it\");\n"
+      },
+      "title": {
+        "en": "The books answer as before",
+        "hg": "Kitabon ke jawab pehle jaise"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-stall",
+          "is": "Farida"
+        },
+        {
+          "expect": "header",
+          "name": "x-shelf",
+          "is": "3"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Wings of Fire",
+              "price": 120,
+              "heldBy": null
+            },
+            {
+              "id": 2,
+              "title": "Physics for Class 12",
+              "price": 240,
+              "heldBy": "Meera"
+            },
+            {
+              "id": 3,
+              "title": "Malgudi Days",
+              "price": 90,
+              "heldBy": null
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books/free"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-shelf",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Wings of Fire",
+              "price": 120
+            },
+            {
+              "id": 3,
+              "title": "Malgudi Days",
+              "price": 90
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-shelf",
+          "is": "4"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "price": 10
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A book needs a title"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/2"
+        },
+        {
+          "expect": "status",
+          "is": 423
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Held by Meera"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "title": "Wings of Fire",
+            "price": 120
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-holds",
+      "hidden": false,
+      "files": {
+        "old-stall.js": "throw new Error(\"old-stall.js has been thrown away: import nothing from it\");\n"
+      },
+      "title": {
+        "en": "The holds answer as before",
+        "hg": "Holds ke jawab pehle jaise"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/holds"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-stall",
+          "is": "Farida"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 1,
+            "holds": [
+              {
+                "id": 1,
+                "bookId": 2,
+                "name": "Meera",
+                "title": "Physics for Class 12"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/holds",
+          "json": {
+            "bookId": 3,
+            "name": "Imran"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "bookId": 3,
+            "name": "Imran",
+            "title": "Malgudi Days"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/holds",
+          "json": {
+            "bookId": 3,
+            "name": "Asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "message": "Held by Imran",
+            "code": "HELD"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/holds",
+          "json": {
+            "bookId": 9,
+            "name": "Asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "message": "No such book",
+            "code": "NO_BOOK"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/holds/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/holds/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/holds/today"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "message": "Ask at the counter",
+            "code": "ODD"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-whole-stall",
+      "hidden": false,
+      "files": {
+        "old-stall.js": "throw new Error(\"old-stall.js has been thrown away: import nothing from it\");\n"
+      },
+      "title": {
+        "en": "The printer, an unknown address, a broken body",
+        "hg": "Printer, anjaan address, tooti body"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/ping"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "open"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        },
+        {
+          "expect": "header",
+          "name": "x-stall",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/tea"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "body",
+          "is": "Nothing here"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        },
+        {
+          "expect": "header",
+          "name": "x-stall",
+          "is": "Farida"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\": "
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "body",
+          "is": "Bad body"
+        },
+        {
+          "expect": "header",
+          "name": "x-stall",
+          "is": "Farida"
+        }
+      ]
+    },
+    {
+      "id": "one-shelf",
+      "hidden": false,
+      "files": {
+        "old-stall.js": "throw new Error(\"old-stall.js has been thrown away: import nothing from it\");\n"
+      },
+      "title": {
+        "en": "A new book is held, and both parts know it",
+        "hg": "Nayi kitab hold hui, aur dono hisson ko pata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/holds",
+          "json": {
+            "bookId": 4,
+            "name": "Asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "bookId": 4,
+            "name": "Asha",
+            "title": "Atlas"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/4"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "title": "Atlas",
+            "price": 150,
+            "heldBy": "Asha"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/4"
+        },
+        {
+          "expect": "status",
+          "is": 423
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Held by Asha"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/holds/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "old-habits",
+      "hidden": true,
+      "files": {
+        "old-stall.js": "throw new Error(\"old-stall.js has been thrown away: import nothing from it\");\n",
+        "stall.json": "{\"books\":[{\"id\":31,\"title\":\"Godan\",\"price\":75},{\"id\":8,\"title\":\"Atlas of India\",\"price\":310}],\"holds\":[{\"id\":6,\"bookId\":8,\"name\":\"Imran\"},{\"id\":4,\"bookId\":31,\"name\":\"Asha\"}]}"
+      },
+      "title": {
+        "en": "Old links, missing fields, another day's books",
+        "hg": "Purane links, gayab fields, kisi aur din ki kitabein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/31-godan"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 31,
+            "title": "Godan",
+            "price": 75,
+            "heldBy": "Asha"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/free"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/holds/4-asha"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/holds",
+          "json": {
+            "bookId": 31
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "bookId": 31,
+            "name": "Someone",
+            "title": "Godan"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Gaban"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 32
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/32"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 32,
+            "title": "Gaban",
+            "price": 0,
+            "heldBy": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/77"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        }
+      ]
+    },
+    {
+      "id": "books-first",
+      "hidden": true,
+      "files": {
+        "old-stall.js": "throw new Error(\"old-stall.js has been thrown away: import nothing from it\");\n",
+        "server.js": "import { books, findBook } from \"./books.js\";\nimport { holds, holderOf } from \"./holds.js\";\nimport express from \"express\";\n\nconst sunday = express();\nsunday.use(express.json());\nsunday.use(\"/table\", books);\nsunday.use(\"/aside\", holds);\nsunday.get(\"/ask/:id\", (req, res) => {\n  const id = Number(req.params.id);\n  res.json({ title: findBook(id)?.title ?? null, holder: holderOf(id) });\n});\nsunday.listen(process.env.PORT, () => console.log(\"Sunday, books first\"));\n"
+      },
+      "title": {
+        "en": "Another program that imports books.js first",
+        "hg": "Doosra program jo pehle books.js import karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/table"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-shelf",
+          "is": "3"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/table",
+          "json": {
+            "title": "Nirmala",
+            "price": 55
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/aside",
+          "json": {
+            "bookId": 4,
+            "name": "Kabir"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/table/free"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/ask/4"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Nirmala",
+            "holder": "Kabir"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ask/9"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": null,
+            "holder": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "holds-first",
+      "hidden": true,
+      "files": {
+        "old-stall.js": "throw new Error(\"old-stall.js has been thrown away: import nothing from it\");\n",
+        "server.js": "import express from \"express\";\nimport { holds } from \"./holds.js\";\n\nconst desk = express();\ndesk.use(express.json());\ndesk.use(\"/desk/holds\", holds);\nconst { app } = await import(\"./app.js\");\ndesk.use(app);\ndesk.listen(process.env.PORT, () => console.log(\"The desk, holds first\"));\n"
+      },
+      "title": {
+        "en": "Another program that imports holds.js alone, and app.js later",
+        "hg": "Doosra program jo akela holds.js import karta hai, app.js baad me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/desk/holds"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.count",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/holds",
+          "json": {
+            "bookId": 1,
+            "name": "Rehana"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/books/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-stall",
+          "is": "Farida"
+        },
+        {
+          "expect": "json",
+          "at": "$.heldBy",
+          "is": "Rehana"
+        },
+        {
+          "do": "request",
+          "path": "/desk/holds/1"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani stall file ka ghar badla",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Purani file ko upar se neeche padho aur note karo ki kya kisse pehle hai. Kis jawab me `X-Stall` nahi hai? Kaun sa address doosre me kho jaayega agar dono ki jagah badal jaaye?",
+        "Purani file ki kuch lines request ke waqt nahi, file load hote waqt chalti hain. Unme se ek ko dono hisse ek saath chahiye. Us line tak pahunchne par kaun si file abhi chali nahi hai?",
+        "Books aur holds dono ko jo chahiye wo teesri file me reh sakta hai, jo dono me se kisi ko import nahi karti. `books.js` aur `holds.js` use wahan se lete hain, aur maange gaye functions phir bhi export kar sakte hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

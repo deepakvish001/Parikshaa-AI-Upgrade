@@ -1,0 +1,577 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-visitor-from-another-site",
+  "version": 1,
+  "title": "The bank page and the coupon site",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "cookies",
+      "security",
+      "http"
+    ],
+    "patterns": [
+      "longest-suffix",
+      "decision-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hosts and tests; the rules are those browsers use for the SameSite attribute, made small.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Cookies, login and trust",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `e`, `c` and `q`. The second line holds the `e` endings. Then come `c` lines, each `name sameSite secure` with `yes` or `no` for `secure`. Then come `q` lines, each `method kind from to`. An address is `scheme://host` or `scheme://host:port`.",
+  "output_format": "For every request one line: the names of the cookies that go, with a space between them, or `none`.",
+  "constraints": "- `1 ≤ e ≤ 5000`, `1 ≤ c ≤ 20`, `1 ≤ q ≤ 8000`\n- `method` is `GET`, `HEAD`, `OPTIONS`, `TRACE`, `POST`, `PUT`, `PATCH` or `DELETE`; `kind` is `move` or `part`\n- The scheme is `http` or `https`; a host has at most `60` characters: small letters, digits, `-`, and `.` between its parts\n- `to` is never `-`; cookie names are different",
+  "constraints_structured": [
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "from",
+      "type": "string"
+    },
+    {
+      "name": "to",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no cookie goes, print `none`.",
+    "ties": "The longest ending that fits is the one that counts.",
+    "case": "Only the SameSite value is read without case."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-two-parts.js"
+      },
+      "expect": "WA",
+      "why": "Takes the last two parts of a host as the site, so two shops under the same longer ending count as one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-scheme.js"
+      },
+      "expect": "WA",
+      "why": "Compares only the site names, so a page on http counts as the same site as https."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-lax-goes-with-every-move.js"
+      },
+      "expect": "WA",
+      "why": "Lets Lax cookies go with a form that another site sends by POST."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-none-without-secure.js"
+      },
+      "expect": "WA",
+      "why": "Sends a None cookie that is not secure, although the browser refused to keep it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shortest-ending.js"
+      },
+      "expect": "WA",
+      "why": "Stops at the shortest ending that fits and not at the longest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4 5\nexample co.example\nsid Strict yes\nlang Lax no\nad none yes\nold None no\nGET move https://coupon.test https://bank.co.example\nGET part https://coupon.test https://bank.co.example\nGET part https://help.bank.co.example https://bank.co.example\nGET part https://coupon.co.example https://bank.co.example\nPOST move - https://bank.co.example\n",
+          "expected": "lang ad\nad\nsid lang ad\nad\nsid lang ad\n",
+          "explanation": "`old` is `None` but not secure, so it never goes. `help.bank.co.example` and `bank.co.example` are one site; `coupon.co.example` is another, because `co.example` is an ending. The last address was typed by hand."
+        },
+        {
+          "input": "1 3 4\nexample\na - no\nb STRICT no\nc Maybe yes\nPOST move https://coupon.example https://bank.example\nHEAD move http://bank.example https://bank.example:8443\nGET part https://bank.example:8443 https://bank.example\nGET part http://bank.example http://www.bank.example\n",
+          "expected": "none\na c\na b c\na b\n",
+          "explanation": "`-` and `Maybe` count as `Lax`. Request 2 comes from `http` and goes to `https`: another site. Request 3 differs only in the port: the same site. `c` is secure, so it does not go to an `http` address."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nexample\na Strict no\nGET move - http://bank.example\n",
+          "note": "one typed address"
+        },
+        {
+          "input": "1 1 1\nexample\na Lax yes\nGET part https://coupon.example https://bank.example\n",
+          "note": "one image from elsewhere"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 5\nexample co.example test\ns Strict yes\nl Lax yes\nn None yes\nGET part https://co.example https://co.example\nGET part https://a.co.example https://co.example\nGET part https://co.example https://a.co.example\nGET part https://example https://co.example\nGET part https://test:81 https://test\n",
+          "note": "the host is an ending itself"
+        },
+        {
+          "input": "1 3 8\ntest\ns Strict yes\nl Lax yes\nn None yes\nGET move https://a.test https://b.test\nHEAD move https://a.test https://b.test\nOPTIONS move https://a.test https://b.test\nTRACE move https://a.test https://b.test\nPOST move https://a.test https://b.test\nPUT move https://a.test https://b.test\nPATCH move https://a.test https://b.test\nDELETE move https://a.test https://b.test\n",
+          "note": "all eight methods from another site"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 3\nco.example example\ns Strict yes\nGET part https://a.taco.example https://b.taco.example\nGET part https://a.co.example https://b.co.example\nGET part https://x.a.co.example https://y.a.co.example\n",
+          "note": "an ending needs a dot in front"
+        },
+        {
+          "input": "1 2 5\nco.example\ns Strict no\nl Lax no\nGET part http://a.shop.xyz http://b.shop.xyz\nGET part http://a.xyz http://b.xyz\nGET part http://xyz http://a.xyz\nGET part http://xyz http://xyz\nGET move http://m.example http://n.example\n",
+          "note": "no ending fits"
+        },
+        {
+          "input": "3 1 5\nexample shop.co.example co.example\ns Strict yes\nGET part https://a.shop.co.example https://b.shop.co.example\nGET part https://x.a.shop.co.example https://a.shop.co.example\nGET part https://a.pop.co.example https://b.pop.co.example\nGET part https://shop.co.example https://co.example\nGET part https://a.b.example https://c.b.example\n",
+          "note": "three endings inside each other"
+        },
+        {
+          "input": "2 1 3\nweb.hosting.example example\ns Strict yes\nGET part https://a.hosting.example https://b.hosting.example\nGET part https://a.web.hosting.example https://b.web.hosting.example\nGET part https://web.hosting.example https://hosting.example\n",
+          "note": "an ending inside a longer one that is not in the list"
+        },
+        {
+          "input": "1 4 4\nexample\ns Strict no\nl Lax no\nn None yes\nx None no\nGET move http://bank.example https://bank.example\nGET part http://bank.example https://bank.example\nGET move https://bank.example http://bank.example\nPOST move https://bank.example http://bank.example\n",
+          "note": "only the scheme differs, both ways"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 3\nexample\nn None no\ns Strict yes\nGET move - http://bank.example\nGET move https://coupon.example https://bank.example\nPOST part http://bank.example http://bank.example\n",
+          "note": "nothing ever goes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          6,
+          14,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          6,
+          14,
+          "mix"
+        ],
+        [
+          15,
+          5,
+          8,
+          16,
+          "mix"
+        ],
+        [
+          16,
+          7,
+          10,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          7,
+          10,
+          20,
+          "scheme"
+        ],
+        [
+          18,
+          3,
+          6,
+          16,
+          "scheme"
+        ],
+        [
+          19,
+          5,
+          7,
+          20,
+          "scheme"
+        ],
+        [
+          20,
+          2,
+          5,
+          16,
+          "move"
+        ],
+        [
+          21,
+          5,
+          8,
+          20,
+          "move"
+        ],
+        [
+          22,
+          7,
+          10,
+          24,
+          "move"
+        ],
+        [
+          23,
+          1,
+          4,
+          14,
+          "unknown"
+        ],
+        [
+          24,
+          2,
+          6,
+          16,
+          "unknown"
+        ],
+        [
+          25,
+          2,
+          10,
+          24,
+          "unknown"
+        ],
+        [
+          26,
+          9,
+          10,
+          30,
+          "mix"
+        ],
+        [
+          27,
+          12,
+          12,
+          30,
+          "scheme"
+        ],
+        [
+          28,
+          15,
+          12,
+          40,
+          "move"
+        ],
+        [
+          29,
+          20,
+          20,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          5000,
+          20,
+          8000,
+          "mix"
+        ],
+        [
+          42,
+          5000,
+          20,
+          8000,
+          "scheme"
+        ],
+        [
+          43,
+          4000,
+          15,
+          8000,
+          "move"
+        ],
+        [
+          44,
+          3000,
+          20,
+          7000,
+          "mix"
+        ],
+        [
+          45,
+          2500,
+          20,
+          8000,
+          "move"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          5000,
+          20,
+          8000,
+          "unknown"
+        ],
+        [
+          52,
+          7,
+          10,
+          400,
+          "mix"
+        ],
+        [
+          53,
+          7,
+          10,
+          400,
+          "scheme"
+        ],
+        [
+          54,
+          7,
+          10,
+          400,
+          "move"
+        ],
+        [
+          55,
+          2,
+          10,
+          400,
+          "unknown"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the work: one function for the site name of a host, one that says same site or not, one that decides for a single cookie.",
+    "For a host like `a.b.co.example` there are only a few possible endings: the host itself, then what is left after each dot.",
+    "Try them from the longest to the shortest and stop at the first one that is in the `Set`. For the decision, first throw out what never goes, then let everything go to the same site, and only then look at the word."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (e + c))",
+      "space": "O(e)",
+      "summary": "For every request go through all endings, keep the longest one that fits, then check each cookie."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * (d + c)) with d parts in a host",
+      "space": "O(e)",
+      "summary": "Cut parts from the front of the host until the rest is in the Set, then go once through the cookies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A page on the left, the bank on the right and three cookies between them, Strict, Lax and None. For each request a line runs through every cookie that goes, and a cookie that stays has no line to the bank.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"page","kind":"choice","label":{"en":"Request from","hi-Latn":"Request kahan se"},"values":["help.bank","coupon"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The page help.bank asks the bank: a click on a link, GET. The same site.","hi-Latn":"Page help.bank bank se poochta hai: link par click, GET. Same site."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"help.bank","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict","tone":"mute"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax","tone":"mute"},{"id":"None","x":0.5,"y":0.86,"text":"None","tone":"mute"}],"edges":[{"from":"p","to":"Strict","tone":"mute"},{"from":"p","to":"Lax","tone":"mute"},{"from":"p","to":"None","tone":"mute"}]}],"readouts":[{"label":"Method","value":"GET","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"move","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"?","tone":"mute"}]},{"caption":{"en":"From help.bank to the bank, GET move: 3 of 3 cookies go along.","hi-Latn":"help.bank se bank tak, GET move: 3 mein se 3 cookies saath jaati hain."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"help.bank","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict goes","tone":"good"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax goes","tone":"good"},{"id":"None","x":0.5,"y":0.86,"text":"None goes","tone":"good"}],"edges":[{"from":"p","to":"Strict","tone":"good"},{"from":"Strict","to":"s","tone":"good"},{"from":"p","to":"Lax","tone":"good"},{"from":"Lax","to":"s","tone":"good"},{"from":"p","to":"None","tone":"good"},{"from":"None","to":"s","tone":"good"}]}],"readouts":[{"label":"Method","value":"GET","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"move","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"3","tone":"good"}]},{"caption":{"en":"The page help.bank asks the bank: an image in the page, GET. The same site.","hi-Latn":"Page help.bank bank se poochta hai: page mein ek image, GET. Same site."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"help.bank","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict","tone":"mute"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax","tone":"mute"},{"id":"None","x":0.5,"y":0.86,"text":"None","tone":"mute"}],"edges":[{"from":"p","to":"Strict","tone":"mute"},{"from":"p","to":"Lax","tone":"mute"},{"from":"p","to":"None","tone":"mute"}]}],"readouts":[{"label":"Method","value":"GET","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"part","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"?","tone":"mute"}]},{"caption":{"en":"From help.bank to the bank, GET part: 3 of 3 cookies go along.","hi-Latn":"help.bank se bank tak, GET part: 3 mein se 3 cookies saath jaati hain."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"help.bank","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict goes","tone":"good"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax goes","tone":"good"},{"id":"None","x":0.5,"y":0.86,"text":"None goes","tone":"good"}],"edges":[{"from":"p","to":"Strict","tone":"good"},{"from":"Strict","to":"s","tone":"good"},{"from":"p","to":"Lax","tone":"good"},{"from":"Lax","to":"s","tone":"good"},{"from":"p","to":"None","tone":"good"},{"from":"None","to":"s","tone":"good"}]}],"readouts":[{"label":"Method","value":"GET","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"part","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"3","tone":"good"}]},{"caption":{"en":"The page help.bank asks the bank: a form that is sent, POST. The same site.","hi-Latn":"Page help.bank bank se poochta hai: ek form bheja gaya, POST. Same site."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"help.bank","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict","tone":"mute"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax","tone":"mute"},{"id":"None","x":0.5,"y":0.86,"text":"None","tone":"mute"}],"edges":[{"from":"p","to":"Strict","tone":"mute"},{"from":"p","to":"Lax","tone":"mute"},{"from":"p","to":"None","tone":"mute"}]}],"readouts":[{"label":"Method","value":"POST","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"move","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"?","tone":"mute"}]},{"caption":{"en":"From help.bank to the bank, POST move: 3 of 3 cookies go along.","hi-Latn":"help.bank se bank tak, POST move: 3 mein se 3 cookies saath jaati hain."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"help.bank","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict goes","tone":"good"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax goes","tone":"good"},{"id":"None","x":0.5,"y":0.86,"text":"None goes","tone":"good"}],"edges":[{"from":"p","to":"Strict","tone":"good"},{"from":"Strict","to":"s","tone":"good"},{"from":"p","to":"Lax","tone":"good"},{"from":"Lax","to":"s","tone":"good"},{"from":"p","to":"None","tone":"good"},{"from":"None","to":"s","tone":"good"}]}],"readouts":[{"label":"Method","value":"POST","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"move","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"3","tone":"good"}]},{"caption":{"en":"The page help.bank asks the bank: a hidden request, POST. The same site.","hi-Latn":"Page help.bank bank se poochta hai: ek chhupi hui request, POST. Same site."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"help.bank","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict","tone":"mute"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax","tone":"mute"},{"id":"None","x":0.5,"y":0.86,"text":"None","tone":"mute"}],"edges":[{"from":"p","to":"Strict","tone":"mute"},{"from":"p","to":"Lax","tone":"mute"},{"from":"p","to":"None","tone":"mute"}]}],"readouts":[{"label":"Method","value":"POST","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"part","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"?","tone":"mute"}]},{"caption":{"en":"From help.bank to the bank, POST part: 3 of 3 cookies go along.","hi-Latn":"help.bank se bank tak, POST part: 3 mein se 3 cookies saath jaati hain."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"help.bank","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict goes","tone":"good"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax goes","tone":"good"},{"id":"None","x":0.5,"y":0.86,"text":"None goes","tone":"good"}],"edges":[{"from":"p","to":"Strict","tone":"good"},{"from":"Strict","to":"s","tone":"good"},{"from":"p","to":"Lax","tone":"good"},{"from":"Lax","to":"s","tone":"good"},{"from":"p","to":"None","tone":"good"},{"from":"None","to":"s","tone":"good"}]}],"readouts":[{"label":"Method","value":"POST","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"part","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"The page coupon asks the bank: a click on a link, GET. Another site.","hi-Latn":"Page coupon bank se poochta hai: link par click, GET. Doosri site."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"coupon","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict","tone":"mute"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax","tone":"mute"},{"id":"None","x":0.5,"y":0.86,"text":"None","tone":"mute"}],"edges":[{"from":"p","to":"Strict","tone":"mute"},{"from":"p","to":"Lax","tone":"mute"},{"from":"p","to":"None","tone":"mute"}]}],"readouts":[{"label":"Method","value":"GET","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"move","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"?","tone":"mute"}]},{"caption":{"en":"From coupon to the bank, GET move: 2 of 3 cookies go along.","hi-Latn":"coupon se bank tak, GET move: 3 mein se 2 cookies saath jaati hain."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"coupon","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict stays","tone":"bad"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax goes","tone":"good"},{"id":"None","x":0.5,"y":0.86,"text":"None goes","tone":"good"}],"edges":[{"from":"p","to":"Strict","tone":"bad"},{"from":"p","to":"Lax","tone":"good"},{"from":"Lax","to":"s","tone":"good"},{"from":"p","to":"None","tone":"good"},{"from":"None","to":"s","tone":"good"}]}],"readouts":[{"label":"Method","value":"GET","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"move","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"2","tone":"good"}]},{"caption":{"en":"The page coupon asks the bank: an image in the page, GET. Another site.","hi-Latn":"Page coupon bank se poochta hai: page mein ek image, GET. Doosri site."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"coupon","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict","tone":"mute"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax","tone":"mute"},{"id":"None","x":0.5,"y":0.86,"text":"None","tone":"mute"}],"edges":[{"from":"p","to":"Strict","tone":"mute"},{"from":"p","to":"Lax","tone":"mute"},{"from":"p","to":"None","tone":"mute"}]}],"readouts":[{"label":"Method","value":"GET","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"part","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"?","tone":"mute"}]},{"caption":{"en":"From coupon to the bank, GET part: 1 of 3 cookies go along.","hi-Latn":"coupon se bank tak, GET part: 3 mein se 1 cookies saath jaati hain."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"coupon","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict stays","tone":"bad"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax stays","tone":"bad"},{"id":"None","x":0.5,"y":0.86,"text":"None goes","tone":"good"}],"edges":[{"from":"p","to":"Strict","tone":"bad"},{"from":"p","to":"Lax","tone":"bad"},{"from":"p","to":"None","tone":"good"},{"from":"None","to":"s","tone":"good"}]}],"readouts":[{"label":"Method","value":"GET","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"part","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"1","tone":"good"}]},{"caption":{"en":"The page coupon asks the bank: a form that is sent, POST. Another site.","hi-Latn":"Page coupon bank se poochta hai: ek form bheja gaya, POST. Doosri site."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"coupon","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict","tone":"mute"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax","tone":"mute"},{"id":"None","x":0.5,"y":0.86,"text":"None","tone":"mute"}],"edges":[{"from":"p","to":"Strict","tone":"mute"},{"from":"p","to":"Lax","tone":"mute"},{"from":"p","to":"None","tone":"mute"}]}],"readouts":[{"label":"Method","value":"POST","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"move","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"?","tone":"mute"}]},{"caption":{"en":"From coupon to the bank, POST move: 1 of 3 cookies go along.","hi-Latn":"coupon se bank tak, POST move: 3 mein se 1 cookies saath jaati hain."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"coupon","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict stays","tone":"bad"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax stays","tone":"bad"},{"id":"None","x":0.5,"y":0.86,"text":"None goes","tone":"good"}],"edges":[{"from":"p","to":"Strict","tone":"bad"},{"from":"p","to":"Lax","tone":"bad"},{"from":"p","to":"None","tone":"good"},{"from":"None","to":"s","tone":"good"}]}],"readouts":[{"label":"Method","value":"POST","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"move","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"1","tone":"good"}]},{"caption":{"en":"The page coupon asks the bank: a hidden request, POST. Another site.","hi-Latn":"Page coupon bank se poochta hai: ek chhupi hui request, POST. Doosri site."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"coupon","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict","tone":"mute"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax","tone":"mute"},{"id":"None","x":0.5,"y":0.86,"text":"None","tone":"mute"}],"edges":[{"from":"p","to":"Strict","tone":"mute"},{"from":"p","to":"Lax","tone":"mute"},{"from":"p","to":"None","tone":"mute"}]}],"readouts":[{"label":"Method","value":"POST","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"part","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"?","tone":"mute"}]},{"caption":{"en":"From coupon to the bank, POST part: 1 of 3 cookies go along.","hi-Latn":"coupon se bank tak, POST part: 3 mein se 1 cookies saath jaati hain."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.12,"y":0.5,"text":"coupon","tone":"main"},{"id":"s","x":0.88,"y":0.5,"text":"bank","tone":"main"},{"id":"Strict","x":0.5,"y":0.14,"text":"Strict stays","tone":"bad"},{"id":"Lax","x":0.5,"y":0.5,"text":"Lax stays","tone":"bad"},{"id":"None","x":0.5,"y":0.86,"text":"None goes","tone":"good"}],"edges":[{"from":"p","to":"Strict","tone":"bad"},{"from":"p","to":"Lax","tone":"bad"},{"from":"p","to":"None","tone":"good"},{"from":"None","to":"s","tone":"good"}]}],"readouts":[{"label":"Method","value":"POST","tone":"main"},{"label":{"en":"Kind","hi-Latn":"Kism"},"value":"part","tone":"second"},{"label":{"en":"Cookies sent","hi-Latn":"Bheji gayi cookies"},"value":"1","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Another site's page sends a request to your site. Which cookies go along?",
+    "back": "`Strict` never. `Lax` only when the address bar moves and the method is safe, like GET. `None` always, but it must be Secure. A site is the scheme plus one name under a public ending."
+  },
+  "related": [
+    "web-cookie-jar-over-a-day",
+    "web-cookies-that-go-along",
+    "web-may-this-page-read-that"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank ka page aur coupon wali site",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `e`, `c` aur `q` hain. Doosri line mein `e` endings hain. Phir `c` lines, har ek `name sameSite secure`, jisme `secure` ke liye `yes` ya `no` hai. Phir `q` lines, har ek `method kind from to`. Address `scheme://host` ya `scheme://host:port` hai.",
+      "output_format": "Har request ke liye ek line: jaane wali cookies ke naam, beech mein space, ya `none`.",
+      "constraints": "- `1 ≤ e ≤ 5000`, `1 ≤ c ≤ 20`, `1 ≤ q ≤ 8000`\n- `method` `GET`, `HEAD`, `OPTIONS`, `TRACE`, `POST`, `PUT`, `PATCH` ya `DELETE` hai; `kind` `move` ya `part` hai\n- Scheme `http` ya `https` hai; host mein zyada se zyada `60` characters hain: small letters, digits, `-`, aur parts ke beech `.`\n- `to` kabhi `-` nahi hota; cookies ke naam alag alag hain",
+      "statement_rules": {
+        "output_when_empty": "Koi cookie na jaaye to `none` print hota hai.",
+        "ties": "Fit hone wali endings mein sabse lambi gini jaati hai.",
+        "case": "Sirf SameSite value mein capital aur small barabar hain."
+      },
+      "hints": [
+        "Kaam baanto: ek function host ke site name ke liye, ek jo bataye same site hai ya nahi, ek jo ek cookie ka faisla kare.",
+        "`a.b.co.example` jaise host ki sirf thodi si endings ho sakti hain: host khud, phir har dot ke baad jo bachta hai.",
+        "Unhe sabse lambi se sabse chhoti tak dekho aur pehli wali par ruko jo `Set` mein hai. Faisle ke liye pehle use hatao jo kabhi nahi jaati, phir same site ko sab jaane do, aur tab hi word dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har request ke liye saari endings dekho, sabse lambi fit hone wali rakho, phir har cookie check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Host ke aage se parts kaato jab tak bacha hua Set mein na mile, phir cookies ko ek baar dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`old` `None` hai par secure nahi, isliye kabhi nahi jaati. `help.bank.co.example` aur `bank.co.example` ek site hain; `coupon.co.example` doosri hai, kyunki `co.example` ek ending hai. Aakhri address haath se type kiya gaya."
+            },
+            {
+              "explanation": "`-` aur `Maybe` `Lax` gine jaate hain. Request 2 `http` se aati hai aur `https` ko jaati hai: doosri site. Request 3 mein sirf port alag hai: same site. `c` secure hai, isliye `http` address ko nahi jaati."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Left mein ek page, right mein bank aur beech mein teen cookies, Strict, Lax aur None. Har request mein jaane wali cookie se line guzarti hai, aur jo cookie rukti hai usse bank tak koi line nahi jaati."
+        }
+      ],
+      "revision_card": {
+        "front": "Doosri site ka page aapki site ko request bhejta hai. Kaunsi cookies saath jaati hain?",
+        "back": "`Strict` kabhi nahi. `Lax` sirf jab address bar badle aur method safe ho, jaise GET. `None` hamesha, par use Secure hona chahiye. Site matlab scheme aur ek public ending ke neeche ek naam."
+      }
+    }
+  }
+}

@@ -1,0 +1,2750 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-morning-sheet",
+  "version": 1,
+  "title": "The morning sheet, sent twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "concurrency",
+      "bulk-writes"
+    ],
+    "patterns": [
+      "idempotent-bulk-insert"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Two at once, and transactions",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which part of a line can never be in the books twice? Who can watch over that for you?",
+    "Do not ask first what is there. Send all the lines in one call and let the database refuse those that it knows.",
+    "One refused write must not end the others: there is an option for that. Afterwards the result, or the error, tells you how many went in."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "_id": "K-090",
+          "centre": "Kagal",
+          "member": 33,
+          "litres": 8
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "sheets.js",
+        "content": {
+          "$file": "start/sheets.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "sheets.js",
+      "content": {
+        "$file": "reference/sheets.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "stops-at-a-known-one",
+      "why": "Leaves the writes ordered: the first slip that is known ends the work, and later new lines are missing.",
+      "files": [
+        {
+          "path": "sheets.js",
+          "content": {
+            "$file": "wrong/stops-at-a-known-one/sheets.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-first",
+      "why": "Looks which slips are missing and then inserts them, so the same sheet at the same moment ends with an error.",
+      "files": [
+        {
+          "path": "sheets.js",
+          "content": {
+            "$file": "wrong/looks-first/sheets.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overwrites",
+      "why": "Writes with `$set`, so a slip that is in the books is changed by a later sheet.",
+      "files": [
+        {
+          "path": "sheets.js",
+          "content": {
+            "$file": "wrong/overwrites/sheets.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-by-line",
+      "why": "Sends one call for each line in place of one for all.",
+      "files": [
+        {
+          "path": "sheets.js",
+          "content": {
+            "$file": "wrong/line-by-line/sheets.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-sheet",
+      "hidden": false,
+      "title": {
+        "en": "The sheet of the example",
+        "hg": "Example wali sheet"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Kagal",
+            "lines": [
+              {
+                "slip": "K-101",
+                "member": 14,
+                "litres": 6.5
+              },
+              {
+                "slip": "K-102",
+                "member": 21,
+                "litres": 0
+              },
+              {
+                "slip": "K-103",
+                "member": 27,
+                "litres": 4
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 2,
+            "already": 0,
+            "refused": [
+              "K-102"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pours"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-090",
+              "centre": "Kagal",
+              "member": 33,
+              "litres": 8
+            },
+            {
+              "_id": "K-101",
+              "centre": "Kagal",
+              "member": 14,
+              "litres": 6.5
+            },
+            {
+              "_id": "K-103",
+              "centre": "Kagal",
+              "member": 27,
+              "litres": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sent-again",
+      "hidden": false,
+      "title": {
+        "en": "The same sheet again",
+        "hg": "Wahi sheet dobara"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Kagal",
+            "lines": [
+              {
+                "slip": "K-101",
+                "member": 14,
+                "litres": 6.5
+              },
+              {
+                "slip": "K-102",
+                "member": 21,
+                "litres": 0
+              },
+              {
+                "slip": "K-103",
+                "member": 27,
+                "litres": 4
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Kagal",
+            "lines": [
+              {
+                "slip": "K-101",
+                "member": 14,
+                "litres": 6.5
+              },
+              {
+                "slip": "K-102",
+                "member": 21,
+                "litres": 0
+              },
+              {
+                "slip": "K-103",
+                "member": 27,
+                "litres": 4
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "already": 2,
+            "refused": [
+              "K-102"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pours"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-090",
+              "centre": "Kagal",
+              "member": 33,
+              "litres": 8
+            },
+            {
+              "_id": "K-101",
+              "centre": "Kagal",
+              "member": 14,
+              "litres": 6.5
+            },
+            {
+              "_id": "K-103",
+              "centre": "Kagal",
+              "member": 27,
+              "litres": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "known-in-between",
+      "hidden": false,
+      "title": {
+        "en": "Known slips stand between the new ones",
+        "hg": "Nayi slips ke beech pehle wali slips"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Kagal",
+            "lines": [
+              {
+                "slip": "K-101",
+                "member": 14,
+                "litres": 6.5
+              },
+              {
+                "slip": "K-102",
+                "member": 21,
+                "litres": 0
+              },
+              {
+                "slip": "K-103",
+                "member": 27,
+                "litres": 4
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Kagal",
+            "lines": [
+              {
+                "slip": "K-104",
+                "member": 14,
+                "litres": 5
+              },
+              {
+                "slip": "K-103",
+                "member": 27,
+                "litres": 4
+              },
+              {
+                "slip": "K-105",
+                "member": 21,
+                "litres": -1
+              },
+              {
+                "slip": "K-090",
+                "member": 33,
+                "litres": 8
+              },
+              {
+                "slip": "K-106",
+                "member": 40,
+                "litres": 7.5
+              },
+              {
+                "slip": "K-107",
+                "member": 21,
+                "litres": 0
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 2,
+            "already": 2,
+            "refused": [
+              "K-105",
+              "K-107"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pours"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-090",
+              "centre": "Kagal",
+              "member": 33,
+              "litres": 8
+            },
+            {
+              "_id": "K-101",
+              "centre": "Kagal",
+              "member": 14,
+              "litres": 6.5
+            },
+            {
+              "_id": "K-103",
+              "centre": "Kagal",
+              "member": 27,
+              "litres": 4
+            },
+            {
+              "_id": "K-104",
+              "centre": "Kagal",
+              "member": 14,
+              "litres": 5
+            },
+            {
+              "_id": "K-106",
+              "centre": "Kagal",
+              "member": 40,
+              "litres": 7.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "both-at-once",
+      "hidden": false,
+      "title": {
+        "en": "The same sheet twice at the same moment",
+        "hg": "Wahi sheet ek hi pal me do baar"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/sheets",
+              "json": {
+                "centre": "Kagal",
+                "lines": [
+                  {
+                    "slip": "K-101",
+                    "member": 14,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "K-102",
+                    "member": 21,
+                    "litres": 0
+                  },
+                  {
+                    "slip": "K-103",
+                    "member": 27,
+                    "litres": 4
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sheets",
+              "json": {
+                "centre": "Kagal",
+                "lines": [
+                  {
+                    "slip": "K-101",
+                    "member": 14,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "K-102",
+                    "member": 21,
+                    "litres": 0
+                  },
+                  {
+                    "slip": "K-103",
+                    "member": 27,
+                    "litres": 4
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            "K-102"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/today"
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.already",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/pours"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-090",
+              "centre": "Kagal",
+              "member": 33,
+              "litres": 8
+            },
+            {
+              "_id": "K-101",
+              "centre": "Kagal",
+              "member": 14,
+              "litres": 6.5
+            },
+            {
+              "_id": "K-103",
+              "centre": "Kagal",
+              "member": 27,
+              "litres": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "few-calls",
+      "hidden": false,
+      "title": {
+        "en": "Twenty lines, at most 3 calls",
+        "hg": "Bees lines, zyada se zyada 3 calls"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Kini",
+            "lines": [
+              {
+                "slip": "R-1",
+                "member": 1,
+                "litres": 1.5
+              },
+              {
+                "slip": "R-2",
+                "member": 2,
+                "litres": 2.5
+              },
+              {
+                "slip": "R-3",
+                "member": 3,
+                "litres": 3.5
+              },
+              {
+                "slip": "R-4",
+                "member": 4,
+                "litres": 4.5
+              },
+              {
+                "slip": "R-5",
+                "member": 5,
+                "litres": 5.5
+              },
+              {
+                "slip": "R-6",
+                "member": 6,
+                "litres": 6.5
+              },
+              {
+                "slip": "R-7",
+                "member": 7,
+                "litres": 7.5
+              },
+              {
+                "slip": "R-8",
+                "member": 8,
+                "litres": 8.5
+              },
+              {
+                "slip": "R-9",
+                "member": 9,
+                "litres": 0.5
+              },
+              {
+                "slip": "R-10",
+                "member": 10,
+                "litres": 1.5
+              },
+              {
+                "slip": "R-11",
+                "member": 11,
+                "litres": 2.5
+              },
+              {
+                "slip": "R-12",
+                "member": 12,
+                "litres": 3.5
+              },
+              {
+                "slip": "R-13",
+                "member": 13,
+                "litres": 4.5
+              },
+              {
+                "slip": "R-14",
+                "member": 14,
+                "litres": 5.5
+              },
+              {
+                "slip": "R-15",
+                "member": 15,
+                "litres": 6.5
+              },
+              {
+                "slip": "R-16",
+                "member": 16,
+                "litres": 7.5
+              },
+              {
+                "slip": "R-17",
+                "member": 17,
+                "litres": 8.5
+              },
+              {
+                "slip": "R-18",
+                "member": 18,
+                "litres": 0.5
+              },
+              {
+                "slip": "R-19",
+                "member": 19,
+                "litres": 1.5
+              },
+              {
+                "slip": "R-20",
+                "member": 20,
+                "litres": 2.5
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 20,
+            "already": 0,
+            "refused": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/today"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "first-writing-stays",
+      "hidden": true,
+      "title": {
+        "en": "A known slip with other litres, another member, another centre",
+        "hg": "Pehle wali slip, par litres, member aur centre alag"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Murgud",
+            "lines": [
+              {
+                "slip": "K-090",
+                "member": 9,
+                "litres": 80
+              },
+              {
+                "slip": "K-200",
+                "member": 9,
+                "litres": 3
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "already": 1,
+            "refused": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pours"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-090",
+              "centre": "Kagal",
+              "member": 33,
+              "litres": 8
+            },
+            {
+              "_id": "K-200",
+              "centre": "Murgud",
+              "member": 9,
+              "litres": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-store",
+      "hidden": true,
+      "title": {
+        "en": "An empty sheet, and one with only refused lines",
+        "hg": "Khaali sheet, aur sirf refused lines wali sheet"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Bidri",
+            "lines": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "already": 0,
+            "refused": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Bidri",
+            "lines": [
+              {
+                "slip": "B-2",
+                "member": 1,
+                "litres": -4
+              },
+              {
+                "slip": "B-1",
+                "member": 2,
+                "litres": 0
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "already": 0,
+            "refused": [
+              "B-2",
+              "B-1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pours"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-090",
+              "centre": "Kagal",
+              "member": 33,
+              "litres": 8
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
+            "centre": "Bidri",
+            "lines": [
+              {
+                "slip": "B-1",
+                "member": 2,
+                "litres": 0.5
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "already": 0,
+            "refused": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-sheets-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Four long sheets at the same moment, half of each in another",
+        "hg": "Ek hi pal me chaar lambi sheets, har ek ki aadhi doosri me bhi"
+      },
+      "seed": {
+        "pours": []
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/sheets",
+              "json": {
+                "centre": "Rohtak",
+                "lines": [
+                  {
+                    "slip": "R-101",
+                    "member": 21,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-102",
+                    "member": 22,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-103",
+                    "member": 23,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-104",
+                    "member": 24,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-105",
+                    "member": 25,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-106",
+                    "member": 26,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-107",
+                    "member": 27,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-108",
+                    "member": 28,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-109",
+                    "member": 29,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-110",
+                    "member": 30,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-111",
+                    "member": 31,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-112",
+                    "member": 32,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-113",
+                    "member": 33,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-114",
+                    "member": 34,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-115",
+                    "member": 35,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-116",
+                    "member": 36,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-117",
+                    "member": 37,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-118",
+                    "member": 38,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-119",
+                    "member": 39,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-120",
+                    "member": 0,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-121",
+                    "member": 1,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-122",
+                    "member": 2,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-123",
+                    "member": 3,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-124",
+                    "member": 4,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-125",
+                    "member": 5,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-126",
+                    "member": 6,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-127",
+                    "member": 7,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-128",
+                    "member": 8,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-129",
+                    "member": 9,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-130",
+                    "member": 10,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-131",
+                    "member": 11,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-132",
+                    "member": 12,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-133",
+                    "member": 13,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-134",
+                    "member": 14,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-135",
+                    "member": 15,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-136",
+                    "member": 16,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-137",
+                    "member": 17,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-138",
+                    "member": 18,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-139",
+                    "member": 19,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-140",
+                    "member": 20,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-141",
+                    "member": 21,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-142",
+                    "member": 22,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-143",
+                    "member": 23,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-144",
+                    "member": 24,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-145",
+                    "member": 25,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-146",
+                    "member": 26,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-147",
+                    "member": 27,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-148",
+                    "member": 28,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-149",
+                    "member": 29,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-150",
+                    "member": 30,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-151",
+                    "member": 31,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-152",
+                    "member": 32,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-153",
+                    "member": 33,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-154",
+                    "member": 34,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-155",
+                    "member": 35,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-156",
+                    "member": 36,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-157",
+                    "member": 37,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-158",
+                    "member": 38,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-159",
+                    "member": 39,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-160",
+                    "member": 0,
+                    "litres": 7.5
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sheets",
+              "json": {
+                "centre": "Rohtak",
+                "lines": [
+                  {
+                    "slip": "R-131",
+                    "member": 11,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-132",
+                    "member": 12,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-133",
+                    "member": 13,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-134",
+                    "member": 14,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-135",
+                    "member": 15,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-136",
+                    "member": 16,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-137",
+                    "member": 17,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-138",
+                    "member": 18,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-139",
+                    "member": 19,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-140",
+                    "member": 20,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-141",
+                    "member": 21,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-142",
+                    "member": 22,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-143",
+                    "member": 23,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-144",
+                    "member": 24,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-145",
+                    "member": 25,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-146",
+                    "member": 26,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-147",
+                    "member": 27,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-148",
+                    "member": 28,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-149",
+                    "member": 29,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-150",
+                    "member": 30,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-151",
+                    "member": 31,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-152",
+                    "member": 32,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-153",
+                    "member": 33,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-154",
+                    "member": 34,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-155",
+                    "member": 35,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-156",
+                    "member": 36,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-157",
+                    "member": 37,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-158",
+                    "member": 38,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-159",
+                    "member": 39,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-160",
+                    "member": 0,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-161",
+                    "member": 1,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-162",
+                    "member": 2,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-163",
+                    "member": 3,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-164",
+                    "member": 4,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-165",
+                    "member": 5,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-166",
+                    "member": 6,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-167",
+                    "member": 7,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-168",
+                    "member": 8,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-169",
+                    "member": 9,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-170",
+                    "member": 10,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-171",
+                    "member": 11,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-172",
+                    "member": 12,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-173",
+                    "member": 13,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-174",
+                    "member": 14,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-175",
+                    "member": 15,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-176",
+                    "member": 16,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-177",
+                    "member": 17,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-178",
+                    "member": 18,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-179",
+                    "member": 19,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-180",
+                    "member": 20,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-181",
+                    "member": 21,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-182",
+                    "member": 22,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-183",
+                    "member": 23,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-184",
+                    "member": 24,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-185",
+                    "member": 25,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-186",
+                    "member": 26,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-187",
+                    "member": 27,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-188",
+                    "member": 28,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-189",
+                    "member": 29,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-190",
+                    "member": 30,
+                    "litres": 1.5
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sheets",
+              "json": {
+                "centre": "Rohtak",
+                "lines": [
+                  {
+                    "slip": "R-101",
+                    "member": 21,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-102",
+                    "member": 22,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-103",
+                    "member": 23,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-104",
+                    "member": 24,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-105",
+                    "member": 25,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-106",
+                    "member": 26,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-107",
+                    "member": 27,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-108",
+                    "member": 28,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-109",
+                    "member": 29,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-110",
+                    "member": 30,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-111",
+                    "member": 31,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-112",
+                    "member": 32,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-113",
+                    "member": 33,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-114",
+                    "member": 34,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-115",
+                    "member": 35,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-116",
+                    "member": 36,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-117",
+                    "member": 37,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-118",
+                    "member": 38,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-119",
+                    "member": 39,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-120",
+                    "member": 0,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-121",
+                    "member": 1,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-122",
+                    "member": 2,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-123",
+                    "member": 3,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-124",
+                    "member": 4,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-125",
+                    "member": 5,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-126",
+                    "member": 6,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-127",
+                    "member": 7,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-128",
+                    "member": 8,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-129",
+                    "member": 9,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-130",
+                    "member": 10,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-131",
+                    "member": 11,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-132",
+                    "member": 12,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-133",
+                    "member": 13,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-134",
+                    "member": 14,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-135",
+                    "member": 15,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-136",
+                    "member": 16,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-137",
+                    "member": 17,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-138",
+                    "member": 18,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-139",
+                    "member": 19,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-140",
+                    "member": 20,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-141",
+                    "member": 21,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-142",
+                    "member": 22,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-143",
+                    "member": 23,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-144",
+                    "member": 24,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-145",
+                    "member": 25,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-146",
+                    "member": 26,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-147",
+                    "member": 27,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-148",
+                    "member": 28,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-149",
+                    "member": 29,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-150",
+                    "member": 30,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-151",
+                    "member": 31,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-152",
+                    "member": 32,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-153",
+                    "member": 33,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-154",
+                    "member": 34,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-155",
+                    "member": 35,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-156",
+                    "member": 36,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-157",
+                    "member": 37,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-158",
+                    "member": 38,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-159",
+                    "member": 39,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-160",
+                    "member": 0,
+                    "litres": 7.5
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sheets",
+              "json": {
+                "centre": "Rohtak",
+                "lines": [
+                  {
+                    "slip": "R-131",
+                    "member": 11,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-132",
+                    "member": 12,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-133",
+                    "member": 13,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-134",
+                    "member": 14,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-135",
+                    "member": 15,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-136",
+                    "member": 16,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-137",
+                    "member": 17,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-138",
+                    "member": 18,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-139",
+                    "member": 19,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-140",
+                    "member": 20,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-141",
+                    "member": 21,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-142",
+                    "member": 22,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-143",
+                    "member": 23,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-144",
+                    "member": 24,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-145",
+                    "member": 25,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-146",
+                    "member": 26,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-147",
+                    "member": 27,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-148",
+                    "member": 28,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-149",
+                    "member": 29,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-150",
+                    "member": 30,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-151",
+                    "member": 31,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-152",
+                    "member": 32,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-153",
+                    "member": 33,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-154",
+                    "member": 34,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-155",
+                    "member": 35,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-156",
+                    "member": 36,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-157",
+                    "member": 37,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-158",
+                    "member": 38,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-159",
+                    "member": 39,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-160",
+                    "member": 0,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-161",
+                    "member": 1,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-162",
+                    "member": 2,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-163",
+                    "member": 3,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-164",
+                    "member": 4,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-165",
+                    "member": 5,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-166",
+                    "member": 6,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-167",
+                    "member": 7,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-168",
+                    "member": 8,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-169",
+                    "member": 9,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-170",
+                    "member": 10,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-171",
+                    "member": 11,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-172",
+                    "member": 12,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-173",
+                    "member": 13,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-174",
+                    "member": 14,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-175",
+                    "member": 15,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-176",
+                    "member": 16,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-177",
+                    "member": 17,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-178",
+                    "member": 18,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-179",
+                    "member": 19,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-180",
+                    "member": 20,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-181",
+                    "member": 21,
+                    "litres": 1.5
+                  },
+                  {
+                    "slip": "R-182",
+                    "member": 22,
+                    "litres": 2.5
+                  },
+                  {
+                    "slip": "R-183",
+                    "member": 23,
+                    "litres": 3.5
+                  },
+                  {
+                    "slip": "R-184",
+                    "member": 24,
+                    "litres": 4.5
+                  },
+                  {
+                    "slip": "R-185",
+                    "member": 25,
+                    "litres": 5.5
+                  },
+                  {
+                    "slip": "R-186",
+                    "member": 26,
+                    "litres": 6.5
+                  },
+                  {
+                    "slip": "R-187",
+                    "member": 27,
+                    "litres": 7.5
+                  },
+                  {
+                    "slip": "R-188",
+                    "member": 28,
+                    "litres": 8.5
+                  },
+                  {
+                    "slip": "R-189",
+                    "member": 29,
+                    "litres": 0.5
+                  },
+                  {
+                    "slip": "R-190",
+                    "member": 30,
+                    "litres": 1.5
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/today"
+        },
+        {
+          "expect": "json",
+          "at": "$.sheets",
+          "is": 4
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 90
+        },
+        {
+          "expect": "json",
+          "at": "$.already",
+          "is": 150
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "max": 12
+        },
+        {
+          "do": "request",
+          "path": "/pours"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "R-101",
+              "centre": "Rohtak",
+              "member": 21,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-102",
+              "centre": "Rohtak",
+              "member": 22,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-103",
+              "centre": "Rohtak",
+              "member": 23,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-104",
+              "centre": "Rohtak",
+              "member": 24,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-105",
+              "centre": "Rohtak",
+              "member": 25,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-106",
+              "centre": "Rohtak",
+              "member": 26,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-107",
+              "centre": "Rohtak",
+              "member": 27,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-108",
+              "centre": "Rohtak",
+              "member": 28,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-109",
+              "centre": "Rohtak",
+              "member": 29,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-110",
+              "centre": "Rohtak",
+              "member": 30,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-111",
+              "centre": "Rohtak",
+              "member": 31,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-112",
+              "centre": "Rohtak",
+              "member": 32,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-113",
+              "centre": "Rohtak",
+              "member": 33,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-114",
+              "centre": "Rohtak",
+              "member": 34,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-115",
+              "centre": "Rohtak",
+              "member": 35,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-116",
+              "centre": "Rohtak",
+              "member": 36,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-117",
+              "centre": "Rohtak",
+              "member": 37,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-118",
+              "centre": "Rohtak",
+              "member": 38,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-119",
+              "centre": "Rohtak",
+              "member": 39,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-120",
+              "centre": "Rohtak",
+              "member": 0,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-121",
+              "centre": "Rohtak",
+              "member": 1,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-122",
+              "centre": "Rohtak",
+              "member": 2,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-123",
+              "centre": "Rohtak",
+              "member": 3,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-124",
+              "centre": "Rohtak",
+              "member": 4,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-125",
+              "centre": "Rohtak",
+              "member": 5,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-126",
+              "centre": "Rohtak",
+              "member": 6,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-127",
+              "centre": "Rohtak",
+              "member": 7,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-128",
+              "centre": "Rohtak",
+              "member": 8,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-129",
+              "centre": "Rohtak",
+              "member": 9,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-130",
+              "centre": "Rohtak",
+              "member": 10,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-131",
+              "centre": "Rohtak",
+              "member": 11,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-132",
+              "centre": "Rohtak",
+              "member": 12,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-133",
+              "centre": "Rohtak",
+              "member": 13,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-134",
+              "centre": "Rohtak",
+              "member": 14,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-135",
+              "centre": "Rohtak",
+              "member": 15,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-136",
+              "centre": "Rohtak",
+              "member": 16,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-137",
+              "centre": "Rohtak",
+              "member": 17,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-138",
+              "centre": "Rohtak",
+              "member": 18,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-139",
+              "centre": "Rohtak",
+              "member": 19,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-140",
+              "centre": "Rohtak",
+              "member": 20,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-141",
+              "centre": "Rohtak",
+              "member": 21,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-142",
+              "centre": "Rohtak",
+              "member": 22,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-143",
+              "centre": "Rohtak",
+              "member": 23,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-144",
+              "centre": "Rohtak",
+              "member": 24,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-145",
+              "centre": "Rohtak",
+              "member": 25,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-146",
+              "centre": "Rohtak",
+              "member": 26,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-147",
+              "centre": "Rohtak",
+              "member": 27,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-148",
+              "centre": "Rohtak",
+              "member": 28,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-149",
+              "centre": "Rohtak",
+              "member": 29,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-150",
+              "centre": "Rohtak",
+              "member": 30,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-151",
+              "centre": "Rohtak",
+              "member": 31,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-152",
+              "centre": "Rohtak",
+              "member": 32,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-153",
+              "centre": "Rohtak",
+              "member": 33,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-154",
+              "centre": "Rohtak",
+              "member": 34,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-155",
+              "centre": "Rohtak",
+              "member": 35,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-156",
+              "centre": "Rohtak",
+              "member": 36,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-157",
+              "centre": "Rohtak",
+              "member": 37,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-158",
+              "centre": "Rohtak",
+              "member": 38,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-159",
+              "centre": "Rohtak",
+              "member": 39,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-160",
+              "centre": "Rohtak",
+              "member": 0,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-161",
+              "centre": "Rohtak",
+              "member": 1,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-162",
+              "centre": "Rohtak",
+              "member": 2,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-163",
+              "centre": "Rohtak",
+              "member": 3,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-164",
+              "centre": "Rohtak",
+              "member": 4,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-165",
+              "centre": "Rohtak",
+              "member": 5,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-166",
+              "centre": "Rohtak",
+              "member": 6,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-167",
+              "centre": "Rohtak",
+              "member": 7,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-168",
+              "centre": "Rohtak",
+              "member": 8,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-169",
+              "centre": "Rohtak",
+              "member": 9,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-170",
+              "centre": "Rohtak",
+              "member": 10,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-171",
+              "centre": "Rohtak",
+              "member": 11,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-172",
+              "centre": "Rohtak",
+              "member": 12,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-173",
+              "centre": "Rohtak",
+              "member": 13,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-174",
+              "centre": "Rohtak",
+              "member": 14,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-175",
+              "centre": "Rohtak",
+              "member": 15,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-176",
+              "centre": "Rohtak",
+              "member": 16,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-177",
+              "centre": "Rohtak",
+              "member": 17,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-178",
+              "centre": "Rohtak",
+              "member": 18,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-179",
+              "centre": "Rohtak",
+              "member": 19,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-180",
+              "centre": "Rohtak",
+              "member": 20,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-181",
+              "centre": "Rohtak",
+              "member": 21,
+              "litres": 1.5
+            },
+            {
+              "_id": "R-182",
+              "centre": "Rohtak",
+              "member": 22,
+              "litres": 2.5
+            },
+            {
+              "_id": "R-183",
+              "centre": "Rohtak",
+              "member": 23,
+              "litres": 3.5
+            },
+            {
+              "_id": "R-184",
+              "centre": "Rohtak",
+              "member": 24,
+              "litres": 4.5
+            },
+            {
+              "_id": "R-185",
+              "centre": "Rohtak",
+              "member": 25,
+              "litres": 5.5
+            },
+            {
+              "_id": "R-186",
+              "centre": "Rohtak",
+              "member": 26,
+              "litres": 6.5
+            },
+            {
+              "_id": "R-187",
+              "centre": "Rohtak",
+              "member": 27,
+              "litres": 7.5
+            },
+            {
+              "_id": "R-188",
+              "centre": "Rohtak",
+              "member": 28,
+              "litres": 8.5
+            },
+            {
+              "_id": "R-189",
+              "centre": "Rohtak",
+              "member": 29,
+              "litres": 0.5
+            },
+            {
+              "_id": "R-190",
+              "centre": "Rohtak",
+              "member": 30,
+              "litres": 1.5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `ordered: false` change in a `bulkWrite` of inserts when one `_id` is there already?",
+    "back": "All other inserts are still tried. The call then throws a `MongoBulkWriteError`; its `insertedCount` says how many went in. Ordered, the work ends at the first error."
+  },
+  "related": [
+    "web-milk-chilling-tank",
+    "web-milk-feed-credit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah ki sheet, do baar bheji",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Line ka kaunsa hissa khaate me kabhi do baar nahi ho sakta? Iska dhyaan aapke liye kaun rakh sakta hai?",
+        "Pehle mat poocho ki kya kya hai. Saari lines ek call me bhejo aur jo database ke paas hain unhe wahi mana kare.",
+        "Ek mana hua write baaki ko na roke: iske liye ek option hai. Baad me result, ya error, batata hai ki kitne andar gaye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Inserts wale `bulkWrite` me ek `_id` pehle se ho to `ordered: false` kya badalta hai?",
+        "back": "Baaki saare inserts ki koshish phir bhi hoti hai. Call phir `MongoBulkWriteError` throw karti hai; uska `insertedCount` batata hai kitne andar gaye. Ordered me kaam pehle error par khatam ho jaata hai."
+      }
+    }
+  }
+}

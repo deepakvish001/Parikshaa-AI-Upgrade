@@ -1,0 +1,715 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-society-password-register",
+  "version": 1,
+  "title": "The society's password register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "node-crypto"
+    ],
+    "patterns": [
+      "password-hashing",
+      "random-salt"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Passwords",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Register two flats with the same password and look at `/practice/register`. What could a thief learn from two equal texts?",
+    "`node:crypto` has `randomBytes` for the salt. Think about when it runs: once when the server starts, or once for each password.",
+    "Inside `makeSeal` take 16 random bytes, wait for `scrypt` (made into a promise with `promisify` from `node:util`) to give 32 bytes, and join the six parts with `$`, the last two written as `base64url`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "seal.js",
+        "content": {
+          "$file": "start/seal.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "check.js",
+        "content": {
+          "$file": "start/check.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "seal.js",
+      "content": {
+        "$file": "reference/seal.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-salt-for-all",
+      "why": "Makes one salt when the file is loaded, so equal passwords have equal texts.",
+      "files": [
+        {
+          "path": "seal.js",
+          "content": {
+            "$file": "wrong/one-salt-for-all/seal.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "salt-from-the-password",
+      "why": "Makes the salt from the password itself, so equal passwords again have equal texts.",
+      "files": [
+        {
+          "path": "seal.js",
+          "content": {
+            "$file": "wrong/salt-from-the-password/seal.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbered-salt",
+      "why": "Counts the salts 1, 2, 3 and begins at 1 again after a restart, so a salt comes twice and can be known in advance.",
+      "files": [
+        {
+          "path": "seal.js",
+          "content": {
+            "$file": "wrong/numbered-salt/seal.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "holds-up-the-gate",
+      "why": "Uses scryptSync: the whole server stands still while a hash is made.",
+      "files": [
+        {
+          "path": "seal.js",
+          "content": {
+            "$file": "wrong/holds-up-the-gate/seal.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "register-and-login",
+      "hidden": false,
+      "title": {
+        "en": "Register, then log in",
+        "hg": "Register, phir login"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "A-103",
+            "name": "Meenakshi",
+            "password": "brass bell near the lift"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-103",
+            "name": "Meenakshi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-103",
+            "password": "brass bell near the lift"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The right password does not open. check.js could not make the same hash again from your text.",
+            "hg": "Sahi password se login nahi hua. check.js aapke text se wahi hash dobara nahi bana paaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-103",
+            "name": "Meenakshi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-103",
+            "password": "brass bell near the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "the-form",
+      "hidden": false,
+      "title": {
+        "en": "The text has the agreed form",
+        "hg": "Text tay form me hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "B-210",
+            "name": "Anwar",
+            "password": "two cots on the terrace"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/practice/register"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "flat": "B-210",
+              "kind": "scrypt",
+              "cost": 1024,
+              "blockSize": 8,
+              "parallelization": 1,
+              "saltBytes": 16,
+              "hashBytes": 32,
+              "othersWithThisHash": 0,
+              "othersWithThisSalt": 0
+            }
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "residents.json",
+          "lacks": "two cots on the terrace"
+        }
+      ]
+    },
+    {
+      "id": "same-password-two-flats",
+      "hidden": false,
+      "title": {
+        "en": "Two flats choose the same password",
+        "hg": "Do flats ka ek hi password"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "C-001",
+            "name": "Rosemary",
+            "password": "mangoes ripen in may"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "C-002",
+            "name": "Dilip",
+            "password": "mangoes ripen in may"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/practice/register"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].othersWithThisHash",
+          "is": 0,
+          "say": {
+            "en": "Two flats with the same password have the same text. A thief sees who shares a password, and one good guess opens both.",
+            "hg": "Ek jaise password wale do flats ka text bhi ek jaisa hai. Chor dekh leta hai ki kinka password ek hai, aur ek sahi andaaza dono khol deta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[1].othersWithThisHash",
+          "is": 0,
+          "say": {
+            "en": "Two flats with the same password have the same text. A thief sees who shares a password, and one good guess opens both.",
+            "hg": "Ek jaise password wale do flats ka text bhi ek jaisa hai. Chor dekh leta hai ki kinka password ek hai, aur ek sahi andaaza dono khol deta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[1].othersWithThisSalt",
+          "is": 0,
+          "say": {
+            "en": "Two flats have the same salt. Each call needs new random bytes, also after a restart.",
+            "hg": "Do flats ka salt ek hi hai. Har call par naye random bytes chahiye, restart ke baad bhi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-001",
+            "password": "mangoes ripen in may"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-002",
+            "password": "mangoes ripen in may"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "the-gate-goes-on",
+      "hidden": true,
+      "title": {
+        "en": "The gate opens while a hash is made",
+        "hg": "Hash bante waqt bhi gate khulta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/practice/gate"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.gateOpened",
+          "min": 1,
+          "say": {
+            "en": "The gate did not open once while the hash was made. Everybody waits for one person's password.",
+            "hg": "Hash bante waqt gate ek baar bhi nahi khula. Ek insaan ke password ke liye sab ruke rahe."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "D-404",
+            "name": "Zoya",
+            "password": "paper boats in the drain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-404",
+            "password": "paper boats in the drain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": true,
+      "title": {
+        "en": "New salts before and after a restart",
+        "hg": "Restart se pehle aur baad naye salt"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "E-011",
+            "name": "Gopal",
+            "password": "the lift stops at three"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "E-012",
+            "name": "Kiran",
+            "password": "a ladder behind the tank"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "E-013",
+            "name": "Stanzin",
+            "password": "warm bread at the corner"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/residents",
+          "json": {
+            "flat": "E-014",
+            "name": "Sushma",
+            "password": "the lift stops at three"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/practice/register"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 4
+        },
+        {
+          "expect": "json",
+          "at": "$[*].othersWithThisSalt",
+          "is": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "say": {
+            "en": "Two flats have the same salt. Each call needs new random bytes, also after a restart.",
+            "hg": "Do flats ka salt ek hi hai. Har call par naye random bytes chahiye, restart ke baad bhi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].othersWithThisHash",
+          "is": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-011",
+            "password": "the lift stops at three"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-014",
+            "password": "the lift stops at three"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-013",
+            "password": "the lift stops at three"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "at-the-same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Six register at the same moment",
+        "hg": "Chhe log ek saath register karte hain"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/residents",
+              "json": {
+                "flat": "F-1",
+                "name": "Resident",
+                "password": "  spaces at both ends  "
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/residents",
+              "json": {
+                "flat": "F-2",
+                "name": "Resident",
+                "password": "$8$1$ is part of this one"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/residents",
+              "json": {
+                "flat": "F-3",
+                "name": "Resident",
+                "password": "  spaces at both ends  "
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/residents",
+              "json": {
+                "flat": "F-4",
+                "name": "Resident",
+                "password": "$8$1$ is part of this one"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/residents",
+              "json": {
+                "flat": "F-5",
+                "name": "Resident",
+                "password": "  spaces at both ends  "
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/residents",
+              "json": {
+                "flat": "F-6",
+                "name": "Resident",
+                "password": "$8$1$ is part of this one"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/practice/register"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].othersWithThisSalt",
+          "is": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "say": {
+            "en": "Two flats have the same salt. Each call needs new random bytes, also after a restart.",
+            "hg": "Do flats ka salt ek hi hai. Har call par naye random bytes chahiye, restart ke baad bhi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "F-1",
+            "password": "  spaces at both ends  "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "F-1",
+            "password": "spaces at both ends"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "F-2",
+            "password": "$8$1$ is part of this one"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-watchman-night-login",
+    "web-flat-owner-signup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Society ka password register",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek hi password se do flats register karo aur `/practice/register` dekho. Do ek jaise texts se chor kya jaan sakta hai?",
+        "Salt ke liye `node:crypto` me `randomBytes` hai. Socho ki wo kab chalta hai: server start hote waqt ek baar, ya har password ke liye ek baar.",
+        "`makeSeal` ke andar 16 random bytes lo, `scrypt` (jise `node:util` ke `promisify` se promise banaya ho) ke 32 bytes ka intezaar karo, aur chhe hisse `$` se jodo, aakhri do `base64url` me."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

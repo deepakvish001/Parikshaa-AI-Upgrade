@@ -1,0 +1,848 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-torn-books-repair-list",
+  "version": 1,
+  "title": "The torn books' repair list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "node",
+      "command-line"
+    ],
+    "patterns": [
+      "subcommands",
+      "state-in-a-file",
+      "exit-codes"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair desk, commands, file, exit codes, checks and editorial; the common idea of a tool with commands that keeps a list is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Command line programs",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the first word off: it is the command. What stays is read by that command's own rules, not by one set of rules for all.",
+    "Write a table with one entry for each command: its function, its options, how many words it takes. Then the wrong calls are found in one place, before anything is read or written.",
+    "parseArgs takes args, options and allowPositionals, and understands -- by itself. When reading the file fails, look at the error's code: only ENOENT is an empty list. JSON that cannot be read ends with 1 and never reaches the save."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "repairs.js",
+    "start": "node repairs.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "repairs.js",
+        "content": {
+          "$file": "start/repairs.js"
+        }
+      },
+      {
+        "path": "package.json",
+        "content": {
+          "$file": "start/package.json"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "repairs.js",
+      "content": {
+        "$file": "reference/repairs.js"
+      }
+    },
+    {
+      "path": "package.json",
+      "content": {
+        "$file": "reference/package.json"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "id-from-the-count",
+      "why": "Takes the number of books plus one as the id, so an old id comes back when books were cut out.",
+      "files": [
+        {
+          "path": "repairs.js",
+          "content": {
+            "$file": "wrong/id-from-the-count/repairs.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "broken-is-empty",
+      "why": "Takes every error of reading for an empty list, and the next add writes over the broken file.",
+      "files": [
+        {
+          "path": "repairs.js",
+          "content": {
+            "$file": "wrong/broken-is-empty/repairs.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-set-of-options",
+      "why": "Gives all commands the same options, so list --urgent looks right and is silently ignored.",
+      "files": [
+        {
+          "path": "repairs.js",
+          "content": {
+            "$file": "wrong/one-set-of-options/repairs.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "done-again",
+      "why": "Does not look whether the book was done before, so the second done ends with 0.",
+      "files": [
+        {
+          "path": "repairs.js",
+          "content": {
+            "$file": "wrong/done-again/repairs.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "add-and-list",
+      "hidden": false,
+      "title": {
+        "en": "Books are added and listed",
+        "hg": "Kitabein judti aur list hoti hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "list"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "Godan",
+            "--by",
+            "Meera"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 1: Godan"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "--urgent",
+            "--by",
+            "Ravi",
+            "Tamas"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 2: Tamas"
+        },
+        {
+          "do": "run",
+          "args": [
+            "list"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "1 Godan (Meera)\n2 Tamas (Ravi) URGENT"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "hidden": false,
+      "title": {
+        "en": "A book is done once",
+        "hg": "Kitab ek hi baar done hoti hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "Godan",
+            "--by",
+            "Meera"
+          ]
+        },
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "Tamas",
+            "--by",
+            "Ravi",
+            "--urgent"
+          ]
+        },
+        {
+          "do": "run",
+          "args": [
+            "done",
+            "2"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Done 2: Tamas"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "list"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "1 Godan (Meera)"
+        },
+        {
+          "do": "run",
+          "args": [
+            "list",
+            "--all"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "1 Godan (Meera)\n2 Tamas (Ravi) URGENT done"
+        },
+        {
+          "do": "run",
+          "args": [
+            "done",
+            "2"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "done",
+            "9"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-calls",
+      "hidden": false,
+      "title": {
+        "en": "Wrong calls end with 2 and change nothing",
+        "hg": "Galat calls 2 se khatam hoti hain aur kuch nahi badalti"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "mend",
+            "1"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "--by",
+            "Meera"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "list",
+            "--urgent"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "repairs.json",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "as-a-command",
+      "hidden": false,
+      "title": {
+        "en": "--help, bin and the first line",
+        "hg": "--help, bin aur pehli line"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "--help"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "Usage: repairs <command>"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": ""
+        },
+        {
+          "expect": "file",
+          "path": "package.json",
+          "at": "$.bin.repairs",
+          "has": "repairs.js"
+        },
+        {
+          "expect": "file",
+          "path": "repairs.js",
+          "has": "#!/usr/bin/env node\n",
+          "say": {
+            "en": "The first line of repairs.js should be exactly #!/usr/bin/env node.",
+            "hg": "repairs.js ki pehli line bilkul #!/usr/bin/env node honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "an-old-list",
+      "hidden": true,
+      "title": {
+        "en": "A list from last year, with books cut out",
+        "hg": "Pichle saal ki list, jisse kitabein kaati gayi hain"
+      },
+      "files": {
+        "repairs.json": "{\n  \"nextId\": 8,\n  \"repairs\": [\n    {\"id\": 3, \"title\": \"Gaban\", \"by\": \"Imran\", \"urgent\": true, \"done\": true},\n    {\"id\": 5, \"title\": \"The Guide\", \"by\": \"Fatima\", \"urgent\": false, \"done\": false},\n    {\"id\": 6, \"title\": \"Nirmala\", \"by\": \"Joseph\", \"urgent\": true, \"done\": false}\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "list",
+            "--all"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "3 Gaban (Imran) URGENT done\n5 The Guide (Fatima)\n6 Nirmala (Joseph) URGENT"
+        },
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "Raag Darbari",
+            "--by",
+            "Sunita"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 8: Raag Darbari"
+        },
+        {
+          "do": "run",
+          "args": [
+            "done",
+            "5"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Done 5: The Guide"
+        },
+        {
+          "expect": "file",
+          "path": "repairs.json",
+          "at": "$.nextId",
+          "is": 9
+        },
+        {
+          "expect": "file",
+          "path": "repairs.json",
+          "at": "$.repairs[-1]",
+          "is": {
+            "id": 8,
+            "title": "Raag Darbari",
+            "by": "Sunita",
+            "urgent": false,
+            "done": false
+          }
+        },
+        {
+          "expect": "file",
+          "path": "repairs.json",
+          "at": "$.repairs[1].done",
+          "is": true
+        },
+        {
+          "do": "run",
+          "args": [
+            "list"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "6 Nirmala (Joseph) URGENT\n8 Raag Darbari (Sunita)"
+        }
+      ]
+    },
+    {
+      "id": "broken-file",
+      "hidden": true,
+      "title": {
+        "en": "A broken repairs.json is left alone",
+        "hg": "Tooti repairs.json ko chheda nahi jaata"
+      },
+      "files": {
+        "repairs.json": "{\"nextId\": 3, \"repairs\": [{\"id\": 1, \"title\": \"Godan\", \"by\": \"Mee"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "Kafan",
+            "--by",
+            "Anita"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "repairs.json",
+          "is": "{\"nextId\": 3, \"repairs\": [{\"id\": 1, \"title\": \"Godan\", \"by\": \"Mee",
+          "say": {
+            "en": "The broken repairs.json was changed. Its text may still be saved by hand: leave it as it is.",
+            "hg": "Tooti repairs.json badal gayi. Uska text haath se bachaya ja sakta hai: use waise hi chhodo."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "list"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "done",
+            "1"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "repairs.json",
+          "is": "{\"nextId\": 3, \"repairs\": [{\"id\": 1, \"title\": \"Godan\", \"by\": \"Mee",
+          "say": {
+            "en": "The broken repairs.json was changed. Its text may still be saved by hand: leave it as it is.",
+            "hg": "Tooti repairs.json badal gayi. Uska text haath se bachaya ja sakta hai: use waise hi chhodo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-words",
+      "hidden": true,
+      "title": {
+        "en": "A title with a dash, and more wrong calls",
+        "hg": "Dash wala title, aur kuch aur galat calls"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "--by",
+            "Ravi",
+            "--",
+            "-2 Degrees"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 1: -2 Degrees"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "Kafan"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "Kafan",
+            "Idgah",
+            "--by",
+            "Anita"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "done"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "done",
+            "one"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "done",
+            "1",
+            "--all"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "list",
+            "--all"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "1 -2 Degrees (Ravi)"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Phati kitabon ki repair list",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehla word alag karo: wahi command hai. Jo bacha use us command ke apne niyam se padho, sabke liye ek hi niyam se nahi.",
+        "Ek table likho jisme har command ki ek entry ho: uska function, uske options, wo kitne words leta hai. Tab galat calls ek hi jagah pakdi jaati hain, kuch padhne ya likhne se pehle.",
+        "parseArgs ko args, options aur allowPositionals do, -- wo khud samajhta hai. File padhna fail ho to error ka code dekho: sirf ENOENT khaali list hai. Jo JSON padha na jaaye wo 1 se khatam ho aur save tak kabhi na pahunche."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

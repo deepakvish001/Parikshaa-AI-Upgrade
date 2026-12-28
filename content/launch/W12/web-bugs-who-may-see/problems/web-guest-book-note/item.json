@@ -1,0 +1,789 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-guest-book-note",
+  "version": 1,
+  "title": "A strange line in the guest book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "html",
+      "debugging"
+    ],
+    "patterns": [
+      "output-escaping",
+      "missing-await"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Who may see it",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Post the strange note yourself and read the page as text, not in the browser. How often does the town stand in it, and does it look the same each time?",
+    "For the second report, sign in as one guest and change another guest's note. The rule about who may do that is written down: does the route really wait for its answer?",
+    "Text of a guest needs the same treatment in every place where it goes into a page: between tags, in an attribute, on paper. And a function that answers later gives a promise first; a promise in a condition always counts as yes."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "notes.js",
+        "content": {
+          "$file": "start/notes.js"
+        }
+      },
+      {
+        "path": "guests.js",
+        "content": {
+          "$file": "start/guests.js"
+        }
+      },
+      {
+        "path": "rights.js",
+        "content": {
+          "$file": "start/rights.js"
+        }
+      },
+      {
+        "path": "html.js",
+        "content": {
+          "$file": "start/html.js"
+        }
+      },
+      {
+        "path": "book-page.js",
+        "content": {
+          "$file": "start/book-page.js"
+        }
+      },
+      {
+        "path": "print-page.js",
+        "content": {
+          "$file": "start/print-page.js"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/notes.json",
+        "content": {
+          "$file": "start/data/notes.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/guests.json",
+        "content": {
+          "$file": "start/data/guests.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "book-page.js",
+      "content": {
+        "$file": "reference/book-page.js"
+      }
+    },
+    {
+      "path": "print-page.js",
+      "content": {
+        "$file": "reference/print-page.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-book",
+      "why": "Repairs the page of the book alone; the owner's print page still takes the town as it is.",
+      "files": [
+        {
+          "path": "print-page.js",
+          "content": {
+            "$file": "wrong/only-the-book/print-page.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "angle-brackets-only",
+      "why": "Changes only < and >, so a quotation mark in a town still ends the attribute early.",
+      "files": [
+        {
+          "path": "book-page.js",
+          "content": {
+            "$file": "wrong/angle-brackets-only/book-page.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cleaned-when-saved",
+      "why": "Changes the text when it is saved, so old notes stay as they are and the stored town is no longer what the guest wrote.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cleaned-when-saved/server.js"
+          }
+        },
+        {
+          "path": "book-page.js",
+          "content": {
+            "$file": "wrong/cleaned-when-saved/book-page.js"
+          }
+        },
+        {
+          "path": "print-page.js",
+          "content": {
+            "$file": "wrong/cleaned-when-saved/print-page.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "change-only",
+      "why": "Waits for the answer when a note is changed, and not when it is removed.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/change-only/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "strange-line",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "The strange note is only text",
+        "hg": "Ajeeb note sirf text hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Room 5",
+            "code": "pine-04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/notes",
+          "json": {
+            "town": "Pune<img src=x onerror=\"document.title='Free lunch'\">",
+            "title": "Nice stay",
+            "text": "Good tea."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "<img src=x",
+          "say": {
+            "en": "What a guest wrote became a part of the page itself, and not text on it.",
+            "hg": "Guest ka likha hua page ka hi hissa ban gaya, us par likha text nahi raha."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Pune&"
+        },
+        {
+          "expect": "body",
+          "has": "img src=x onerror="
+        },
+        {
+          "expect": "body",
+          "has": "Lakshmi Rao"
+        }
+      ]
+    },
+    {
+      "id": "reworded",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Nobody rewords another guest's note",
+        "hg": "Koi doosre guest ka note nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Room 3",
+            "code": "moss-71"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/notes/3",
+          "json": {
+            "title": "Too quiet",
+            "text": "Nothing to do here."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A guest who did not write this note was allowed to change it.",
+            "hg": "Jis guest ne ye note nahi likha, use badalne diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/notes"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].title",
+          "has": "Quiet at last"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].title",
+          "lacks": "Too quiet"
+        }
+      ]
+    },
+    {
+      "id": "honest-note",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "A note with signs in it is shown as written",
+        "hg": "Signs wala note jaisa likha waisa dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Room 3",
+            "code": "moss-71"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/notes",
+          "json": {
+            "town": "Salem & Erode",
+            "title": "Value",
+            "text": "5 < 6 & \"nice\" tea"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.text",
+          "is": "5 < 6 & \"nice\" tea"
+        },
+        {
+          "expect": "json",
+          "at": "$.town",
+          "is": "Salem & Erode"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "5 &lt; 6 &amp; "
+        },
+        {
+          "expect": "body",
+          "has": "Salem &amp; Erode"
+        },
+        {
+          "expect": "body",
+          "lacks": "&amp;amp;"
+        },
+        {
+          "expect": "body",
+          "lacks": "&amp;lt;"
+        }
+      ]
+    },
+    {
+      "id": "my-own-note",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "The writer and the owner may change it",
+        "hg": "Likhne wala aur owner badal sakte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/notes/3",
+          "json": {
+            "title": "Hi",
+            "text": "Hi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Room 2",
+            "code": "fern-26"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/notes/3",
+          "json": {
+            "title": "Quiet",
+            "text": "Birds, and one pressure cooker."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.text",
+          "is": "Birds, and one pressure cooker."
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/notes/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/notes/3"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Office",
+            "code": "tea-1987"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/notes/1",
+          "json": {
+            "title": "Five days",
+            "text": "Sit on the left."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/notes/2"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/api/notes"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].title",
+          "is": [
+            "Five days"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-notes-on-paper",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Old notes, in the book and on paper",
+        "hg": "Purane note, book me aur kaagaz par"
+      },
+      "files": {
+        "data/notes.json": "[\n  {\n    \"id\": 7,\n    \"by\": \"g-08\",\n    \"name\": \"Joseph Mathew\",\n    \"town\": \"Kochi<img src=x onerror=\\\"document.title='Hello'\\\">\",\n    \"title\": \"Rain\",\n    \"text\": \"It rained.\"\n  },\n  {\n    \"id\": 8,\n    \"by\": \"g-09\",\n    \"name\": \"Meena <i>Iyer</i>\",\n    \"town\": \"Madurai\",\n    \"title\": \"Tea <b>& more\",\n    \"text\": \"Tea.\"\n  }\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "lacks": "<img src=x",
+          "say": {
+            "en": "What a guest wrote became a part of the page itself, and not text on it.",
+            "hg": "Guest ka likha hua page ka hi hissa ban gaya, us par likha text nahi raha."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Tea &lt;b&gt;&amp; more"
+        },
+        {
+          "do": "request",
+          "path": "/print"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Office",
+            "code": "tea-1987"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/print"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "<img src=x",
+          "say": {
+            "en": "What a guest wrote became a part of the page itself, and not text on it.",
+            "hg": "Guest ka likha hua page ka hi hissa ban gaya, us par likha text nahi raha."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Kochi&"
+        },
+        {
+          "expect": "body",
+          "has": "img src=x onerror="
+        },
+        {
+          "expect": "body",
+          "has": "Madurai"
+        },
+        {
+          "do": "request",
+          "path": "/api/notes"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].town",
+          "is": "Kochi<img src=x onerror=\"document.title='Hello'\">"
+        }
+      ]
+    },
+    {
+      "id": "town-with-quotes",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "A town with quotation marks",
+        "hg": "Quotation marks wala town"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Room 5",
+            "code": "pine-04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/notes",
+          "json": {
+            "town": "Hampi\" title=\"Free lunch",
+            "title": "Stones",
+            "text": "So many stones."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.town",
+          "is": "Hampi\" title=\"Free lunch"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "=\"Hampi\" title=\"Free lunch\"",
+          "say": {
+            "en": "What a guest wrote became a part of the page itself, and not text on it.",
+            "hg": "Guest ka likha hua page ka hi hissa ban gaya, us par likha text nahi raha."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Hampi"
+        }
+      ]
+    },
+    {
+      "id": "removed-by-another",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Nobody removes another guest's note",
+        "hg": "Koi doosre guest ka note nahi hatata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Room 2",
+            "code": "fern-26"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/notes",
+          "json": {
+            "town": "Nagpur",
+            "title": "One more",
+            "text": "The dosa too."
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "room": "Room 3",
+            "code": "moss-71"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/notes/{{id}}"
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A guest who did not write this note was allowed to remove it.",
+            "hg": "Jis guest ne ye note nahi likha, use hatane diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/notes/2",
+          "json": {
+            "title": "Appam",
+            "text": "Cold."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A guest who did not write this note was allowed to change it.",
+            "hg": "Jis guest ne ye note nahi likha, use badalne diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/notes"
+        },
+        {
+          "expect": "json",
+          "count": 4
+        },
+        {
+          "expect": "json",
+          "at": "$[*].title",
+          "has": "Appam at eight"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-gas-forgotten-pin",
+    "web-homestay-shared-tablet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Guest book me ek ajeeb line",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Wo ajeeb note khud daalo aur page ko browser me nahi, text ki tarah padho. Town usme kitni baar aata hai, aur kya har baar ek jaisa dikhta hai?",
+        "Doosri shikayat ke liye ek guest ban kar sign in karo aur doosre ka note badlo. Kaun badal sakta hai, ye niyam likha hua hai: kya route sach me uske jawab ka intezaar karta hai?",
+        "Guest ka text page me jahan bhi jaaye, har jagah wahi savdhani chahiye: tags ke beech, attribute me, kaagaz par. Aur jo function baad me jawab deta hai wo pehle promise deta hai; condition me promise hamesha haan gina jaata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,1033 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-prasad-order-once",
+  "version": 1,
+  "title": "Prasad by post, sent once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "forms"
+    ],
+    "patterns": [
+      "no-double-submit",
+      "pending-state"
+    ],
+    "extra": [
+      "callbacks",
+      "focus-management"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of stopping a form from being sent twice is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Forms with a script",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Between the click and the answer two seconds go by. Ask yourself what the page should look like in that time, and what should bring it back.",
+    "Two moments change the button: just before you call `sendOrder`, and the first line of your `done`. The second one must run for both kinds of answer.",
+    "Listen to `submit` on the form, not to clicks or keys. When the send button is disabled, the browser does not send the form with Enter either. Empty the form only inside `done`, when `error` is `null`."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "post.js",
+        "content": {
+          "$file": "start/post.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-words-change",
+      "why": "The button says Sending… but still works, so a double click sends two orders.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/only-the-words-change/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "enter-has-its-own-way",
+      "why": "Sends from a click handler and from its own Enter handler, and the disabled button stops only the first.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/enter-has-its-own-way/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "button-never-back",
+      "why": "Gives the button back only when the order was accepted, so after one that came back nobody can try again.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/button-never-back/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "emptied-too-early",
+      "why": "Empties the form right after the call, before the answer, so an order that comes back must be typed again.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/emptied-too-early/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-order",
+      "hidden": false,
+      "title": {
+        "en": "One order, from the button to the receipt",
+        "hg": "Ek order, button se receipt tak"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Meena"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "411002"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#send"
+          },
+          "is": "Sending…"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#send"
+          },
+          "is": "Send order",
+          "say": {
+            "en": "After the answer the button should say Send order again.",
+            "hg": "Jawab ke baad button par phir Send order hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          },
+          "say": {
+            "en": "After the answer the button should work again.",
+            "hg": "Jawab ke baad button phir chalna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Receipt P-101 for Meena"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "PIN code"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Your name"
+          },
+          "say": {
+            "en": "After an accepted order the focus should be in Your name.",
+            "hg": "Order le liya jaaye to focus Your name me hona chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#reached li"
+          },
+          "are": [
+            "Meena, Besan laddu, 411002"
+          ]
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "press-again",
+      "hidden": false,
+      "title": {
+        "en": "Enter right after the click sends nothing more",
+        "hg": "Click ke turant baad Enter se kuch aur nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Harish"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "416416"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 1",
+          "say": {
+            "en": "The order reached the counter twice.",
+            "hg": "Order counter par do baar pahunch gaya."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Receipt P-101 for Harish"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 1",
+          "say": {
+            "en": "The order reached the counter twice.",
+            "hg": "Order counter par do baar pahunch gaya."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reached li"
+          },
+          "is": 1
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "sent-back",
+      "hidden": false,
+      "title": {
+        "en": "Sent back: everything stays, the second try works",
+        "hg": "Lautaya gaya: sab rehta hai, doosri koshish chalti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Tsering"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Dry fruits ₹251"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "194101"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send order"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "The van to the hills was full. Please send it again"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#send"
+          },
+          "is": "Send order",
+          "say": {
+            "en": "After the answer the button should say Send order again.",
+            "hg": "Jawab ke baad button par phir Send order hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          },
+          "say": {
+            "en": "After the answer the button should work again.",
+            "hg": "Jawab ke baad button phir chalna chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#send"
+          },
+          "say": {
+            "en": "After an order that came back the focus should be on the button.",
+            "hg": "Order lautaya jaaye to focus button par hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": "Tsering",
+          "say": {
+            "en": "After an order that came back, the typed text should still be there.",
+            "hg": "Order lautaya jaaye to type kiya text wahin rehna chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "PIN code"
+          },
+          "is": "194101"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Dry fruits ₹251"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "",
+          "say": {
+            "en": "When an order is sent, the old problem line should become empty.",
+            "hg": "Order bhejte hi purani problem line khaali honi chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Receipt P-101 for Tsering"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 2"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#reached li"
+          },
+          "are": [
+            "Tsering, Dry fruits, 194101",
+            "Tsering, Dry fruits, 194101"
+          ]
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Besan laddu ₹151"
+          },
+          "say": {
+            "en": "After an accepted order the form should be as it was when the page opened, with Besan laddu chosen.",
+            "hg": "Order le liya jaaye to form waisa ho jaisa page khulte waqt tha, Besan laddu chuna hua."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "double-click",
+      "hidden": true,
+      "title": {
+        "en": "A double click sends one order",
+        "hg": "Double click se ek hi order"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Harish"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "416416"
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "role": "button",
+            "name": "Send order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 1",
+          "say": {
+            "en": "The order reached the counter twice.",
+            "hg": "Order counter par do baar pahunch gaya."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Receipt P-101 for Harish"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 1",
+          "say": {
+            "en": "The order reached the counter twice.",
+            "hg": "Order counter par do baar pahunch gaya."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reached li"
+          },
+          "is": 1
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "enter-twice",
+      "hidden": true,
+      "title": {
+        "en": "Enter again and again sends one order",
+        "hg": "Baar baar Enter se ek hi order"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Leela"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "194103"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "PIN code"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "PIN code"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Your name"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 1",
+          "say": {
+            "en": "The order reached the counter twice.",
+            "hg": "Order counter par do baar pahunch gaya."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "The van to the hills was full. Please send it again"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 1",
+          "say": {
+            "en": "The order reached the counter twice.",
+            "hg": "Order counter par do baar pahunch gaya."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": "Leela"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Your name"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "PIN code"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Receipt P-101 for Leela"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 2"
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "fix-the-pin",
+      "hidden": true,
+      "title": {
+        "en": "Another reason, another PIN code",
+        "hg": "Doosri wajah, doosra PIN code"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Major Singh"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Coconut barfi ₹181"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "998877"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send order"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "We cannot post to an army PIN code"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#send"
+          },
+          "is": "Send order",
+          "say": {
+            "en": "After the answer the button should say Send order again.",
+            "hg": "Jawab ke baad button par phir Send order hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          },
+          "say": {
+            "en": "After the answer the button should work again.",
+            "hg": "Jawab ke baad button phir chalna chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "160017",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "PIN code"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#send"
+          },
+          "is": "Sending…"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Receipt P-101 for Major Singh"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 2"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#reached li"
+          },
+          "are": [
+            "Major Singh, Coconut barfi, 998877",
+            "Major Singh, Coconut barfi, 160017"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "next-order",
+      "hidden": true,
+      "title": {
+        "en": "The next order, and an unfinished one",
+        "hg": "Agla order, aur ek adhoora order"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Anil"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 0",
+          "say": {
+            "en": "The PIN code is empty, so nothing should reach the counter.",
+            "hg": "PIN code khaali hai, isliye counter par kuch nahi pahunchna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#send"
+          },
+          "is": "Send order"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "413001"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send order"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Receipt P-101 for Anil"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "<b>Uma</b>"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "590001"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "",
+          "say": {
+            "en": "When the next order is sent, the old receipt line should become empty.",
+            "hg": "Agla order bhejte hi purani receipt line khaali honi chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Receipt P-102 for <b>Uma</b>"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#counter"
+          },
+          "is": "Orders at the counter: 2"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Your name"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A form waits for an answer. Where do you switch the send button off and on?",
+    "back": "Off just before the call. On at the start of the answer, for success and failure alike."
+  },
+  "related": [
+    "web-lost-found-slip",
+    "web-gas-booking-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Prasad by post, ek hi baar",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Click aur jawab ke beech do second lagte hain. Khud se poocho ki us waqt page kaisa dikhna chahiye, aur use wapas kya laayega.",
+        "Button do mauko par badalta hai: `sendOrder` bulane se theek pehle, aur tumhare `done` ki pehli line me. Doosra wala dono tarah ke jawab me chalna chahiye.",
+        "Form ka `submit` suno, clicks ya keys nahi. Send button disabled ho to browser Enter se bhi form nahi bhejta. Form ko sirf `done` ke andar khaali karo, jab `error` `null` ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Form jawab ka intezaar kar raha hai. Send button kahan band aur kahan chaalu karein?",
+        "back": "Call se theek pehle band. Jawab ke shuru me chaalu, kaam bana ho ya na bana ho."
+      }
+    }
+  }
+}

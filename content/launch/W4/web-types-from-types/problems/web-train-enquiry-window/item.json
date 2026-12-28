@@ -1,0 +1,997 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-train-enquiry-window",
+  "version": 1,
+  "title": "The train enquiry window",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "async"
+    ],
+    "patterns": [
+      "return-type-parameters-awaited",
+      "memoize-promise"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, rules, checks and editorial; the public idea of keeping a promise for the same question is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types from types",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The server's functions already know their arguments and their answers. TypeScript has ready types that read both from a function.",
+    "Give `remember` one type for the list of arguments and one for the answer. For the memory, ask yourself what already exists at the moment the second board asks.",
+    "Keep the promise itself in a `Map`, under a key made from all the arguments with clear marks between them, and take it out again when it fails."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "enquiry.ts",
+        "content": {
+          "$file": "start/enquiry.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "enquiry.ts",
+      "content": {
+        "$file": "reference/enquiry.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "asked-twice-together",
+      "why": "Keeps the answer only after it has come, so two boards that ask at the same moment ask the server twice.",
+      "files": [
+        {
+          "path": "enquiry.ts",
+          "content": {
+            "$file": "wrong/asked-twice-together/enquiry.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure-kept",
+      "why": "Keeps the failed promise too, so the lost desk never answers.",
+      "files": [
+        {
+          "path": "enquiry.ts",
+          "content": {
+            "$file": "wrong/failure-kept/enquiry.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "joined-with-commas",
+      "why": "Joins the arguments with a comma, so a comma inside a text makes two questions look like one.",
+      "files": [
+        {
+          "path": "enquiry.ts",
+          "content": {
+            "$file": "wrong/joined-with-commas/enquiry.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-question",
+      "why": "Written with `any`, so a wrong argument or a misspelt field is no longer refused.",
+      "files": [
+        {
+          "path": "enquiry.ts",
+          "content": {
+            "$file": "wrong/any-question/enquiry.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-boards",
+      "hidden": false,
+      "title": {
+        "en": "Two boards ask, the server is asked once",
+        "hg": "Do boards poochhte hain, server se ek baar"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hall"
+          },
+          "is": "421 today: platform 3, 10 min late"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#gate"
+          },
+          "is": "421 today: platform 3, 10 min late"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "status 1, seats 0, lost 0",
+          "say": {
+            "en": "The last line of the page should read `status 1, seats 0, lost 0`: the server is asked only when the question is new.",
+            "hg": "Page ki aakhri line `status 1, seats 0, lost 0` honi chahiye: server se tabhi poochha jaata hai jab sawaal naya ho."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "seats-again",
+      "hidden": false,
+      "title": {
+        "en": "The same seats question again",
+        "hg": "Seats ka wahi sawaal dobara"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask seats"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats"
+          },
+          "is": "421, coach 1: 2 seats left"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask seats"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats"
+          },
+          "is": "421, coach 1: 2 seats left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "status 1, seats 1, lost 0",
+          "say": {
+            "en": "The last line of the page should read `status 1, seats 1, lost 0`: the server is asked only when the question is new.",
+            "hg": "Page ki aakhri line `status 1, seats 1, lost 0` honi chahiye: server se tabhi poochha jaata hai jab sawaal naya ho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-second-try",
+      "hidden": false,
+      "title": {
+        "en": "After a failed answer you can ask again",
+        "hg": "Fail hue jawab ke baad phir poochh sakte ho"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask the lost desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lost"
+          },
+          "is": "No answer. Please ask again."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask the lost desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lost"
+          },
+          "is": "umbrella at hall: kept at counter 2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask the lost desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lost"
+          },
+          "is": "umbrella at hall: kept at counter 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "status 1, seats 0, lost 2",
+          "say": {
+            "en": "The last line of the page should read `status 1, seats 0, lost 2`: the server is asked only when the question is new.",
+            "hg": "Page ki aakhri line `status 1, seats 0, lost 2` honi chahiye: server se tabhi poochha jaata hai jab sawaal naya ho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "commas-and-spaces",
+      "hidden": true,
+      "title": {
+        "en": "A comma or a space inside a text",
+        "hg": "Text ke andar comma ya space"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Lost thing"
+          },
+          "text": "umbrella,black",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Where"
+          },
+          "text": "hall",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask the lost desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lost"
+          },
+          "is": "No answer. Please ask again."
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Lost thing"
+          },
+          "text": "umbrella,black",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Where"
+          },
+          "text": "hall",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask the lost desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lost"
+          },
+          "is": "umbrella,black at hall: kept at counter 2"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Lost thing"
+          },
+          "text": "umbrella",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Where"
+          },
+          "text": "black,hall",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask the lost desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lost"
+          },
+          "is": "umbrella at black,hall: kept at counter 2"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Lost thing"
+          },
+          "text": "red bag",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Where"
+          },
+          "text": "gate",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask the lost desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lost"
+          },
+          "is": "red bag at gate: kept at counter 2"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Lost thing"
+          },
+          "text": "red",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Where"
+          },
+          "text": "bag gate",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask the lost desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lost"
+          },
+          "is": "red at bag gate: kept at counter 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "status 1, seats 0, lost 5",
+          "say": {
+            "en": "The last line of the page should read `status 1, seats 0, lost 5`: the server is asked only when the question is new.",
+            "hg": "Page ki aakhri line `status 1, seats 0, lost 5` honi chahiye: server se tabhi poochha jaata hai jab sawaal naya ho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-trains",
+      "hidden": true,
+      "title": {
+        "en": "No platform yet, on time, and back again",
+        "hg": "Platform abhi nahi, time par, aur wapas"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "tomorrow"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask status"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hall"
+          },
+          "is": "421 tomorrow: platform not given yet, on time"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#gate"
+          },
+          "is": "421 tomorrow: platform not given yet, on time"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Train"
+          },
+          "value": "77"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "today"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask status"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hall"
+          },
+          "is": "77 today: platform not given yet, 25 min late"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#gate"
+          },
+          "is": "77 today: platform not given yet, 25 min late"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Train"
+          },
+          "value": "421"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask status"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hall"
+          },
+          "is": "421 today: platform 3, 10 min late"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#gate"
+          },
+          "is": "421 today: platform 3, 10 min late"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "status 3, seats 0, lost 0",
+          "say": {
+            "en": "The last line of the page should read `status 3, seats 0, lost 0`: the server is asked only when the question is new.",
+            "hg": "Page ki aakhri line `status 3, seats 0, lost 0` honi chahiye: server se tabhi poochha jaata hai jab sawaal naya ho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "seats-kept-apart",
+      "hidden": true,
+      "title": {
+        "en": "0 is remembered, and questions that look alike stay apart",
+        "hg": "0 bhi yaad rehta hai, aur milte-julte sawaal alag rehte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Coach"
+          },
+          "text": "15",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask seats"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats"
+          },
+          "is": "421, coach 15: 0 seats left"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask seats"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats"
+          },
+          "is": "421, coach 15: 0 seats left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "status 1, seats 1, lost 0",
+          "say": {
+            "en": "The last line of the page should read `status 1, seats 1, lost 0`: the server is asked only when the question is new.",
+            "hg": "Page ki aakhri line `status 1, seats 1, lost 0` honi chahiye: server se tabhi poochha jaata hai jab sawaal naya ho."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Coach"
+          },
+          "text": "12",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask seats"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats"
+          },
+          "is": "421, coach 12: 9 seats left"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Train"
+          },
+          "value": "4211"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Coach"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask seats"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the answers"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats"
+          },
+          "is": "4211, coach 2: 24 seats left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "status 1, seats 3, lost 0",
+          "say": {
+            "en": "The last line of the page should read `status 1, seats 3, lost 0`: the server is asked only when the question is new.",
+            "hg": "Page ki aakhri line `status 1, seats 3, lost 0` honi chahiye: server se tabhi poochha jaata hai jab sawaal naya ho."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "Types from the function, no `any`, no `as`",
+        "hg": "Types function se, `any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "has": "typeof runningStatus",
+          "say": {
+            "en": "Work out `Question` and `Status` from `typeof runningStatus`.",
+            "hg": "`Question` aur `Status` ko `typeof runningStatus` se nikaalo."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you get the type that `await load()` gives, from the function `load` alone?",
+    "back": "`Awaited<ReturnType<typeof load>>`: the function's type, then its promise, then what is inside the promise."
+  },
+  "related": [
+    "web-ropeway-seats-enquiry"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Train enquiry ki window",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Server ke functions apne arguments aur jawab pehle se jaante hain. TypeScript me aisi bani-banayi types hain jo function se dono padh leti hain.",
+        "`remember` ko ek type arguments ki list ke liye do aur ek jawab ke liye. Yaad rakhne ke liye socho: jis pal doosra board poochhta hai, us pal tak kya ban chuka hota hai?",
+        "Promise ko hi `Map` me rakho, aisi key ke neeche jo saare arguments se bani ho aur unke beech saaf nishaan hon, aur fail hone par use nikaal do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Sirf function `load` se wo type kaise nikaaloge jo `await load()` deta hai?",
+        "back": "`Awaited<ReturnType<typeof load>>`: function ki type, phir uska promise, phir promise ke andar ki cheez."
+      }
+    }
+  }
+}

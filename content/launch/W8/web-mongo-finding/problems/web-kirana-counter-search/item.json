@@ -1,0 +1,643 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-counter-search",
+  "version": 1,
+  "title": "Two letters at the counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "escaped-prefix-pattern",
+      "distinct-values"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, search box, data, checks and editorial; the common idea of suggestions by the first letters is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Finding documents",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A name that begins with the typed text, in any case: that is a pattern, and a filter can hold one. Which sign ties a pattern to the beginning?",
+    "In a pattern a dot stands for any letter and a bracket opens a group. The typed text must lose this magic first: put a backslash before each such sign.",
+    "Ask two questions with the same filter. One wants names, ordered and cut to five. The other wants the different values of brand, and the collection has a method for just that. Take null out and sort what is left."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "name": "Tata tea 250 g",
+          "brand": "Tata"
+        },
+        {
+          "name": "Good Day (cashew) 75 g",
+          "brand": "Britannia"
+        },
+        {
+          "name": "Tata salt 1 kg",
+          "brand": "Tata"
+        },
+        {
+          "name": "Steam iron",
+          "brand": "Bajaj"
+        },
+        {
+          "name": "365 Soap",
+          "brand": "Medimix"
+        },
+        {
+          "name": "Good jaggery 1 kg"
+        },
+        {
+          "name": "Loose tea like Tata 500 g",
+          "brand": null
+        },
+        {
+          "name": "3.5 mm earphone",
+          "brand": "Boat"
+        },
+        {
+          "name": "Good Day (butter) 75 g",
+          "brand": "Britannia"
+        },
+        {
+          "name": "Teabags 25",
+          "brand": "Lipton"
+        },
+        {
+          "name": "Good Day",
+          "brand": "Britannia"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "suggest.js",
+        "content": {
+          "$file": "start/suggest.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "suggest.js",
+      "content": {
+        "$file": "reference/suggest.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "typed-as-pattern",
+      "why": "Puts the typed text into the pattern as it is, so a dot matches anything and a bracket breaks it.",
+      "files": [
+        {
+          "path": "suggest.js",
+          "content": {
+            "$file": "wrong/typed-as-pattern/suggest.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anywhere-in-name",
+      "why": "Does not tie the pattern to the beginning, so a word in the middle of a name is found too.",
+      "files": [
+        {
+          "path": "suggest.js",
+          "content": {
+            "$file": "wrong/anywhere-in-name/suggest.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "brands-of-five",
+      "why": "Collects the brands from the five shown names, so the brands of the other found items are missing.",
+      "files": [
+        {
+          "path": "suggest.js",
+          "content": {
+            "$file": "wrong/brands-of-five/suggest.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blank-finds-all",
+      "why": "Does not stop when nothing is typed, and an empty pattern fits every name.",
+      "files": [
+        {
+          "path": "suggest.js",
+          "content": {
+            "$file": "wrong/blank-finds-all/suggest.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good",
+      "hidden": false,
+      "title": {
+        "en": "good finds four names and one brand",
+        "hg": "good se chaar naam aur ek brand milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/suggest?q=good"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "Good Day",
+            "Good Day (butter) 75 g",
+            "Good Day (cashew) 75 g",
+            "Good jaggery 1 kg"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            "Britannia"
+          ],
+          "say": {
+            "en": "All found biscuits are of Britannia, and the jaggery has no brand: brands should be [\"Britannia\"].",
+            "hg": "Mile hue saare biscuit Britannia ke hain, aur jaggery ka koi brand nahi: brands [\"Britannia\"] hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-case-from-start",
+      "hidden": false,
+      "title": {
+        "en": "Any case, and only from the beginning of the name",
+        "hg": "Letters bade ya chhote, aur sirf naam ke shuru se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/suggest?q=tATA"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "Tata salt 1 kg",
+            "Tata tea 250 g"
+          ],
+          "say": {
+            "en": "tATA should find Tata salt and Tata tea. \"Loose tea like Tata 500 g\" does not begin with it.",
+            "hg": "tATA se Tata salt aur Tata tea milne chahiye. \"Loose tea like Tata 500 g\" isse shuru nahi hota."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            "Tata"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=tea"
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "Teabags 25"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dot-is-a-dot",
+      "hidden": false,
+      "title": {
+        "en": "3.5 does not find 365 Soap",
+        "hg": "3.5 se 365 Soap nahi milta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/suggest?q=3.5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "3.5 mm earphone"
+            ],
+            "brands": [
+              "Boat"
+            ]
+          },
+          "say": {
+            "en": "The dot is only a dot: 3.5 should find the earphone, and not 365 Soap.",
+            "hg": "Dot bas ek dot hai: 3.5 se earphone milna chahiye, 365 Soap nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "brackets-and-signs",
+      "hidden": true,
+      "title": {
+        "en": "Brackets, plus, star and backslash",
+        "hg": "Brackets, plus, star aur backslash"
+      },
+      "seed": {
+        "products": [
+          {
+            "name": "(Offer) Maggi 70 g",
+            "brand": "Maggi"
+          },
+          {
+            "name": "Offer tray",
+            "brand": "Milton"
+          },
+          {
+            "name": "A+ Notebook",
+            "brand": "Classmate"
+          },
+          {
+            "name": "AA cell",
+            "brand": "Duracell"
+          },
+          {
+            "name": "5* chocolate",
+            "brand": "Cadbury"
+          },
+          {
+            "name": "55 g wafer",
+            "brand": "Balaji"
+          },
+          {
+            "name": "C\\D adapter",
+            "brand": "Anchor"
+          },
+          {
+            "name": "[New] Dettol",
+            "brand": "Dettol"
+          },
+          {
+            "name": "Nail cutter"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/suggest?q=("
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "(Offer) Maggi 70 g"
+          ],
+          "say": {
+            "en": "A lone ( should find the names that begin with a bracket.",
+            "hg": "Akele ( se wo naam milne chahiye jo bracket se shuru hote hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=(offer)"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "(Offer) Maggi 70 g"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=a%2B"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "A+ Notebook"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=5*"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "5* chocolate"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=c%5Cd"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "C\\D adapter"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=%5Bnew%5D"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "[New] Dettol"
+            ],
+            "brands": [
+              "Dettol"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "more-than-five",
+      "hidden": true,
+      "title": {
+        "en": "Seven found: five names, but the brands of all",
+        "hg": "Saat mile: paanch naam, par brands sabke"
+      },
+      "seed": {
+        "products": [
+          {
+            "name": "Soap Vivel",
+            "brand": "ITC"
+          },
+          {
+            "name": "Soap Cinthol",
+            "brand": "Godrej"
+          },
+          {
+            "name": "Soap dish"
+          },
+          {
+            "name": "Soap Pears",
+            "brand": "Unilever"
+          },
+          {
+            "name": "Soap Lux",
+            "brand": "Unilever"
+          },
+          {
+            "name": "Soap Dettol",
+            "brand": "Dettol"
+          },
+          {
+            "name": "Soap Hamam",
+            "brand": "Unilever"
+          },
+          {
+            "name": "Soap powder loose",
+            "brand": null
+          },
+          {
+            "name": "Handmade Soap",
+            "brand": "Khadi"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/suggest?q=soap%20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "count": 5,
+          "say": {
+            "en": "names holds 5 names at most.",
+            "hg": "names me zyada se zyada 5 naam hote hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "Soap Cinthol",
+            "Soap Dettol",
+            "Soap Hamam",
+            "Soap Lux",
+            "Soap Pears"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            "Dettol",
+            "Godrej",
+            "ITC",
+            "Unilever"
+          ],
+          "say": {
+            "en": "brands holds the brands of all found items, not only of the five shown: Dettol, Godrej, ITC, Unilever. Each once, and no null.",
+            "hg": "brands me saare mile hue items ke brands hain, sirf dikhaye gaye paanch ke nahi: Dettol, Godrej, ITC, Unilever. Har ek ek baar, aur null nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing",
+      "hidden": true,
+      "title": {
+        "en": "Nothing typed, only spaces, or nothing found",
+        "hg": "Kuch type nahi, sirf spaces, ya kuch mila nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/suggest?q="
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [],
+            "brands": []
+          },
+          "say": {
+            "en": "Nothing was typed, so both lists are [].",
+            "hg": "Kuch type nahi hua, isliye dono lists [] hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=%20%20%20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [],
+            "brands": []
+          },
+          "say": {
+            "en": "Only spaces were typed, so both lists are [].",
+            "hg": "Sirf spaces type hue, isliye dono lists [] hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=zeera"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [],
+            "brands": []
+          },
+          "say": {
+            "en": "No name begins with zeera, so both lists are [].",
+            "hg": "Koi naam zeera se shuru nahi hota, isliye dono lists [] hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/suggest?q=%20%20365%20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "365 Soap"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What must happen to typed text before it goes into a `$regex`?",
+    "back": "Put a backslash before every sign with a meaning: `text.replace(/[\\\\^$.*+?()[\\]{}|]/g, \"\\\\$&\")`. Then `^` in front for \"begins with\" and `$options: \"i\"` for any case."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter par do letters",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aisa naam jo type kiye hue text se shuru ho, letter bada ho ya chhota: ye ek pattern hai, aur filter me pattern aa sakta hai. Kaunsa nishaan pattern ko shuru se baandhta hai?",
+        "Pattern me dot ka matlab koi bhi letter hai aur bracket ek group kholta hai. Pehle type kiye hue text se ye jaadu hatao: aise har nishaan ke aage backslash lagao.",
+        "Ek hi filter se do sawaal poochho. Ek ko naam chahiye, order me aur paanch tak kate hue. Doosre ko brand ki alag-alag values chahiye, aur collection ke paas theek isi ke liye ek method hai. null nikaalo aur baaki ko sort karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Type kiya hua text `$regex` me daalne se pehle kya karna zaroori hai?",
+        "back": "Jis nishaan ka koi matlab hai uske aage backslash lagao: `text.replace(/[\\\\^$.*+?()[\\]{}|]/g, \"\\\\$&\")`. Phir \"isse shuru\" ke liye aage `^`, aur bade-chhote dono letters ke liye `$options: \"i\"`."
+      }
+    }
+  }
+}

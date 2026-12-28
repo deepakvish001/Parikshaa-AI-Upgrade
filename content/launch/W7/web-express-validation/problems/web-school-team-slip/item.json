@@ -1,0 +1,885 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-school-team-slip",
+  "version": 1,
+  "title": "A school's team slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "zod"
+    ],
+    "patterns": [
+      "schema-validation",
+      "errors-by-field"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of one error text for each wrong field is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Validation with zod",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The check already finds every mistake. The starter then takes only one of them for its answer.",
+    "Each mistake in the list also says where it is: its path begins with the field's name. Collect the mistakes in an object under these names, and a second one for the same field makes no second entry.",
+    "Go through the whole list and set one text under each field's name. Then think of a request without a body: there the check complains about the slip as a whole and names no field, unless you hand it an empty slip instead."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-fault-only",
+      "why": "Stops at the first wrong field, so the school mends one thing, sends again, and hears of the next.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-fault-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-field-named",
+      "why": "Names all four fields every time, with null for the right ones, so a form would mark right fields too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/every-field-named/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-for-two-faults",
+      "why": "Gives a list, not one text, when a field breaks two rules at once.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/list-for-two-faults/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-sent-nothing-named",
+      "why": "With no body at all the check speaks of the whole slip and of no field, so `fields` is empty.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/nothing-sent-nothing-named/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-slip",
+      "hidden": false,
+      "title": {
+        "en": "A right slip is saved",
+        "hg": "Sahi slip save hoti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "Govt High School Raipur",
+            "code": "RAIP",
+            "players": 11,
+            "captain": "Sunita Netam"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "Govt High School Raipur",
+            "code": "RAIP",
+            "players": 11,
+            "captain": "Sunita Netam"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/teams"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "Govt High School Raipur",
+              "code": "RAIP",
+              "players": 11,
+              "captain": "Sunita Netam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-wrong-fields",
+      "hidden": false,
+      "title": {
+        "en": "Two wrong fields, both told in one answer",
+        "hg": "Do galat fields, dono ek hi jawab me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "GH",
+            "code": "RAIP",
+            "players": 3,
+            "captain": "Sunita Netam"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "type": "string",
+          "say": {
+            "en": "`school` is wrong on this slip: `fields.school` must be there, as one text.",
+            "hg": "Is slip me `school` galat hai: `fields.school` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "absent": true,
+          "say": {
+            "en": "`code` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `code` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "type": "string",
+          "say": {
+            "en": "`players` is wrong on this slip: `fields.players` must be there, as one text.",
+            "hg": "Is slip me `players` galat hai: `fields.players` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "absent": true,
+          "say": {
+            "en": "`captain` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `captain` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/teams"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [],
+          "say": {
+            "en": "A wrong slip was saved. Nothing may be saved after a 400.",
+            "hg": "Galat slip save ho gayi. 400 ke baad kuch save nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-rules-one-text",
+      "hidden": false,
+      "title": {
+        "en": "One field breaks two rules: still one text",
+        "hg": "Ek field do niyam todti hai: phir bhi ek hi text"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "Govt High School Raipur",
+            "code": "rp",
+            "players": 11,
+            "captain": "Sunita Netam"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "absent": true,
+          "say": {
+            "en": "`school` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `school` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "type": "string",
+          "say": {
+            "en": "`code` is wrong on this slip: `fields.code` must be there, as one text.",
+            "hg": "Is slip me `code` galat hai: `fields.code` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "absent": true,
+          "say": {
+            "en": "`players` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `players` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "absent": true,
+          "say": {
+            "en": "`captain` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `captain` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mend-and-send",
+      "hidden": false,
+      "title": {
+        "en": "The school mends the slip and sends it again",
+        "hg": "School slip theek karke dobara bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "Govt High School Raipur",
+            "code": "RAIP",
+            "players": 11,
+            "captain": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "absent": true,
+          "say": {
+            "en": "`school` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `school` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "absent": true,
+          "say": {
+            "en": "`code` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `code` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "absent": true,
+          "say": {
+            "en": "`players` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `players` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "type": "string",
+          "say": {
+            "en": "`captain` is wrong on this slip: `fields.captain` must be there, as one text.",
+            "hg": "Is slip me `captain` galat hai: `fields.captain` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "Govt High School Raipur",
+            "code": "RAIP",
+            "players": 11,
+            "captain": "Sunita Netam"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "Govt High School Raipur",
+            "code": "RAIP",
+            "players": 11,
+            "captain": "Sunita Netam"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-slip",
+      "hidden": true,
+      "title": {
+        "en": "An empty slip: all four fields",
+        "hg": "Khaali slip: chaaron fields"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "type": "string",
+          "say": {
+            "en": "`school` is wrong on this slip: `fields.school` must be there, as one text.",
+            "hg": "Is slip me `school` galat hai: `fields.school` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "type": "string",
+          "say": {
+            "en": "`code` is wrong on this slip: `fields.code` must be there, as one text.",
+            "hg": "Is slip me `code` galat hai: `fields.code` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "type": "string",
+          "say": {
+            "en": "`players` is wrong on this slip: `fields.players` must be there, as one text.",
+            "hg": "Is slip me `players` galat hai: `fields.players` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "type": "string",
+          "say": {
+            "en": "`captain` is wrong on this slip: `fields.captain` must be there, as one text.",
+            "hg": "Is slip me `captain` galat hai: `fields.captain` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/teams"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [],
+          "say": {
+            "en": "A wrong slip was saved. Nothing may be saved after a 400.",
+            "hg": "Galat slip save ho gayi. 400 ke baad kuch save nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-body",
+      "hidden": true,
+      "title": {
+        "en": "No body at all: all four fields",
+        "hg": "Body hi nahi: chaaron fields"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "type": "string",
+          "say": {
+            "en": "`school` is wrong on this slip: `fields.school` must be there, as one text.",
+            "hg": "Is slip me `school` galat hai: `fields.school` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "type": "string",
+          "say": {
+            "en": "`code` is wrong on this slip: `fields.code` must be there, as one text.",
+            "hg": "Is slip me `code` galat hai: `fields.code` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "type": "string",
+          "say": {
+            "en": "`players` is wrong on this slip: `fields.players` must be there, as one text.",
+            "hg": "Is slip me `players` galat hai: `fields.players` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "type": "string",
+          "say": {
+            "en": "`captain` is wrong on this slip: `fields.captain` must be there, as one text.",
+            "hg": "Is slip me `captain` galat hai: `fields.captain` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "Sainik School Imphal",
+            "code": "IMPH",
+            "players": 15,
+            "captain": "Thoiba Singh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "other-values",
+      "hidden": true,
+      "title": {
+        "en": "Wrong types, and values at the limits",
+        "hg": "Galat type, aur limit wali values"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "DAV",
+            "code": "KOTAH",
+            "players": "8",
+            "captain": 9
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "absent": true,
+          "say": {
+            "en": "`school` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `school` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "type": "string",
+          "say": {
+            "en": "`code` is wrong on this slip: `fields.code` must be there, as one text.",
+            "hg": "Is slip me `code` galat hai: `fields.code` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "type": "string",
+          "say": {
+            "en": "`players` is wrong on this slip: `fields.players` must be there, as one text.",
+            "hg": "Is slip me `players` galat hai: `fields.players` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "type": "string",
+          "say": {
+            "en": "`captain` is wrong on this slip: `fields.captain` must be there, as one text.",
+            "hg": "Is slip me `captain` galat hai: `fields.captain` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": 226,
+            "code": "KOTA",
+            "players": 5,
+            "captain": "Ila Meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "type": "string",
+          "say": {
+            "en": "`school` is wrong on this slip: `fields.school` must be there, as one text.",
+            "hg": "Is slip me `school` galat hai: `fields.school` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "absent": true,
+          "say": {
+            "en": "`code` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `code` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "absent": true,
+          "say": {
+            "en": "`players` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `players` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "absent": true,
+          "say": {
+            "en": "`captain` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `captain` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "DAV",
+            "code": "KOT1",
+            "players": 7.5,
+            "captain": "Ila Meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "absent": true,
+          "say": {
+            "en": "`school` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `school` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "type": "string",
+          "say": {
+            "en": "`code` is wrong on this slip: `fields.code` must be there, as one text.",
+            "hg": "Is slip me `code` galat hai: `fields.code` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "type": "string",
+          "say": {
+            "en": "`players` is wrong on this slip: `fields.players` must be there, as one text.",
+            "hg": "Is slip me `players` galat hai: `fields.players` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "absent": true,
+          "say": {
+            "en": "`captain` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `captain` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "DAV",
+            "code": "KOTA",
+            "players": 16,
+            "captain": "Ila Meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.school",
+          "absent": true,
+          "say": {
+            "en": "`school` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `school` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.code",
+          "absent": true,
+          "say": {
+            "en": "`code` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `code` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.players",
+          "type": "string",
+          "say": {
+            "en": "`players` is wrong on this slip: `fields.players` must be there, as one text.",
+            "hg": "Is slip me `players` galat hai: `fields.players` hona chahiye, ek hi text."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.captain",
+          "absent": true,
+          "say": {
+            "en": "`captain` is right on this slip, so it must not stand in `fields`.",
+            "hg": "Is slip me `captain` sahi hai, isliye wo `fields` me nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/teams"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [],
+          "say": {
+            "en": "A wrong slip was saved. Nothing may be saved after a 400.",
+            "hg": "Galat slip save ho gayi. 400 ke baad kuch save nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/teams",
+          "json": {
+            "school": "DAV",
+            "code": "KOTA",
+            "players": 5,
+            "captain": "Ila Meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-athlete-entry-form"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School ki team slip",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Check pehle se saari galtiyan dhoondh leta hai. Starter unme se jawab ke liye sirf ek uthata hai.",
+        "List ki har galti ye bhi batati hai ki wo kahan hai: uska path field ke naam se shuru hota hai. Galtiyon ko inhi naamon se ek object me jama karo; usi field ki doosri galti se nayi entry nahi banti.",
+        "Poori list par chalo aur har field ke naam par ek text rakho. Phir bina body wali request socho: wahan check poori slip ki shikayat karta hai aur kisi field ka naam nahi leta, jab tak aap uski jagah use khaali slip na do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

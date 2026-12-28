@@ -1,0 +1,780 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-new-rates",
+  "version": 1,
+  "title": "New rates for a whole shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "update-from-other-fields",
+      "update-as-a-list",
+      "compare-two-fields"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, price rule, cards, route, checks and editorial; the common idea of computing a field from other fields in an update is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Changing and deleting",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Each card needs a value of its own, made from its own fields. You can read the cards and work it out in JavaScript, or let the database do the sum on every card.",
+    "An update may also be given as a list of steps. Inside it, a field's name with a dollar in front stands for what the card holds. Without the list the same words are saved as plain text.",
+    "Write the sum once and give it a name. Use it in the filter, so that only cards with another price are found, and in one single step that writes `oldPrice` and `price` together. Multiply before you divide."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": "0602",
+          "name": "Basmati rice 1 kg",
+          "category": "rice",
+          "cost": 11000,
+          "margin": 9,
+          "mrp": 14500,
+          "price": 11500
+        },
+        {
+          "_id": "0417",
+          "name": "Toor dal 1 kg",
+          "category": "dal",
+          "cost": 15000,
+          "margin": 10,
+          "mrp": 18500,
+          "price": 15800
+        },
+        {
+          "_id": "0425",
+          "name": "Moong dal 1 kg",
+          "category": "dal",
+          "cost": 14000,
+          "margin": 5,
+          "mrp": 16000,
+          "price": 14700
+        },
+        {
+          "_id": "0430",
+          "name": "Masoor dal, loose",
+          "category": "dal",
+          "price": 9000
+        },
+        {
+          "_id": "0422",
+          "name": "Urad dal 1 kg",
+          "category": "dal",
+          "cost": 13000,
+          "margin": 15,
+          "mrp": 14500,
+          "price": 14200
+        },
+        {
+          "_id": "0419",
+          "name": "Chana dal 500 g",
+          "category": "dal",
+          "cost": 4155,
+          "margin": 7,
+          "mrp": 5500,
+          "price": 4300
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "rates.js",
+        "content": {
+          "$file": "start/rates.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "rates.js",
+      "content": {
+        "$file": "reference/rates.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "old-price-is-a-word",
+      "why": "Writes oldPrice: \"$price\" in a plain update without the list, so the card holds the text $price.",
+      "files": [
+        {
+          "path": "rates.js",
+          "content": {
+            "$file": "wrong/old-price-is-a-word/rates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-price-is-new",
+      "why": "Writes oldPrice in a second step, which already sees the new price.",
+      "files": [
+        {
+          "path": "rates.js",
+          "content": {
+            "$file": "wrong/old-price-is-new/rates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "writes-on-all",
+      "why": "Does not leave out the cards whose price stays the same, so they get an oldPrice and are counted as changed.",
+      "files": [
+        {
+          "path": "rates.js",
+          "content": {
+            "$file": "wrong/writes-on-all/rates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "margin-as-a-factor",
+      "why": "Multiplies by 1 + margin / 100: with 1.1 and some others the product is a hair too big, and rounding up adds a paisa.",
+      "files": [
+        {
+          "path": "rates.js",
+          "content": {
+            "$file": "wrong/margin-as-a-factor/rates.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "toor-dal",
+      "hidden": false,
+      "title": {
+        "en": "The toor dal gets its new price and keeps the old one",
+        "hg": "Toor dal ko naya daam milta hai, aur purana yaad rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "dal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/products/0417"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 16500
+        },
+        {
+          "expect": "json",
+          "at": "$.oldPrice",
+          "is": 15800,
+          "say": {
+            "en": "oldPrice should hold the price from before the request, the number 15800.",
+            "hg": "oldPrice me request se pehle wala daam hona chahiye, yaani number 15800."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0417",
+            "name": "Toor dal 1 kg",
+            "category": "dal",
+            "cost": 15000,
+            "margin": 10,
+            "mrp": 18500,
+            "price": 16500,
+            "oldPrice": 15800
+          }
+        }
+      ]
+    },
+    {
+      "id": "up-and-not-over",
+      "hidden": false,
+      "title": {
+        "en": "Rounded up, and never over the mrp",
+        "hg": "Upar round, aur mrp se zyada kabhi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "dal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/products/0419"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 4446,
+          "say": {
+            "en": "4155 plus 7 percent is 4445.85, and rounded up that is 4446.",
+            "hg": "4155 aur uska 7 percent milakar 4445.85 hota hai, aur upar round karke 4446."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0422"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 14500,
+          "say": {
+            "en": "13000 plus 15 percent is 14950, but the mrp is 14500. The price may not be more.",
+            "hg": "13000 aur uska 15 percent milakar 14950 hota hai, par mrp 14500 hai. Daam usse zyada nahi ho sakta."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-price",
+      "hidden": false,
+      "title": {
+        "en": "A card whose price stays the same is not touched",
+        "hg": "Jis card ka daam wahi rehta hai use koi nahi chhuta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "dal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/products/0425"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0425",
+            "name": "Moong dal 1 kg",
+            "category": "dal",
+            "cost": 14000,
+            "margin": 5,
+            "mrp": 16000,
+            "price": 14700
+          },
+          "say": {
+            "en": "The new price is the same as the price now, so nothing on this card should change: no new oldPrice, and an earlier one stays.",
+            "hg": "Naya daam abhi wale daam ke barabar hai, isliye is card par kuch nahi badalna chahiye: naya oldPrice nahi, aur pehle wala waise hi rehta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "others-stay",
+      "hidden": false,
+      "title": {
+        "en": "Loose items and other categories stay, and the answer counts",
+        "hg": "Khule items aur baaki categories waisi hi, aur jawab me ginti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "dal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seen": 4,
+            "changed": 3
+          },
+          "say": {
+            "en": "4 items of dal have a cost, and 3 of them got another price.",
+            "hg": "Dal ke 4 items me cost hai, aur unme se 3 ka daam badla."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0430"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0430",
+            "name": "Masoor dal, loose",
+            "category": "dal",
+            "price": 9000
+          },
+          "say": {
+            "en": "This card has no cost, or is of another category. It should stay exactly as it was.",
+            "hg": "Is card me cost nahi hai, ya ye doosri category ka hai. Ye bilkul waisa hi rehna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0602"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0602",
+            "name": "Basmati rice 1 kg",
+            "category": "rice",
+            "cost": 11000,
+            "margin": 9,
+            "mrp": 14500,
+            "price": 11500
+          },
+          "say": {
+            "en": "This card has no cost, or is of another category. It should stay exactly as it was.",
+            "hg": "Is card me cost nahi hai, ya ye doosri category ka hai. Ye bilkul waisa hi rehna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact-sum",
+      "hidden": true,
+      "title": {
+        "en": "A sum that is whole already is not rounded up",
+        "hg": "Jo hisaab pehle se poora number hai wo upar round nahi hota"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "0701",
+            "name": "Haldi 100 g",
+            "category": "masala",
+            "cost": 4000,
+            "margin": 10,
+            "mrp": 6000,
+            "price": 4100
+          },
+          {
+            "_id": "0702",
+            "name": "Jeera 100 g",
+            "category": "masala",
+            "cost": 11000,
+            "margin": 12,
+            "mrp": 14000,
+            "price": 12000
+          },
+          {
+            "_id": "0703",
+            "name": "Rai 100 g",
+            "category": "masala",
+            "cost": 700,
+            "margin": 10,
+            "mrp": 1000,
+            "price": 720
+          },
+          {
+            "_id": "0704",
+            "name": "Hing 10 g",
+            "category": "masala",
+            "cost": 6001,
+            "margin": 0,
+            "mrp": 9000,
+            "price": 6500
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "masala"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/products/0701"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 4400,
+          "say": {
+            "en": "4000 plus 10 percent is exactly 4400. If you got one paisa more, your sum used a decimal such as 1.10, which a computer cannot hold exactly.",
+            "hg": "4000 aur uska 10 percent milakar theek 4400 hota hai. Ek paisa zyada aaya ho to hisaab me 1.10 jaisa decimal hai, jise computer exact nahi rakh sakta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0702"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 12320,
+          "say": {
+            "en": "11000 plus 12 percent is exactly 12320. If you got one paisa more, your sum used a decimal such as 1.12, which a computer cannot hold exactly.",
+            "hg": "11000 aur uska 12 percent milakar theek 12320 hota hai. Ek paisa zyada aaya ho to hisaab me 1.12 jaisa decimal hai, jise computer exact nahi rakh sakta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0703"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 770,
+          "say": {
+            "en": "700 plus 10 percent is exactly 770. If you got one paisa more, your sum used a decimal such as 1.10, which a computer cannot hold exactly.",
+            "hg": "700 aur uska 10 percent milakar theek 770 hota hai. Ek paisa zyada aaya ho to hisaab me 1.10 jaisa decimal hai, jise computer exact nahi rakh sakta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0704"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 6001
+        }
+      ]
+    },
+    {
+      "id": "second-time",
+      "hidden": true,
+      "title": {
+        "en": "The same rates again, with an oldPrice from last month",
+        "hg": "Wahi rates dobara, aur pichhle mahine ka oldPrice"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "0811",
+            "name": "Groundnut oil 1 l",
+            "category": "oil",
+            "cost": 16000,
+            "margin": 5,
+            "mrp": 21000,
+            "price": 16800,
+            "oldPrice": 16100
+          },
+          {
+            "_id": "0812",
+            "name": "Mustard oil 1 l",
+            "category": "oil",
+            "cost": 15000,
+            "margin": 6,
+            "mrp": 19000,
+            "price": 15200,
+            "oldPrice": 14800,
+            "shelf": "C1"
+          },
+          {
+            "_id": "0813",
+            "name": "Coconut oil 500 ml",
+            "category": "oil",
+            "cost": 20000,
+            "margin": 10,
+            "mrp": 18000,
+            "price": 18000
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "oil"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.changed",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "path": "/products/0812"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 15900
+        },
+        {
+          "expect": "json",
+          "at": "$.oldPrice",
+          "is": 15200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "oil"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seen": 3,
+            "changed": 0
+          },
+          "say": {
+            "en": "The second time no price changes any more, so changed should be 0 and seen still 3.",
+            "hg": "Doosri baar kisi ka daam nahi badalta, isliye changed 0 aur seen ab bhi 3 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0811"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0811",
+            "name": "Groundnut oil 1 l",
+            "category": "oil",
+            "cost": 16000,
+            "margin": 5,
+            "mrp": 21000,
+            "price": 16800,
+            "oldPrice": 16100
+          },
+          "say": {
+            "en": "The new price is the same as the price now, so nothing on this card should change: no new oldPrice, and an earlier one stays.",
+            "hg": "Naya daam abhi wale daam ke barabar hai, isliye is card par kuch nahi badalna chahiye: naya oldPrice nahi, aur pehle wala waise hi rehta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0813"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0813",
+            "name": "Coconut oil 500 ml",
+            "category": "oil",
+            "cost": 20000,
+            "margin": 10,
+            "mrp": 18000,
+            "price": 18000
+          },
+          "say": {
+            "en": "The new price is the same as the price now, so nothing on this card should change: no new oldPrice, and an earlier one stays.",
+            "hg": "Naya daam abhi wale daam ke barabar hai, isliye is card par kuch nahi badalna chahiye: naya oldPrice nahi, aur pehle wala waise hi rehta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-do",
+      "hidden": true,
+      "title": {
+        "en": "A category nobody has, and one with loose items only",
+        "hg": "Aisi category jo kisi ki nahi, aur ek jisme sirf khule items hain"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "0901",
+            "name": "Jaggery, loose",
+            "category": "sweet",
+            "price": 6000,
+            "mrp": 7000
+          },
+          {
+            "_id": "0602",
+            "name": "Basmati rice 1 kg",
+            "category": "rice",
+            "cost": 11000,
+            "margin": 9,
+            "mrp": 14500,
+            "price": 11500
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "soap"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seen": 0,
+            "changed": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rates",
+          "json": {
+            "category": "sweet"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seen": 0,
+            "changed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0901"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0901",
+            "name": "Jaggery, loose",
+            "category": "sweet",
+            "price": 6000,
+            "mrp": 7000
+          },
+          "say": {
+            "en": "This card has no cost, or is of another category. It should stay exactly as it was.",
+            "hg": "Is card me cost nahi hai, ya ye doosri category ka hai. Ye bilkul waisa hi rehna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0602"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0602",
+            "name": "Basmati rice 1 kg",
+            "category": "rice",
+            "cost": 11000,
+            "margin": 9,
+            "mrp": 14500,
+            "price": 11500
+          },
+          "say": {
+            "en": "This card has no cost, or is of another category. It should stay exactly as it was.",
+            "hg": "Is card me cost nahi hai, ya ye doosri category ka hai. Ye bilkul waisa hi rehna chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How does an update write a value worked out from the document's own fields?",
+    "back": "Give it as a list: `[{ $set: { total: { $multiply: [\"$price\", \"$n\"] } } }]`. Inside one step fields read the old values. Without the list, `\"$price\"` is only text."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Poori shelf ke naye rates",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har card ko apni alag value chahiye, jo uske apne fields se banti hai. Tum cards padhkar JavaScript me hisaab kar sakte ho, ya database se har card par hisaab karwa sakte ho.",
+        "Update ko steps ki list ki tarah bhi diya ja sakta hai. Uske andar field ke naam ke aage dollar lagao to matlab hai card me jo rakha hai. List ke bina wahi shabd seedha text ban kar save hote hain.",
+        "Hisaab ek baar likho aur use naam do. Use filter me lagao, taaki sirf wahi cards milein jinka daam badlega, aur ek hi step me bhi, jo `oldPrice` aur `price` saath me likhe. Bhaag se pehle multiply karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Update aisi value kaise likhe jo document ke apne fields se banti ho?",
+        "back": "Use list ki tarah do: `[{ $set: { total: { $multiply: [\"$price\", \"$n\"] } } }]`. Ek step ke andar fields purani values padhte hain. List ke bina `\"$price\"` sirf text hai."
+      }
+    }
+  }
+}

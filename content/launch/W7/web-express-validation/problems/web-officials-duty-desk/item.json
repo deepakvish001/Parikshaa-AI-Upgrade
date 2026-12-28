@@ -1,0 +1,957 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-officials-duty-desk",
+  "version": 1,
+  "title": "The officials' duty desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "validation"
+    ],
+    "patterns": [
+      "validation-middleware",
+      "patch-from-post"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of one middleware that checks params, query and body is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Validation with zod",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "`validate` gets the rules once, when the server starts, and gives back a function for each request. That function goes over the parts it has rules for and collects, before it answers or lets the request pass.",
+    "Send a `PATCH` with only a name, and look at the role in the answer. A value that fills a gap is right for a new official and wrong for a change. Keep the rules of the four fields in one place, without such values, and make both shapes from there.",
+    "All that comes in an address is text. For true and false allow just the two words, then turn the word into the value: the text `false` is not empty, so it counts as true. For the id look at the characters before you make a number of it."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "validate.js",
+        "content": {
+          "$file": "start/validate.js"
+        }
+      },
+      {
+        "path": "schemas.js",
+        "content": {
+          "$file": "start/schemas.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "officials.json",
+        "content": {
+          "$file": "start/officials.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "validate.js",
+      "content": {
+        "$file": "reference/validate.js"
+      }
+    },
+    {
+      "path": "schemas.js",
+      "content": {
+        "$file": "reference/schemas.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "the-default-sneaks-in",
+      "why": "Makes the PATCH shape with `newOfficial.partial()`: the defaults are still in it, so a new phone number turns an umpire into a helper.",
+      "files": [
+        {
+          "path": "schemas.js",
+          "content": {
+            "$file": "wrong/the-default-sneaks-in/schemas.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-part-at-a-time",
+      "why": "Answers at the first part that is wrong, so the faults of the query and the body come out one try later.",
+      "files": [
+        {
+          "path": "validate.js",
+          "content": {
+            "$file": "wrong/one-part-at-a-time/validate.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "false-becomes-true",
+      "why": "Uses `z.coerce.boolean()` for the query, where every text that is not empty is true, `false` too.",
+      "files": [
+        {
+          "path": "schemas.js",
+          "content": {
+            "$file": "wrong/false-becomes-true/schemas.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-number-is-an-id",
+      "why": "Turns the id into a number before looking at it, so `1e0` is taken for official 1.",
+      "files": [
+        {
+          "path": "schemas.js",
+          "content": {
+            "$file": "wrong/any-number-is-an-id/schemas.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-new-official",
+      "hidden": false,
+      "title": {
+        "en": "A new official, with what was not sent filled in",
+        "hg": "Naya official, jo nahi bheja wo bhar diya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/officials",
+          "json": {
+            "name": "Lakshmi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "name": "Lakshmi",
+            "role": "helper",
+            "active": true,
+            "phone": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/officials",
+          "json": {
+            "name": "Farhan",
+            "role": "judge",
+            "active": false,
+            "phone": "9000000005",
+            "shoeSize": 9
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 5,
+            "name": "Farhan",
+            "role": "judge",
+            "active": false,
+            "phone": "9000000005"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-what-was-sent",
+      "hidden": false,
+      "title": {
+        "en": "A PATCH changes only what was sent",
+        "hg": "PATCH sirf wahi badalta hai jo bheja gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/1",
+          "json": {
+            "phone": "9000000009"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Gurpreet Kaur",
+            "role": "umpire",
+            "active": true,
+            "phone": "9000000009"
+          },
+          "say": {
+            "en": "Only `phone` was sent. Everything else of official 1 must stay: name, role and active.",
+            "hg": "Sirf `phone` bheja gaya tha. Official 1 ka baaki sab waisa hi rehna chahiye: name, role aur active."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/2",
+          "json": {
+            "name": "Anirban Roy"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "name": "Anirban Roy",
+            "role": "judge",
+            "active": false,
+            "phone": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/officials"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Gurpreet Kaur",
+              "role": "umpire",
+              "active": true,
+              "phone": "9000000009"
+            },
+            {
+              "id": 2,
+              "name": "Anirban Roy",
+              "role": "judge",
+              "active": false,
+              "phone": null
+            },
+            {
+              "id": 3,
+              "name": "Selvi",
+              "role": "helper",
+              "active": true,
+              "phone": "9000000003"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-faults-at-once",
+      "hidden": false,
+      "title": {
+        "en": "Address, query and body wrong: one answer",
+        "hg": "Address, query aur body galat: ek jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/abc?preview=maybe",
+          "json": {
+            "role": "boss",
+            "active": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "params.id",
+            "query.preview",
+            "body.role",
+            "body.active"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[0].message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/3",
+          "json": {
+            "role": "judge"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Selvi",
+            "role": "judge",
+            "active": true,
+            "phone": "9000000003"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-list",
+      "hidden": false,
+      "title": {
+        "en": "The list by role and by active",
+        "hg": "List, role aur active ke hisaab se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/officials?active=false"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 2,
+              "name": "Anirban Das",
+              "role": "judge",
+              "active": false,
+              "phone": null
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/officials?active=true&role=umpire"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Gurpreet Kaur",
+              "role": "umpire",
+              "active": true,
+              "phone": "9000000001"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/officials?role=boss"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "query.role"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/officials"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Gurpreet Kaur",
+              "role": "umpire",
+              "active": true,
+              "phone": "9000000001"
+            },
+            {
+              "id": 2,
+              "name": "Anirban Das",
+              "role": "judge",
+              "active": false,
+              "phone": null
+            },
+            {
+              "id": 3,
+              "name": "Selvi",
+              "role": "helper",
+              "active": true,
+              "phone": "9000000003"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-change",
+      "hidden": true,
+      "title": {
+        "en": "A PATCH that holds nothing to change",
+        "hg": "PATCH jisme badalne ko kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/2",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/2"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/2",
+          "json": {
+            "id": 9,
+            "shift": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/officials"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Gurpreet Kaur",
+              "role": "umpire",
+              "active": true,
+              "phone": "9000000001"
+            },
+            {
+              "id": 2,
+              "name": "Anirban Das",
+              "role": "judge",
+              "active": false,
+              "phone": null
+            },
+            {
+              "id": 3,
+              "name": "Selvi",
+              "role": "helper",
+              "active": true,
+              "phone": "9000000003"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/2",
+          "json": {
+            "id": 9,
+            "active": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "name": "Anirban Das",
+            "role": "judge",
+            "active": true,
+            "phone": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-and-phones",
+      "hidden": true,
+      "files": {
+        "officials.json": "[{\"id\":1,\"name\":\"Rekha Nair\",\"role\":\"judge\",\"active\":false,\"phone\":\"9000000011\"},{\"id\":2,\"name\":\"Imti Ao\",\"role\":\"umpire\",\"active\":false,\"phone\":null}]"
+      },
+      "title": {
+        "en": "What may be null, and what may not",
+        "hg": "Kya null ho sakta hai, kya nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/1",
+          "json": {
+            "phone": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Rekha Nair",
+            "role": "judge",
+            "active": false,
+            "phone": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/1",
+          "json": {
+            "name": null,
+            "role": null,
+            "active": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body.name",
+            "body.role",
+            "body.active"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/2",
+          "json": {
+            "name": "",
+            "phone": "98-450"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body.name",
+            "body.phone"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/officials"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Rekha Nair",
+              "role": "judge",
+              "active": false,
+              "phone": null
+            },
+            {
+              "id": 2,
+              "name": "Imti Ao",
+              "role": "umpire",
+              "active": false,
+              "phone": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ids-and-previews",
+      "hidden": true,
+      "files": {
+        "officials.json": "[{\"id\":1,\"name\":\"Rekha Nair\",\"role\":\"judge\",\"active\":false,\"phone\":\"9000000011\"},{\"id\":2,\"name\":\"Imti Ao\",\"role\":\"umpire\",\"active\":false,\"phone\":null}]"
+      },
+      "title": {
+        "en": "Odd ids, and a preview that saves nothing",
+        "hg": "Ajeeb ids, aur preview jo kuch save nahi karta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/1e0",
+          "json": {
+            "active": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "params.id"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "`1e0` is not made of digits only: expected one fault, at `params.id`.",
+            "hg": "`1e0` me sirf digits nahi hain: ek galti chahiye, `params.id` par."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/0?preview=1",
+          "json": {
+            "active": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "params.id",
+            "query.preview"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/40",
+          "json": {
+            "active": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/2?preview=true",
+          "json": {
+            "role": "judge"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "name": "Imti Ao",
+            "role": "judge",
+            "active": false,
+            "phone": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/officials"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Rekha Nair",
+              "role": "judge",
+              "active": false,
+              "phone": "9000000011"
+            },
+            {
+              "id": 2,
+              "name": "Imti Ao",
+              "role": "umpire",
+              "active": false,
+              "phone": null
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/officials/2?preview=false",
+          "json": {
+            "active": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/officials"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Rekha Nair",
+              "role": "judge",
+              "active": false,
+              "phone": "9000000011"
+            },
+            {
+              "id": 2,
+              "name": "Imti Ao",
+              "role": "umpire",
+              "active": true,
+              "phone": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bad-new-officials",
+      "hidden": true,
+      "files": {
+        "officials.json": "[{\"id\":1,\"name\":\"Rekha Nair\",\"role\":\"judge\",\"active\":false,\"phone\":\"9000000011\"},{\"id\":2,\"name\":\"Imti Ao\",\"role\":\"umpire\",\"active\":false,\"phone\":null}]"
+      },
+      "title": {
+        "en": "New officials with faults, then a good one",
+        "hg": "Galti wale naye officials, phir ek sahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/officials"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/officials",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body.name"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/officials",
+          "json": {
+            "name": "Joseph",
+            "role": null,
+            "active": "yes",
+            "phone": 9000000012
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body.role",
+            "body.active",
+            "body.phone"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/officials",
+          "json": {
+            "name": "Joseph",
+            "phone": "9000000012"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Joseph",
+            "role": "helper",
+            "active": true,
+            "phone": "9000000012"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/officials?active=true"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Joseph"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-one-result-three-sports",
+    "web-relay-squad-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Officials ka duty desk",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`validate` ko niyam ek baar milte hain, jab server shuru hota hai, aur wo har request ke liye ek function lautata hai. Wo function un hisson par chalta hai jinke niyam use mile hain, aur jawab dene ya aage jaane dene se pehle sab jama karta hai.",
+        "Sirf name ke saath ek `PATCH` bhejo aur jawab me role dekho. Khaali jagah bharne wali value naye official ke liye sahi hai, badlaav ke liye galat. Chaaron fields ke niyam ek jagah rakho, aisi values ke bina, aur dono shape wahin se banao.",
+        "Address me jo bhi aata hai text hota hai. True aur false ke liye bas do hi words chalne do, phir word ko value me badlo: text `false` khaali nahi hai, isliye true gina jaata hai. Id me number banane se pehle uske characters dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

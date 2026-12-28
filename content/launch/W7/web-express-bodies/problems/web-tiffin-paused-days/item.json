@@ -1,0 +1,649 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-paused-days",
+  "version": 1,
+  "title": "Take back a paused day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "routes",
+      "status-codes"
+    ],
+    "patterns": [
+      "delete-resource",
+      "never-reuse-id"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of 204, of findIndex giving -1 and of ids that are not used again are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Bodies: make, change, delete",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Delete pause 2 twice, then open the list. Is it as you expect? Then delete the newest pause and make another: which id does it get?",
+    "When nothing is found, `findIndex` gives `-1`, and `splice` takes that for a place too. For the ids, the list cannot remember what is no longer in it.",
+    "Answer 404 when the index is `-1`, else `splice` and end with 204. Start your own `let` from `lastId` and add one for each new pause."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "pauses.js",
+        "content": {
+          "$file": "start/pauses.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "last-one-goes-too",
+      "why": "Does not look for `-1`, so an unknown id takes the last pause away.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/last-one-goes-too/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "id-from-the-length",
+      "why": "Leaves the id as it was, so after a delete a new pause gets an id that is in use.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/id-from-the-length/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-more-than-the-highest",
+      "why": "Takes the highest id in the list plus one, so the id of a deleted newest pause is given again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-more-than-the-highest/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-204",
+      "why": "Answers 204 also when there was nothing to delete.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/always-204/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-gone",
+      "hidden": false,
+      "title": {
+        "en": "Pause 2 is taken back",
+        "hg": "Pause 2 wapas liya gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/2"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pressed-twice",
+      "hidden": false,
+      "title": {
+        "en": "Cancel is pressed twice",
+        "hg": "Cancel do baar dabaya gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/2"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/2"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such pause"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            3
+          ],
+          "say": {
+            "en": "After the second DELETE of pause 2 the list should still hold pauses 1 and 3.",
+            "hg": "Pause 2 ke doosre DELETE ke baad bhi list me pause 1 aur 3 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-after-delete",
+      "hidden": false,
+      "title": {
+        "en": "A new pause after an old one is gone",
+        "hg": "Purana pause hatne ke baad ek naya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/1"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pauses",
+          "json": {
+            "customer": "Rohan Apte",
+            "date": "2026-03-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "customer": "Rohan Apte",
+            "date": "2026-03-20"
+          },
+          "say": {
+            "en": "The new pause did not get the next id. An id is never given twice, also when its pause is deleted.",
+            "hg": "Naye pause ko agla id nahi mila. Ek id dobara nahi diya jaata, chahe uska pause delete ho chuka ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newest-gone",
+      "hidden": true,
+      "title": {
+        "en": "The newest pause is deleted, then another is made",
+        "hg": "Sabse naya pause delete hua, phir ek aur bana"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pauses",
+          "json": {
+            "customer": "Rohan Apte",
+            "date": "2026-03-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "customer": "Rohan Apte",
+            "date": "2026-03-20"
+          },
+          "say": {
+            "en": "The new pause did not get the next id. An id is never given twice, also when its pause is deleted.",
+            "hg": "Naye pause ko agla id nahi mila. Ek id dobara nahi diya jaata, chahe uska pause delete ho chuka ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/4"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pauses",
+          "json": {
+            "customer": "Sunita Gaikwad",
+            "date": "2026-03-21"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 5,
+            "customer": "Sunita Gaikwad",
+            "date": "2026-03-21"
+          },
+          "say": {
+            "en": "The new pause did not get the next id. An id is never given twice, also when its pause is deleted.",
+            "hg": "Naye pause ko agla id nahi mila. Ek id dobara nahi diya jaata, chahe uska pause delete ho chuka ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ids-of-nobody",
+      "hidden": true,
+      "title": {
+        "en": "Ids that no pause has",
+        "hg": "Ids jo kisi pause ke nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such pause"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/0"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such pause"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/2abc"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such pause"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/3"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "another-list",
+      "hidden": true,
+      "title": {
+        "en": "Another list, emptied and filled again",
+        "hg": "Doosri list, khaali karke phir bhari"
+      },
+      "files": {
+        "pauses.js": "export const pauses = [\n  { id: 14, customer: \"Farhan Tamboli\", date: \"2026-08-02\" },\n  { id: 5, customer: \"Gauri Phadke\", date: \"2026-08-03\" },\n  { id: 9, customer: \"Peter Fernandes\", date: \"2026-08-03\" },\n];\n\nexport const lastId = 20;\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/5"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            14,
+            9
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/9"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pauses/14"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pauses",
+          "json": {
+            "customer": "Gauri Phadke",
+            "date": "2026-08-09"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 21,
+            "customer": "Gauri Phadke",
+            "date": "2026-08-09"
+          },
+          "say": {
+            "en": "The new pause did not get the next id. An id is never given twice, also when its pause is deleted.",
+            "hg": "Naye pause ko agla id nahi mila. Ek id dobara nahi diya jaata, chahe uska pause delete ho chuka ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pauses",
+          "json": {
+            "customer": "Peter Fernandes",
+            "date": "2026-08-09"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 22,
+            "customer": "Peter Fernandes",
+            "date": "2026-08-09"
+          },
+          "say": {
+            "en": "The new pause did not get the next id. An id is never given twice, also when its pause is deleted.",
+            "hg": "Naye pause ko agla id nahi mila. Ek id dobara nahi diya jaata, chahe uska pause delete ho chuka ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            21,
+            22
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Roka hua din wapas lo",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pause 2 ko do baar delete karo, phir list kholo. Kya wo waisi hai jaisi aapne sochi thi? Phir sabse naya pause delete karke ek aur banao: use kaun sa id milta hai?",
+        "Kuch na mile to `findIndex` `-1` deta hai, aur `splice` use bhi ek jagah maan leta hai. Ids ke liye: jo list me nahi raha, use list yaad nahi rakh sakti.",
+        "Index `-1` ho to 404 do, warna `splice` karo aur 204 ke saath khatam karo. Apna ek `let` `lastId` se shuru karo aur har naye pause par ek jodo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

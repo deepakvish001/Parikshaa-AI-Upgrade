@@ -1,0 +1,963 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-listen-before-you-buy",
+  "version": 1,
+  "title": "Listen before you buy",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "range-requests",
+      "partial-content"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the public rules of HTTP range requests (RFC 9110) are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Files up and down",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Work with two numbers only: the first and the last byte, both counted in. Which of them does each form tell, and where does the other one come from?",
+    "Decide before you send anything. There are three outcomes: a part, nothing there, and a form you do not know. Let one small function give one of the three, from the header's text and the size.",
+    "Keep an empty text apart from the number 0. Without the first number, count back from the size and stop at 0. With it, look first whether the two are the wrong way round, then whether the first lies past the end, and only then bring the last down to the size less one."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "listen.js",
+        "content": {
+          "$file": "start/listen.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "tapes.js",
+        "content": {
+          "$file": "start/tapes.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "tapes.json",
+        "content": {
+          "$file": "start/tapes.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "listen.js",
+      "content": {
+        "$file": "reference/listen.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "backwards-from-the-front",
+      "why": "Reads `bytes=-50` as the first bytes up to 50, not as the last 50.",
+      "files": [
+        {
+          "path": "listen.js",
+          "content": {
+            "$file": "wrong/backwards-from-the-front/listen.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-then-cut",
+      "why": "Sends the right part, but reads the whole recording from the tape for it.",
+      "files": [
+        {
+          "path": "listen.js",
+          "content": {
+            "$file": "wrong/all-then-cut/listen.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-range-only",
+      "why": "Lets `req.range` decide: it calls `bytes=20-10` empty, and of two parts only the first is sent.",
+      "files": [
+        {
+          "path": "listen.js",
+          "content": {
+            "$file": "wrong/first-range-only/listen.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-is-missing",
+      "why": "Tests the size with `!size`, so an empty recording of 0 bytes is not found.",
+      "files": [
+        {
+          "path": "listen.js",
+          "content": {
+            "$file": "wrong/empty-is-missing/listen.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "whole-recording",
+      "hidden": false,
+      "title": {
+        "en": "Without Range: the whole recording",
+        "hg": "Range ke bina: poori recording"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/recordings/godan"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "250"
+        },
+        {
+          "expect": "body",
+          "is": "g000......g001......g002......g003......g004......g005......g006......g007......g008......g009......h000......h001......h002......h003......h004......h005......h006......h007......h008......h009......k000......k001......k002......k003......k004......"
+        },
+        {
+          "expect": "header",
+          "name": "accept-ranges",
+          "is": "bytes"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "audio/mpeg"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/kabir"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such recording"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-part",
+      "hidden": false,
+      "title": {
+        "en": "From one byte to another, to the end, and the last 50",
+        "hg": "Ek byte se doosre tak, aakhir tak, aur aakhri 50"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=0-99"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 0-99/250"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "100"
+        },
+        {
+          "expect": "body",
+          "is": "g000......g001......g002......g003......g004......g005......g006......g007......g008......g009......"
+        },
+        {
+          "expect": "header",
+          "name": "accept-ranges",
+          "is": "bytes"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "audio/mpeg"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=100-"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 100-249/250"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "150"
+        },
+        {
+          "expect": "body",
+          "is": "h000......h001......h002......h003......h004......h005......h006......h007......h008......h009......k000......k001......k002......k003......k004......"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=240-900"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 240-249/250"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "10"
+        },
+        {
+          "expect": "body",
+          "is": "k004......"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=-50"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 200-249/250"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "50"
+        },
+        {
+          "expect": "body",
+          "is": "k000......k001......k002......k003......k004......"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=-1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 249-249/250"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "1"
+        },
+        {
+          "expect": "body",
+          "is": "."
+        }
+      ]
+    },
+    {
+      "id": "nothing-there",
+      "hidden": false,
+      "title": {
+        "en": "Past the end: 416 and the size",
+        "hg": "End ke paar: 416 aur size"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=250-"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 416
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes */250"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing recorded there"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=249-"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 249-249/250"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "1"
+        },
+        {
+          "expect": "body",
+          "is": "."
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "only-what-is-asked",
+      "hidden": false,
+      "title": {
+        "en": "The tape is read only where it is played",
+        "hg": "Tape wahin padha jaata hai jahan bajta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=10-19"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "do": "request",
+          "path": "/tape-counter"
+        },
+        {
+          "expect": "json",
+          "at": "$.bytes",
+          "is": 10,
+          "say": {
+            "en": "10 bytes were asked for, but another number was read from the tape.",
+            "hg": "10 bytes maange gaye the, par tape se kisi aur ginti me padhe gaye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "HEAD",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=0-99"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "250"
+        },
+        {
+          "expect": "header",
+          "name": "accept-ranges",
+          "is": "bytes"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "audio/mpeg"
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/tape-counter"
+        },
+        {
+          "expect": "json",
+          "at": "$.bytes",
+          "is": 10,
+          "say": {
+            "en": "A HEAD must not read from the tape.",
+            "hg": "HEAD ko tape se kuch nahi padhna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-forms",
+      "hidden": true,
+      "title": {
+        "en": "Forms that are not known give the whole",
+        "hg": "Anjaan forms par poori recording"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=20-10"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "250"
+        },
+        {
+          "expect": "body",
+          "is": "g000......g001......g002......g003......g004......g005......g006......g007......g008......g009......h000......h001......h002......h003......h004......h005......h006......h007......h008......h009......k000......k001......k002......k003......k004......"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=0-1,5-6"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "250"
+        },
+        {
+          "expect": "body",
+          "is": "g000......g001......g002......g003......g004......g005......g006......g007......g008......g009......h000......h001......h002......h003......h004......h005......h006......h007......h008......h009......k000......k001......k002......k003......k004......"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "items=0-5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "250"
+        },
+        {
+          "expect": "body",
+          "is": "g000......g001......g002......g003......g004......g005......g006......g007......g008......g009......h000......h001......h002......h003......h004......h005......h006......h007......h008......h009......k000......k001......k002......k003......k004......"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=-"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "250"
+        },
+        {
+          "expect": "body",
+          "is": "g000......g001......g002......g003......g004......g005......g006......g007......g008......g009......h000......h001......h002......h003......h004......h005......h006......h007......h008......h009......k000......k001......k002......k003......k004......"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=ten-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "250"
+        },
+        {
+          "expect": "body",
+          "is": "g000......g001......g002......g003......g004......g005......g006......g007......g008......g009......h000......h001......h002......h003......h004......h005......h006......h007......h008......h009......k000......k001......k002......k003......k004......"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=1.5-9"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "250"
+        },
+        {
+          "expect": "body",
+          "is": "g000......g001......g002......g003......g004......g005......g006......g007......g008......g009......h000......h001......h002......h003......h004......h005......h006......h007......h008......h009......k000......k001......k002......k003......k004......"
+        }
+      ]
+    },
+    {
+      "id": "blank-tape",
+      "hidden": true,
+      "title": {
+        "en": "A recording of 0 bytes",
+        "hg": "0 bytes ki recording"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/recordings/blank-tape"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "0"
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "expect": "header",
+          "name": "accept-ranges",
+          "is": "bytes"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/blank-tape",
+          "headers": {
+            "range": "bytes=0-"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 416
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes */0"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing recorded there"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/recordings/blank-tape",
+          "headers": {
+            "range": "bytes=-5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 416
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes */0"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing recorded there"
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=0-0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 0-0/250"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "1"
+        },
+        {
+          "expect": "body",
+          "is": "g"
+        }
+      ]
+    },
+    {
+      "id": "another-tape",
+      "hidden": true,
+      "title": {
+        "en": "Other tapes, and the edges",
+        "hg": "Doosre tapes, aur kinaare"
+      },
+      "files": {
+        "tapes.json": "{\"kabir\":[\"0123456789012345678901234567890123456789012345678901234567890123456789\",\"\",\"end\"],\"one\":[\"x\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/recordings/kabir",
+          "headers": {
+            "range": "bytes=60-70"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 60-70/73"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "11"
+        },
+        {
+          "expect": "body",
+          "is": "0123456789e"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/kabir",
+          "headers": {
+            "range": "bytes=-900"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 0-72/73"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "73"
+        },
+        {
+          "expect": "body",
+          "is": "0123456789012345678901234567890123456789012345678901234567890123456789end"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/kabir",
+          "headers": {
+            "range": "bytes=0-"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 0-72/73"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "73"
+        },
+        {
+          "expect": "body",
+          "is": "0123456789012345678901234567890123456789012345678901234567890123456789end"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/kabir",
+          "headers": {
+            "range": "bytes=72-72"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 72-72/73"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "1"
+        },
+        {
+          "expect": "body",
+          "is": "d"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/kabir",
+          "headers": {
+            "range": "bytes=-0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 416
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes */73"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing recorded there"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/recordings/kabir",
+          "headers": {
+            "range": "bytes=73-80"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 416
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes */73"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing recorded there"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/recordings/one",
+          "headers": {
+            "range": "bytes=0-0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 206
+        },
+        {
+          "expect": "header",
+          "name": "content-range",
+          "is": "bytes 0-0/1"
+        },
+        {
+          "expect": "header",
+          "name": "content-length",
+          "is": "1"
+        },
+        {
+          "expect": "body",
+          "is": "x"
+        },
+        {
+          "do": "request",
+          "path": "/recordings/godan",
+          "headers": {
+            "range": "bytes=0-0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharidne se pehle suno",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Sirf do numbers se kaam karo: pehla aur aakhri byte, dono gine hue. Har form inme se kaunsa batata hai, aur doosra kahan se aata hai?",
+        "Kuch bhi bhejne se pehle faisla karo. Teen nateeje hain: ek hissa, wahan kuch nahi, aur aisa form jo aap nahi jaante. Ek chhota function header ke text aur size se inme se ek de.",
+        "Khaali text aur number 0 ko alag rakho. Pehla number na ho to size se peeche gino aur 0 par ruko. Ho, to pehle dekho ki dono ulte to nahi, phir ki pehla end ke paar to nahi, aur tab jaakar aakhri ko size se ek kam tak neeche lao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

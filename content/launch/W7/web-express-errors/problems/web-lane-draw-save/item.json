@@ -1,0 +1,748 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-lane-draw-save",
+  "version": 1,
+  "title": "The lane draw that was not saved",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "await-every-promise"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, draw book, API, checks and editorial; the common fact that a promise nobody waits for loses its error is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Errors, async ones too",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Send three draws one after the other and read the log. The error of the third is there, but the last function in the file never got it. Who was still there to hear it?",
+    "A promise has to be waited for, or nobody learns how it ended. Look at each call of saveDraw and ask: which line stops here until the book has answered?",
+    "Make the first route async and wait for the book before you answer. In the list, forEach throws away the promises its function gives back: a plain loop with a wait inside, or one promise made of all of them, does not. You need no try and no catch."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "BOOK_ROOM": "2"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "book.js",
+        "content": {
+          "$file": "start/book.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "caught-in-the-route",
+      "why": "Catches the refusal, writes it to the log and answers 201 all the same.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/caught-in-the-route/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreach-in-the-list",
+      "why": "Mends the single draw but leaves forEach in the list, which throws the promises away.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/foreach-in-the-list/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "map-not-waited",
+      "why": "Waits for the list that map gives back, not for the promises in it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/map-not-waited/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-settled",
+      "why": "Waits for all the draws of the list but never looks whether one was refused.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/all-settled/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-draw",
+      "hidden": false,
+      "title": {
+        "en": "A draw that is saved",
+        "hg": "Draw jo save hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/draws",
+          "json": {
+            "heat": "200m-girls-1",
+            "bibs": [
+              118,
+              204,
+              131
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "200m-girls-1",
+            "bibs": [
+              118,
+              204,
+              131
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draws/200m-girls-1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The answer was 201, but the draw is not in the book.",
+            "hg": "Jawab 201 tha, par draw book me nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "200m-girls-1",
+            "bibs": [
+              118,
+              204,
+              131
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draws/200m-girls-2"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "book-is-full",
+      "hidden": false,
+      "title": {
+        "en": "The third heat is refused",
+        "hg": "Teesri heat ko mana"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/draws",
+          "json": {
+            "heat": "200m-girls-1",
+            "bibs": [
+              118,
+              204,
+              131
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/draws",
+          "json": {
+            "heat": "200m-girls-2",
+            "bibs": [
+              97,
+              160,
+              212
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/draws",
+          "json": {
+            "heat": "200m-boys-1",
+            "bibs": [
+              305,
+              322
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The book refused, but the answer was not 500. What the book said never reached the last function in the file.",
+            "hg": "Book ne mana kiya, par jawab 500 nahi tha. Book ki baat file ke aakhri function tak pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draws/200m-boys-1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/draws/200m-girls-1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The answer was 201, but the draw is not in the book.",
+            "hg": "Jawab 201 tha, par draw book me nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "200m-girls-1",
+            "bibs": [
+              118,
+              204,
+              131
+            ]
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "a-session",
+      "hidden": false,
+      "title": {
+        "en": "A list of two draws",
+        "hg": "Do draws ki list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sessions",
+          "json": [
+            {
+              "heat": "200m-girls-1",
+              "bibs": [
+                118,
+                204,
+                131
+              ]
+            },
+            {
+              "heat": "200m-boys-1",
+              "bibs": [
+                305,
+                322
+              ]
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "saved": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draws/200m-girls-1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The answer was 201, but the draw is not in the book.",
+            "hg": "Jawab 201 tha, par draw book me nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "200m-girls-1",
+            "bibs": [
+              118,
+              204,
+              131
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draws/200m-boys-1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The answer was 201, but the draw is not in the book.",
+            "hg": "Jawab 201 tha, par draw book me nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "200m-boys-1",
+            "bibs": [
+              305,
+              322
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "session-refused",
+      "hidden": true,
+      "title": {
+        "en": "A list that does not fit",
+        "hg": "List jo poori nahi samaati"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sessions",
+          "json": [
+            {
+              "heat": "hurdles-1",
+              "bibs": [
+                41,
+                77,
+                63,
+                58
+              ]
+            },
+            {
+              "heat": "hurdles-2",
+              "bibs": [
+                12,
+                90
+              ]
+            },
+            {
+              "heat": "hurdles-3",
+              "bibs": [
+                85,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The book refused, but the answer was not 500. What the book said never reached the last function in the file.",
+            "hg": "Book ne mana kiya, par jawab 500 nahi tha. Book ki baat file ke aakhri function tak pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sessions",
+          "json": [
+            {
+              "heat": "hurdles-1",
+              "bibs": [
+                41,
+                77,
+                63,
+                58
+              ]
+            },
+            {
+              "heat": "hurdles-2",
+              "bibs": [
+                12,
+                90
+              ]
+            },
+            {
+              "heat": "hurdles-3",
+              "bibs": [
+                85,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The book refused, but the answer was not 500. What the book said never reached the last function in the file.",
+            "hg": "Book ne mana kiya, par jawab 500 nahi tha. Book ki baat file ke aakhri function tak pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/draws/relay-1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "new-draw-in-a-full-book",
+      "hidden": true,
+      "env": {
+        "BOOK_ROOM": "1"
+      },
+      "title": {
+        "en": "A full book, and a heat that is in it",
+        "hg": "Bhari hui book, aur usme pehle se likhi heat"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/draws",
+          "json": {
+            "heat": "hurdles-1",
+            "bibs": [
+              41,
+              77,
+              63,
+              58
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/draws",
+          "json": {
+            "heat": "hurdles-2",
+            "bibs": [
+              12,
+              90
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The book refused, but the answer was not 500. What the book said never reached the last function in the file.",
+            "hg": "Book ne mana kiya, par jawab 500 nahi tha. Book ki baat file ke aakhri function tak pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/draws",
+          "json": {
+            "heat": "hurdles-1",
+            "bibs": [
+              58,
+              41
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/draws/hurdles-1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The answer was 201, but the draw is not in the book.",
+            "hg": "Jawab 201 tha, par draw book me nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "hurdles-1",
+            "bibs": [
+              58,
+              41
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sessions",
+          "json": [
+            {
+              "heat": "hurdles-3",
+              "bibs": [
+                85,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The book refused, but the answer was not 500. What the book said never reached the last function in the file.",
+            "hg": "Book ne mana kiya, par jawab 500 nahi tha. Book ki baat file ke aakhri function tak pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/draws/hurdles-3"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "last-place",
+      "hidden": true,
+      "title": {
+        "en": "Two draws for the last place",
+        "hg": "Aakhri jagah ke liye do draws"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/draws",
+          "json": {
+            "heat": "hurdles-1",
+            "bibs": [
+              41,
+              77,
+              63,
+              58
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/draws",
+              "json": {
+                "heat": "hurdles-2",
+                "bibs": [
+                  12,
+                  90
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/draws",
+              "json": {
+                "heat": "hurdles-3",
+                "bibs": [
+                  85,
+                  19
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/draws/hurdles-1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The answer was 201, but the draw is not in the book.",
+            "hg": "Jawab 201 tha, par draw book me nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "hurdles-1",
+            "bibs": [
+              41,
+              77,
+              63,
+              58
+            ]
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-scoreboard-bad-day",
+    "web-bib-counter-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lane draw jo save hi nahi hua",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek ke baad ek teen draws bhejo aur log padho. Teesre ka error wahan hai, par file ke aakhri function ko wo mila hi nahi. Us waqt use sunne wala kaun tha?",
+        "Promise ka intezaar karna padta hai, warna kisi ko pata nahi chalta ki uska kya hua. saveDraw ki har call dekho aur poocho: kaunsi line yahan tab tak rukti hai jab tak book jawab na de?",
+        "Pehle route ko async banao aur jawab dene se pehle book ka intezaar karo. List me forEach apne function ke diye promises phenk deta hai: ek seedha loop jisme intezaar ho, ya sab promises se bana ek promise, aisa nahi karta. try aur catch ki zaroorat nahi hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

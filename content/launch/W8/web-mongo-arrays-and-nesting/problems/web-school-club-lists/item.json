@@ -1,0 +1,557 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-school-club-lists",
+  "version": 1,
+  "title": "Who is in which clubs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "array-filter"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Arrays and nested data",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Say the three questions aloud. One is about a single name in the list, one about several names, and one is not about names at all.",
+    "For a single name, try the plainest filter you know before you look for something special. For the other two, MongoDB has one operator each that is made for lists.",
+    "The second question needs the operator that wants every name you give, in any order. The third needs the one that compares the length of the list with a number."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "students": [
+        {
+          "_id": 5,
+          "name": "Gurpreet Sandhu",
+          "clubs": [
+            "Kho-kho",
+            "Chess",
+            "Drama"
+          ]
+        },
+        {
+          "_id": 8,
+          "name": "Meenakshi Iyer",
+          "clubs": [
+            "Chess"
+          ]
+        },
+        {
+          "_id": 11,
+          "name": "Tashi Namgyal",
+          "clubs": [
+            "Chess",
+            "Kho-kho"
+          ]
+        },
+        {
+          "_id": 14,
+          "name": "Shabnam Ansari",
+          "clubs": [
+            "Science",
+            "Drama"
+          ]
+        },
+        {
+          "_id": 19,
+          "name": "Biren Boro",
+          "clubs": []
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "clubs.js",
+        "content": {
+          "$file": "start/clubs.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "clubs.js",
+      "content": {
+        "$file": "reference/clubs.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "whole-list",
+      "why": "Asks for a list that is exactly the given one, in the same order.",
+      "files": [
+        {
+          "path": "clubs.js",
+          "content": {
+            "$file": "wrong/whole-list/clubs.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-of-them",
+      "why": "Finds everybody who is in at least one of the clubs.",
+      "files": [
+        {
+          "path": "clubs.js",
+          "content": {
+            "$file": "wrong/any-of-them/clubs.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-least-so-many",
+      "why": "Finds those with so many clubs or more.",
+      "files": [
+        {
+          "path": "clubs.js",
+          "content": {
+            "$file": "wrong/at-least-so-many/clubs.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-club-only",
+      "why": "Looks only at the first place in the list.",
+      "files": [
+        {
+          "path": "clubs.js",
+          "content": {
+            "$file": "wrong/first-club-only/clubs.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-club",
+      "hidden": false,
+      "title": {
+        "en": "Everybody in one club",
+        "hg": "Ek club ke sab students"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/clubs/Chess/students"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            5,
+            8,
+            11
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/clubs/Science/students"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 14,
+              "name": "Shabnam Ansari",
+              "clubs": [
+                "Science",
+                "Drama"
+              ]
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/clubs/Music/students"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "all-of-them",
+      "hidden": false,
+      "title": {
+        "en": "In all of these clubs",
+        "hg": "In sab clubs me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/search/all-of",
+          "json": {
+            "clubs": [
+              "Chess",
+              "Kho-kho"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            5,
+            11
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Chess and Kho-kho: 5 and 11 are in both. The order in the list does not count, and 5 may be in Drama too.",
+            "hg": "Chess aur Kho-kho: 5 aur 11 dono me hain. List ka kram nahi dekha jaata, aur 5 Drama me bhi ho sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/search/all-of",
+          "json": {
+            "clubs": [
+              "Chess",
+              "Science"
+            ]
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "how-many",
+      "hidden": false,
+      "title": {
+        "en": "In exactly so many clubs",
+        "hg": "Theek itne clubs me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search/in/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            5
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/search/in/4"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/search/in/0"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 19,
+              "name": "Biren Boro",
+              "clubs": []
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "another-class",
+      "hidden": true,
+      "title": {
+        "en": "Another class, other clubs",
+        "hg": "Doosri class, doosre clubs"
+      },
+      "seed": {
+        "students": [
+          {
+            "_id": 38,
+            "name": "Vaishnavi Kulkarni",
+            "clubs": [
+              "Football",
+              "Tabla"
+            ]
+          },
+          {
+            "_id": 33,
+            "name": "Lalrinpuia Sailo",
+            "clubs": [
+              "Yoga",
+              "Quiz"
+            ]
+          },
+          {
+            "_id": 36,
+            "name": "Omprakash Yadav",
+            "clubs": [
+              "Quiz",
+              "Football",
+              "Tabla",
+              "Yoga"
+            ]
+          },
+          {
+            "_id": 31,
+            "name": "Nasreen Lone",
+            "clubs": [
+              "Tabla"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/clubs/Tabla/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            31,
+            36,
+            38
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/search/all-of",
+          "json": {
+            "clubs": [
+              "Tabla"
+            ]
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            31,
+            36,
+            38
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/search/all-of",
+          "json": {
+            "clubs": [
+              "Yoga",
+              "Tabla",
+              "Quiz"
+            ]
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            36
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/search/all-of",
+          "json": {
+            "clubs": [
+              "Quiz",
+              "Yoga"
+            ]
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            33,
+            36
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "not-more",
+      "hidden": true,
+      "title": {
+        "en": "Exactly so many, and not more",
+        "hg": "Theek itne, usse zyada nahi"
+      },
+      "seed": {
+        "students": [
+          {
+            "_id": 42,
+            "name": "Ishita Bhowmick",
+            "clubs": [
+              "Quiz",
+              "Art"
+            ]
+          },
+          {
+            "_id": 49,
+            "name": "Devendra Meena",
+            "clubs": [
+              "Art",
+              "Quiz",
+              "Yoga"
+            ]
+          },
+          {
+            "_id": 47,
+            "name": "Philomina Xaxa",
+            "clubs": [
+              "Art"
+            ]
+          },
+          {
+            "_id": 45,
+            "name": "Raghav Pillai",
+            "clubs": [
+              "Yoga",
+              "Football"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search/in/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            47
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Exactly 1 club: students with 2 or more are not in this list.",
+            "hg": "Theek 1 club: jo students 2 ya usse zyada clubs me hain, wo is list me nahi aate."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/search/in/2"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            42,
+            45
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/search/in/0"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaun kis club me hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teeno sawaal zor se bolo. Ek list ke ek naam ke baare me hai, ek kai naamon ke baare me, aur ek naamon ke baare me hai hi nahi.",
+        "Ek naam ke liye, kuch khaas dhundhne se pehle sabse seedha filter aazmao. Baaki do ke liye MongoDB me ek ek operator hai jo lists ke liye hi bana hai.",
+        "Doosre sawaal ko wo operator chahiye jo aapka diya har naam maangta hai, kisi bhi kram me. Teesre ko wo, jo list ki lambai ko ek number se compare karta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,720 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-bib-counter-answers",
+  "version": 1,
+  "title": "One answer at the bib counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "errors-with-a-status"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, counter, API, checks and editorial; the common idea of an error that carries its status is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Errors, async ones too",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Count the ways in which bibs.js says no: null, false, a text, and once nothing at all. Every route has to know them all. What would a function do that cannot go on and does not want to explain itself to each caller?",
+    "Let the place that finds the fault throw an error, and let that error carry its status and its code. Then a route holds only the good case, and one function at the end builds the shape.",
+    "Three small classes are enough: 400, 404 and 409. Put a function behind all routes that throws the 404 one for an unknown address. In the last function, trust the code and message only of your own classes; everything else is internal."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "bibs.js",
+        "content": {
+          "$file": "start/bibs.js"
+        }
+      },
+      {
+        "path": "drawer.js",
+        "content": {
+          "$file": "start/drawer.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "counter.json",
+        "content": {
+          "$file": "start/counter.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "bibs.js",
+      "content": {
+        "$file": "reference/bibs.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "inner-words-out",
+      "why": "Sends the inner message of an unexpected error to the caller.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/inner-words-out/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "code-of-any-error",
+      "why": "Takes the code of any error, but errors of Node have a code too, such as EIO.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/code-of-any-error/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-for-unknown",
+      "why": "Forgets the unknown address, which still gets Express's HTML page.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/page-for-unknown/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-half-a-number",
+      "why": "Reads the id with parseInt, so 7b is taken for runner 7.",
+      "files": [
+        {
+          "path": "bibs.js",
+          "content": {
+            "$file": "wrong/reads-half-a-number/bibs.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-bib-and-back",
+      "hidden": false,
+      "title": {
+        "en": "A bib is given and comes back",
+        "hg": "Bib mila aur wapas aaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/runners/7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "name": "Lhamu Sherpa",
+            "group": "U-14",
+            "bib": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/7/bib"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "name": "Lhamu Sherpa",
+            "group": "U-14",
+            "bib": 142
+          }
+        },
+        {
+          "do": "request",
+          "path": "/runners/7"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "name": "Lhamu Sherpa",
+            "group": "U-14",
+            "bib": 142
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/runners/7/bib"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/runners/7"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "name": "Lhamu Sherpa",
+            "group": "U-14",
+            "bib": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-found",
+      "hidden": false,
+      "title": {
+        "en": "Nobody has this id, nothing has this address",
+        "hg": "Is id ka koi nahi, is address par kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/runners/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "not_found"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/99/bib"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "not_found"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/runners/99/bib"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "not_found"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/bibs"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "not_found"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/runners/7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "conflicts",
+      "hidden": false,
+      "title": {
+        "en": "Has one already, box empty, none to give back",
+        "hg": "Pehle se hai, box khaali, lautane ko nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/8/bib"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "conflict"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/12/bib"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "conflict"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/runners/7/bib"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "conflict"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/runners/8"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 8,
+            "name": "Tenzing Bhutia",
+            "group": "U-14",
+            "bib": 141
+          }
+        }
+      ]
+    },
+    {
+      "id": "unexpected",
+      "hidden": false,
+      "title": {
+        "en": "A group that has no box",
+        "hg": "Aisa group jiska box hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/15/bib"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "internal",
+              "message": "Something went wrong"
+            }
+          },
+          "say": {
+            "en": "An error without a status of its own is answered with the code internal and the message Something went wrong. Nothing of the inner error may go out.",
+            "hg": "Jis error ka apna status nahi hai uska jawab: code internal, message Something went wrong. Andar ke error ka kuch bhi bahar nahi jaana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/runners/15"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 15,
+            "name": "Passang Tamang",
+            "group": "Open",
+            "bib": null
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "not-digits",
+      "hidden": true,
+      "title": {
+        "en": "An id that is no number",
+        "hg": "Id jo number nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/runners/abc"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "bad_request"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/7b/bib"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "bad_request"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/runners/8x/bib"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "bad_request"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/runners/8"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 8,
+            "name": "Tenzing Bhutia",
+            "group": "U-14",
+            "bib": 141
+          }
+        }
+      ]
+    },
+    {
+      "id": "box-is-stuck",
+      "hidden": true,
+      "files": {
+        "counter.json": "{\"runners\":[{\"id\":3,\"name\":\"Joram Tacho\",\"group\":\"U-20\",\"bib\":null},{\"id\":21,\"name\":\"Yapi Ete\",\"group\":\"U-17\",\"bib\":null},{\"id\":22,\"name\":\"Marpi Lollen\",\"group\":\"U-17\",\"bib\":null},{\"id\":30,\"name\":\"Komri Riba\",\"group\":\"U-20\",\"bib\":388}],\"boxes\":{\"U-17\":[265],\"U-20\":\"stuck\"}}"
+      },
+      "title": {
+        "en": "A box that is stuck",
+        "hg": "Atka hua box"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/3/bib"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "internal",
+              "message": "Something went wrong"
+            }
+          },
+          "say": {
+            "en": "An error without a status of its own is answered with the code internal and the message Something went wrong. Nothing of the inner error may go out.",
+            "hg": "Jis error ka apna status nahi hai uska jawab: code internal, message Something went wrong. Andar ke error ka kuch bhi bahar nahi jaana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/runners/30/bib"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "internal",
+              "message": "Something went wrong"
+            }
+          },
+          "say": {
+            "en": "An error without a status of its own is answered with the code internal and the message Something went wrong. Nothing of the inner error may go out.",
+            "hg": "Jis error ka apna status nahi hai uska jawab: code internal, message Something went wrong. Andar ke error ka kuch bhi bahar nahi jaana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/runners/30"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 30,
+            "name": "Komri Riba",
+            "group": "U-20",
+            "bib": 388
+          },
+          "say": {
+            "en": "Putting the bib back failed, so the runner still has it.",
+            "hg": "Bib wapas rakhna fail hua, isliye wo ab bhi runner ke paas hai."
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "last-bib",
+      "hidden": true,
+      "files": {
+        "counter.json": "{\"runners\":[{\"id\":3,\"name\":\"Joram Tacho\",\"group\":\"U-20\",\"bib\":null},{\"id\":21,\"name\":\"Yapi Ete\",\"group\":\"U-17\",\"bib\":null},{\"id\":22,\"name\":\"Marpi Lollen\",\"group\":\"U-17\",\"bib\":null},{\"id\":30,\"name\":\"Komri Riba\",\"group\":\"U-20\",\"bib\":388}],\"boxes\":{\"U-17\":[265],\"U-20\":\"stuck\"}}"
+      },
+      "title": {
+        "en": "The last bib of a box",
+        "hg": "Box ka aakhri bib"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/21/bib"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 21,
+            "name": "Yapi Ete",
+            "group": "U-17",
+            "bib": 265
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/22/bib"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "conflict"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/runners/21/bib"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/runners/22/bib"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 22,
+            "name": "Marpi Lollen",
+            "group": "U-17",
+            "bib": 265
+          }
+        },
+        {
+          "do": "request",
+          "path": "/runners"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "not_found"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-scoreboard-bad-day",
+    "web-lane-draw-save"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bib counter ka ek jaisa jawab",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Gino ki bibs.js kitne tareeke se mana karta hai: null, false, ek text, aur ek baar kuch bhi nahi. Har route ko ye sab yaad rakhna padta hai. Jo function aage nahi badh sakta aur har caller ko alag se samjhana bhi nahi chahta, wo kya karega?",
+        "Jahan gadbad pakdi jaaye wahin se error throw karo, aur us error ke paas apna status aur code ho. Tab route me sirf sahi wala case bachta hai, aur ant ka ek function shape banata hai.",
+        "Teen chhoti classes kaafi hain: 400, 404 aur 409. Saare routes ke baad ek function rakho jo anjaan address ke liye 404 wali throw kare. Aakhri function me sirf apni classes ke code aur message par bharosa karo; baaki sab internal hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

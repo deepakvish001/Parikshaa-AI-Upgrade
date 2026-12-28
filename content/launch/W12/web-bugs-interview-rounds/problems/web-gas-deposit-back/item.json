@@ -1,0 +1,800 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gas-deposit-back",
+  "version": 1,
+  "title": "Mrs Pinto's deposit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "two-bugs-one-report",
+      "second-bug-behind-the-first",
+      "ask-for-the-thing-not-its-owner"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Interview rounds",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Anil Naik can return a cylinder and Mrs Pinto cannot. What stands in the books about her and not about him?",
+    "When her cylinders are taken, do not stop. No return like hers has ever reached the end of this road. Add up the deposits of the two by hand and compare it with the receipt.",
+    "The refusal asks whether the connection has a receipt, and should ask about the cylinders brought. The refund begins from every deposit ever paid, so what went back in 2024 goes back again."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "accounts.js",
+        "content": {
+          "$file": "start/accounts.js"
+        }
+      },
+      {
+        "path": "returns.js",
+        "content": {
+          "$file": "start/returns.js"
+        }
+      },
+      {
+        "path": "money.js",
+        "content": {
+          "$file": "start/money.js"
+        }
+      },
+      {
+        "path": "connections.json",
+        "content": {
+          "$file": "start/connections.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "receipts.json",
+        "content": {
+          "$file": "start/receipts.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "returns.js",
+      "content": {
+        "$file": "reference/returns.js"
+      }
+    },
+    {
+      "path": "money.js",
+      "content": {
+        "$file": "reference/money.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-only",
+      "why": "Lets Mrs Pinto through and stops there: she is paid once more for the cylinder of 2024.",
+      "files": [
+        {
+          "path": "money.js",
+          "content": {
+            "$file": "wrong/first-only/money.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-refusal",
+      "why": "Takes the refusal out, so the same cylinder is paid for as often as it is named.",
+      "files": [
+        {
+          "path": "returns.js",
+          "content": {
+            "$file": "wrong/no-refusal/returns.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-if-all",
+      "why": "Refuses only when every cylinder named came back before: one old among the new is paid again.",
+      "files": [
+        {
+          "path": "returns.js",
+          "content": {
+            "$file": "wrong/only-if-all/returns.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minus-payouts",
+      "why": "Takes off what the earlier receipts paid out, and forgets that open bills had come off those.",
+      "files": [
+        {
+          "path": "money.js",
+          "content": {
+            "$file": "wrong/minus-payouts/money.js"
+          }
+        },
+        {
+          "path": "returns.js",
+          "content": {
+            "$file": "wrong/minus-payouts/returns.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "pinto",
+      "hidden": false,
+      "title": {
+        "en": "Mrs Pinto's two cylinders are taken back",
+        "hg": "Mrs Pinto ke do cylinder wapas liye jaate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/connections/3127"
+        },
+        {
+          "expect": "json",
+          "at": "$.depositHeld",
+          "is": 3900
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/3127/returns",
+          "json": {
+            "serials": [
+              "MG-2075",
+              "MG-3310"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "Her two cylinders stand at the desk, and the app says they came back long ago.",
+            "hg": "Unke do cylinder desk ke saamne hain, aur app kehta hai wo kab ke laut chuke."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.no",
+          "is": 48
+        },
+        {
+          "expect": "json",
+          "at": "$.serials",
+          "is": [
+            "MG-2075",
+            "MG-3310"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/connections/3127"
+        },
+        {
+          "expect": "json",
+          "at": "$.depositHeld",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.receipts",
+          "is": [
+            41,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naik",
+      "hidden": false,
+      "title": {
+        "en": "A first return works as before",
+        "hg": "Pehla return pehle jaisa chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/2088/returns",
+          "json": {
+            "serials": [
+              "MG-2290"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.no",
+          "is": 48
+        },
+        {
+          "expect": "json",
+          "at": "$.consumerNo",
+          "is": "2088"
+        },
+        {
+          "expect": "json",
+          "at": "$.deposit",
+          "is": 1700
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 1700
+        },
+        {
+          "do": "request",
+          "path": "/api/connections/2088"
+        },
+        {
+          "expect": "json",
+          "at": "$.depositHeld",
+          "is": 3450
+        },
+        {
+          "expect": "json",
+          "at": "$.depositPaid",
+          "is": 5150
+        },
+        {
+          "expect": "json",
+          "at": "$.cylinders[0].returnedOn",
+          "is": null
+        },
+        {
+          "expect": "json",
+          "at": "$.cylinders[1].returnedOn",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "refusals",
+      "hidden": false,
+      "title": {
+        "en": "What must be refused is refused",
+        "hg": "Jise mana hona chahiye, wo mana hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/3127/returns",
+          "json": {
+            "serials": [
+              "MG-1184"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "MG-1184 came back in 2024 and was paid for then.",
+            "hg": "MG-1184 2024 me laut chuka hai aur uska paisa tabhi diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/2088/returns",
+          "json": {
+            "serials": [
+              "MG-3377"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/2088/returns",
+          "json": {
+            "serials": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/9999/returns",
+          "json": {
+            "serials": [
+              "MG-1002"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/receipts"
+        },
+        {
+          "expect": "json",
+          "at": "$.paidOut",
+          "is": 2350
+        },
+        {
+          "expect": "json",
+          "at": "$.receipts",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "pinto-money",
+      "hidden": true,
+      "title": {
+        "en": "The money on Mrs Pinto's receipt",
+        "hg": "Mrs Pinto ki receipt par paisa"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/3127/returns",
+          "json": {
+            "serials": [
+              "MG-3310",
+              "MG-2075"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.deposit",
+          "is": 3900,
+          "say": {
+            "en": "The receipt is not for the deposits of the two cylinders she brought.",
+            "hg": "Receipt un do cylinders ke deposit ki nahi hai jo wo laayi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 3900
+        },
+        {
+          "do": "request",
+          "path": "/api/receipts"
+        },
+        {
+          "expect": "json",
+          "at": "$.paidOut",
+          "is": 6250
+        }
+      ]
+    },
+    {
+      "id": "one-by-one",
+      "hidden": true,
+      "title": {
+        "en": "One cylinder after another",
+        "hg": "Ek ke baad ek cylinder"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/2088/returns",
+          "json": {
+            "serials": [
+              "MG-3105"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.deposit",
+          "is": 2200
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 2200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/2088/returns",
+          "json": {
+            "serials": [
+              "MG-3105"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The same cylinder was paid for twice.",
+            "hg": "Ek hi cylinder ka paisa do baar diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/2088/returns",
+          "json": {
+            "serials": [
+              "MG-1002"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.deposit",
+          "is": 1250,
+          "say": {
+            "en": "The second return is not paid by the cylinder brought.",
+            "hg": "Doosre return ka paisa laaye gaye cylinder ka nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 1250
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/2088/returns",
+          "json": {
+            "serials": [
+              "MG-2290"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.deposit",
+          "is": 1700
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 1700
+        },
+        {
+          "expect": "json",
+          "at": "$.no",
+          "is": 50
+        },
+        {
+          "do": "request",
+          "path": "/api/connections/2088"
+        },
+        {
+          "expect": "json",
+          "at": "$.depositHeld",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "path": "/api/receipts"
+        },
+        {
+          "expect": "json",
+          "at": "$.paidOut",
+          "is": 7500
+        }
+      ]
+    },
+    {
+      "id": "old-and-new",
+      "hidden": true,
+      "title": {
+        "en": "An old cylinder named among the new",
+        "hg": "Naye cylinders ke saath ek purana"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/4410/returns",
+          "json": {
+            "serials": [
+              "MG-2611",
+              "MG-1520"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "MG-1520 came back in 2025: the whole return is refused.",
+            "hg": "MG-1520 2025 me laut chuka hai: poora return mana hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/connections/4410"
+        },
+        {
+          "expect": "json",
+          "at": "$.depositHeld",
+          "is": 3900
+        },
+        {
+          "expect": "json",
+          "at": "$.unpaid",
+          "is": 340
+        },
+        {
+          "expect": "json",
+          "at": "$.receipts",
+          "is": [
+            47
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.cylinders[1].returnedOn",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "open-bills",
+      "hidden": true,
+      "title": {
+        "en": "Open bills come off",
+        "hg": "Khule bill kat-te hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/4410/returns",
+          "json": {
+            "serials": [
+              "MG-2611"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.deposit",
+          "is": 1700,
+          "say": {
+            "en": "The money is wrong for a home with an earlier return and an open bill.",
+            "hg": "Jis ghar ne pehle bhi return kiya aur jiska bill khula hai, uska paisa galat hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 340
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 1360
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/4410/returns",
+          "json": {
+            "serials": [
+              "MG-3402"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.deposit",
+          "is": 2200
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 2200
+        },
+        {
+          "do": "request",
+          "path": "/api/connections/4410"
+        },
+        {
+          "expect": "json",
+          "at": "$.unpaid",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connections/5206/returns",
+          "json": {
+            "serials": [
+              "MG-3377"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.deposit",
+          "is": 2200
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 2200
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "path": "/api/connections/5206"
+        },
+        {
+          "expect": "json",
+          "at": "$.unpaid",
+          "is": 300
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-gas-booking-not-working",
+    "web-kitchen-after-thursday"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mrs Pinto ka deposit",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Anil Naik cylinder wapas kar sakte hain aur Mrs Pinto nahi. Unke baare me kitaab me aisa kya likha hai jo Anil ke baare me nahi?",
+        "Jab unke cylinder le liye jaayein, tab ruko mat. Un jaisa return is raaste ke ant tak kabhi pahuncha hi nahi. Un dono ka deposit haath se jodo aur receipt se milao.",
+        "Mana karne wali line poochti hai ki connection ki koi receipt hai ya nahi, jabki use laaye gaye cylinders ke baare me poochna chahiye. Refund aaj tak ke saare deposit se shuru hota hai, isliye jo 2024 me lauta wo phir lautta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

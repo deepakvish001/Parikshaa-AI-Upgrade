@@ -1,0 +1,1221 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-which-part-fits-this-model",
+  "version": 1,
+  "title": "Which part fits this phone?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "multikey-index",
+      "anchored-regex",
+      "search-words"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, parts, API, meter, checks and editorial; the common idea of an index on a list of words is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Indexes and explain",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "An index on a field that holds a list has one entry for each element of the list. That settles the first question. What would the second one need to look the same?",
+    "An index is sorted from the first letter on. A piece in the middle of a long name can be anywhere, but the start of a single word has its place. So where should the single words stand, and in which letters?",
+    "What you keep twice you must also change twice: think of a new part, of a new name, and of the 900 old parts. And what does a dot mean in a pattern?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "parts": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "parts.js",
+        "content": {
+          "$file": "start/parts.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "parts.js",
+      "content": {
+        "$file": "reference/parts.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "index-on-the-name",
+      "why": "Searches for the text in the middle of the name and puts an index on the name. The answers are right, but no order of the names helps: every key is read.",
+      "files": [
+        {
+          "path": "parts.js",
+          "content": {
+            "$file": "wrong/index-on-the-name/parts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dot-is-any-letter",
+      "why": "Puts the typed text into the pattern as it is. A dot then stands for any letter, and an open bracket is an error.",
+      "files": [
+        {
+          "path": "parts.js",
+          "content": {
+            "$file": "wrong/dot-is-any-letter/parts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "renamed-half",
+      "why": "Changes the name and leaves the words as they were. The part is found by its old name, not by its new one.",
+      "files": [
+        {
+          "path": "parts.js",
+          "content": {
+            "$file": "wrong/renamed-half/parts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-ends-two-words",
+      "why": "Asks for a word from here on and for a word before there. In a list two different words may meet the two conditions.",
+      "files": [
+        {
+          "path": "parts.js",
+          "content": {
+            "$file": "wrong/two-ends-two-words/parts.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "by-model",
+      "hidden": false,
+      "title": {
+        "en": "Parts for one model, and nothing else looked at",
+        "hg": "Ek model ke parts, aur kuch nahi dekha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/parts?model=Redmi%20Note%2013"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 69
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-0001",
+            "P-0012",
+            "P-0020",
+            "P-0041",
+            "P-0052",
+            "P-0060",
+            "P-0081",
+            "P-0092",
+            "P-0100",
+            "P-0121",
+            "P-0132",
+            "P-0140",
+            "P-0161",
+            "P-0172",
+            "P-0180",
+            "P-0201",
+            "P-0212",
+            "P-0220",
+            "P-0241",
+            "P-0252",
+            "P-0260",
+            "P-0281",
+            "P-0292",
+            "P-0300",
+            "P-0321",
+            "P-0332",
+            "P-0340",
+            "P-0361",
+            "P-0372",
+            "P-0380",
+            "P-0401",
+            "P-0412",
+            "P-0420",
+            "P-0441",
+            "P-0452",
+            "P-0460",
+            "P-0481",
+            "P-0492",
+            "P-0500",
+            "P-0521",
+            "P-0532",
+            "P-0540",
+            "P-0561",
+            "P-0572",
+            "P-0580",
+            "P-0601",
+            "P-0612",
+            "P-0620",
+            "P-0641",
+            "P-0652",
+            "P-0660",
+            "P-0681",
+            "P-0692",
+            "P-0700",
+            "P-0721",
+            "P-0732",
+            "P-0740",
+            "P-0761",
+            "P-0772",
+            "P-0780",
+            "P-0801",
+            "P-0812",
+            "P-0820",
+            "P-0841",
+            "P-0852",
+            "P-0860",
+            "P-0881",
+            "P-0892",
+            "P-0900"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-0001",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13"
+            ],
+            "price": 90
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 69,
+          "say": {
+            "en": "Parts given: 69. The search looked at more documents than that.",
+            "hg": "Parts mile: 69. Search ne isse zyada documents dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 148,
+          "say": {
+            "en": "Parts given: 69. The search read more than 148 keys of an index for them.",
+            "hg": "Parts mile: 69. Unke liye search ne index ki 148 se zyada keys padhi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "by-word",
+      "hidden": false,
+      "title": {
+        "en": "Parts by the start of a word",
+        "hg": "Word ki shuruaat se parts"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/parts?word=sens"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 50
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-0010",
+            "P-0028",
+            "P-0046",
+            "P-0064",
+            "P-0082",
+            "P-0100",
+            "P-0118",
+            "P-0136",
+            "P-0154",
+            "P-0172",
+            "P-0190",
+            "P-0208",
+            "P-0226",
+            "P-0244",
+            "P-0262",
+            "P-0280",
+            "P-0298",
+            "P-0316",
+            "P-0334",
+            "P-0352",
+            "P-0370",
+            "P-0388",
+            "P-0406",
+            "P-0424",
+            "P-0442",
+            "P-0460",
+            "P-0478",
+            "P-0496",
+            "P-0514",
+            "P-0532",
+            "P-0550",
+            "P-0568",
+            "P-0586",
+            "P-0604",
+            "P-0622",
+            "P-0640",
+            "P-0658",
+            "P-0676",
+            "P-0694",
+            "P-0712",
+            "P-0730",
+            "P-0748",
+            "P-0766",
+            "P-0784",
+            "P-0802",
+            "P-0820",
+            "P-0838",
+            "P-0856",
+            "P-0874",
+            "P-0892"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-0010",
+            "name": "Fingerprint sensor (white)",
+            "fits": [
+              "Samsung C67",
+              "Moto Note 13 Pro"
+            ],
+            "price": 750
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 50,
+          "say": {
+            "en": "Parts given: 50. The search looked at more documents than that.",
+            "hg": "Parts mile: 50. Search ne isse zyada documents dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 110,
+          "say": {
+            "en": "Parts given: 50. The search read more than 110 keys of an index for them.",
+            "hg": "Parts mile: 50. Unke liye search ne index ki 110 se zyada keys padhi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=Disp"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 100
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-0001",
+            "P-0002",
+            "P-0019",
+            "P-0020",
+            "P-0037",
+            "P-0038",
+            "P-0055",
+            "P-0056",
+            "P-0073",
+            "P-0074",
+            "P-0091",
+            "P-0092",
+            "P-0109",
+            "P-0110",
+            "P-0127",
+            "P-0128",
+            "P-0145",
+            "P-0146",
+            "P-0163",
+            "P-0164",
+            "P-0181",
+            "P-0182",
+            "P-0199",
+            "P-0200",
+            "P-0217",
+            "P-0218",
+            "P-0235",
+            "P-0236",
+            "P-0253",
+            "P-0254",
+            "P-0271",
+            "P-0272",
+            "P-0289",
+            "P-0290",
+            "P-0307",
+            "P-0308",
+            "P-0325",
+            "P-0326",
+            "P-0343",
+            "P-0344",
+            "P-0361",
+            "P-0362",
+            "P-0379",
+            "P-0380",
+            "P-0397",
+            "P-0398",
+            "P-0415",
+            "P-0416",
+            "P-0433",
+            "P-0434",
+            "P-0451",
+            "P-0452",
+            "P-0469",
+            "P-0470",
+            "P-0487",
+            "P-0488",
+            "P-0505",
+            "P-0506",
+            "P-0523",
+            "P-0524",
+            "P-0541",
+            "P-0542",
+            "P-0559",
+            "P-0560",
+            "P-0577",
+            "P-0578",
+            "P-0595",
+            "P-0596",
+            "P-0613",
+            "P-0614",
+            "P-0631",
+            "P-0632",
+            "P-0649",
+            "P-0650",
+            "P-0667",
+            "P-0668",
+            "P-0685",
+            "P-0686",
+            "P-0703",
+            "P-0704",
+            "P-0721",
+            "P-0722",
+            "P-0739",
+            "P-0740",
+            "P-0757",
+            "P-0758",
+            "P-0775",
+            "P-0776",
+            "P-0793",
+            "P-0794",
+            "P-0811",
+            "P-0812",
+            "P-0829",
+            "P-0830",
+            "P-0847",
+            "P-0848",
+            "P-0865",
+            "P-0866",
+            "P-0883",
+            "P-0884"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-0001",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13"
+            ],
+            "price": 90
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 100,
+          "say": {
+            "en": "Parts given: 100. The search looked at more documents than that.",
+            "hg": "Parts mile: 100. Search ne isse zyada documents dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 210,
+          "say": {
+            "en": "Parts given: 100. The search read more than 210 keys of an index for them.",
+            "hg": "Parts mile: 100. Unke liye search ne index ki 210 se zyada keys padhi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-part",
+      "hidden": false,
+      "title": {
+        "en": "A new part is found both ways",
+        "hg": "Naya part dono tarah se milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parts",
+          "json": {
+            "_id": "P-0901",
+            "name": "Hinge Cover (black)",
+            "fits": [
+              "Samsung Z Flip"
+            ],
+            "price": 750
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "P-0901",
+            "name": "Hinge Cover (black)",
+            "fits": [
+              "Samsung Z Flip"
+            ],
+            "price": 750
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?model=Samsung%20Z%20Flip"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-0901"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-0901",
+            "name": "Hinge Cover (black)",
+            "fits": [
+              "Samsung Z Flip"
+            ],
+            "price": 750
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=hinge"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-0901"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-0901",
+            "name": "Hinge Cover (black)",
+            "fits": [
+              "Samsung Z Flip"
+            ],
+            "price": 750
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 1,
+          "say": {
+            "en": "Parts given: 1. The search looked at more documents than that.",
+            "hg": "Parts mile: 1. Search ne isse zyada documents dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 12,
+          "say": {
+            "en": "Parts given: 1. The search read more than 12 keys of an index for them.",
+            "hg": "Parts mile: 1. Unke liye search ne index ki 12 se zyada keys padhi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "signs-mean-themselves",
+      "hidden": true,
+      "title": {
+        "en": "6.5 is 6.5, and a bracket is a bracket",
+        "hg": "6.5 matlab 6.5, aur bracket matlab bracket"
+      },
+      "seed": {
+        "parts": [
+          {
+            "_id": "P-07",
+            "name": "Battery 645 mAh",
+            "fits": [
+              "Nokia 105",
+              "Nokia 110"
+            ],
+            "price": 240
+          },
+          {
+            "_id": "P-02",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13",
+              "Poco X6"
+            ],
+            "price": 1450
+          },
+          {
+            "_id": "P-11",
+            "name": "Mixer jar 1.5 litre",
+            "fits": [
+              "Philips HL7756"
+            ],
+            "price": 690
+          },
+          {
+            "_id": "P-05",
+            "name": "Display tape 6 mm (Blue)",
+            "fits": [
+              "Redmi Note 13 Pro",
+              "Nokia 105"
+            ],
+            "price": 60
+          },
+          {
+            "_id": "P-09",
+            "name": "Jar lid with jar rubber",
+            "fits": [
+              "Philips HL7756",
+              "Bajaj GX1"
+            ],
+            "price": 180
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/parts?word=6.5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-02"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-02",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13",
+              "Poco X6"
+            ],
+            "price": 1450
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=(BL"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-02",
+            "P-05"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-02",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13",
+              "Poco X6"
+            ],
+            "price": 1450
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=6"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-02",
+            "P-05",
+            "P-07"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-02",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13",
+              "Poco X6"
+            ],
+            "price": 1450
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-name",
+      "hidden": true,
+      "title": {
+        "en": "After a new name and a restart",
+        "hg": "Naye naam aur restart ke baad"
+      },
+      "seed": {
+        "parts": [
+          {
+            "_id": "P-07",
+            "name": "Battery 645 mAh",
+            "fits": [
+              "Nokia 105",
+              "Nokia 110"
+            ],
+            "price": 240
+          },
+          {
+            "_id": "P-02",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13",
+              "Poco X6"
+            ],
+            "price": 1450
+          },
+          {
+            "_id": "P-11",
+            "name": "Mixer jar 1.5 litre",
+            "fits": [
+              "Philips HL7756"
+            ],
+            "price": 690
+          },
+          {
+            "_id": "P-05",
+            "name": "Display tape 6 mm (Blue)",
+            "fits": [
+              "Redmi Note 13 Pro",
+              "Nokia 105"
+            ],
+            "price": 60
+          },
+          {
+            "_id": "P-09",
+            "name": "Jar lid with jar rubber",
+            "fits": [
+              "Philips HL7756",
+              "Bajaj GX1"
+            ],
+            "price": 180
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/parts/P-11",
+          "json": {
+            "name": "Chutney Bowl 0.4 litre"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "P-11",
+            "name": "Chutney Bowl 0.4 litre",
+            "fits": [
+              "Philips HL7756"
+            ],
+            "price": 690
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=chut"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-11"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-11",
+            "name": "Chutney Bowl 0.4 litre",
+            "fits": [
+              "Philips HL7756"
+            ],
+            "price": 690
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=mixer"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 0
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/parts/P-99",
+          "json": {
+            "name": "Nothing"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=bowl"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-11"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-11",
+            "name": "Chutney Bowl 0.4 litre",
+            "fits": [
+              "Philips HL7756"
+            ],
+            "price": 690
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=jar"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-09"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-09",
+            "name": "Jar lid with jar rubber",
+            "fits": [
+              "Philips HL7756",
+              "Bajaj GX1"
+            ],
+            "price": 180
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-model",
+      "hidden": true,
+      "title": {
+        "en": "A whole model, the start of a word",
+        "hg": "Poora model, word ki shuruaat"
+      },
+      "seed": {
+        "parts": [
+          {
+            "_id": "P-07",
+            "name": "Battery 645 mAh",
+            "fits": [
+              "Nokia 105",
+              "Nokia 110"
+            ],
+            "price": 240
+          },
+          {
+            "_id": "P-02",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13",
+              "Poco X6"
+            ],
+            "price": 1450
+          },
+          {
+            "_id": "P-11",
+            "name": "Mixer jar 1.5 litre",
+            "fits": [
+              "Philips HL7756"
+            ],
+            "price": 690
+          },
+          {
+            "_id": "P-05",
+            "name": "Display tape 6 mm (Blue)",
+            "fits": [
+              "Redmi Note 13 Pro",
+              "Nokia 105"
+            ],
+            "price": 60
+          },
+          {
+            "_id": "P-09",
+            "name": "Jar lid with jar rubber",
+            "fits": [
+              "Philips HL7756",
+              "Bajaj GX1"
+            ],
+            "price": 180
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/parts?model=Redmi%20Note%2013"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-02"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-02",
+            "name": "Folder display 6.5 inch (black)",
+            "fits": [
+              "Redmi Note 13",
+              "Poco X6"
+            ],
+            "price": 1450
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?model=Redmi%20Note%201"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 0
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/parts?model=Nokia%20105"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "P-05",
+            "P-07"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "P-05",
+            "name": "Display tape 6 mm (Blue)",
+            "fits": [
+              "Redmi Note 13 Pro",
+              "Nokia 105"
+            ],
+            "price": 60
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=play"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 0
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/parts?word=nokia"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 0
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Is phone me kaun sa part lagega?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jis field me list hai, uske index me list ke har element ki apni entry hoti hai. Pehla sawaal isse hal ho jaata hai. Doosre ko waisa hi dikhne ke liye kya chahiye?",
+        "Index pehle letter se sorted hota hai. Lambe naam ke beech ka tukda kahin bhi ho sakta hai, par akele word ki shuruaat ki apni jagah hoti hai. To akele words kahan hone chahiye, aur kaun se letters me?",
+        "Jo cheez do jagah rakhte ho use do jagah badalna bhi padta hai: naye part, naye naam aur 900 purane parts ke baare me socho. Aur pattern me dot ka matlab kya hota hai?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

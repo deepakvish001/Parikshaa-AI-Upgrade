@@ -1,0 +1,1241 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-stamp-in-the-form",
+  "version": 1,
+  "title": "A stamp in every form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "csrf",
+      "csrf-token",
+      "timing-safe-compare"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, files, checks and editorial; the public idea of a token in the form is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "CORS and CSRF",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Another page can make the browser send our form, cookie and all. But it cannot read our pages. So what could you put into the form that only a reader of our page knows?",
+    "Keep the stamp with the session: made once, the same for every tab, gone when the login begins a new session. Then look at every place that draws a form, also the ones after an error, and at every POST, also the login.",
+    "In stampFits: take the header or the body field, never the address. If it is not a text, the answer is no. Turn both into bytes, compare the lengths of the bytes, and only then use timingSafeEqual. In routes.js one small function draws every form with the stamp, and one middleware stands before both POSTs."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "stamp.js",
+        "content": {
+          "$file": "start/stamp.js"
+        }
+      },
+      {
+        "path": "routes.js",
+        "content": {
+          "$file": "start/routes.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "views.js",
+        "content": {
+          "$file": "start/views.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clinic.js",
+        "content": {
+          "$file": "start/clinic.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "stamp.js",
+      "content": {
+        "$file": "reference/stamp.js"
+      }
+    },
+    {
+      "path": "routes.js",
+      "content": {
+        "$file": "reference/routes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-for-everybody",
+      "why": "One stamp for the whole server: whoever opens a form of ours has the stamp of every patient.",
+      "files": [
+        {
+          "path": "stamp.js",
+          "content": {
+            "$file": "wrong/one-for-everybody/stamp.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-at-each-look",
+      "why": "Makes a new stamp for each page and forgets the last, so only the newest tab works.",
+      "files": [
+        {
+          "path": "stamp.js",
+          "content": {
+            "$file": "wrong/new-at-each-look/stamp.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "login-left-out",
+      "why": "Checks the note but not the login, so another page can log the browser in as somebody else.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/login-left-out/routes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "letters-not-bytes",
+      "why": "Compares the lengths in letters, so a stamp with two-byte letters crashes timingSafeEqual.",
+      "files": [
+        {
+          "path": "stamp.js",
+          "content": {
+            "$file": "wrong/letters-not-bytes/stamp.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "with-the-stamp",
+      "hidden": false,
+      "title": {
+        "en": "Log in and send a note",
+        "hg": "Login karo aur note bhejo"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "start": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "name=\"_stamp\" value=\"{{start}}\""
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{start}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This was the stamp of this session, and it was refused.",
+            "hg": "Ye isi session ka stamp tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/note"
+        },
+        {
+          "do": "request",
+          "path": "/note",
+          "save": {
+            "mine": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Fever since Monday",
+            "_stamp": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This was the stamp of this session, and it was refused.",
+            "hg": "Ye isi session ka stamp tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/notes"
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Fever since Monday"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "without-the-stamp",
+      "hidden": false,
+      "title": {
+        "en": "A note without the stamp is not kept",
+        "hg": "Bina stamp ka note rakha nahi jaata"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "start": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{start}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Please cancel my visit"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "There was no stamp in this request, and it went through.",
+            "hg": "Is request me stamp tha hi nahi, phir bhi kaam ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Please cancel my visit",
+            "_stamp": "not-the-stamp"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This stamp is not ours. The answer is 403, and the note is not kept.",
+            "hg": "Ye stamp hamara nahi hai. Jawab 403 hai, aur note rakha nahi jaata."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "nothing-typed-is-lost",
+      "hidden": false,
+      "title": {
+        "en": "A refused note can be sent again",
+        "hg": "Mana hua note dobara bheja ja sakta hai"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "start": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{start}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Fever & \"chills\", 38 < 39",
+            "_stamp": "from-yesterday"
+          },
+          "save": {
+            "fresh": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "body",
+          "has": "<textarea name=\"text\">Fever &amp; &quot;chills&quot;, 38 &lt; 39</textarea>",
+          "say": {
+            "en": "The form should come again with the patient's words in it. Did you give `typed` to noteForm?",
+            "hg": "Form patient ke likhe shabdon ke saath wapas aana chahiye. Kya noteForm ko `typed` diya?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Fever & \"chills\", 38 < 39",
+            "_stamp": "{{fresh}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "The stamp in the form that came back does not work.",
+            "hg": "Jo form wapas aaya uska stamp kaam nahi karta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Fever & \"chills\", 38 < 39"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-tabs",
+      "hidden": false,
+      "title": {
+        "en": "Two open tabs, and both work",
+        "hg": "Do tab khule hain, aur dono chalte hain"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "start": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{start}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/note",
+          "save": {
+            "one": "header:x-form-token"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/note",
+          "save": {
+            "two": "header:x-form-token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "From the first tab",
+            "_stamp": "{{one}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "The first tab stopped working when the second one was opened.",
+            "hg": "Doosra tab khulte hi pehla tab bekaar ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "From the second tab",
+            "_stamp": "{{two}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "The second tab stopped working when the first one was sent.",
+            "hg": "Pehla tab bhejte hi doosra tab bekaar ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "The first tab again",
+            "_stamp": "{{one}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This was the stamp of this session, and it was refused.",
+            "hg": "Ye isi session ka stamp tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "From the first tab",
+            "From the second tab",
+            "The first tab again"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-login-form",
+      "hidden": true,
+      "title": {
+        "en": "The login form has a stamp too",
+        "hg": "Login form me bhi stamp"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00034",
+            "pin": "3141"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "Another page logged this browser in, without a stamp of ours.",
+            "hg": "Doosre page ne is browser ko login kar diya, hamare stamp ke bina."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "value=\"+91 90000 00034\""
+        },
+        {
+          "expect": "body",
+          "lacks": "3141"
+        },
+        {
+          "do": "request",
+          "path": "/note"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/login"
+        },
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "start": "header:x-form-token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "0000",
+            "_stamp": "{{start}}"
+          },
+          "save": {
+            "again": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{again}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This was the stamp of this session, and it was refused.",
+            "hg": "Ye isi session ka stamp tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/note",
+          "save": {
+            "mine": "header:x-form-token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "  ",
+            "_stamp": "{{mine}}"
+          },
+          "save": {
+            "after": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Cough",
+            "_stamp": "{{after}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This was the stamp of this session, and it was refused.",
+            "hg": "Ye isi session ka stamp tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Cough"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "another-session",
+      "hidden": true,
+      "title": {
+        "en": "The stamp of another session",
+        "hg": "Kisi aur session ka stamp"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "start": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{start}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "With the stamp from before the login",
+            "_stamp": "{{start}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This stamp is from before the login. The new session needs its own.",
+            "hg": "Ye stamp login se pehle ka hai. Naye session ka apna stamp hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/note",
+          "save": {
+            "kavita": "header:x-form-token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Mine",
+            "_stamp": "{{kavita}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This was the stamp of this session, and it was refused.",
+            "hg": "Ye isi session ka stamp tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "next": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{next}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "From the session before",
+            "_stamp": "{{kavita}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This stamp belongs to another session, and it was taken here.",
+            "hg": "Ye stamp kisi aur session ka hai, phir bhi yahan chal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "other": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00034",
+            "pin": "3141",
+            "_stamp": "{{other}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "In the name of Ramesh",
+            "_stamp": "{{kavita}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This stamp belongs to another session, and it was taken here.",
+            "hg": "Ye stamp kisi aur session ka hai, phir bhi yahan chal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/note",
+          "save": {
+            "ramesh": "header:x-form-token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Knee pain",
+            "_stamp": "{{ramesh}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This was the stamp of this session, and it was refused.",
+            "hg": "Ye isi session ka stamp tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Knee pain"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sent-by-a-script",
+      "hidden": true,
+      "title": {
+        "en": "In a header, but not in the address",
+        "hg": "Header me haan, address me nahi"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "start": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{start}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/note",
+          "save": {
+            "mine": "header:x-form-token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "headers": {
+            "x-csrf-token": "{{mine}}"
+          },
+          "json": {
+            "text": "Sent by fetch"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "A script of our own page sends the stamp in X-CSRF-Token.",
+            "hg": "Hamare page ka script stamp X-CSRF-Token me bhejta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "headers": {
+            "x-csrf-token": "guess"
+          },
+          "json": {
+            "text": "Guessed"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note?_stamp={{mine}}",
+          "form": {
+            "text": "In the address"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A stamp in the address ends up in logs and in the history. It must not count.",
+            "hg": "Address me likha stamp log aur history me pahunch jaata hai. Use mat maano."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Sent by fetch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odd-stamps",
+      "hidden": true,
+      "title": {
+        "en": "Odd stamps are refused, and nothing falls over",
+        "hg": "Ajeeb stamp mana, aur kuch girta nahi"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This session has no stamp yet, and the field came empty. Two times nothing is not a match.",
+            "hg": "Is session ka abhi koi stamp nahi, aur field khaali aaya. Dono taraf kuch na hona barabari nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/login",
+          "save": {
+            "start": "header:x-form-token"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718",
+            "_stamp": "{{start}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/note",
+          "save": {
+            "mine": "header:x-form-token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "text=Hello&_stamp=one&_stamp=two"
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The field came twice, so it is a list. That is 403, not a crash.",
+            "hg": "Field do baar aaya, isliye wo list hai. Iska jawab 403 hai, crash nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note"
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "There was no body at all. That is 403, not a crash.",
+            "hg": "Body thi hi nahi. Iska jawab 403 hai, crash nahi."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "a"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "éééééééééééééééé"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "éééééééééééééééééééééé"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "éééééééééééééééééééééééééééééééé"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "éééééééééééééééééééééééééééééééééééé"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "ééééééééééééééééééééééééééééééééééééééééééé"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "éééééééééééééééééééééééééééééééééééééééééééé"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/note",
+              "form": {
+                "text": "Hello",
+                "_stamp": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A stamp too short, too long, or with letters of two bytes. That is 403, not a crash.",
+            "hg": "Bahut chhota ya lamba stamp, ya do byte wale akshar. Iska jawab 403 hai, crash nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/note",
+          "form": {
+            "text": "Still here",
+            "_stamp": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "This was the stamp of this session, and it was refused.",
+            "hg": "Ye isi session ka stamp tha, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Still here"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-post-from-elsewhere",
+    "web-clinic-links-that-cancel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har form me ek stamp",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Doosra page browser se hamara form bhijwa sakta hai, cookie ke saath. Par wo hamare page padh nahi sakta. To form me aisa kya rakhein jo sirf hamara page padhne wale ko pata ho?",
+        "Stamp ko session ke saath rakho: ek baar bana, har tab me wahi, aur login se naya session shuru hote hi khatam. Phir har wo jagah dekho jahan form banta hai, error ke baad wali bhi, aur har POST, login bhi.",
+        "stampFits me: header lo ya body ka field, address kabhi nahi. Text na ho to jawab na hai. Dono ko bytes banao, bytes ki lambai milao, uske baad hi timingSafeEqual lagao. routes.js me ek chhota function har form stamp ke saath banaye, aur ek middleware dono POST se pehle khada ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

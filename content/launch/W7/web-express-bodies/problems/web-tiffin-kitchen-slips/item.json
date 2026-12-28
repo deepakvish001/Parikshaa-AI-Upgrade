@@ -1,0 +1,667 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-kitchen-slips",
+  "version": 1,
+  "title": "Slips and photos of the board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "request-body",
+      "files"
+    ],
+    "patterns": [
+      "text-body",
+      "raw-body",
+      "bytes-and-letters"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, checks and editorial; the common idea that each kind of body has its own reader is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Bodies: make, change, delete",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print `req.body` in both `POST` routes. Which kind of body does the reader at the top take, and which kinds come here?",
+    "Express has a reader for each kind: one gives you a text, another gives you the bytes as they came. They can stand one after another.",
+    "Use `express.text()` for the slips, and `express.raw()` with the type `image/png` and a `limit` for the photos. `trim` each line before you ask whether it is empty, and set the type before you send a photo."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "photo-as-text",
+      "why": "Reads the photo as text, so some bytes are lost before it is kept.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/photo-as-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "letters-for-bytes",
+      "why": "Counts the letters of the photo read as text, not its bytes.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/letters-for-bytes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-one-line-end",
+      "why": "Skips only lines that are empty to the last sign, so with `\\r\\n` an empty line becomes an area.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-one-line-end/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "small-photos-only",
+      "why": "Gives no limit, so a photo of more than 100 kB is refused with 413.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/small-photos-only/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-slip",
+      "hidden": false,
+      "title": {
+        "en": "The slip of the example",
+        "hg": "Example wali slip"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/slips",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "Camp: 12\nBaner: 5\nCamp: 8"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "Camp": 20,
+            "Baner": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-photo",
+      "hidden": false,
+      "title": {
+        "en": "A photo goes in and comes back",
+        "hg": "Photo jaati hai aur waapas aati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/photos",
+          "headers": {
+            "content-type": "image/png"
+          },
+          "body": "PNG: the board"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bytes": 14
+          }
+        },
+        {
+          "do": "request",
+          "path": "/photos/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "is": "image/png"
+        },
+        {
+          "expect": "body",
+          "is": "PNG: the board"
+        },
+        {
+          "do": "request",
+          "path": "/photos/9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such photo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spaces-and-empty-lines",
+      "hidden": false,
+      "title": {
+        "en": "Spaces and empty lines",
+        "hg": "Space aur khaali lines"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/slips",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "\n  Aundh Road :7\n\nCamp:3\nAundh Road:  10  \n"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "Aundh Road": 17,
+            "Camp": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/slips",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "Aundh: 4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "Aundh": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-line-ends",
+      "hidden": true,
+      "title": {
+        "en": "Lines that end with \\r\\n",
+        "hg": "Lines jo \\r\\n se khatam hoti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/slips",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "Wakad: 6\r\nHinjawadi: 25\r\n\r\nWakad: 0\r\nBavdhan: 0\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "Wakad": 6,
+            "Hinjawadi": 25,
+            "Bavdhan": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/slips",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "Hinjawadi: 1\r\nWakad: 2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "Hinjawadi": 1,
+            "Wakad": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/slips",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "Hinjawadi: 1\nWakad: 2\n"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "Hinjawadi": 1,
+            "Wakad": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-photos",
+      "hidden": true,
+      "title": {
+        "en": "Two photos, and more bytes than letters",
+        "hg": "Do photos, aur letters se zyada bytes"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/photos",
+          "headers": {
+            "content-type": "image/png"
+          },
+          "body": "Thali ₹90, café, औंध"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bytes": 29
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/photos",
+          "headers": {
+            "content-type": "image/png"
+          },
+          "body": "second"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "bytes": 6
+          }
+        },
+        {
+          "do": "request",
+          "path": "/photos/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "is": "image/png"
+        },
+        {
+          "expect": "body",
+          "is": "Thali ₹90, café, औंध"
+        },
+        {
+          "do": "request",
+          "path": "/photos/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "is": "image/png"
+        },
+        {
+          "expect": "body",
+          "is": "second"
+        },
+        {
+          "do": "request",
+          "path": "/photos/3"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such photo"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/photos/0"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such photo"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/slips",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "औंध: 2\nCamp: 1\nऔंध: 3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "औंध": 5,
+            "Camp": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-byte",
+      "hidden": true,
+      "title": {
+        "en": "Every byte comes back",
+        "hg": "Har byte waapas aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/photos",
+          "headers": {
+            "content-type": "image/png"
+          },
+          "body": "﻿\u0001 {\"a\": 1}\r\n\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bytes": 17
+          }
+        },
+        {
+          "do": "request",
+          "path": "/photos/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "is": "image/png"
+        },
+        {
+          "expect": "body",
+          "is": "﻿\u0001 {\"a\": 1}\r\n\r\n",
+          "say": {
+            "en": "The photo did not come back byte for byte.",
+            "hg": "Photo ke saare bytes waise ke waise waapas nahi aaye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "large-photo",
+      "hidden": true,
+      "title": {
+        "en": "A photo of more than 100 kB",
+        "hg": "100 kB se badi photo"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/photos",
+          "headers": {
+            "content-type": "image/png"
+          },
+          "body": "The board, a corner of it. "
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bytes": 27
+          }
+        },
+        {
+          "do": "request",
+          "path": "/photos/1",
+          "save": {
+            "small": "body"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/photos",
+          "headers": {
+            "content-type": "image/png"
+          },
+          "body": "{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}{{small}}"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "bytes": 1890
+          }
+        },
+        {
+          "do": "request",
+          "path": "/photos/2",
+          "save": {
+            "middle": "body"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/photos",
+          "headers": {
+            "content-type": "image/png"
+          },
+          "body": "{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}"
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "A photo of 132 kB was refused. It may be as large as 2 MB.",
+            "hg": "132 kB ki photo lene se mana kar diya gaya. Photo 2 MB tak ki ho sakti hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "bytes": 132300
+          }
+        },
+        {
+          "do": "request",
+          "path": "/photos/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}{{middle}}",
+          "say": {
+            "en": "The large photo did not come back whole.",
+            "hg": "Badi photo poori waapas nahi aayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/slips",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "Camp: 2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "Camp": 2
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Board ki slips aur photos",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono `POST` routes me `req.body` print karo. Upar wala reader kis tarah ki body leta hai, aur yahan kaun si tarah ki aati hai?",
+        "Express me har tarah ke liye ek reader hai: ek aapko text deta hai, doosra bytes waise hi deta hai jaise wo aaye. Dono ek ke baad ek lag sakte hain.",
+        "Slips ke liye `express.text()` use karo, aur photos ke liye `express.raw()`, type `image/png` aur ek `limit` ke saath. Line khaali hai ya nahi, ye poochhne se pehle use `trim` karo, aur photo bhejne se pehle type set karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

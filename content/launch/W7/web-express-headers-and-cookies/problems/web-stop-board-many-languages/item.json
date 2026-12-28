@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-stop-board-many-languages",
+  "version": 1,
+  "title": "The stop board in three languages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "headers",
+      "content-negotiation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, stops, API, files, checks and editorial; only the standard headers of HTTP are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Headers and cookies",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Everything you need comes in the headers of the request. Express has a method that reads one header by its name, and another that sets one on the answer.",
+    "Do not cut `Accept-Language` yourself: the `q` numbers decide, not the order. The request can be handed the list of languages you have, and it picks the best one.",
+    "`req.acceptsLanguages` gives `false` when none of yours is wanted, and the first of your list when the header is missing. Choose the order of your list with that in mind, and set `X-Served-To` before you look for the stop."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "stops.js",
+        "content": {
+          "$file": "start/stops.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-in-the-line",
+      "why": "Takes the first two letters of `Accept-Language`, so the `q` numbers are never looked at.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-in-the-line/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-of-the-data",
+      "why": "Hands Express the languages in the order of the data, so a screen that names no language gets Hindi.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/order-of-the-data/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-means-no",
+      "why": "Forgets that `acceptsLanguages` gives `false`, so a screen that wants only Tamil gets a board without words.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-means-no/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-too-late",
+      "why": "Sets `X-Served-To` only with the board, so a `404` goes without it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/number-too-late/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "english-board",
+      "hidden": false,
+      "title": {
+        "en": "Screen 7 gets the board in English",
+        "hg": "Screen 7 ko English board milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/1042",
+          "headers": {
+            "x-screen": "7",
+            "accept-language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "1042",
+            "name": "Swargate",
+            "notice": "Buses to Katraj leave from gate 2"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-language",
+          "is": "en"
+        },
+        {
+          "expect": "header",
+          "name": "x-served-to",
+          "is": "7"
+        }
+      ]
+    },
+    {
+      "id": "hindi-board",
+      "hidden": false,
+      "title": {
+        "en": "`hi-IN` is served in Hindi",
+        "hg": "`hi-IN` ko Hindi milti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/1042",
+          "headers": {
+            "x-screen": "7",
+            "accept-language": "hi-IN, en;q=0.5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-language",
+          "is": "hi"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "1042",
+            "name": "स्वारगेट",
+            "notice": "कात्रज की बसें गेट 2 से चलती हैं"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-language",
+      "hidden": false,
+      "title": {
+        "en": "No language named: English",
+        "hg": "Koi language nahi batayi: English"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/1042",
+          "headers": {
+            "x-screen": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-language",
+          "is": "en"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "1042",
+            "name": "Swargate",
+            "notice": "Buses to Katraj leave from gate 2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-screen",
+      "hidden": false,
+      "title": {
+        "en": "Without `X-Screen`: 400",
+        "hg": "`X-Screen` ke bina: 400"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/1042",
+          "headers": {
+            "accept-language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/stops/1042",
+          "headers": {
+            "x-screen": "12",
+            "accept-language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-served-to",
+          "is": "12"
+        }
+      ]
+    },
+    {
+      "id": "most-wanted",
+      "hidden": true,
+      "title": {
+        "en": "The language wanted most, wherever it stands",
+        "hg": "Sabse zyada chahi gayi language, chahe kahin likhi ho"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/2015",
+          "headers": {
+            "x-screen": "31",
+            "accept-language": "en;q=0.3, hi;q=0.6, mr-IN;q=0.9"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-language",
+          "is": "mr"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "2015",
+            "name": "कोथरूड डेपो",
+            "notice": "शेवटची बस रात्री 11:20 वाजता आहे"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-served-to",
+          "is": "31"
+        },
+        {
+          "do": "request",
+          "path": "/stops/2015",
+          "headers": {
+            "x-screen": "31",
+            "accept-language": "ta, en;q=0.2, hi;q=0.4"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-language",
+          "is": "hi"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "2015",
+            "name": "कोथरूड डिपो",
+            "notice": "आखिरी बस रात 11:20 बजे है"
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-of-ours",
+      "hidden": true,
+      "title": {
+        "en": "A language we do not have: English",
+        "hg": "Jo language hamare paas nahi: English"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/2015",
+          "headers": {
+            "x-screen": "5",
+            "accept-language": "ta-IN, te;q=0.8"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-language",
+          "is": "en"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "2015",
+            "name": "Kothrud Depot",
+            "notice": "The last bus is at 11:20 at night"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-stop",
+      "hidden": true,
+      "title": {
+        "en": "An unknown stop, and an empty number",
+        "hg": "Anjaan stop, aur khaali number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/9999",
+          "headers": {
+            "x-screen": "44",
+            "accept-language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "x-served-to",
+          "is": "44",
+          "say": {
+            "en": "The 404 has no `X-Served-To: 44`. Every answer but a 400 sends the number back.",
+            "hg": "404 me `X-Served-To: 44` nahi hai. 400 ke alawa har jawab number wapas bhejta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stops/9999",
+          "headers": {
+            "accept-language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/stops/1042",
+          "headers": {
+            "x-screen": "",
+            "accept-language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `req.acceptsLanguages(\"en\", \"hi\")` give if the header is missing, and what if neither is wanted?",
+    "back": "Header missing: the first of your list, `en`. Neither wanted: `false`, so write a fallback with `||`."
+  },
+  "related": [
+    "web-my-usual-stop",
+    "web-complaint-from-page-or-app",
+    "web-whole-city-timetable-on-2g"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen languages me stop ka board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo bhi chahiye wo request ke headers me hai. Express me ek method naam se header padhta hai, aur ek jawab par header set karta hai.",
+        "`Accept-Language` ko khud mat kaato: `q` ke number tay karte hain, kram nahi. Request ko apni languages ki list do, wo sabse achchhi chun leti hai.",
+        "`req.acceptsLanguages` `false` deta hai jab aapki koi language nahi chahiye, aur header na ho to aapki list ki pehli. List ka kram yahi soch kar rakho, aur `X-Served-To` stop dhoondhne se pehle set karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`req.acceptsLanguages(\"en\", \"hi\")` kya deta hai jab header hi na ho, aur jab dono me se koi nahi chahiye?",
+        "back": "Header na ho: aapki list ka pehla, `en`. Koi nahi chahiye: `false`, isliye `||` ke saath fallback likho."
+      }
+    }
+  }
+}

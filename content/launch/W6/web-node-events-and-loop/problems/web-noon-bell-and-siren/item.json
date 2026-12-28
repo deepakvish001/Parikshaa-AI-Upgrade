@@ -1,0 +1,309 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-noon-bell-and-siren",
+  "version": 1,
+  "title": "The siren before the noon bell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "event-loop"
+    ],
+    "patterns": [
+      "check-phase-before-timers"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Events, timers and the loop's order",
+      "position": 5
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own river slips, bell, siren, checks and editorial; the public order of the event loop's phases is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three things already wait when your function is called: promised work, a timer, and you. Which of them does Node look at first, and what lies between them?",
+    "Your code runs in the callback of a file that was read. The loop has a phase right after such callbacks, and the timers come only in the next round.",
+    "Schedule one job for that phase for every high river, all of them now and not one from inside another. The diary can be a timer: timers with the same delay keep the order in which they were set."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "siren.js",
+        "content": {
+          "$file": "start/siren.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "monday.txt",
+        "content": {
+          "$file": "start/monday.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "siren.js",
+      "content": {
+        "$file": "reference/siren.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "with-the-promises",
+      "why": "Puts the sirens among the promises, so the first one sounds before the last slip is checked.",
+      "files": [
+        {
+          "path": "siren.js",
+          "content": {
+            "$file": "wrong/with-the-promises/siren.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "timer-of-zero",
+      "why": "Uses a timer of 0 ms, which stands behind the bell.",
+      "files": [
+        {
+          "path": "siren.js",
+          "content": {
+            "$file": "wrong/timer-of-zero/siren.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-siren-a-turn",
+      "why": "Waits for a new turn of the loop before each siren, so the bell rings between the first and the second.",
+      "files": [
+        {
+          "path": "siren.js",
+          "content": {
+            "$file": "wrong/one-siren-a-turn/siren.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "count-carried-over",
+      "why": "Counts the sirens in a variable outside the function, so the second file's diary holds the first file's sirens too.",
+      "files": [
+        {
+          "path": "siren.js",
+          "content": {
+            "$file": "wrong/count-carried-over/siren.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "monday",
+      "hidden": false,
+      "title": {
+        "en": "Monday: two high rivers of three",
+        "hg": "Monday: teen me se do nadiyan high"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "monday.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "slips handed over\nchecked: Rampur\nchecked: Kalsi\nchecked: Tilwara\nsiren: Rampur\nanswer: Rampur\nsiren: Tilwara\nanswer: Tilwara\nbell\ndiary: 2",
+          "say": {
+            "en": "The order is not the one in the statement. Compare the lines: checks, then sirens with their answers, then the bell, then the diary.",
+            "hg": "Order statement jaisa nahi hai. Lines milao: checks, phir siren aur unke jawab, phir bell, phir diary."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "at-the-mark",
+      "hidden": false,
+      "title": {
+        "en": "A level exactly at the red mark",
+        "hg": "Level bilkul red mark par"
+      },
+      "files": {
+        "mark.txt": "Dakpathar 5 5\nNichar 4.99 5\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "mark.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "slips handed over\nchecked: Dakpathar\nchecked: Nichar\nsiren: Dakpathar\nanswer: Dakpathar\nbell\ndiary: 1",
+          "say": {
+            "en": "The order is not the one in the statement. Compare the lines: checks, then sirens with their answers, then the bell, then the diary.",
+            "hg": "Order statement jaisa nahi hai. Lines milao: checks, phir siren aur unke jawab, phir bell, phir diary."
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet-day",
+      "hidden": false,
+      "title": {
+        "en": "No high river, and an empty file",
+        "hg": "Koi high nadi nahi, aur khaali file"
+      },
+      "files": {
+        "quiet.txt": "Kalsi 1.2 5\nRampur 0 4.5\n",
+        "empty.txt": ""
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "quiet.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "slips handed over\nchecked: Kalsi\nchecked: Rampur\nbell\ndiary: 0",
+          "say": {
+            "en": "The order is not the one in the statement. Compare the lines: checks, then sirens with their answers, then the bell, then the diary.",
+            "hg": "Order statement jaisa nahi hai. Lines milao: checks, phir siren aur unke jawab, phir bell, phir diary."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "empty.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "slips handed over\nbell\ndiary: 0",
+          "say": {
+            "en": "The order is not the one in the statement. Compare the lines: checks, then sirens with their answers, then the bell, then the diary.",
+            "hg": "Order statement jaisa nahi hai. Lines milao: checks, phir siren aur unke jawab, phir bell, phir diary."
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-list",
+      "hidden": true,
+      "title": {
+        "en": "Many slips, many sirens",
+        "hg": "Bahut slips, bahut siren"
+      },
+      "files": {
+        "flood.txt": "Naitwar 9 4\nMori 3 4\nPurola 4.1 4\nBarkot 6 6\nNaugaon 1 6\nDamta 8.5 8\nLakhwar 2 8\nVikasnagar 7 3\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "flood.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "slips handed over\nchecked: Naitwar\nchecked: Mori\nchecked: Purola\nchecked: Barkot\nchecked: Naugaon\nchecked: Damta\nchecked: Lakhwar\nchecked: Vikasnagar\nsiren: Naitwar\nanswer: Naitwar\nsiren: Purola\nanswer: Purola\nsiren: Barkot\nanswer: Barkot\nsiren: Damta\nanswer: Damta\nsiren: Vikasnagar\nanswer: Vikasnagar\nbell\ndiary: 5",
+          "say": {
+            "en": "The order is not the one in the statement. Compare the lines: checks, then sirens with their answers, then the bell, then the diary.",
+            "hg": "Order statement jaisa nahi hai. Lines milao: checks, phir siren aur unke jawab, phir bell, phir diary."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "two-days",
+      "hidden": true,
+      "title": {
+        "en": "Several files one after another",
+        "hg": "Kai files ek ke baad ek"
+      },
+      "files": {
+        "tuesday.txt": "Mori 4 4\n",
+        "wednesday.txt": "Mori 3 4\nKalsi 2 5\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "monday.txt",
+            "tuesday.txt",
+            "wednesday.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "slips handed over\nchecked: Rampur\nchecked: Kalsi\nchecked: Tilwara\nsiren: Rampur\nanswer: Rampur\nsiren: Tilwara\nanswer: Tilwara\nbell\ndiary: 2\nslips handed over\nchecked: Mori\nsiren: Mori\nanswer: Mori\nbell\ndiary: 1\nslips handed over\nchecked: Mori\nchecked: Kalsi\nbell\ndiary: 0",
+          "say": {
+            "en": "Each file has its own sirens, in order, and its own count in the diary.",
+            "hg": "Har file ke apne siren hain, order me, aur diary me apni ginti."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dopahar ki bell se pehle siren",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jab tumhara function call hota hai tab teen cheezein ruki hui hain: promise kiya kaam, ek timer, aur tum. Node inme se pehle kise dekhta hai, aur unke beech me kya aata hai?",
+        "Tumhara code ek padhi hui file ke callback me chalta hai. Aise callbacks ke theek baad loop ka ek phase aata hai, aur timers agle round me hi aate hain.",
+        "Har high nadi ke liye us phase me ek kaam lagao, saare abhi, ek ke andar se doosra nahi. Diary ek timer ho sakti hai: barabar delay wale timers usi order me chalte hain jisme set hue."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

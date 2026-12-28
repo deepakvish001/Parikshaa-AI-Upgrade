@@ -1,0 +1,1355 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tide-table-days",
+  "version": 1,
+  "title": "The tide table, day by day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "async"
+    ],
+    "patterns": [
+      "use-promise",
+      "transition",
+      "keep-old-data"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of reading a promise in a transition is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Data that takes time",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two days matter here: the one the user went to, and the one that is on the page. The buttons follow one of them, the table the other.",
+    "React can prepare a new view in the background while the old one stays. It has to know that this change may wait, and where to read the day's promise.",
+    "Keep one promise for each day outside the component, read it in a small component under Suspense, and change the shown day inside startTransition."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice-line.tsx",
+        "content": {
+          "$file": "start/practice-line.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "tide-table.tsx",
+        "content": {
+          "$file": "start/tide-table.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "tide-page.tsx",
+        "content": {
+          "$file": "start/tide-page.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tide-page.tsx",
+      "content": {
+        "$file": "reference/tide-page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "heading-first",
+      "why": "The heading follows the button at once, so Monday's tides stand under Tuesday.",
+      "files": [
+        {
+          "path": "tide-page.tsx",
+          "content": {
+            "$file": "wrong/heading-first/tide-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-again",
+      "why": "Keeps only the table on the page, so a day seen before is asked for again.",
+      "files": [
+        {
+          "path": "tide-page.tsx",
+          "content": {
+            "$file": "wrong/asks-again/tide-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-answer-wins",
+      "why": "Shows whatever comes last, so a late Tuesday pushes Wednesday away.",
+      "files": [
+        {
+          "path": "tide-page.tsx",
+          "content": {
+            "$file": "wrong/last-answer-wins/tide-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-from-shown",
+      "why": "Next day counts from the day on the page, so two presses move one day only.",
+      "files": [
+        {
+          "path": "tide-page.tsx",
+          "content": {
+            "$file": "wrong/counts-from-shown/tide-page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first",
+      "hidden": false,
+      "title": {
+        "en": "The first opening",
+        "hg": "Pehli baar kholna"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Opening the tide book…"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides table"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Opening the tide book"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "#tides should not be busy any more",
+            "hg": "#tides ab busy nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Fetching"
+          },
+          "say": {
+            "en": "The line with Fetching should be gone",
+            "hg": "Fetching wali line hat jaani chahiye"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous day"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "old-stays",
+      "hidden": false,
+      "title": {
+        "en": "Monday stays until Tuesday is there",
+        "hg": "Tuesday aane tak Monday rehta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Fetching Tuesday…"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "#tides should have aria-busy=\"true\" while a day is being fetched",
+            "hg": "Din aane tak #tides par aria-busy=\"true\" hona chahiye"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#tides table"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Tuesday"
+          },
+          "say": {
+            "en": "The heading should say Tuesday now",
+            "hg": "Heading me ab Tuesday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:58 am",
+            "11:08 am",
+            "5:24 pm",
+            "11:36 pm"
+          ],
+          "say": {
+            "en": "The table should show Tuesday's tides",
+            "hg": "Table me Tuesday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "#tides should not be busy any more",
+            "hg": "#tides ab busy nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Fetching"
+          },
+          "say": {
+            "en": "The line with Fetching should be gone",
+            "hg": "Fetching wali line hat jaani chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "seen-before",
+      "hidden": false,
+      "title": {
+        "en": "A day seen before comes at once",
+        "hg": "Dekha hua din turant aata hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:58 am",
+            "11:08 am",
+            "5:24 pm",
+            "11:36 pm"
+          ],
+          "say": {
+            "en": "The table should show Tuesday's tides",
+            "hg": "Table me Tuesday ki tides honi chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Previous day"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "#tides should not be busy any more",
+            "hg": "#tides ab busy nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Fetching"
+          },
+          "say": {
+            "en": "The line with Fetching should be gone",
+            "hg": "Fetching wali line hat jaani chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Tuesday"
+          },
+          "say": {
+            "en": "The heading should say Tuesday now",
+            "hg": "Heading me ab Tuesday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:58 am",
+            "11:08 am",
+            "5:24 pm",
+            "11:36 pm"
+          ],
+          "say": {
+            "en": "The table should show Tuesday's tides",
+            "hg": "Table me Tuesday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#delivered"
+          },
+          "is": "Answers let through: 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 2",
+          "say": {
+            "en": "A day that was seen should not be asked for again",
+            "hg": "Dekha hua din dobara nahi maangna chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "twice-newest-first",
+      "hidden": true,
+      "title": {
+        "en": "The newest answer first, as far as Friday",
+        "hg": "Sabse naya answer pehle, Friday tak"
+      },
+      "width": 320,
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 3"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Fetching Wednesday…"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the newest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Wednesday"
+          },
+          "say": {
+            "en": "The heading should say Wednesday now",
+            "hg": "Heading me ab Wednesday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "5:41 am",
+            "11:50 am",
+            "6:06 pm"
+          ],
+          "say": {
+            "en": "The table should show Wednesday's tides",
+            "hg": "Table me Wednesday ki tides honi chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#delivered"
+          },
+          "is": "Answers let through: 3"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Wednesday"
+          },
+          "say": {
+            "en": "The heading should say Wednesday now",
+            "hg": "Heading me ab Wednesday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "5:41 am",
+            "11:50 am",
+            "6:06 pm"
+          ],
+          "say": {
+            "en": "The table should show Wednesday's tides",
+            "hg": "Table me Wednesday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "#tides should not be busy any more",
+            "hg": "#tides ab busy nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Fetching"
+          },
+          "say": {
+            "en": "The line with Fetching should be gone",
+            "hg": "Fetching wali line hat jaani chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 4"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 5"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the newest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Friday"
+          },
+          "say": {
+            "en": "The heading should say Friday now",
+            "hg": "Heading me ab Friday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "1:02 am",
+            "7:03 am",
+            "1:12 pm",
+            "7:29 pm"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "#tides should not be busy any more",
+            "hg": "#tides ab busy nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Fetching"
+          },
+          "say": {
+            "en": "The line with Fetching should be gone",
+            "hg": "Fetching wali line hat jaani chahiye"
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "twice-oldest-first",
+      "hidden": true,
+      "title": {
+        "en": "Next day twice, the oldest answer first",
+        "hg": "Do baar Next day, purana answer pehle"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#delivered"
+          },
+          "is": "Answers let through: 2"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "#tides should have aria-busy=\"true\" while a day is being fetched",
+            "hg": "Din aane tak #tides par aria-busy=\"true\" hona chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Wednesday"
+          },
+          "say": {
+            "en": "The heading should say Wednesday now",
+            "hg": "Heading me ab Wednesday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "5:41 am",
+            "11:50 am",
+            "6:06 pm"
+          ],
+          "say": {
+            "en": "The table should show Wednesday's tides",
+            "hg": "Table me Wednesday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "#tides should not be busy any more",
+            "hg": "#tides ab busy nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Fetching"
+          },
+          "say": {
+            "en": "The line with Fetching should be gone",
+            "hg": "Fetching wali line hat jaani chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Previous day"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Previous day"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-again",
+      "hidden": true,
+      "title": {
+        "en": "Back to Monday while Tuesday is on its way",
+        "hg": "Tuesday aate-aate wapas Monday"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next day"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sent"
+          },
+          "is": "Requests: 2"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Fetching Tuesday…"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Previous day"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "#tides should not be busy any more",
+            "hg": "#tides ab busy nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Fetching"
+          },
+          "say": {
+            "en": "The line with Fetching should be gone",
+            "hg": "Fetching wali line hat jaani chahiye"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous day"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let the oldest through"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#delivered"
+          },
+          "is": "Answers let through: 2"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Monday"
+          },
+          "say": {
+            "en": "The heading should say Monday now",
+            "hg": "Heading me ab Monday hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "4:12 am",
+            "10:25 am",
+            "4:40 pm",
+            "10:51 pm"
+          ],
+          "say": {
+            "en": "The table should show Monday's tides",
+            "hg": "Table me Monday ki tides honi chahiye"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#tides[aria-busy=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "#tides should not be busy any more",
+            "hg": "#tides ab busy nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Fetching"
+          },
+          "say": {
+            "en": "The line with Fetching should be gone",
+            "hg": "Fetching wali line hat jaani chahiye"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How does old data stay on the page while new data comes, without the waiting text again?",
+    "back": "Change the state inside startTransition and read the promise with use. React keeps the old view and gives you isPending. The promise must come from a cache, not be made anew while drawing."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tide table, ek-ek din",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan do din maayne rakhte hain: ek jis par user gaya, aur ek jo page par hai. Buttons ek ke saath chalte hain, table doosre ke saath.",
+        "React naya view peeche taiyaar kar sakta hai jab tak purana page par hai. Use pata hona chahiye ki ye badlaav ruk sakta hai, aur din ka promise kahan se padhna hai.",
+        "Har din ka ek promise component ke bahar rakho, use Suspense ke neeche ek chhote component me padho, aur dikhne wala din startTransition ke andar badlo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Naya data aate waqt purana data page par kaise rahe, bina waiting text dobara dikhaye?",
+        "back": "State ko startTransition ke andar badlo aur promise ko use se padho. React purana view rakhta hai aur isPending deta hai. Promise cache se aana chahiye, drawing ke andar naya nahi banna chahiye."
+      }
+    }
+  }
+}

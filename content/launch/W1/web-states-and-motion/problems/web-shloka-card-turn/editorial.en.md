@@ -13,10 +13,10 @@ A card that turns is one state, "is the back up?", shown in three ways: to the e
 
 **2. The turn.** The back is turned by `180deg` from the start, so that after the card's own turn it reads the right way round. `transform-style: preserve-3d` keeps the two sides in one space, `backface-visibility: hidden` hides what is seen from behind, and `perspective` on the parent gives depth.
 
-**3. Out of sight is not gone.** Tab would still go to a button on the far side. `visibility: hidden` takes it out. It changes `0.3s` late, when the card stands on its edge, so nobody sees it happen:
+**3. Out of sight is not gone.** Tab would still go to a button on the far side. `visibility: hidden` takes it out. It changes `0.2s` late, when the card stands on its edge, so nobody sees it happen:
 
 ```css
-.side { transition: visibility 0s .3s; }
+.side { transition: visibility 0s .2s; }
 ```
 
 **4. One function.** `show(turned)` sets the class and `aria-pressed`. Turning, "Next verse" and Escape all call it.

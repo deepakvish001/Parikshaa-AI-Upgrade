@@ -1,0 +1,695 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-name-in-the-masthead",
+  "version": 1,
+  "title": "The name in the masthead",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "auth"
+    ],
+    "patterns": [
+      "react-cache-per-request"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "The proxy and sign-in",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "lib/person.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "lib/person.ts",
+        "content": {
+          "$file": "start/lib/person.ts"
+        }
+      },
+      {
+        "path": "app/api/end-sessions/route.ts",
+        "content": {
+          "$file": "start/app/api/end-sessions/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/as/[name]/route.ts",
+        "content": {
+          "$file": "start/app/as/[name]/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/saved/page.tsx",
+        "content": {
+          "$file": "start/app/saved/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/masthead.tsx",
+        "content": {
+          "$file": "start/components/masthead.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/side-box.tsx",
+        "content": {
+          "$file": "start/components/side-box.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/sessions.ts",
+        "content": {
+          "$file": "start/lib/sessions.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/users.ts",
+        "content": {
+          "$file": "start/lib/users.ts"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lib/person.ts",
+      "content": {
+        "$file": "reference/lib/person.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "read-each-time",
+      "why": "One shared function, but each of its three callers reads the session store again.",
+      "files": [
+        {
+          "path": "lib/person.ts",
+          "content": {
+            "$file": "wrong/read-each-time/lib/person.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-variable",
+      "why": "Keeps the person in a variable of the module, so the next visitor gets the name of the first.",
+      "files": [
+        {
+          "path": "lib/person.ts",
+          "content": {
+            "$file": "wrong/one-variable/lib/person.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shared-while-reading",
+      "why": "Shares a running read between all callers, so two people at the same moment get one name.",
+      "files": [
+        {
+          "path": "lib/person.ts",
+          "content": {
+            "$file": "wrong/shared-while-reading/lib/person.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-by-cookie",
+      "why": "Keeps people in a Map by their cookie for as long as the server runs, so an ended session still shows a name.",
+      "files": [
+        {
+          "path": "lib/person.ts",
+          "content": {
+            "$file": "wrong/kept-by-cookie/lib/person.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "all-three",
+      "hidden": false,
+      "title": {
+        "en": "Masthead, side box and page know Meera",
+        "hg": "Masthead, side box aur page Meera ko jaante hain"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "open",
+          "path": "/as/meera"
+        },
+        {
+          "expect": "address",
+          "is": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".who"
+          },
+          "is": "Meera Joshi"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Good morning, Meera Joshi"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Ward: Ghat"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved stories: 2"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "one-read",
+      "hidden": false,
+      "title": {
+        "en": "One request reads the store once",
+        "hg": "Ek request store ko ek hi baar padhti hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/meera",
+          "save": {
+            "meera": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/",
+          "headers": {
+            "cookie": "{{meera}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Meera Joshi",
+          "say": {
+            "en": "The page must greet Meera Joshi here, and it does not.",
+            "hg": "Yahan page me Meera Joshi ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "session store: read",
+          "times": 1,
+          "say": {
+            "en": "One request for / must read the session store once. Look at the log.",
+            "hg": "/ ki ek request me session store ek hi baar padha jaana chahiye. Log dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "signed-out",
+      "hidden": false,
+      "title": {
+        "en": "Without a session nobody is named",
+        "hg": "Session ke bina kisi ka naam nahi"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".who"
+          },
+          "is": "Not signed in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Good morning, Nadipur"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "lacks": "Meera Joshi"
+        },
+        {
+          "do": "request",
+          "path": "/",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Not signed in",
+          "say": {
+            "en": "Here the masthead must say Not signed in.",
+            "hg": "Yahan masthead me Not signed in hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-page",
+      "hidden": false,
+      "title": {
+        "en": "The page of saved stories reads once too",
+        "hg": "Saved stories ka page bhi ek hi baar padhta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/irfan",
+          "save": {
+            "irfan": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/saved",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Three new books in the reading room",
+          "say": {
+            "en": "/saved does not show the saved story of Irfan.",
+            "hg": "/saved par Irfan ki saved story nahi dikhti."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "session store: read",
+          "times": 1,
+          "say": {
+            "en": "One request for /saved must read the session store once. Look at the log.",
+            "hg": "/saved ki ek request me session store ek hi baar padha jaana chahiye. Log dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-after-another",
+      "hidden": true,
+      "title": {
+        "en": "Meera, then Irfan, then nobody",
+        "hg": "Pehle Meera, phir Irfan, phir koi nahi"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/meera",
+          "save": {
+            "meera": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/as/irfan",
+          "save": {
+            "irfan": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/",
+          "headers": {
+            "cookie": "{{meera}}"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Meera Joshi",
+          "say": {
+            "en": "The page must greet Meera Joshi here, and it does not.",
+            "hg": "Yahan page me Meera Joshi ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Irfan Shaikh",
+          "say": {
+            "en": "The page of Meera Joshi also holds the name Irfan Shaikh.",
+            "hg": "Meera Joshi ke page me Irfan Shaikh ka naam bhi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Irfan Shaikh",
+          "say": {
+            "en": "The page must greet Irfan Shaikh here, and it does not.",
+            "hg": "Yahan page me Irfan Shaikh ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Meera Joshi",
+          "say": {
+            "en": "The page of Irfan Shaikh also holds the name Meera Joshi.",
+            "hg": "Irfan Shaikh ke page me Meera Joshi ka naam bhi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Nadipur",
+          "say": {
+            "en": "The page must greet Nadipur here, and it does not.",
+            "hg": "Yahan page me Nadipur ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Meera Joshi",
+          "say": {
+            "en": "The page of Nadipur also holds the name Meera Joshi.",
+            "hg": "Nadipur ke page me Meera Joshi ka naam bhi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Two people at the same moment each see their own name",
+        "hg": "Ek hi pal me do log, dono ko apna hi naam dikhta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/meera",
+          "save": {
+            "meera": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/as/irfan",
+          "save": {
+            "irfan": "header:set-cookie"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/",
+              "headers": {
+                "cookie": "{{meera}}"
+              }
+            },
+            {
+              "path": "/",
+              "headers": {
+                "cookie": "{{irfan}}"
+              }
+            },
+            {
+              "path": "/",
+              "headers": {
+                "cookie": "{{meera}}"
+              }
+            },
+            {
+              "path": "/",
+              "headers": {
+                "cookie": "{{irfan}}"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Meera Joshi",
+          "of": 0,
+          "say": {
+            "en": "The page must greet Meera Joshi here, and it does not.",
+            "hg": "Yahan page me Meera Joshi ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Irfan Shaikh",
+          "of": 0,
+          "say": {
+            "en": "The page of Meera Joshi also holds the name Irfan Shaikh.",
+            "hg": "Meera Joshi ke page me Irfan Shaikh ka naam bhi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Irfan Shaikh",
+          "of": 1,
+          "say": {
+            "en": "The page must greet Irfan Shaikh here, and it does not.",
+            "hg": "Yahan page me Irfan Shaikh ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Meera Joshi",
+          "of": 1,
+          "say": {
+            "en": "The page of Irfan Shaikh also holds the name Meera Joshi.",
+            "hg": "Irfan Shaikh ke page me Meera Joshi ka naam bhi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Meera Joshi",
+          "of": 2,
+          "say": {
+            "en": "The page must greet Meera Joshi here, and it does not.",
+            "hg": "Yahan page me Meera Joshi ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Irfan Shaikh",
+          "of": 2,
+          "say": {
+            "en": "The page of Meera Joshi also holds the name Irfan Shaikh.",
+            "hg": "Meera Joshi ke page me Irfan Shaikh ka naam bhi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Irfan Shaikh",
+          "of": 3,
+          "say": {
+            "en": "The page must greet Irfan Shaikh here, and it does not.",
+            "hg": "Yahan page me Irfan Shaikh ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Meera Joshi",
+          "of": 3,
+          "say": {
+            "en": "The page of Irfan Shaikh also holds the name Meera Joshi.",
+            "hg": "Irfan Shaikh ke page me Meera Joshi ka naam bhi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "session-ended",
+      "hidden": true,
+      "title": {
+        "en": "A session that has ended names nobody, on the very next request",
+        "hg": "Khatam ho chuka session agli hi request par kisi ka naam nahi dikhata"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/meera",
+          "save": {
+            "meera": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/",
+          "headers": {
+            "cookie": "{{meera}}"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Good morning, Meera Joshi",
+          "say": {
+            "en": "The page must greet Meera Joshi here, and it does not.",
+            "hg": "Yahan page me Meera Joshi ka naam hona chahiye, par nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/end-sessions"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/",
+          "headers": {
+            "cookie": "{{meera}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "Meera Joshi",
+          "say": {
+            "en": "The session has ended, but the page still shows the name.",
+            "hg": "Session khatam ho gaya, phir bhi page naam dikhata hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Not signed in",
+          "say": {
+            "en": "Here the masthead must say Not signed in.",
+            "hg": "Yahan masthead me Not signed in hona chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "First write the function so that all three places show the right name. Then count the lines in the log for one request.",
+    "The answer must be remembered for as long as one page is being drawn, and for nobody else. A variable in the file lives as long as the server and belongs to every visitor.",
+    "React has a function called cache. Wrap the whole function in it once, at the top of the file, and export the result. Inside: cookies(), readSession, findUser, and null when one of them finds nothing."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-next-press-desk-door",
+    "web-next-back-to-the-story"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Masthead me naam",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle function aise likho ki teeno jagah sahi naam dikhe. Phir ek request ke liye log ki lines gino.",
+        "Jawab sirf tab tak yaad rehna chahiye jab tak ek page draw ho raha hai, aur kisi aur ke liye nahi. File ka variable tab tak rehta hai jab tak server chalta hai, aur wo har visitor ka hota hai.",
+        "React me cache naam ka ek function hai. File ke upar ek hi baar poore function ko usme lapeto aur result export karo. Andar: cookies(), readSession, findUser, aur inme se kisi ko kuch na mile to null."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,852 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-station-announcer-desk",
+  "version": 1,
+  "title": "The announcer's desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "hooks"
+    ],
+    "patterns": [
+      "custom-hooks",
+      "stable-functions",
+      "use-callback",
+      "functional-update"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, contract, checks and editorial; the public idea of a hook whose functions keep their identity is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Hooks of your own",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Get the queue right first, then look at the panel while you type in the field. What does each letter do to the functions that your hook gives back?",
+    "React can give you the same function at each draw. That is safe only when the function reads nothing that belongs to one draw, so let React hand it the queue.",
+    "Keep the playing text and the waiting ones in one state. Each function gives the setter a function from the newest state to the next, and gives the same state back when nothing waits."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "control-line.ts",
+        "content": {
+          "$file": "start/control-line.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "announcer-desk.tsx",
+        "content": {
+          "$file": "start/announcer-desk.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "use-queue.ts",
+        "content": {
+          "$file": "start/use-queue.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "use-queue.ts",
+      "content": {
+        "$file": "reference/use-queue.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "new-functions-each-draw",
+      "why": "The queue is right, but the functions are new at each draw, so the desk joins the line again and again.",
+      "files": [
+        {
+          "path": "use-queue.ts",
+          "content": {
+            "$file": "wrong/new-functions-each-draw/use-queue.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-queue-for-ever",
+      "why": "The functions stay the same and remember the empty queue of the first draw, so each new text throws the others out.",
+      "files": [
+        {
+          "path": "use-queue.ts",
+          "content": {
+            "$file": "wrong/first-queue-for-ever/use-queue.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-last-of-three",
+      "why": "The functions read a ref that is filled only after a draw, so of several calls in one click only the last one counts.",
+      "files": [
+        {
+          "path": "use-queue.ts",
+          "content": {
+            "$file": "wrong/only-the-last-of-three/use-queue.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "silence-from-an-empty-queue",
+      "why": "Playing next with nothing waiting takes the text off the loudspeaker.",
+      "files": [
+        {
+          "path": "use-queue.ts",
+          "content": {
+            "$file": "wrong/silence-from-an-empty-queue/use-queue.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Two wait, the first one plays",
+        "hg": "Do ruke hain, pehla bajta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Nothing yet"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#joined"
+          },
+          "is": "Joined 1 time",
+          "say": {
+            "en": "The desk may join the line only once, so its three functions must stay the same at each draw.",
+            "hg": "Desk line ko ek hi baar join kare, isliye uske teeno functions har draw me wahi rehne chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New announcement"
+          },
+          "text": "Tea stall is open",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Tea stall is open"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send one"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Tea stall is open",
+            "Katni local, platform 1"
+          ],
+          "say": {
+            "en": "The control room's announcement stands behind the one that waits already.",
+            "hg": "Control room ka announcement us ke peeche aata hai jo pehle se ruka hai."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Tea stall is open"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Katni local, platform 1"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#joined"
+          },
+          "is": "Joined 1 time",
+          "say": {
+            "en": "The desk may join the line only once, so its three functions must stay the same at each draw.",
+            "hg": "Desk line ko ek hi baar join kare, isliye uske teeno functions har draw me wahi rehne chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "joined-once",
+      "hidden": false,
+      "title": {
+        "en": "The desk joins the line once",
+        "hg": "Desk line ko ek baar join karta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "New announcement"
+          },
+          "text": "Mind the gap"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#joined"
+          },
+          "is": "Joined 1 time",
+          "say": {
+            "en": "The desk may join the line only once, so its three functions must stay the same at each draw.",
+            "hg": "Desk line ko ek hi baar join kare, isliye uske teeno functions har draw me wahi rehne chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Mind the gap"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Mind the gap"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Clear the queue"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#joined"
+          },
+          "is": "Joined 1 time",
+          "say": {
+            "en": "The desk may join the line only once, so its three functions must stay the same at each draw.",
+            "hg": "Desk line ko ek hi baar join kare, isliye uske teeno functions har draw me wahi rehne chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "in-turn",
+      "hidden": false,
+      "title": {
+        "en": "First come, first heard",
+        "hg": "Jo pehle aaya wo pehle bajta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send one"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Katni local, platform 1"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New announcement"
+          },
+          "text": "Water on platform 2",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Katni local, platform 1",
+            "Water on platform 2"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Katni local, platform 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Water on platform 2"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#waiting li"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New announcement"
+          },
+          "text": "Last train has left",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Clear the queue"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#waiting li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Water on platform 2",
+          "say": {
+            "en": "Clearing the queue leaves the loudspeaker as it is.",
+            "hg": "Queue khaali karne se loudspeaker waisa hi rehta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Three calls in one click",
+        "hg": "Ek click me teen calls"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send one"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Katni local, platform 1"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send three at once"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Katni local, platform 1",
+            "Goods train, stand back",
+            "Satna fast, platform 2",
+            "Lost umbrella, ticket window"
+          ],
+          "say": {
+            "en": "Three announcements come in one click, and all three count.",
+            "hg": "Ek click me teen announcements aate hain, aur teeno ginti hain."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next, twice"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Goods train, stand back",
+          "say": {
+            "en": "Play next twice in one click: the second one is on the loudspeaker now.",
+            "hg": "Ek click me do baar play next: ab doosra loudspeaker par hai."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Satna fast, platform 2",
+            "Lost umbrella, ticket window"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#joined"
+          },
+          "is": "Joined 1 time",
+          "say": {
+            "en": "The desk may join the line only once, so its three functions must stay the same at each draw.",
+            "hg": "Desk line ko ek hi baar join kare, isliye uske teeno functions har draw me wahi rehne chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-waits",
+      "hidden": true,
+      "title": {
+        "en": "Play next with nothing waiting",
+        "hg": "Kuch ruka na ho tab play next"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Nothing yet"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send one"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Katni local, platform 1"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next, twice"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Katni local, platform 1",
+          "say": {
+            "en": "Only one was waiting. The second call finds nothing and changes nothing.",
+            "hg": "Ek hi ruka tha. Doosri call ko kuch nahi milta aur wo kuch nahi badalti."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#waiting li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Katni local, platform 1",
+          "say": {
+            "en": "Nothing waits, so the text on the loudspeaker stays.",
+            "hg": "Kuch ruka nahi hai, isliye loudspeaker ka text wahi rehta hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New announcement"
+          },
+          "text": "Gate closes at ten",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Gate closes at ten"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Gate closes at ten"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "line-knows-the-newest",
+      "hidden": true,
+      "title": {
+        "en": "The line works on the newest queue",
+        "hg": "Line sabse nayi queue par kaam karti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send three at once"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Goods train, stand back",
+            "Satna fast, platform 2",
+            "Lost umbrella, ticket window"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drop the queue"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#waiting li"
+          },
+          "is": 0,
+          "say": {
+            "en": "The control room drops all that waits.",
+            "hg": "Control room jo bhi ruka hai sab hata deta hai."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Nothing yet"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New announcement"
+          },
+          "text": "Rain, take care",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New announcement"
+          },
+          "text": "Rain, take care",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send one"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Rain, take care",
+            "Rain, take care",
+            "Katni local, platform 1"
+          ],
+          "say": {
+            "en": "The same text twice is two announcements.",
+            "hg": "Wahi text do baar matlab do announcements."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Play next, twice"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#playing"
+          },
+          "is": "Rain, take care"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#waiting li"
+          },
+          "are": [
+            "Katni local, platform 1"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#joined"
+          },
+          "is": "Joined 1 time",
+          "say": {
+            "en": "The desk may join the line only once, so its three functions must stay the same at each draw.",
+            "hg": "Desk line ko ek hi baar join kare, isliye uske teeno functions har draw me wahi rehne chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A function of your hook stands in the list of someone's effect. How does it stay the same and still work on the newest state?",
+    "back": "`useCallback` with an empty list, and inside it a setter that gets a function of the newest state. Or a reducer, as its `dispatch` never changes."
+  },
+  "related": [
+    "web-school-report-remarks",
+    "web-terrace-pump-switches",
+    "web-ward-office-messages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Announcer ki desk",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle queue sahi karo, phir field me likhte hue panel dekho. Har letter un functions ke saath kya karta hai jo tumhara hook deta hai?",
+        "React tumhe har draw me wahi function de sakta hai. Ye tabhi safe hai jab function kisi ek draw ki cheez na padhe, isliye queue use React se hi milne do.",
+        "Baj raha text aur ruke hue texts ek hi state me rakho. Har function setter ko ek function de jo sabse nayi state se agli banaye, aur kuch ruka na ho to wahi state lauta de."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Tumhare hook ka function kisi ke effect ki list me hai. Wo wahi rahe aur phir bhi sabse nayi state par kaam kare, kaise?",
+        "back": "Khaali list wala `useCallback`, aur andar setter jise sabse nayi state ka function mile. Ya reducer, kyunki uska `dispatch` kabhi nahi badalta."
+      }
+    }
+  }
+}

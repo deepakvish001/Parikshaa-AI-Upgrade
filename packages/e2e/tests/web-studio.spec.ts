@@ -109,6 +109,22 @@ test("the files are with the account: another device opens them", async ({ brows
   await context.close();
 });
 
+test("no name turns the pen's blue under the pointer: a file's, or a tab's of the problem", async ({ page }) => {
+  await open(page);
+  await expect(editor(page).first()).toBeVisible();
+  const blue = await page.evaluate(() => {
+    const at = document.createElement("i");
+    at.style.color = "var(--pen)";
+    document.body.append(at);
+    return getComputedStyle(at).color;
+  });
+  for (const one of [...(await page.locator(".sto-file-open").all()), ...(await page.locator(".lw-tab").all())]) {
+    await one.hover();
+    await page.waitForTimeout(250);
+    expect(await one.evaluate((e) => getComputedStyle(e).backgroundColor), await one.innerText()).not.toBe(blue);
+  }
+});
+
 test("a loop that never ends does not take Studio with it, and the page cannot reach ours", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page);
@@ -136,11 +152,7 @@ test("the preview marks a used field for :user-invalid as the judge does, and he
     page,
     `<!doctype html><html lang="en"><head><title>x</title><style>input { color: rgb(1, 1, 1) } input:user-invalid { color: rgb(200, 0, 0) } input:user-valid { color: rgb(0, 120, 0) }</style></head>
 <body><form><input id="a" required><input id="b" required value="ok"><button>Send</button><button type="reset">Clear</button></form><p id="n">0</p>
-<input id="slide" type="range" min="0" max="10" value="5" tabindex="-1"><p id="said"></p><select id="pick" tabindex="-1"><option>a</option><option disabled>b</option><option>c</option></select>
-<input id="word" maxlength="5" tabindex="-1"><input id="num" type="number" value="7" tabindex="-1"><form id="f"><input id="code" minlength="4" tabindex="-1"></form><button form="f" tabindex="-1">Go</button><p id="sent"></p>
-<form><input id="one" tabindex="-1"><input tabindex="-1"></form>
-<script>slide.addEventListener("input", () => { said.textContent = "slide:" + slide.value; }); f.addEventListener("submit", (e) => { e.preventDefault(); sent.textContent = code.value; });
-document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); n.textContent = Number(n.textContent) + 1; });</script></body></html>`,
+<script>document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); n.textContent = Number(n.textContent) + 1; });</script></body></html>`,
   );
   const inside = page.frameLocator("iframe[sandbox]").first();
   const [a, b] = [inside.locator("#a"), inside.locator("#b")];
@@ -166,7 +178,7 @@ for (const [name, width, height] of [["a laptop", 1440, 900], ["a phone", 360, 7
       title: { en: "Follows the width", hg: "Chaudai ke saath" },
       width: 1100,
       height: 700,
-      steps: [{ expect: "text", on: { css: "#w" }, is: "wide" }, { do: "resize", width: 400 }, { expect: "text", on: { css: "#w" }, is: "narrow" }, { do: "resize", width: 1000 }, { expect: "text", on: { css: "#w" }, is: "wide" }, { expect: "text", on: { css: "#f" }, is: "30 frames" }],
+      steps: [{ expect: "text", on: { css: "#w" }, is: "wide" }, { do: "resize", width: 400 }, { expect: "text", on: { css: "#w" }, is: "narrow" }, { do: "resize", width: 1000 }, { expect: "text", on: { css: "#w" }, is: "wide" }, { expect: "text", on: { css: "#f" }, is: "8 frames" }],
     };
     await page.route((url) => url.pathname === `/api/practice/${web.site}/problems/${FORM}`, async (route) => {
       const response = await route.fetch();
@@ -181,7 +193,7 @@ for (const [name, width, height] of [["a laptop", 1440, 900], ["a phone", 360, 7
       page,
       `<!doctype html><html lang="en"><head><title>x</title></head><body><p id="w"></p><p id="f"></p><script>
 const q = matchMedia("(max-width: 600px)"); const say = () => { w.textContent = q.matches ? "narrow" : "wide"; }; say(); q.addEventListener("change", say);
-let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 30) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 8) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
 </script></body></html>`,
     );
     await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -199,8 +211,14 @@ test("Run does as the judge where a script's hand is not a real one: double clic
   const checks = [
     step("one sending for a double click", { do: "dblclick", on: { role: "button", name: "Order" } }, text("#n", "1")),
     step("Tab by number, then one radio of a group", { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#second" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#order" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#r2" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#kept" } }),
+    step("Tab stops at a link that shows itself only with the focus", { do: "focus", on: { css: "#kept" } }, { do: "press", key: "Tab" }, { do: "press", key: "Tab" }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#shy" } }, { expect: "style", on: { css: "#shy" }, prop: "opacity", is: "1" }),
     step("a link stopped by returning false", { do: "click", on: { css: "#kept" } }, { expect: "stays" }, text("#n", "0")),
     step("a link to a page of the project", { do: "click", on: { css: "#two" } }, text("h1", "Two"), { expect: "count", on: { css: "form" }, is: 0 }),
+    step("what a page keeps, and the end of its address, go with a link", { do: "click", on: { css: "#keep" } }, { do: "click", on: { css: "#two" } }, text("#kept2", "a/b//"), { do: "click", on: { css: "#back" } }, text("#kept2", "a/b/?q=1/#day=3")),
+    step("a link to a place on the same page stays", { do: "click", on: { css: "#here" } }, text("#kept2", "///#n,changed"), { expect: "stays" }),
+    step("Tab goes on from where the focus was: not a stop itself, hidden, taken away", { do: "click", on: { css: "#aim" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#go" } }, { do: "press", key: "Enter" }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#after" } }),
+    step("a click is for what stands there", { do: "click", on: { css: "#still" } }, text("#hit", "SECTION"), { do: "click", on: { css: "#icon" } }, text("#hit", "B")),
+    step("Escape twice in a row closes a dialog that says no, and with no answer", { do: "click", on: { css: "#ask" } }, { do: "click", on: { css: "#yes" } }, { do: "click", on: { css: "#ask" } }, { do: "press", key: "Escape" }, { expect: "count", on: { css: "dialog[open]" }, is: 1 }, { do: "press", key: "Escape" }, { expect: "count", on: { css: "dialog[open]" }, is: 0 }, text("#said2", "yes|"), { do: "click", on: { css: "#ask" } }, { do: "click", on: { css: "#yes" } }, { do: "click", on: { css: "#ask" } }, { do: "click", on: { css: "#none" } }, text("#said2", "yes||yes|yes")),
     step("a link out leaves the page", { do: "click", on: { css: "#out" } }, { do: "wait", ms: 400 }, { expect: "count", on: { css: "form" }, is: 0 }),
     step(
       "keys do in a control what they do by themselves",
@@ -209,17 +227,25 @@ test("Run does as the judge where a script's hand is not a real one: double clic
       { do: "press", key: "ArrowDown", on: { css: "#pick" } }, { expect: "value", on: { css: "#pick" }, is: "c" },
       { do: "type", on: { css: "#word" }, text: "abcdefg" }, { expect: "value", on: { css: "#word" }, is: "abcde" }, { do: "press", key: "Backspace" }, { expect: "value", on: { css: "#word" }, is: "abcd" },
       { do: "type", on: { css: "#num" }, text: "2.5", clear: true }, { expect: "value", on: { css: "#num" }, is: "2.5" }, { do: "press", key: "ArrowUp" }, { expect: "value", on: { css: "#num" }, is: "3" },
+      { do: "type", on: { css: "#num" }, text: "-3", clear: true }, { expect: "value", on: { css: "#num" }, is: "-3" },
     ),
     step("minlength holds what is typed; Enter finds a button outside its form", { do: "type", on: { css: "#code" }, text: "ab" }, { do: "press", key: "Enter" }, text("#sent", ""), { do: "type", on: { css: "#code" }, text: "cd" }, { do: "press", key: "Enter" }, text("#sent", "abcd")),
     step("Enter in a form of two fields and no button sends nothing", { do: "type", on: { css: "#one" }, text: "x" }, { do: "press", key: "Enter" }, { expect: "stays" }),
     step("no ring for a pointer", { do: "click", on: { css: "#order" } }, { expect: "style", on: { css: "#order" }, prop: "outline-style", is: "none" }),
   ];
   const files = {
-    "index.html": `<!doctype html><html lang="en"><head><title>x</title><style>button { outline: none } button:focus-visible { outline: 3px solid }</style></head><body>
+    "index.html": `<!doctype html><html lang="en"><head><title>x</title><style>button { outline: none } button:focus-visible { outline: 3px solid } #shy { opacity: 0 } #shy:focus { opacity: 1 }</style></head><body>
 <form><button id="order">Order</button></form><p id="n">0</p><input type="radio" name="r" id="r1"><input type="radio" name="r" id="r2" checked>
-<a id="kept" href="gone.html" onclick="return false">Kept</a><button id="second" tabindex="2">Second</button><a id="two" href="two.html">Two</a><a id="out" href="https://x.example/">Out</a>
-<script>document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); order.disabled = n.textContent = Number(n.textContent) + 1; setTimeout(() => (order.disabled = false), 50); });</script></body></html>`,
-    "two.html": `<!doctype html><html lang="en"><head><title>2</title></head><body><h1>Two</h1></body></html>`,
+<a id="kept" href="gone.html" onclick="return false">Kept</a><button id="second" tabindex="2">Second</button><a id="two" href="two.html">Two</a><a id="out" href="https://x.example/">Out</a><a id="shy" href="#n">Shy</a><button id="keep" tabindex="-1" onclick="localStorage.a='a';sessionStorage.b='b'">Keep</button><a id="here" tabindex="-1" href="index.html#n">Here</a><section id="box"><button id="aim" tabindex="-1">Aim</button><button id="go" tabindex="-1" onclick="this.remove()">Go</button><button id="after" tabindex="-1">After</button><button id="still" inert tabindex="-1">Still</button><button id="icon" tabindex="-1"><b style="display:block">I</b></button></section><p id="hit"></p>
+<button id="ask" tabindex="-1" onclick="dlg.showModal()">Ask</button><dialog id="dlg"><form method="dialog"><button id="yes" value="yes">Yes</button><button id="none">None</button></form></dialog><p id="said2"></p>
+<script>aim.onclick = () => { go.tabIndex = after.tabIndex = 0; go.before(aim); }; box.addEventListener("click", (e) => (hit.textContent = e.target.tagName)); const all = []; dlg.addEventListener("cancel", (e) => e.preventDefault()); dlg.addEventListener("close", () => { all.push(dlg.returnValue); said2.textContent = all.join("|"); });</script>
+<p id="kept2"></p><script>const say = () => (kept2.textContent = [localStorage.a ?? "", sessionStorage.getItem("b") ?? "", location.search, location.hash].join("/")); say(); addEventListener("hashchange", () => (kept2.textContent = say() + ",changed"));</script>
+<input id="slide" type="range" min="0" max="10" value="5" tabindex="-1"><p id="said"></p><select id="pick" tabindex="-1"><option>a</option><option disabled>b</option><option>c</option></select>
+<input id="word" maxlength="5" tabindex="-1"><input id="num" type="number" value="7" tabindex="-1"><form id="f"><input id="code" minlength="4" tabindex="-1"></form><button form="f" tabindex="-1">Go</button><p id="sent"></p>
+<form><input id="one" tabindex="-1"><input tabindex="-1"></form>
+<script>slide.addEventListener("input", () => { said.textContent = "slide:" + slide.value; }); f.addEventListener("submit", (e) => { e.preventDefault(); sent.textContent = code.value; });
+document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); order.disabled = n.textContent = Number(n.textContent) + 1; setTimeout(() => (order.disabled = false), 50); });</script></body></html>`,
+    "two.html": `<!doctype html><html lang="en"><head><title>2</title></head><body><h1>Two</h1><a id="back" href="index.html?q=1#day=3">Back</a><p id="kept2"></p><script>kept2.textContent = [localStorage.a ?? "", sessionStorage.b ?? "", location.search, location.hash].join("/")</script></body></html>`,
   };
   const path = `/api/practice/${web.site}/problems/${FORM}`;
   await page.route((url) => url.pathname === path, async (route) => {
@@ -238,6 +264,28 @@ test("Run does as the judge where a script's hand is not a real one: double clic
   // And the judge itself says the same of the same page.
   const judged = await webJudge(chromiumPath)({ language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: String(i), input: JSON.stringify(c), expected: "" })) }, { workRoot: await mkdtemp(join(tmpdir(), "web-same-")), slot: null });
   expect(judged.compiled && judged.tests.map((t) => t.stdout)).toEqual(checks.map(() => ""));
+});
+
+test("a key reaches React's onChange in Run", async ({ page }) => {
+  const steps = [{ do: "type", on: { css: "input" }, text: "12" }, { expect: "text", on: { css: "p" }, is: "12" }, { do: "press", key: "Backspace" }, { expect: "text", on: { css: "p" }, is: "1" }, { do: "press", key: "7" }, { expect: "text", on: { css: "p" }, is: "17" }, { expect: "value", on: { css: "input" }, is: "17" }];
+  const files = [
+    { path: "index.html", content: `<!doctype html><html lang="en"><head><title>x</title></head><body><div id="root"></div><script type="module" src="main.jsx"></script></body></html>` },
+    { path: "main.jsx", content: `import { useState } from "react";\nimport { createRoot } from "react-dom/client";\nfunction App() { const [v, set] = useState(""); return <><input aria-label="n" value={v} onChange={(e) => set(e.target.value)} /><p>{v}</p></>; }\ncreateRoot(document.getElementById("root")).render(<App />);\n` },
+  ];
+  const path = `/api/practice/${web.site}/problems/${FORM}`;
+  await page.route((url) => url.pathname === path, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { question: { samples: unknown[]; starters: Record<string, string> } };
+    body.question.samples = [{ input: JSON.stringify({ title: { en: "Keys", hg: "Keys" }, steps }), output: "", explanation: null }];
+    body.question.starters["web"] = JSON.stringify({ entry: "index.html", allowNew: true, files });
+    await route.fulfill({ response, json: body });
+  });
+  await page.route((url) => url.pathname === `${path}/draft`, (route) => route.fulfill({ json: { source: null, updatedAt: null } }));
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".sto-sum")).toContainText(/checks pass|Every check/, { timeout: 60_000 });
+  expect(await page.locator(".sto-checks .sto-failed").allInnerTexts()).toEqual([]);
 });
 
 test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page, context }) => {

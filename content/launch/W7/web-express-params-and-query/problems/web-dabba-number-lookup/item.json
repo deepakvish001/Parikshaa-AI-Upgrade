@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-dabba-number-lookup",
+  "version": 1,
+  "title": "Who has dabba 27?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "routes",
+      "status-codes"
+    ],
+    "patterns": [
+      "route-params",
+      "input-validation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of telling a malformed id (400) from an unknown one (404) is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Params and query",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The route has one refusal and needs two. Which question must be asked first: does a dabba have this number, or is it a number at all?",
+    "Try `Number(\"1e1\")` and `Number(\"0x5\")`. The rule is about how the number is written, so look at the text itself, before you turn it into a number.",
+    "A regular expression that allows digits alone, from the start of the text to its end, decides about 400. After it, `Number` is safe, and the old search with its 404 can stay."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "dabbas.js",
+        "content": {
+          "$file": "start/dabbas.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "number-will-do",
+      "why": "Refuses only what `Number` cannot read, so `1e1` opens dabba 10 and `2.5` counts as typed well.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/number-will-do/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "parse-int",
+      "why": "`parseInt` stops at the first letter, so `12a` shows dabba 12.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/parse-int/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-nothing",
+      "why": "Takes 0 for a missing number, so a number typed well gets 400.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-is-nothing/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "text-against-text",
+      "why": "Compares the texts, so `027` does not find dabba 27.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/text-against-text/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-dabba",
+      "hidden": false,
+      "title": {
+        "en": "Dabba 27",
+        "hg": "Dabba 27"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/dabbas/27"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 27,
+            "tiers": 4,
+            "with": "Lata Pawar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-has-it",
+      "hidden": false,
+      "title": {
+        "en": "Typed well, but no dabba has it",
+        "hg": "Theek type kiya, par ye number kisi dabbe ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/dabbas/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such dabba"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-letter-in-it",
+      "hidden": false,
+      "title": {
+        "en": "A letter in the number",
+        "hg": "Number me ek letter"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/dabbas/12a"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "12a is not written with digits alone, so GET /dabbas/12a should get status 400.",
+            "hg": "12a sirf digits se nahi likha, isliye GET /dabbas/12a ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.with",
+          "is": "Imran Shaikh"
+        }
+      ]
+    },
+    {
+      "id": "other-signs",
+      "hidden": true,
+      "title": {
+        "en": "Points, minus signs, spaces and other ways to write a number",
+        "hg": "Point, minus, space, aur number likhne ke doosre tareeke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/dabbas/2.5"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "2.5 is not written with digits alone, so GET /dabbas/2.5 should get status 400.",
+            "hg": "2.5 sirf digits se nahi likha, isliye GET /dabbas/2.5 ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/-3"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "-3 is not written with digits alone, so GET /dabbas/-3 should get status 400.",
+            "hg": "-3 sirf digits se nahi likha, isliye GET /dabbas/-3 ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/1e1"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "1e1 is not written with digits alone, so GET /dabbas/1e1 should get status 400.",
+            "hg": "1e1 sirf digits se nahi likha, isliye GET /dabbas/1e1 ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/0x5"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "0x5 is not written with digits alone, so GET /dabbas/0x5 should get status 400.",
+            "hg": "0x5 sirf digits se nahi likha, isliye GET /dabbas/0x5 ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/a12"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "a12 is not written with digits alone, so GET /dabbas/a12 should get status 400.",
+            "hg": "a12 sirf digits se nahi likha, isliye GET /dabbas/a12 ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/%2027"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A space and 27 is not written with digits alone, so GET /dabbas/%2027 should get status 400.",
+            "hg": "A space and 27 sirf digits se nahi likha, isliye GET /dabbas/%2027 ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/lid"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "lid is not written with digits alone, so GET /dabbas/lid should get status 400.",
+            "hg": "lid sirf digits se nahi likha, isliye GET /dabbas/lid ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/10"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.with",
+          "is": "Kitchen shelf"
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/0"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such dabba"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-dabbas",
+      "hidden": true,
+      "title": {
+        "en": "Other dabbas, and zeros in front",
+        "hg": "Doosre dabbe, aur aage lage zero"
+      },
+      "files": {
+        "dabbas.js": "export const dabbas = [\n  { number: 301, tiers: 2, with: \"Farida Khan\" },\n  { number: 8, tiers: 3, with: \"Suresh Nair\" },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/dabbas/301"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 301,
+            "tiers": 2,
+            "with": "Farida Khan"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/008"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 8,
+            "tiers": 3,
+            "with": "Suresh Nair"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/27"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such dabba"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas/8th"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "8th is not written with digits alone, so GET /dabbas/8th should get status 400.",
+            "hg": "8th sirf digits se nahi likha, isliye GET /dabbas/8th ka status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A dabba number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dabbas"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].number",
+          "is": [
+            301,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dabba 27 kiske paas hai?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Route ek hi wajah se mana karta hai, chahiye do. Pehle kaun sa sawaal poochhna hai: ye number kisi dabbe ka hai, ya ye number hai bhi?",
+        "`Number(\"1e1\")` aur `Number(\"0x5\")` chala kar dekho. Rule is baare me hai ki number likha kaise gaya, isliye number banane se pehle text ko hi dekho.",
+        "Aisa regular expression jo text ke shuru se aakhir tak sirf digits maane, 400 ka faisla karta hai. Uske baad `Number` safe hai, aur purani khoj apne 404 ke saath waisi hi reh sakti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

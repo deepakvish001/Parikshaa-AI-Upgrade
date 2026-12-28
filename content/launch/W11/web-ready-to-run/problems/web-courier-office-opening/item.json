@@ -1,0 +1,623 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-courier-office-opening",
+  "version": 1,
+  "title": "Opening day in Ratnagiri",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "node",
+      "deploy"
+    ],
+    "patterns": [
+      "uncaught-error",
+      "graceful-stop"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; the common ideas of settings, readiness, JSON logs and an orderly end are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "A server ready for real people",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do it in the order in which the program lives: what it reads first, what it opens, what it answers, how it ends. After each part play one day and read what the server wrote.",
+    "Two parts of the statement end in the same way: the door, the requests, the store, the limit. Only the exit code differs. How many functions is that, and what should happen when it is called while it is already at work?",
+    "No try around a route can catch the radio, since it fails when the route has long returned. The process itself hears of such an error, once you listen for it. From then on nothing ends the program but you."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "opening.js",
+    "start": "node opening.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "radio.js",
+        "content": {
+          "$file": "start/radio.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "days.js",
+        "content": {
+          "$file": "start/days.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "opening.js",
+        "content": {
+          "$file": "start/opening.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "logs-and-carries-on",
+      "why": "Writes the fatal line and goes on working, as if nothing had happened.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/logs-and-carries-on/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves-at-once",
+      "why": "Ends on the spot after the fatal line: a customer is cut off and the store stays open.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/leaves-at-once/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-for-the-store",
+      "why": "Listens only when the store has come, so nobody can even ask /ready before that.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/waits-for-the-store/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-the-first-digits",
+      "why": "Reads numbers with parseInt, so 500ms counts as 500.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/reads-the-first-digits/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "monday",
+      "hidden": false,
+      "title": {
+        "en": "Monday: an ordinary day, then SIGTERM",
+        "hg": "Monday: ek aam din, phir SIGTERM"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "monday"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "listened on the port: yes\n",
+          "say": {
+            "en": "Nobody listened on the port within three seconds.",
+            "hg": "Teen second me port par kisi ne sunna shuru nahi kiya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "GET /ready: 200 {\"ready\":true}\n"
+        },
+        {
+          "expect": "output",
+          "has": "POST /vans/3/call: 202 {\"called\":\"3\"}\n"
+        },
+        {
+          "expect": "output",
+          "has": "GET /parcels?phone=90000%2000417: 200 [{\"id\":\"R-1\",\"what\":\"a tin of cashews\"},{\"id\":\"R-3\",\"what\":\"a box of mangoes\"}]\n",
+          "say": {
+            "en": "A request was under way when the server began to stop, and it did not get its whole answer.",
+            "hg": "Server rukne laga tab ek request chal rahi thi, aur use poora jawab nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "late caller: turned away\n",
+          "say": {
+            "en": "Somebody came after the server had begun to stop, and was let in.",
+            "hg": "Server rukna shuru kar chuka tha, uske baad koi aaya aur use andar le liya gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "store: closed\n",
+          "say": {
+            "en": "The program ended, and the store was not closed to the end.",
+            "hg": "Program khatam ho gaya, aur store poora band nahi hua tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "exit code: 0\n",
+          "say": {
+            "en": "After SIGTERM everything could be finished, but the exit code is not 0.",
+            "hg": "SIGTERM ke baad sab poora ho sakta tha, par exit code 0 nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "secrets in the log: none\n",
+          "say": {
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
+          "say": {
+            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
+            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines for requests: 3\n",
+          "say": {
+            "en": "Three requests were answered, so there should be three lines with the message request.",
+            "hg": "Teen requests ka jawab gaya, isliye message request wali teen lines honi chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"GET\",\"/ready\",200]\n"
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"POST\",\"/vans/3/call\",202]\n"
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"GET\",\"/parcels\",200]\n"
+        }
+      ]
+    },
+    {
+      "id": "bad-radio",
+      "hidden": false,
+      "title": {
+        "en": "The radio fails while a customer waits",
+        "hg": "Customer intezaar me hai aur radio fail hota hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "bad-radio"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "listened on the port: yes\n",
+          "say": {
+            "en": "Nobody listened on the port within three seconds.",
+            "hg": "Teen second me port par kisi ne sunna shuru nahi kiya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines of level fatal: 1\n",
+          "say": {
+            "en": "There should be exactly one line of level fatal for this error.",
+            "hg": "Is error ki level fatal wali theek ek line honi chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "  uncaught: van 9: the battery is empty\n"
+        },
+        {
+          "expect": "output",
+          "has": "exit code: 1\n",
+          "say": {
+            "en": "After an error that nobody caught the server must end by itself, with exit code 1.",
+            "hg": "Aisa error jo kisi ne nahi pakda, uske baad server ko khud exit code 1 ke saath khatam hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "GET /parcels?phone=90000%2000652: 200 [{\"id\":\"R-2\",\"what\":\"two sarees\"}]\n",
+          "say": {
+            "en": "A request was under way when the server began to stop, and it did not get its whole answer.",
+            "hg": "Server rukne laga tab ek request chal rahi thi, aur use poora jawab nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "late caller: turned away\n",
+          "say": {
+            "en": "Somebody came after the server had begun to stop, and was let in.",
+            "hg": "Server rukna shuru kar chuka tha, uske baad koi aaya aur use andar le liya gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "store: closed\n",
+          "say": {
+            "en": "The program ended, and the store was not closed to the end.",
+            "hg": "Program khatam ho gaya, aur store poora band nahi hua tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "secrets in the log: none\n",
+          "say": {
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
+          "say": {
+            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
+            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad-settings",
+      "hidden": false,
+      "title": {
+        "en": "Two settings are wrong",
+        "hg": "Do settings galat hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "bad-settings"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "exit code: 1\n",
+          "say": {
+            "en": "With wrong settings the program must end at once with exit code 1.",
+            "hg": "Galat settings ke saath program ko turant exit code 1 se khatam hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines of level fatal: 1\n",
+          "say": {
+            "en": "Wrong settings are one line of level fatal, however many they are.",
+            "hg": "Galat settings kitni bhi hon, level fatal ki ek hi line hoti hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "  wrong settings: STOP_LIMIT_MS STORE_URL\n"
+        },
+        {
+          "expect": "output",
+          "has": "store: never opened\n",
+          "say": {
+            "en": "The store was opened, though the settings were wrong.",
+            "hg": "Settings galat thi, phir bhi store khola gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "secrets in the log: none\n",
+          "say": {
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
+          "say": {
+            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
+            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "store-and-radio",
+      "hidden": true,
+      "title": {
+        "en": "The store comes late and goes away again, then the radio fails in another way",
+        "hg": "Store der se aata hai aur phir chala jaata hai, phir radio doosri tarah fail hota hai"
+      },
+      "files": {
+        "days.js": "export const days = {\n  \"tuesday\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"  \"\n    },\n    \"steps\": [\n      \"store away\",\n      \"GET /ready\",\n      \"store there\",\n      \"GET /ready\",\n      \"store away\",\n      \"GET /ready\",\n      \"GET /bills?phone=90000%2000838\",\n      \"store there\",\n      \"GET /ready\",\n      \"begin GET /parcels?phone=90000%2000417\",\n      \"begin GET /parcels?phone=90000%2000652\",\n      \"POST /vans/13/call\"\n    ]\n  }\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "tuesday"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "listened on the port: yes\n",
+          "say": {
+            "en": "The store was not there yet, and nobody listened on the port.",
+            "hg": "Store abhi aaya nahi tha, aur port par koi sun nahi raha tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "--- tuesday\nlistened on the port: yes\nGET /ready: 503 {\"ready\":false}\nGET /ready: 200 {\"ready\":true}\n"
+        },
+        {
+          "expect": "output",
+          "has": "GET /ready: 200 {\"ready\":true}\nGET /ready: 503 {\"ready\":false}\n",
+          "say": {
+            "en": "The store went away again, but /ready did not say so with 503 and only {\"ready\": false}.",
+            "hg": "Store phir chala gaya, par /ready ne 503 aur sirf {\"ready\": false} se ye nahi bataya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "GET /bills?phone=90000%2000838: 404 "
+        },
+        {
+          "expect": "output",
+          "has": "GET /ready: 200 {\"ready\":true}\nGET /parcels?phone=90000%20"
+        },
+        {
+          "expect": "output",
+          "has": "lines of level fatal: 1\n",
+          "say": {
+            "en": "There should be exactly one line of level fatal for this error.",
+            "hg": "Is error ki level fatal wali theek ek line honi chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "  uncaught: van 13: only noise on the line\n"
+        },
+        {
+          "expect": "output",
+          "has": "exit code: 1\n",
+          "say": {
+            "en": "After an error that nobody caught the server must end by itself, with exit code 1.",
+            "hg": "Aisa error jo kisi ne nahi pakda, uske baad server ko khud exit code 1 ke saath khatam hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "GET /parcels?phone=90000%2000417: 200 [{\"id\":\"R-1\",\"what\":\"a tin of cashews\"},{\"id\":\"R-3\",\"what\":\"a box of mangoes\"}]\n",
+          "say": {
+            "en": "A request was under way when the server began to stop, and it did not get its whole answer.",
+            "hg": "Server rukne laga tab ek request chal rahi thi, aur use poora jawab nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "GET /parcels?phone=90000%2000652: 200 [{\"id\":\"R-2\",\"what\":\"two sarees\"}]\n",
+          "say": {
+            "en": "A request was under way when the server began to stop, and it did not get its whole answer.",
+            "hg": "Server rukne laga tab ek request chal rahi thi, aur use poora jawab nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "late caller: turned away\n",
+          "say": {
+            "en": "Somebody came after the server had begun to stop, and was let in.",
+            "hg": "Server rukna shuru kar chuka tha, uske baad koi aaya aur use andar le liya gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "store: closed\n",
+          "say": {
+            "en": "The program ended, and the store was not closed to the end.",
+            "hg": "Program khatam ho gaya, aur store poora band nahi hua tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "secrets in the log: none\n",
+          "say": {
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
+          "say": {
+            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
+            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines for requests: 8\n"
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"GET\",\"/ready\",503]\n"
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"GET\",\"/bills\",404]\n"
+        }
+      ]
+    },
+    {
+      "id": "stuck-and-wrong",
+      "hidden": true,
+      "title": {
+        "en": "A store that does not let go, and other settings that are wrong",
+        "hg": "Store jo chhodta hi nahi, aur kuch aur galat settings"
+      },
+      "files": {
+        "days.js": "export const days = {\n  \"saturday\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"100\"\n    },\n    \"steps\": [\n      \"store stuck\",\n      \"GET /ready\",\n      \"SIGTERM\"\n    ]\n  },\n  \"sunday\": {\n    \"settings\": {\n      \"PORT\": \"65536\",\n      \"STORE_URL\": \"   \",\n      \"STOP_LIMIT_MS\": \"500ms\"\n    },\n    \"steps\": []\n  }\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "--- saturday\nlistened on the port: yes\n",
+          "say": {
+            "en": "Nobody listened on the port within three seconds.",
+            "hg": "Teen second me port par kisi ne sunna shuru nahi kiya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "exit code: 1\nlines of level fatal: 0\n",
+          "say": {
+            "en": "The store never said that it was closed. After STOP_LIMIT_MS the program must end with exit code 1.",
+            "hg": "Store ne kabhi nahi kaha ki wo band ho gaya. STOP_LIMIT_MS ke baad program ko exit code 1 se khatam hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "exit code: 1\nlines of level fatal: 1\n",
+          "say": {
+            "en": "With wrong settings the program must end at once with exit code 1.",
+            "hg": "Galat settings ke saath program ko turant exit code 1 se khatam hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "  wrong settings: PORT STOP_LIMIT_MS STORE_URL\n",
+          "say": {
+            "en": "On sunday three settings are wrong, and not exactly these three are named.",
+            "hg": "Sunday ko teen settings galat hain, aur theek wahi teen naam nahi diye gaye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "store: never opened\n",
+          "say": {
+            "en": "The store was opened, though the settings were wrong.",
+            "hg": "Settings galat thi, phir bhi store khola gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "secrets in the log: none\n",
+          "times": 2,
+          "say": {
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
+          "times": 2,
+          "say": {
+            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
+            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-evening-closing-time",
+    "web-courier-desk-log",
+    "web-sorting-hub-status"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ratnagiri me opening ka din",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Usi order me karo jisme program jeeta hai: pehle kya padhta hai, kya kholta hai, kya jawab deta hai, kaise khatam hota hai. Har hisse ke baad ek din chalao aur padho ki server ne kya likha.",
+        "Statement ke do hisse ek hi tarah khatam hote hain: darwaza, requests, store, limit. Farak sirf exit code ka hai. To ye kitne functions hue, aur jab wo pehle se chal raha ho tab dobara call hone par kya ho?",
+        "Route ke aas-paas ka koi try radio ko pakad nahi sakta, kyunki wo tab fail hota hai jab route kab ka laut chuka. Aise error ki khabar khud process ko milti hai, agar aap sunein. Uske baad program ko aapke siva koi khatam nahi karta."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

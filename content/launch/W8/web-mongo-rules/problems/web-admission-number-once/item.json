@@ -1,0 +1,728 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-admission-number-once",
+  "version": 1,
+  "title": "One number, one student",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "unique-index",
+      "duplicate-key-error"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Unique, and other rules",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two clerks press Save at the same moment. Which part of the whole system sees both students, one after the other?",
+    "The database can keep a field free of doubles by itself. Ask it to at the start, for each of the two fields, and it will refuse the insert that breaks the rule.",
+    "A refused insert throws an error. Catch it, look at its `code` to see that it is about a double, and read the field from its `keyPattern`. Throw everything else again."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "students": [
+        {
+          "admissionNo": "2026/118",
+          "name": "Nandini Hegde",
+          "phone": "98450 00118"
+        },
+        {
+          "admissionNo": "2026/119",
+          "name": "Bilal Ansari",
+          "phone": "98450 00119"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "register.js",
+      "content": {
+        "$file": "reference/register.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-first",
+      "why": "Looks for the number and the phone, then saves: clerks of the same moment all find nothing.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/looks-first/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-rule-for-both",
+      "why": "One rule over the two fields together, so the same number with another phone gets in.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/one-rule-for-both/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-the-number",
+      "why": "Says `admissionNo` even when the phone was the one that is taken.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/always-the-number/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-error-is-taken",
+      "why": "Takes every error of the database for a double.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/every-error-is-taken/register.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "new-student",
+      "hidden": false,
+      "title": {
+        "en": "A new student is saved",
+        "hg": "Naya student save hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2026/120",
+            "name": "Rigzin Angmo",
+            "phone": "98450 00120"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "admissionNo": "2026/120",
+            "name": "Rigzin Angmo",
+            "phone": "98450 00120"
+          }
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "admissionNo": "2026/120",
+            "name": "Rigzin Angmo",
+            "phone": "98450 00120"
+          },
+          "count": 1,
+          "say": {
+            "en": "The new student should be in the collection once.",
+            "hg": "Naya student collection me ek baar hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {},
+          "count": 3,
+          "say": {
+            "en": "There were two students and one came: the collection should hold three.",
+            "hg": "Do students the aur ek aaya: collection me teen hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-taken",
+      "hidden": false,
+      "title": {
+        "en": "The number belongs to another student",
+        "hg": "Number kisi aur student ka hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2026/118",
+            "name": "Rigzin Angmo",
+            "phone": "98450 00120"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.field",
+          "is": "admissionNo"
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "admissionNo": "2026/118"
+          },
+          "count": 1,
+          "say": {
+            "en": "Only Nandini Hegde may have the number 2026/118.",
+            "hg": "Number 2026/118 sirf Nandini Hegde ka ho sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2026/120",
+            "name": "Rigzin Angmo",
+            "phone": "98450 00120"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2026/120",
+            "name": "Harpreet Gill",
+            "phone": "98450 00121"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.field",
+          "is": "admissionNo"
+        }
+      ]
+    },
+    {
+      "id": "phone-taken",
+      "hidden": false,
+      "title": {
+        "en": "The phone belongs to another student",
+        "hg": "Phone kisi aur student ka hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2026/121",
+            "name": "Harpreet Gill",
+            "phone": "98450 00119"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.field",
+          "is": "phone"
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {},
+          "count": 2,
+          "say": {
+            "en": "Nothing should be saved when the phone is taken.",
+            "hg": "Phone liya hua hai to kuch save nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2026/121",
+            "name": "Harpreet Gill",
+            "phone": "98450 00121"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "no-name",
+      "hidden": false,
+      "title": {
+        "en": "Another error is not \"taken\"",
+        "hg": "Doosra error \"liya hua hai\" nahi hota"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2026/122",
+            "phone": "98450 00122"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The student had no name, and nothing was taken: the error should go through, so that the answer is 500.",
+            "hg": "Student ka naam nahi tha, aur kuch liya hua bhi nahi tha: error aage jaana chahiye, taaki jawab 500 ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2026/122",
+            "name": "Farzana Mir",
+            "phone": "98450 00122"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "six-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Six clerks, one number, one moment",
+        "hg": "Chhe clerk, ek number, ek pal"
+      },
+      "seed": {
+        "students": [
+          {
+            "admissionNo": "2027/3",
+            "name": "Vimala Kurup",
+            "phone": "94350 00003"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/20",
+                "name": "Aarav Bora",
+                "phone": "94350 00200"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/21",
+                "name": "Ishita Rawat",
+                "phone": "94350 00201"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/22",
+                "name": "Jaspal Virk",
+                "phone": "94350 00202"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/23",
+                "name": "Mitali Deb",
+                "phone": "94350 00203"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/24",
+                "name": "Naveen Reddy",
+                "phone": "94350 00204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/25",
+                "name": "Salma Qureshi",
+                "phone": "94350 00205"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/9",
+                "name": "Aarav Bora",
+                "phone": "94350 00000"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/9",
+                "name": "Ishita Rawat",
+                "phone": "94350 00001"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/9",
+                "name": "Jaspal Virk",
+                "phone": "94350 00002"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/9",
+                "name": "Mitali Deb",
+                "phone": "94350 00003"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/9",
+                "name": "Naveen Reddy",
+                "phone": "94350 00004"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/9",
+                "name": "Salma Qureshi",
+                "phone": "94350 00005"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1,
+          "say": {
+            "en": "Six clerks saved the same number at the same moment: exactly one of them should get 201.",
+            "hg": "Chhe clerk ne ek hi pal me wahi number save kiya: theek ek ko 201 milna chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 5
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "admissionNo": "2027/9"
+          },
+          "count": 1,
+          "say": {
+            "en": "The number 2027/9 should be in the collection once.",
+            "hg": "Number 2027/9 collection me ek baar hona chahiye."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/10",
+                "name": "Aarav Bora",
+                "phone": "94350 00777"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/11",
+                "name": "Ishita Rawat",
+                "phone": "94350 00777"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/12",
+                "name": "Jaspal Virk",
+                "phone": "94350 00777"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/13",
+                "name": "Mitali Deb",
+                "phone": "94350 00777"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/14",
+                "name": "Naveen Reddy",
+                "phone": "94350 00777"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/students",
+              "json": {
+                "admissionNo": "2027/15",
+                "name": "Salma Qureshi",
+                "phone": "94350 00777"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1,
+          "say": {
+            "en": "Six clerks saved the same phone at the same moment: exactly one of them should get 201.",
+            "hg": "Chhe clerk ne ek hi pal me wahi phone save kiya: theek ek ko 201 milna chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 5
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": true,
+      "title": {
+        "en": "A full register and a new start",
+        "hg": "Bhara register aur nayi shuruaat"
+      },
+      "seed": {
+        "students": [
+          {
+            "phone": "94350 00004",
+            "name": "Leela Tudu",
+            "admissionNo": "2027/4"
+          },
+          {
+            "admissionNo": "2027/3",
+            "name": "Vimala Kurup",
+            "phone": "94350 00003"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2027/5",
+            "name": "Dolma Bhutia",
+            "phone": "94350 00105"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2027/5",
+            "name": "Sagar Munda",
+            "phone": "94350 00106"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.field",
+          "is": "admissionNo"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2027/6",
+            "name": "Sagar Munda",
+            "phone": "94350 00004"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.field",
+          "is": "phone"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/students",
+          "json": {
+            "admissionNo": "2027/6",
+            "name": "Sagar Munda",
+            "phone": "94350 00106"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {},
+          "count": 4,
+          "say": {
+            "en": "Two were there and two were saved: the collection should hold four.",
+            "hg": "Do pehle se the aur do save hue: collection me chaar hone chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek number, ek student",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do clerk ek hi pal me Save dabate hain. Poore system ka kaun sa hissa dono students ko ek ke baad ek dekhta hai?",
+        "Database khud kisi field ko doubles se bacha sakta hai. Start par dono fields ke liye usse ye maango, phir wo rule todne wale insert ko mana kar dega.",
+        "Mana kiya gaya insert error throw karta hai. Use catch karo, `code` se dekho ki baat double ki hi hai, aur field ka naam `keyPattern` se padho. Baaki sab dobara throw karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

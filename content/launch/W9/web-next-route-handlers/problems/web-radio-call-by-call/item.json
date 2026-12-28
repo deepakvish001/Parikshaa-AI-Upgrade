@@ -1,0 +1,486 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-radio-call-by-call",
+  "version": 1,
+  "title": "The radio, call by call",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "streaming"
+    ],
+    "patterns": [
+      "readable-stream",
+      "ndjson",
+      "cancel-cleanup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Route handlers",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/api/radio/route.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/api/radio/route.ts",
+        "content": {
+          "$file": "start/app/api/radio/route.ts"
+        }
+      },
+      {
+        "path": "lib/radio.ts",
+        "content": {
+          "$file": "start/lib/radio.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/gate.ts",
+        "content": {
+          "$file": "start/lib/gate.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/route.ts",
+        "content": {
+          "$file": "start/app/desk/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/listen/route.ts",
+        "content": {
+          "$file": "start/app/listen/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/radio-box.tsx",
+        "content": {
+          "$file": "start/components/radio-box.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/api/radio/route.ts",
+      "content": {
+        "$file": "reference/app/api/radio/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "all-at-the-end",
+      "why": "Collects the calls and sends the lines when the day is over: the form is right, and nobody hears anything until evening.",
+      "files": [
+        {
+          "path": "app/api/radio/route.ts",
+          "content": {
+            "$file": "wrong/all-at-the-end/app/api/radio/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "left-on",
+      "why": "Closes the radio at the end of the day only; for each listener who leaves early one stays on.",
+      "files": [
+        {
+          "path": "app/api/radio/route.ts",
+          "content": {
+            "$file": "wrong/left-on/app/api/radio/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "breaks-off",
+      "why": "Lets the error out of the stream, so the connection breaks and the listener never learns why.",
+      "files": [
+        {
+          "path": "app/api/radio/route.ts",
+          "content": {
+            "$file": "wrong/breaks-off/app/api/radio/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lines-by-hand",
+      "why": "Puts the line together by hand, and a quote or a line break in a call tears it apart.",
+      "files": [
+        {
+          "path": "app/api/radio/route.ts",
+          "content": {
+            "$file": "wrong/lines-by-hand/app/api/radio/route.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "lines",
+      "hidden": false,
+      "title": {
+        "en": "One line of JSON for each call",
+        "hg": "Har call ki JSON wali ek line"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/radio"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/x-ndjson"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "no-store"
+        },
+        {
+          "expect": "body",
+          "has": "{\"team\":\"ridge\",\"text\":\"We are at the big rock\"}\n"
+        },
+        {
+          "expect": "body",
+          "has": "\n",
+          "times": 4,
+          "say": {
+            "en": "There should be four lines, each with a line break at its end.",
+            "hg": "Chaar lines honi chahiye, har ek ke end me line break."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "ridge: We are at the big rock",
+            "lake: Fog. We wait for an hour",
+            "ridge: Tashi says \"all well\"",
+            "lake: Going on now"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": false,
+      "title": {
+        "en": "The first call is heard before the second is made",
+        "hg": "Pehli call doosri ke aane se pehle sunai deti hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/listen"
+        },
+        {
+          "expect": "json",
+          "at": "$.first",
+          "has": "We are at the big rock",
+          "say": {
+            "en": "The first call has been made, and the listener has nothing yet.",
+            "hg": "Pehli call aa chuki hai, aur sunne wale ke paas abhi kuch nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.first",
+          "lacks": "Fog"
+        },
+        {
+          "expect": "json",
+          "at": "$.later",
+          "has": "Going on now"
+        }
+      ]
+    },
+    {
+      "id": "switched-off",
+      "hidden": false,
+      "title": {
+        "en": "After the last call the radio is off",
+        "hg": "Aakhri call ke baad radio band hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/radio"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.on",
+          "is": 0,
+          "say": {
+            "en": "The day is over and a radio is still on.",
+            "hg": "Din khatam ho gaya aur ek radio abhi bhi chalu hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-team",
+      "hidden": false,
+      "title": {
+        "en": "?team=lake gives the calls of that team alone",
+        "hg": "?team=lake sirf us team ki calls deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/radio?team=lake"
+        },
+        {
+          "expect": "body",
+          "has": "\n",
+          "times": 2
+        },
+        {
+          "expect": "body",
+          "has": "\"Going on now\""
+        },
+        {
+          "expect": "body",
+          "lacks": "ridge"
+        },
+        {
+          "do": "request",
+          "path": "/api/radio?team=pass"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "team"
+        }
+      ]
+    },
+    {
+      "id": "leaves",
+      "hidden": true,
+      "title": {
+        "en": "Whoever leaves early switches the radio off",
+        "hg": "Jo jaldi chala jaaye wo radio band kar jaata hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/listen?leave=yes"
+        },
+        {
+          "expect": "json",
+          "at": "$.first",
+          "has": "big rock"
+        },
+        {
+          "expect": "json",
+          "at": "$.on",
+          "is": 0,
+          "say": {
+            "en": "The listener has left, and their radio is still on.",
+            "hg": "Sunne wala ja chuka hai, aur uska radio abhi bhi chalu hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "hidden": true,
+      "title": {
+        "en": "When the radio fails, the last line says so",
+        "hg": "Radio fail ho to aakhri line ye batati hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "battery": "low"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/radio"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "\n",
+          "times": 3
+        },
+        {
+          "expect": "body",
+          "has": "{\"error\":\"The radio has gone silent\"}\n"
+        },
+        {
+          "expect": "body",
+          "lacks": "box 4"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.on",
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li:last-child"
+          },
+          "is": "The radio has gone silent"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "team-at-once",
+      "hidden": true,
+      "title": {
+        "en": "One team's first call comes at once too",
+        "hg": "Ek team ki pehli call bhi turant aati hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/listen?team=ridge"
+        },
+        {
+          "expect": "json",
+          "at": "$.first",
+          "has": "big rock"
+        },
+        {
+          "expect": "json",
+          "at": "$.later",
+          "has": "Tashi says"
+        },
+        {
+          "expect": "json",
+          "at": "$.later",
+          "lacks": "Fog"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.on",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "A `Response` need not have its whole body when it is returned. It can be given something that hands out one piece after another.",
+    "That is a `ReadableStream`. Its `pull` is called whenever another piece is wanted: wait for one call, put its line in, and return. Lines go in as bytes, so a `TextEncoder` helps.",
+    "The stream also has a `cancel`, called when nobody listens any more. Count the ways in which this can end, and see that each one closes the radio."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-roll-call-sheet",
+    "web-base-camp-boards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Radio, ek-ek call karke",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`Response` return hote waqt uski poori body hona zaroori nahi. Use aisi cheez di ja sakti hai jo ek ke baad ek tukda deti hai.",
+        "Wo `ReadableStream` hai. Uska `pull` tab bulaya jaata hai jab ek aur tukda chahiye: ek call ka wait karo, uski line daalo, aur return karo. Lines bytes ki tarah jaati hain, isliye `TextEncoder` kaam aata hai.",
+        "Stream me `cancel` bhi hota hai, jo tab bulaya jaata hai jab koi sun nahi raha. Gino ki ye kitne tareekon se khatam ho sakta hai, aur dekho ki har ek me radio band ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

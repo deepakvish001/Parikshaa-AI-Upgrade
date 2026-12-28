@@ -1,8 +1,8 @@
 const veg = document.querySelector("#veg");
 const refresh = document.querySelector("#refresh");
 
-const QUIET = 1000;
-const REST = 2000;
+const QUIET = 2000;
+const REST = 10000;
 let typing;
 let resting;
 let isResting = false;

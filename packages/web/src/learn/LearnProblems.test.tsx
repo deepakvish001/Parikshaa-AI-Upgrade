@@ -782,6 +782,11 @@ describe("ML Problems and Web Problems", () => {
     const stages = stagesOfParts(parts, all);
     expect(stages.map((s) => [s.key, s.n, s.done, s.chapters.map((c) => c.n)])).toEqual([["m0", 3, 1, [2, 1]], ["m1", 1, 0, [1]], ["m11", 0, 0, [0]]]);
     expect(stageAt(stages, null)).toBeNull();
+    // A stage of Web Problems is drawn by its subject, whatever its number, in either language.
+    const web = ["Internet kaise chalta hai", "HTML ke pages", "CSS layout", "DOM aur events", "Chhote components", "Page me TypeScript", "React", "Node.js", "Express", "MongoDB", "Next.js", "Login, testing aur deploy", "Full-stack bugs"];
+    const looks = stagesOfParts(web.map((stage, index) => ({ index, id: `W${40 - index}`, stage, title: "x", lang: "en" as const, module: 1, modules: 1 })) as never, []).map((s) => s.look.picture);
+    expect(new Set(looks).size).toBe(web.length);
+    expect(looks).not.toContain("window");
     const params = readParams("?stage=m4&chapter=2");
     expect([params.stage, params.chapter]).toEqual(["m4", 2]);
     expect(writeParams("", params)).toBe("?stage=m4&chapter=2");

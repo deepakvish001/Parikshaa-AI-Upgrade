@@ -1,0 +1,789 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-two-stalls-one-program",
+  "version": 1,
+  "title": "Two stalls, one program",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "app-factory",
+      "hand-in-what-is-needed"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Routers and layers",
+      "position": 5
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a function that makes an app from the parts it is given is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "How often does a line at the top of `stall.js` run, and how often does a line inside `makeStall` run? Count for two stalls.",
+    "Everything a stall remembers, and the Express app itself, must be made inside the function. Everything it fetched from outside (the file, the clock, the console, its name) now comes in through the parameters.",
+    "Both stalls are handed the same list with the same book objects in it. A new list is not enough: copy each book as well. And ask for the day at the moment of the sale, not when the stall is made."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "stall.js",
+        "content": {
+          "$file": "start/stall.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "box.json",
+        "content": {
+          "$file": "start/box.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "stall.js",
+      "content": {
+        "$file": "reference/stall.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "copies-only-the-list",
+      "why": "Copies the list with `[...books]`: the books in it are still the same objects, so a sale at one stall also takes the book from the other.",
+      "files": [
+        {
+          "path": "stall.js",
+          "content": {
+            "$file": "wrong/copies-only-the-list/stall.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-day-it-opened",
+      "why": "Asks for the day once, when the stall is made, so a sale on the next Sunday gets the old date.",
+      "files": [
+        {
+          "path": "stall.js",
+          "content": {
+            "$file": "wrong/the-day-it-opened/stall.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sales-in-the-file",
+      "why": "Leaves the list of sales at the top of the file, so all the stalls share it.",
+      "files": [
+        {
+          "path": "stall.js",
+          "content": {
+            "$file": "wrong/sales-in-the-file/stall.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-app-for-all",
+      "why": "Leaves the Express app at the top of the file: both stalls add their routes to it, and the first one answers for both.",
+      "files": [
+        {
+          "path": "stall.js",
+          "content": {
+            "$file": "wrong/one-app-for-all/stall.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-stall",
+      "hidden": false,
+      "title": {
+        "en": "Ravi's stall: a sale from start to end",
+        "hg": "Ravi ka stall: ek bikri shuru se aakhir tak"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/ravi"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "Ravi Book Corner",
+            "sold": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ravi/books"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Wings of Fire",
+              "price": 120
+            },
+            {
+              "id": 2,
+              "title": "Physics for Class 12",
+              "price": 240
+            },
+            {
+              "id": 3,
+              "title": "Malgudi Days",
+              "price": 90
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ravi/books/1/sold"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "title": "Wings of Fire",
+            "price": 120,
+            "soldOn": "2026-03-08"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ravi/books/1/sold"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ravi/books/77/sold"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/ravi/books"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 2,
+              "title": "Physics for Class 12",
+              "price": 240
+            },
+            {
+              "id": 3,
+              "title": "Malgudi Days",
+              "price": 90
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/ravi/sales"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Wings of Fire",
+              "price": 120,
+              "soldOn": "2026-03-08"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/ravi"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "Ravi Book Corner",
+            "sold": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-names",
+      "hidden": false,
+      "title": {
+        "en": "Two stalls, each with its name and its new books",
+        "hg": "Do stall, har ek ka apna naam aur apni nayi kitab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/meena"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "Meena Old Books",
+            "sold": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ravi/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meena/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            3
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/meena/books",
+          "json": {
+            "title": "Panchatantra",
+            "price": 60
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "title": "Panchatantra",
+            "price": 60
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ravi/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].title",
+          "is": [
+            "Wings of Fire",
+            "Physics for Class 12",
+            "Malgudi Days",
+            "Atlas"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "the-line-told",
+      "hidden": false,
+      "title": {
+        "en": "Each sale is told once, with the stall's name",
+        "hg": "Har bikri ek baar batayi jaati hai, stall ke naam ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ravi/books/1/sold"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/meena/books/3/sold"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/meena/books/9/sold"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Ravi Book Corner: Wings of Fire",
+            "Meena Old Books: Malgudi Days"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sold-here-not-there",
+      "hidden": true,
+      "title": {
+        "en": "Sold at one stall, still for sale at the other",
+        "hg": "Ek stall par biki, doosre par abhi bhi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ravi/books/2/sold"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/meena/books"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Wings of Fire",
+              "price": 120
+            },
+            {
+              "id": 2,
+              "title": "Physics for Class 12",
+              "price": 240
+            },
+            {
+              "id": 3,
+              "title": "Malgudi Days",
+              "price": 90
+            }
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Ravi sold a book, and Meena's books changed too.",
+            "hg": "Ravi ne kitab bechi, aur Meena ki kitabein bhi badal gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meena/sales"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/meena"
+        },
+        {
+          "expect": "json",
+          "at": "$.sold",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/meena/books/2/sold"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "title": "Physics for Class 12",
+            "price": 240,
+            "soldOn": "2026-03-08"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/box"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Wings of Fire",
+              "price": 120
+            },
+            {
+              "id": 2,
+              "title": "Physics for Class 12",
+              "price": 240
+            },
+            {
+              "id": 3,
+              "title": "Malgudi Days",
+              "price": 90
+            }
+          ],
+          "say": {
+            "en": "The list that was handed in has changed.",
+            "hg": "Jo list di gayi thi wo badal gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-sunday",
+      "hidden": true,
+      "title": {
+        "en": "A sale on the next Sunday",
+        "hg": "Agle Sunday ki bikri"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/meena/books/3/sold"
+        },
+        {
+          "expect": "json",
+          "at": "$.soldOn",
+          "is": "2026-03-08"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/next-sunday"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/meena/books/1/sold"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.soldOn",
+          "is": "2026-03-15"
+        },
+        {
+          "do": "request",
+          "path": "/meena/sales"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 3,
+              "title": "Malgudi Days",
+              "price": 90,
+              "soldOn": "2026-03-08"
+            },
+            {
+              "id": 1,
+              "title": "Wings of Fire",
+              "price": 120,
+              "soldOn": "2026-03-15"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "another-fair",
+      "hidden": true,
+      "files": {
+        "server.js": "import express from \"express\";\nimport { makeStall } from \"./stall.js\";\n\nconst freeze = (list) => Object.freeze(list.map((book) => Object.freeze(book)));\nconst notices = { ghat: [], lane: [] };\nconst app = express();\napp.use(\"/ghat\", makeStall({\n  name: \"Ghat Novels\",\n  books: freeze([{ id: 40, title: \"Godan\", price: 75 }, { id: 12, title: \"Atlas of India\", price: 310 }]),\n  today: () => \"2027-11-28\",\n  tell: (line) => notices.ghat.push(line),\n}));\n\n// Opens a new stall, with no books, while the server is running.\nlet lane = null;\napp.post(\"/open\", express.json(), (req, res) => {\n  notices.lane = [];\n  lane = makeStall({ name: req.body.name, books: freeze([]), today: () => \"2027-12-05\", tell: (line) => notices.lane.push(line) });\n  res.status(204).end();\n});\napp.use(\"/lane\", (req, res, next) => (lane ? lane(req, res, next) : next()));\napp.get(\"/notices\", (req, res) => res.json(notices));\napp.listen(process.env.PORT, () => console.log(\"The fair is open\"));\n"
+      },
+      "title": {
+        "en": "Other parts, and a stall opened while the server runs",
+        "hg": "Doosre parts, aur chalte server me khula stall"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/ghat"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "Ghat Novels",
+            "sold": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ghat/books/12/sold"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 12,
+            "title": "Atlas of India",
+            "price": 310,
+            "soldOn": "2027-11-28"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ghat/books",
+          "json": {
+            "title": "Gaban",
+            "price": 80
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 41
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/open",
+          "json": {
+            "name": "Lane 4"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/lane"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "Lane 4",
+            "sold": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lane/books"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lane/books",
+          "json": {
+            "title": "Nirmala",
+            "price": 55
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lane/books/1/sold"
+        },
+        {
+          "expect": "json",
+          "at": "$.soldOn",
+          "is": "2027-12-05"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lane/books",
+          "json": {
+            "title": "Rangbhoomi",
+            "price": 95
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/ghat/sales"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            12
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ghat": [
+              "Ghat Novels: Atlas of India"
+            ],
+            "lane": [
+              "Lane 4: Nirmala"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/open",
+          "json": {
+            "name": "Lane 9"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/lane"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "Lane 9",
+            "sold": 0
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do stall, ek program",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`stall.js` ki sabse upar wali line kitni baar chalti hai, aur `makeStall` ke andar wali kitni baar? Do stall ke liye gino.",
+        "Stall jo kuch yaad rakhta hai, aur Express app khud, function ke andar banna chahiye. Jo wo bahar se laata tha (file, ghadi, console, apna naam) wo ab parameters se aata hai.",
+        "Dono stall ko wahi ek list milti hai jisme wahi book objects hain. Nayi list kaafi nahi: har kitab ko bhi copy karo. Aur din bikri ke waqt poochho, stall banate waqt nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

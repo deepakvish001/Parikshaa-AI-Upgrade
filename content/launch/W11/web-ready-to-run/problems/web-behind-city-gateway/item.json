@@ -1,0 +1,901 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-behind-city-gateway",
+  "version": 1,
+  "title": "The third pickup of the morning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "deploy"
+    ],
+    "patterns": [
+      "behind-a-proxy",
+      "production-mode"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; the common idea of a server behind one trusted proxy is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "A server ready for real people",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "With the gateway there, who is at the other end of our server's connection? Write down what the server sees of three customers, one after another.",
+    "The list in X-Forwarded-For was written by several hands. Which one entry comes from somebody you can rely on? Express can be told how far to believe such headers, and its own fields for the address, the protocol and the host then follow.",
+    "Make a small table of the two settings: four cases. For each case say whom you believe, and what the cookie and an error look like. No column should need the other setting. And think of us: who still needs the error that the customer must not see?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "book.js",
+        "content": {
+          "$file": "start/book.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "trusts-every-hop",
+      "why": "Trusts the whole of X-Forwarded-For and takes its first address, which the caller wrote.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/trusts-every-hop/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "production-means-gateway",
+      "why": "Believes the headers in production, not when the gateway is there.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/production-means-gateway/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "secure-when-https",
+      "why": "Makes the cookie Secure when the request came by https, not in production.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/secure-when-https/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hides-and-forgets",
+      "why": "Hides the error from the customer and from our own log too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/hides-and-forgets/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-customer",
+      "hidden": false,
+      "title": {
+        "en": "A customer comes through the gateway",
+        "hg": "Ek customer gateway se aata hai"
+      },
+      "env": {
+        "BEHIND_GATEWAY": "true",
+        "NODE_ENV": "production"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.20",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Buxi Bazaar"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "is": "203.0.113.20",
+          "say": {
+            "en": "The address in the answer is not the customer's: the gateway was called from 203.0.113.20.",
+            "hg": "Jawab ka address customer ka nahi hai: gateway ko 203.0.113.20 se call kiya gaya tha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.link",
+          "is": "https://pickup.example/pickups/{{id}}",
+          "say": {
+            "en": "The link should begin with https://pickup.example, as the customer's own request did.",
+            "hg": "Link https://pickup.example se shuru hona chahiye, jaise customer ki apni request."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "pickup={{id}}"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "SameSite=Lax"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Secure",
+          "say": {
+            "en": "In production the cookie must be Secure, whether or not a gateway is there.",
+            "hg": "Production me cookie Secure honi chahiye, gateway ho ya na ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pickups/{{id}}",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.20",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "street": "Buxi Bazaar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-customers",
+      "hidden": false,
+      "title": {
+        "en": "The third customer of the morning",
+        "hg": "Subah ka teesra customer"
+      },
+      "env": {
+        "BEHIND_GATEWAY": "true",
+        "NODE_ENV": "production"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.31",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Badambadi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.32",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Choudhury Bazaar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.33",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Tulsipur"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "This customer has no pickup yet, but was refused. Whose address did the server count?",
+            "hg": "Is customer ka abhi koi pickup nahi hai, phir bhi mana ho gaya. Server ne kiska address gina?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.31",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Bidanasi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.31",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Bidanasi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "Two pickups from this address are waiting, so the next one must get 429.",
+            "hg": "Is address ke do pickup intezaar me hain, isliye agle ko 429 milna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-a-laptop",
+      "hidden": false,
+      "title": {
+        "en": "On a laptop, with no gateway",
+        "hg": "Laptop par, bina gateway"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "laptop.local:3000",
+            "x-forwarded-for": "198.51.100.7",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "elsewhere.example"
+          },
+          "json": {
+            "street": "Buxi Bazaar"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "lacks": "198.51.100.7",
+          "say": {
+            "en": "This caller wrote an address of their own into the header, and the server believed it.",
+            "hg": "Is caller ne header me apni marzi ka address likha, aur server ne maan liya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.link",
+          "is": "http://laptop.local:3000/pickups/{{id}}",
+          "say": {
+            "en": "The link should begin with http://laptop.local:3000, as the customer's own request did.",
+            "hg": "Link http://laptop.local:3000 se shuru hona chahiye, jaise customer ki apni request."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "lacks": "Secure",
+          "say": {
+            "en": "Outside production the cookie must not be Secure.",
+            "hg": "Production ke bahar cookie Secure nahi honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "disk-is-full",
+      "hidden": false,
+      "title": {
+        "en": "Our disk is full, in production",
+        "hg": "Production me hamari disk bhar gayi"
+      },
+      "env": {
+        "BEHIND_GATEWAY": "true",
+        "NODE_ENV": "production",
+        "DISK_LEFT": "0"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.40",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Badambadi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "error": "Something went wrong"
+          },
+          "say": {
+            "en": "In production the customer must not see what went wrong inside.",
+            "hg": "Production me customer ko nahi dikhna chahiye ki andar kya bigda."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "cannot write /srv/cuttack/pickups.csv: the disk is full",
+          "say": {
+            "en": "The error is not in our log, so nobody here will ever know why the pickup failed.",
+            "hg": "Error hamare log me nahi hai, isliye yahan kisi ko pata hi nahi chalega ki pickup kyun nahi hua."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.40",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "error": "Which street?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.40",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example",
+            "content-type": "application/json"
+          },
+          "body": "{\"street\": "
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "one-caller-many-names",
+      "hidden": true,
+      "title": {
+        "en": "A caller who would like to be somebody else",
+        "hg": "Ek caller jo koi aur banna chahta hai"
+      },
+      "env": {
+        "BEHIND_GATEWAY": "true",
+        "NODE_ENV": "production"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "198.51.100.1, 203.0.113.55",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Tulsipur"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "is": "203.0.113.55",
+          "say": {
+            "en": "This caller wrote an address of their own into the header, and the server believed it.",
+            "hg": "Is caller ne header me apni marzi ka address likha, aur server ne maan liya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "198.51.100.2, 10.0.0.9, 203.0.113.55",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Tulsipur"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "is": "203.0.113.55",
+          "say": {
+            "en": "This caller wrote an address of their own into the header, and the server believed it.",
+            "hg": "Is caller ne header me apni marzi ka address likha, aur server ne maan liya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "198.51.100.3, 203.0.113.55",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Tulsipur"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "Two pickups from this address are waiting, so the next one must get 429.",
+            "hg": "Is address ke do pickup intezaar me hain, isliye agle ko 429 milna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.56, 203.0.113.55",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Bidanasi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "Two pickups from this address are waiting, so the next one must get 429.",
+            "hg": "Is address ke do pickup intezaar me hain, isliye agle ko 429 milna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.56",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Bidanasi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "This customer has no pickup yet, but was refused. Whose address did the server count?",
+            "hg": "Is customer ka abhi koi pickup nahi hai, phir bhi mana ho gaya. Server ne kiska address gina?"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "is": "203.0.113.56",
+          "say": {
+            "en": "The address in the answer is not the customer's: the gateway was called from 203.0.113.56.",
+            "hg": "Jawab ka address customer ka nahi hai: gateway ko 203.0.113.56 se call kiya gaya tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "production-without-gateway",
+      "hidden": true,
+      "title": {
+        "en": "Real customers, and no gateway",
+        "hg": "Asli customers, par gateway nahi"
+      },
+      "env": {
+        "NODE_ENV": "production",
+        "BEHIND_GATEWAY": "false",
+        "DISK_LEFT": "2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "cuttack.example",
+            "x-forwarded-for": "198.51.100.8",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "elsewhere.example"
+          },
+          "json": {
+            "street": "Choudhury Bazaar"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "lacks": "198.51.100.8",
+          "say": {
+            "en": "This caller wrote an address of their own into the header, and the server believed it.",
+            "hg": "Is caller ne header me apni marzi ka address likha, aur server ne maan liya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.link",
+          "is": "http://cuttack.example/pickups/{{id}}",
+          "say": {
+            "en": "The link should begin with http://cuttack.example, as the customer's own request did.",
+            "hg": "Link http://cuttack.example se shuru hona chahiye, jaise customer ki apni request."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Secure",
+          "say": {
+            "en": "In production the cookie must be Secure, whether or not a gateway is there.",
+            "hg": "Production me cookie Secure honi chahiye, gateway ho ya na ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "x-forwarded-for": "198.51.100.9"
+          },
+          "json": {
+            "street": "Choudhury Bazaar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "lacks": "198.51.100.9",
+          "say": {
+            "en": "This caller wrote an address of their own into the header, and the server believed it.",
+            "hg": "Is caller ne header me apni marzi ka address likha, aur server ne maan liya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "x-forwarded-for": "198.51.100.10"
+          },
+          "json": {
+            "street": "Choudhury Bazaar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "Two pickups from this address are waiting, so the next one must get 429.",
+            "hg": "Is address ke do pickup intezaar me hain, isliye agle ko 429 milna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rehearsal-behind-gateway",
+      "hidden": true,
+      "title": {
+        "en": "A rehearsal behind the gateway",
+        "hg": "Gateway ke peeche ek rehearsal"
+      },
+      "env": {
+        "BEHIND_GATEWAY": "true",
+        "NODE_ENV": "rehearsal",
+        "DISK_LEFT": "2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.61",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "rehearsal.example:8443"
+          },
+          "json": {
+            "street": "Badambadi"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "is": "203.0.113.61",
+          "say": {
+            "en": "The address in the answer is not the customer's: the gateway was called from 203.0.113.61.",
+            "hg": "Jawab ka address customer ka nahi hai: gateway ko 203.0.113.61 se call kiya gaya tha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.link",
+          "is": "https://rehearsal.example:8443/pickups/{{id}}",
+          "say": {
+            "en": "The link should begin with https://rehearsal.example:8443, as the customer's own request did.",
+            "hg": "Link https://rehearsal.example:8443 se shuru hona chahiye, jaise customer ki apni request."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "lacks": "Secure",
+          "say": {
+            "en": "Outside production the cookie must not be Secure.",
+            "hg": "Production ke bahar cookie Secure nahi honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.62",
+            "x-forwarded-proto": "http",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Tulsipur"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.link",
+          "is": "http://pickup.example/pickups/{{id}}",
+          "say": {
+            "en": "The link should begin with http://pickup.example, as the customer's own request did.",
+            "hg": "Link http://pickup.example se shuru hona chahiye, jaise customer ki apni request."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pickups",
+          "headers": {
+            "host": "10.2.0.4:8080",
+            "x-forwarded-for": "203.0.113.63",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "pickup.example"
+          },
+          "json": {
+            "street": "Bidanasi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "error": "cannot write /srv/cuttack/pickups.csv: the disk is full"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "cannot write /srv/cuttack/pickups.csv: the disk is full",
+          "say": {
+            "en": "The error is not in our log, so nobody here will ever know why the pickup failed.",
+            "hg": "Error hamare log me nahi hai, isliye yahan kisi ko pata hi nahi chalega ki pickup kyun nahi hua."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-branch-office-settings",
+    "web-sorting-hub-status"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah ka teesra pickup",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Gateway ho to hamare server ke connection ke doosre sire par kaun hai? Likho ki ek ke baad ek teen customers me se server ko kya dikhta hai.",
+        "X-Forwarded-For ki list kai haathon ne likhi hai. Kaun si ek entry uski hai jis par bharosa ho sakta hai? Express ko bataya ja sakta hai ki aise headers par kahan tak bharosa kare, phir address, protocol aur host ke uske apne fields usi hisaab se chalte hain.",
+        "Dono settings ki chhoti table banao: chaar cases. Har case me likho ki kis par bharosa hai, aur cookie aur error kaise dikhte hain. Kisi column ko doosri setting ki zaroorat na pade. Aur hamare baare me socho: jo error customer ko nahi dikhna chahiye, wo kise phir bhi chahiye?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

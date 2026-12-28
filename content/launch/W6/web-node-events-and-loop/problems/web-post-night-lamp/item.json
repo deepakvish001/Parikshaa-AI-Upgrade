@@ -1,0 +1,325 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-post-night-lamp",
+  "version": 1,
+  "title": "The night lamp of the post",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "timers"
+    ],
+    "patterns": [
+      "clearing-timers"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Events, timers and the loop's order",
+      "position": 3
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lamp, heartbeat, scenes, checks and editorial; only Node's timers themselves are common knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Count the timers a lamp can have at one moment: the one that blinks, and the one that puts it out. Where is each of them kept, and who takes it away?",
+    "`stop` has to clear both timers, and clearing a timer that is over or was never set does no harm. A new `start` may begin with the same clearing.",
+    "What `setInterval` returns in Node is an object, and it has a method that says: do not keep the program alive for my sake. The heartbeat needs it, the lamp does not."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "lamp.js",
+        "content": {
+          "$file": "start/lamp.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "watchman.js",
+        "content": {
+          "$file": "start/watchman.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lamp.js",
+      "content": {
+        "$file": "reference/lamp.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "second-start-second-timer",
+      "why": "Starts a new interval without clearing the old one, which then can never be stopped.",
+      "files": [
+        {
+          "path": "lamp.js",
+          "content": {
+            "$file": "wrong/second-start-second-timer/lamp.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-burn-puts-it-out",
+      "why": "Clears only the blinking in stop, so the timer of the earlier burn is still waiting and puts out the next light.",
+      "files": [
+        {
+          "path": "lamp.js",
+          "content": {
+            "$file": "wrong/old-burn-puts-it-out/lamp.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heartbeat-holds-the-door",
+      "why": "Leaves the heartbeat an ordinary interval, so the program lives on after the work is done.",
+      "files": [
+        {
+          "path": "lamp.js",
+          "content": {
+            "$file": "wrong/heartbeat-holds-the-door/lamp.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-timer-for-all-lamps",
+      "why": "Keeps the timers outside createLamp, so starting one lamp puts out the other.",
+      "files": [
+        {
+          "path": "lamp.js",
+          "content": {
+            "$file": "wrong/one-timer-for-all-lamps/lamp.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "stops",
+      "hidden": false,
+      "title": {
+        "en": "No blink after stop, and the program ends",
+        "hg": "stop ke baad koi blink nahi, aur program khatam"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "stop"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "lamp: blink 1\nlamp: blink 2\nlamp: blink 3\nlamp: stopped"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program did not end by itself: some timer still keeps it alive.",
+            "hg": "Program apne aap khatam nahi hua: koi timer use abhi bhi zinda rakhe hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "started-twice",
+      "hidden": false,
+      "title": {
+        "en": "A second start does not leave two timers",
+        "hg": "Doosra start do timers nahi chhodta"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "again"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "lamp: blink 1\nlamp: blink 2\nlamp: blink 3\nlamp: blink 4\nlamp: stopped"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program did not end by itself: some timer still keeps it alive.",
+            "hg": "Program apne aap khatam nahi hua: koi timer use abhi bhi zinda rakhe hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "goes-out",
+      "hidden": false,
+      "title": {
+        "en": "start(100) goes out by itself",
+        "hg": "start(100) apne aap bujhta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "burn"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "the lamp blinks"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program did not end by itself: some timer still keeps it alive.",
+            "hg": "Program apne aap khatam nahi hua: koi timer use abhi bhi zinda rakhe hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "heartbeat",
+      "hidden": false,
+      "title": {
+        "en": "The heartbeat beats on, and lets the program end",
+        "hg": "Heartbeat chalti rehti hai, aur program ko khatam hone deti hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "heartbeat"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "heartbeat heard\nwork done"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program did not end by itself: some timer still keeps it alive.",
+            "hg": "Program apne aap khatam nahi hua: koi timer use abhi bhi zinda rakhe hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "earlier-burn",
+      "hidden": true,
+      "title": {
+        "en": "An earlier start(ms) has no say in the next light",
+        "hg": "Pehle ke start(ms) ka agle light par koi asar nahi"
+      },
+      "files": {
+        "main.js": "import { createLamp } from \"./lamp.js\";\nimport { countingLamp, guard } from \"./watchman.js\";\n\nguard();\n\n// Lit for a short time, stopped, then lit without an end.\nconst lamp = countingLamp(createLamp, 15, { stopAt: 10, then: another });\nlamp.start(60);\nlamp.stop();\nlamp.start();\n\n// Lit for a very long time, but stopped at its second blink.\nfunction another() {\n  countingLamp(createLamp, 10, { name: \"second lamp\", stopAt: 2 }).start(60000);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "lamp: blink 1\nlamp: blink 2\nlamp: blink 3\nlamp: blink 4\nlamp: blink 5\nlamp: blink 6\nlamp: blink 7\nlamp: blink 8\nlamp: blink 9\nlamp: blink 10\nlamp: stopped\nsecond lamp: blink 1\nsecond lamp: blink 2\nsecond lamp: stopped",
+          "say": {
+            "en": "A lamp was started with start(60), stopped and started again without a time. It has to blink until it is stopped: the first 60 ms no longer count. Another lamp, stopped in the middle of start(60000), must not go on.",
+            "hg": "Ek lamp start(60) se jala, stop hua, phir bina samay ke start hua. Use stop hone tak blink karna hai: pehle wale 60 ms ab nahi ginte. Doosra lamp, jo start(60000) ke beech me stop hua, aage nahi chalna chahiye."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program did not end by itself: some timer still keeps it alive.",
+            "hg": "Program apne aap khatam nahi hua: koi timer use abhi bhi zinda rakhe hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-lamps",
+      "hidden": true,
+      "title": {
+        "en": "Two lamps know nothing of each other",
+        "hg": "Do lamps ek doosre ko nahi jaante"
+      },
+      "files": {
+        "main.js": "import { createLamp } from \"./lamp.js\";\nimport { countingLamp, guard } from \"./watchman.js\";\n\nguard();\n\n// The red lamp is stopped first; the white one starts to be counted after that.\nlet redIsOut = false;\nlet whiteBlinks = 0;\nconst white = createLamp(10, () => {\n  if (!redIsOut) return;\n  whiteBlinks += 1;\n  if (whiteBlinks !== 3) return;\n  white.stop();\n  console.log(\"white: still blinked after red was out\");\n});\nconst red = countingLamp(createLamp, 10, { name: \"red\", stopAt: 3, then: () => { redIsOut = true; } });\nred.start();\nwhite.start();\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "red: blink 1\nred: blink 2\nred: blink 3\nred: stopped\nwhite: still blinked after red was out"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program did not end by itself: some timer still keeps it alive.",
+            "hg": "Program apne aap khatam nahi hua: koi timer use abhi bhi zinda rakhe hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Post ka raat ka lamp",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Gino ki ek lamp ke paas ek waqt me kitne timers ho sakte hain: ek jo blink karta hai, ek jo use bujhata hai. Har ek kahan rakha hai, aur use kaun hatata hai?",
+        "`stop` ko dono timers clear karne hain, aur jo timer khatam ho chuka ya kabhi laga hi nahi, use clear karne se nuksaan nahi. Naya `start` bhi isi safai se shuru ho sakta hai.",
+        "Node me `setInterval` ek object lautata hai, aur uska ek method kehta hai: mere liye program ko zinda mat rakho. Heartbeat ko ye chahiye, lamp ko nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

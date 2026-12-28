@@ -1,0 +1,792 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-ground-booking-hours",
+  "version": 1,
+  "title": "Booking a practice ground",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "validation"
+    ],
+    "patterns": [
+      "cross-field-rules",
+      "time-zones"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a rule between two fields of one body is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Validation with zod",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two texts with different zones cannot be compared letter by letter. Turn each into a moment first, a number of milliseconds, and compare the numbers.",
+    "A rule about two fields belongs to the whole object, and you can tell it at which field its fault stands. Three rules of this kind are needed here.",
+    "Send a booking with a wrong `ground` and an end before the start. If only `ground` comes back, your validator gave up before the rules between fields. Look for the option that says when such a rule runs, or check the pairs yourself, each when its two fields are right."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "compares-the-texts",
+      "why": "Compares the two times as texts, which goes wrong as soon as their zones differ.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/compares-the-texts/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-for-every-field",
+      "why": "Uses a plain `refine` for the pairs: it does not run when a third field has a wrong type, and it does run on a time without a zone, so faults are missing or made up.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/waits-for-every-field/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-whole-hours",
+      "why": "Rounds the length down to whole hours, so three and a half hours pass as three.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/counts-whole-hours/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zone-left-out",
+      "why": "Takes any text that `Date.parse` can read, so a time without a zone is read in the server's own zone.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zone-left-out/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-right-booking",
+      "hidden": false,
+      "title": {
+        "en": "A right booking, its times in one form",
+        "hg": "Sahi booking, dono time ek form me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Lake Ground",
+            "start": "2026-11-14T09:00:00+05:30",
+            "end": "2026-11-14T11:00:00+05:30",
+            "minPlayers": 8,
+            "maxPlayers": 22
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "ground": "Lake Ground",
+            "start": "2026-11-14T03:30:00.000Z",
+            "end": "2026-11-14T05:30:00.000Z",
+            "minPlayers": 8,
+            "maxPlayers": 22
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].start",
+          "is": [
+            "2026-11-14T03:30:00.000Z"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ends-before-it-starts",
+      "hidden": false,
+      "title": {
+        "en": "The end before the start, or too late",
+        "hg": "End, start se pehle ya bahut der baad"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Lake Ground",
+            "start": "2026-11-14T09:00:00+05:30",
+            "end": "2026-11-14T08:00:00+05:30",
+            "minPlayers": 8,
+            "maxPlayers": 22
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "end"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Lake Ground",
+            "start": "2026-11-14T09:00:00+05:30",
+            "end": "2026-11-14T13:00:00+05:30",
+            "minPlayers": 8,
+            "maxPlayers": 22
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "end"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/bookings"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A booking with a fault was saved.",
+            "hg": "Galti wali booking save ho gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "both-pairs",
+      "hidden": false,
+      "title": {
+        "en": "Two pairs wrong, two faults",
+        "hg": "Do jodiyan galat, do galtiyan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Lake Ground",
+            "start": "2026-11-14T09:00:00+05:30",
+            "end": "2026-11-14T11:00:00+05:30",
+            "minPlayers": 23,
+            "maxPlayers": 22
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "maxPlayers"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Lake Ground",
+            "start": "2026-11-14T09:00:00+05:30",
+            "end": "2026-11-14T08:30:00+05:30",
+            "minPlayers": 8,
+            "maxPlayers": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "end",
+            "maxPlayers"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[0].message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/bookings"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A booking with a fault was saved.",
+            "hg": "Galti wali booking save ho gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-field-by-itself",
+      "hidden": false,
+      "title": {
+        "en": "A field that is wrong by itself",
+        "hg": "Field jo apne aap me galat hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Lake Ground",
+            "start": "2026-11-14T09:00:00",
+            "end": "2026-11-14T11:00:00+05:30",
+            "minPlayers": 8,
+            "maxPlayers": 22
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "start"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "`start` has no zone, so nobody knows which moment it is: expected one fault, at `start`.",
+            "hg": "`start` me zone nahi hai, to pata nahi wo kaunsa pal hai: ek galti chahiye, `start` par."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "",
+            "start": "2026-11-14T09:00:00+05:30",
+            "end": "2026-11-14T11:00:00+05:30",
+            "minPlayers": "8",
+            "maxPlayers": 22
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "minPlayers",
+            "ground"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Lake Ground",
+            "start": "2026-11-14T09:00:00+05:30",
+            "end": "in the evening",
+            "minPlayers": 8,
+            "maxPlayers": 22
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "end"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/bookings"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A booking with a fault was saved.",
+            "hg": "Galti wali booking save ho gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-zones",
+      "hidden": true,
+      "title": {
+        "en": "The start and the end in different zones",
+        "hg": "Start aur end alag zone me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T16:00:00+05:30",
+            "end": "2026-12-05T12:30:00Z",
+            "minPlayers": 2,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "16:00 at +05:30 is 10:30Z, and the end is 12:30Z: two hours. Expected status 201.",
+            "hg": "+05:30 par 16:00 yaani 10:30Z, aur end 12:30Z hai: do ghante. Status 201 chahiye tha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.start",
+          "is": "2026-12-05T10:30:00.000Z"
+        },
+        {
+          "expect": "json",
+          "at": "$.end",
+          "is": "2026-12-05T12:30:00.000Z"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T05:00:00Z",
+            "end": "2026-12-05T09:30:00+05:30",
+            "minPlayers": 2,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "end"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T23:00:00+08:00",
+            "end": "2026-12-05T21:00:00+05:30",
+            "minPlayers": 2,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "a-third-field-wrong",
+      "hidden": true,
+      "title": {
+        "en": "The pairs are looked at though a third field is wrong",
+        "hg": "Teesri field galat ho, tab bhi jodiyan dekhi jaati hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": 7,
+            "start": "2026-12-05T06:00:00+05:30",
+            "end": "2026-12-05T05:00:00+05:30",
+            "minPlayers": 2,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "ground",
+            "end"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "tomorrow",
+            "end": "2026-12-05T07:30:00+05:30",
+            "minPlayers": 2,
+            "maxPlayers": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "start",
+            "maxPlayers"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T06:00:00+05:30",
+            "end": "2026-12-05T10:00:00+05:30",
+            "minPlayers": 0,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "minPlayers",
+            "end"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/bookings"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A booking with a fault was saved.",
+            "hg": "Galti wali booking save ho gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-edges",
+      "hidden": true,
+      "title": {
+        "en": "The same moment, three hours, a minute more",
+        "hg": "Wahi pal, teen ghante, ek minute zyada"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T06:00:00+05:30",
+            "end": "2026-12-05T06:00:00+05:30",
+            "minPlayers": 2,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "end"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T06:00:00+05:30",
+            "end": "2026-12-05T09:01:00+05:30",
+            "minPlayers": 2,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "end"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T06:00:00+05:30",
+            "end": "2026-12-05T09:00:00+05:30",
+            "minPlayers": 4,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T23:00:00+05:30",
+            "end": "2026-12-06T01:00:00+05:30",
+            "minPlayers": 2,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/bookings"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "nothing-sent",
+      "hidden": true,
+      "title": {
+        "en": "No body, then a good booking",
+        "hg": "Body nahi, phir ek sahi booking"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "ground",
+            "start",
+            "end",
+            "minPlayers",
+            "maxPlayers"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "start",
+            "end",
+            "minPlayers",
+            "maxPlayers"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "ground": "Hill Court",
+            "start": "2026-12-05T06:00:00+05:30",
+            "end": "2026-12-05T07:30:00+05:30",
+            "minPlayers": 2,
+            "maxPlayers": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-relay-squad-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Practice ground ki booking",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Alag zone wale do text akshar-akshar compare nahi ho sakte. Pehle dono ko ek pal me badlo, yaani milliseconds ka number, phir numbers compare karo.",
+        "Do fields ka niyam poore object ka hota hai, aur aap bata sakte hain ki uski galti kis field par likhi jaaye. Yahan aise teen niyam chahiye.",
+        "Ek booking bhejo jisme `ground` galat ho aur end, start se pehle. Agar sirf `ground` wapas aaye, to validator fields ke beech wale niyamon tak pahuncha hi nahi. Wo option dhoondho jo batata hai ki aisa niyam kab chale, ya jodiyan khud check karo, har jodi tab jab uski dono fields sahi hon."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

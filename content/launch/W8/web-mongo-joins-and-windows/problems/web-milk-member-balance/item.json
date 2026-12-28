@@ -1,0 +1,561 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-member-balance",
+  "version": 1,
+  "title": "What we owe each member",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "sum-each-list-alone"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Joins and longer reports",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which collection has a document for every line of the answer? Begin there.",
+    "Each member now needs two sums from two other collections. Check with a member who has two pours and two payments, on paper: which numbers do you get?",
+    "Fetch both lists and leave them as lists. An operator can add up a list inside one document, and the sum of an empty list is 0."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "members": [
+        {
+          "_id": 21,
+          "name": "Anil Kamble"
+        },
+        {
+          "_id": 14,
+          "name": "Savita Patil"
+        },
+        {
+          "_id": 33,
+          "name": "Ramesh Jadhav"
+        },
+        {
+          "_id": 27,
+          "name": "Farida Mulla"
+        }
+      ],
+      "pours": [
+        {
+          "member": 14,
+          "paise": 28600
+        },
+        {
+          "member": 21,
+          "paise": 13200
+        },
+        {
+          "member": 14,
+          "paise": 22000
+        }
+      ],
+      "payments": [
+        {
+          "member": 14,
+          "paise": 20000
+        },
+        {
+          "member": 33,
+          "paise": 10000
+        },
+        {
+          "member": 14,
+          "paise": 5000
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "each-with-each",
+      "why": "Unwinds both lists, so every pour meets every payment and the sums are multiplied. Right with one of each.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/each-with-each/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-who-poured",
+      "why": "Starts from the pours: a member without a pour has no line.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/only-who-poured/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-is-missing",
+      "why": "Takes the first of an empty result, so `earned` or `paid` is missing and the balance is `null`.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/nothing-is-missing/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "equal-once",
+      "why": "Puts the amounts into a set to get rid of doubles: two real pours of the same amount become one.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/equal-once/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "month-end",
+      "hidden": false,
+      "title": {
+        "en": "The month's end, as in the example",
+        "hg": "Mahine ka aakhir, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/balances"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 14,
+              "name": "Savita Patil",
+              "earned": 50600,
+              "paid": 25000,
+              "balance": 25600
+            },
+            {
+              "member": 21,
+              "name": "Anil Kamble",
+              "earned": 13200,
+              "paid": 0,
+              "balance": 13200
+            },
+            {
+              "member": 27,
+              "name": "Farida Mulla",
+              "earned": 0,
+              "paid": 0,
+              "balance": 0
+            },
+            {
+              "member": 33,
+              "name": "Ramesh Jadhav",
+              "earned": 0,
+              "paid": 10000,
+              "balance": -10000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-of-each",
+      "hidden": false,
+      "title": {
+        "en": "Every member has one pour and one payment",
+        "hg": "Har member ka ek pour aur ek payment"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 8,
+            "name": "Lata Chougule"
+          },
+          {
+            "_id": 9,
+            "name": "Imran Shaikh"
+          }
+        ],
+        "pours": [
+          {
+            "member": 9,
+            "paise": 30800
+          },
+          {
+            "member": 8,
+            "paise": 17600
+          }
+        ],
+        "payments": [
+          {
+            "member": 8,
+            "paise": 17600
+          },
+          {
+            "member": 9,
+            "paise": 12000
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/balances"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 8,
+              "name": "Lata Chougule",
+              "earned": 17600,
+              "paid": 17600,
+              "balance": 0
+            },
+            {
+              "member": 9,
+              "name": "Imran Shaikh",
+              "earned": 30800,
+              "paid": 12000,
+              "balance": 18800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-members",
+      "hidden": false,
+      "title": {
+        "en": "No members in the books",
+        "hg": "Khaate me koi member nahi"
+      },
+      "seed": {
+        "members": [],
+        "pours": [
+          {
+            "member": 14,
+            "paise": 28600
+          }
+        ],
+        "payments": [
+          {
+            "member": 14,
+            "paise": 5000
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/balances"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "equal-amounts",
+      "hidden": true,
+      "title": {
+        "en": "Two pours and two payments of the same amount",
+        "hg": "Same rakam ke do pours aur do payments"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 1,
+            "name": "Hetal Parmar"
+          },
+          {
+            "_id": 2,
+            "name": "Jignesh Solanki"
+          }
+        ],
+        "pours": [
+          {
+            "member": 1,
+            "paise": 16000
+          },
+          {
+            "member": 1,
+            "paise": 16000
+          },
+          {
+            "member": 1,
+            "paise": 16000
+          },
+          {
+            "member": 2,
+            "paise": 9500
+          }
+        ],
+        "payments": [
+          {
+            "member": 1,
+            "paise": 10000
+          },
+          {
+            "member": 1,
+            "paise": 10000
+          },
+          {
+            "member": 2,
+            "paise": 4500
+          },
+          {
+            "member": 2,
+            "paise": 4500
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/balances"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 1,
+              "name": "Hetal Parmar",
+              "earned": 48000,
+              "paid": 20000,
+              "balance": 28000
+            },
+            {
+              "member": 2,
+              "name": "Jignesh Solanki",
+              "earned": 9500,
+              "paid": 9000,
+              "balance": 500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "someone-left",
+      "hidden": true,
+      "title": {
+        "en": "Many of each, and a number that is not in the books",
+        "hg": "Dono taraf kai, aur ek number jo khaate me nahi"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 110,
+            "name": "Kavita Dahiya"
+          },
+          {
+            "_id": 12,
+            "name": "Rajbir Hooda"
+          },
+          {
+            "_id": 3,
+            "name": "Sunita Malik"
+          }
+        ],
+        "pours": [
+          {
+            "member": 3,
+            "paise": 10100
+          },
+          {
+            "member": 3,
+            "paise": 20200
+          },
+          {
+            "member": 3,
+            "paise": 30300
+          },
+          {
+            "member": 77,
+            "paise": 99900
+          },
+          {
+            "member": 77,
+            "paise": 5000
+          },
+          {
+            "member": 110,
+            "paise": 12000
+          },
+          {
+            "member": 110,
+            "paise": 13000
+          },
+          {
+            "member": 12,
+            "paise": 700
+          }
+        ],
+        "payments": [
+          {
+            "member": 3,
+            "paise": 15000
+          },
+          {
+            "member": 3,
+            "paise": 45000
+          },
+          {
+            "member": 77,
+            "paise": 40000
+          },
+          {
+            "member": 12,
+            "paise": 1000
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/balances"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 3,
+              "name": "Sunita Malik",
+              "earned": 60600,
+              "paid": 60000,
+              "balance": 600
+            },
+            {
+              "member": 12,
+              "name": "Rajbir Hooda",
+              "earned": 700,
+              "paid": 1000,
+              "balance": -300
+            },
+            {
+              "member": 110,
+              "name": "Kavita Dahiya",
+              "earned": 25000,
+              "paid": 0,
+              "balance": 25000
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A document has two lists. You `$unwind` both and add up with `$group`. What goes wrong?",
+    "back": "Every element of one list meets every element of the other, so both sums are multiplied. Add up each list by itself."
+  },
+  "related": [
+    "web-milk-pours-with-names",
+    "web-milk-tanker-trips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har member ka kitna baaki",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kis collection me jawab ki har line ke liye ek document hai? Wahin se shuru karo.",
+        "Ab har member ko do alag collections se do jod chahiye. Kaagaz par ek aise member se jaancho jiske do pours aur do payments hain: kaunse numbers aate hain?",
+        "Dono lists lao aur unhe list hi rehne do. Ek operator document ke andar hi list ko jod sakta hai, aur khaali list ka jod 0 hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek document me do lists hain. Dono par `$unwind` lagakar `$group` se jodte ho. Kya galat hota hai?",
+        "back": "Ek list ka har element doosri ke har element se milta hai, isliye dono jod kai guna ho jaate hain. Har list ko alag se jodo."
+      }
+    }
+  }
+}

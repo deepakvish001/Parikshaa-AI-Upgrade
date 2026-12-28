@@ -1,0 +1,657 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-results-sheet-download",
+  "version": 1,
+  "title": "The results sheet that stops half way",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "headers-sent",
+      "streamed-answer"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, scanner, district office, files, checks and editorial; the common idea of an error after the answer has begun is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Errors, async ones too",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A status and its headers leave together with the first line. Until then an answer can still become anything. So what must you have in your hand before you send the first line?",
+    "After the first line there is only one honest sign left for \"this is not all\": the answer never comes to its proper end. A response can tell you whether it has begun, and it can be destroyed.",
+    "Ask the sheet for its first line by itself, and set the type only then. For the rest, `pipeline` from `node:stream/promises` takes a sheet and a response, and when one of them stops it closes the other. The error handler looks at `headersSent` first."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "sheets.js",
+        "content": {
+          "$file": "start/sheets.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "pipeline-alone",
+      "why": "Gives everything to `pipeline`, which cuts the connection at any failure, so a jam before the first line never becomes a 500.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/pipeline-alone/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ends-politely",
+      "why": "Catches the jam and ends the answer as usual, so half a sheet looks like a whole one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/ends-politely/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "answers-twice",
+      "why": "Sends the 500 without asking whether the answer has begun, so in the middle the handler itself fails.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/answers-twice/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pipe-and-forget",
+      "why": "Uses `pipe`, which does not close the sheet when the caller hangs up, so it stays open for ever.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/pipe-and-forget/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "whole-sheet",
+      "hidden": false,
+      "title": {
+        "en": "A whole sheet",
+        "hg": "Poori sheet"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results/long-jump"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/csv"
+        },
+        {
+          "expect": "body",
+          "is": "place,name\n1,Ningthoujam Rohen\n2,Parth Salunkhe\n3,Imtiaz Laskar\n4,Deepu Oraon\n5,Saji Varghese\n"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/pull",
+          "json": {
+            "event": "long-jump"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": 200,
+            "arrived": "whole",
+            "rows": 5,
+            "onlySheet": true,
+            "sheetClosed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "jam-at-the-start",
+      "hidden": false,
+      "title": {
+        "en": "A jam before the first line: 500",
+        "hg": "Pehli line se pehle atka: 500"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results/shot-put"
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The scanner jams before the first line. Nothing was sent yet, so the office should get a 500 with its JSON.",
+            "hg": "Scanner pehli line se pehle hi atak jaata hai. Abhi kuch bheja nahi gaya, isliye office ko 500 aur uska JSON milna chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "The answer is JSON, and its Content-Type says something else.",
+            "hg": "Jawab JSON hai, par Content-Type kuch aur kehta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The sheet could not be made"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "Scanner jammed at shot-put"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/pull",
+          "json": {
+            "event": "long-jump"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": 200,
+            "arrived": "whole",
+            "rows": 5,
+            "onlySheet": true,
+            "sheetClosed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "jam-in-the-middle",
+      "hidden": false,
+      "title": {
+        "en": "A jam in the middle: the office can tell",
+        "hg": "Beech me atka: office ko pata chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/pull",
+          "json": {
+            "event": "hurdles"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200,
+          "say": {
+            "en": "Lines were sent before the scanner jammed, so the office has already read the status 200.",
+            "hg": "Scanner atakne se pehle lines ja chuki thi, isliye office status 200 padh chuka hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.arrived",
+          "is": "broken",
+          "say": {
+            "en": "The sheet stops in the middle, but to the office it looks whole. Cut the connection.",
+            "hg": "Sheet beech me ruk gayi, par office ko wo poori lagti hai. Connection kaato."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.onlySheet",
+          "is": true,
+          "say": {
+            "en": "Something that is not the sheet came after its last line.",
+            "hg": "Sheet ki aakhri line ke baad kuch aisa aaya jo sheet ka nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "min": 1,
+          "say": {
+            "en": "Lines should go out as they come, so some rows arrive before the jam.",
+            "hg": "Line aate hi aage jaani chahiye, isliye atakne se pehle kuch rows pahunchti hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sheetClosed",
+          "is": true,
+          "say": {
+            "en": "The sheet is still open.",
+            "hg": "Sheet ab bhi khuli hai."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "Scanner jammed at hurdles",
+          "say": {
+            "en": "The log should say why the sheet stopped.",
+            "hg": "Log me hona chahiye ki sheet kyun ruki."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "ERR_HTTP_HEADERS_SENT",
+          "say": {
+            "en": "After the sheet had begun, the server tried to send a second answer. Ask first whether an answer has begun.",
+            "hg": "Sheet shuru hone ke baad server ne doosra jawab bhejne ki koshish ki. Pehle poocho ki jawab shuru ho chuka hai ya nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/pull",
+          "json": {
+            "event": "long-jump"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": 200,
+            "arrived": "whole",
+            "rows": 5,
+            "onlySheet": true,
+            "sheetClosed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "office-hangs-up",
+      "hidden": true,
+      "title": {
+        "en": "The office hangs up",
+        "hg": "Office beech me connection kaat deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/pull",
+          "json": {
+            "event": "cross-country",
+            "leaveAfter": 4
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.arrived",
+          "is": "left"
+        },
+        {
+          "expect": "json",
+          "at": "$.sheetClosed",
+          "is": true,
+          "say": {
+            "en": "The office hung up after 4 of 600 rows, and the sheet is still open.",
+            "hg": "Office ne 600 me se 4 rows ke baad connection kaat diya, aur sheet ab bhi khuli hai."
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/pull",
+          "json": {
+            "event": "high-jump"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": 200,
+            "arrived": "whole",
+            "rows": 4,
+            "onlySheet": true,
+            "sheetClosed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-events",
+      "hidden": true,
+      "title": {
+        "en": "Other events, the same rules",
+        "hg": "Doosre events, wahi niyam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/results/discus"
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The scanner jams before the first line. Nothing was sent yet, so the office should get a 500 with its JSON.",
+            "hg": "Scanner pehli line se pehle hi atak jaata hai. Abhi kuch bheja nahi gaya, isliye office ko 500 aur uska JSON milna chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "The answer is JSON, and its Content-Type says something else.",
+            "hg": "Jawab JSON hai, par Content-Type kuch aur kehta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The sheet could not be made"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "Scanner jammed at discus"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/pull",
+          "json": {
+            "event": "javelin"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200,
+          "say": {
+            "en": "Lines were sent before the scanner jammed, so the office has already read the status 200.",
+            "hg": "Scanner atakne se pehle lines ja chuki thi, isliye office status 200 padh chuka hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.arrived",
+          "is": "broken",
+          "say": {
+            "en": "The sheet stops in the middle, but to the office it looks whole. Cut the connection.",
+            "hg": "Sheet beech me ruk gayi, par office ko wo poori lagti hai. Connection kaato."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.onlySheet",
+          "is": true,
+          "say": {
+            "en": "Something that is not the sheet came after its last line.",
+            "hg": "Sheet ki aakhri line ke baad kuch aisa aaya jo sheet ka nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "min": 1,
+          "say": {
+            "en": "Lines should go out as they come, so some rows arrive before the jam.",
+            "hg": "Line aate hi aage jaani chahiye, isliye atakne se pehle kuch rows pahunchti hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sheetClosed",
+          "is": true,
+          "say": {
+            "en": "The sheet is still open.",
+            "hg": "Sheet ab bhi khuli hai."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "Scanner jammed at javelin"
+        },
+        {
+          "expect": "log",
+          "lacks": "ERR_HTTP_HEADERS_SENT",
+          "say": {
+            "en": "After the sheet had begun, the server tried to send a second answer. Ask first whether an answer has begun.",
+            "hg": "Sheet shuru hone ke baad server ne doosra jawab bhejne ki koshish ki. Pehle poocho ki jawab shuru ho chuka hai ya nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results/high-jump"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "place,name\n1,Kunzang Angmo\n2,Trupti Gaonkar\n3,Mary Lyngdoh\n4,Rukhsar Bano\n"
+        }
+      ]
+    },
+    {
+      "id": "at-the-same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Several sheets at the same moment",
+        "hg": "Ek hi pal me kai sheets"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/office/pull",
+              "json": {
+                "event": "long-jump"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/office/pull",
+              "json": {
+                "event": "javelin"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/office/pull",
+              "json": {
+                "event": "high-jump"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/office/pull",
+              "json": {
+                "event": "cross-country",
+                "leaveAfter": 9
+              }
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": 200,
+            "arrived": "whole",
+            "rows": 5,
+            "onlySheet": true,
+            "sheetClosed": true
+          },
+          "of": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "of": 1,
+          "is": 200,
+          "say": {
+            "en": "Lines were sent before the scanner jammed, so the office has already read the status 200.",
+            "hg": "Scanner atakne se pehle lines ja chuki thi, isliye office status 200 padh chuka hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.arrived",
+          "of": 1,
+          "is": "broken",
+          "say": {
+            "en": "The sheet stops in the middle, but to the office it looks whole. Cut the connection.",
+            "hg": "Sheet beech me ruk gayi, par office ko wo poori lagti hai. Connection kaato."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.onlySheet",
+          "of": 1,
+          "is": true,
+          "say": {
+            "en": "Something that is not the sheet came after its last line.",
+            "hg": "Sheet ki aakhri line ke baad kuch aisa aaya jo sheet ka nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "of": 1,
+          "min": 1,
+          "say": {
+            "en": "Lines should go out as they come, so some rows arrive before the jam.",
+            "hg": "Line aate hi aage jaani chahiye, isliye atakne se pehle kuch rows pahunchti hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sheetClosed",
+          "of": 1,
+          "is": true,
+          "say": {
+            "en": "The sheet is still open.",
+            "hg": "Sheet ab bhi khuli hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": 200,
+            "arrived": "whole",
+            "rows": 4,
+            "onlySheet": true,
+            "sheetClosed": true
+          },
+          "of": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.sheetClosed",
+          "of": 3,
+          "is": true,
+          "say": {
+            "en": "The office hung up on cross-country after 9 rows, and that sheet is still open.",
+            "hg": "Office ne cross-country par 9 rows ke baad connection kaat diya, aur wo sheet ab bhi khuli hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-help-desk-reference",
+    "web-registration-desk-refusals"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Results sheet jo beech me ruk jaati hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Status aur headers pehli line ke saath hi nikal jaate hain. Tab tak jawab kuch bhi ban sakta hai. To pehli line bhejne se pehle aapke haath me kya hona chahiye?",
+        "Pehli line ke baad \"ye poora nahi hai\" kehne ka ek hi imaandaar tareeka bachta hai: jawab apne sahi ant tak pahunche hi nahi. Response bata sakta hai ki wo shuru ho chuka hai ya nahi, aur use destroy kiya ja sakta hai.",
+        "Sheet se pehli line alag se maango, aur type tabhi set karo. Baaki ke liye `node:stream/promises` ka `pipeline` sheet aur response leta hai, aur ek ruke to doosre ko band kar deta hai. Error handler sabse pehle `headersSent` dekhta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

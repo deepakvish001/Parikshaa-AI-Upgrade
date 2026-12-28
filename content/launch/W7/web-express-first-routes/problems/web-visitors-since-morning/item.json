@@ -1,0 +1,346 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-visitors-since-morning",
+  "version": 1,
+  "title": "Visitors since the morning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "two-methods-one-address",
+      "in-memory-state"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library door, rules, checks and editorial; the common idea of a number kept in the server's memory is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "First routes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two requests come one after the other, and the second must know what the first did. Where can a number live between them?",
+    "A variable made inside a route is new for each request. One made above the routes is shared by all of them, until the server stops.",
+    "Write let visitors = 0 above the routes. GET only reads it. POST adds 1, then answers with status 201 and the new number."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looking-counts-too",
+      "why": "Adds one in the GET route as well, so whoever only looks at the number is counted as a visitor.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looking-counts-too/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-counter-each-time",
+      "why": "Makes the variable again inside the POST route, so every visitor is the first one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/new-counter-each-time/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-200",
+      "why": "Forgets the status, so the answer to POST is 200 and not 201.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/plain-200/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remembers-yesterday",
+      "why": "Keeps the number in a file, so yesterday's visitors are still there in the morning.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/remembers-yesterday/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "morning",
+      "hidden": false,
+      "title": {
+        "en": "In the morning the count is 0",
+        "hg": "Subah ginti 0 hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visitors"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-comes-in",
+      "hidden": false,
+      "title": {
+        "en": "POST counts a visitor and answers 201",
+        "hg": "POST ek visitor ginta hai aur 201 deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-come-in",
+      "hidden": false,
+      "title": {
+        "en": "Three come in, then the librarian looks",
+        "hg": "Teen log aate hain, phir librarian dekhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-looking",
+      "hidden": true,
+      "title": {
+        "en": "Looking at the count does not change it",
+        "hg": "Ginti dekhne se ginti nahi badalti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "do": "request",
+          "path": "/visitors"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 1
+          },
+          "say": {
+            "en": "GET /visitors was asked twice and the number changed. Only POST may count.",
+            "hg": "GET /visitors do baar poochha gaya aur number badal gaya. Sirf POST ko ginna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-morning",
+      "hidden": true,
+      "title": {
+        "en": "The next morning starts at 0 again",
+        "hg": "Agli subah phir 0 se shuru"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/visitors"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 0
+          },
+          "say": {
+            "en": "After a restart the count must be 0 again: yesterday's visitors are still in it.",
+            "hg": "Restart ke baad ginti phir 0 honi chahiye: usme kal ke log ab bhi hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visitors"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 1
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah se kitne log aaye",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do request ek ke baad ek aate hain, aur doosre ko pata hona chahiye ki pehle ne kya kiya. Beech me number kahan reh sakta hai?",
+        "Route ke andar bana variable har request ke liye naya hota hai. Routes ke upar bana variable sabka saajha hota hai, jab tak server band na ho.",
+        "Routes ke upar let visitors = 0 likho. GET use sirf padhta hai. POST 1 jodta hai, phir status 201 aur naye number ke saath jawab deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

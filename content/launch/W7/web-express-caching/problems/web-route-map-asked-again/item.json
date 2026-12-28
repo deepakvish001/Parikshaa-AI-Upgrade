@@ -1,0 +1,622 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-route-map-asked-again",
+  "version": 1,
+  "title": "The route map asked again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "http-caching"
+    ],
+    "patterns": [
+      "etag",
+      "conditional-request"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own route maps, store, rules, checks and editorial; conditional requests are those of the HTTP standard.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Caching headers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Everything you need to tell whether the map has changed is in `stamp`. Put it into the headers before you think of drawing.",
+    "The tag must be different whenever the bytes are different: another route, another version, another kind. The date alone cannot tell two changes in one second apart.",
+    "Set `ETag` and `Last-Modified` first. Then Express can compare them with what the caller sent: the request has a property that says whether the caller's copy is still fresh."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "answer.js",
+        "content": {
+          "$file": "start/answer.js"
+        }
+      },
+      {
+        "path": "maps.js",
+        "content": {
+          "$file": "start/maps.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "answer.js",
+      "content": {
+        "$file": "reference/answer.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "draws-to-make-the-tag",
+      "why": "Makes the tag from the finished map, so each 304 still costs a drawing.",
+      "files": [
+        {
+          "path": "answer.js",
+          "content": {
+            "$file": "wrong/draws-to-make-the-tag/answer.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-tag-for-both",
+      "why": "Gives the JSON and the SVG the same tag.",
+      "files": [
+        {
+          "path": "answer.js",
+          "content": {
+            "$file": "wrong/one-tag-for-both/answer.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tag-compared-as-text",
+      "why": "Compares the whole header with the tag, so for a list or a `W/` the map is drawn again.",
+      "files": [
+        {
+          "path": "answer.js",
+          "content": {
+            "$file": "wrong/tag-compared-as-text/answer.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tag-or-date",
+      "why": "Answers 304 if the tag or the date fits, so an old tag with a fresh date gets 304.",
+      "files": [
+        {
+          "path": "answer.js",
+          "content": {
+            "$file": "wrong/tag-or-date/answer.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-time",
+      "hidden": false,
+      "title": {
+        "en": "The first answer carries tag, date and rule",
+        "hg": "Pehle jawab me tag, date aur rule"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json"
+          },
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "at": "$.route",
+          "is": "47"
+        },
+        {
+          "expect": "json",
+          "at": "$.stops",
+          "count": 3
+        },
+        {
+          "expect": "header",
+          "name": "etag",
+          "has": "\"",
+          "say": {
+            "en": "The answer needs an `ETag` in double quotes.",
+            "hg": "Jawab me double quotes wala `ETag` chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "etag",
+          "lacks": "W/",
+          "say": {
+            "en": "This `ETag` begins with `W/`. The statement asks for one that begins with a double quote.",
+            "hg": "Ye `ETag` `W/` se shuru hota hai. Statement me aisa tag maanga hai jo double quote se shuru ho."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "last-modified",
+          "is": "Mon, 03 Aug 2026 01:00:12 GMT"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-cache"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "accept"
+        },
+        {
+          "do": "request",
+          "path": "/maps/999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such route"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asked-again",
+      "hidden": false,
+      "title": {
+        "en": "Nothing changed: 304, and nothing drawn",
+        "hg": "Kuch nahi badla: 304, aur kuch draw nahi hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json"
+          },
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json",
+            "if-none-match": "{{tag}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 304
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "expect": "header",
+          "name": "etag",
+          "is": "{{tag}}"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "accept"
+        },
+        {
+          "do": "request",
+          "path": "/draws"
+        },
+        {
+          "expect": "json",
+          "at": "$.draws",
+          "is": 1,
+          "say": {
+            "en": "The `304` came, but the map was drawn once more to find that out. `GET /draws` must still say 1.",
+            "hg": "`304` aaya, par ye jaanne ke liye map dobara draw hua. `GET /draws` me ab bhi 1 hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-stop-moves",
+      "hidden": false,
+      "title": {
+        "en": "After a change the old tag no longer holds",
+        "hg": "Badlaav ke baad purana tag nahi chalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json"
+          },
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/maps/47/move"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json",
+            "if-none-match": "{{tag}}"
+          },
+          "save": {
+            "tag2": "header:etag"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.stops[2].x",
+          "is": 215
+        },
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json",
+            "if-none-match": "{{tag2}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 304
+        }
+      ]
+    },
+    {
+      "id": "as-a-picture",
+      "hidden": false,
+      "title": {
+        "en": "SVG for a page, 406 for what we do not have",
+        "hg": "Page ke liye SVG, jo nahi hai uske liye 406"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "image/svg+xml"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "image/svg+xml"
+        },
+        {
+          "expect": "body",
+          "has": "<svg"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "accept"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-cache"
+        },
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "text/csv"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 406
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/maps/47"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        }
+      ]
+    },
+    {
+      "id": "tag-of-the-other-kind",
+      "hidden": true,
+      "title": {
+        "en": "The tag of the JSON is not the tag of the picture",
+        "hg": "JSON ka tag picture ka tag nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps/152",
+          "headers": {
+            "accept": "application/json"
+          },
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/maps/152",
+          "headers": {
+            "accept": "image/svg+xml",
+            "if-none-match": "{{tag}}"
+          },
+          "save": {
+            "svg": "header:etag"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A screen that has only the JSON asked for the picture and was told that nothing changed. It now has no picture.",
+            "hg": "Screen ke paas sirf JSON tha, usne picture maangi, aur jawab mila ki kuch nahi badla. Ab uske paas picture hai hi nahi."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<svg"
+        },
+        {
+          "do": "request",
+          "path": "/maps/152",
+          "headers": {
+            "accept": "image/svg+xml",
+            "if-none-match": "{{svg}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 304
+        }
+      ]
+    },
+    {
+      "id": "many-tags",
+      "hidden": true,
+      "title": {
+        "en": "Several tags, and a tag with W/",
+        "hg": "Kai tags, aur W/ wala tag"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json"
+          },
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json",
+            "if-none-match": "\"seen-last-week\", {{tag}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 304
+        },
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json",
+            "if-none-match": "W/{{tag}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 304
+        },
+        {
+          "do": "request",
+          "path": "/maps/47",
+          "headers": {
+            "accept": "application/json",
+            "if-none-match": "\"seen-last-week\", W/\"seen-in-june\""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/draws"
+        },
+        {
+          "expect": "json",
+          "at": "$.draws",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "only-a-date",
+      "hidden": true,
+      "title": {
+        "en": "A date alone, and a date beside a tag",
+        "hg": "Sirf date, aur tag ke saath date"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps/152",
+          "headers": {
+            "accept": "application/json"
+          },
+          "save": {
+            "when": "header:last-modified"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/maps/152",
+          "headers": {
+            "accept": "application/json",
+            "if-modified-since": "{{when}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 304
+        },
+        {
+          "do": "request",
+          "path": "/maps/152",
+          "headers": {
+            "accept": "application/json",
+            "if-modified-since": "Sun, 19 Jul 2026 15:35:39 GMT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/maps/152",
+          "headers": {
+            "accept": "application/json",
+            "if-none-match": "\"seen-in-june\"",
+            "if-modified-since": "{{when}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The tag sent is an old one. When a tag is there, the date must not be looked at.",
+            "hg": "Bheja gaya tag purana hai. Tag ho to date dekhni hi nahi hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "`If-None-Match` and `If-Modified-Since` both come. Which one counts?",
+    "back": "Only `If-None-Match`. The date has whole seconds and is looked at only when no tag was sent."
+  },
+  "related": [
+    "web-fare-chart-and-my-balance",
+    "web-two-clerks-one-route"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi route map phir se maanga",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Map badla hai ya nahi, ye jaanne ke liye sab kuch `stamp` me hai. Draw karne ki sochne se pehle use headers me daalo.",
+        "Jab bhi bytes alag hon, tag alag hona chahiye: doosra route, doosra version, doosra kind. Ek hi second ke do badlaav sirf date se alag nahi pehchane jaate.",
+        "Pehle `ETag` aur `Last-Modified` set karo. Phir Express unhe caller ki bheji cheez se compare kar sakta hai: request ki ek property batati hai ki caller ki copy abhi bhi fresh hai ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`If-None-Match` aur `If-Modified-Since` dono aayein to kaun sa maana jaata hai?",
+        "back": "Sirf `If-None-Match`. Date poore seconds me hoti hai aur tabhi dekhi jaati hai jab tag na bheja gaya ho."
+      }
+    }
+  }
+}

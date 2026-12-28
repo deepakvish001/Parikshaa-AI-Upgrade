@@ -5,7 +5,7 @@ A revision card has a verse on its front and the meaning on its back. **Write `t
 **Turning**
 
 - "Turn the card" turns it over, and back at the next press. Its `aria-pressed` is `"true"` while the back is up, else `"false"`.
-- `#card` itself turns by `transform`, with a transition of `0.6s`. The back can be read, not mirrored.
+- `#card` itself turns by `transform`, with a transition of `0.4s`. The back can be read, not mirrored.
 - When the turn is over, the side turned away has `visibility: hidden`, so Tab does not find its button.
 
 **Keys and focus**

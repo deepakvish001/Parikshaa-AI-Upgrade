@@ -1,0 +1,784 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-parking-slot-notes",
+  "version": 1,
+  "title": "Notes on the parking slots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "forms"
+    ],
+    "patterns": [
+      "state-colocation",
+      "list-keys",
+      "sorted-copy"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Lists and state they share",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For each state in the page ask who needs it: the whole page, or one row only?",
+    "A row can remember for itself whether its form is open, what is being written and what was saved. The page then needs only the slots and the order.",
+    "If words turn up at another slot after sorting, look at how the rows are told apart. If Register does nothing, look at which list was sorted."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "slots.js",
+        "content": {
+          "$file": "start/slots.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "parking.jsx",
+        "content": {
+          "$file": "start/parking.jsx"
+        }
+      },
+      {
+        "path": "slot-row.jsx",
+        "content": {
+          "$file": "start/slot-row.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "parking.jsx",
+      "content": {
+        "$file": "reference/parking.jsx"
+      }
+    },
+    {
+      "path": "slot-row.jsx",
+      "content": {
+        "$file": "reference/slot-row.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "key-by-place",
+      "why": "The rows have their place as the key, so after sorting or taking out a row the draft belongs to another slot.",
+      "files": [
+        {
+          "path": "parking.jsx",
+          "content": {
+            "$file": "wrong/key-by-place/parking.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-open-for-all",
+      "why": "The page remembers which one slot is open, with one draft, so opening a second form closes the first and shows its words.",
+      "files": [
+        {
+          "path": "parking.jsx",
+          "content": {
+            "$file": "wrong/one-open-for-all/parking.jsx"
+          }
+        },
+        {
+          "path": "slot-row.jsx",
+          "content": {
+            "$file": "wrong/one-open-for-all/slot-row.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-sorted-in-place",
+      "why": "Sorts the list itself, so the Register button can no longer bring back the register's order.",
+      "files": [
+        {
+          "path": "parking.jsx",
+          "content": {
+            "$file": "wrong/list-sorted-in-place/parking.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "draft-lives-in-the-form",
+      "why": "The draft is the state of the form, which goes away when the form is closed, and the half-written words with it.",
+      "files": [
+        {
+          "path": "slot-row.jsx",
+          "content": {
+            "$file": "wrong/draft-lives-in-the-form/slot-row.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own-form",
+      "hidden": false,
+      "title": {
+        "en": "Note opens the form of one slot",
+        "hg": "Note ek hi slot ka form kholta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 9"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "textbox"
+          },
+          "is": 1,
+          "say": {
+            "en": "1 note form should be open.",
+            "hg": "1 note form khula hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 9"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 5"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 9"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "textbox"
+          },
+          "is": 0,
+          "say": {
+            "en": "0 note forms should be open.",
+            "hg": "0 note form khule hone chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "two-drafts",
+      "hidden": false,
+      "title": {
+        "en": "Two forms, two drafts, one saved note",
+        "hg": "Do form, do draft, ek saved note"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 5"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 3"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "textbox"
+          },
+          "is": 2,
+          "say": {
+            "en": "2 note forms should be open.",
+            "hg": "2 note form khule hone chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Words for slot 5"
+          },
+          "text": "Guest till 6",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Words for slot 3"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Words for slot 3"
+          },
+          "text": "Oil on the floor",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Words for slot 5"
+          },
+          "is": "Guest till 6"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save, slot 3"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".note"
+          },
+          "are": [
+            "Oil on the floor"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".row",
+            "text": "Slot 3"
+          },
+          "has": "Oil on the floor"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Words for slot 5"
+          },
+          "is": "Guest till 6"
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "sorting",
+      "hidden": false,
+      "title": {
+        "en": "The rows can be sorted",
+        "hg": "Rows sort hoti hain"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".slot-name"
+          },
+          "are": [
+            "Slot 12",
+            "Slot 5",
+            "Slot 9",
+            "Slot 3",
+            "Slot 7"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "By slot"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".slot-name"
+          },
+          "are": [
+            "Slot 3",
+            "Slot 5",
+            "Slot 7",
+            "Slot 9",
+            "Slot 12"
+          ]
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "By slot"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "By flat"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".slot-name"
+          },
+          "are": [
+            "Slot 5",
+            "Slot 7",
+            "Slot 3",
+            "Slot 12",
+            "Slot 9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "draft-after-sorting",
+      "hidden": true,
+      "title": {
+        "en": "A draft stays with its slot when the rows are sorted",
+        "hg": "Rows sort hone par draft apne slot ke saath rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 12"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Words for slot 12"
+          },
+          "text": "Flat tyre",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "By slot"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "textbox"
+          },
+          "is": 1,
+          "say": {
+            "en": "1 note form should be open.",
+            "hg": "1 note form khula hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Words for slot 12"
+          },
+          "is": "Flat tyre"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save, slot 12"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "By flat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".row",
+            "text": "Slot 12"
+          },
+          "has": "Flat tyre"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".note"
+          },
+          "are": [
+            "Flat tyre"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "draft-after-taking-out",
+      "hidden": true,
+      "title": {
+        "en": "A draft stays with its slot when a row above goes",
+        "hg": "Upar ki row jaane par draft apne slot ke saath rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 9"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Words for slot 9"
+          },
+          "text": "New cover",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take out, slot 5"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".slot-name"
+          },
+          "are": [
+            "Slot 12",
+            "Slot 9",
+            "Slot 3",
+            "Slot 7"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "4 in the parking"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "textbox"
+          },
+          "is": 1,
+          "say": {
+            "en": "1 note form should be open.",
+            "hg": "1 note form khula hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Words for slot 9"
+          },
+          "is": "New cover"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "By slot"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".slot-name"
+          },
+          "are": [
+            "Slot 3",
+            "Slot 7",
+            "Slot 9",
+            "Slot 12"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Words for slot 9"
+          },
+          "is": "New cover"
+        }
+      ]
+    },
+    {
+      "id": "register-again",
+      "hidden": true,
+      "title": {
+        "en": "Register brings the first order back",
+        "hg": "Register pehla order wapas laata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "By slot"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take out, slot 9"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".slot-name"
+          },
+          "are": [
+            "Slot 3",
+            "Slot 5",
+            "Slot 7",
+            "Slot 12"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Register"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".slot-name"
+          },
+          "are": [
+            "Slot 12",
+            "Slot 5",
+            "Slot 3",
+            "Slot 7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closed-and-opened",
+      "hidden": true,
+      "title": {
+        "en": "A closed form keeps its words, and an empty one removes the note",
+        "hg": "Band form shabd rakhta hai, aur khaali form note hatata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 7"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Words for slot 7"
+          },
+          "text": "Ask for key",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 7"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "textbox"
+          },
+          "is": 0,
+          "say": {
+            "en": "0 note forms should be open.",
+            "hg": "0 note form khule hone chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".note"
+          },
+          "is": 0
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note, slot 7"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Words for slot 7"
+          },
+          "is": "Ask for key"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Words for slot 7"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".note"
+          },
+          "are": [
+            "Ask for key"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "textbox"
+          },
+          "is": 1,
+          "say": {
+            "en": "1 note form should be open.",
+            "hg": "1 note form khula hona chahiye."
+          }
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Words for slot 7"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".note"
+          },
+          "are": [
+            "Ask for key"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save, slot 7"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".note"
+          },
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Each row of a list has its own small form. Where does its draft live, and what keeps it with the right row?",
+    "back": "In the row, because only the row needs it. A key taken from the item, such as its slot number, keeps the state with the row when rows move or go away."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Parking slots par notes",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page ki har state ke liye poochho ki wo kise chahiye: poore page ko, ya sirf ek row ko?",
+        "Row khud yaad rakh sakti hai ki uska form khula hai ya nahi, kya likha ja raha hai aur kya save hua. Page ko phir sirf slots aur order chahiye.",
+        "Agar sort ke baad shabd doosre slot par milte hain, to dekho ki rows kis cheez se pehchani ja rahi hain. Agar Register kuch nahi karta, to dekho ki kaunsi list sort hui."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "List ki har row ka apna chhota form hai. Uska draft kahan rahe, aur kya use sahi row ke saath rakhta hai?",
+        "back": "Row me, kyunki sirf row ko chahiye. Item se li hui key, jaise slot number, state ko row ke saath rakhti hai jab rows khiskti ya hatti hain."
+      }
+    }
+  }
+}

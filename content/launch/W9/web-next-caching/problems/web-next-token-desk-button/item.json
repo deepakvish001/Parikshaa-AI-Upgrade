@@ -1,0 +1,540 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-token-desk-button",
+  "version": 1,
+  "title": "The button that works, and the page that does not",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "caching",
+      "http"
+    ],
+    "patterns": [
+      "router-refresh",
+      "client-cache",
+      "revalidate-tag"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Caching and revalidation",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/call-next.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "components/call-next.tsx",
+        "content": {
+          "$file": "start/components/call-next.tsx"
+        }
+      },
+      {
+        "path": "app/api/next/route.ts",
+        "content": {
+          "$file": "start/app/api/next/route.ts"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/hall/page.tsx",
+        "content": {
+          "$file": "start/app/hall/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/kept-tokens.ts",
+        "content": {
+          "$file": "start/lib/kept-tokens.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/tokens.ts",
+        "content": {
+          "$file": "start/lib/tokens.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "components/call-next.tsx",
+      "content": {
+        "$file": "reference/components/call-next.tsx"
+      }
+    },
+    {
+      "path": "app/api/next/route.ts",
+      "content": {
+        "$file": "reference/app/api/next/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "page-not-asked-again",
+      "why": "The kept tokens are thrown away on the server, but the open page is never told to ask again.",
+      "files": [
+        {
+          "path": "components/call-next.tsx",
+          "content": {
+            "$file": "wrong/page-not-asked-again/components/call-next.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-click-calls-another",
+      "why": "The words change, but the button can still be pressed. The second click of a hasty thumb calls a second person.",
+      "files": [
+        {
+          "path": "components/call-next.tsx",
+          "content": {
+            "$file": "wrong/second-click-calls-another/components/call-next.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-once-more",
+      "why": "Marks the tokens as old with \"max\". The first to ask still gets the old ones, and that is this very page.",
+      "files": [
+        {
+          "path": "app/api/next/route.ts",
+          "content": {
+            "$file": "wrong/old-once-more/app/api/next/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loads-the-page-anew",
+      "why": "Loads the whole page again. The tokens are right, and the doctor's note is gone.",
+      "files": [
+        {
+          "path": "components/call-next.tsx",
+          "content": {
+            "$file": "wrong/loads-the-page-anew/components/call-next.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "next",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "A press calls token 15, and the page shows it",
+        "hg": "Dabane se token 15 bulaya jaata hai, aur page use dikhata hai"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 14"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 15"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Token 16 is waiting",
+            "Token 17 is waiting"
+          ]
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The note that is being written stays",
+        "hg": "Jo note likha ja raha hai wo rehta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for the doctor"
+          },
+          "text": "Low sugar, had juice"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 15"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the doctor"
+          },
+          "is": "Low sugar, had juice"
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The hall's screen, seen before, shows the new token too",
+        "hg": "Hall ki screen, jo pehle dekhi thi, wo bhi naya token dikhati hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Screen in the hall"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Now: token 14"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Back to the desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 15"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Screen in the hall"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Now: token 15"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "2 waiting"
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Two quick clicks call one person",
+        "hg": "Do jaldi clicks ek hi insaan ko bulate hain"
+      },
+      "steps": [
+        {
+          "do": "dblclick",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 15"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 15"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "When nobody is left, the page says so",
+        "hg": "Koi na bache to page ye batata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 15"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 16"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 17"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 0
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Nobody is waiting"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "At the desk: token 17"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Call the next one"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "The button on the wall: the next visitor gets the new token",
+        "hg": "Deewar wala button: agle visitor ko naya token milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/hall"
+        },
+        {
+          "expect": "body",
+          "has": "token 14"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/next"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.now",
+          "is": 15
+        },
+        {
+          "do": "request",
+          "path": "/hall"
+        },
+        {
+          "expect": "body",
+          "has": "token 15"
+        },
+        {
+          "expect": "body",
+          "lacks": "token 14"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "token 15"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The old token is remembered in two places: once on the server, for everybody, and once in this browser.",
+    "The route has to say that the kept tokens are no longer good, and not even good for one more look. Then the open page has to ask for itself again.",
+    "The router can fetch the current page's server parts anew without touching what was typed. Do it inside a transition, and you know when it is done."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Button chalta hai, page nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Purana token do jagah yaad rakha hai: ek baar server par, sabke liye, aur ek baar is browser me.",
+        "Route ko kehna hai ki rakhe hue tokens ab kaam ke nahi, ek baar aur dikhane layak bhi nahi. Phir khule hue page ko khud ko dobara maangna hai.",
+        "Router current page ke server wale hisse naye la sakta hai, bina likhe hue ko chhede. Ye transition ke andar karo, to pata chalta hai ki kab ho gaya."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

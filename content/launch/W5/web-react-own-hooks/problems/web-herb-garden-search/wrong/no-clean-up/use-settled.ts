@@ -1,0 +1,12 @@
+import { useEffect, useState } from "react";
+
+export function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+
+  useEffect(() => {
+    if (value === "") setSettled(value);
+    else setTimeout(() => setSettled(value), ms);
+  }, [value, ms]);
+
+  return settled;
+}

@@ -1,0 +1,787 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-tray-totals",
+  "version": 1,
+  "title": "Tiffin tray totals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "state"
+    ],
+    "patterns": [
+      "typed-store",
+      "partial-patch",
+      "subscribe-and-stop"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, rules, checks and editorial; the public idea of a small store with listeners is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Helpers for any type",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The type of the state is known only at the call. Everything the store takes and gives is said in that one type.",
+    "Build a new object from the old state and the patch, and compare it with the old one field by field. Only then tell anybody.",
+    "Think of the loop over the listeners: one may go away during it, and the state may be a newer one when the loop reaches the last. Choose what you keep them in, and what you hand over, with both in mind."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "order.ts",
+        "content": {
+          "$file": "start/order.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.ts",
+        "content": {
+          "$file": "start/store.ts"
+        }
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "store.ts",
+      "content": {
+        "$file": "reference/store.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "skips-the-neighbour",
+      "why": "Takes a stopped listener out of the array that is being walked through, so the listener after it is not told.",
+      "files": [
+        {
+          "path": "store.ts",
+          "content": {
+            "$file": "wrong/skips-the-neighbour/store.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-news-last",
+      "why": "Hands out the state this call made, so a change made by a listener is followed by the older state.",
+      "files": [
+        {
+          "path": "store.ts",
+          "content": {
+            "$file": "wrong/old-news-last/store.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "start-written-over",
+      "why": "Writes the new values into the start object, so there is no start value left to go back to.",
+      "files": [
+        {
+          "path": "store.ts",
+          "content": {
+            "$file": "wrong/start-written-over/store.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-state",
+      "why": "The state is `any`, so a misspelt field and a text for a number would both be accepted.",
+      "files": [
+        {
+          "path": "store.ts",
+          "content": {
+            "$file": "wrong/any-state/store.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "same-is-no-change",
+      "hidden": false,
+      "title": {
+        "en": "The usual tray at the start changes nothing",
+        "hg": "Shuru me usual tray kuch nahi badalti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Usual tray"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "Told 0 times",
+          "say": {
+            "en": "Under the bill it should say: Told 0 times",
+            "hg": "Bill ke neeche ye likha hona chahiye: Told 0 times"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hint"
+          },
+          "is": "Nothing changed yet.",
+          "say": {
+            "en": "The line under the heading should say: Nothing changed yet.",
+            "hg": "Heading ke neeche ki line me ye likha hona chahiye: Nothing changed yet."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Rotis in each"
+          },
+          "value": "6"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹120",
+          "say": {
+            "en": "The bill should say: ₹120",
+            "hg": "Bill par ye likha hona chahiye: ₹120"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "Told 1 times",
+          "say": {
+            "en": "Under the bill it should say: Told 1 times",
+            "hg": "Bill ke neeche ye likha hona chahiye: Told 1 times"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hint"
+          },
+          "is": "Your changes are kept.",
+          "say": {
+            "en": "The line under the heading should say: Your changes are kept.",
+            "hg": "Heading ke neeche ki line me ye likha hona chahiye: Your changes are kept."
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-are-told",
+      "hidden": false,
+      "title": {
+        "en": "The kitchen and the bill hear of each change",
+        "hg": "Kitchen aur bill ko har badlaav pata chalta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Sweet in each, ₹20"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Spice"
+          },
+          "value": "hot"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins"
+          },
+          "value": "2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kitchen"
+          },
+          "is": "2 × 4 rotis, hot, with a sweet",
+          "say": {
+            "en": "The kitchen screen should say: 2 × 4 rotis, hot, with a sweet",
+            "hg": "Kitchen screen par ye likha hona chahiye: 2 × 4 rotis, hot, with a sweet"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹230",
+          "say": {
+            "en": "The bill should say: ₹230",
+            "hg": "Bill par ye likha hona chahiye: ₹230"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "Told 3 times",
+          "say": {
+            "en": "Under the bill it should say: Told 3 times",
+            "hg": "Bill ke neeche ye likha hona chahiye: Told 3 times"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "free-delivery",
+      "hidden": false,
+      "title": {
+        "en": "Six rotis, then four tiffins: free delivery",
+        "hg": "Chhe rotis, phir chaar tiffins: free delivery"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Rotis in each"
+          },
+          "value": "6"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins"
+          },
+          "value": "4"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#delivery"
+          },
+          "is": "Free delivery",
+          "say": {
+            "en": "The delivery line should say: Free delivery",
+            "hg": "Delivery ki line me ye likha hona chahiye: Free delivery"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹360",
+          "say": {
+            "en": "The bill should say: ₹360",
+            "hg": "Bill par ye likha hona chahiye: ₹360"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins"
+          },
+          "value": "3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#delivery"
+          },
+          "is": "Delivery ₹30",
+          "say": {
+            "en": "The delivery line should say: Delivery ₹30",
+            "hg": "Delivery ki line me ye likha hona chahiye: Delivery ₹30"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹300",
+          "say": {
+            "en": "The bill should say: ₹300",
+            "hg": "Bill par ye likha hona chahiye: ₹300"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-skipped",
+      "hidden": true,
+      "title": {
+        "en": "Four tiffins as the very first change",
+        "hg": "Sabse pehla badlaav hi chaar tiffins"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins"
+          },
+          "value": "4"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hint"
+          },
+          "is": "Your changes are kept.",
+          "say": {
+            "en": "The line under the heading should say: Your changes are kept.",
+            "hg": "Heading ke neeche ki line me ye likha hona chahiye: Your changes are kept."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#delivery"
+          },
+          "is": "Free delivery",
+          "say": {
+            "en": "The delivery line should say: Free delivery",
+            "hg": "Delivery ki line me ye likha hona chahiye: Free delivery"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹320",
+          "say": {
+            "en": "The bill should say: ₹320",
+            "hg": "Bill par ye likha hona chahiye: ₹320"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kitchen"
+          },
+          "is": "4 × 4 rotis, medium",
+          "say": {
+            "en": "The kitchen screen should say: 4 × 4 rotis, medium",
+            "hg": "Kitchen screen par ye likha hona chahiye: 4 × 4 rotis, medium"
+          }
+        }
+      ]
+    },
+    {
+      "id": "start-again",
+      "hidden": true,
+      "title": {
+        "en": "Start again brings back the start value, twice",
+        "hg": "Start again shuru wali value wapas laata hai, do baar"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Rotis in each"
+          },
+          "value": "0"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Sweet in each, ₹20"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹110",
+          "say": {
+            "en": "The bill should say: ₹110",
+            "hg": "Bill par ye likha hona chahiye: ₹110"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kitchen"
+          },
+          "is": "1 × 4 rotis, medium",
+          "say": {
+            "en": "The kitchen screen should say: 1 × 4 rotis, medium",
+            "hg": "Kitchen screen par ye likha hona chahiye: 1 × 4 rotis, medium"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Rotis in each"
+          },
+          "is": "4"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins"
+          },
+          "value": "5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹400",
+          "say": {
+            "en": "The bill should say: ₹400",
+            "hg": "Bill par ye likha hona chahiye: ₹400"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹110",
+          "say": {
+            "en": "The bill should say: ₹110",
+            "hg": "Bill par ye likha hona chahiye: ₹110"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#delivery"
+          },
+          "is": "Delivery ₹30",
+          "say": {
+            "en": "The delivery line should say: Delivery ₹30",
+            "hg": "Delivery ki line me ye likha hona chahiye: Delivery ₹30"
+          }
+        }
+      ]
+    },
+    {
+      "id": "screen-off",
+      "hidden": true,
+      "title": {
+        "en": "A stopped screen hears nothing, and can listen again",
+        "hg": "Band screen ko kuch pata nahi chalta, aur wo phir sun sakti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Screen on"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins"
+          },
+          "value": "2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹190",
+          "say": {
+            "en": "The bill should say: ₹190",
+            "hg": "Bill par ye likha hona chahiye: ₹190"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kitchen"
+          },
+          "is": "1 × 4 rotis, medium",
+          "say": {
+            "en": "The kitchen screen should say: 1 × 4 rotis, medium",
+            "hg": "Kitchen screen par ye likha hona chahiye: 1 × 4 rotis, medium"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Screen on"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kitchen"
+          },
+          "is": "2 × 4 rotis, medium",
+          "say": {
+            "en": "The kitchen screen should say: 2 × 4 rotis, medium",
+            "hg": "Kitchen screen par ye likha hona chahiye: 2 × 4 rotis, medium"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Spice"
+          },
+          "value": "mild"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kitchen"
+          },
+          "is": "2 × 4 rotis, mild",
+          "say": {
+            "en": "The kitchen screen should say: 2 × 4 rotis, mild",
+            "hg": "Kitchen screen par ye likha hona chahiye: 2 × 4 rotis, mild"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "Fits a phone",
+        "hg": "Phone par poora dikhta hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Sweet in each, ₹20"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins"
+          },
+          "value": "2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹230",
+          "say": {
+            "en": "The bill should say: ₹230",
+            "hg": "Bill par ye likha hona chahiye: ₹230"
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "store.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in store.ts: let the types show what is wrong.",
+            "hg": "store.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How does a small store keep the type of its state?",
+    "back": "`createStore<S>(start: S)`: `S` is read from the start value. `change(patch: Partial<S>)` takes some of its fields, and listeners are given an `S`."
+  },
+  "related": [
+    "web-mess-gong-helpers",
+    "web-wedding-bus-lists"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin tray ka total",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "State ka type call par hi pata chalta hai. Store jo bhi leta aur deta hai, sab usi ek type me kaha jaata hai.",
+        "Purani state aur patch se naya object banao, aur use purane se field dar field compare karo. Uske baad hi kisi ko batao.",
+        "Listeners wale loop ke baare me socho: beech me koi ek ja sakta hai, aur aakhri tak pahunchte hue state nayi ho chuki ho sakti hai. Unhe kisme rakhna hai aur kya dena hai, dono baatein soch kar chuno."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Chhota sa store apni state ka type kaise rakhta hai?",
+        "back": "`createStore<S>(start: S)`: `S` start wali value se padha jaata hai. `change(patch: Partial<S>)` uske kuch fields leta hai, aur listeners ko `S` milta hai."
+      }
+    }
+  }
+}

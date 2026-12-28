@@ -1,0 +1,933 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-club-house-pass",
+  "version": 1,
+  "title": "The club house pass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "jwt",
+      "middleware"
+    ],
+    "patterns": [
+      "sign-and-verify",
+      "bearer-header"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tokens: JWT",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "In the last problem you read a pass without any secret, so whoever holds one can also write one. What can only the office add to it?",
+    "Sign only the two values that the club needs. In `needPass`, first look at the word before the pass, then let `jwt.verify` decide: it gives the content back or it throws.",
+    "Split the header at the space and compare the word in small letters with `bearer`. Put `jwt.verify` into a `try` with the secret from `process.env.PASS_SECRET` and `algorithms: [\"HS256\"]`. In `catch`, answer the `401` with its header and `return`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "jsonwebtoken"
+    ],
+    "env": {
+      "PASS_SECRET": "example-only-not-a-real-secret"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "pass.js",
+        "content": {
+          "$file": "start/pass.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "members.js",
+        "content": {
+          "$file": "start/members.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "pass.js",
+      "content": {
+        "$file": "reference/pass.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-reads-it",
+      "why": "Uses decode, which reads a pass without asking who signed it.",
+      "files": [
+        {
+          "path": "pass.js",
+          "content": {
+            "$file": "wrong/only-reads-it/pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-word-before-it",
+      "why": "Takes the last word of the header, so Basic or no word at all is as good as Bearer.",
+      "files": [
+        {
+          "path": "pass.js",
+          "content": {
+            "$file": "wrong/any-word-before-it/pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-whole-member",
+      "why": "Signs the whole member, so the phone number and the flat can be read in every pass.",
+      "files": [
+        {
+          "path": "pass.js",
+          "content": {
+            "$file": "wrong/the-whole-member/pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "secret-in-the-file",
+      "why": "Has the secret written in the code instead of reading PASS_SECRET.",
+      "files": [
+        {
+          "path": "pass.js",
+          "content": {
+            "$file": "wrong/secret-in-the-file/pass.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "login-then-bookings",
+      "hidden": false,
+      "title": {
+        "en": "Log in, then see my bookings",
+        "hg": "Login karo, phir apni bookings dekho"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-204",
+            "password": "two swans near the pump"
+          },
+          "save": {
+            "ritika": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-006",
+            "password": "yellow bus in the fog"
+          },
+          "save": {
+            "thoiba": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{ritika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Ritika",
+            "bookings": [
+              {
+                "hall": "Badminton",
+                "slot": "Mon 07:00"
+              },
+              {
+                "hall": "Badminton",
+                "slot": "Thu 07:00"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{thoiba}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Thoiba",
+            "bookings": [
+              {
+                "hall": "Party hall",
+                "slot": "Sat 18:30"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-is-inside",
+      "hidden": false,
+      "title": {
+        "en": "What anybody can read in the pass",
+        "hg": "Pass me koi bhi kya padh sakta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-006",
+            "password": "yellow bus in the fog"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/look",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.holds",
+          "is": {
+            "sub": "m2",
+            "name": "Thoiba"
+          },
+          "say": {
+            "en": "The pass should hold sub and name alone. Anybody who gets hold of it can read the rest.",
+            "hg": "Pass me sirf sub aur name hone chahiye. Jiske haath lagega wo baaki sab padh sakta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-good-pass",
+      "hidden": false,
+      "title": {
+        "en": "No pass, or a text that is none",
+        "hg": "Pass nahi hai, ya text pass nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/club/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer let.me.in"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer m1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-204",
+            "password": "two swans near the pump"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Ritika",
+            "bookings": [
+              {
+                "hall": "Badminton",
+                "slot": "Mon 07:00"
+              },
+              {
+                "hall": "Badminton",
+                "slot": "Thu 07:00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-changed-pass",
+      "hidden": false,
+      "title": {
+        "en": "Thoiba writes another member into the pass",
+        "hg": "Thoiba pass me doosre member ka naam likhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-006",
+            "password": "yellow bus in the fog"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/change",
+          "json": {
+            "pass": "{{pass}}",
+            "claims": {
+              "sub": "m1",
+              "name": "Ritika"
+            }
+          },
+          "save": {
+            "changed": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{changed}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The pass was changed after it was signed, and the page still opened.",
+            "hg": "Pass sign hone ke baad badla gaya, phir bhi page khul gaya."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Thoiba",
+            "bookings": [
+              {
+                "hall": "Party hall",
+                "slot": "Sat 18:30"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-false-signature",
+      "hidden": true,
+      "title": {
+        "en": "A pass from a stranger, and one that nobody signed",
+        "hg": "Anjaan ka pass, aur ek jo kisi ne sign nahi kiya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "sub": "m1",
+              "name": "Ritika"
+            },
+            "by": "stranger"
+          },
+          "save": {
+            "strange": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{strange}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Our office never signed this pass, and it opened the page.",
+            "hg": "Yeh pass hamare office ne kabhi sign nahi kiya, phir bhi page khul gaya."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "sub": "m3",
+              "name": "Shabnam"
+            },
+            "by": "nobody"
+          },
+          "save": {
+            "bare": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{bare}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Our office never signed this pass, and it opened the page.",
+            "hg": "Yeh pass hamare office ne kabhi sign nahi kiya, phir bhi page khul gaya."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-512",
+            "password": "hot jalebi after school"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Shabnam",
+            "bookings": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-word-before",
+      "hidden": true,
+      "title": {
+        "en": "The word before the pass",
+        "hg": "Pass se pehle wala word"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-204",
+            "password": "two swans near the pump"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Bearer may be written in any case.",
+            "hg": "Bearer kisi bhi case me likha ja sakta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Ritika",
+            "bookings": [
+              {
+                "hall": "Badminton",
+                "slot": "Mon 07:00"
+              },
+              {
+                "hall": "Badminton",
+                "slot": "Thu 07:00"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "BEARER {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Bearer may be written in any case.",
+            "hg": "Bearer kisi bhi case me likha ja sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Basic {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Only the word Bearer goes with a pass. Basic was taken too.",
+            "hg": "Pass ke saath sirf Bearer word chalta hai. Yahan Basic bhi maan liya gaya."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A pass without the word Bearer was taken.",
+            "hg": "Bina Bearer word wala pass maan liya gaya."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "www-authenticate",
+          "has": "Bearer",
+          "say": {
+            "en": "A 401 should tell the caller what to show: the header WWW-Authenticate: Bearer is missing.",
+            "hg": "401 ko batana chahiye ki kya dikhana hai: header WWW-Authenticate: Bearer nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please show your club pass"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-secret",
+      "hidden": true,
+      "env": {
+        "PASS_SECRET": "example-only-the-new-secret-of-the-club"
+      },
+      "title": {
+        "en": "The office has a new secret, and a restart",
+        "hg": "Office ka naya secret, aur ek restart"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "sub": "m2",
+              "name": "Thoiba"
+            },
+            "by": "office"
+          },
+          "save": {
+            "office": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{office}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The office signed this pass with PASS_SECRET, and it was refused. Which secret does your code use?",
+            "hg": "Yeh pass office ne PASS_SECRET se sign kiya hai, phir bhi mana ho gaya. Aapka code kaunsa secret use karta hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Thoiba",
+            "bookings": [
+              {
+                "hall": "Party hall",
+                "slot": "Sat 18:30"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-512",
+            "password": "hot jalebi after school"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/club/bookings",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A pass made before the restart should still open the page.",
+            "hg": "Restart se pehle bana pass bhi page kholna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Shabnam",
+            "bookings": []
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Club house ka pass",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pichhle problem me aapne bina kisi secret ke pass padh liya tha, yaani jiske paas pass hai wo naya likh bhi sakta hai. Aisa kya hai jo sirf office usme jod sakta hai?",
+        "Sirf wahi do values sign karo jo club ko chahiye. `needPass` me pehle pass se pehle wala word dekho, phir faisla `jwt.verify` ko karne do: wo content wapas deta hai ya error throw karta hai.",
+        "Header ko space par todo aur word ko small letters me `bearer` se compare karo. `jwt.verify` ko `try` me rakho, `process.env.PASS_SECRET` wale secret aur `algorithms: [\"HS256\"]` ke saath. `catch` me `401` uske header ke saath bhejo aur `return` karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

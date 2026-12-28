@@ -193,7 +193,10 @@ The format of part one (`title`, `steps`, `hidden`, `say`) with new steps:
 | `{"expect": "db", "in": "orders", "find": {"n": 2}, "count": 1}` | Asked of the database. Never by the order of fields, nor by an `ObjectId`'s value |
 | `{"do": "run", "args": […], "stdin": "…"}` with `output`, `exit`, `file` | For Node problems without a server |
 
-The learner sees each request, the answer it got, and their own logs. The Requests panel sends one request the same way, under the same limit.
+The learner sees each request, the answer it got, and their own logs. The Requests panel sends up to ten of their own the same way, in one start of the server, under the same limit.
+
+In the Studio (`packages/web/src/learn/studio/Requests.tsx`, `judged-run.ts`, a chunk of their own): the panel stands where a page has its preview, Run and Send say how many are before them in the queue, and a program has arguments and input in
+place of requests. A Next.js site has no Run, and says so there. Under each check stands the database as it was when the check ended.
 
 ### MongoDB
 
@@ -266,19 +269,23 @@ gVisor `runsc` 20260727 (systrap). Two runs or more of each; under load is four 
 | Node's own compile cache | No gain |
 | A builder kept warm between learners | Not tried: it would put their code side by side |
 
-**The machine.** Waiting times are a simulation of random arrivals with the times above; "judges" are containers with one processor each. One processor is left to the system.
+**The 81 problems of W9 on the judge** (28 Dec 2026, evening; one CPU each, three at a time): every right answer passed 3 times of 3 and every wrong one was caught. They cost more than the two examples above. A right answer takes
+15 s as a rule and 17 s on average, one in ten 24 s or more, the longest 29 s; a wrong one 23 s on average, since a check that fails waits 3 s for what never comes. The peak is 0.7 to 0.9 GB, and 1 GB with `cache_components`.
+
+**The machine.** Sized by those 81, not by the examples. Waiting times are a simulation of random arrivals, two right answers to three wrong ones: 21 s on average (five problems were made lighter after it, so it is a little on the safe side). "Judges" are containers with one processor each. One processor is left to the system.
 
 | Submissions a minute | Judges | Machine | Wait before it starts: average, worst 5% | Verdict in: usual, worst 5% |
 |---|---|---|---|---|
-| 1 | 1 | 2 vCPU, 4 GB | 2 s, over 12 s | 14 s, 26 s |
-| **5** | **3** | **4 vCPU, 8 GB or more** | 0.5 s, over 4 s | 14 s, 20 s |
-| 20 | 7 | 8 vCPU, 16 GB or more | 0.6 s, over 5 s | 14 s, 20 s |
+| 1 | 1 | 2 vCPU, 4 GB | 7 s, over 34 s | 23 s, 58 s |
+| **5** | **3** | **4 vCPU, 8 GB or more** | 3 s, over 18 s | 22 s, 45 s |
+| 10 | 5 | 6 to 8 vCPU, 16 GB | 3 s, over 15 s | 22 s, 44 s |
+| 20 | 10 | 12 vCPU, 24 GB or more | 1 s, over 6 s | 20 s, 39 s |
 
-A class that presses Submit together is another matter: 30 at once wait up to 6.5 minutes with one judge, 2.2 with three, 1 with seven.
+A class that presses Submit together is another matter: 30 at once wait up to 10 minutes with one judge, 3.5 with three, 1 with ten.
 
-**Recommended: a machine of its own with 4 vCPU and 16 GB, three judges.** It carries 5 a minute with ease and up to about 10 with a queue. At Hostinger, where staging is, that is KVM 4: about ₹1,100 a month at first and ₹2,400 at renewal
+**Recommended: a machine of its own with 4 vCPU and 16 GB, three judges.** It carries 5 a minute; near 8 the queue no longer empties. At Hostinger, where staging is, that is KVM 4: about ₹1,100 a month at first and ₹2,400 at renewal
 (8 vCPU: ₹2,200, then ₹4,400), by [Zoutons, December 2026](https://zoutons.com/news/hostinger-renewal-price-december-2026); on AWS in Mumbai a `c7i.xlarge` is about $130 a month if it is always on
-($0.1785 an hour, by [DoiT](https://www.doit.com/compute/spot/ap-south-1/c7i.xlarge)). Neither price was read from the provider's own page: look there before buying. Not on staging's 2 vCPU: one submission would hold half of it for 13 s, and the code
+($0.1785 an hour, by [DoiT](https://www.doit.com/compute/spot/ap-south-1/c7i.xlarge)). Neither price was read from the provider's own page: look there before buying. Not on staging's 2 vCPU: one submission would hold half of it for some 20 s, and the code
 runner's time limits are by the clock. A VPS shares its processors with strangers, so time it once there (`check-cli --sandbox`, in the container) before a class uses it.
 
 **The judge for learners** is built and **off**: `Dockerfile.nextjudge`, `docker-compose.nextjudge.yml` (three judges, a processor each), `packages/webjudge/src/next-main.ts`. No script, deploy or

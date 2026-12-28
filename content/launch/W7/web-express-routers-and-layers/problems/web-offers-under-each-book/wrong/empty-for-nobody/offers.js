@@ -1,0 +1,36 @@
+import { Router } from "express";
+import { addOffer, bookById, offerById, offersOf, removeOffer } from "./store.js";
+
+export const offers = Router({ mergeParams: true });
+
+offers.use((req, res, next) => {
+  req.bookId = Number(req.params.bookId);
+  next();
+});
+
+// Then the offer, wherever the address names one. It must be an offer for this book.
+offers.param("offerId", (req, res, next, offerId) => {
+  req.offer = offerById(Number(offerId));
+  if (req.offer?.bookId !== req.bookId) return res.status(404).json({ error: "No such offer" });
+  next();
+});
+
+offers.get("/", (req, res) => {
+  res.json(offersOf(req.bookId));
+});
+
+offers.post("/", (req, res) => {
+  if (!bookById(req.bookId)) return res.status(404).json({ error: "No such book" });
+  const { buyer, rupees } = req.body;
+  const offer = addOffer({ bookId: req.bookId, buyer, rupees });
+  res.status(201).location(`${req.baseUrl}/${offer.id}`).json(offer);
+});
+
+offers.get("/:offerId", (req, res) => {
+  res.json(req.offer);
+});
+
+offers.delete("/:offerId", (req, res) => {
+  removeOffer(req.offer.id);
+  res.status(204).end();
+});

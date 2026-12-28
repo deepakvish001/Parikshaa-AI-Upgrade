@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-catalogue-addresses",
+  "version": 1,
+  "title": "The old catalogue's addresses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "http"
+    ],
+    "patterns": [
+      "redirect",
+      "answer-once"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, addresses, files, checks and editorial; the common idea of old addresses that lead to new ones is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "A web server by hand",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three questions stand before the last line, one for each old address. A redirect is only a status, one header and an end, so a small function can write all three.",
+    "newCatalogue answers every request that reaches it. A request that you have answered must not get that far.",
+    "Leave the function with return right after each redirect. For the search, the text named search already holds the question mark and all after it, or is empty: put it behind \"/search\"."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "moved.js",
+        "content": {
+          "$file": "start/moved.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "catalogue.js",
+        "content": {
+          "$file": "start/catalogue.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-return",
+      "why": "Goes on after the redirect of a card, so the new catalogue answers a second time and the server falls.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-return/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "today-for-ever",
+      "why": "Sends 301 for the book of the day too, so a browser keeps today's book for ever.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/today-for-ever/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-first-word",
+      "why": "Builds the new query from q alone: the page number is lost, and an & inside the words cuts them.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-first-word/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "undefined-book",
+      "why": "Never asks whether the number is known, so an old card nobody has leads to /books/undefined.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/undefined-book/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "an-old-card",
+      "hidden": false,
+      "title": {
+        "en": "The number on an old card leads to its book",
+        "hg": "Purane card ka number apni kitaab tak le jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/card/117",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 301
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/well-at-devgaon"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "{{to}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "book": "well-at-devgaon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-old-search",
+      "hidden": false,
+      "title": {
+        "en": "The old search leads to the new one",
+        "hg": "Purana search naye search tak le jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search.php?q=ladakh"
+        },
+        {
+          "expect": "status",
+          "is": 301
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/search?q=ladakh"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/search?q=ladakh"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "book-of-the-day",
+      "hidden": false,
+      "title": {
+        "en": "The book of the day, for today alone",
+        "hg": "Aaj ki kitaab, sirf aaj ke liye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/book-of-the-day"
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The book of the day must answer 302: tomorrow the address leads to another book.",
+            "hg": "Aaj ki kitaab ka jawab 302 hona chahiye: kal ye address doosri kitaab par le jaayega."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/raja-and-the-clay-horse"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/books/raja-and-the-clay-horse"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "new-addresses",
+      "hidden": false,
+      "title": {
+        "en": "The new addresses answer as before",
+        "hg": "Naye address pehle jaisa jawab dete hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/stars-over-ladakh"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "is": {
+            "book": "stars-over-ladakh"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/magazines"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "nobodys-number",
+      "hidden": true,
+      "title": {
+        "en": "A number that no book has",
+        "hg": "Number jo kisi kitaab ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/card/999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/card/"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/card/204"
+        },
+        {
+          "expect": "status",
+          "is": 301
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/monsoon-on-platform-2"
+        }
+      ]
+    },
+    {
+      "id": "the-whole-query",
+      "hidden": true,
+      "title": {
+        "en": "The search goes on with its whole query",
+        "hg": "Search apni poori query ke saath aage jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search.php?q=Raja+%26+Rani&page=3"
+        },
+        {
+          "expect": "status",
+          "is": 301
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/search?q=Raja+%26+Rani&page=3"
+        },
+        {
+          "do": "request",
+          "path": "/search.php"
+        },
+        {
+          "expect": "status",
+          "is": 301
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/search"
+        },
+        {
+          "do": "request",
+          "path": "/search.php?q=%E0%A4%A8%E0%A4%A6%E0%A5%80"
+        },
+        {
+          "expect": "status",
+          "is": 301
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/search?q=%E0%A4%A8%E0%A4%A6%E0%A5%80"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "other-cards",
+      "hidden": true,
+      "title": {
+        "en": "Other cards, and another book of the day",
+        "hg": "Doosre cards, aur din ki doosri kitaab"
+      },
+      "files": {
+        "moved.js": "// The numbers printed on the old cards, and the names their books have now.\nexport const newNames = new Map([\n  [\"9\", \"know-your-panchayat\"],\n  [\"52\", \"letters-from-kochi\"],\n]);\n\n// The librarian picks another one every morning.\nexport const bookOfTheDay = \"know-your-panchayat\";\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/card/52"
+        },
+        {
+          "expect": "status",
+          "is": 301
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/letters-from-kochi"
+        },
+        {
+          "do": "request",
+          "path": "/card/117"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/book-of-the-day"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/know-your-panchayat"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane catalogue ke address",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aakhri line se pehle teen sawaal aate hain, har purane address ke liye ek. Redirect bas ek status, ek header aur end hai, isliye ek chhota function teeno likh sakta hai.",
+        "Jo bhi request newCatalogue tak pahunchti hai, wo use jawab deta hai. Jise aap jawab de chuke ho, wo request wahan tak nahi pahunchni chahiye.",
+        "Har redirect ke turant baad return se function se niklo. Search ke liye, search naam ke text me question mark aur uske baad ka sab pehle se hai, ya wo khaali hai: use \"/search\" ke peeche laga do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

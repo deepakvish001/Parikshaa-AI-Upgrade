@@ -1,0 +1,1119 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-track-kit-orders",
+  "version": 1,
+  "title": "Kit orders over a poor line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "one-at-a-time"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, schools, kit store, API, checks and editorial; the common idea of an idempotency key is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "REST and status codes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What must the server have written down to know that it has seen this order before? And whose is it: does the key alone say enough?",
+    "Look at the refusals first and write nothing down for them. Then compare the two things that make an order, one by one, and not the text of the body.",
+    "Saving takes a while, and in that time the same order can come in again. Something has to stand under the key before you begin to wait. The promise of the order is there at once, and two requests can wait for the same promise."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "orders.js",
+        "content": {
+          "$file": "start/orders.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "key-of-everybody",
+      "why": "Keeps the key without the school, so one school gets another's order or is refused.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/key-of-everybody/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "written-down-late",
+      "why": "Writes the key down only after the order is saved, so two at the same moment both save.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/written-down-late/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compares-the-text",
+      "why": "Compares the text of the whole body, so the same order with its fields turned round is refused.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/compares-the-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-used-up",
+      "why": "Writes the key down before the order is looked at, so a refused order uses it up.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/key-used-up/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sent-again",
+      "hidden": false,
+      "title": {
+        "en": "The same order sent three times",
+        "hg": "Wahi order teen baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "kaza",
+            "item": "running shoes",
+            "quantity": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The same order with the same key gets its first answer again, status and all.",
+            "hg": "Usi key ke saath wahi order aaye to pehla jawab phir se jaata hai, status bhi wahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "kaza",
+            "item": "running shoes",
+            "quantity": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The same order with the same key gets its first answer again, status and all.",
+            "hg": "Usi key ke saath wahi order aaye to pehla jawab phir se jaata hai, status bhi wahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "kaza",
+            "item": "running shoes",
+            "quantity": 12
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "kaza"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "kaza",
+              "item": "running shoes",
+              "quantity": 12
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "another-order",
+      "hidden": false,
+      "title": {
+        "en": "The same key with another order",
+        "hg": "Wahi key, order doosra"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 21
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "bibs",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "kaza"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "kaza",
+              "item": "running shoes",
+              "quantity": 12
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-bibs"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "A new key is a new order, even when the school orders the same thing once more.",
+            "hg": "Nayi key matlab naya order, chahe school wahi cheez phir se mangaye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "school": "kaza",
+            "item": "running shoes",
+            "quantity": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The same order with the same key gets its first answer again, status and all.",
+            "hg": "Usi key ke saath wahi order aaye to pehla jawab phir se jaata hai, status bhi wahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "kaza",
+            "item": "running shoes",
+            "quantity": 12
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "kaza"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "kaza",
+              "item": "running shoes",
+              "quantity": 12
+            },
+            {
+              "id": 2,
+              "school": "kaza",
+              "item": "running shoes",
+              "quantity": 12
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "refused-then-right",
+      "hidden": false,
+      "title": {
+        "en": "A refused order does not use up its key",
+        "hg": "Mana hua order key kharch nahi karta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 0
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "kaza"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "kaza-shoes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The first order was refused, so its key is still free for the corrected one.",
+            "hg": "Pehla order mana hua tha, isliye uski key theek kiye hue order ke liye khaali hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "kaza",
+            "item": "running shoes",
+            "quantity": 12
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "kaza"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "kaza",
+              "item": "running shoes",
+              "quantity": 12
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "two-schools",
+      "hidden": false,
+      "title": {
+        "en": "Two schools choose the same key",
+        "hg": "Do school, ek hi key"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "first-order"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "kaza",
+            "item": "running shoes",
+            "quantity": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "bibs",
+            "quantity": 40
+          },
+          "headers": {
+            "x-school": "keylong",
+            "idempotency-key": "first-order"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "This key was used by another school. For this school it is new.",
+            "hg": "Ye key doosre school ne use ki thi. Is school ke liye wo nayi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "school": "keylong",
+            "item": "bibs",
+            "quantity": 40
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "running shoes",
+            "quantity": 12
+          },
+          "headers": {
+            "x-school": "kaza",
+            "idempotency-key": "first-order"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The same order with the same key gets its first answer again, status and all.",
+            "hg": "Usi key ke saath wahi order aaye to pehla jawab phir se jaata hai, status bhi wahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "kaza",
+            "item": "running shoes",
+            "quantity": 12
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "kaza"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "kaza",
+              "item": "running shoes",
+              "quantity": 12
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "keylong"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 2,
+              "school": "keylong",
+              "item": "bibs",
+              "quantity": 40
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "fields-turned-round",
+      "hidden": true,
+      "title": {
+        "en": "The same order with its fields turned round",
+        "hg": "Wahi order, fields ulte kram me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "x-school": "tabo",
+            "idempotency-key": "tabo-bibs",
+            "content-type": "application/json"
+          },
+          "body": "{\"item\": \"bibs\", \"quantity\": 30}"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "tabo",
+            "item": "bibs",
+            "quantity": 30
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "x-school": "tabo",
+            "idempotency-key": "tabo-bibs",
+            "content-type": "application/json"
+          },
+          "body": "{\"quantity\":30,\"item\":\"bibs\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The same order with the same key gets its first answer again, status and all.",
+            "hg": "Usi key ke saath wahi order aaye to pehla jawab phir se jaata hai, status bhi wahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "tabo",
+            "item": "bibs",
+            "quantity": 30
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "x-school": "tabo",
+            "idempotency-key": "tabo-bibs",
+            "content-type": "application/json"
+          },
+          "body": "{\"quantity\":31,\"item\":\"bibs\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "tabo"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "tabo",
+              "item": "bibs",
+              "quantity": 30
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "at-the-same-moment",
+      "hidden": true,
+      "title": {
+        "en": "The same order three times at the same moment",
+        "hg": "Wahi order, ek hi pal me teen baar"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "item": "spikes",
+                "quantity": 8
+              },
+              "headers": {
+                "x-school": "sissu",
+                "idempotency-key": "sissu-spikes"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "item": "spikes",
+                "quantity": 8
+              },
+              "headers": {
+                "x-school": "sissu",
+                "idempotency-key": "sissu-spikes"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "item": "spikes",
+                "quantity": 8
+              },
+              "headers": {
+                "x-school": "sissu",
+                "idempotency-key": "sissu-spikes"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The same order with the same key gets its first answer again, status and all.",
+            "hg": "Usi key ke saath wahi order aaye to pehla jawab phir se jaata hai, status bhi wahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "sissu",
+            "item": "spikes",
+            "quantity": 8
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "sissu"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "sissu",
+              "item": "spikes",
+              "quantity": 8
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "item": "bibs",
+                "quantity": 5
+              },
+              "headers": {
+                "x-school": "losar",
+                "idempotency-key": "one-more"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "item": "bibs",
+                "quantity": 5
+              },
+              "headers": {
+                "x-school": "tabo",
+                "idempotency-key": "one-more"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "losar"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "tabo"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "mixed-up-line",
+      "hidden": true,
+      "title": {
+        "en": "Refusals and retries, one after another",
+        "hg": "Mana hona aur retry, ek ke baad ek"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "x-school": "keylong",
+            "idempotency-key": "keylong-tape",
+            "content-type": "application/json"
+          },
+          "body": "{\"item\": \"tape\", \"quantity\": \"6\"}"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "x-school": "keylong",
+            "idempotency-key": "keylong-tape",
+            "content-type": "application/json"
+          },
+          "body": "{\"quantity\": 6}"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "item": "tape",
+                "quantity": 6
+              },
+              "headers": {
+                "x-school": "keylong",
+                "idempotency-key": "keylong-tape"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "item": "tape",
+                "quantity": 9
+              },
+              "headers": {
+                "x-school": "keylong",
+                "idempotency-key": "keylong-tape"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "tape",
+            "quantity": 6
+          },
+          "headers": {
+            "x-school": "keylong"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/orders",
+          "headers": {
+            "x-school": "keylong"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].item",
+          "is": "tape"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "item": "cones",
+            "quantity": 20
+          },
+          "headers": {
+            "x-school": "keylong",
+            "idempotency-key": "keylong-cones"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "school": "keylong",
+            "item": "cones",
+            "quantity": 20
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-stall-number-plates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharab line par kit ke orders",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Server ne kya likh rakha ho, tab use pata chalega ki ye order pehle aa chuka hai? Aur wo kiska hai: kya akeli key itna bata deti hai?",
+        "Pehle mana karne wali baatein dekho, aur unke liye kuch mat likho. Phir order jin do cheezon se banta hai unhe ek-ek karke milao, body ke text ko nahi.",
+        "Save hone me thoda waqt lagta hai, aur us beech wahi order phir aa sakta hai. Intezaar shuru hone se pehle key ke neeche kuch likha hona chahiye. Order ka promise turant mil jaata hai, aur do requests ek hi promise ka intezaar kar sakti hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

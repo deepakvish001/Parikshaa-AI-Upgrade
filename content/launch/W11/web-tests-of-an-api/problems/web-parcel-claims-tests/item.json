@@ -1,0 +1,344 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-parcel-claims-tests",
+  "version": 1,
+  "title": "Tests for damaged parcel claims",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "testing",
+      "express"
+    ],
+    "patterns": [
+      "refusal-tests"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, planted bugs, checks and editorial; the common idea of testing the answers 400, 401, 403 and 404 is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tests of an API",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Make a small list before you write: for each of the four refusals, who asks, what do they ask for, and which status should come? The function `ask` in the starter sends any of them.",
+    "A refusal is a promise in two parts: the status, and that nothing happened. The second part cannot be seen in the refused answer. Someone who may read the claims has to look afterwards.",
+    "For 401 try both cases that the table names: no token at all, and a token of nobody. For a claim that a customer tried to pay, read all claims as staff and see that it is still `open`."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "app-test.js",
+    "start": "node app-test.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app-test.js",
+        "content": {
+          "$file": "start/app-test.js"
+        }
+      },
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app-test.js",
+      "content": {
+        "$file": "reference/app-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "status-alone",
+      "why": "Looks only at the status of a refusal and never whether something was changed or kept all the same.",
+      "files": [
+        {
+          "path": "app-test.js",
+          "content": {
+            "$file": "wrong/status-alone/app-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-without-token",
+      "why": "Tests 401 without a token but never with a token of nobody.",
+      "files": [
+        {
+          "path": "app-test.js",
+          "content": {
+            "$file": "wrong/only-without-token/app-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-refusal",
+      "why": "Accepts any status from 400 on, so a wrong kind of refusal is not seen.",
+      "files": [
+        {
+          "path": "app-test.js",
+          "content": {
+            "$file": "wrong/any-refusal/app-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "words-of-the-error",
+      "why": "Compares the words of the error, which the statement does not promise.",
+      "files": [
+        {
+          "path": "app-test.js",
+          "content": {
+            "$file": "wrong/words-of-the-error/app-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "your-office",
+      "hidden": false,
+      "title": {
+        "en": "Green on the `app.js` you see",
+        "hg": "Jo `app.js` dikhta hai us par green"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Is every server that you start closed again?",
+            "hg": "Program 10 second me khatam nahi hua. Jo bhi server tum start karte ho, kya wo wapas band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red, but this `app.js` keeps every rule.",
+            "hg": "Tumhare tests red hain, par ye `app.js` har rule maanta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-office",
+      "hidden": false,
+      "title": {
+        "en": "Green on a right office that is written in another way",
+        "hg": "Alag tarike se likhe sahi office par bhi green"
+      },
+      "files": {
+        "app.js": "import express, { Router } from \"express\";\n\nconst DESK = new Map([\n  [\"desk-of-meena\", \"staff\"],\n  [\"phone-of-asha\", \"customer\"],\n]);\n\nclass Refusal extends Error {\n  constructor(status, words) {\n    super(words);\n    this.status = status;\n  }\n}\n\nconst roleOf = (req) => {\n  const [kind, token] = (req.headers.authorization ?? \"\").split(\" \");\n  const role = kind === \"Bearer\" ? DESK.get(token) : undefined;\n  if (role === undefined) throw new Refusal(401, \"Please log in first\");\n  return role;\n};\n\nconst forStaff = (req) => {\n  if (roleOf(req) !== \"staff\") throw new Refusal(403, \"Ask at the counter\");\n};\n\nexport function createApp() {\n  const claims = new Map();\n  let next = 640;\n  const router = Router();\n\n  router.get(\"/\", (req, res) => {\n    forStaff(req);\n    res.json([...claims.values()].reverse());\n  });\n\n  router.post(\"/\", express.json(), (req, res) => {\n    roleOf(req);\n    const { slip, rupees } = req.body ?? {};\n    if (!(Number.isInteger(rupees) && rupees >= 1 && rupees <= 5000)) throw new Refusal(400, \"This amount is not possible\");\n    next += 1;\n    const claim = { id: `C-${next}`, branch: \"Madurai\", slip, rupees, status: \"open\" };\n    claims.set(claim.id, claim);\n    res.status(201).json(claim);\n  });\n\n  router.post(\"/:id/pay\", (req, res) => {\n    forStaff(req);\n    const claim = claims.get(req.params.id);\n    if (!claim) throw new Refusal(404, \"Nothing under this number\");\n    claims.set(claim.id, { ...claim, status: \"paid\" });\n    res.json(claims.get(claim.id));\n  });\n\n  const app = express();\n  app.use(\"/claims\", router);\n  app.use((error, req, res, _next) => {\n    res.status(error.status ?? 500).json({ message: error.message, help: \"Counter 3\" });\n  });\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Is every server that you start closed again?",
+            "hg": "Program 10 second me khatam nahi hua. Jo bhi server tum start karte ho, kya wo wapas band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on an office that keeps every rule. Its ids, its words and the order of its list are different. Which test counts on one of them?",
+            "hg": "Jo office har rule maanta hai, us par tumhare tests red hain. Iske ids, shabd aur list ka order alag hain. Kaunsa test inme se kisi par bharosa karta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "customer-pays",
+      "hidden": false,
+      "title": {
+        "en": "Red when a customer can pay a claim",
+        "hg": "Red, jab customer claim pay kar sake"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nconst PEOPLE = new Map([\n  [\"phone-of-asha\", { name: \"Asha\", role: \"customer\" }],\n  [\"desk-of-meena\", { name: \"Meena\", role: \"staff\" }],\n]);\n\nexport function createApp() {\n  const app = express();\n  const claims = [];\n\n  app.use((req, res, next) => {\n    const token = req.get(\"authorization\")?.replace(\"Bearer \", \"\");\n    req.person = PEOPLE.get(token);\n    if (req.person === undefined) return res.status(401).json({ error: \"Who are you?\" });\n    next();\n  });\n\n  app.use(express.json());\n\n  const staffOnly = (req, res, next) => {\n    if (req.person.role !== \"staff\") return res.status(403).json({ error: \"Only for staff\" });\n    next();\n  };\n\n  app.post(\"/claims\", (req, res) => {\n    const { slip, rupees } = req.body ?? {};\n    if (!Number.isInteger(rupees) || rupees < 1 || rupees > 5000) {\n      return res.status(400).json({ error: \"rupees must be a whole number from 1 to 5000\" });\n    }\n    const claim = { id: claims.length + 1, slip, rupees, status: \"open\" };\n    claims.push(claim);\n    res.status(201).json(claim);\n  });\n\n  app.get(\"/claims\", staffOnly, (req, res) => {\n    res.json(claims);\n  });\n\n  app.post(\"/claims/:id/pay\", (req, res) => {\n    const claim = claims.find(({ id }) => String(id) === req.params.id);\n    if (claim === undefined) return res.status(404).json({ error: \"No such claim\" });\n    claim.status = \"paid\";\n    res.json(claim);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Is every server closed, after a red test too?",
+            "hg": "Program 10 second me khatam nahi hua. Kya red test ke baad bhi har server band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green, though here Asha can pay her own claim. Which test tries that with her token?",
+            "hg": "Tumhare tests green rahe, jabki yahan Asha apna claim khud pay kar sakti hai. Kaunsa test uske token se ye try karta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nconst PEOPLE = new Map([\n  [\"phone-of-asha\", { name: \"Asha\", role: \"customer\" }],\n  [\"desk-of-meena\", { name: \"Meena\", role: \"staff\" }],\n]);\n\nexport function createApp() {\n  const app = express();\n  const claims = [];\n\n  app.use((req, res, next) => {\n    const token = req.get(\"authorization\")?.replace(\"Bearer \", \"\");\n    req.person = PEOPLE.get(token);\n    if (req.person === undefined) return res.status(401).json({ error: \"Who are you?\" });\n    next();\n  });\n\n  app.use(express.json());\n\n  const staffOnly = (req, res, next) => {\n    if (req.person.role !== \"staff\") return res.status(403).json({ error: \"Only for staff\" });\n    next();\n  };\n\n  app.post(\"/claims\", (req, res) => {\n    const { slip, rupees } = req.body ?? {};\n    if (!Number.isInteger(rupees) || rupees < 1 || rupees > 5000) {\n      return res.status(400).json({ error: \"rupees must be a whole number from 1 to 5000\" });\n    }\n    const claim = { id: claims.length + 1, slip, rupees, status: \"open\" };\n    claims.push(claim);\n    res.status(201).json(claim);\n  });\n\n  app.get(\"/claims\", staffOnly, (req, res) => {\n    res.json(claims);\n  });\n\n  app.post(\"/claims/:id/pay\", (req, res) => {\n    const claim = claims.find(({ id }) => String(id) === req.params.id);\n    if (claim === undefined) return res.status(404).json({ error: \"No such claim\" });\n    claim.status = \"paid\";\n    if (req.person.role !== \"staff\") return res.status(403).json({ error: \"Only for staff\" });\n    res.json(claim);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Is every server closed, after a red test too?",
+            "hg": "Program 10 second me khatam nahi hua. Kya red test ke baad bhi har server band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at what is left behind by a refusal.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Dekho ki refusal ke baad kya bacha rehta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nconst PEOPLE = new Map([\n  [\"phone-of-asha\", { name: \"Asha\", role: \"customer\" }],\n  [\"desk-of-meena\", { name: \"Meena\", role: \"staff\" }],\n]);\n\nexport function createApp() {\n  const app = express();\n  const claims = [];\n\n  app.use((req, res, next) => {\n    const token = req.get(\"authorization\")?.replace(\"Bearer \", \"\");\n    if (!token) return res.status(401).json({ error: \"Who are you?\" });\n    req.person = PEOPLE.get(token) ?? { name: \"Guest\", role: \"customer\" };\n    next();\n  });\n\n  app.use(express.json());\n\n  const staffOnly = (req, res, next) => {\n    if (req.person.role !== \"staff\") return res.status(403).json({ error: \"Only for staff\" });\n    next();\n  };\n\n  app.post(\"/claims\", (req, res) => {\n    const { slip, rupees } = req.body ?? {};\n    if (!Number.isInteger(rupees) || rupees < 1 || rupees > 5000) {\n      return res.status(400).json({ error: \"rupees must be a whole number from 1 to 5000\" });\n    }\n    const claim = { id: claims.length + 1, slip, rupees, status: \"open\" };\n    claims.push(claim);\n    res.status(201).json(claim);\n  });\n\n  app.get(\"/claims\", staffOnly, (req, res) => {\n    res.json(claims);\n  });\n\n  app.post(\"/claims/:id/pay\", staffOnly, (req, res) => {\n    const claim = claims.find(({ id }) => String(id) === req.params.id);\n    if (claim === undefined) return res.status(404).json({ error: \"No such claim\" });\n    claim.status = \"paid\";\n    res.json(claim);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Is every server closed, after a red test too?",
+            "hg": "Program 10 second me khatam nahi hua. Kya red test ke baad bhi har server band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at who is asking.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Dekho ki poochne wala kaun hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nconst PEOPLE = new Map([\n  [\"phone-of-asha\", { name: \"Asha\", role: \"customer\" }],\n  [\"desk-of-meena\", { name: \"Meena\", role: \"staff\" }],\n]);\n\nexport function createApp() {\n  const app = express();\n  const claims = [];\n\n  app.use((req, res, next) => {\n    const token = req.get(\"authorization\")?.replace(\"Bearer \", \"\");\n    req.person = PEOPLE.get(token);\n    if (req.person === undefined) return res.status(401).json({ error: \"Who are you?\" });\n    next();\n  });\n\n  app.use(express.json());\n\n  const staffOnly = (req, res, next) => {\n    if (req.person.role !== \"staff\") return res.status(403).json({ error: \"Only for staff\" });\n    next();\n  };\n\n  app.post(\"/claims\", (req, res) => {\n    const { slip, rupees } = req.body ?? {};\n    const claim = { id: claims.length + 1, slip, rupees, status: \"open\" };\n    claims.push(claim);\n    if (!Number.isInteger(rupees) || rupees < 1 || rupees > 5000) {\n      return res.status(400).json({ error: \"rupees must be a whole number from 1 to 5000\" });\n    }\n    res.status(201).json(claim);\n  });\n\n  app.get(\"/claims\", staffOnly, (req, res) => {\n    res.json(claims);\n  });\n\n  app.post(\"/claims/:id/pay\", staffOnly, (req, res) => {\n    const claim = claims.find(({ id }) => String(id) === req.params.id);\n    if (claim === undefined) return res.status(404).json({ error: \"No such claim\" });\n    claim.status = \"paid\";\n    res.json(claim);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Is every server closed, after a red test too?",
+            "hg": "Program 10 second me khatam nahi hua. Kya red test ke baad bhi har server band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at a new claim.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Naye claim ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nconst PEOPLE = new Map([\n  [\"phone-of-asha\", { name: \"Asha\", role: \"customer\" }],\n  [\"desk-of-meena\", { name: \"Meena\", role: \"staff\" }],\n]);\n\nexport function createApp() {\n  const app = express();\n  const claims = [];\n\n  app.use((req, res, next) => {\n    const token = req.get(\"authorization\")?.replace(\"Bearer \", \"\");\n    req.person = PEOPLE.get(token);\n    if (req.person === undefined) return res.status(401).json({ error: \"Who are you?\" });\n    next();\n  });\n\n  app.use(express.json());\n\n  const staffOnly = (req, res, next) => {\n    if (req.person.role !== \"staff\") return res.status(403).json({ error: \"Only for staff\" });\n    next();\n  };\n\n  app.post(\"/claims\", (req, res) => {\n    const { slip, rupees } = req.body ?? {};\n    if (!Number.isInteger(rupees) || rupees < 1 || rupees > 5000) {\n      return res.status(400).json({ error: \"rupees must be a whole number from 1 to 5000\" });\n    }\n    const claim = { id: claims.length + 1, slip, rupees, status: \"open\" };\n    claims.push(claim);\n    res.status(201).json(claim);\n  });\n\n  app.get(\"/claims\", staffOnly, (req, res) => {\n    res.json(claims);\n  });\n\n  app.post(\"/claims/:id/pay\", staffOnly, (req, res) => {\n    const claim = claims.find(({ id }) => String(id) === req.params.id);\n    if (claim === undefined) return res.status(400).json({ error: \"No such claim\" });\n    claim.status = \"paid\";\n    res.json(claim);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Is every server closed, after a red test too?",
+            "hg": "Program 10 second me khatam nahi hua. Kya red test ke baad bhi har server band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at paying a claim.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Claim ke pay hone ko dekho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-tracking-desk-tests",
+    "web-branch-register-tests",
+    "web-delivery-sms-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Toote parcel ke claims ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likhne se pehle ek chhoti list banao: chaaron refusals me se har ek ke liye, kaun poochta hai, kya maangta hai, aur kaunsa status aana chahiye? Starter ka function `ask` inme se kuch bhi bhej sakta hai.",
+        "Refusal ek waada hai jiske do hisse hain: status, aur ye ki kuch hua nahi. Doosra hissa mana kiye gaye jawab me nahi dikhta. Jo claims padh sakta hai use baad me dekhna padega.",
+        "401 ke liye table ke dono cases try karo: token hai hi nahi, aur aisa token jo kisi ka nahi. Jis claim ko customer ne pay karne ki koshish ki, uske liye staff ban kar saare claims padho aur dekho ki wo ab bhi `open` hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

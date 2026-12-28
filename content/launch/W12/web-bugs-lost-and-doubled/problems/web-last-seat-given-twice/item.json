@@ -1,0 +1,827 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-last-seat-given-twice",
+  "version": 1,
+  "title": "One seat, two confirmations",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "read-then-write-race",
+      "conditional-update"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Lost, doubled and old",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Alone you will not see it. Send two bookings for the last seat in the same moment, for example with two fetch calls in one Promise.all, and look at both answers and at the trip.",
+    "Write down in order what the server does for one booking. Then put the same steps of a second booking between them. What does the second one still believe about the seats, and since when?",
+    "Between looking at the seats and taking them there must be no gap. The database can do both in one step: take the seats only from a trip that still has as many as are asked for, and tell you whether it found one."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "trips": [
+        {
+          "_id": "jalgaon-league",
+          "to": "Jalgaon, league match",
+          "leaves": "2027-01-24T05:30:00+05:30",
+          "fare": 350,
+          "seats": 20,
+          "left": 20
+        },
+        {
+          "_id": "pune-final",
+          "to": "Pune, the final",
+          "leaves": "2027-01-10T05:30:00+05:30",
+          "fare": 400,
+          "seats": 20,
+          "left": 1
+        },
+        {
+          "_id": "dhule-friendly",
+          "to": "Dhule, friendly match",
+          "leaves": "2027-01-17T06:00:00+05:30",
+          "fare": 300,
+          "seats": 20,
+          "left": 12
+        }
+      ],
+      "bookings": [
+        {
+          "_id": 1,
+          "trip": "dhule-friendly",
+          "ticket": "SG-DH100",
+          "name": "Sunita Wagh",
+          "seats": 3
+        },
+        {
+          "_id": 2,
+          "trip": "dhule-friendly",
+          "ticket": "SG-DH101",
+          "name": "Arif Momin",
+          "seats": 5
+        },
+        {
+          "_id": 3,
+          "trip": "pune-final",
+          "ticket": "SG-PU100",
+          "name": "Girish Pawar",
+          "seats": 4
+        },
+        {
+          "_id": 4,
+          "trip": "pune-final",
+          "ticket": "SG-PU101",
+          "name": "Fatima Shaikh",
+          "seats": 2
+        },
+        {
+          "_id": 5,
+          "trip": "pune-final",
+          "ticket": "SG-PU102",
+          "name": "Rohit Bhosale",
+          "seats": 6
+        },
+        {
+          "_id": 6,
+          "trip": "pune-final",
+          "ticket": "SG-PU103",
+          "name": "Anjali Deo",
+          "seats": 1
+        },
+        {
+          "_id": 7,
+          "trip": "pune-final",
+          "ticket": "SG-PU104",
+          "name": "D'Souza family",
+          "seats": 5
+        },
+        {
+          "_id": 8,
+          "trip": "pune-final",
+          "ticket": "SG-PU105",
+          "name": "Kiran More",
+          "seats": 1
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/trips.js",
+        "content": {
+          "$file": "start/routes/trips.js"
+        }
+      },
+      {
+        "path": "routes/bookings.js",
+        "content": {
+          "$file": "start/routes/bookings.js"
+        }
+      },
+      {
+        "path": "lib/tickets.js",
+        "content": {
+          "$file": "start/lib/tickets.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/db.js",
+        "content": {
+          "$file": "start/data/db.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/trips.js",
+        "content": {
+          "$file": "start/public/trips.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "routes/trips.js",
+      "content": {
+        "$file": "reference/routes/trips.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "less-without-asking",
+      "why": "Lets the database do the subtraction, but takes the seats in any case. Both are confirmed and the bus has minus one seat.",
+      "files": [
+        {
+          "path": "routes/trips.js",
+          "content": {
+            "$file": "wrong/less-without-asking/routes/trips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-is-enough",
+      "why": "Takes seats while at least one is left. Two people who want two seats each both get them out of three.",
+      "files": [
+        {
+          "path": "routes/trips.js",
+          "content": {
+            "$file": "wrong/one-is-enough/routes/trips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-at-a-time",
+      "why": "Turns everybody away while somebody is booking. With twelve free seats, five of six people hear no.",
+      "files": [
+        {
+          "path": "routes/trips.js",
+          "content": {
+            "$file": "wrong/one-at-a-time/routes/trips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "taken-and-kept",
+      "why": "Takes first and looks afterwards, and does not give the seats back after a refusal.",
+      "files": [
+        {
+          "path": "routes/trips.js",
+          "content": {
+            "$file": "wrong/taken-and-kept/routes/trips.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "six-oclock-sharp",
+      "hidden": false,
+      "title": {
+        "en": "Imran and Joseph press Book in the same moment",
+        "hg": "Imran aur Joseph ek hi pal me Book dabate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/trips/pune-final"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/trips/pune-final/bookings",
+              "json": {
+                "name": "Imran Tamboli",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/trips/pune-final/bookings",
+              "json": {
+                "name": "Joseph Gaikwad",
+                "seats": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/pune-final"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.passengers",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "one-after-the-other",
+      "hidden": false,
+      "title": {
+        "en": "One after the other: the first gets the seat",
+        "hg": "Ek ke baad ek: seat pehle wale ki"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/pune-final/bookings",
+          "json": {
+            "name": " Imran Tamboli ",
+            "seats": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Imran Tamboli"
+        },
+        {
+          "expect": "json",
+          "at": "$.seats",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.rupees",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.ticket",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/pune-final/bookings",
+          "json": {
+            "name": "Joseph Gaikwad",
+            "seats": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/pune-final"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.passengers[*].name",
+          "is": [
+            "Girish Pawar",
+            "Fatima Shaikh",
+            "Rohit Bhosale",
+            "Anjali Deo",
+            "D'Souza family",
+            "Kiran More",
+            "Imran Tamboli"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-cancelled-ticket",
+      "hidden": false,
+      "title": {
+        "en": "A cancelled ticket gives its seats back",
+        "hg": "Cancel ticket apni seats lautata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/bookings/SG-PU101"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/bookings/SG-PU101"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/pune-final"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.passengers",
+          "count": 5
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/pune-final/bookings",
+          "json": {
+            "name": "Joseph Gaikwad",
+            "seats": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.rupees",
+          "is": 1200
+        },
+        {
+          "do": "request",
+          "path": "/api/trips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            "pune-final",
+            "dhule-friendly",
+            "jalgaon-league"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].left",
+          "is": [
+            0,
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orders-that-cannot-be",
+      "hidden": false,
+      "title": {
+        "en": "Orders that cannot be, and nothing is sold",
+        "hg": "Jo order ho hi nahi sakta, aur kuch nahi bikta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/dhule-friendly/bookings",
+          "json": {
+            "name": "Leela Kale",
+            "seats": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/dhule-friendly/bookings",
+          "json": {
+            "name": "Leela Kale",
+            "seats": 7
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/dhule-friendly/bookings",
+          "json": {
+            "name": "Leela Kale",
+            "seats": "2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/dhule-friendly/bookings",
+          "json": {
+            "name": "  ",
+            "seats": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/goa-beach/bookings",
+          "json": {
+            "name": "Leela Kale",
+            "seats": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/goa-beach"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/dhule-friendly"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 12
+        },
+        {
+          "expect": "json",
+          "at": "$.passengers",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Bus to the away matches"
+        }
+      ]
+    },
+    {
+      "id": "two-pairs-three-seats",
+      "hidden": true,
+      "title": {
+        "en": "Three seats left, and two pairs at once",
+        "hg": "Teen seats baaki, aur do jodiyan ek saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/bookings/SG-PU101"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/trips/pune-final/bookings",
+              "json": {
+                "name": "Meera Salvi",
+                "seats": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/trips/pune-final/bookings",
+              "json": {
+                "name": "Naeem Pathan",
+                "seats": 2
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/pune-final"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.passengers",
+          "count": 6
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/pune-final/bookings",
+          "json": {
+            "name": "Joseph Gaikwad",
+            "seats": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/trips/pune-final/bookings",
+          "json": {
+            "name": "Joseph Gaikwad",
+            "seats": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/pune-final"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "room-for-everybody",
+      "hidden": true,
+      "title": {
+        "en": "Six people at once, and seats for all of them",
+        "hg": "Chhe log ek saath, aur sabke liye seats"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/trips/dhule-friendly"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 12
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/trips/dhule-friendly/bookings",
+              "json": {
+                "name": "Amol Shinde",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/trips/dhule-friendly/bookings",
+              "json": {
+                "name": "Bina Lobo",
+                "seats": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/trips/dhule-friendly/bookings",
+              "json": {
+                "name": "Chetan Rane",
+                "seats": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/trips/dhule-friendly/bookings",
+              "json": {
+                "name": "Dilnaz Irani",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/trips/dhule-friendly/bookings",
+              "json": {
+                "name": "Eknath Jadhav",
+                "seats": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/trips/dhule-friendly/bookings",
+              "json": {
+                "name": "Firoz Attar",
+                "seats": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/dhule-friendly"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.passengers",
+          "count": 8
+        },
+        {
+          "do": "request",
+          "path": "/api/trips/jalgaon-league"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 20
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek seat, do confirmations",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Akele me ye nahi dikhega. Aakhri seat ke liye do bookings ek hi pal me bhejo, jaise ek Promise.all me do fetch calls, aur dono jawab aur trip dekho.",
+        "Ek booking ke liye server kya-kya karta hai, order me likho. Phir doosri booking ke wahi steps unke beech me rakho. Doosri booking seats ke baare me ab bhi kya maanti hai, aur kab se?",
+        "Seats dekhne aur lene ke beech koi gap nahi hona chahiye. Database dono ek hi step me kar sakta hai: seats sirf us trip se lo jisme ab bhi utni hain jitni maangi gayi, aur wo batata hai ki aisi trip mili ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

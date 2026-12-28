@@ -1,0 +1,596 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-sms-that-did-not-go",
+  "version": 1,
+  "title": "The SMS that did not go",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "retry",
+      "idempotency-key"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, SMS company, API, files, checks and editorial; the common ideas of trying again with growing pauses and of an idempotency key are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Talking to other services",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For each row of the table ask: can the same request end better a moment later?",
+    "When a line breaks, you do not know what the company did before it. Something has to tell it that the next try is the same SMS.",
+    "Make one random key before a loop of three. Leave the loop on 201, on every status that is not worth another try, and after the third try. Only then work out the pause: `Retry-After` in seconds with a top, else 200 and 400."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "sms-company.js",
+        "content": {
+          "$file": "start/sms-company.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pause.js",
+        "content": {
+          "$file": "start/pause.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "numbers.json",
+        "content": {
+          "$file": "start/numbers.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "tries-everything-again",
+      "why": "Tries again after any status that is not 201, a bad number too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/tries-everything-again/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-key-each-try",
+      "why": "Makes the key inside the loop, so an SMS goes out twice when the line breaks after it was sent.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/new-key-each-try/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-from-the-words",
+      "why": "Makes the key from number and text, so a second reminder with the same words is never sent.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/key-from-the-words/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pause-then-look",
+      "why": "Pauses after each failed try, the last one too, before it looks if there is another try.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/pause-then-look/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-try",
+      "hidden": false,
+      "title": {
+        "en": "One try is enough: it works, or the number is bad",
+        "hg": "Ek hi koshish kaafi: ho gaya, ya number galat"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9847001101",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "sms-1",
+            "tries": 1
+          }
+        },
+        {
+          "expect": "log",
+          "has": "SMS to 9847001101: Your pass ends on 31 Dec",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9847001104",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The SMS company refuses this",
+            "tries": 1
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "pause of ",
+          "say": {
+            "en": "There was a pause, though there is no second try here.",
+            "hg": "Pause hua, jabki yahan doosri koshish hoti hi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "third-try",
+      "hidden": false,
+      "title": {
+        "en": "Busy, a broken line, then it works",
+        "hg": "Busy, tooti line, phir ho gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9847001102",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "sms-1",
+            "tries": 3
+          }
+        },
+        {
+          "expect": "log",
+          "has": "pause of 200 ms",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "pause of 400 ms",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "pause of ",
+          "times": 2,
+          "say": {
+            "en": "The number of pauses is not right: 2 expected. Pause only before another try.",
+            "hg": "Pause ki ginti sahi nahi: 2 chahiye. Pause sirf agli koshish se pehle hota hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gives-up",
+      "hidden": false,
+      "title": {
+        "en": "Busy all three times",
+        "hg": "Teeno baar busy"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9847001103",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The SMS company does not answer",
+            "tries": 3
+          }
+        },
+        {
+          "expect": "log",
+          "has": "pause of ",
+          "times": 2,
+          "say": {
+            "en": "The number of pauses is not right: 2 expected. Pause only before another try.",
+            "hg": "Pause ki ginti sahi nahi: 2 chahiye. Pause sirf agli koshish se pehle hota hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-company-says-when",
+      "hidden": false,
+      "title": {
+        "en": "The company says how long to wait",
+        "hg": "Company batati hai kitna rukna hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9847001105",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.tries",
+          "is": 3
+        },
+        {
+          "expect": "log",
+          "has": "pause of 2000 ms",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "pause of 5000 ms",
+          "times": 1,
+          "say": {
+            "en": "The company asked for 60 seconds. We never pause for more than 5000 ms.",
+            "hg": "Company ne 60 seconds maange. Hum 5000 ms se zyada kabhi nahi rukte."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "pause of ",
+          "times": 2,
+          "say": {
+            "en": "The number of pauses is not right: 2 expected. Pause only before another try.",
+            "hg": "Pause ki ginti sahi nahi: 2 chahiye. Pause sirf agli koshish se pehle hota hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-sms",
+      "hidden": true,
+      "title": {
+        "en": "The line breaks after the SMS went out",
+        "hg": "SMS nikalne ke baad line tootti hai"
+      },
+      "files": {
+        "numbers.json": "{\"9447002201\": [{\"line\": \"breaks after\"}], \"9447002202\": [{\"status\": 429}, {\"line\": \"breaks after\"}]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9447002201",
+            "text": "Collect your pass at Aluva"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "log",
+          "has": "SMS to 9447002201",
+          "times": 1,
+          "say": {
+            "en": "One reminder, but the phone got more than one SMS.",
+            "hg": "Reminder ek tha, par phone par ek se zyada SMS gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "sms-1",
+            "tries": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9447002202",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "sms-2",
+            "tries": 3
+          }
+        },
+        {
+          "expect": "log",
+          "has": "SMS to 9447002202",
+          "times": 1,
+          "say": {
+            "en": "One reminder, but the phone got more than one SMS.",
+            "hg": "Reminder ek tha, par phone par ek se zyada SMS gaye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-reminders",
+      "hidden": true,
+      "title": {
+        "en": "The same words twice are two reminders",
+        "hg": "Same shabd do baar: do reminders"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9447002210",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": "sms-1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9447002210",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": "sms-2"
+        },
+        {
+          "expect": "log",
+          "has": "SMS to 9447002210",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "other-answers",
+      "hidden": true,
+      "title": {
+        "en": "Another status, and a broken line at the last try",
+        "hg": "Koi aur status, aur aakhri koshish par tooti line"
+      },
+      "files": {
+        "numbers.json": "{\"9447002220\": [{\"status\": 500}], \"9447002221\": [{\"status\": 503}, {\"status\": 401}], \"9447002222\": [{\"line\": \"breaks before\"}, {\"line\": \"breaks before\"}, {\"line\": \"breaks before\"}]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9447002220",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The SMS company does not answer",
+            "tries": 1
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "pause of ",
+          "say": {
+            "en": "There was a pause, though there is no second try here.",
+            "hg": "Pause hua, jabki yahan doosri koshish hoti hi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9447002221",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The SMS company does not answer",
+            "tries": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9447002222",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The SMS company does not answer",
+            "tries": 3
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "SMS to "
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "json": {
+            "to": "9447002223",
+            "text": "Your pass ends on 31 Dec"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-where-is-bus-now",
+    "web-pass-paid-message"
+  ],
+  "revision_card": {
+    "front": "A `POST` to another service ends in a broken line. May you send it again?",
+    "back": "Only if the other side can see it is the same one: one idempotency key, made once, sent with each try. Then a few tries with growing pauses, and never for a 400."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "SMS jo gaya hi nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Table ki har line ke liye poocho: kya wahi request thodi der baad behtar khatam ho sakti hai?",
+        "Line tootne par aapko pata nahi ki company usse pehle kya kar chuki thi. Kuch hona chahiye jo use bataye ki agli koshish wahi SMS hai.",
+        "Teen ke loop se pehle ek random key banao. 201 par, har aise status par jisme dobara koshish bekaar hai, aur teesri koshish ke baad loop chhodo. Uske baad hi pause nikaalo: `Retry-After` seconds me, ek had ke saath, warna 200 aur 400."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Doosri service ko bheja `POST` tooti line par khatam hua. Kya dobara bhej sakte ho?",
+        "back": "Tabhi jab saamne wala dekh sake ki ye wahi hai: ek idempotency key, ek baar bani, har koshish ke saath. Phir kuch hi koshishein, badhte pause ke saath, aur 400 par kabhi nahi."
+      }
+    }
+  }
+}

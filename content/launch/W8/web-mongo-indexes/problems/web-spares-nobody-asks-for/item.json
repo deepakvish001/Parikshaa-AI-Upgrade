@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-spares-nobody-asks-for",
+  "version": 1,
+  "title": "Indexes to throw away",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "index-prefix",
+      "index-usage"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, saved lists, rules, checks and editorial; the forms of MongoDB's listIndexes and $indexStats are used as its documentation gives them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Indexes and explain",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do it in rounds. First put the special ones aside, then take out the unused ones, and only then compare what is left.",
+    "Compare two keys as lists of pairs, field and direction. The order of the fields inside a key matters, so a check like \"has all the fields\" is not enough.",
+    "For the directions ask twice: is every one the same? Is every one the opposite? Then think what happens when two indexes have the same length and cover each other."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "tidy.js",
+    "start": "node tidy.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "spares.js",
+        "content": {
+          "$file": "start/spares.js"
+        }
+      },
+      {
+        "path": "tidy.js",
+        "content": {
+          "$file": "start/tidy.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "jobs-indexes.json",
+        "content": {
+          "$file": "start/jobs-indexes.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "jobs-usage.json",
+        "content": {
+          "$file": "start/jobs-usage.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "parts-indexes.json",
+        "content": {
+          "$file": "start/parts-indexes.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "parts-usage.json",
+        "content": {
+          "$file": "start/parts-usage.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "spares.js",
+      "content": {
+        "$file": "reference/spares.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "count-is-enough",
+      "why": "Drops every index with a count of 0, also one that has been counted for four days only.",
+      "files": [
+        {
+          "path": "spares.js",
+          "content": {
+            "$file": "wrong/count-is-enough/spares.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leans-on-a-dropped-one",
+      "why": "Lets an unused index cover a used one. Both are dropped, and the query that ran each day has no index left.",
+      "files": [
+        {
+          "path": "spares.js",
+          "content": {
+            "$file": "wrong/leans-on-a-dropped-one/spares.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "names-only",
+      "why": "Compares the names of the fields and forgets their directions, so an index that gives a mixed order is thrown away.",
+      "files": [
+        {
+          "path": "spares.js",
+          "content": {
+            "$file": "wrong/names-only/spares.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-nothing",
+      "why": "Asks whether the option is true. `expireAfterSeconds: 0` is not, so the index that clears old codes away is dropped.",
+      "files": [
+        {
+          "path": "spares.js",
+          "content": {
+            "$file": "wrong/zero-is-nothing/spares.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "jobs",
+      "hidden": false,
+      "title": {
+        "en": "The indexes of jobs",
+        "hg": "jobs ke indexes"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "jobs",
+            "2026-03-31T09:00:00+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "drop brand_1: unused\ndrop customer.phone_1: covered\njobs: 9 indexes now, 7 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "hidden": false,
+      "title": {
+        "en": "The indexes of parts, two of them turned round",
+        "hg": "parts ke indexes, do ek doosre ke ulte"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "parts",
+            "2026-03-31T09:00:00+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "drop maker_1_model_1: covered\ndrop name_-1: covered\nparts: 6 indexes now, 4 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "jobs-later",
+      "hidden": false,
+      "title": {
+        "en": "The same jobs, thirty days after the new index",
+        "hg": "Wahi jobs, naye index ke tees din baad"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "jobs",
+            "2026-04-26T11:29:59+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "drop brand_1: unused\ndrop customer.phone_1: covered\njobs: 9 indexes now, 7 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "jobs",
+            "2026-04-26T11:30:00+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "drop brand_1: unused\ndrop customer.phone_1: covered\ndrop warrantyTill_1: unused\njobs: 9 indexes now, 6 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "cover-that-goes",
+      "hidden": true,
+      "title": {
+        "en": "A longer index that nobody uses",
+        "hg": "Lamba index jo koi use nahi karta"
+      },
+      "files": {
+        "bills-indexes.json": "[\n  {\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"},\n  {\"v\":2,\"key\":{\"day\":1,\"till\":1},\"name\":\"day_1_till_1\"},\n  {\"v\":2,\"key\":{\"customer\":1,\"total\":-1,\"paidOn\":1},\"name\":\"customer_1_total_-1_paidOn_1\"},\n  {\"v\":2,\"key\":{\"customer\":1},\"name\":\"customer_1\"},\n  {\"v\":2,\"key\":{\"customer\":1,\"total\":-1},\"name\":\"customer_1_total_-1\"},\n  {\"v\":2,\"key\":{\"day\":1},\"name\":\"day_1\"}\n]\n",
+        "bills-usage.json": "[\n  {\"name\":\"day_1\",\"key\":{\"day\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":812,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"day\":1},\"name\":\"day_1\"}},\n  {\"name\":\"customer_1_total_-1\",\"key\":{\"customer\":1,\"total\":-1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":41,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"customer\":1,\"total\":-1},\"name\":\"customer_1_total_-1\"}},\n  {\"name\":\"customer_1\",\"key\":{\"customer\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":300,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"customer\":1},\"name\":\"customer_1\"}},\n  {\"name\":\"customer_1_total_-1_paidOn_1\",\"key\":{\"customer\":1,\"total\":-1,\"paidOn\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":0,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"customer\":1,\"total\":-1,\"paidOn\":1},\"name\":\"customer_1_total_-1_paidOn_1\"}},\n  {\"name\":\"day_1_till_1\",\"key\":{\"day\":1,\"till\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":0,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"day\":1,\"till\":1},\"name\":\"day_1_till_1\"}},\n  {\"name\":\"_id_\",\"key\":{\"_id\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":18204,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"}}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "bills",
+            "2026-03-31T09:00:00+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "drop customer_1: covered\ndrop customer_1_total_-1_paidOn_1: unused\ndrop day_1_till_1: unused\nbills: 6 indexes now, 3 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "directions",
+      "hidden": true,
+      "title": {
+        "en": "Same fields, other directions or another order",
+        "hg": "Wahi fields, alag directions ya alag order"
+      },
+      "files": {
+        "visits-indexes.json": "[\n  {\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"},\n  {\"v\":2,\"key\":{\"brand\":1,\"takenOn\":1},\"name\":\"brand_1_takenOn_1\"},\n  {\"v\":2,\"key\":{\"brand\":-1,\"takenOn\":1},\"name\":\"brand_-1_takenOn_1\"},\n  {\"v\":2,\"key\":{\"brand\":1,\"takenOn\":-1,\"no\":1},\"name\":\"brand_1_takenOn_-1_no_1\"},\n  {\"v\":2,\"key\":{\"takenOn\":1,\"brand\":1},\"name\":\"takenOn_1_brand_1\"},\n  {\"v\":2,\"key\":{\"shelf\":-1},\"name\":\"shelf_-1\"},\n  {\"v\":2,\"key\":{\"shelf\":1,\"token\":1},\"name\":\"shelf_1_token_1\"},\n  {\"v\":2,\"key\":{\"token\":1},\"name\":\"token_1\"},\n  {\"v\":2,\"key\":{\"shelfNo\":1},\"name\":\"shelfNo_1\"}\n]\n",
+        "visits-usage.json": "[\n  {\"name\":\"shelfNo_1\",\"key\":{\"shelfNo\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":5,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"shelfNo\":1},\"name\":\"shelfNo_1\"}},\n  {\"name\":\"token_1\",\"key\":{\"token\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":80,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"token\":1},\"name\":\"token_1\"}},\n  {\"name\":\"shelf_1_token_1\",\"key\":{\"shelf\":1,\"token\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":700,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"shelf\":1,\"token\":1},\"name\":\"shelf_1_token_1\"}},\n  {\"name\":\"shelf_-1\",\"key\":{\"shelf\":-1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":9,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"shelf\":-1},\"name\":\"shelf_-1\"}},\n  {\"name\":\"takenOn_1_brand_1\",\"key\":{\"takenOn\":1,\"brand\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":12,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"takenOn\":1,\"brand\":1},\"name\":\"takenOn_1_brand_1\"}},\n  {\"name\":\"brand_1_takenOn_-1_no_1\",\"key\":{\"brand\":1,\"takenOn\":-1,\"no\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":55,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"brand\":1,\"takenOn\":-1,\"no\":1},\"name\":\"brand_1_takenOn_-1_no_1\"}},\n  {\"name\":\"brand_-1_takenOn_1\",\"key\":{\"brand\":-1,\"takenOn\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":31,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"brand\":-1,\"takenOn\":1},\"name\":\"brand_-1_takenOn_1\"}},\n  {\"name\":\"brand_1_takenOn_1\",\"key\":{\"brand\":1,\"takenOn\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":20,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"brand\":1,\"takenOn\":1},\"name\":\"brand_1_takenOn_1\"}},\n  {\"name\":\"_id_\",\"key\":{\"_id\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":18204,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"}}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "visits",
+            "2026-03-31T09:00:00+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "drop brand_-1_takenOn_1: covered\ndrop shelf_-1: covered\nvisits: 9 indexes now, 7 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "special-ones",
+      "hidden": true,
+      "title": {
+        "en": "Special indexes, used and unused",
+        "hg": "Khaas indexes, use hue aur na hue"
+      },
+      "files": {
+        "codes-indexes.json": "[\n  {\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"},\n  {\"v\":2,\"key\":{\"expiresAt\":1},\"name\":\"expiresAt_1\",\"expireAfterSeconds\":0},\n  {\"v\":2,\"key\":{\"code\":1},\"name\":\"code_1\",\"unique\":true},\n  {\"v\":2,\"key\":{\"job\":1},\"name\":\"job_1\"},\n  {\"v\":2,\"key\":{\"job\":1,\"madeOn\":1},\"name\":\"job_1_madeOn_1\",\"partialFilterExpression\":{\"open\":true}},\n  {\"v\":2,\"key\":{\"email\":1},\"name\":\"email_1\",\"sparse\":true},\n  {\"v\":2,\"key\":{\"email\":1,\"madeOn\":1},\"name\":\"email_1_madeOn_1\"},\n  {\"v\":2,\"key\":{\"phone\":1},\"name\":\"phone_1\"},\n  {\"v\":2,\"key\":{\"phone\":1,\"code\":1},\"name\":\"phone_1_code_1\",\"unique\":true}\n]\n",
+        "codes-usage.json": "[\n  {\"name\":\"phone_1_code_1\",\"key\":{\"phone\":1,\"code\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":88,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"phone\":1,\"code\":1},\"name\":\"phone_1_code_1\",\"unique\":true}},\n  {\"name\":\"phone_1\",\"key\":{\"phone\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":30,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"phone\":1},\"name\":\"phone_1\"}},\n  {\"name\":\"email_1_madeOn_1\",\"key\":{\"email\":1,\"madeOn\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":12,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"email\":1,\"madeOn\":1},\"name\":\"email_1_madeOn_1\"}},\n  {\"name\":\"email_1\",\"key\":{\"email\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":0,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"email\":1},\"name\":\"email_1\",\"sparse\":true}},\n  {\"name\":\"job_1_madeOn_1\",\"key\":{\"job\":1,\"madeOn\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":460,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"job\":1,\"madeOn\":1},\"name\":\"job_1_madeOn_1\",\"partialFilterExpression\":{\"open\":true}}},\n  {\"name\":\"job_1\",\"key\":{\"job\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":45,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"job\":1},\"name\":\"job_1\"}},\n  {\"name\":\"code_1\",\"key\":{\"code\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":0,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"code\":1},\"name\":\"code_1\",\"unique\":true}},\n  {\"name\":\"expiresAt_1\",\"key\":{\"expiresAt\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":0,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"expiresAt\":1},\"name\":\"expiresAt_1\",\"expireAfterSeconds\":0}},\n  {\"name\":\"_id_\",\"key\":{\"_id\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":18204,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"}}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "codes",
+            "2026-03-31T09:00:00+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "codes: 9 indexes now, 9 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "three-in-a-row",
+      "hidden": true,
+      "title": {
+        "en": "Three that begin alike, and a collection with nothing to drop",
+        "hg": "Teen jo ek jaise shuru hote hain, aur ek collection jisme kuch nahi hatega"
+      },
+      "files": {
+        "calls-indexes.json": "[\n  {\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"},\n  {\"v\":2,\"key\":{\"phone\":1},\"name\":\"phone_1\"},\n  {\"v\":2,\"key\":{\"phone\":1,\"day\":1},\"name\":\"phone_1_day_1\"},\n  {\"v\":2,\"key\":{\"phone\":-1,\"day\":-1,\"minutes\":1},\"name\":\"phone_-1_day_-1_minutes_1\"},\n  {\"v\":2,\"key\":{\"phone\":-1},\"name\":\"phone_-1\"}\n]\n",
+        "calls-usage.json": "[\n  {\"name\":\"phone_-1\",\"key\":{\"phone\":-1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":8,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"phone\":-1},\"name\":\"phone_-1\"}},\n  {\"name\":\"phone_-1_day_-1_minutes_1\",\"key\":{\"phone\":-1,\"day\":-1,\"minutes\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":7,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"phone\":-1,\"day\":-1,\"minutes\":1},\"name\":\"phone_-1_day_-1_minutes_1\"}},\n  {\"name\":\"phone_1_day_1\",\"key\":{\"phone\":1,\"day\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":6,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"phone\":1,\"day\":1},\"name\":\"phone_1_day_1\"}},\n  {\"name\":\"phone_1\",\"key\":{\"phone\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":5,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"phone\":1},\"name\":\"phone_1\"}},\n  {\"name\":\"_id_\",\"key\":{\"_id\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":18204,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"}}\n]\n",
+        "shelves-indexes.json": "[\n  {\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"}\n]\n",
+        "shelves-usage.json": "[\n  {\"name\":\"_id_\",\"key\":{\"_id\":1},\"host\":\"repair-shop-db:27017\",\"accesses\":{\"ops\":18204,\"since\":{\"$date\":\"2026-01-02T03:10:44.120Z\"}},\"spec\":{\"v\":2,\"key\":{\"_id\":1},\"name\":\"_id_\"}}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "calls",
+            "2026-03-31T21:00:00+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "drop phone_-1: covered\ndrop phone_1: covered\ndrop phone_1_day_1: covered\ncalls: 5 indexes now, 2 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "shelves",
+            "2026-03-31T09:00:00+05:30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "shelves: 1 indexes now, 1 after"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Phenkne layak indexes",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ise baari-baari karo. Pehle khaas wale alag rakho, phir unused nikaalo, aur tabhi bache hue ko aapas me milao.",
+        "Do keys ko jodon ki list ki tarah milao, field aur direction. Key ke andar fields ka order maayne rakhta hai, isliye \"saare fields hain\" dekhna kaafi nahi.",
+        "Directions ke liye do baar poocho: kya sab same hain? Kya sab ulti hain? Phir socho ki jab do indexes barabar lambe hon aur ek doosre ko cover karein to kya hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

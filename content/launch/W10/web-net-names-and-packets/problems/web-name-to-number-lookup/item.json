@@ -1,0 +1,492 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-name-to-number-lookup",
+  "version": 1,
+  "title": "Old shop names, new shop names",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "dns",
+      "simulation"
+    ],
+    "patterns": [
+      "follow-links",
+      "visited-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records and tests; the classic idea of following DNS alias records to an address.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Names and packets",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r` and `q`. Then `r` lines follow, each one record: `A name address` or `CNAME name othername`. Then `q` lines follow, each with one asked name.",
+  "output_format": "For each asked name one line: the addresses, `not found` or `loop`.",
+  "constraints": "- `0 ≤ r ≤ 2000`\n- `1 ≤ q ≤ 1000`\n- a name has `1` to `40` characters: letters `a` to `z` and `A` to `Z`, digits, `-` and `.`; it starts with a letter or a digit and has at most one dot at its end\n- one name has at most `8` addresses",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "address",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no records every asked name is not found.",
+    "no_answer": "Print not found when the way ends at a name without a record, and loop when it never ends.",
+    "multiple_answers": "Print all addresses of the name in the order of the records.",
+    "case": "Capital and small letters are the same in names."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-watches-only-the-first-name.js"
+      },
+      "expect": "TLE",
+      "why": "Notices a ring only when it comes back to the asked name, so a way that walks into a ring further on never ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-gives-up-after-eight.js"
+      },
+      "expect": "WA",
+      "why": "Calls every way of more than eight steps a loop, although a long way can still end."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-other-name-as-written.js"
+      },
+      "expect": "WA",
+      "why": "Cleans the names of the records but stores the other name as it is written, with its capitals and its dot."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-takes-one-step.js"
+      },
+      "expect": "WA",
+      "why": "Follows a CNAME only once and does not see that the other name can have a CNAME too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-address-wins.js"
+      },
+      "expect": "WA",
+      "why": "Keeps one address for a name, so a later record pushes out the earlier ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\nA mithai.example 192.0.2.10\nCNAME old-mithai.example mithai.example\nA mithai.example 192.0.2.4\nCNAME juice.example ras.example\nCNAME ras.example juice.example\nOld-Mithai.example\njuice.example\nbooks.example\n",
+          "expected": "192.0.2.10 192.0.2.4\nloop\nnot found\n",
+          "explanation": "`Old-Mithai.example` is another name for `mithai.example`, which has two addresses, printed in the order of the records. `juice` and `ras` point at each other. `books.example` has no record."
+        },
+        {
+          "input": "4 4\nCNAME fair.example market.example\nCNAME MARKET.example shops.example\nA Shops.example. 198.51.100.7\nCNAME gate.example wall.example\nfair.example.\nmarket.example\nSHOPS.EXAMPLE\ngate.example\n",
+          "expected": "198.51.100.7\n198.51.100.7\n198.51.100.7\nnot found\n",
+          "explanation": "`fair` leads to `market`, and `market` to `shops`: capitals and the dot at the end make no difference. `gate` leads to `wall.example`, which has no record."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\ntea.example\n",
+          "note": "an empty book"
+        },
+        {
+          "input": "1 1\nA tea.example 192.0.2.1\ntea.example\n",
+          "note": "one record, asked for"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\nA tea.example 203.0.113.9\nA tea.example 203.0.113.10\nA tea.example 192.0.2.200\nA TEA.example 192.0.2.3\nA tea.example. 198.51.100.77\nA tea.example 192.0.2.30\nA tea.example 10.0.0.1\nA tea.example 172.16.0.5\nTea.Example\ntea.example.com\n",
+          "note": "eight addresses, not in the order of the numbers"
+        },
+        {
+          "input": "3 3\nCNAME a abcdefghij-abcdefghij.abcdefghij-abcdefg\nA Abcdefghij-abcdefghij.abcdefghij-abcdefg 192.0.2.8\nCNAME 7 b\nA\n7.\nB\n",
+          "note": "the shortest and the longest names"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nCNAME me.example ME.example.\nCNAME you.example me.example\nme.example\nyou.example\n",
+          "note": "a name that points at itself, once with other letters"
+        },
+        {
+          "input": "5 5\nCNAME start.example one.example\nCNAME one.example two.example\nCNAME two.example three.example\nCNAME three.example one.example\nA four.example 192.0.2.4\nstart.example\none.example\nthree.example\nfour.example\nstart.example.\n",
+          "note": "a way that walks into a ring further on"
+        },
+        {
+          "input": "2 2\nCNAME cart.example Thela.Example.\nA thela.example 192.0.2.66\nCART.example\nthela.example.\n",
+          "note": "the other name is written with capitals and a dot"
+        },
+        {
+          "input": "2 5\nA tea.example 192.0.2.1\nCNAME valueof tostring\nconstructor\nvalueOf\ntoString\nhasOwnProperty\ntea.example\n",
+          "note": "names that JavaScript objects know already"
+        },
+        {
+          "input": "14 3\nCNAME n1.example n2.example\nCNAME n2.example n3.example\nCNAME n3.example n4.example\nCNAME n4.example n5.example\nCNAME n5.example n6.example\nCNAME n6.example n7.example\nCNAME n7.example n8.example\nCNAME n8.example n9.example\nCNAME n9.example n10.example\nCNAME n10.example n11.example\nCNAME n11.example n12.example\nA n12.example 192.0.2.12\nCNAME m1.example m2.example\nCNAME m2.example m3.example\nn1.example\nm1.example\nn12.example\n",
+          "note": "a long way that ends well, and a dead end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nCNAME east.example west.example\nCNAME north.example west.example\neast.example\nwest.example\nnorth.example\neast.example\n",
+          "note": "the same question again and again, and only not found"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          9,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          14,
+          15,
+          "mix"
+        ],
+        [
+          4,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          12,
+          "clean"
+        ],
+        [
+          6,
+          12,
+          14,
+          "many"
+        ],
+        [
+          7,
+          20,
+          15,
+          "many"
+        ],
+        [
+          8,
+          12,
+          14,
+          "rings"
+        ],
+        [
+          9,
+          25,
+          20,
+          "rings"
+        ],
+        [
+          10,
+          14,
+          14,
+          "ends"
+        ],
+        [
+          11,
+          30,
+          25,
+          "ends"
+        ],
+        [
+          12,
+          6,
+          8,
+          "ring"
+        ],
+        [
+          13,
+          9,
+          10,
+          "tail"
+        ],
+        [
+          14,
+          13,
+          12,
+          "chain"
+        ],
+        [
+          15,
+          30,
+          20,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          1000,
+          "ends"
+        ],
+        [
+          23,
+          2000,
+          1000,
+          "rings"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          1000,
+          "chain"
+        ],
+        [
+          32,
+          2000,
+          1000,
+          "tail"
+        ],
+        [
+          33,
+          2000,
+          1000,
+          "ring"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One name can be written in many ways. Bring every name to one form before you store it or look for it.",
+    "Keep two tables: from a name to its other name, and from a name to its list of addresses. Then take one step at a time while the first table has the name.",
+    "For each question remember every name you have passed, not only the first one: a way can walk into a ring that does not contain the name it started from."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * r^2)",
+      "space": "O(r)",
+      "summary": "At every step read all records again to find the ones for the current name."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * r)",
+      "space": "O(r)",
+      "summary": "Store the records in two maps under names in one form; follow the aliases with a set of the names already passed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Shop names with an arrow from each alias to its other name. Pick a name: the lookup walks along the arrows and ends at an address, at a name without a record, or comes back to a name it has passed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"asked","kind":"choice","label":{"en":"Asked name","hi-Latn":"Poocha gaya naam"},"values":["mela","toys","juice"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Someone asks for mela. We start there.","hi-Latn":"Koi mela ke baare mein poochta hai. Hum wahan se shuru karte hain."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"main"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"mute"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"mute"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"mela","tone":"main"},{"label":"Steps","value":"0"}]},{"caption":{"en":"mela is another name for bazaar. Go there.","hi-Latn":"mela bas bazaar ka doosra naam hai. Wahan chalo."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"second"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"main"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"mute"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"mute"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar","text":"","tone":"main"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"bazaar","tone":"main"},{"label":"Steps","value":"1"}]},{"caption":{"en":"bazaar is another name for sweets. Go there.","hi-Latn":"bazaar bas sweets ka doosra naam hai. Wahan chalo."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"second"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"second"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"main"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"mute"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"mute"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar","text":"","tone":"main"},{"from":"bazaar","to":"sweets","text":"","tone":"main"},{"from":"juice","to":"ras"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"sweets","tone":"main"},{"label":"Steps","value":"2"}]},{"caption":{"en":"sweets has an A record: the address is 192.0.2.7.","hi-Latn":"sweets ka A record hai: address 192.0.2.7 hai."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"second"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"second"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"second"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"good"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"mute"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"mute"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar","text":"","tone":"main"},{"from":"bazaar","to":"sweets","text":"","tone":"main"},{"from":"juice","to":"ras"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"good"}]}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"192.0.2.7","tone":"good"},{"label":"Steps","value":"2"}]}]},{"frames":[{"caption":{"en":"Someone asks for toys. We start there.","hi-Latn":"Koi toys ke baare mein poochta hai. Hum wahan se shuru karte hain."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"mute"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"main"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"mute"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"mute"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"toys","tone":"main"},{"label":"Steps","value":"0"}]},{"caption":{"en":"toys is another name for shop9. Go there.","hi-Latn":"toys bas shop9 ka doosra naam hai. Wahan chalo."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"mute"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"second"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"main"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"mute"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"mute"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9","text":"","tone":"main"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"shop9","tone":"main"},{"label":"Steps","value":"1"}]},{"caption":{"en":"shop9 has no record at all: not found.","hi-Latn":"shop9 ka koi record hai hi nahi: not found."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"mute"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"second"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"bad"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"mute"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"mute"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9","text":"","tone":"main"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"not found","tone":"bad"},{"label":"Steps","value":"1"}]}]},{"frames":[{"caption":{"en":"Someone asks for juice. We start there.","hi-Latn":"Koi juice ke baare mein poochta hai. Hum wahan se shuru karte hain."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"mute"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"main"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"mute"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"juice","tone":"main"},{"label":"Steps","value":"0"}]},{"caption":{"en":"juice is another name for ras. Go there.","hi-Latn":"juice bas ras ka doosra naam hai. Wahan chalo."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"mute"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"second"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"main"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"mute"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras","text":"","tone":"main"},{"from":"ras","to":"cold"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"ras","tone":"main"},{"label":"Steps","value":"1"}]},{"caption":{"en":"ras is another name for cold. Go there.","hi-Latn":"ras bas cold ka doosra naam hai. Wahan chalo."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"mute"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"second"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"second"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"main"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"mute"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras","text":"","tone":"main"},{"from":"ras","to":"cold","text":"","tone":"main"},{"from":"cold","to":"syrup"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"cold","tone":"main"},{"label":"Steps","value":"2"}]},{"caption":{"en":"cold is another name for syrup. Go there.","hi-Latn":"cold bas syrup ka doosra naam hai. Wahan chalo."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"mute"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"second"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"second"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"second"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"main"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras","text":"","tone":"main"},{"from":"ras","to":"cold","text":"","tone":"main"},{"from":"cold","to":"syrup","text":"","tone":"main"},{"from":"syrup","to":"ras"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"syrup","tone":"main"},{"label":"Steps","value":"3"}]},{"caption":{"en":"syrup leads to ras, where we have been. This way never ends: loop.","hi-Latn":"syrup se ras aata hai, jahan hum ja chuke hain. Ye raasta kabhi khatam nahi hota: loop."},"panels":[{"type":"net","nodes":[{"id":"mela","x":0.1,"y":0.05,"text":"mela","tone":"mute"},{"id":"bazaar","x":0.42,"y":0.05,"text":"bazaar","tone":"mute"},{"id":"sweets","x":0.74,"y":0.05,"text":"sweets","tone":"mute"},{"id":"addr","x":0.74,"y":0.4,"text":"192.0.2.7","tone":"mute"},{"id":"toys","x":0.1,"y":0.4,"text":"toys","tone":"mute"},{"id":"shop9","x":0.42,"y":0.4,"text":"shop9","tone":"mute"},{"id":"juice","x":0.1,"y":0.8,"text":"juice","tone":"second"},{"id":"ras","x":0.38,"y":0.8,"text":"ras","tone":"bad"},{"id":"cold","x":0.74,"y":0.65,"text":"cold","tone":"second"},{"id":"syrup","x":0.74,"y":0.95,"text":"syrup","tone":"second"}],"edges":[{"from":"mela","to":"bazaar"},{"from":"bazaar","to":"sweets"},{"from":"juice","to":"ras","text":"","tone":"main"},{"from":"ras","to":"cold","text":"","tone":"main"},{"from":"cold","to":"syrup","text":"","tone":"main"},{"from":"syrup","to":"ras","text":"","tone":"main"},{"from":"toys","to":"shop9"},{"from":"sweets","to":"addr","text":"A","tone":"mute"}]}],"readouts":[{"label":{"en":"Now at","hi-Latn":"Abhi yahan"},"value":"ras","tone":"bad"},{"label":"Steps","value":"4"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you follow alias records to an address without running for ever?",
+    "back": "Bring every name to one form (small letters, no last dot), step from alias to alias, and keep a set of the names passed: meeting one again is a loop."
+  },
+  "related": [
+    "web-remember-the-address-for-a-while",
+    "web-office-moved-ask-there"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ke purane naam, naye naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r` aur `q` hain. Phir `r` lines hain, har ek mein ek record: `A name address` ya `CNAME name othername`. Phir `q` lines hain, har ek mein ek poocha gaya naam.",
+      "output_format": "Har pooche gaye naam ke liye ek line: addresses, `not found` ya `loop`.",
+      "constraints": "- `0 ≤ r ≤ 2000`\n- `1 ≤ q ≤ 1000`\n- ek naam mein `1` se `40` characters hain: letters `a` se `z` aur `A` se `Z`, digits, `-` aur `.`; wo letter ya digit se shuru hota hai aur uske ant mein zyada se zyada ek dot hota hai\n- ek naam ke zyada se zyada `8` addresses hain",
+      "statement_rules": {
+        "output_when_empty": "Agar ek bhi record nahi hai to har poocha gaya naam not found hai.",
+        "no_answer": "Raasta bina record wale naam par khatam ho to not found, aur kabhi khatam na ho to loop print karo.",
+        "multiple_answers": "Naam ke saare addresses records ke order mein print karo.",
+        "case": "Naam mein capital aur small letters ek jaise hain."
+      },
+      "hints": [
+        "Ek naam kai tarah se likha ja sakta hai. Rakhne ya dhoondhne se pehle har naam ko ek hi roop mein lao.",
+        "Do tables rakho: naam se uska doosra naam, aur naam se uske addresses ki list. Phir jab tak pehli table mein naam hai, ek ek kadam chalo.",
+        "Har sawaal ke liye har wo naam yaad rakho jahan se guzre, sirf pehla nahi: raasta aise ring mein ja sakta hai jisme shuru wala naam hai hi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kadam par saare records phir se padho aur abhi wale naam ke records dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Records ko do maps mein ek hi roop wale naamon ke saath rakho; aliases par chalo aur guzre hue naamon ka set rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Old-Mithai.example` bas `mithai.example` ka doosra naam hai, jiske do addresses hain, records ke order mein. `juice` aur `ras` ek doosre par bhejte hain. `books.example` ka koi record nahi."
+            },
+            {
+              "explanation": "`fair` se `market` aur `market` se `shops` aata hai: capitals aur ant ke dot se farq nahi padta. `gate` se `wall.example` aata hai, jiska koi record nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dukaanon ke naam, har alias se uske doosre naam tak ek arrow. Ek naam chuno: lookup arrows par chalta hai aur address par, bina record wale naam par, ya pehle guzre naam par pahunchta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Alias records par address tak kaise chalte ho ki hamesha ke liye na ghoomo?",
+        "back": "Har naam ko ek roop mein lao (small letters, aakhri dot nahi), alias se alias par chalo, aur guzre naamon ka set rakho: koi dobara mile to loop hai."
+      }
+    }
+  }
+}

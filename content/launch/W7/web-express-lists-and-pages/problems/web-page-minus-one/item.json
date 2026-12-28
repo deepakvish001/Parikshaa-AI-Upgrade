@@ -1,0 +1,771 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-page-minus-one",
+  "version": 1,
+  "title": "Page minus one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "query-validation",
+      "pagination"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, data, checks and editorial; the common idea of refusing bad query numbers is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Lists: filter, sort, pages",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What arrives is text, and `Number` is generous: it makes a number of texts that no buyer means as one. Which is easier to judge, the text or the number?",
+    "Ask in this order: was it sent at all, was it sent once, are there only digits in it, and is the number inside its borders? Both names go through the same questions.",
+    "Write one function that gives either the number or the reason it is refused. Call it for `page` and for `limit`, collect both reasons, and only then decide between 400 and the books."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-digits-are-enough",
+      "why": "Reads with `parseInt`, which stops at the first odd sign: `2.5` becomes 2, and of a name sent twice it takes the first.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-digits-are-enough/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-after-reading",
+      "why": "Turns the text into a number first and then asks whether it is whole: `1e2` has become 100 by then, and passes.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/whole-after-reading/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-is-not-sent",
+      "why": "Tests with `!sent`, so an empty `page=` counts as not sent and quietly gives page 1.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-is-not-sent/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-error-at-a-time",
+      "why": "Answers at the first bad number, so a caller with two mistakes hears of only one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-error-at-a-time/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-numbers",
+      "hidden": false,
+      "title": {
+        "en": "Good numbers, sent or not",
+        "hg": "Sahi number, bheje hon ya nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 10
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 12
+        },
+        {
+          "do": "request",
+          "path": "/books?page=3&limit=5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            11,
+            12
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 5
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 12
+        },
+        {
+          "do": "request",
+          "path": "/books?page=7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": []
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 7
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 10
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 12
+        }
+      ]
+    },
+    {
+      "id": "minus-one",
+      "hidden": false,
+      "title": {
+        "en": "Page -1 and page 0 are refused, then page 1 works",
+        "hg": "Page -1 aur page 0 mana, phir page 1 chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=-1&limit=5"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/books?page=0"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/books?page=1&limit=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1,
+            2
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 12
+        }
+      ]
+    },
+    {
+      "id": "no-whole-number",
+      "hidden": false,
+      "title": {
+        "en": "`2.5` and `abc`",
+        "hg": "`2.5` aur `abc`"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=2.5"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/books?page=2&limit=abc"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "both-wrong",
+      "hidden": false,
+      "title": {
+        "en": "Both wrong: both are named",
+        "hg": "Dono galat: dono ka naam aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=abc&limit=0"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "top-of-the-limit",
+      "hidden": true,
+      "title": {
+        "en": "Limit 50 is fine, 51 is refused",
+        "hg": "Limit 50 theek hai, 51 mana hai"
+      },
+      "files": {
+        "books.js": "const books = Array.from({ length: 120 }, (_, i) => ({ id: 1000 + i, title: `Guide ${i + 1}`, price: 20 + i }));\n\nexport function countBooks() {\n  return books.length;\n}\n\n// `count` books, after skipping the first `from`.\nexport function sliceBooks(from, count) {\n  return books.slice(from, from + count);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=50&page=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1100,
+            1101,
+            1102,
+            1103,
+            1104,
+            1105,
+            1106,
+            1107,
+            1108,
+            1109,
+            1110,
+            1111,
+            1112,
+            1113,
+            1114,
+            1115,
+            1116,
+            1117,
+            1118,
+            1119
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 50
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 120
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=51"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=5000&page=2"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?page=51&limit=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1050
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 51
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 120
+        }
+      ]
+    },
+    {
+      "id": "other-spellings",
+      "hidden": true,
+      "title": {
+        "en": "`1e1` and other spellings of a number",
+        "hg": "`1e1` aur number likhne ke doosre tareeke"
+      },
+      "files": {
+        "books.js": "const books = Array.from({ length: 120 }, (_, i) => ({ id: 1000 + i, title: `Guide ${i + 1}`, price: 20 + i }));\n\nexport function countBooks() {\n  return books.length;\n}\n\n// `count` books, after skipping the first `from`.\nexport function sliceBooks(from, count) {\n  return books.slice(from, from + count);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=1e1"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=2e1"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?page=3rd&limit=0x10"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=%205"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?page=10"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1090,
+            1091,
+            1092,
+            1093,
+            1094,
+            1095,
+            1096,
+            1097,
+            1098,
+            1099
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 10
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 10
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 120
+        }
+      ]
+    },
+    {
+      "id": "sent-but-empty",
+      "hidden": true,
+      "title": {
+        "en": "Sent, but empty",
+        "hg": "Bheja, par khaali"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=&limit=5"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/books?limit="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?page=&limit="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "sent-twice",
+      "hidden": true,
+      "title": {
+        "en": "The same name twice",
+        "hg": "Ek hi naam do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=2&page=3"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=5&page=1&limit=5"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.page",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.limit",
+          "type": "string"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Page minus one",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo aata hai wo text hai, aur `Number` bahut udaar hai: wo aise text ko bhi number bana deta hai jise koi buyer number nahi maanta. Kise parakhna aasaan hai, text ko ya number ko?",
+        "Is kram me poocho: kya bheja gaya, kya ek hi baar bheja gaya, kya usme sirf digits hain, aur kya number apni had ke andar hai? Dono naam inhi sawaalon se guzarte hain.",
+        "Ek function likho jo ya to number de ya mana karne ki wajah. Use `page` aur `limit` dono ke liye call karo, dono wajah jama karo, aur tabhi 400 ya kitabon me se chuno."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

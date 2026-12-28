@@ -1,0 +1,926 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-ghat-ferry-times",
+  "version": 1,
+  "title": "Ferry times of a ghat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "async"
+    ],
+    "patterns": [
+      "race-condition",
+      "retry",
+      "effect-cleanup"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public ideas of ignoring a stale answer and of trying again are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Data that takes time",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Hold the answers, choose two ghats and let them through in the wrong order. Which line of your code runs when the old answer comes, and does it know that it is old?",
+    "Give every question a note of its own that says whether its answer is still wanted. Something runs just before the next question is asked: turn the note off there, and look at it for good answers and for failures.",
+    "Try again is one more question for the same ghat, so let it go the same way as a choice. A counter that grows with each press can start the question again and clears the way for the waiting text."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice-line.tsx",
+        "content": {
+          "$file": "start/practice-line.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "ferry-board.tsx",
+        "content": {
+          "$file": "start/ferry-board.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "ferry-board.tsx",
+      "content": {
+        "$file": "reference/ferry-board.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "late-answer-wins",
+      "why": "Shows whatever comes last, so an old answer replaces the times of the chosen ghat.",
+      "files": [
+        {
+          "path": "ferry-board.tsx",
+          "content": {
+            "$file": "wrong/late-answer-wins/ferry-board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-failure-wins",
+      "why": "Guards the good answer only, so an old question that fails wipes away the right times.",
+      "files": [
+        {
+          "path": "ferry-board.tsx",
+          "content": {
+            "$file": "wrong/late-failure-wins/ferry-board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-stays-on-retry",
+      "why": "Try again asks, but the error stays on the page until the answer comes.",
+      "files": [
+        {
+          "path": "ferry-board.tsx",
+          "content": {
+            "$file": "wrong/error-stays-on-retry/ferry-board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-not-guarded",
+      "why": "Try again asks outside the effect, so its answer still comes in after another ghat is chosen.",
+      "files": [
+        {
+          "path": "ferry-board.tsx",
+          "content": {
+            "$file": "wrong/retry-not-guarded/ferry-board.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "choose",
+      "hidden": false,
+      "title": {
+        "en": "Another ghat: waiting, then its times",
+        "hg": "Doosra ghat: waiting, phir uske times"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "7:10 am",
+            "9:40 am",
+            "5:20 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mill Ghat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Asking the ferry office…"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".time"
+          },
+          "say": {
+            "en": "The times of the ghat before are still there.",
+            "hg": "Pichhle ghat ke times ab bhi wahin hain."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".practice li"
+          },
+          "is": 1,
+          "say": {
+            "en": "One choice should ask the office once.",
+            "hg": "Ek chunav par office se ek hi baar poochhna hai."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "6:45 am",
+            "1:30 pm"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "status"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "old-answer-last",
+      "hidden": false,
+      "title": {
+        "en": "An old answer that comes last changes nothing",
+        "hg": "Sabse baad me aaya purana jawab kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "7:10 am",
+            "9:40 am",
+            "5:20 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mill Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fort Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "8:05 am",
+            "11:25 am",
+            "4:50 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Oldest through"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#through"
+          },
+          "is": "Let through: 2"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "8:05 am",
+            "11:25 am",
+            "4:50 pm"
+          ],
+          "say": {
+            "en": "The answer for Mill Ghat came last and replaced the times of Fort Ghat.",
+            "hg": "Mill Ghat ka jawab sabse baad me aaya aur Fort Ghat ke times ki jagah le li."
+          }
+        }
+      ]
+    },
+    {
+      "id": "try-again",
+      "hidden": false,
+      "title": {
+        "en": "Try again asks once more and waits",
+        "hg": "Try again phir poochhta hai aur wait karta hai"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "7:10 am",
+            "9:40 am",
+            "5:20 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fort Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest fails"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "has": "The ferry office did not answer."
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "status"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Asking the ferry office…"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "alert"
+          },
+          "say": {
+            "en": "While it asks again, the error should be gone.",
+            "hg": "Dobara poochhte waqt error hat jaana chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".practice li"
+          },
+          "is": 1
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "8:05 am",
+            "11:25 am",
+            "4:50 pm"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "alert"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "old-failure-last",
+      "hidden": true,
+      "title": {
+        "en": "An old failure that comes last changes nothing",
+        "hg": "Sabse baad me aayi purani failure kuch nahi badalti"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "7:10 am",
+            "9:40 am",
+            "5:20 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Potters Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mill Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "6:45 am",
+            "1:30 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Oldest fails"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#through"
+          },
+          "is": "Let through: 2"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "alert"
+          },
+          "say": {
+            "en": "An old question failed, and its error stands on the page of another ghat.",
+            "hg": "Ek purana sawaal fail hua, aur uska error doosre ghat ke page par aa gaya."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "6:45 am",
+            "1:30 pm"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "old-comes-first",
+      "hidden": true,
+      "title": {
+        "en": "An old answer or failure does not end the waiting",
+        "hg": "Purana jawab ya failure wait khatam nahi karte"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "7:10 am",
+            "9:40 am",
+            "5:20 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mill Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Potters Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fort Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Oldest through"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#through"
+          },
+          "is": "Let through: 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Asking the ferry office…"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".time"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Oldest fails"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#through"
+          },
+          "is": "Let through: 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Asking the ferry office…"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "alert"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "8:05 am",
+            "11:25 am",
+            "4:50 pm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "failure-stays",
+      "hidden": true,
+      "title": {
+        "en": "The chosen ghat failed, an old answer comes",
+        "hg": "Chuna hua ghat fail hua, purana jawab aata hai"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "7:10 am",
+            "9:40 am",
+            "5:20 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fort Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mill Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest fails"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "has": "The ferry office did not answer."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Oldest through"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#through"
+          },
+          "is": "Let through: 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "has": "The ferry office did not answer."
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".time"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Asking the ferry office…"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "6:45 am",
+            "1:30 pm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leave-after-again",
+      "hidden": true,
+      "title": {
+        "en": "Another ghat after Try again",
+        "hg": "Try again ke baad doosra ghat"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "7:10 am",
+            "9:40 am",
+            "5:20 pm"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mill Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest fails"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "has": "The ferry office did not answer."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Asking the ferry office…"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Potters Ghat"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Newest through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "10:15 am"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Oldest through"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#through"
+          },
+          "is": "Let through: 3"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".time"
+          },
+          "are": [
+            "10:15 am"
+          ],
+          "say": {
+            "en": "Try again was asked for Mill Ghat, and its answer came in after Potters Ghat was chosen.",
+            "hg": "Try again Mill Ghat ke liye tha, aur uska jawab Potters Ghat chunne ke baad aa gaya."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "alert"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "In an effect that asks a server, what stops an older answer from winning?",
+    "back": "A flag of that run: `let wanted = true`, set to false in the clean-up. Look at it before every state change, for good answers and for failures. `AbortController` or a new `key` do the same."
+  },
+  "related": [
+    "web-ward-water-timings",
+    "web-temple-donor-roll",
+    "web-trek-map-drawer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghat ki ferry ke times",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jawab hold karo, do ghat chuno aur unhe ulte order me jaane do. Purana jawab aane par tumhare code ki kaun si line chalti hai, aur kya use pata hai ki wo purana hai?",
+        "Har sawaal ko uska apna note do jo bataye ki jawab ab bhi chahiye ya nahi. Agla sawaal poochhne se theek pehle kuch chalta hai: note wahin band karo, aur achhe jawab aur failure dono me use dekho.",
+        "Try again usi ghat ke liye ek aur sawaal hai, isliye use bhi chunav wale raaste se jaane do. Har press par badhne wala counter sawaal ko phir se shuru kar sakta hai aur waiting text ke liye jagah banata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Jo effect server se poochhta hai, usme purane jawab ko jeetne se kya rokta hai?",
+        "back": "Us run ka apna flag: `let wanted = true`, jo clean-up me false ho jaata hai. Har state change se pehle use dekho, achhe jawab aur failure dono me. `AbortController` ya nayi `key` bhi yahi karte hain."
+      }
+    }
+  }
+}

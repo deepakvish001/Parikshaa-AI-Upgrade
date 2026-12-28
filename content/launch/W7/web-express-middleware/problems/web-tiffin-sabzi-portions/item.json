@@ -1,0 +1,1043 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-sabzi-portions",
+  "version": 1,
+  "title": "Extra sabzi",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "middleware"
+    ],
+    "patterns": [
+      "middleware-factory",
+      "closure-state"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a function that makes a counting middleware from options is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Middleware and its order",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print one word in `portions` and another in the function it returns. Start the server, send three requests, and look how often each word is in the log.",
+    "The count has to stay after a request, but belong to one limit only. Between the top of the file and the returned function there is a third place for it.",
+    "Make a `Map` in `portions`, before the `return`: customer to count. For each request look at the header, then at the count, and only then add one and call `next`. Give `max` its default in the parameters."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "portions.js",
+        "content": {
+          "$file": "start/portions.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "portions.js",
+      "content": {
+        "$file": "reference/portions.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-box-by-name",
+      "why": "Keeps one `Map` for the whole file, so two limits with the same name use up each other's portions.",
+      "files": [
+        {
+          "path": "portions.js",
+          "content": {
+            "$file": "wrong/one-box-by-name/portions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-one",
+      "why": "Uses `max || 1`, so a limit of 0 lets everyone through once.",
+      "files": [
+        {
+          "path": "portions.js",
+          "content": {
+            "$file": "wrong/zero-is-one/portions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-customers-together",
+      "why": "Counts all customers in one number, so the first ones use up the limit of the others.",
+      "files": [
+        {
+          "path": "portions.js",
+          "content": {
+            "$file": "wrong/all-customers-together/portions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-anyway",
+      "why": "Goes on after the 429, so a refused portion is served all the same.",
+      "files": [
+        {
+          "path": "portions.js",
+          "content": {
+            "$file": "wrong/next-anyway/portions.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-times",
+      "hidden": false,
+      "title": {
+        "en": "The same customer asks three times",
+        "hg": "Ek hi customer teen baar maangta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "14",
+            "sabzi": "bhindi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "14",
+            "sabzi": "bhindi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more bhindi today",
+            "max": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/served"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "customer": "14",
+              "sabzi": "bhindi"
+            },
+            {
+              "customer": "14",
+              "sabzi": "bhindi"
+            }
+          ],
+          "say": {
+            "en": "The list at GET /served is not right: only requests that got through may be served, each once.",
+            "hg": "GET /served ki list sahi nahi hai: sirf wahi requests honi chahiye jo aage gayi, har ek ek baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "each-apart",
+      "hidden": false,
+      "title": {
+        "en": "Another customer, and another sabzi",
+        "hg": "Doosra customer, aur doosri sabzi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "14",
+            "sabzi": "bhindi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "14",
+            "sabzi": "bhindi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "15",
+            "sabzi": "bhindi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/usal",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "14",
+            "sabzi": "usal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more bhindi today",
+            "max": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "15",
+            "sabzi": "bhindi"
+          }
+        }
+      ]
+    },
+    {
+      "id": "without-max",
+      "hidden": false,
+      "title": {
+        "en": "A limit without max",
+        "hg": "Bina max wali limit"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/usal",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "14",
+            "sabzi": "usal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/usal",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more usal today",
+            "max": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/usal",
+          "headers": {
+            "x-customer": "15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "15",
+            "sabzi": "usal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-customer",
+      "hidden": false,
+      "title": {
+        "en": "Nobody says who is asking",
+        "hg": "Koi nahi batata ki kaun maang raha hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Which customer?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Which customer?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Which customer?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/served"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "The list at GET /served is not right: only requests that got through may be served, each once.",
+            "hg": "GET /served ki list sahi nahi hai: sirf wahi requests honi chahiye jo aage gayi, har ek ek baar."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "14",
+            "sabzi": "bhindi"
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-today",
+      "hidden": true,
+      "title": {
+        "en": "A limit of 0",
+        "hg": "0 ki limit"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/paneer",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more paneer today",
+            "max": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/paneer",
+          "headers": {
+            "x-customer": "15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more paneer today",
+            "max": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/paneer"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Which customer?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/served"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "The list at GET /served is not right: only requests that got through may be served, each once.",
+            "hg": "GET /served ki list sahi nahi hai: sirf wahi requests honi chahiye jo aage gayi, har ek ek baar."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/usal",
+          "headers": {
+            "x-customer": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "14",
+            "sabzi": "usal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Five requests at the same moment",
+        "hg": "Ek hi pal me paanch requests"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/extra/bhindi",
+              "headers": {
+                "x-customer": "21"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/extra/bhindi",
+              "headers": {
+                "x-customer": "21"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/extra/bhindi",
+              "headers": {
+                "x-customer": "21"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/extra/bhindi",
+              "headers": {
+                "x-customer": "21"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/extra/bhindi",
+              "headers": {
+                "x-customer": "21"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 2
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "times": 3
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "21"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more bhindi today",
+            "max": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/served"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "customer": "21",
+              "sabzi": "bhindi"
+            },
+            {
+              "customer": "21",
+              "sabzi": "bhindi"
+            }
+          ],
+          "say": {
+            "en": "The list at GET /served is not right: only requests that got through may be served, each once.",
+            "hg": "GET /served ki list sahi nahi hai: sirf wahi requests honi chahiye jo aage gayi, har ek ek baar."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/bhindi",
+          "headers": {
+            "x-customer": "22"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "22",
+            "sabzi": "bhindi"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "title": {
+        "en": "Two limits with the same options",
+        "hg": "Ek jaise options wali do limits"
+      },
+      "files": {
+        "server.js": "import express from \"express\";\nimport { portions } from \"./portions.js\";\n\nconst app = express();\nconst served = [];\n\nconst serve = (sabzi) => (req, res) => {\n  const portion = { customer: req.get(\"X-Customer\"), sabzi };\n  served.push(portion);\n  res.status(201).json(portion);\n};\n\napp.get(\"/served\", (req, res) => {\n  res.json(served);\n});\n\napp.post(\"/extra/lunch/batata\", portions({ max: 3, of: \"batata\" }), serve(\"batata\"));\napp.post(\"/extra/dinner/batata\", portions({ max: 3, of: \"batata\" }), serve(\"batata\"));\n\nconst leafy = portions({ max: 2, of: \"leafy sabzi\" });\napp.post(\"/extra/palak\", leafy, serve(\"palak\"));\napp.post(\"/extra/methi\", leafy, serve(\"methi\"));\n\napp.listen(process.env.PORT, () => console.log(\"Annapurna Tiffins is open\"));\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/lunch/batata",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "7",
+            "sabzi": "batata"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/lunch/batata",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "7",
+            "sabzi": "batata"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/dinner/batata",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "7",
+            "sabzi": "batata"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/lunch/batata",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "7",
+            "sabzi": "batata"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/lunch/batata",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more batata today",
+            "max": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/dinner/batata",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "7",
+            "sabzi": "batata"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/dinner/batata",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "7",
+            "sabzi": "batata"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/dinner/batata",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more batata today",
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-for-two",
+      "hidden": true,
+      "title": {
+        "en": "One limit before two routes",
+        "hg": "Do routes ke aage ek limit"
+      },
+      "files": {
+        "server.js": "import express from \"express\";\nimport { portions } from \"./portions.js\";\n\nconst app = express();\nconst served = [];\n\nconst serve = (sabzi) => (req, res) => {\n  const portion = { customer: req.get(\"X-Customer\"), sabzi };\n  served.push(portion);\n  res.status(201).json(portion);\n};\n\napp.get(\"/served\", (req, res) => {\n  res.json(served);\n});\n\napp.post(\"/extra/lunch/batata\", portions({ max: 3, of: \"batata\" }), serve(\"batata\"));\napp.post(\"/extra/dinner/batata\", portions({ max: 3, of: \"batata\" }), serve(\"batata\"));\n\nconst leafy = portions({ max: 2, of: \"leafy sabzi\" });\napp.post(\"/extra/palak\", leafy, serve(\"palak\"));\napp.post(\"/extra/methi\", leafy, serve(\"methi\"));\n\napp.listen(process.env.PORT, () => console.log(\"Annapurna Tiffins is open\"));\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/palak",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "7",
+            "sabzi": "palak"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/methi",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "7",
+            "sabzi": "methi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/palak",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more leafy sabzi today",
+            "max": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/methi",
+          "headers": {
+            "x-customer": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No more leafy sabzi today",
+            "max": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/extra/methi",
+          "headers": {
+            "x-customer": "8"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "customer": "8",
+            "sabzi": "methi"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/served"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "customer": "7",
+              "sabzi": "palak"
+            },
+            {
+              "customer": "7",
+              "sabzi": "methi"
+            },
+            {
+              "customer": "8",
+              "sabzi": "methi"
+            }
+          ],
+          "say": {
+            "en": "The list at GET /served is not right: only requests that got through may be served, each once.",
+            "hg": "GET /served ki list sahi nahi hai: sirf wahi requests honi chahiye jo aage gayi, har ek ek baar."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Extra sabzi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`portions` me ek shabd print karo aur return hone wale function me doosra. Server chalao, teen requests bhejo, aur log me dekho kaun sa shabd kitni baar aaya.",
+        "Ginti request ke baad bhi rehni chahiye, par sirf ek limit ki honi chahiye. File ke sabse upar aur return hue function ke beech uske liye ek teesri jagah hai.",
+        "`portions` me `return` se pehle ek `Map` banao: customer se ginti. Har request par pehle header dekho, phir ginti, aur tabhi ek jodo aur `next` call karo. `max` ka default parameters me do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

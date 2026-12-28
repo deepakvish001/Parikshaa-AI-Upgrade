@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-catalogue-for-the-spreadsheet",
+  "version": 1,
+  "title": "The catalogue for the spreadsheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "streamed-download",
+      "csv-export"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common rules of CSV quoting (RFC 4180) are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Files up and down",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Once the first bytes have left, the status has left with them. What must you know before you send anything at all?",
+    "Ask the source for its first book before you touch the answer. Later, a caller can see that a file is not whole only if the connection does not end in the usual way.",
+    "Make a function that gives one line at a time with `yield`, and join it to the answer with something from `node:stream/promises` that waits for a slow caller and destroys the answer after an error. Turn only `null` and what is missing into an empty cell."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "spreadsheet.js",
+        "content": {
+          "$file": "start/spreadsheet.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "callers.js",
+        "content": {
+          "$file": "start/callers.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "catalogue.js",
+        "content": {
+          "$file": "start/catalogue.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "books.json",
+        "content": {
+          "$file": "start/books.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "spreadsheet.js",
+      "content": {
+        "$file": "reference/spreadsheet.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "ends-as-if-whole",
+      "why": "After an error on the way it ends the answer politely, so half a catalogue looks like a whole one.",
+      "files": [
+        {
+          "path": "spreadsheet.js",
+          "content": {
+            "$file": "wrong/ends-as-if-whole/spreadsheet.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "type-too-early",
+      "why": "Sets the type before the first book is there, so the 500 goes out as `text/csv`.",
+      "files": [
+        {
+          "path": "spreadsheet.js",
+          "content": {
+            "$file": "wrong/type-too-early/spreadsheet.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "free-is-empty",
+      "why": "Uses `||` for the empty cell, so a price of 0 disappears.",
+      "files": [
+        {
+          "path": "spreadsheet.js",
+          "content": {
+            "$file": "wrong/free-is-empty/spreadsheet.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deaf-to-the-slow",
+      "why": "Writes on and on and never looks whether the caller keeps up: the whole catalogue lies in memory.",
+      "files": [
+        {
+          "path": "spreadsheet.js",
+          "content": {
+            "$file": "wrong/deaf-to-the-slow/spreadsheet.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-books",
+      "hidden": false,
+      "title": {
+        "en": "The three books, with quotes only where needed",
+        "hg": "Teen kitabein, quotes sirf jahan zaroori"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/catalogue.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/csv"
+        },
+        {
+          "expect": "body",
+          "is": "id,title,author,price,note\r\n1,Rail exam guide,R. Sinha,120,2024 edition\r\n2,\"Physics, part 1\",\"D. \"\"Dev\"\" Rao\",85,\r\n3,गोदान,Premchand,60,\"Cover torn.\nAll pages there.\"\r\n"
+        },
+        {
+          "do": "request",
+          "path": "/try"
+        },
+        {
+          "expect": "json",
+          "at": "$.whole",
+          "is": true
+        },
+        {
+          "expect": "json",
+          "at": "$.text",
+          "is": "id,title,author,price,note\r\n1,Rail exam guide,R. Sinha,120,2024 edition\r\n2,\"Physics, part 1\",\"D. \"\"Dev\"\" Rao\",85,\r\n3,गोदान,Premchand,60,\"Cover torn.\nAll pages there.\"\r\n",
+          "say": {
+            "en": "The cells are right, but not every line ends with \\r\\n (the last one too).",
+            "hg": "Cells sahi hain, par har line \\r\\n par khatam nahi hoti (aakhri bhi)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "breaks-at-the-start",
+      "hidden": false,
+      "env": {
+        "BREAKS_AFTER": "0"
+      },
+      "title": {
+        "en": "Broken before the first book: a clean 500",
+        "hg": "Pehli kitab se pehle toota: saaf 500"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/catalogue.csv"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The catalogue cannot be read"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/try"
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 500
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "breaks-on-the-way",
+      "hidden": false,
+      "env": {
+        "BREAKS_AFTER": "2"
+      },
+      "title": {
+        "en": "Broken after two books: the connection is cut",
+        "hg": "Do kitabon ke baad toota: connection kat jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/try"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.whole",
+          "is": false,
+          "say": {
+            "en": "The reading broke on the way, but the caller got an answer that ends as if it were whole.",
+            "hg": "Padhna beech me toota, phir bhi caller ko aisa jawab mila jo poore ki tarah khatam hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/try"
+        },
+        {
+          "expect": "json",
+          "at": "$.whole",
+          "is": false,
+          "say": {
+            "en": "The reading broke on the way, but the caller got an answer that ends as if it were whole.",
+            "hg": "Padhna beech me toota, phir bhi caller ko aisa jawab mila jo poore ki tarah khatam hota hai."
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "other-books",
+      "hidden": true,
+      "title": {
+        "en": "Other books: free ones, missing cells, odd line breaks",
+        "hg": "Doosri kitabein: muft wali, gayab cells, alag line break"
+      },
+      "files": {
+        "books.json": "[\n {\n  \"price\": 0,\n  \"id\": 41,\n  \"title\": \"Old atlas\",\n  \"note\": \"\",\n  \"author\": null\n },\n {\n  \"id\": 7,\n  \"title\": \"\\\"\\\"\",\n  \"author\": \"A,B\",\n  \"price\": 15\n },\n {\n  \"id\": 0,\n  \"title\": \"Line one\\r\\nLine two\",\n  \"author\": \"K. Iyer\",\n  \"price\": 200,\n  \"note\": \"a\\rb\",\n  \"phone\": \"98100 00000\"\n },\n {\n  \"id\": 9,\n  \"title\": \" Two  spaces \",\n  \"author\": \"O'Neil; Das\",\n  \"price\": 45,\n  \"note\": \"50% off\\ttoday\"\n }\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/catalogue.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "id,title,author,price,note\r\n41,Old atlas,,0,\r\n7,\"\"\"\"\"\",\"A,B\",15,\r\n0,\"Line one\r\nLine two\",K. Iyer,200,\"a\rb\"\r\n9, Two  spaces ,O'Neil; Das,45,50% off\ttoday\r\n"
+        },
+        {
+          "do": "request",
+          "path": "/try"
+        },
+        {
+          "expect": "json",
+          "at": "$.text",
+          "has": "\r\n9, Two  spaces ,O'Neil; Das,45,50% off\ttoday\r\n",
+          "say": {
+            "en": "The cells are right, but not every line ends with \\r\\n (the last one too).",
+            "hg": "Cells sahi hain, par har line \\r\\n par khatam nahi hoti (aakhri bhi)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-books",
+      "hidden": true,
+      "title": {
+        "en": "A market without a book, twice",
+        "hg": "Bina kitab ka market, do baar"
+      },
+      "files": {
+        "books.json": "[]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/catalogue.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/csv"
+        },
+        {
+          "expect": "body",
+          "is": "id,title,author,price,note\r\n"
+        },
+        {
+          "do": "request",
+          "path": "/try"
+        },
+        {
+          "expect": "json",
+          "at": "$.whole",
+          "is": true
+        },
+        {
+          "expect": "json",
+          "at": "$.text",
+          "is": "id,title,author,price,note\r\n"
+        }
+      ]
+    },
+    {
+      "id": "a-slow-caller",
+      "hidden": true,
+      "title": {
+        "en": "A slow caller of a very long catalogue",
+        "hg": "Bahut lambi catalogue ka dheema caller"
+      },
+      "files": {
+        "catalogue.js": "import { setImmediate as nextTurn } from \"node:timers/promises\";\n\nexport const progress = { taken: 0, ended: false };\n\n// 4000 books, each with a note of 10,000 letters: 40 MB in all.\nexport async function* readBooks() {\n  progress.taken = 0;\n  progress.ended = false;\n  const note = \"x\".repeat(10_000);\n  for (let id = 1; id <= 4000; id += 1) {\n    await nextTurn();\n    progress.taken += 1;\n    yield { id, title: \"Guide\", author: \"Rao\", price: 10, note };\n  }\n  progress.ended = true;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slow"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.allTaken",
+          "is": false,
+          "say": {
+            "en": "The caller had stopped taking, and still every book was read into memory.",
+            "hg": "Caller ne lena band kar diya tha, phir bhi saari kitabein memory me padh li gayin."
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Spreadsheet ke liye catalogue",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle bytes nikle to status bhi unke saath nikal gaya. Kuch bhi bhejne se pehle aapko kya pata hona chahiye?",
+        "Jawab ko chhune se pehle source se pehli kitab maango. Baad me caller tabhi samajh sakta hai ki file poori nahi hai jab connection aam tareeke se khatam na ho.",
+        "Ek function banao jo ek baar me ek line `yield` kare, aur use jawab se `node:stream/promises` ki aisi cheez se jodo jo dheeme caller ka intezaar kare aur error ke baad jawab ko destroy kare. Khaali cell sirf `null` aur gayab value ke liye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

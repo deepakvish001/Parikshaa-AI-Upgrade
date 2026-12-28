@@ -1,0 +1,356 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-delivery-sms-tests",
+  "version": 1,
+  "title": "Tests for the delivery SMS",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "testing",
+      "express"
+    ],
+    "patterns": [
+      "stand-in-service"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, delivery desk, SMS service, planted bugs, checks and editorial; the common idea of handing over a stand-in for another service is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tests of an API",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The app does not import `sms.js`. It uses whatever object you hand to `createApp`. What is the smallest object it would be content with?",
+    "`node:test` has `mock.fn`. It makes a function that remembers every call: how many there were, and with which arguments. Give each test a new one.",
+    "For every row of the table look at two things: the answer, and the number of calls. Then hand over a `send` that rejects, and look at the answer and at the parcel afterwards."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "delivery-test.js",
+    "start": "node delivery-test.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "delivery-test.js",
+        "content": {
+          "$file": "start/delivery-test.js"
+        }
+      },
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sms.js",
+        "content": {
+          "$file": "start/sms.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "delivery-test.js",
+      "content": {
+        "$file": "reference/delivery-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "called-but-with-what",
+      "why": "Counts the calls of send but never looks at the phone and the text.",
+      "files": [
+        {
+          "path": "delivery-test.js",
+          "content": {
+            "$file": "wrong/called-but-with-what/delivery-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "service-never-fails",
+      "why": "Its stand-in always succeeds, so nobody knows what the desk does when the SMS fails.",
+      "files": [
+        {
+          "path": "delivery-test.js",
+          "content": {
+            "$file": "wrong/service-never-fails/delivery-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusals-by-status",
+      "why": "Looks at the status of a refusal, not at whether an SMS went out all the same.",
+      "files": [
+        {
+          "path": "delivery-test.js",
+          "content": {
+            "$file": "wrong/refusals-by-status/delivery-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-answer",
+      "why": "Compares the whole answer, so a right desk that sends one more field turns it red.",
+      "files": [
+        {
+          "path": "delivery-test.js",
+          "content": {
+            "$file": "wrong/whole-answer/delivery-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "your-desk",
+      "hidden": false,
+      "title": {
+        "en": "Green on the `app.js` you see, and no real SMS",
+        "hg": "Jo `app.js` dikhta hai us par green, aur koi asli SMS nahi"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red, but this `app.js` keeps every rule.",
+            "hg": "Tumhare tests red hain, par ye `app.js` har rule maanta hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "sms-bill.txt",
+          "absent": true,
+          "say": {
+            "en": "Your tests sent a real SMS: it is on the bill.",
+            "hg": "Tumhare tests ne asli SMS bhej diya: wo bill par hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-desk",
+      "hidden": false,
+      "title": {
+        "en": "Green on a right desk that is written in another way",
+        "hg": "Alag tarike se likhe sahi desk par bhi green"
+      },
+      "files": {
+        "app.js": "import express, { Router } from \"express\";\n\nclass Desk {\n  #sms;\n  #phones = { \"MDU-41\": \"90000 00041\", \"MDU-42\": \"90000 00042\" };\n  #given = new Map();\n\n  constructor(sms) {\n    this.#sms = sms;\n  }\n\n  knows = (slip) => Object.hasOwn(this.#phones, slip);\n  statusOf = (slip) => (this.#given.has(slip) ? \"delivered\" : \"on the way\");\n\n  async give(slip, name) {\n    this.#given.set(slip, name);\n    const outcome = await Promise.allSettled([this.#sms.send(this.#phones[slip], `${slip} was given to ${name}`)]);\n    return outcome[0].status === \"fulfilled\";\n  }\n}\n\nexport function createApp({ sms }) {\n  const desk = new Desk(sms);\n  const parcel = Router({ mergeParams: true });\n\n  parcel.use((req, res, next) => (desk.knows(req.params.slip) ? next() : res.status(404).json({ message: \"unknown slip\" })));\n\n  parcel.get(\"/\", ({ params: { slip } }, res) => {\n    res.json({ town: \"Madurai\", status: desk.statusOf(slip), slip });\n  });\n\n  parcel.post(\"/delivered\", express.json(), async (req, res) => {\n    const { slip } = req.params;\n    if (desk.statusOf(slip) === \"delivered\") return res.status(409).json({ message: \"this parcel has been handed over\" });\n    if (!req.body.receivedBy) return res.status(400).json({ message: \"a name is needed\" });\n\n    const smsSent = await desk.give(slip, req.body.receivedBy);\n    res.json({ smsSent, status: \"delivered\", slip, receivedBy: req.body.receivedBy });\n  });\n\n  return express().use(\"/parcels/:slip\", parcel);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on a desk that keeps every rule. It sends more fields and other words for an error. Which test counts on such a detail?",
+            "hg": "Jo desk har rule maanta hai, us par tumhare tests red hain. Wo zyada fields bhejta hai aur error ke shabd alag hain. Kaunsa test aisi baat par bharosa karta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-sms",
+      "hidden": false,
+      "title": {
+        "en": "Red when a second report sends a second SMS",
+        "hg": "Red, jab doosri report par doosra SMS jaaye"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp({ sms }) {\n  const parcels = new Map([\n    [\"MDU-41\", { phone: \"90000 00041\", status: \"on the way\" }],\n    [\"MDU-42\", { phone: \"90000 00042\", status: \"on the way\" }],\n  ]);\n\n  async function tellSender(slip, name) {\n    try {\n      await sms.send(parcels.get(slip).phone, `${slip} was given to ${name}`);\n      return true;\n    } catch {\n      return false;\n    }\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.param(\"slip\", (req, res, next, slip) => {\n    if (!parcels.has(slip)) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:slip\", (req, res) => {\n    const { slip } = req.params;\n    res.json({ slip, status: parcels.get(slip).status });\n  });\n\n  app.post(\"/parcels/:slip/delivered\", async (req, res) => {\n    const { slip } = req.params;\n    const { receivedBy } = req.body;\n    const parcel = parcels.get(slip);\n\n    if (!receivedBy) return res.status(400).json({ error: \"who received it?\" });\n\n    const smsSent = await tellSender(slip, receivedBy);\n    if (parcel.status === \"delivered\") return res.status(409).json({ error: \"delivered already\" });\n    parcel.status = \"delivered\";\n    res.json({ slip, status: parcel.status, smsSent });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green. This desk answers the second report with 409, as it should, but the sender gets a second SMS.",
+            "hg": "Tumhare tests green rahe. Ye desk doosri report ka jawab 409 hi deta hai, par bhejne wale ko doosra SMS chala jaata hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp({ sms }) {\n  const parcels = new Map([\n    [\"MDU-41\", { phone: \"90000 00041\", status: \"on the way\" }],\n    [\"MDU-42\", { phone: \"90000 00042\", status: \"on the way\" }],\n  ]);\n\n  async function tellSender(slip, name) {\n    try {\n      await sms.send(parcels.get(slip).phone, `${slip} was given to ${slip}`);\n      return true;\n    } catch {\n      return false;\n    }\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.param(\"slip\", (req, res, next, slip) => {\n    if (!parcels.has(slip)) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:slip\", (req, res) => {\n    const { slip } = req.params;\n    res.json({ slip, status: parcels.get(slip).status });\n  });\n\n  app.post(\"/parcels/:slip/delivered\", async (req, res) => {\n    const { slip } = req.params;\n    const { receivedBy } = req.body;\n    const parcel = parcels.get(slip);\n\n    if (!receivedBy) return res.status(400).json({ error: \"who received it?\" });\n    if (parcel.status === \"delivered\") return res.status(409).json({ error: \"delivered already\" });\n\n    parcel.status = \"delivered\";\n    const smsSent = await tellSender(slip, receivedBy);\n    res.json({ slip, status: parcel.status, smsSent });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at what the sender reads.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Dekho ki bhejne wala kya padhta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp({ sms }) {\n  const parcels = new Map([\n    [\"MDU-41\", { phone: \"90000 00041\", status: \"on the way\" }],\n    [\"MDU-42\", { phone: \"90000 00042\", status: \"on the way\" }],\n  ]);\n\n  async function tellSender(slip, name) {\n    try {\n      await sms.send(parcels.get(slip).phone, `${slip} was given to ${name}`);\n      return true;\n    } catch {\n      return false;\n    }\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.param(\"slip\", (req, res, next, slip) => {\n    if (!parcels.has(slip)) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:slip\", (req, res) => {\n    const { slip } = req.params;\n    res.json({ slip, status: parcels.get(slip).status });\n  });\n\n  app.post(\"/parcels/:slip/delivered\", async (req, res) => {\n    const { slip } = req.params;\n    const { receivedBy } = req.body;\n    const parcel = parcels.get(slip);\n\n    if (parcel.status === \"delivered\") return res.status(409).json({ error: \"delivered already\" });\n\n    const smsSent = await tellSender(slip, receivedBy);\n    if (!receivedBy) return res.status(400).json({ error: \"who received it?\" });\n    parcel.status = \"delivered\";\n    res.json({ slip, status: parcel.status, smsSent });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the refusals.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Jin requests ko mana kiya jaata hai, unhe dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp({ sms }) {\n  const parcels = new Map([\n    [\"MDU-41\", { phone: \"90000 00041\", status: \"on the way\" }],\n    [\"MDU-42\", { phone: \"90000 00042\", status: \"on the way\" }],\n  ]);\n\n  async function tellSender(slip, name) {\n    try {\n      await sms.send(slip, `${slip} was given to ${name}`);\n      return true;\n    } catch {\n      return false;\n    }\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.param(\"slip\", (req, res, next, slip) => {\n    if (!parcels.has(slip)) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:slip\", (req, res) => {\n    const { slip } = req.params;\n    res.json({ slip, status: parcels.get(slip).status });\n  });\n\n  app.post(\"/parcels/:slip/delivered\", async (req, res) => {\n    const { slip } = req.params;\n    const { receivedBy } = req.body;\n    const parcel = parcels.get(slip);\n\n    if (!receivedBy) return res.status(400).json({ error: \"who received it?\" });\n    if (parcel.status === \"delivered\") return res.status(409).json({ error: \"delivered already\" });\n\n    parcel.status = \"delivered\";\n    const smsSent = await tellSender(slip, receivedBy);\n    res.json({ slip, status: parcel.status, smsSent });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at what `send` gets.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Dekho ki `send` ko kya milta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp({ sms }) {\n  const parcels = new Map([\n    [\"MDU-41\", { phone: \"90000 00041\", status: \"on the way\" }],\n    [\"MDU-42\", { phone: \"90000 00042\", status: \"on the way\" }],\n  ]);\n\n  async function tellSender(slip, name) {\n    try {\n      await sms.send(parcels.get(slip).phone, `${slip} was given to ${name}`);\n      return true;\n    } catch {\n      return false;\n    }\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.param(\"slip\", (req, res, next, slip) => {\n    if (!parcels.has(slip)) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:slip\", (req, res) => {\n    const { slip } = req.params;\n    res.json({ slip, status: parcels.get(slip).status });\n  });\n\n  app.post(\"/parcels/:slip/delivered\", async (req, res) => {\n    const { slip } = req.params;\n    const { receivedBy } = req.body;\n    const parcel = parcels.get(slip);\n\n    if (!receivedBy) return res.status(400).json({ error: \"who received it?\" });\n    if (parcel.status === \"delivered\") return res.status(409).json({ error: \"delivered already\" });\n\n    parcel.status = \"delivered\";\n    const smsSent = await tellSender(slip, receivedBy);\n    if (!smsSent) parcel.status = \"on the way\";\n    res.json({ slip, status: \"delivered\", smsSent });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the parcel after a bad moment.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Kuch bigadne ke baad parcel ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-e",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp({ sms }) {\n  const parcels = new Map([\n    [\"MDU-41\", { phone: \"90000 00041\", status: \"on the way\" }],\n    [\"MDU-42\", { phone: \"90000 00042\", status: \"on the way\" }],\n  ]);\n\n  async function tellSender(slip, name) {\n    const note = `${slip} was given to ${name}`;\n    sms.send(parcels.get(slip).phone, note)?.catch(() => console.error(\"no SMS:\", note));\n    return true;\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.param(\"slip\", (req, res, next, slip) => {\n    if (!parcels.has(slip)) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:slip\", (req, res) => {\n    const { slip } = req.params;\n    res.json({ slip, status: parcels.get(slip).status });\n  });\n\n  app.post(\"/parcels/:slip/delivered\", async (req, res) => {\n    const { slip } = req.params;\n    const { receivedBy } = req.body;\n    const parcel = parcels.get(slip);\n\n    if (!receivedBy) return res.status(400).json({ error: \"who received it?\" });\n    if (parcel.status === \"delivered\") return res.status(409).json({ error: \"delivered already\" });\n\n    parcel.status = \"delivered\";\n    const smsSent = await tellSender(slip, receivedBy);\n    res.json({ slip, status: parcel.status, smsSent });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at what the answer says about the SMS.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Dekho ki jawab SMS ke baare me kya kehta hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-tracking-desk-tests",
+    "web-parcel-claims-tests",
+    "web-branch-register-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Delivery SMS ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "App `sms.js` ko import nahi karta. Wo wahi object use karta hai jo tum `createApp` ko do. Sabse chhota object kaunsa hoga jisse uska kaam chal jaaye?",
+        "`node:test` me `mock.fn` hai. Wo aisa function banata hai jo har call yaad rakhta hai: kitni baar, aur kin arguments ke saath. Har test ko naya do.",
+        "Table ki har row ke liye do cheezein dekho: jawab, aur calls ki ginti. Phir aisa `send` do jo reject kare, aur jawab ke saath baad me parcel ko bhi dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

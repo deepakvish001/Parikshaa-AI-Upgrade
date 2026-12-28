@@ -1,0 +1,503 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-nursery-offer-board",
+  "version": 1,
+  "title": "The nursery offer board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "null-check",
+      "query-selector"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of the DOM and its types are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types and the page",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Run the page and count the lines on the board. Then look in `index.html` at the card where they stop: what does it not have?",
+    "A search in a card gives an element or `null`. Keep the result in a constant, ask whether it is `null`, and only then read its text.",
+    "The same three lines come four times. Write a small function that takes a card and a selector and gives the text, or an empty text when nothing was found. Then add the old price and the badge only when their text is not empty."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "board.ts",
+        "content": {
+          "$file": "start/board.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "board.ts",
+      "content": {
+        "$file": "reference/board.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "mark-says-never-null",
+      "why": "Puts `!` after every search, so the types say that no part is ever missing while some are.",
+      "files": [
+        {
+          "path": "board.ts",
+          "content": {
+            "$file": "wrong/mark-says-never-null/board.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "prints-undefined",
+      "why": "Reads each part with `?.` and prints it all the same, so a card without an old price says `was undefined`.",
+      "files": [
+        {
+          "path": "board.ts",
+          "content": {
+            "$file": "wrong/prints-undefined/board.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "searches-the-whole-page",
+      "why": "Searches `document` and not the card, so every plant gets the old price and the badge of the first one.",
+      "files": [
+        {
+          "path": "board.ts",
+          "content": {
+            "$file": "wrong/searches-the-whole-page/board.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-badge-in-brackets",
+      "why": "Asks only whether the badge is there, so a badge with no text gives an empty pair of brackets.",
+      "files": [
+        {
+          "path": "board.ts",
+          "content": {
+            "$file": "wrong/empty-badge-in-brackets/board.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "all-parts",
+      "hidden": false,
+      "title": {
+        "en": "A card with every part",
+        "hg": "Jis card me sab kuch hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li",
+            "nth": 0
+          },
+          "is": "Hibiscus ₹90, was ₹120 (Monsoon offer)"
+        }
+      ]
+    },
+    {
+      "id": "part-missing",
+      "hidden": false,
+      "title": {
+        "en": "A card without a badge or an old price",
+        "hg": "Bina badge ya purane daam wala card"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li",
+            "nth": 1
+          },
+          "is": "Rose ₹150, was ₹180"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li",
+            "nth": 2
+          },
+          "is": "Jasmine ₹70 (New)"
+        }
+      ]
+    },
+    {
+      "id": "nothing-extra",
+      "hidden": false,
+      "title": {
+        "en": "A plain card, and no error on the page",
+        "hg": "Saada card, aur page par koi error nahi"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li",
+            "nth": 3
+          },
+          "is": "Marigold ₹25"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#board li"
+          },
+          "is": 4
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "empty-badge",
+      "hidden": true,
+      "title": {
+        "en": "A badge with no text leaves no brackets",
+        "hg": "Khaali badge se brackets nahi bante"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Shelf"
+          },
+          "value": "kitchen"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li",
+            "nth": 0
+          },
+          "is": "Tulsi ₹40"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li",
+            "nth": 4
+          },
+          "is": "Chilli ₹35, was ₹45"
+        }
+      ]
+    },
+    {
+      "id": "kitchen-shelf",
+      "hidden": true,
+      "title": {
+        "en": "Every line of the other shelf",
+        "hg": "Doosri shelf ki har line"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Shelf"
+          },
+          "value": "kitchen"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#board li"
+          },
+          "are": [
+            "Tulsi ₹40",
+            "Curry leaf ₹110, was ₹140",
+            "Mint ₹30 (Two for ₹50)",
+            "Lemon grass ₹60, was ₹75 (Last 3 pots)",
+            "Chilli ₹35, was ₹45"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "Both shelves, one after the other",
+        "hg": "Dono shelves, ek ke baad ek"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Shelf"
+          },
+          "value": "kitchen"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li",
+            "nth": 1
+          },
+          "is": "Curry leaf ₹110, was ₹140"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shelf"
+          },
+          "value": "flowers"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#board li"
+          },
+          "are": [
+            "Hibiscus ₹90, was ₹120 (Monsoon offer)",
+            "Rose ₹150, was ₹180",
+            "Jasmine ₹70 (New)",
+            "Marigold ₹25"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No type error is silenced",
+        "hg": "Koi type error chup nahi karaya gaya"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "= <HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "(<HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "!:",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "board.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in board.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "board.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `querySelector` give when nothing matches, and how do you treat it?",
+    "back": "`null`. Keep the result in a constant and test it before you read anything from it. A `!` only silences the compiler; the page still stops."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Nursery ka offer board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page chalao aur board ki lines gino. Phir `index.html` me wo card dekho jahan lines ruk jaati hain: usme kya nahi hai?",
+        "Card me search karne par element milta hai ya `null`. Result ko constant me rakho, poochho ki wo `null` to nahi, aur tabhi uska text padho.",
+        "Wahi teen lines chaar baar aati hain. Ek chhota function likho jo card aur selector leta hai aur text deta hai, ya kuch na mile to khaali text. Phir purana daam aur badge tabhi jodo jab unka text khaali na ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Kuch na mile to `querySelector` kya deta hai, aur uska kya karein?",
+        "back": "`null`. Result ko constant me rakho aur kuch padhne se pehle use jaancho. `!` sirf compiler ko chup karata hai; page phir bhi ruk jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,473 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-scoreboard-bad-day",
+  "version": 1,
+  "title": "The scoreboard's bad day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "error-handler-last"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, sheets, API, checks and editorial; Express's own rule for error handlers is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Errors, async ones too",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Open /next and look at the page you get. The part that should answer errors is written, yet Express never uses it. Where does it stand, and where is Express when the error comes?",
+    "Express goes through the functions of the file from top to bottom and never turns back. An error can only reach what stands further down.",
+    "Move the function with the four parameters below the last route, just before the server begins to listen, and keep all four parameters. Then compare how /match and /medals treat an error: they should do the same."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "sheets.js",
+        "content": {
+          "$file": "start/sheets.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sheets/match.json",
+        "content": {
+          "$file": "start/sheets/match.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sheets/medals.json",
+        "content": {
+          "$file": "start/sheets/medals.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sheets/next.json",
+        "content": "[{ \"event\": \"Long jump, girls\", \"at\": \"2026-11-21T15:4",
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "three-arguments",
+      "why": "The handler has three parameters, so Express takes it for ordinary middleware and errors pass it by.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/three-arguments/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-words-for-medals",
+      "why": "One route still answers its fault itself, with status 200 and the inner words of the error.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/own-words-for-medals/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "answers-200",
+      "why": "The handler sends the right words but forgets the status, so a fault looks like a good answer.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/answers-200/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-is-a-fault",
+      "why": "Makes an error of every unknown address, so a wrong address gets 500 instead of 404.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/unknown-is-a-fault/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-good-day",
+      "hidden": false,
+      "title": {
+        "en": "Good sheets are shown",
+        "hg": "Sahi sheets dikhti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/match"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "home": "Titilagarh",
+            "away": "Patnagarh",
+            "homePoints": 31,
+            "awayPoints": 28,
+            "minutesLeft": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/medals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "block": "Loisingha",
+              "gold": 4,
+              "silver": 2,
+              "bronze": 5
+            },
+            {
+              "block": "Belpada",
+              "gold": 3,
+              "silver": 6,
+              "bronze": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "next-is-cut-off",
+      "hidden": false,
+      "title": {
+        "en": "The sheet that was cut off",
+        "hg": "Beech me kati hui sheet"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/next"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "The fault was answered with a page, not with JSON. The function that answers errors was not reached.",
+            "hg": "Gadbad par JSON nahi, ek page gaya. Error ka jawab dene wala function tak baat pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/match"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "home": "Titilagarh",
+            "away": "Patnagarh",
+            "homePoints": 31,
+            "awayPoints": 28,
+            "minutesLeft": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "medals-broken",
+      "hidden": false,
+      "files": {
+        "sheets/medals.json": "[{ \"block\": \"Muribahal\", \"gold\": "
+      },
+      "title": {
+        "en": "The medals cannot be read",
+        "hg": "Medals padhe nahi ja sakte"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/medals"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "The fault was answered with a page, not with JSON. The function that answers errors was not reached.",
+            "hg": "Gadbad par JSON nahi, ek page gaya. Error ka jawab dene wala function tak baat pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/match"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "other-sheets",
+      "hidden": true,
+      "files": {
+        "sheets/match.json": "",
+        "sheets/next.json": "[{\"event\":\"Kho-kho final, boys\",\"at\":\"2026-11-22T10:15:00+05:30\"}]",
+        "sheets/medals.json": "[]"
+      },
+      "title": {
+        "en": "Other sheets, another fault",
+        "hg": "Doosri sheets, doosri gadbad"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/match"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "The fault was answered with a page, not with JSON. The function that answers errors was not reached.",
+            "hg": "Gadbad par JSON nahi, ek page gaya. Error ka jawab dene wala function tak baat pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/next"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "event": "Kho-kho final, boys",
+              "at": "2026-11-22T10:15:00+05:30"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/match"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "The fault was answered with a page, not with JSON. The function that answers errors was not reached.",
+            "hg": "Gadbad par JSON nahi, ek page gaya. Error ka jawab dene wala function tak baat pahunchi hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/medals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "unknown-address",
+      "hidden": true,
+      "title": {
+        "en": "An unknown address is still 404",
+        "hg": "Anjaan address ab bhi 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/weather"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "No sheet is broken here: the API just does not have this address, so it is 404.",
+            "hg": "Yahan koi sheet kharab nahi hai: ye address API me hai hi nahi, isliye 404."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/next"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "do": "request",
+          "path": "/medal"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/medals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "block": "Loisingha",
+              "gold": 4,
+              "silver": 2,
+              "bronze": 5
+            },
+            {
+              "block": "Belpada",
+              "gold": 3,
+              "silver": 6,
+              "bronze": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-lane-draw-save",
+    "web-bib-counter-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scoreboard ka bura din",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "/next kholo aur dekho kaunsa page aata hai. Errors ka jawab dene wala hissa likha hua hai, phir bhi Express use kabhi use nahi karta. Wo kahan khada hai, aur error aate waqt Express kahan hota hai?",
+        "Express file ke functions ko upar se neeche dekhta hai aur kabhi peeche nahi mudta. Error sirf usi tak pahunch sakta hai jo aur neeche khada hai.",
+        "Char parameters wale function ko aakhri route ke neeche le jao, server ke sunna shuru karne se theek pehle, aur charon parameters rehne do. Phir dekho ki /match aur /medals error ke saath kya karte hain: dono ko ek jaisa karna chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

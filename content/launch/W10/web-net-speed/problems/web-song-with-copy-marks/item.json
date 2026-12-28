@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-song-with-copy-marks",
+  "version": 1,
+  "title": "The wedding song in a short message",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "strings",
+      "http"
+    ],
+    "patterns": [
+      "back-references",
+      "decompression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, format and tests; the classic idea is unpacking copies of earlier text, as in LZ77.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Fast pages",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of songs. Each song is one line without spaces, for example `la(2,4)_re`.",
+  "output_format": "For every song one line: the text, a space and the saved number, or only `broken`.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- a song has at least one letter, `_` or mark\n- `1 ≤ back ≤ 200000`\n- `1 ≤ length ≤ 200000`\n- all letters, all `_` and all lengths of one test, added up, are at most `200000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "back",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one song, and every song has at least one piece.",
+    "no_answer": "A broken song prints only the word broken."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-copy-out-at-once.js"
+      },
+      "expect": "WA",
+      "why": "Cuts the copy out of the old text in one go, so it is too short when `length` is larger than `back`."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-counts-from-the-front.js"
+      },
+      "expect": "WA",
+      "why": "Counts `back` from the beginning of the text and not from its end."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-whole-text-is-too-far.js"
+      },
+      "expect": "WA",
+      "why": "Calls a mark broken that goes back exactly to the first character."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-good-part.js"
+      },
+      "expect": "WA",
+      "why": "Stops at a bad mark and returns the text made so far."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-mark-costs-what-it-shows.js"
+      },
+      "expect": "WA",
+      "why": "Counts the written signs of a mark, so a mark with larger numbers costs more than 3."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\no_mehndi_(7,6)\nabc(2,1)\n",
+          "expected": "o_mehndi_mehndi 3\nabcb -2\n",
+          "explanation": "Song 1: the text has 9 characters. Seven back from the end stands `m`, and the mark adds 6 characters from there: `mehndi`. The cost is 9 + 3 = 12, so 15 - 12 = 3 are saved. Song 2: 4 characters for a cost of 6."
+        },
+        {
+          "input": "3\nla(2,7)\no(3,1)\nx(1,1)\n",
+          "expected": "lalalalal 4\nbroken\nxx -2\n",
+          "explanation": "Song 1: two back stands `l`, then `a`, then the `l` just added, and so on for 7 steps; 9 characters for a cost of 5. Song 2: the text has one character, so 3 back is not possible. Song 3: 2 characters for a cost of 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n(1,1)\n",
+          "note": "only a mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na(1,199999)\n",
+          "note": "one letter and the longest mark for it"
+        },
+        {
+          "input": "2\nab(200000,1)\nab(2,199995)\n",
+          "note": "the largest back"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nabc(3,3)\nabc(4,3)\nabc(3,1)\nabc(3,10)\n",
+          "note": "back exactly to the first character, and one more"
+        },
+        {
+          "input": "3\nab(1,2)(2,4)(8,8)\nxy_(3,3)(6,6)(12,12)\nr(1,1)(2,2)(4,4)(8,8)\n",
+          "note": "marks one after the other"
+        },
+        {
+          "input": "3\n(2,3)abc\nabcabc(3,3)(10,1)\nabc(1,2)(5,1)\n",
+          "note": "broken at the first and at the last piece"
+        },
+        {
+          "input": "3\nabcd(4,3)e\nabcd(4,4)e\nabcd(4,5)e\n",
+          "note": "length just under, equal to and just over back"
+        },
+        {
+          "input": "3\nabcdefghijkl(12,12)\nabcdefghijkl(10,120)\nabcdefghijkl(12,1)(13,1)\n",
+          "note": "marks with large numbers cost the same"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na(1,1)(1,1)(1,1)\na(1,3)\na(1,4)\n_\n",
+          "note": "savings below zero, zero and above"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          20,
+          5,
+          "short"
+        ],
+        [
+          5,
+          30,
+          8,
+          "short"
+        ],
+        [
+          6,
+          40,
+          12,
+          "short"
+        ],
+        [
+          7,
+          20,
+          6,
+          "front"
+        ],
+        [
+          8,
+          30,
+          10,
+          "front"
+        ],
+        [
+          9,
+          20,
+          6,
+          "exact"
+        ],
+        [
+          10,
+          30,
+          10,
+          "exact"
+        ],
+        [
+          11,
+          20,
+          6,
+          "broken"
+        ],
+        [
+          12,
+          40,
+          10,
+          "broken"
+        ],
+        [
+          13,
+          30,
+          12,
+          "plain"
+        ],
+        [
+          14,
+          50,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "exact"
+        ],
+        [
+          22,
+          4,
+          8000,
+          "front"
+        ],
+        [
+          23,
+          20,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          "short"
+        ],
+        [
+          32,
+          1,
+          300,
+          "short"
+        ],
+        [
+          33,
+          10,
+          2000,
+          "front"
+        ],
+        [
+          34,
+          50,
+          200,
+          "broken"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take `la(2,4)` and do the mark by hand. Which character is second from the end after each step?",
+    "Keep the text as an array of single characters. Before a mark starts, compare `back` with the length of that array.",
+    "For each of the `length` steps push the character at `text.length - back`. The array grows by one each time, so this place moves along with it, also into the part that the mark itself has just added."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n)",
+      "summary": "Join every new character to a new copy of the whole text; n is the length of the text and m the number of characters that marks add."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the characters in one growing array and push one for each step of a mark; join them once at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The packed song in pieces on top and the text growing below it, eight characters in a row. For each step of a mark the character that is looked at and the new one at the end light up.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Four pieces wait: two of plain letters and two marks.","hi-Latn":"Chaar tukde ruke hain: do seedhe letters ke aur do marks."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[[null,null,null,null]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"0","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"0","tone":"second"}]},{"caption":{"en":"The 8 characters of chal_re_ are added as they are.","hi-Latn":"chal_re_ ke 8 characters waise ke waise judte hain."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["main",null,null,null]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"8","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"8","tone":"second"}]},{"caption":{"en":"Mark (8,5), step 1 of 5: 8 back from the end stands c, it is added again.","hi-Latn":"Mark (8,5), step 1 / 5: ant se 8 peeche c hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","main",null,null]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"9","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"11","tone":"second"}]},{"caption":{"en":"Mark (8,5), step 2 of 5: 8 back from the end stands h, it is added again.","hi-Latn":"Mark (8,5), step 2 / 5: ant se 8 peeche h hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","main",null,null]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"second",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"10","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"11","tone":"second"}]},{"caption":{"en":"Mark (8,5), step 3 of 5: 8 back from the end stands a, it is added again.","hi-Latn":"Mark (8,5), step 3 / 5: ant se 8 peeche a hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","main",null,null]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,"second",null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"11","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"11","tone":"second"}]},{"caption":{"en":"Mark (8,5), step 4 of 5: 8 back from the end stands l, it is added again.","hi-Latn":"Mark (8,5), step 4 / 5: ant se 8 peeche l hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","main",null,null]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a","l",null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,"second",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"12","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"11","tone":"second"}]},{"caption":{"en":"Mark (8,5), step 5 of 5: 8 back from the end stands _, it is added again.","hi-Latn":"Mark (8,5), step 5 / 5: ant se 8 peeche _ hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","main",null,null]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a","l","_",null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,"second",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"13","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"11","tone":"second"}]},{"caption":{"en":"The 5 characters of ghar_ are added as they are.","hi-Latn":"ghar_ ke 5 characters waise ke waise judte hain."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","good","main",null]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a","l","_","g","h","a"],["r","_",null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main","main","main"],["main","main",null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"18","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"16","tone":"second"}]},{"caption":{"en":"Mark (5,4), step 1 of 4: 5 back from the end stands g, it is added again.","hi-Latn":"Mark (5,4), step 1 / 4: ant se 5 peeche g hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","good","good","main"]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a","l","_","g","h","a"],["r","_","g",null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,"second",null,null],[null,null,"main",null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"19","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"19","tone":"second"}]},{"caption":{"en":"Mark (5,4), step 2 of 4: 5 back from the end stands h, it is added again.","hi-Latn":"Mark (5,4), step 2 / 4: ant se 5 peeche h hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","good","good","main"]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a","l","_","g","h","a"],["r","_","g","h",null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"second",null],[null,null,null,"main",null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"20","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"19","tone":"second"}]},{"caption":{"en":"Mark (5,4), step 3 of 4: 5 back from the end stands a, it is added again.","hi-Latn":"Mark (5,4), step 3 / 4: ant se 5 peeche a hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","good","good","main"]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a","l","_","g","h","a"],["r","_","g","h","a",null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second"],[null,null,null,null,"main",null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"21","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"19","tone":"second"}]},{"caption":{"en":"Mark (5,4), step 4 of 4: 5 back from the end stands r, it is added again.","hi-Latn":"Mark (5,4), step 4 / 4: ant se 5 peeche r hai, wahi phir judta hai."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","good","good","main"]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a","l","_","g","h","a"],["r","_","g","h","a","r",null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,"main",null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"22","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"19","tone":"second"}]},{"caption":{"en":"Done: 22 characters for a cost of 19, so 3 are saved.","hi-Latn":"Ho gaya: 22 characters, kharch 19, yaani 3 bache."},"panels":[{"type":"cells","rows":[["chal_re_","(8,5)","ghar_","(5,4)"]],"tones":[["good","good","good","good"]],"title":{"en":"The packed song","hi-Latn":"Packed gaana"}},{"type":"cells","rows":[["c","h","a","l","_","r","e","_"],["c","h","a","l","_","g","h","a"],["r","_","g","h","a","r",null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Characters","value":"22","tone":"main"},{"label":{"en":"Cost so far","hi-Latn":"Ab tak ki cost"},"value":"19","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you unpack a copy mark `(back,length)` when `length` is larger than `back`?",
+    "back": "Add one character at a time, always the one `back` places before the present end. The copy then runs on into what it has just written."
+  },
+  "related": [
+    "web-letter-in-numbered-pieces",
+    "web-reply-with-its-length",
+    "web-four-letters-for-three-bytes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote message mein shaadi ka gaana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, gaanon ki ginti. Har gaana ek line hai bina spaces ke, jaise `la(2,4)_re`.",
+      "output_format": "Har gaane ke liye ek line: text, ek space aur saved number, ya sirf `broken`.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- gaane mein kam se kam ek letter, `_` ya mark hota hai\n- `1 ≤ back ≤ 200000`\n- `1 ≤ length ≤ 200000`\n- ek test ke saare letters, saare `_` aur saari lengths jodkar zyada se zyada `200000` hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek gaana hamesha hota hai, aur har gaane mein kam se kam ek piece.",
+        "no_answer": "Broken gaane ke liye sirf broken shabd print hota hai."
+      },
+      "hints": [
+        "`la(2,4)` lo aur mark ko haath se karo. Har step ke baad ant se doosra character kaunsa hai?",
+        "Text ko akele characters ke array mein rakho. Mark shuru hone se pehle `back` ko us array ki lambai se compare karo.",
+        "`length` steps mein se har ek mein `text.length - back` wali jagah ka character push karo. Array har baar ek se badhta hai, isliye ye jagah bhi saath chalti hai, us hisse mein bhi jo mark ne abhi abhi joda hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naye character ko poore text ki nayi copy mein jodo; n text ki lambai hai aur m marks se jude characters ki ginti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Characters ko ek badhte array mein rakho aur mark ke har step par ek push karo; ant mein ek baar jod do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaana 1: text mein 9 characters hain. Ant se saat peeche `m` hai, aur mark wahan se 6 characters jodta hai: `mehndi`. Kharch 9 + 3 = 12 hai, isliye 15 - 12 = 3 bache. Gaana 2: 6 ke kharch par 4 characters."
+            },
+            {
+              "explanation": "Gaana 1: do peeche `l` hai, phir `a`, phir abhi juda `l`, aur aise hi 7 steps tak; 5 ke kharch par 9 characters. Gaana 2: text mein ek hi character hai, isliye 3 peeche jaana mumkin nahi. Gaana 3: 4 ke kharch par 2 characters."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar packed gaana tukdon mein aur neeche badhta hua text, ek row mein aath characters. Mark ke har step par dekha gaya character aur ant mein juda naya character chamakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Copy mark `(back,length)` ko kaise kholte hain jab `length` `back` se bada ho?",
+        "back": "Ek ek character jodo, hamesha wahi jo abhi ke ant se `back` jagah pehle hai. Phir copy apne hi abhi likhe hisse mein aage chalti hai."
+      }
+    }
+  }
+}

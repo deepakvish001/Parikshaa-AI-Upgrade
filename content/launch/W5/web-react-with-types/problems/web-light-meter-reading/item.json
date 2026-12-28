@@ -1,0 +1,807 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-light-meter-reading",
+  "version": 1,
+  "title": "The reading of the light meter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "forms"
+    ],
+    "patterns": [
+      "event-types",
+      "element-ref",
+      "union-or-null-state"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of a type for an event, for a ref to an element and for a state that may be null is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "React with types",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read the errors one by one. A handler written on its own does not know where it will be used, so say it: an event of which kind, from which element?",
+    "A value that starts as `null` tells TypeScript nothing about what comes later. For the state and for the ref, say what it can become.",
+    "Write the two results as two shapes with a different fixed `kind`, joined by a bar. Look at the text of the reading before you make a number of it."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rates.ts",
+        "content": {
+          "$file": "start/rates.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "meter-page.tsx",
+        "content": {
+          "$file": "start/meter-page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "meter-form.tsx",
+        "content": {
+          "$file": "start/meter-form.tsx"
+        }
+      },
+      {
+        "path": "uses.tsx",
+        "content": {
+          "$file": "start/uses.tsx"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "meter-form.tsx",
+      "content": {
+        "$file": "reference/meter-form.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-bill-for-zero",
+      "why": "Tests the units as if 0 were nothing, so a meter that stands still gets no bill.",
+      "files": [
+        {
+          "path": "meter-form.tsx",
+          "content": {
+            "$file": "wrong/no-bill-for-zero/meter-form.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-is-a-number",
+      "why": "Turns the text into a number first, and an empty text becomes 0: the new meter gets a bill for nothing written.",
+      "files": [
+        {
+          "path": "meter-form.tsx",
+          "content": {
+            "$file": "wrong/empty-is-a-number/meter-form.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-every-time",
+      "why": "Moves the focus before it knows the answer, so a bill also takes it away from the button.",
+      "files": [
+        {
+          "path": "meter-form.tsx",
+          "content": {
+            "$file": "wrong/focus-every-time/meter-form.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "event-is-any",
+      "why": "Gives the events the type `any`, so nothing checks what is read from them.",
+      "files": [
+        {
+          "path": "meter-form.tsx",
+          "content": {
+            "$file": "wrong/event-is-any/meter-form.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "bill",
+      "hidden": false,
+      "title": {
+        "en": "A bill for the units used",
+        "hg": "Istemaal hui units ka bill"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "",
+          "say": {
+            "en": "Before the first press nothing should be written under the button.",
+            "hg": "Pehli baar dabane se pehle button ke neeche kuch nahi likha hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "text": "4857",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "Units used: 37. Bill: ₹198."
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Connection",
+            "nth": 0
+          },
+          "value": "Shop"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "Units used: 37. Bill: ₹416."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 1
+          },
+          "is": ""
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "too-low",
+      "hidden": false,
+      "title": {
+        "en": "A reading below the last one",
+        "hg": "Pichhli se kam reading"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "text": "4802",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer .refused",
+            "nth": 0
+          },
+          "is": "The meter showed 4820 last time. Read it again."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "say": {
+            "en": "After a refusal the focus should be in the New reading field of the same meter.",
+            "hg": "Mana karne ke baad focus usi meter ke New reading field me hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "text": "4830",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer .bill",
+            "nth": 0
+          },
+          "is": "Units used: 10. Bill: ₹90."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".refused"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "stands-still",
+      "hidden": false,
+      "title": {
+        "en": "A meter that stands still",
+        "hg": "Meter jo hila nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "text": "4820",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "Units used: 0. Bill: ₹50."
+        }
+      ]
+    },
+    {
+      "id": "not-digits",
+      "hidden": true,
+      "title": {
+        "en": "Letters and an empty field",
+        "hg": "Letters aur khaali field"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "text": "48a7",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "Write the reading in digits."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "say": {
+            "en": "After a refusal the focus should be in the New reading field of the same meter.",
+            "hg": "Mana karne ke baad focus usi meter ke New reading field me hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 1
+          },
+          "is": "Write the reading in digits.",
+          "say": {
+            "en": "Nothing is written for the new meter: it should ask for digits.",
+            "hg": "Naye meter ke liye kuch nahi likha: use digits maangne chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "New reading",
+            "nth": 1
+          },
+          "say": {
+            "en": "After a refusal the focus should be in the New reading field of the same meter.",
+            "hg": "Mana karne ke baad focus usi meter ke New reading field me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".bill"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "new-meter",
+      "hidden": true,
+      "title": {
+        "en": "The new meter begins at 0",
+        "hg": "Naya meter 0 se shuru"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 1
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Connection",
+            "nth": 1
+          },
+          "value": "Shop"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 1
+          },
+          "is": "Units used: 0. Bill: ₹120."
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 1
+          },
+          "text": "25",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Connection",
+            "nth": 1
+          },
+          "value": "Flour mill"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 1
+          },
+          "is": "Units used: 25. Bill: ₹350."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "focus-stays",
+      "hidden": true,
+      "title": {
+        "en": "A bill leaves the focus alone",
+        "hg": "Bill focus ko nahi hilata"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "say": {
+            "en": "After a refusal the focus should be in the New reading field of the same meter.",
+            "hg": "Mana karne ke baad focus usi meter ke New reading field me hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "text": "4900",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "Units used: 80. Bill: ₹370."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          },
+          "say": {
+            "en": "After a bill the focus should stay on the button that was pressed.",
+            "hg": "Bill ke baad focus usi button par rehna chahiye jo dabaya gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-waits",
+      "hidden": true,
+      "title": {
+        "en": "The line waits for the button",
+        "hg": "Line button ka intezaar karti hai"
+      },
+      "width": 375,
+      "height": 740,
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "text": "4821",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "Units used: 1. Bill: ₹54."
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New reading",
+            "nth": 0
+          },
+          "text": "4830",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Connection",
+            "nth": 0
+          },
+          "value": "Shop"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "Units used: 1. Bill: ₹54.",
+          "say": {
+            "en": "The line should change only when the bill is worked out again.",
+            "hg": "Line tabhi badalni chahiye jab bill dobara nikaala jaye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Work out the bill",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".answer",
+            "nth": 0
+          },
+          "is": "Units used: 10. Bill: ₹200."
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any`, nothing silenced",
+        "hg": "`any` nahi, error chhupaya nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": ", any>",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": "as any",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": "as unknown",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": "as never",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter-form.tsx",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `@ts-ignore` and forced types in meter-form.tsx: say the real type.",
+            "hg": "meter-form.tsx me `any`, `@ts-ignore` aur zabardasti ke types mat lagao: asli type likho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A handler is written as a function of its own. How does it know the type of its event?",
+    "back": "You say it: `ChangeEvent<HTMLInputElement>` for typing, `SubmitEvent<HTMLFormElement>` for sending, both imported from `react`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli meter ki reading",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Errors ek-ek karke padho. Jo handler alag se likha hai wo nahi jaanta ki use kahan lagaya jayega, isliye tum batao: kis tarah ka event hai, aur wo kis element se aata hai?",
+        "Jo value `null` se shuru hoti hai, usse TypeScript ko pata nahi chalta ki baad me kya aayega. State aur ref, dono ke liye batao ki wo kya ban sakta hai.",
+        "Do results ko do shapes me likho, dono me alag pakka `kind`, beech me bar. Reading ka number banane se pehle uska text dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Handler alag function me likha hai. Use apne event ka type kaise pata chalta hai?",
+        "back": "Tum batate ho: likhne ke liye `ChangeEvent<HTMLInputElement>`, bhejne ke liye `SubmitEvent<HTMLFormElement>`, dono `react` se import karke."
+      }
+    }
+  }
+}

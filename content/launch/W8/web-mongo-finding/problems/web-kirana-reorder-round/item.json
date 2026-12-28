@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-reorder-round",
+  "version": 1,
+  "title": "The Monday buying round",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "node"
+    ],
+    "patterns": [
+      "compare-two-fields",
+      "walk-a-cursor"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, buying rule, program, data, checks and editorial; the common idea of a reorder level kept with each item is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Finding documents",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "First write down by hand which of the eight items are on the list. For each you looked at two numbers on the same card. An ordinary filter compares with one number that you give it.",
+    "There is an operator for a filter that works out something from the document's own fields. Inside it a field is named with a dollar sign in front. And how does a field that is not there compare with a number?",
+    "Find the items that have both fields and whose first is at or below the second, give the cursor its order of two fields, and walk through it. When a pack is dearer than what is left, leave the loop for good."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "reorder.js",
+    "start": "node reorder.js",
+    "packages": [
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "name": "Toor dal 1 kg",
+          "stock": 4,
+          "reorderAt": 10,
+          "packPaise": 145000
+        },
+        {
+          "name": "Haldi 100 g",
+          "stock": 40,
+          "reorderAt": 15,
+          "packPaise": 36000
+        },
+        {
+          "name": "Besan 500 g",
+          "stock": 9,
+          "reorderAt": 9,
+          "packPaise": 62000
+        },
+        {
+          "name": "Loose sugar 1 kg",
+          "reorderAt": 20,
+          "packPaise": 4000
+        },
+        {
+          "name": "Maggi 70 g",
+          "stock": 3,
+          "reorderAt": 12,
+          "packPaise": 33600
+        },
+        {
+          "name": "Old calendar",
+          "stock": 0,
+          "packPaise": 1500
+        },
+        {
+          "name": "Candle",
+          "stock": 10,
+          "reorderAt": 12,
+          "packPaise": 9000
+        },
+        {
+          "name": "Rusk",
+          "stock": 21,
+          "reorderAt": 20,
+          "packPaise": 5000
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reorder.js",
+        "content": {
+          "$file": "start/reorder.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reorder.js",
+      "content": {
+        "$file": "reference/reorder.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "field-name-as-text",
+      "why": "Compares stock with the text \"$reorderAt\", which no number is ever below, so nothing is bought.",
+      "files": [
+        {
+          "path": "reorder.js",
+          "content": {
+            "$file": "wrong/field-name-as-text/reorder.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uncounted-first",
+      "why": "Lets items without stock in, and they come first, as if their shelf were empty.",
+      "files": [
+        {
+          "path": "reorder.js",
+          "content": {
+            "$file": "wrong/uncounted-first/reorder.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-that-fits",
+      "why": "Goes on after the first pack that is too dear and buys a cheaper one further down.",
+      "files": [
+        {
+          "path": "reorder.js",
+          "content": {
+            "$file": "wrong/next-that-fits/reorder.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-rupee-kept",
+      "why": "Stops when a pack costs exactly what is left.",
+      "files": [
+        {
+          "path": "reorder.js",
+          "content": {
+            "$file": "wrong/last-rupee-kept/reorder.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-thousand",
+      "hidden": false,
+      "title": {
+        "en": "With 2000 rupees: Maggi and toor dal",
+        "hg": "2000 rupaye me: Maggi aur toor dal"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "2000"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Maggi 70 g: ₹336.00\nToor dal 1 kg: ₹1450.00\nLeft: ₹214.00",
+          "say": {
+            "en": "With 2000 rupees he buys Maggi (3 left) and toor dal (4 left). Besan for ₹620 is next and does not fit, so he stops, though a candle pack would fit.",
+            "hg": "2000 rupaye me wo Maggi (3 bache) aur toor dal (4 bache) leta hai. Agla besan ₹620 ka hai aur nahi aata, isliye wo ruk jaata hai, chahe candle ka pack aa jaata."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "enough-for-all",
+      "hidden": false,
+      "title": {
+        "en": "With 5000 rupees: everything on the list",
+        "hg": "5000 rupaye me: list ka sab kuch"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "5000"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Maggi 70 g: ₹336.00\nToor dal 1 kg: ₹1450.00\nBesan 500 g: ₹620.00\nCandle: ₹90.00\nLeft: ₹2504.00",
+          "say": {
+            "en": "The list is Maggi, toor dal, besan (exactly at its 9) and candle. The sugar has not been counted, the calendar has no reorderAt, and of haldi and rusk there is enough.",
+            "hg": "List me Maggi, toor dal, besan (theek apne 9 par) aur candle hain. Cheeni (sugar) ki ginti nahi hui, calendar me reorderAt nahi, aur haldi aur rusk kaafi hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-money",
+      "hidden": false,
+      "title": {
+        "en": "Too little money for the first pack",
+        "hg": "Pehle pack ke liye bhi paise kam"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "100"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Left: ₹100.00",
+          "say": {
+            "en": "Maggi is first and costs ₹336, so with 100 rupees he buys nothing at all.",
+            "hg": "Maggi pehle hai aur ₹336 ka hai, isliye 100 rupaye me wo kuch nahi khareedta."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "one-at-a-time",
+      "hidden": false,
+      "title": {
+        "en": "The cards are not read into a list",
+        "hg": "Cards list me nahi padhe jaate"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "reorder.js",
+          "lacks": "toArray",
+          "say": {
+            "en": "Walk through the cursor with for await. toArray would read all cards at once.",
+            "hg": "Cursor par for await se chalo. toArray saare cards ek saath padh leta."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "400"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Maggi 70 g: ₹336.00\nLeft: ₹64.00"
+        }
+      ]
+    },
+    {
+      "id": "last-rupee",
+      "hidden": true,
+      "title": {
+        "en": "The same stock, an empty shelf, and the last rupee",
+        "hg": "Barabar stock, khaali shelf, aur aakhri rupaya"
+      },
+      "seed": {
+        "products": [
+          {
+            "name": "Soap",
+            "stock": 2,
+            "reorderAt": 6,
+            "packPaise": 24050
+          },
+          {
+            "name": "Papad",
+            "stock": 2,
+            "reorderAt": 2,
+            "packPaise": 11000
+          },
+          {
+            "name": "Jeera 100 g",
+            "stock": 2,
+            "reorderAt": 30,
+            "packPaise": 5950
+          },
+          {
+            "name": "Zip bag",
+            "stock": 0,
+            "reorderAt": 0,
+            "packPaise": 9000
+          },
+          {
+            "name": "Atta 5 kg",
+            "stock": 6,
+            "reorderAt": 8,
+            "packPaise": 100
+          },
+          {
+            "name": "Ghee 1 l",
+            "stock": 8,
+            "reorderAt": 7,
+            "packPaise": 100
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "500"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Zip bag: ₹90.00\nJeera 100 g: ₹59.50\nPapad: ₹110.00\nSoap: ₹240.50\nLeft: ₹0.00",
+          "say": {
+            "en": "Zip bag has stock 0 and comes first; then the three with stock 2 by name. The soap takes exactly the last ₹240.50.",
+            "hg": "Zip bag ka stock 0 hai, isliye wo pehle; phir stock 2 wale teeno, naam se. Soap theek aakhri ₹240.50 leta hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "cards-with-gaps",
+      "hidden": true,
+      "title": {
+        "en": "Cards with a field missing, or both",
+        "hg": "Aise cards jinme ek field nahi, ya dono nahi"
+      },
+      "seed": {
+        "products": [
+          {
+            "name": "Loose poha 500 g",
+            "packPaise": 1000
+          },
+          {
+            "name": "Loose jaggery 1 kg",
+            "reorderAt": 5,
+            "packPaise": 1200
+          },
+          {
+            "name": "Diwali diya",
+            "stock": 1,
+            "packPaise": 800
+          },
+          {
+            "name": "Tea 250 g",
+            "stock": 5,
+            "reorderAt": 5,
+            "packPaise": 70000
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "1000"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Tea 250 g: ₹700.00\nLeft: ₹300.00",
+          "say": {
+            "en": "Only the tea has both fields. A card without stock or without reorderAt is never on the list.",
+            "hg": "Dono fields sirf chai (Tea) me hain. Jis card me stock ya reorderAt nahi, wo list me kabhi nahi aata."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-short",
+      "hidden": true,
+      "title": {
+        "en": "Shelves full, nothing to buy",
+        "hg": "Shelves bhari, kuch khareedna nahi"
+      },
+      "seed": {
+        "products": [
+          {
+            "name": "Salt 1 kg",
+            "stock": 30,
+            "reorderAt": 8,
+            "packPaise": 2000
+          },
+          {
+            "name": "Oil 1 l",
+            "stock": 100,
+            "reorderAt": 20,
+            "packPaise": 15000
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "750"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Left: ₹750.00",
+          "say": {
+            "en": "Every shelf has more than its reorderAt, so only the last line is printed.",
+            "hg": "Har shelf par apne reorderAt se zyada hai, isliye sirf aakhri line print hoti hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How does a filter compare two fields of the same document?",
+    "back": "`{ $expr: { $lte: [\"$stock\", \"$reorderAt\"] } }`. A missing field counts as less than every number there, so ask for it with `$exists` too."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Somvaar ki khareedari",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle haath se likho ki aath me se kaunse items list me hain. Har ek ke liye tumne usi card ke do number dekhe. Aam filter ek hi number se tulna karta hai, jo tum use dete ho.",
+        "Filter ke liye ek operator hai jo document ke apne fields se kuch nikaalta hai. Uske andar field ka naam dollar sign ke saath likha jaata hai. Aur jo field hai hi nahi, uski tulna number se kaise hoti hai?",
+        "Wo items dhoondho jinme dono fields hon aur pehla doosre ke barabar ya usse kam ho, cursor ko do fields ka order do, aur us par chalo. Jab koi pack bache hue paison se mehnga ho, loop hamesha ke liye chhod do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Filter ek hi document ke do fields ki tulna kaise karta hai?",
+        "back": "`{ $expr: { $lte: [\"$stock\", \"$reorderAt\"] } }`. Jo field hai hi nahi, wo wahan har number se chhota maana jaata hai, isliye use `$exists` se bhi maango."
+      }
+    }
+  }
+}

@@ -1,0 +1,880 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-best-three",
+  "version": 1,
+  "title": "The best three of each centre",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "rank-with-ties"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Joins and longer reports",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "First get one line for each member at each centre, with all litres. The place comes only after that.",
+    "A place depends on the other members of the same centre. There is a stage in which each document looks at its neighbours and still stays by itself.",
+    "`$setWindowFields` with a partition for each centre, sorted by litres. Of its three ways to count, take the one that leaves a gap after a tie. For the best pour, sort before the group."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "members": [
+        {
+          "_id": 33,
+          "name": "Ramesh Jadhav"
+        },
+        {
+          "_id": 14,
+          "name": "Savita Patil"
+        },
+        {
+          "_id": 27,
+          "name": "Farida Mulla"
+        },
+        {
+          "_id": 21,
+          "name": "Anil Kamble"
+        }
+      ],
+      "pours": [
+        {
+          "member": 21,
+          "centre": "Kagal",
+          "day": "2026-12-03",
+          "session": "morning",
+          "litres": 8
+        },
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 6.5
+        },
+        {
+          "member": 33,
+          "centre": "Kagal",
+          "day": "2026-12-02",
+          "session": "morning",
+          "litres": 3
+        },
+        {
+          "member": 27,
+          "centre": "Kagal",
+          "day": "2026-12-01",
+          "session": "evening",
+          "litres": 3
+        },
+        {
+          "member": 14,
+          "centre": "Murgud",
+          "day": "2026-12-04",
+          "session": "morning",
+          "litres": 2
+        },
+        {
+          "member": 27,
+          "centre": "Kagal",
+          "day": "2026-12-02",
+          "session": "morning",
+          "litres": 5
+        },
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "day": "2026-12-02",
+          "session": "evening",
+          "litres": 5
+        },
+        {
+          "member": 33,
+          "centre": "Kagal",
+          "day": "2026-11-30",
+          "session": "evening",
+          "litres": 40
+        },
+        {
+          "member": 33,
+          "centre": "Murgud",
+          "day": "2027-01-01",
+          "session": "morning",
+          "litres": 40
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-three",
+      "why": "Cuts after three members at each centre: of two who share place 3, one is lost.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/first-three/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-gap",
+      "why": "Leaves no gap after a shared place, so the fourth best member comes onto the podium.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/no-gap/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-podium",
+      "why": "Counts the places over all centres together.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/one-podium/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "latest-best",
+      "why": "Takes the largest object of litres and day: of two equally large pours that is the later one.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/latest-best/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "december",
+      "hidden": false,
+      "title": {
+        "en": "December, as in the example",
+        "hg": "December, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/podium?month=2026-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Kagal",
+              "place": 1,
+              "member": 14,
+              "name": "Savita Patil",
+              "litres": 11.5,
+              "best": {
+                "day": "2026-12-01",
+                "litres": 6.5
+              }
+            },
+            {
+              "centre": "Kagal",
+              "place": 2,
+              "member": 21,
+              "name": "Anil Kamble",
+              "litres": 8,
+              "best": {
+                "day": "2026-12-03",
+                "litres": 8
+              }
+            },
+            {
+              "centre": "Kagal",
+              "place": 2,
+              "member": 27,
+              "name": "Farida Mulla",
+              "litres": 8,
+              "best": {
+                "day": "2026-12-02",
+                "litres": 5
+              }
+            },
+            {
+              "centre": "Murgud",
+              "place": 1,
+              "member": 14,
+              "name": "Savita Patil",
+              "litres": 2,
+              "best": {
+                "day": "2026-12-04",
+                "litres": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-months",
+      "hidden": false,
+      "title": {
+        "en": "A month with one member, and one without pours",
+        "hg": "Ek member wala mahina, aur ek bina pour wala"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/podium?month=2026-11"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Kagal",
+              "place": 1,
+              "member": 33,
+              "name": "Ramesh Jadhav",
+              "litres": 40,
+              "best": {
+                "day": "2026-11-30",
+                "litres": 40
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/podium?month=2026-10"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "two-on-three",
+      "hidden": false,
+      "title": {
+        "en": "Two members share place 3",
+        "hg": "Do members place 3 baant-te hain"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 8,
+            "name": "Lata Chougule"
+          },
+          {
+            "_id": 9,
+            "name": "Imran Shaikh"
+          },
+          {
+            "_id": 14,
+            "name": "Savita Patil"
+          },
+          {
+            "_id": 27,
+            "name": "Farida Mulla"
+          },
+          {
+            "_id": 110,
+            "name": "Kavita Dahiya"
+          }
+        ],
+        "pours": [
+          {
+            "member": 110,
+            "centre": "Bidri",
+            "day": "2026-12-01",
+            "session": "morning",
+            "litres": 9.5
+          },
+          {
+            "member": 9,
+            "centre": "Bidri",
+            "day": "2026-12-01",
+            "session": "morning",
+            "litres": 5
+          },
+          {
+            "member": 9,
+            "centre": "Bidri",
+            "day": "2026-12-02",
+            "session": "morning",
+            "litres": 4.5
+          },
+          {
+            "member": 14,
+            "centre": "Bidri",
+            "day": "2026-12-02",
+            "session": "morning",
+            "litres": 9
+          },
+          {
+            "member": 27,
+            "centre": "Bidri",
+            "day": "2026-12-30",
+            "session": "morning",
+            "litres": 8
+          },
+          {
+            "member": 27,
+            "centre": "Bidri",
+            "day": "2026-12-31",
+            "session": "evening",
+            "litres": 12
+          },
+          {
+            "member": 8,
+            "centre": "Bidri",
+            "day": "2026-12-01",
+            "session": "evening",
+            "litres": 15
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/podium?month=2026-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Bidri",
+              "place": 1,
+              "member": 27,
+              "name": "Farida Mulla",
+              "litres": 20,
+              "best": {
+                "day": "2026-12-31",
+                "litres": 12
+              }
+            },
+            {
+              "centre": "Bidri",
+              "place": 2,
+              "member": 8,
+              "name": "Lata Chougule",
+              "litres": 15,
+              "best": {
+                "day": "2026-12-01",
+                "litres": 15
+              }
+            },
+            {
+              "centre": "Bidri",
+              "place": 3,
+              "member": 9,
+              "name": "Imran Shaikh",
+              "litres": 9.5,
+              "best": {
+                "day": "2026-12-01",
+                "litres": 5
+              }
+            },
+            {
+              "centre": "Bidri",
+              "place": 3,
+              "member": 110,
+              "name": "Kavita Dahiya",
+              "litres": 9.5,
+              "best": {
+                "day": "2026-12-01",
+                "litres": 9.5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three-on-one",
+      "hidden": true,
+      "title": {
+        "en": "Three members share place 1",
+        "hg": "Teen members place 1 baant-te hain"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 9,
+            "name": "Imran Shaikh"
+          },
+          {
+            "_id": 7,
+            "name": "Jignesh Solanki"
+          },
+          {
+            "_id": 3,
+            "name": "Hetal Parmar"
+          },
+          {
+            "_id": 110,
+            "name": "Kavita Dahiya"
+          }
+        ],
+        "pours": [
+          {
+            "member": 9,
+            "centre": "Anand",
+            "day": "2027-01-30",
+            "session": "morning",
+            "litres": 3
+          },
+          {
+            "member": 9,
+            "centre": "Anand",
+            "day": "2027-01-31",
+            "session": "morning",
+            "litres": 7
+          },
+          {
+            "member": 7,
+            "centre": "Anand",
+            "day": "2027-01-01",
+            "session": "morning",
+            "litres": 10
+          },
+          {
+            "member": 110,
+            "centre": "Anand",
+            "day": "2027-01-05",
+            "session": "morning",
+            "litres": 9.5
+          },
+          {
+            "member": 3,
+            "centre": "Anand",
+            "day": "2027-01-02",
+            "session": "morning",
+            "litres": 6
+          },
+          {
+            "member": 3,
+            "centre": "Anand",
+            "day": "2027-01-03",
+            "session": "morning",
+            "litres": 4
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/podium?month=2027-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Anand",
+              "place": 1,
+              "member": 3,
+              "name": "Hetal Parmar",
+              "litres": 10,
+              "best": {
+                "day": "2027-01-02",
+                "litres": 6
+              }
+            },
+            {
+              "centre": "Anand",
+              "place": 1,
+              "member": 7,
+              "name": "Jignesh Solanki",
+              "litres": 10,
+              "best": {
+                "day": "2027-01-01",
+                "litres": 10
+              }
+            },
+            {
+              "centre": "Anand",
+              "place": 1,
+              "member": 9,
+              "name": "Imran Shaikh",
+              "litres": 10,
+              "best": {
+                "day": "2027-01-31",
+                "litres": 7
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equal-pours",
+      "hidden": true,
+      "title": {
+        "en": "Two largest pours of the same size",
+        "hg": "Barabar size ke do sabse bade pours"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 9,
+            "name": "Imran Shaikh"
+          },
+          {
+            "_id": 110,
+            "name": "Kavita Dahiya"
+          }
+        ],
+        "pours": [
+          {
+            "member": 110,
+            "centre": "Sampla",
+            "day": "2027-02-20",
+            "session": "morning",
+            "litres": 8
+          },
+          {
+            "member": 9,
+            "centre": "Sampla",
+            "day": "2027-02-11",
+            "session": "evening",
+            "litres": 6
+          },
+          {
+            "member": 110,
+            "centre": "Sampla",
+            "day": "2027-02-10",
+            "session": "evening",
+            "litres": 8
+          },
+          {
+            "member": 110,
+            "centre": "Sampla",
+            "day": "2027-02-05",
+            "session": "evening",
+            "litres": 3
+          },
+          {
+            "member": 9,
+            "centre": "Sampla",
+            "day": "2027-02-28",
+            "session": "morning",
+            "litres": 6
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/podium?month=2027-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Sampla",
+              "place": 1,
+              "member": 110,
+              "name": "Kavita Dahiya",
+              "litres": 19,
+              "best": {
+                "day": "2027-02-10",
+                "litres": 8
+              }
+            },
+            {
+              "centre": "Sampla",
+              "place": 2,
+              "member": 9,
+              "name": "Imran Shaikh",
+              "litres": 12,
+              "best": {
+                "day": "2027-02-11",
+                "litres": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three-centres",
+      "hidden": true,
+      "title": {
+        "en": "Three centres, the same members at several",
+        "hg": "Teen centres, wahi members kai jagah"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 14,
+            "name": "Savita Patil"
+          },
+          {
+            "_id": 21,
+            "name": "Anil Kamble"
+          },
+          {
+            "_id": 27,
+            "name": "Farida Mulla"
+          },
+          {
+            "_id": 33,
+            "name": "Ramesh Jadhav"
+          }
+        ],
+        "pours": [
+          {
+            "member": 14,
+            "centre": "Kini",
+            "day": "2027-03-01",
+            "session": "evening",
+            "litres": 3
+          },
+          {
+            "member": 14,
+            "centre": "Murgud",
+            "day": "2027-03-03",
+            "session": "morning",
+            "litres": 5.5
+          },
+          {
+            "member": 21,
+            "centre": "Kini",
+            "day": "2027-03-02",
+            "session": "morning",
+            "litres": 4
+          },
+          {
+            "member": 33,
+            "centre": "Hupari",
+            "day": "2027-03-31",
+            "session": "morning",
+            "litres": 7
+          },
+          {
+            "member": 27,
+            "centre": "Kini",
+            "day": "2027-03-02",
+            "session": "morning",
+            "litres": 2
+          },
+          {
+            "member": 33,
+            "centre": "Kini",
+            "day": "2027-03-02",
+            "session": "evening",
+            "litres": 5
+          },
+          {
+            "member": 14,
+            "centre": "Hupari",
+            "day": "2027-03-01",
+            "session": "morning",
+            "litres": 30
+          },
+          {
+            "member": 14,
+            "centre": "Murgud",
+            "day": "2027-03-04",
+            "session": "morning",
+            "litres": 0.5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/podium?month=2027-03"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Hupari",
+              "place": 1,
+              "member": 14,
+              "name": "Savita Patil",
+              "litres": 30,
+              "best": {
+                "day": "2027-03-01",
+                "litres": 30
+              }
+            },
+            {
+              "centre": "Hupari",
+              "place": 2,
+              "member": 33,
+              "name": "Ramesh Jadhav",
+              "litres": 7,
+              "best": {
+                "day": "2027-03-31",
+                "litres": 7
+              }
+            },
+            {
+              "centre": "Kini",
+              "place": 1,
+              "member": 33,
+              "name": "Ramesh Jadhav",
+              "litres": 5,
+              "best": {
+                "day": "2027-03-02",
+                "litres": 5
+              }
+            },
+            {
+              "centre": "Kini",
+              "place": 2,
+              "member": 21,
+              "name": "Anil Kamble",
+              "litres": 4,
+              "best": {
+                "day": "2027-03-02",
+                "litres": 4
+              }
+            },
+            {
+              "centre": "Kini",
+              "place": 3,
+              "member": 14,
+              "name": "Savita Patil",
+              "litres": 3,
+              "best": {
+                "day": "2027-03-01",
+                "litres": 3
+              }
+            },
+            {
+              "centre": "Murgud",
+              "place": 1,
+              "member": 14,
+              "name": "Savita Patil",
+              "litres": 6,
+              "best": {
+                "day": "2027-03-03",
+                "litres": 5.5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Litres 11.5, 8, 8, 3: what do `$rank`, `$denseRank` and `$documentNumber` give?",
+    "back": "`$rank` 1, 2, 2, 4. `$denseRank` 1, 2, 2, 3. `$documentNumber` 1, 2, 3, 4."
+  },
+  "related": [
+    "web-milk-top-pourers",
+    "web-milk-member-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har centre ke best teen",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle har centre par har member ki ek line lao, saare litres ke saath. Place uske baad hi aata hai.",
+        "Place usi centre ke doosre members par tika hai. Ek stage hai jisme har document apne padosiyon ko dekhta hai aur phir bhi alag rehta hai.",
+        "`$setWindowFields`, har centre ka ek partition, litres se sort. Uske ginne ke teen tareekon me se wo lo jo barabari ke baad jagah chhodta hai. Best pour ke liye group se pehle sort karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Litres 11.5, 8, 8, 3: `$rank`, `$denseRank` aur `$documentNumber` kya dete hain?",
+        "back": "`$rank` 1, 2, 2, 4. `$denseRank` 1, 2, 2, 3. `$documentNumber` 1, 2, 3, 4."
+      }
+    }
+  }
+}

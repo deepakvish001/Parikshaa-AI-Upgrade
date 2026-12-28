@@ -1,0 +1,1179 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-jobs-page-by-page",
+  "version": 1,
+  "title": "Page 80 of the old jobs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "keyset-pagination",
+      "tie-breaker"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, register, data, meter, checks and editorial; the common idea of paging by the last row seen in place of skip is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Slow queries made fast",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "To leave out 1500 jobs the database must first walk past all of them. A bookmark in a book does not count pages: it lies where you stopped.",
+    "The day of the last job is not enough of a bookmark, since forty jobs can share it. What else decides the order? What comes after the bookmark is then the rest of that day, or any older day.",
+    "To know whether another page comes, look one job further than you show. And remember that a date turned into text must become a date again before you compare."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "env": {
+      "JOBS": "1590"
+    },
+    "seed": {
+      "closed": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "pages.js",
+        "content": {
+          "$file": "start/pages.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "pages.js",
+      "content": {
+        "$file": "reference/pages.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-day",
+      "why": "Goes on with the days before the last one shown, so the rest of that day's jobs is never seen.",
+      "files": [
+        {
+          "path": "pages.js",
+          "content": {
+            "$file": "wrong/only-the-day/pages.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-text-will-do",
+      "why": "Takes a text that it cannot read for no cursor at all, and shows page 1 again with a 200. The caller begins from the front and never learns why.",
+      "files": [
+        {
+          "path": "pages.js",
+          "content": {
+            "$file": "wrong/any-text-will-do/pages.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-skip-in-a-cursor",
+      "why": "Hides the number of jobs seen so far in the cursor. It looks like a cursor and is still a skip: dear, and wrong when a job comes in.",
+      "files": [
+        {
+          "path": "pages.js",
+          "content": {
+            "$file": "wrong/a-skip-in-a-cursor/pages.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-so-more",
+      "why": "Takes a full page as a sign that another one comes. When the last page is just full, the caller is sent to an empty one.",
+      "files": [
+        {
+          "path": "pages.js",
+          "content": {
+            "$file": "wrong/full-so-more/pages.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-three-pages",
+      "hidden": false,
+      "title": {
+        "en": "The first three pages",
+        "hg": "Pehle teen pages"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/old",
+          "save": {
+            "two": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "is": [
+            {
+              "_id": 1149,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1112,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1075,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1038,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1001,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1704,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1667,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1630,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1593,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1556,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1519,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1482,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1445,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1408,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1371,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1334,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1297,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1260,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1223,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1186,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/old?after={{two}}",
+          "save": {
+            "three": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "is": [
+            {
+              "_id": 2185,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2148,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2111,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2074,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2037,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2000,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1963,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1926,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1889,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1852,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1815,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1778,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1741,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2444,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2407,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2370,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2333,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2296,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2259,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2222,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/old?after={{three}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "is": [
+            {
+              "_id": 2518,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-24T00:00:00.000Z"
+            },
+            {
+              "_id": 2481,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-24T00:00:00.000Z"
+            },
+            {
+              "_id": 2555,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1594,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1557,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1520,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1483,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1446,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1409,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1372,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1335,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1298,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1261,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1224,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1187,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1150,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1113,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1076,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1039,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            },
+            {
+              "_id": 1002,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-23T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "every-job-once",
+      "hidden": false,
+      "title": {
+        "en": "All pages: every job once, in order",
+        "hg": "Saare pages: har job ek baar, order me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/walk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.missed",
+          "is": 0,
+          "say": {
+            "en": "Someone who turned all pages never saw some of the jobs.",
+            "hg": "Jisne saare pages palte, use kuch jobs kabhi dikhe hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.twice",
+          "is": 0,
+          "say": {
+            "en": "Someone who turned all pages saw some jobs more than once.",
+            "hg": "Jisne saare pages palte, use kuch jobs ek se zyada baar dikhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "is": 1590
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 80
+        },
+        {
+          "expect": "json",
+          "at": "$.inOrder",
+          "is": true,
+          "say": {
+            "en": "The jobs did not come newest day first and, within a day, highest number first.",
+            "hg": "Jobs naye din se purane, aur ek din ke andar bade number se chhote, is order me nahi aaye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-80-like-page-1",
+      "hidden": false,
+      "title": {
+        "en": "Page 80 costs no more than page 1",
+        "hg": "Page 80 ka kharcha page 1 jaisa"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/walk"
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 80
+        },
+        {
+          "expect": "json",
+          "at": "$.mostKeys",
+          "max": 100,
+          "say": {
+            "en": "For one of the pages the database read more than 100 keys of the index.",
+            "hg": "Kisi ek page ke liye database ne index ki 100 se zyada keys padhi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.mostLooked",
+          "max": 100,
+          "say": {
+            "en": "For one of the pages the database looked at more than 100 documents.",
+            "hg": "Kisi ek page ke liye database ne 100 se zyada documents dekhe."
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-meanwhile",
+      "hidden": false,
+      "title": {
+        "en": "Jobs are closed while someone turns the pages",
+        "hg": "Koi pages palat raha hai, tabhi jobs band hote hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/old",
+          "save": {
+            "two": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/closed",
+          "json": {
+            "_id": 9001,
+            "gadget": "Hand blender",
+            "closedOn": "2026-03-02"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/closed",
+          "json": {
+            "_id": 9002,
+            "gadget": "Oppo A18",
+            "closedOn": "2026-03-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/old?after={{two}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "is": [
+            {
+              "_id": 2185,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2148,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2111,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2074,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2037,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2000,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1963,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1926,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1889,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1852,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1815,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1778,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1741,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 2444,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2407,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2370,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2333,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2296,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2259,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 2222,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/old"
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs[0]._id",
+          "is": 9001
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs[2]",
+          "is": {
+            "_id": 1149,
+            "gadget": "Wet grinder",
+            "closedOn": "2026-02-28T00:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-page-just-full",
+      "hidden": true,
+      "title": {
+        "en": "The last page is just full",
+        "hg": "Aakhri page bilkul poora bhara hai"
+      },
+      "env": {
+        "JOBS": "40"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/old",
+          "save": {
+            "two": "$.next"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "is": [
+            {
+              "_id": 1038,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1035,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1032,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1029,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1001,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-28T00:00:00.000Z"
+            },
+            {
+              "_id": 1039,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1036,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1033,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1030,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1027,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1026,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1024,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1023,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1020,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1017,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1014,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1011,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1008,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1005,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            },
+            {
+              "_id": 1002,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-27T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/old?after={{two}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "is": [
+            {
+              "_id": 1040,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1037,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1034,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1031,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1028,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1025,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1021,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1018,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1015,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1012,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1009,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1006,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1003,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-26T00:00:00.000Z"
+            },
+            {
+              "_id": 1022,
+              "gadget": "Vivo Y21",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 1019,
+              "gadget": "Electric iron",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 1016,
+              "gadget": "Philips mixer",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 1013,
+              "gadget": "Redmi Note 11",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 1010,
+              "gadget": "Table fan",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 1007,
+              "gadget": "Nokia 105",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            },
+            {
+              "_id": 1004,
+              "gadget": "Wet grinder",
+              "closedOn": "2026-02-25T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        },
+        {
+          "do": "request",
+          "path": "/walk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.missed",
+          "is": 0,
+          "say": {
+            "en": "Someone who turned all pages never saw some of the jobs.",
+            "hg": "Jisne saare pages palte, use kuch jobs kabhi dikhe hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.twice",
+          "is": 0,
+          "say": {
+            "en": "Someone who turned all pages saw some jobs more than once.",
+            "hg": "Jisne saare pages palte, use kuch jobs ek se zyada baar dikhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "is": 40
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.inOrder",
+          "is": true,
+          "say": {
+            "en": "The jobs did not come newest day first and, within a day, highest number first.",
+            "hg": "Jobs naye din se purane, aur ek din ke andar bade number se chhote, is order me nahi aaye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-job-at-all",
+      "hidden": true,
+      "title": {
+        "en": "A new shop: no job, then one",
+        "hg": "Nayi shop: koi job nahi, phir ek"
+      },
+      "env": {
+        "JOBS": "0"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/old"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "jobs": [],
+            "next": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/closed",
+          "json": {
+            "_id": 1,
+            "gadget": "Juicer",
+            "closedOn": "2026-03-02"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/old"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "jobs": [
+              {
+                "_id": 1,
+                "gadget": "Juicer",
+                "closedOn": "2026-03-02T00:00:00.000Z"
+              }
+            ],
+            "next": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-a-cursor",
+      "hidden": true,
+      "title": {
+        "en": "A text that is no cursor",
+        "hg": "Aisa text jo cursor nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/old?after=hello"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/old?after=%7B%7D"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/old?after=nobody-made-this"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/old"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.jobs",
+          "count": 20
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane jobs ka page 80",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "1500 jobs chhodne ke liye database ko pehle un sab ke paas se guzarna padta hai. Kitaab ka bookmark pages nahi ginta: wo wahin rakha hota hai jahan tum ruke the.",
+        "Aakhri job ka din bookmark ke liye kaafi nahi, kyunki wahi din chaalis jobs ka ho sakta hai. Order aur kis cheez se tay hota hai? Bookmark ke baad tab us din ke bache hue jobs aate hain, ya koi bhi purana din.",
+        "Agla page hai ya nahi, ye jaanne ke liye jitne dikhate ho usse ek job aage dekho. Aur yaad rakho: jo date text ban gayi, use compare karne se pehle phir date banana hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

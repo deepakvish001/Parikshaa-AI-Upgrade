@@ -1,0 +1,871 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-student-card-edits",
+  "version": 1,
+  "title": "Correcting a student's card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "allow-list",
+      "soft-delete"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "MongoDB behind an API",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Who decides today which fields of the document are written: your code, or the person who sends the request?",
+    "Build a new, empty object and carry over only what may change, one field at a time, looking at each value. Then see whether the object is still empty.",
+    "A student who left is a document with one field more. The same small condition belongs into the filter of the list, of the one student, of the change and of the leaving, so write it once."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "students": [
+        {
+          "_id": 512,
+          "name": "Meher Irani",
+          "cls": "7A",
+          "phone": "90000 11512",
+          "stop": "Clock Tower",
+          "house": "Ganga",
+          "feesPaid": false,
+          "role": "student"
+        },
+        {
+          "_id": 518,
+          "name": "Kabir Bhatti",
+          "cls": "7A",
+          "phone": "90000 11518",
+          "stop": "Lake Road",
+          "house": "Kaveri",
+          "feesPaid": true,
+          "role": "student"
+        },
+        {
+          "_id": 407,
+          "name": "Anjali Kamat",
+          "cls": "10B",
+          "phone": "90000 11407",
+          "stop": "Post Office",
+          "house": "Ganga",
+          "feesPaid": true,
+          "role": "student",
+          "leftOn": {
+            "$date": "2025-04-02T06:30:00.000Z"
+          }
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "students.js",
+        "content": {
+          "$file": "start/students.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "students.js",
+      "content": {
+        "$file": "reference/students.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "writes-the-whole-body",
+      "why": "Checks the three fields, then writes everything that was sent, `feesPaid` too.",
+      "files": [
+        {
+          "path": "students.js",
+          "content": {
+            "$file": "wrong/writes-the-whole-body/students.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "puts-a-new-card",
+      "why": "Replaces the whole document by the changes, so the name and the rest are lost.",
+      "files": [
+        {
+          "path": "students.js",
+          "content": {
+            "$file": "wrong/puts-a-new-card/students.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "really-deletes",
+      "why": "Removes the document, though the office needs it.",
+      "files": [
+        {
+          "path": "students.js",
+          "content": {
+            "$file": "wrong/really-deletes/students.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "edits-those-who-left",
+      "why": "Hides students who left from the list and from GET, but PATCH still changes them.",
+      "files": [
+        {
+          "path": "students.js",
+          "content": {
+            "$file": "wrong/edits-those-who-left/students.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "new-stop",
+      "hidden": false,
+      "title": {
+        "en": "A new stop, and the rest stays",
+        "hg": "Naya stop, baaki sab waisa hi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/512",
+          "json": {
+            "stop": "Lake Road"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 512,
+            "name": "Meher Irani",
+            "cls": "7A",
+            "phone": "90000 11512",
+            "stop": "Lake Road",
+            "house": "Ganga"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/students/512"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 512,
+            "name": "Meher Irani",
+            "cls": "7A",
+            "phone": "90000 11512",
+            "stop": "Lake Road",
+            "house": "Ganga"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/512",
+          "json": {
+            "phone": "90000 22512",
+            "house": "Kaveri"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 512,
+            "name": "Meher Irani",
+            "cls": "7A",
+            "phone": "90000 22512",
+            "stop": "Lake Road",
+            "house": "Kaveri"
+          }
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "_id": 512,
+            "name": "Meher Irani",
+            "stop": "Lake Road",
+            "feesPaid": false,
+            "role": "student"
+          },
+          "count": 1,
+          "say": {
+            "en": "The other fields of the document must stay as they were.",
+            "hg": "Document ke baaki fields waise hi rehne chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fees-stay",
+      "hidden": false,
+      "title": {
+        "en": "Nobody pays the fee with a PATCH",
+        "hg": "PATCH se fees nahi bharti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/512",
+          "json": {
+            "stop": "Lake Road",
+            "feesPaid": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.stop",
+          "is": "Lake Road"
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "_id": 512,
+            "stop": "Lake Road",
+            "feesPaid": false
+          },
+          "count": 1,
+          "say": {
+            "en": "`feesPaid` was changed by a PATCH, or the stop was not saved.",
+            "hg": "PATCH se `feesPaid` badal gaya, ya stop save nahi hua."
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves",
+      "hidden": false,
+      "title": {
+        "en": "A student leaves the school",
+        "hg": "Ek student school chhodta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/students/518"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/students"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "id": 512,
+              "name": "Meher Irani",
+              "cls": "7A",
+              "phone": "90000 11512",
+              "stop": "Clock Tower",
+              "house": "Ganga"
+            }
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Those who left must not be in the list.",
+            "hg": "Jo chale gaye wo list me nahi hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/students/518"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "_id": 518,
+            "name": "Kabir Bhatti",
+            "cls": "7A",
+            "phone": "90000 11518",
+            "stop": "Lake Road",
+            "house": "Kaveri",
+            "feesPaid": true,
+            "role": "student",
+            "leftOn": {
+              "$type": "date"
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The document must still be in the collection, unchanged, with a `Date` in `leftOn`.",
+            "hg": "Document collection me hi hona chahiye, bina badle, aur `leftOn` me ek `Date`."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/students/512"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-change",
+      "hidden": false,
+      "title": {
+        "en": "Nothing to change, or no text",
+        "hg": "Badalne ko kuch nahi, ya text nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/512",
+          "json": {
+            "feesPaid": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "Only a field that may not change was sent: expected 400.",
+            "hg": "Sirf aisa field bheja gaya jo badal nahi sakta: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/512",
+          "json": {
+            "phone": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "An empty phone was sent: expected 400.",
+            "hg": "Khaali phone bheja gaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/512",
+          "json": {
+            "stop": "Lake Road",
+            "house": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`house` is null: expected 400.",
+            "hg": "`house` null hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "_id": 512,
+            "name": "Meher Irani",
+            "cls": "7A",
+            "phone": "90000 11512",
+            "stop": "Clock Tower",
+            "house": "Ganga",
+            "feesPaid": false,
+            "role": "student"
+          },
+          "count": 1,
+          "say": {
+            "en": "After a 400 nothing in the document may have changed.",
+            "hg": "400 ke baad document me kuch bhi badla hua nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/999",
+          "json": {
+            "stop": "Lake Road"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "after-leaving",
+      "hidden": true,
+      "title": {
+        "en": "Nothing works for a student who left",
+        "hg": "Jo student chale gaye unke liye kuch nahi chalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/students/407"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "GET: this student left long ago, expected 404.",
+            "hg": "GET: ye student kab ke chale gaye, 404 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/407",
+          "json": {
+            "stop": "Lake Road"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "PATCH: this student left long ago, expected 404.",
+            "hg": "PATCH: ye student kab ke chale gaye, 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/students/407"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "DELETE: this student left long ago, expected 404.",
+            "hg": "DELETE: ye student kab ke chale gaye, 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "_id": 407,
+            "name": "Anjali Kamat",
+            "cls": "10B",
+            "phone": "90000 11407",
+            "stop": "Post Office",
+            "house": "Ganga",
+            "feesPaid": true,
+            "role": "student",
+            "leftOn": {
+              "$date": "2025-04-02T06:30:00.000Z"
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The card of a student who left must stay as it was, with the first `leftOn`.",
+            "hg": "Jo student chale gaye unka card waisa hi rehna chahiye, pehle wale `leftOn` ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/students/512"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/students/512"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "GET: this student has just left, expected 404.",
+            "hg": "GET: ye student abhi abhi gaye hain, 404 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/512",
+          "json": {
+            "stop": "Lake Road"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "PATCH: this student has just left, expected 404.",
+            "hg": "PATCH: ye student abhi abhi gaye hain, 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/students/512"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "DELETE: this student has just left, expected 404.",
+            "hg": "DELETE: ye student abhi abhi gaye hain, 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            518
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "other-fields",
+      "hidden": true,
+      "title": {
+        "en": "All kinds of other fields",
+        "hg": "Har tarah ke doosre fields"
+      },
+      "seed": {
+        "students": [
+          {
+            "house": "Narmada",
+            "role": "monitor",
+            "_id": 61,
+            "stop": "Bamboo Bridge",
+            "feesPaid": false,
+            "phone": "90000 11061",
+            "cls": "4C",
+            "name": "Ziona Sangma"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/61",
+          "json": {
+            "_id": 62,
+            "role": "admin",
+            "name": "Someone Else",
+            "leftOn": "2026-01-01",
+            "$set": {
+              "feesPaid": true
+            },
+            "marks.maths": 100,
+            "phone": "90000 22061"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 61,
+            "name": "Ziona Sangma",
+            "cls": "4C",
+            "phone": "90000 22061",
+            "stop": "Bamboo Bridge",
+            "house": "Narmada"
+          }
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {
+            "house": "Narmada",
+            "role": "monitor",
+            "_id": 61,
+            "stop": "Bamboo Bridge",
+            "feesPaid": false,
+            "phone": "90000 22061",
+            "cls": "4C",
+            "name": "Ziona Sangma",
+            "leftOn": {
+              "$exists": false
+            },
+            "marks": {
+              "$exists": false
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "Only the phone may have changed in the document.",
+            "hg": "Document me sirf phone badla hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "students",
+          "find": {},
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/61",
+          "json": {
+            "phone": "90000 22061"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The same phone sent once more: the student is there, so expected 200.",
+            "hg": "Wahi phone dobara bheja: student maujood hai, isliye 200 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/61"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "No body at all: expected 400.",
+            "hg": "Body hi nahi: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/61",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "An empty body: expected 400.",
+            "hg": "Khaali body: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/61",
+          "json": {
+            "house": {
+              "$ne": "x"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "An object came in place of text: expected 400.",
+            "hg": "Text ki jagah object aaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/students/61",
+          "json": {
+            "phone": 9000022061
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A number came in place of text: expected 400.",
+            "hg": "Text ki jagah number aaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/students/61"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 61,
+            "name": "Ziona Sangma",
+            "cls": "4C",
+            "phone": "90000 22061",
+            "stop": "Bamboo Bridge",
+            "house": "Narmada"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Student ka card theek karna",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aaj ye kaun tay karta hai ki document ke kaun se fields likhe jaayenge: aapka code, ya request bhejne wala?",
+        "Ek naya khaali object banao aur usme sirf wahi lao jo badal sakta hai, ek ek field, har value dekh kar. Phir dekho ki object ab bhi khaali to nahi.",
+        "Jo student chale gaye, unke document me bas ek field zyada hai. Wahi chhoti condition list ke, ek student ke, badlaav ke aur school chhodne ke filter me jaati hai, isliye use ek hi baar likho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-day-summary",
+  "version": 1,
+  "title": "The day in one line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "one-group-for-all"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Reports, stage by stage",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The last report made one document for each centre. How many different values must the group see if you want one document in all?",
+    "Give the group an `_id` that is the same for every pour. Then look at what comes back for 9 December.",
+    "Besides the sum there are operators for the average, the smallest and the biggest. When the list that comes back is empty, build the object for that day yourself."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 6.5,
+          "fat": 4
+        },
+        {
+          "member": 21,
+          "centre": "Kagal",
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 3,
+          "fat": 4.5
+        },
+        {
+          "member": 33,
+          "centre": "Murgud",
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 9,
+          "fat": 5
+        },
+        {
+          "member": 27,
+          "centre": "Kagal",
+          "day": "2026-12-01",
+          "session": "evening",
+          "litres": 5,
+          "fat": 6.5
+        },
+        {
+          "member": 40,
+          "centre": "Bidri",
+          "day": "2026-12-02",
+          "session": "morning",
+          "litres": 4.5,
+          "fat": 7
+        },
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "day": "2026-12-02",
+          "session": "morning",
+          "litres": 7,
+          "fat": 4.5
+        },
+        {
+          "member": 33,
+          "centre": "Murgud",
+          "day": "2026-12-02",
+          "session": "evening",
+          "litres": 8.5,
+          "fat": 5
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "nothing-on-empty-day",
+      "why": "Sends the first row as it is: on a day with no pours there is none, and the answer is empty.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/nothing-on-empty-day/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-for-null",
+      "why": "Says 0 for the average, the least and the most when there was no pour at all.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/zero-for-null/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "average-of-averages",
+      "why": "Takes the mean of the centres' means, so one pour at a small centre weighs as much as many at a big one.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/average-of-averages/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-and-last",
+      "why": "Takes the first and the last pour for the smallest and the biggest.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/first-and-last/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-day",
+      "hidden": false,
+      "title": {
+        "en": "1 December, as in the example",
+        "hg": "1 December, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/day?day=2026-12-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-12-01",
+            "litres": 23.5,
+            "pours": 4,
+            "averageFat": 5,
+            "least": 3,
+            "most": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-day",
+      "hidden": false,
+      "title": {
+        "en": "2 December: other numbers",
+        "hg": "2 December: doosre numbers"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/day?day=2026-12-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-12-02",
+            "litres": 20,
+            "pours": 3,
+            "averageFat": 5.5,
+            "least": 4.5,
+            "most": 8.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-pours",
+      "hidden": false,
+      "title": {
+        "en": "A day with no pours, then a day with some",
+        "hg": "Jis din koi pour nahi, phir jis din hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/day?day=2026-12-09"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-12-09",
+            "litres": 0,
+            "pours": 0,
+            "averageFat": null,
+            "least": null,
+            "most": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/day?day=2026-12-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-12-01",
+            "litres": 23.5,
+            "pours": 4,
+            "averageFat": 5,
+            "least": 3,
+            "most": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "busy-centre",
+      "hidden": true,
+      "title": {
+        "en": "Many pours at one centre, one at another",
+        "hg": "Ek centre par bahut pours, doosre par ek"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 1,
+            "centre": "Anand",
+            "day": "2027-01-14",
+            "session": "morning",
+            "litres": 12,
+            "fat": 3.5
+          },
+          {
+            "member": 2,
+            "centre": "Anand",
+            "day": "2027-01-14",
+            "session": "morning",
+            "litres": 0.5,
+            "fat": 3
+          },
+          {
+            "member": 3,
+            "centre": "Anand",
+            "day": "2027-01-14",
+            "session": "evening",
+            "litres": 20,
+            "fat": 3.5
+          },
+          {
+            "member": 2,
+            "centre": "Anand",
+            "day": "2027-01-14",
+            "session": "evening",
+            "litres": 5.5,
+            "fat": 4
+          },
+          {
+            "member": 9,
+            "centre": "Borsad",
+            "day": "2027-01-14",
+            "session": "evening",
+            "litres": 7.5,
+            "fat": 6
+          },
+          {
+            "member": 9,
+            "centre": "Borsad",
+            "day": "2027-01-13",
+            "session": "evening",
+            "litres": 90,
+            "fat": 9
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/day?day=2027-01-14"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2027-01-14",
+            "litres": 45.5,
+            "pours": 5,
+            "averageFat": 4,
+            "least": 0.5,
+            "most": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-pour",
+      "hidden": true,
+      "title": {
+        "en": "A day with a single pour",
+        "hg": "Jis din ek hi pour hua"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 9,
+            "centre": "Kini",
+            "day": "2026-12-20",
+            "session": "evening",
+            "litres": 2.5,
+            "fat": 6.5
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "day": "2026-12-21",
+            "session": "evening",
+            "litres": 8,
+            "fat": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/day?day=2026-12-20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-12-20",
+            "litres": 2.5,
+            "pours": 1,
+            "averageFat": 6.5,
+            "least": 2.5,
+            "most": 2.5
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `$group` with `_id: null` give when no document reaches it?",
+    "back": "No document at all, so the list is empty and `rows[0]` is `undefined`. You must write the zeros yourself."
+  },
+  "related": [
+    "web-milk-centre-litres"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poora din ek line me",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pichli report me har centre ka ek document bana tha. Kul ek hi document chahiye to group ko kitni alag values dikhni chahiye?",
+        "Group ko aisa `_id` do jo har pour ke liye ek hi ho. Phir dekho 9 December ke liye kya wapas aata hai.",
+        "Jod ke alawa average, sabse chhote aur sabse bade ke bhi operators hain. Jab wapas aayi list khaali ho, to us din ka object khud banao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`_id: null` wala `$group` kya deta hai jab us tak ek bhi document nahi pahunchta?",
+        "back": "Ek bhi document nahi, isliye list khaali hai aur `rows[0]` `undefined` hai. Zeros aapko khud likhne padte hain."
+      }
+    }
+  }
+}

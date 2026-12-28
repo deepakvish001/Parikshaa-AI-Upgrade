@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { readWebCheck, type WebCheck, type WebWords } from "@parikshaa/core/web";
+import type { WebCheck, WebWords } from "@parikshaa/core/web";
 import type { BuildError } from "@parikshaa/studio-kit";
 import type { Verdict } from "../../practice/client.ts";
 import { useLearn } from "../context.tsx";
@@ -16,7 +16,7 @@ import { SW } from "./words.ts";
 export type Words = (words: WebWords) => string;
 
 /** A message's `code` between backticks, as code. */
-const coded = (text: string): ReactNode => text.split("`").map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part));
+export const coded = (text: string): ReactNode => text.split("`").map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part));
 
 type Row = "idle" | "running" | "passed" | "failed" | "judge";
 const ROW: Readonly<Record<Row, readonly [ReactNode, Tri]>> = {
@@ -42,8 +42,18 @@ function CheckRow({ state, title, note }: { readonly state: Row; readonly title:
   );
 }
 
+/** A shown check as the item has it. The gates have read it whole; only its title is looked at here, so the checks' own reader comes with Run. */
+export function shownCheck(input: string | null): WebCheck | null {
+  try {
+    const check = JSON.parse(input ?? "") as WebCheck | null;
+    return typeof check?.title?.en === "string" && typeof check.title.hg === "string" && Array.isArray(check.steps) ? check : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Run's results: the visible checks, each as it comes. */
-export function RunResults({ checks, results, running, changed, words }: { readonly checks: readonly WebCheck[]; readonly results: readonly (CheckResult | undefined)[]; readonly running: boolean; readonly changed: boolean; readonly words: Words }) {
+export function RunResults({ checks, results, running, changed, words, note, wait }: { /** Said before the first run, in place of a page's words. */ readonly note?: string; /** Said while it runs. */ readonly wait?: string; readonly checks: readonly WebCheck[]; readonly results: readonly (CheckResult | undefined)[]; readonly running: boolean; readonly changed: boolean; readonly words: Words }) {
   const { t } = useLearn();
   const told = results.filter((r) => r !== undefined);
   const here = checks.length - told.filter((r) => r.state === "judge").length;
@@ -53,7 +63,7 @@ export function RunResults({ checks, results, running, changed, words }: { reado
   return (
     <>
       <p className={told.length === 0 && !running ? "ln-faint lw-small" : "sto-sum"} role="status">
-        {running ? t(SW.running) : told.length === 0 ? t(SW.testsNote) : passed === here ? t(SW.allPass) : fill(t(SW.checksPass), { n: passed, m: here })}
+        {running ? (wait ?? t(SW.running)) : told.length === 0 ? (note ?? t(SW.testsNote)) : passed === here ? t(SW.allPass) : fill(t(SW.checksPass), { n: passed, m: here })}
         {changed && told.length > 0 && !running ? <span className="ln-faint"> {t(SW.changed)}</span> : null}
       </p>
       <ol className="sto-checks">
@@ -149,7 +159,7 @@ export function VerdictResults({ verdict, words, onEditorial, onOpen }: { readon
   const unbuilt = verdict.status === "compile_error" ? judgeErrors(verdict.compileOutput ?? "") : [];
   let count = 0;
   const all = verdict.cases.map((c) => {
-    const check = c.visible ? readWebCheck(c.input ?? "") : null;
+    const check = c.visible ? shownCheck(c.input) : null;
     if (check === null) count += 1;
     return { c, check, hidden: count };
   });

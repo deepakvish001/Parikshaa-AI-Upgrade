@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-cable-car-control",
+  "version": 1,
+  "title": "The cable car control room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript"
+    ],
+    "patterns": [
+      "use-effect-event",
+      "effect-cleanup",
+      "effect-dependencies"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, radio panel, data, checks and editorial; the public idea of effect events, which read the newest values without starting the effect again, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Effects",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the radio mast while you type a name. When does the line really have to be joined again, and when not?",
+    "Two jobs are mixed here. Being on the line depends on the tower and the shift. Writing a call down needs the name and the tick, but only at the moment of the call.",
+    "Let an effect with the tower and the shift in its list join the line and give back the function that hangs up. Put the writing and the beep in a function that always sees the newest name and tick; React has a hook for just that, and a ref can do it too."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "radio.ts",
+        "content": {
+          "$file": "start/radio.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "control-room.tsx",
+        "content": {
+          "$file": "start/control-room.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "control-room.tsx",
+      "content": {
+        "$file": "reference/control-room.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "all-in-the-list",
+      "why": "The name and the tick are in the dependency list, so the line is joined again with each key.",
+      "files": [
+        {
+          "path": "control-room.tsx",
+          "content": {
+            "$file": "wrong/all-in-the-list/control-room.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-operator",
+      "why": "The effect keeps the name and the tick it saw when it joined, so calls are taken by the old operator.",
+      "files": [
+        {
+          "path": "control-room.tsx",
+          "content": {
+            "$file": "wrong/old-operator/control-room.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-hangs-up",
+      "why": "The function that hangs up is thrown away, so the old tower stays open and still writes in the log.",
+      "files": [
+        {
+          "path": "control-room.tsx",
+          "content": {
+            "$file": "wrong/never-hangs-up/control-room.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name-at-drawing",
+      "why": "The name is added when the log is drawn, so a change of operator rewrites the old lines too.",
+      "files": [
+        {
+          "path": "control-room.tsx",
+          "content": {
+            "$file": "wrong/name-at-drawing/control-room.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "A new operator takes the next call",
+        "hg": "Naya operator agli call leta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-1"
+          },
+          "is": "Tower 1: open, joined 1 time"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 1 calls"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#log li",
+            "nth": -1
+          },
+          "is": "Tower 1: Fog near the top. Taken by Asha"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Operator on duty"
+          },
+          "text": "Bilal",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 1 calls"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#log li",
+            "nth": -1
+          },
+          "is": "Tower 1: Cabin 7 is swinging. Taken by Bilal"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-1"
+          },
+          "is": "Tower 1: open, joined 1 time"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "other-tower",
+      "hidden": false,
+      "title": {
+        "en": "Another channel, and only that one",
+        "hg": "Doosra channel, aur sirf wahi"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Channel"
+          },
+          "value": "Tower 3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-3"
+          },
+          "is": "Tower 3: open, joined 1 time"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-1"
+          },
+          "is": "Tower 1: closed, joined 1 time"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 1 calls"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 3 calls"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "Tower 3: Cabin 7 is swinging. Taken by Asha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "hidden": false,
+      "title": {
+        "en": "The Sound tick decides about the beep",
+        "hg": "Beep ka faisla Sound ka tick karta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 1 calls"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#beeps"
+          },
+          "is": "Beeps: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Sound"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 1 calls"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#log li",
+            "nth": -1
+          },
+          "is": "Tower 1: Cabin 7 is swinging. Taken by Asha"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#beeps"
+          },
+          "is": "Beeps: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Sound"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 1 calls"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#log li",
+            "nth": -1
+          },
+          "is": "Tower 1: Strong wind. Taken by Asha"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#beeps"
+          },
+          "is": "Beeps: 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-1"
+          },
+          "is": "Tower 1: open, joined 1 time"
+        }
+      ]
+    },
+    {
+      "id": "shift",
+      "hidden": true,
+      "title": {
+        "en": "The shift ends and starts again",
+        "hg": "Shift khatm hoti hai aur phir shuru"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Channel"
+          },
+          "value": "Tower 2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 2 calls"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "End the shift"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-2"
+          },
+          "is": "Tower 2: closed, joined 1 time"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 2 calls"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Operator on duty"
+          },
+          "text": "Chitra",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-2"
+          },
+          "is": "Tower 2: closed, joined 1 time"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the shift"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-2"
+          },
+          "is": "Tower 2: open, joined 2 times"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 2 calls"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "Tower 2: Fog near the top. Taken by Asha",
+            "Tower 2: Strong wind. Taken by Chitra"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#beeps"
+          },
+          "is": "Beeps: 2"
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "To another tower and back",
+        "hg": "Doosre tower par aur wapas"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Channel"
+          },
+          "value": "Tower 2"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Channel"
+          },
+          "value": "Tower 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-1"
+          },
+          "is": "Tower 1: open, joined 2 times"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-2"
+          },
+          "is": "Tower 2: closed, joined 1 time"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 1 calls"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "Tower 1: Fog near the top. Taken by Asha"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#beeps"
+          },
+          "is": "Beeps: 1"
+        }
+      ]
+    },
+    {
+      "id": "old-lines",
+      "hidden": true,
+      "title": {
+        "en": "Old lines keep their operator",
+        "hg": "Purani lines apna operator rakhti hain"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Channel"
+          },
+          "value": "Tower 3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 3 calls"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Operator on duty"
+          },
+          "text": "Devi",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 3 calls"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Operator on duty"
+          },
+          "text": "Imran",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 3 calls"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "Tower 3: Fog near the top. Taken by Asha",
+            "Tower 3: Cabin 7 is swinging. Taken by Devi",
+            "Tower 3: Strong wind. Taken by Imran"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-3"
+          },
+          "is": "Tower 3: open, joined 1 time"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Name, tick and tower all change",
+        "hg": "Naam, tick aur tower teeno badalte hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Operator on duty"
+          },
+          "text": "Farah",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Sound"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Channel"
+          },
+          "value": "Tower 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-2"
+          },
+          "is": "Tower 2: open, joined 1 time"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 2 calls"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Operator on duty"
+          },
+          "text": "Gopal",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Sound"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tower 2 calls"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "Tower 2: Fog near the top. Taken by Farah",
+            "Tower 2: Cabin 7 is swinging. Taken by Gopal"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#beeps"
+          },
+          "is": "Beeps: 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-2"
+          },
+          "is": "Tower 2: open, joined 1 time"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#tower-1"
+          },
+          "is": "Tower 1: closed, joined 1 time"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "An effect holds a connection. Its callback needs the newest name, but a new name must not connect again. What do you do?",
+    "back": "Put the callback's work in `useEffectEvent`. It sees the newest values and does not belong in the dependency list. Only what the connection itself depends on stays there."
+  },
+  "related": [
+    "web-ward-office-messages",
+    "web-quiz-buzzer-keys",
+    "web-sugarcane-weighbridge"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cable car ka control room",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Naam likhte waqt radio mast ko dekho. Line ko sach me dobara kab jodna padta hai, aur kab nahi?",
+        "Yahan do kaam mil gaye hain. Line par rehna tower aur shift par tika hai. Call likhne ko naam aur tick chahiye, par sirf call ke pal me.",
+        "Ek effect, jiski list me tower aur shift ho, line jode aur phone rakhne wala function wapas de. Likhna aur beep us function me rakho jo hamesha sabse naya naam aur tick dekhta hai; React me theek iske liye ek hook hai, aur ref se bhi ho jaata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek effect connection sambhalta hai. Uske callback ko sabse naya naam chahiye, par naye naam par dobara connect nahi hona chahiye. Kya karoge?",
+        "back": "Callback ka kaam `useEffectEvent` me rakho. Wo sabse nayi values dekhta hai aur dependency list me nahi jaata. List me wahi rehta hai jis par connection khud tika hai."
+      }
+    }
+  }
+}

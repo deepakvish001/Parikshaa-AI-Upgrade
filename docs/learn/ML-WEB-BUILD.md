@@ -101,7 +101,7 @@ QA 4 `session_01MiRzQ6GLfsMjjkZ25KjtF3` M11 · QA 5 `session_01MiRzQ5eSg3KNjp31d
 QA 7 `session_01MiRzQ6MSzNT9sifa7twAPj` M8. M1, M2, M13a apni branch par khud. M14c `session_01MiRzQ6AoHMjtCZpBYmta1a` (paper se code, 22; M14a se nikla).
 **Quality jaanch poori aur judi (28 Dec, 14:25 UTC):** M0 se M13 (1,027 sawaal). M8 QA 7 ka hai
 (ek slug M7 se takrata tha). M12 me QA 6 ka version chalta hai. Naya tool `scripts/ml-qa/controls.mjs`: phone par kate slider ke naam; baaki stages par chalana hai.
-Web ke folder: W0 HTML, W1 CSS, W2 DOM, W3 components, W4 TypeScript, W5 React (Lane S), W10 "How the internet works" (`session_01MiRzQ7sHtZ2vP8cmgeQjxN`, `claude/web-net`). **Pehle import se theek pehle** sab ek baar naye number lenge, internet sabse pehle.
+Web ke folder: W0 HTML, W1 CSS, W2 DOM, W3 components, W4 TypeScript, W5 React (Lane S), W10 "How the internet works" (`session_01MiRzQ7sHtZ2vP8cmgeQjxN`, `claude/web-net`). Folder ke number wahi rahenge (28 Dec, Faisle): page ka kram `language-tracks.json` se hai, internet pehle.
 Import se pehle slug pakka: "bug dhoondo" ka slug bug ka naam na le (badalna baad me nahi hota).
 Jodne se pehle: `node scripts/content-maths.mjs content/launch/M*` me 0, tolerance lane ki asli se milao, poora gate.
 
@@ -137,13 +137,16 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
    koi learner submit nahi kar raha (`4` runner ke dono slot le leta hai). Tezi tabhi milti hai jab nayi API aur runner deploy ho chuke hon (kadam 2).
 5. **ML ka switch.** Console → Site settings → Learn settings → Screens: **ML Problems** → On, Save. Learner ko kareeb 30 second me dikhta hai.
    *Staging admin → open-for-review* `ml` aur `web` screens ko **nahi** chhoota.
-6. **Web, alag se, ML ke baad** ([WEB-STUDIO.md](WEB-STUDIO.md)). Iske bina Submit judge nahi hota:
-   1. Actions → *Staging admin* (branch `main`), `site` `demo`: pehle `web-judge-status`; phir `web-judge-on` **dry_run ticked** (jagah hai ya nahi);
-      phir `web-judge-on` **bina tick** (image banti hai, API kuch second ke liye restart hoti hai). Hara tabhi jab judge ne ek page sach me jaancha ho.
-      Import chalte waqt nahi. Asli VM par abhi tak kisi ne nahi chalaya.
-   2. *Content import (VM)*: kadam 3 ke inputs, `stages` `W0 W1 W2 W3`; pehle `publish` off, phir on.
-   3. Learn settings → Features → **Web problems (Code Studio)** On, aur Screens → **Web Problems** On, dono ek Save me. Feature band ho to web problem kahin
-      nahi dikhta (list, search, seedha link: 404), aur page kehta hai ki abhi problems nahi hain.
+6. **Web, alag se, ML ke baad** ([WEB-STUDIO.md](WEB-STUDIO.md)). Judge ke bina Submit nahi hota. Import chalte waqt judge on/off mat karo.
+   1. Actions → *Staging admin* (branch `main`), `site` `demo`: `web-judge-status`; phir `web-judge-on` **dry_run ticked** (jagah hai ya nahi); phir **bina
+      tick** (image banti hai, API kuch second ke liye restart hoti hai). Hara tabhi jab judge ne ek page sach me jaancha ho.
+   2. *Content import (VM)*, kadam 3 ke inputs, pehle `publish` off, phir on: `stages` `W10 W0 W1 W2`, phir `W3 W4 W5` (page wale 470).
+   3. **Server wale (W6, W7, W8, W11, W12: 350):** pehle *Staging admin* → `web-judge-servers-on`, dry run phir asli. Hara tabhi jab judge ne apna ek server aur
+      ek database chala kar dekha ho. Phir import `W6 W7`, phir `W8 W11 W12`.
+   4. **Next.js (W9: 80) abhi nahi:** iska judge alag machine par chalega (owner ka faisla, "Ruka hua kaam"). Uske bina import mat karo: har item `FAIL` hoga.
+   5. Learn settings → Features → **Web problems (Code Studio)** On, aur Screens → **Web Problems** On, dono ek Save me. Feature band ho to web problem kahin
+      nahi dikhta (list, search, seedha link: 404). Jis stage ka import nahi hua, uske aage "Coming" dikhta hai.
+   6. **Bojh:** staging par ek waqt me ek hi web submission judge hota hai. Aam server sawaal 4 s; ek saath 6 me aakhri 32 s; 45 s se zyada intezaar par "judge busy".
 7. **Dekhna** (light, dark, phone): side bar me teen page; ML Problems me har import hui stage par ginti, baaki par "Coming"; ek chapter ka filter;
    ek problem khol kar picture chale, Run aur Submit chale; DSA Problems me koi `ml-` problem na ho; problem of the day DSA ka hi ho.
 
@@ -177,6 +180,9 @@ E `session_01MiRzQ91VYBe55RcTHut1EQ` · F `session_01MiRzQ6P9CKmFdFufEWoULi` · 
 Branch `claude/web-ts-a`…`c`, `claude/web-react-a`…`h`. Internet: `claude/web-net` (W10).
 
 ## Server lanes: sessions (28 Dec, 16:01 aur 16:03 UTC se)
+
+**Poora (28 Dec, 18:40 UTC): 430 / 430, saari 20 lanes judi.** Neeche ki list sirf itihaas ke liye. Platform: judge aur Submit 3A `claude/web-node-judge`, database 3B
+`claude/web-mongo-server`, Next.js 3D `claude/web-next-judge`, Studio Lane S `claude/web-lane-studio`, runner Lane P `claude/ml-lane-pages`; sab isi PR me jude.
 
 430 server wale sawaal (W6–W9, W11, W12). Base `claude/web-server-cards` (`ea3e3361b` ya uske baad; `claude/web-next-judge` usme juda hai). Har lane ke chapters aur story world: [SESSION-BRIEF-SERVER.md](../content/SESSION-BRIEF-SERVER.md), "Lanes".
 Session band ho jaye to: us lane ki branch lo, dekho kaunse chapter pushed hain (`git ls-tree -r --name-only origin/claude/web-s-NN content/launch | grep item.json`), card se milao, baaki likho.

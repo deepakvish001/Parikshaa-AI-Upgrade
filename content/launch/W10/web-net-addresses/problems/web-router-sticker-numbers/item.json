@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-router-sticker-numbers",
+  "version": 1,
+  "title": "Numbers on the router stickers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "strings"
+    ],
+    "patterns": [
+      "split-and-check",
+      "strict-number-format"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the dotted form of an IPv4 address in RFC 3986, section 3.2.2.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Addresses",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of texts. Each of the next `n` lines holds one text between two double quotes. The quotes do not belong to the text; they only show where it begins and ends.",
+  "output_format": "For every text one line: `yes` if it is a good address, otherwise `no`.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- a text has `0` to `40` characters: letters `A-Z a-z`, digits, spaces and the signs of an English keyboard, but no double quote\n- two spaces never stand side by side",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 40,
+      "note": "stands between double quotes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The empty text is not a good address, so the answer is `no`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-number-decides.js"
+      },
+      "expect": "WA",
+      "why": "Lets `Number` decide, which also accepts an empty piece, spaces, a plus sign, `1e2` and `0x10`."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-parse-int.js"
+      },
+      "expect": "WA",
+      "why": "Uses `parseInt`, which stops at the first strange character and forgets what follows it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-extra-zeros-pass.js"
+      },
+      "expect": "WA",
+      "why": "Accepts a part with zeros in front, because its value is still small enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-limit-is-256.js"
+      },
+      "expect": "WA",
+      "why": "Compares with 256 and not with 255, so a part one too large passes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n\"192.168.1.20\"\n\"10.0.0.999\"\n\"172.16.5\"\n\"router\"\n",
+          "expected": "yes\nno\nno\nno\n",
+          "explanation": "The first text has four good parts. In the second, 999 is above 255. The third has only three parts, and the last has no numbers at all."
+        },
+        {
+          "input": "4\n\"0.0.0.0\"\n\"192.168.01.1\"\n\"10.0.0.5 \"\n\"255.255.255.255\"\n",
+          "expected": "yes\nno\nno\nyes\n",
+          "explanation": "The part `01` has an extra zero in front. The third text ends with a space."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"\"\n",
+          "note": "the empty text"
+        },
+        {
+          "input": "1\n\"1.2.3.4\"\n",
+          "note": "one shortest good address"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n\"0.0.0.0\"\n\"255.255.255.255\"\n\"256.0.0.0\"\n\"0.256.0.0\"\n\"0.0.256.0\"\n\"0.0.0.256\"\n",
+          "note": "the smallest and the largest value at every place"
+        },
+        {
+          "input": "6\n\"9.10.99.100\"\n\"199.200.249.250\"\n\"254.255.0.1\"\n\"1.1.1.260\"\n\"1.1.1.1000\"\n\"1.1.1.300\"\n",
+          "note": "around the changes of length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n\"1e2.1.1.1\"\n\"1.+1.1.1\"\n\"1.1.-0.1\"\n\"1.1.1.0x10\"\n\"1.1.1.0b1\"\n\"1.1.1.1n\"\n\"1.1.1.1_0\"\n\"100.1.1.1\"\n",
+          "note": "pieces that are numbers in a program but not here"
+        },
+        {
+          "input": "7\n\"1.1.1.\"\n\".1.1.1\"\n\"1..1.1\"\n\"...\"\n\"1.1.1.1.\"\n\".1.1.1.1\"\n\"1.1.1.1\"\n",
+          "note": "missing pieces and dots at the ends"
+        },
+        {
+          "input": "7\n\"00.0.0.0\"\n\"0.0.0.00\"\n\"10.0.0.07\"\n\"010.1.1.1\"\n\"1.1.1.0255\"\n\"10.0.0.70\"\n\"100.0.0.0\"\n",
+          "note": "zeros in front"
+        },
+        {
+          "input": "6\n\" 1.1.1.1\"\n\"1.1.1.1 \"\n\"1. 1.1.1\"\n\"1.1 .1.1\"\n\"1.1 1.1\"\n\"1 1 1 1\"\n",
+          "note": "spaces at every place"
+        },
+        {
+          "input": "8\n\"1\"\n\"1.1\"\n\"1.1.1.1.1\"\n\"1,1,1,1\"\n\"1.1.1.1/24\"\n\"1.1.1.1:80\"\n\"1.1.1.99999999999999999999\"\n\"1.1.1.l\"\n",
+          "note": "wrong count of parts, other signs, very long numbers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n\"10.8.8.8\"\n\"127.0.0.1\"\n\"198.51.100.0\"\n\"0.10.20.30\"\n",
+          "note": "every answer is yes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "odd"
+        ],
+        [
+          4,
+          10,
+          "zeros"
+        ],
+        [
+          5,
+          10,
+          "limit"
+        ],
+        [
+          6,
+          10,
+          "count"
+        ],
+        [
+          7,
+          6,
+          "good"
+        ],
+        [
+          8,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "odd"
+        ],
+        [
+          10,
+          20,
+          "zeros"
+        ],
+        [
+          11,
+          20,
+          "limit"
+        ],
+        [
+          12,
+          20,
+          "count"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "good"
+        ],
+        [
+          23,
+          19999,
+          "count"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "odd"
+        ],
+        [
+          32,
+          20000,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cut the text at its dots. How many pieces must there be?",
+    "Look at each piece as a text first, letter by letter, and only then as a number.",
+    "A piece is good when it has at least one character, only digits, no `0` in front unless it is `0` itself, and a value of at most 255. Do not let `Number(...)` decide: it also accepts an empty text, spaces and `1e2`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a text, up to 256 comparisons for each part",
+      "space": "O(1)",
+      "summary": "Cut at the dots and compare each piece with the 256 allowed texts, from 0 to 255, one after another."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L) for a text of L characters",
+      "space": "O(L)",
+      "summary": "Cut at the dots, ask for four pieces, and check in each piece its characters, its first digit and its value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The text of a sticker in a row of small boxes, and below it a check sheet with a line for each piece between the dots. The checker moves from piece to piece, fills in the sheet and gives the verdict at the end.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sticker","kind":"choice","label":{"en":"Text","hi-Latn":"Text"},"values":["10.0.0.7","9.0.0.300","9.7.1","1.2.04.9"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The dots cut the text into 4 pieces. A good address has four.","hi-Latn":"Dots text ko 4 tukdon mein kaatte hain. Sahi address mein chaar hote hain."},"panels":[{"type":"cells","rows":[["1","0",".","0",".","0",".","7"]],"tones":[[null,null,"mute",null,"mute",null,"mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 1 is 10. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 1 10 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["1","0",".","0",".","0",".","7"]],"tones":[["main","main","mute",null,"mute",null,"mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["10","yes","yes","yes"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","good","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 2 is 0. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 2 0 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["1","0",".","0",".","0",".","7"]],"tones":[["good","good","mute","main","mute",null,"mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["10","yes","yes","yes"],["0","yes","yes","yes"],[null,null,null,null],[null,null,null,null]],"tones":[[null,"good","good","good"],["main","good","good","good"],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 3 is 0. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 3 0 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["1","0",".","0",".","0",".","7"]],"tones":[["good","good","mute","good","mute","main","mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["10","yes","yes","yes"],["0","yes","yes","yes"],["0","yes","yes","yes"],[null,null,null,null]],"tones":[[null,"good","good","good"],[null,"good","good","good"],["main","good","good","good"],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 4 is 7. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 4 7 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["1","0",".","0",".","0",".","7"]],"tones":[["good","good","mute","good","mute","good","mute","main"]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["10","yes","yes","yes"],["0","yes","yes","yes"],["0","yes","yes","yes"],["7","yes","yes","yes"]],"tones":[[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","good"],["main","good","good","good"]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Verdict: a good address. Pieces: 4, pieces with a mistake: 0.","hi-Latn":"Faisla: sahi address. Tukde: 4, galti wale tukde: 0."},"panels":[{"type":"cells","rows":[["1","0",".","0",".","0",".","7"]],"tones":[["good","good","mute","good","mute","good","mute","good"]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["10","yes","yes","yes"],["0","yes","yes","yes"],["0","yes","yes","yes"],["7","yes","yes","yes"]],"tones":[[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","good"]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"The dots cut the text into 4 pieces. A good address has four.","hi-Latn":"Dots text ko 4 tukdon mein kaatte hain. Sahi address mein chaar hote hain."},"panels":[{"type":"cells","rows":[["9",".","0",".","0",".","3","0","0"]],"tones":[[null,"mute",null,"mute",null,"mute",null,null,null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 1 is 9. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 1 9 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["9",".","0",".","0",".","3","0","0"]],"tones":[["main","mute",null,"mute",null,"mute",null,null,null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","good","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 2 is 0. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 2 0 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["9",".","0",".","0",".","3","0","0"]],"tones":[["good","mute","main","mute",null,"mute",null,null,null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],["0","yes","yes","yes"],[null,null,null,null],[null,null,null,null]],"tones":[[null,"good","good","good"],["main","good","good","good"],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 3 is 0. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 3 0 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["9",".","0",".","0",".","3","0","0"]],"tones":[["good","mute","good","mute","main","mute",null,null,null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],["0","yes","yes","yes"],["0","yes","yes","yes"],[null,null,null,null]],"tones":[[null,"good","good","good"],[null,"good","good","good"],["main","good","good","good"],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 4 is 300. It passes 2 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 4 300 hai. Wo 3 mein se 2 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["9",".","0",".","0",".","3","0","0"]],"tones":[["good","mute","good","mute","good","mute","main","main","main"]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],["0","yes","yes","yes"],["0","yes","yes","yes"],["300","yes","no","yes"]],"tones":[[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","good"],["main","good","bad","good"]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Verdict: not a good address. Pieces: 4, pieces with a mistake: 1.","hi-Latn":"Faisla: sahi address nahi. Tukde: 4, galti wale tukde: 1."},"panels":[{"type":"cells","rows":[["9",".","0",".","0",".","3","0","0"]],"tones":[["good","mute","good","mute","good","mute","bad","bad","bad"]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],["0","yes","yes","yes"],["0","yes","yes","yes"],["300","yes","no","yes"]],"tones":[[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","good"],[null,"good","bad","good"]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"no","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The dots cut the text into 3 pieces. A good address has four.","hi-Latn":"Dots text ko 3 tukdon mein kaatte hain. Sahi address mein chaar hote hain."},"panels":[{"type":"cells","rows":[["9",".","7",".","1"]],"tones":[[null,"mute",null,"mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"3","tone":"bad"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 1 is 9. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 1 9 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["9",".","7",".","1"]],"tones":[["main","mute",null,"mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","good","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"3","tone":"bad"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 2 is 7. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 2 7 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["9",".","7",".","1"]],"tones":[["good","mute","main","mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],["7","yes","yes","yes"],[null,null,null,null],[null,null,null,null]],"tones":[[null,"good","good","good"],["main","good","good","good"],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"3","tone":"bad"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 3 is 1. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 3 1 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["9",".","7",".","1"]],"tones":[["good","mute","good","mute","main"]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],["7","yes","yes","yes"],["1","yes","yes","yes"],[null,null,null,null]],"tones":[[null,"good","good","good"],[null,"good","good","good"],["main","good","good","good"],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"3","tone":"bad"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Verdict: not a good address. Pieces: 3, pieces with a mistake: 0.","hi-Latn":"Faisla: sahi address nahi. Tukde: 3, galti wale tukde: 0."},"panels":[{"type":"cells","rows":[["9",".","7",".","1"]],"tones":[["good","mute","good","mute","good"]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["9","yes","yes","yes"],["7","yes","yes","yes"],["1","yes","yes","yes"],[null,null,null,null]],"tones":[[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","good"],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"3","tone":"bad"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"no","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The dots cut the text into 4 pieces. A good address has four.","hi-Latn":"Dots text ko 4 tukdon mein kaatte hain. Sahi address mein chaar hote hain."},"panels":[{"type":"cells","rows":[["1",".","2",".","0","4",".","9"]],"tones":[[null,"mute",null,"mute",null,null,"mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 1 is 1. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 1 1 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["1",".","2",".","0","4",".","9"]],"tones":[["main","mute",null,"mute",null,null,"mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["1","yes","yes","yes"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","good","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 2 is 2. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 2 2 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["1",".","2",".","0","4",".","9"]],"tones":[["good","mute","main","mute",null,null,"mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["1","yes","yes","yes"],["2","yes","yes","yes"],[null,null,null,null],[null,null,null,null]],"tones":[[null,"good","good","good"],["main","good","good","good"],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 3 is 04. It passes 2 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 3 04 hai. Wo 3 mein se 2 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["1",".","2",".","0","4",".","9"]],"tones":[["good","mute","good","mute","main","main","mute",null]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["1","yes","yes","yes"],["2","yes","yes","yes"],["04","yes","yes","no"],[null,null,null,null]],"tones":[[null,"good","good","good"],[null,"good","good","good"],["main","good","good","bad"],[null,null,null,null]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Piece 4 is 9. It passes 3 of 3 checks: only digits, at most 255, no extra zero in front.","hi-Latn":"Tukda 4 9 hai. Wo 3 mein se 3 checks paas karta hai: sirf digits, zyada se zyada 255, aage extra zero nahi."},"panels":[{"type":"cells","rows":[["1",".","2",".","0","4",".","9"]],"tones":[["good","mute","good","mute","bad","bad","mute","main"]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["1","yes","yes","yes"],["2","yes","yes","yes"],["04","yes","yes","no"],["9","yes","yes","yes"]],"tones":[[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","bad"],["main","good","good","good"]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"...","tone":"mute"}]},{"caption":{"en":"Verdict: not a good address. Pieces: 4, pieces with a mistake: 1.","hi-Latn":"Faisla: sahi address nahi. Tukde: 4, galti wale tukde: 1."},"panels":[{"type":"cells","rows":[["1",".","2",".","0","4",".","9"]],"tones":[["good","mute","good","mute","bad","bad","mute","good"]],"title":{"en":"The text on the sticker","hi-Latn":"Sticker par likha text"}},{"type":"cells","rows":[["1","yes","yes","yes"],["2","yes","yes","yes"],["04","yes","yes","no"],["9","yes","yes","yes"]],"tones":[[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","bad"],[null,"good","good","good"]],"rowNames":["1","2","3","4"],"colNames":["piece","digits","to 255","zero ok"],"title":{"en":"The check sheet","hi-Latn":"Check sheet"}}],"readouts":[{"label":{"en":"Pieces","hi-Latn":"Tukde"},"value":"4","tone":"main"},{"label":{"en":"Verdict","hi-Latn":"Faisla"},"value":"no","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why is `Number(part)` not enough to check a part of an IPv4 address?",
+    "back": "It also accepts an empty text, spaces, `1e2`, `+1` and `0x10`. Check the characters first, then the extra zero, then the value."
+  },
+  "related": [
+    "web-which-door-of-the-server",
+    "web-hostel-floor-address-block"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Router ke stickers ke numbers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, texts ki ginti. Agli `n` lines mein se har ek mein do double quotes ke beech ek text hai. Quotes text ka hissa nahi hain; wo sirf dikhate hain ki text kahan shuru aur kahan khatam hota hai.",
+      "output_format": "Har text ke liye ek line: sahi address ho to `yes`, warna `no`.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- text mein `0` se `40` characters hain: letters `A-Z a-z`, digits, spaces aur English keyboard ke signs, par double quote nahi\n- do spaces kabhi saath saath nahi aate",
+      "statement_rules": {
+        "output_when_empty": "Khaali text sahi address nahi hai, isliye jawab `no` hai."
+      },
+      "hints": [
+        "Text ko dots par kaato. Kitne tukde hone chahiye?",
+        "Har tukde ko pehle text ki tarah dekho, ek ek letter, aur uske baad hi number ki tarah.",
+        "Tukda sahi hai jab usme kam se kam ek character ho, sirf digits hon, aage `0` na ho jab tak wo khud `0` na ho, aur value zyada se zyada 255 ho. Faisla `Number(...)` par mat chhodo: wo khaali text, spaces aur `1e2` bhi maan leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dots par kaato aur har tukde ko 256 allowed texts se, 0 se 255 tak, ek ek karke milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dots par kaato, chaar tukde maango, aur har tukde mein uske characters, pehla digit aur value dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle text mein chaar sahi parts hain. Doosre mein 999, 255 se upar hai. Teesre mein sirf teen parts hain, aur aakhri mein koi number hi nahi."
+            },
+            {
+              "explanation": "Part `01` ke aage ek extra zero hai. Teesre text ke ant mein space hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Sticker ka text chhote boxes ki ek row mein, aur neeche ek check sheet jisme dots ke beech ke har tukde ki ek line hai. Checker ek ek tukde par jaata hai, sheet bharta hai aur ant mein faisla deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "IPv4 address ka part jaanchne ke liye `Number(part)` kaafi kyun nahi hai?",
+        "back": "Wo khaali text, spaces, `1e2`, `+1` aur `0x10` bhi maan leta hai. Pehle characters dekho, phir extra zero, phir value."
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+import express from "express";
+import { today } from "./clock.js";
+import { orders } from "./orders.js";
+
+const app = express();
+
+app.get("/orders", (req, res) => {
+  res.json(orders);
+});
+
+app.get("/orders/today", (req, res) => {
+  const day = today();
+  res.json(orders.filter((o) => o.for === day));
+});
+
+app.get("/orders/pending", (req, res) => {
+  res.json(orders.filter((o) => !o.delivered));
+});
+
+app.get("/orders/:id", (req, res) => {
+  const order = orders.find((o) => o.id === Number(req.params.id));
+  if (order === undefined) return res.status(404).json({ error: "No such order" });
+  res.json(order);
+});
+
+app.listen(process.env.PORT, () => console.log("Annapurna Tiffins is open"));

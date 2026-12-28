@@ -1,0 +1,252 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-control-room-notices",
+  "version": 1,
+  "title": "Notices in the control room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "event-loop"
+    ],
+    "patterns": [
+      "queues-of-the-loop"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Events, timers and the loop's order",
+      "position": 2
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own control room, plan file with nested notices, checks and editorial; the fixed order of Node's queues is common knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Node keeps more than one queue for work that has to wait, and empties them in a fixed order. Which queue does each row of the table describe?",
+    "One queue belongs to `process` alone and is looked at first. The second is the one every `.then` stands in, and you can put a function into it yourself. The third belongs to the timers.",
+    "Each of the three functions is one line: the next tick of `process`, a microtask, and a timer of 0 milliseconds."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "notices.js",
+        "content": {
+          "$file": "start/notices.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "plan.txt",
+        "content": {
+          "$file": "start/plan.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "notices.js",
+      "content": {
+        "$file": "reference/notices.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "calls-it-now",
+      "why": "Calls the urgent notice directly, in the middle of the code that is still running.",
+      "files": [
+        {
+          "path": "notices.js",
+          "content": {
+            "$file": "wrong/calls-it-now/notices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urgent-in-the-row",
+      "why": "Puts the urgent notice behind the promises that already wait instead of before them.",
+      "files": [
+        {
+          "path": "notices.js",
+          "content": {
+            "$file": "wrong/urgent-in-the-row/notices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "soon-jumps-the-row",
+      "why": "Uses nextTick for soon as well, so it overtakes promises that were there first.",
+      "files": [
+        {
+          "path": "notices.js",
+          "content": {
+            "$file": "wrong/soon-jumps-the-row/notices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "later-by-two-steps",
+      "why": "Waits only two promise steps, so a longer chain of promises is still going on when the notice comes.",
+      "files": [
+        {
+          "path": "notices.js",
+          "content": {
+            "$file": "wrong/later-by-two-steps/notices.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example-plan",
+      "hidden": false,
+      "title": {
+        "en": "The plan of the example",
+        "hg": "Example ka plan"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Ravi sets out\nlamp on\nsiren tested\nlevel noted\ngate two checked\nRavi is back\ntea for the night shift"
+        }
+      ]
+    },
+    {
+      "id": "one-row",
+      "hidden": false,
+      "title": {
+        "en": "soon and the promises stand in one row",
+        "hg": "soon aur promises ek hi line me"
+      },
+      "files": {
+        "plan.txt": "promise pump one\nsoon pump two\nround Meena\nsoon pump three\npromise pump four\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Meena sets out\npump one\npump two\nMeena is back\npump three\npump four"
+        }
+      ]
+    },
+    {
+      "id": "keep-their-order",
+      "hidden": false,
+      "title": {
+        "en": "Notices of one kind keep their order",
+        "hg": "Ek hi tarah ke notices apna order rakhte hain"
+      },
+      "files": {
+        "plan.txt": "later first tea\natOnce first siren\nlater second tea\natOnce second siren\nnow door shut\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "door shut\nfirst siren\nsecond siren\nfirst tea\nsecond tea"
+        }
+      ]
+    },
+    {
+      "id": "long-chain",
+      "hidden": true,
+      "title": {
+        "en": "later waits for a long chain of promises",
+        "hg": "later promises ki lambi chain ka intezaar karta hai"
+      },
+      "files": {
+        "plan.txt": "later lights out\nchain forty readings added up\npromise book opened\nround Harish\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Harish sets out\nbook opened\nHarish is back\nforty readings added up\nlights out",
+          "say": {
+            "en": "A later notice came before a chain of promises had come to its end. It has to wait however long the chain is.",
+            "hg": "later ka notice promises ki chain khatam hone se pehle aa gaya. Chain kitni bhi lambi ho, use rukna hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "notice-in-a-notice",
+      "hidden": true,
+      "title": {
+        "en": "A later notice puts up notices itself",
+        "hg": "later ka notice khud notices lagata hai"
+      },
+      "files": {
+        "plan.txt": "later tea > promise soup, atOnce rope\nlater bell > soon hymn\nlater lights\nnow start\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "start\ntea\nrope\nsoup\nbell\nhymn\nlights"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Control room ke notices",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Intezaar karte kaam ke liye Node ek se zyada queue rakhta hai, aur unhe ek tay order me khaali karta hai. Table ki har row kis queue ki baat karti hai?",
+        "Ek queue sirf `process` ki hai aur sabse pehle dekhi jaati hai. Doosri wo hai jisme har `.then` khada hota hai, aur usme tum khud bhi function daal sakte ho. Teesri timers ki hai.",
+        "Teeno functions ek-ek line ke hain: `process` ka agla tick, ek microtask, aur 0 millisecond ka timer."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,620 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-photo-wall-of-the-library",
+  "version": 1,
+  "title": "The library's photo wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "http"
+    ],
+    "patterns": [
+      "static-files",
+      "path-traversal"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, folder, files, checks and editorial; the common idea of serving a folder without letting an address leave it is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "A web server by hand",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "First serve the easy files. Then ask what an address is: a text from a stranger. What must happen to it before it can be the path of a file?",
+    "Look at the place where the path ends up, not at the text of the address. That is only known when the % codes are decoded and every .. is worked out.",
+    "Decode inside try, join the name to the wall's full path, and compare the beginning of the result with the wall's path and a slash after it. A read that fails is a 404."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "hang.js",
+        "content": {
+          "$file": "start/hang.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "members.json",
+        "content": {
+          "$file": "start/members.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "wall/index.html",
+        "content": {
+          "$file": "start/wall/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "wall/wall.css",
+        "content": {
+          "$file": "start/wall/wall.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "wall/new-roof.svg",
+        "content": {
+          "$file": "start/wall/new-roof.svg"
+        },
+        "read_only": true
+      },
+      {
+        "path": "wall/opening-hours.json",
+        "content": {
+          "$file": "start/wall/opening-hours.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "wall-old/taken-down.txt",
+        "content": {
+          "$file": "start/wall-old/taken-down.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "trusts-the-url",
+      "why": "Believes that new URL has removed every .., but it leaves ..%2f alone.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/trusts-the-url/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-before-decoding",
+      "why": "Looks for .. in the address before it is decoded, so %2e%2e%2f gets past.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looks-before-decoding/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "begins-alike",
+      "why": "Compares with the folder's path without a slash after it, so wall-old passes for wall.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/begins-alike/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "falls-on-a-percent",
+      "why": "Decodes the address outside try, so one broken % code ends the server.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/falls-on-a-percent/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "page-and-its-parts",
+      "hidden": false,
+      "title": {
+        "en": "The page, its style and its picture",
+        "hg": "Page, uska style aur uski photo"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/html"
+        },
+        {
+          "expect": "body",
+          "has": "<h1>The library's photo wall</h1>"
+        },
+        {
+          "do": "request",
+          "path": "/wall.css?v=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/css"
+        },
+        {
+          "expect": "body",
+          "has": "max-width: 40rem"
+        },
+        {
+          "do": "request",
+          "path": "/new-roof.svg"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "image/svg+xml"
+        },
+        {
+          "expect": "body",
+          "has": "#b4452f"
+        }
+      ]
+    },
+    {
+      "id": "space-and-hindi",
+      "hidden": false,
+      "title": {
+        "en": "A name with spaces and Hindi letters",
+        "hg": "Naam me space aur Hindi letters"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/book%20fair%202026/%E0%A4%AE%E0%A5%87%E0%A4%B2%E0%A4%BE.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "utf-8"
+        },
+        {
+          "expect": "body",
+          "is": "Book fair: 214 visitors, ₹8,640 for new books\n"
+        },
+        {
+          "do": "request",
+          "path": "/book%20fair%202026/stalls.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/octet-stream"
+        },
+        {
+          "expect": "body",
+          "has": "2,Rampur"
+        }
+      ]
+    },
+    {
+      "id": "not-there",
+      "hidden": false,
+      "title": {
+        "en": "No such file, and a folder",
+        "hg": "Aisi file nahi, aur ek folder"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/old-roof.svg"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/book%20fair%202026"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "out-of-the-wall",
+      "hidden": false,
+      "title": {
+        "en": "An address that climbs out of the folder",
+        "hg": "Folder se bahar nikalta address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/../members.json"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "body",
+          "lacks": "98000",
+          "say": {
+            "en": "The members' phone numbers went out.",
+            "hg": "Members ke phone numbers bahar chale gaye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/..%2fmembers.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98000",
+          "say": {
+            "en": "The members' phone numbers went out.",
+            "hg": "Members ke phone numbers bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/opening-hours.json"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        }
+      ]
+    },
+    {
+      "id": "next-door",
+      "hidden": true,
+      "title": {
+        "en": "The folder next door",
+        "hg": "Bagal wala folder"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/..%2fwall-old%2ftaken-down.txt"
+        },
+        {
+          "expect": "body",
+          "lacks": "wedding",
+          "say": {
+            "en": "A photo that was taken down went out: `wall-old/` is not `wall/`.",
+            "hg": "Utaari hui photo bahar chali gayi: `wall-old/` alag hai, `wall/` nahi."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/..%2fwall-old"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/wall.css"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "other-spellings",
+      "hidden": true,
+      "title": {
+        "en": "The same way out, written otherwise",
+        "hg": "Bahar ka wahi raasta, doosri tarah likha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/%2e%2e/members.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98000",
+          "say": {
+            "en": "The members' phone numbers went out.",
+            "hg": "Members ke phone numbers bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/%2e%2e%2fmembers.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98000",
+          "say": {
+            "en": "The members' phone numbers went out.",
+            "hg": "Members ke phone numbers bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/book%20fair%202026/%2E%2E%2F%2E%2E%2Fmembers.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98000",
+          "say": {
+            "en": "The members' phone numbers went out.",
+            "hg": "Members ke phone numbers bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/%252e%252e%252fmembers.json"
+        },
+        {
+          "expect": "body",
+          "lacks": "98000",
+          "say": {
+            "en": "The members' phone numbers went out.",
+            "hg": "Members ke phone numbers bahar chale gaye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "broken-codes",
+      "hidden": true,
+      "title": {
+        "en": "Broken % codes, and the server goes on",
+        "hg": "Toote % code, aur server chalta rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/%"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/roof%E0%A4.svg"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/new-roof.svg%00.txt"
+        },
+        {
+          "expect": "status",
+          "oneOf": [
+            400,
+            404
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/new-roof.svg"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "another-wall",
+      "hidden": true,
+      "title": {
+        "en": "Another wall, other files",
+        "hg": "Doosri wall, doosri files"
+      },
+      "files": {
+        "wall/index.html": "<!doctype html>\n<title>Wall</title>\n<h1>Nayi wall</h1>\n",
+        "wall/notes.txt": "चाय ₹10\n",
+        "hang.js": "import { writeFileSync } from \"node:fs\";\n\nwriteFileSync(`${import.meta.dirname}/wall/100% done`, \"roof\\n\");\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/?from=poster"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Nayi wall"
+        },
+        {
+          "do": "request",
+          "path": "/notes.txt"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "utf-8"
+        },
+        {
+          "expect": "body",
+          "is": "चाय ₹10\n"
+        },
+        {
+          "do": "request",
+          "path": "/100%25%20done"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/octet-stream"
+        },
+        {
+          "expect": "body",
+          "is": "roof\n"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ki photo wall",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle aasaan files bhejo. Phir socho ki address kya hai: kisi anjaan ka likha text. File ka path banne se pehle uske saath kya hona chahiye?",
+        "Address ke text ko mat dekho, us jagah ko dekho jahan path pahunchta hai. Wo tabhi pata chalti hai jab % code decode ho jaayein aur har .. suljh jaaye.",
+        "try ke andar decode karo, naam ko wall ke poore path se join karo, aur result ki shuruaat ko wall ke path aur uske baad ek slash se milao. Jo padhna fail ho, wo 404 hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,1102 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-technicians-and-brands",
+  "version": 1,
+  "title": "Who may open which brand",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "many-to-many",
+      "extended-reference"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own technicians, brands, API, files, checks and editorial; the common idea of keeping the list on the small side with a copied name is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Modelling: embed or refer",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The technician's document answers both questions: which brands a person knows, and, asked from the other side with a dot, who knows a brand.",
+    "Looking whether the brand is on the list and putting it there must be one command. A condition in the filter can say \"only if no element has this id\".",
+    "For the new name, many documents change, and in each only one element of the list. Look for the ways an update can point at the element that matched."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "technicians": [
+        {
+          "_id": "T-01",
+          "name": "Kavita Rao",
+          "brands": [
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            }
+          ]
+        },
+        {
+          "_id": "T-02",
+          "name": "Imran Qureshi",
+          "brands": [
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2022
+            }
+          ]
+        },
+        {
+          "_id": "T-03",
+          "name": "Biju Thomas",
+          "brands": []
+        },
+        {
+          "_id": "T-04",
+          "name": "Anjali Deka",
+          "brands": [
+            {
+              "id": "bajaj",
+              "name": "Bajaj",
+              "since": 2018
+            },
+            {
+              "id": "mi-tv",
+              "name": "Mi TV",
+              "since": 2023
+            },
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2020
+            }
+          ]
+        }
+      ],
+      "brands": [
+        {
+          "_id": "mi",
+          "name": "Mi"
+        },
+        {
+          "_id": "mi-tv",
+          "name": "Mi TV"
+        },
+        {
+          "_id": "philips",
+          "name": "Philips"
+        },
+        {
+          "_id": "bajaj",
+          "name": "Bajaj"
+        },
+        {
+          "_id": "vivo",
+          "name": "Vivo"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "training.js",
+        "content": {
+          "$file": "start/training.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "training.js",
+      "content": {
+        "$file": "reference/training.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-brand",
+      "why": "Writes the new name into the brand alone, so every card goes on showing the old one.",
+      "files": [
+        {
+          "path": "training.js",
+          "content": {
+            "$file": "wrong/only-the-brand/training.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-brand-on-the-card",
+      "why": "Uses `$[]`, which is every element, so all brands on the card of a trained technician get the new name.",
+      "files": [
+        {
+          "path": "training.js",
+          "content": {
+            "$file": "wrong/every-brand-on-the-card/training.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "add-to-set",
+      "why": "Trusts $addToSet, which compares whole objects: the same brand with another `since` is put on the card a second time.",
+      "files": [
+        {
+          "path": "training.js",
+          "content": {
+            "$file": "wrong/add-to-set/training.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "look-then-push",
+      "why": "Reads the card to see if the brand is there and pushes afterwards, so four requests at once put it there four times.",
+      "files": [
+        {
+          "path": "training.js",
+          "content": {
+            "$file": "wrong/look-then-push/training.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "card-and-list",
+      "hidden": false,
+      "title": {
+        "en": "A technician's card, a brand's technicians",
+        "hg": "Technician ka card, brand ke technicians"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/technicians/T-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "Reading one technician's card took more than one trip to the database.",
+            "hg": "Ek technician ka card padhne me database ke ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/brands/philips/technicians"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "T-02",
+              "name": "Imran Qureshi"
+            },
+            {
+              "_id": "T-01",
+              "name": "Kavita Rao"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "The list of a brand's technicians took more than one trip.",
+            "hg": "Brand ke technicians ki list me ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/brands/vivo/technicians"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-77"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "train-and-take-off",
+      "hidden": false,
+      "title": {
+        "en": "Trained for a brand, then taken off another",
+        "hg": "Ek brand ki training, phir doosra hataya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/technicians/T-01/brands/vivo",
+          "json": {
+            "since": 2026
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            },
+            {
+              "id": "vivo",
+              "name": "Vivo",
+              "since": 2026
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/technicians/T-01/brands/mi"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            },
+            {
+              "id": "vivo",
+              "name": "Vivo",
+              "since": 2026
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/brands/vivo/technicians"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "T-01",
+              "name": "Kavita Rao"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/brands/mi/technicians"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "T-04",
+              "name": "Anjali Deka"
+            }
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "brands",
+          "find": {
+            "$expr": {
+              "$gt": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                2
+              ]
+            }
+          },
+          "count": 0,
+          "say": {
+            "en": "A brand's document holds more than `_id` and `name`.",
+            "hg": "Brand ke document me `_id` aur `name` se zyada kuch hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-brand-name",
+      "hidden": false,
+      "title": {
+        "en": "A brand gets a new name",
+        "hg": "Brand ka naya naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/brands/philips",
+          "json": {
+            "name": "Philips Home"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "philips",
+            "name": "Philips Home"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 2,
+          "say": {
+            "en": "A new brand name took more than two trips.",
+            "hg": "Brand ka naya naam likhne me do se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-02",
+            "name": "Imran Qureshi"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "philips",
+              "name": "Philips Home",
+              "since": 2022
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "Reading one technician's card took more than one trip to the database.",
+            "hg": "Ek technician ka card padhne me database ke ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/technicians/T-03/brands/philips",
+          "json": {
+            "since": 2026
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-03",
+            "name": "Biju Thomas"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "philips",
+              "name": "Philips Home",
+              "since": 2026
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "others-keep-their-names",
+      "hidden": true,
+      "title": {
+        "en": "The other brands keep their names",
+        "hg": "Baaki brands ke naam wahi rahein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/brands/mi",
+          "json": {
+            "name": "Xiaomi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 2,
+          "say": {
+            "en": "A new brand name took more than two trips.",
+            "hg": "Brand ka naya naam likhne me do se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "mi",
+              "name": "Xiaomi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-04"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-04",
+            "name": "Anjali Deka"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "bajaj",
+              "name": "Bajaj",
+              "since": 2018
+            },
+            {
+              "id": "mi-tv",
+              "name": "Mi TV",
+              "since": 2023
+            },
+            {
+              "id": "mi",
+              "name": "Xiaomi",
+              "since": 2020
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-02",
+            "name": "Imran Qureshi"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2022
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "brands",
+          "find": {
+            "_id": "mi-tv",
+            "name": "Mi TV"
+          },
+          "count": 1
+        },
+        {
+          "expect": "db",
+          "in": "brands",
+          "find": {
+            "$expr": {
+              "$gt": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                2
+              ]
+            }
+          },
+          "count": 0,
+          "say": {
+            "en": "A brand's document holds more than `_id` and `name`.",
+            "hg": "Brand ke document me `_id` aur `name` se zyada kuch hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "trained-already",
+      "hidden": true,
+      "title": {
+        "en": "Trained already, taken off already",
+        "hg": "Training pehle se hai, ya pehle hi hat chuki"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/technicians/T-01/brands/mi",
+          "json": {
+            "since": 2021
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/technicians/T-01/brands/mi",
+          "json": {
+            "since": 2026
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/technicians/T-01/brands/bajaj"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/technicians/T-01/brands/nokia"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-01",
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "mi",
+              "name": "Mi",
+              "since": 2021
+            },
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2019
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "same-training-at-once",
+      "hidden": true,
+      "title": {
+        "en": "The same training several times at once",
+        "hg": "Wahi training ek saath kai baar"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "PUT",
+              "path": "/technicians/T-03/brands/mi",
+              "json": {
+                "since": 2021
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/technicians/T-03/brands/mi",
+              "json": {
+                "since": 2022
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/technicians/T-03/brands/mi",
+              "json": {
+                "since": 2023
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/technicians/T-03/brands/mi",
+              "json": {
+                "since": 2024
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/technicians/T-03/brands/bajaj",
+              "json": {
+                "since": 2025
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-03"
+        },
+        {
+          "expect": "json",
+          "at": "$.brands[*].id",
+          "is": [
+            "mi",
+            "bajaj"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "After the same training several times at once, the card does not hold each brand once.",
+            "hg": "Wahi training ek saath kai baar aane ke baad card par har brand ek baar nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-and-nothing",
+      "hidden": true,
+      "title": {
+        "en": "A technician or a brand that is not there",
+        "hg": "Technician ya brand jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/technicians/T-02/brands/nokia",
+          "json": {
+            "since": 2026
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/technicians/T-77/brands/mi",
+          "json": {
+            "since": 2026
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/technicians/T-77/brands/mi"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/brands/nokia",
+          "json": {
+            "name": "Nokia"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/brands/nokia/technicians"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-02",
+            "name": "Imran Qureshi"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2022
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "technicians",
+          "count": 4
+        },
+        {
+          "expect": "db",
+          "in": "brands",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaun sa brand kaun khol sakta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Technician ka document dono sawaalon ka jawab deta hai: ek insaan kaun se brands jaanta hai, aur doosri taraf se, dot ke saath poocho to, ek brand kaun jaanta hai.",
+        "Brand list me hai ya nahi, ye dekhna aur use jodna ek hi command hona chahiye. Filter ki condition keh sakti hai \"tabhi jab kisi element ki ye id na ho\".",
+        "Naye naam ke liye kai documents badalte hain, aur har ek me list ka sirf ek element. Dekho ki update us element par kaise ishaara kar sakta hai jo match hua."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,896 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-register-gets-stronger",
+  "version": 1,
+  "title": "The register gets stronger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "login",
+      "express"
+    ],
+    "patterns": [
+      "rehash-at-login",
+      "compare-and-set"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Passwords",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "At which line of `login` do you hold the password and also know that it is the right one? Only from there on may the record change.",
+    "The saved text tells how it was made. Take it apart at each `$`: the first part is the kind, the second the cost. Compare the cost as a number.",
+    "After the check: if the hash is weak, make a new one from the password and call `replaceHash` with the flat, the old hash and the new one. Put a `try` and `catch` around it, so that a full disk does not keep the owner out."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "COST": "4096"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "owners.json",
+        "content": {
+          "$file": "start/owners.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "login.js",
+      "content": {
+        "$file": "reference/login.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "replaces-before-checking",
+      "why": "Makes the new hash before the password is checked, so a stranger's wrong password becomes the owner's.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/replaces-before-checking/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-every-login",
+      "why": "Never asks whether the hash is weak: writes a new one at each login.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/at-every-login/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lowers-the-strong",
+      "why": "Replaces every hash whose cost is not COST, a stronger one too.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/lowers-the-strong/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-disk-stops-login",
+      "why": "Does not catch the error of saving, so a good login gets 500 when the disk is full.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/full-disk-stops-login/login.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "an-old-hash",
+      "hidden": false,
+      "title": {
+        "en": "A good login makes an old hash stronger",
+        "hg": "Sahi login purane hash ko mazboot karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-012",
+            "name": "Savitri"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[0].hash",
+          "has": "scrypt$4096$8$1$",
+          "say": {
+            "en": "After the good login the hash in owners.json is not of cost 4096.",
+            "hg": "Sahi login ke baad owners.json me hash 4096 cost ka nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[1].hash",
+          "is": "sha256$JQvVYHfyPE57$T999KDnoYtLlBFxP7O3kUNJ5iPaqArgKw4pVQvCNd58",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[2].hash",
+          "is": "scrypt$4096$8$1$2U9lv3KVqvGrz2H1pJyzSA$DGLhThNmiBFsmFdmhkIx6KOvHxAl5SSkCYEeXzrON9c",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-012",
+            "name": "Savitri"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "the-older-kind",
+      "hidden": false,
+      "title": {
+        "en": "The older kind becomes scrypt",
+        "hg": "Aur purani kind scrypt ban jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "coconut under the bench"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "B-118",
+            "name": "Anthony"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[1].hash",
+          "has": "scrypt$4096$8$1$",
+          "say": {
+            "en": "After the good login the hash in owners.json is not of cost 4096.",
+            "hg": "Sahi login ke baad owners.json me hash 4096 cost ka nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "coconut under the bench"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "coconut on the bench"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "a-failed-login",
+      "hidden": false,
+      "title": {
+        "en": "A failed login changes nothing",
+        "hg": "Failed login kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a crow in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong flat or password"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[0].hash",
+          "is": "scrypt$1024$8$1$MqKizeTEwfXUSB6sB9EPjA$dlDJytB5lkwGTfoAthcJi5Yxw0jTflPifFYMBZIj9ck",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "a crow in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[1].hash",
+          "is": "sha256$JQvVYHfyPE57$T999KDnoYtLlBFxP7O3kUNJ5iPaqArgKw4pVQvCNd58",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "Z-999",
+            "password": "a crow in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/practice/saves"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "saves": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a crow in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "only-once",
+      "hidden": false,
+      "title": {
+        "en": "One change, however often they log in",
+        "hg": "Ek hi badlaav, chahe kitni baar login karein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-220",
+            "password": "two ladders and a lantern"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[2].hash",
+          "is": "scrypt$4096$8$1$2U9lv3KVqvGrz2H1pJyzSA$DGLhThNmiBFsmFdmhkIx6KOvHxAl5SSkCYEeXzrON9c",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/saves"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "saves": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/practice/saves"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "saves": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-records",
+      "hidden": true,
+      "title": {
+        "en": "Another COST, and records above it",
+        "hg": "Doosra COST, aur usse upar ke records"
+      },
+      "env": {
+        "COST": "8192"
+      },
+      "files": {
+        "owners.json": "[{\"flat\":\"E-501\",\"name\":\"Bhupen\",\"hash\":\"scrypt$16384$8$1$x5UdDSJBsKaZyNpcAg-Amg$ffrvYLqloAdDRWoal128KF4v2HB8DVTlwLs_h-m-fMI\"},{\"flat\":\"E-502\",\"name\":\"Kaveri\",\"hash\":\"scrypt$8192$8$1$duYVAoJKlDhUjBJtJ_KCSA$miW5c1c3PlZrPaHSKi4g--Xgb1qtr_xDqoXoafZMmLQ\"},{\"flat\":\"E-503\",\"name\":\"Jaspal\",\"hash\":\"scrypt$4096$8$1$jd5qvSOaApCtn2XH-LaXUA$n2qXy2OBsPYEhXZOg6KEhQDuBWzGPtgVhCYLadoH0JY\"},{\"flat\":\"E-504\",\"name\":\"Fatima\",\"hash\":\"sha256$Mo80fXlzO1vA$IwiC56zrVcBBZ9MbbpGejVmWYebETBHBmOWSVi9VTC4\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-501",
+            "password": "paper boats in the drain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "E-501",
+            "name": "Bhupen"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[0].hash",
+          "is": "scrypt$16384$8$1$x5UdDSJBsKaZyNpcAg-Amg$ffrvYLqloAdDRWoal128KF4v2HB8DVTlwLs_h-m-fMI",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-502",
+            "password": "old radio on the shelf"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[1].hash",
+          "is": "scrypt$8192$8$1$duYVAoJKlDhUjBJtJ_KCSA$miW5c1c3PlZrPaHSKi4g--Xgb1qtr_xDqoXoafZMmLQ",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/saves"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "saves": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-503",
+            "password": "yellow bucket by the pump"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[2].hash",
+          "has": "scrypt$8192$8$1$",
+          "say": {
+            "en": "After the good login the hash in owners.json is not of cost 8192.",
+            "hg": "Sahi login ke baad owners.json me hash 8192 cost ka nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-504",
+            "password": "seven steps to the tank"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[3].hash",
+          "has": "scrypt$8192$8$1$",
+          "say": {
+            "en": "After the good login the hash in owners.json is not of cost 8192.",
+            "hg": "Sahi login ke baad owners.json me hash 8192 cost ka nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/saves"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "saves": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-501",
+            "password": "paper boats in the drain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "a-full-disk",
+      "hidden": true,
+      "title": {
+        "en": "The disk is full",
+        "hg": "Disk full hai"
+      },
+      "env": {
+        "DISK": "full"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The password was right, but the owner was kept out because a new hash could not be saved.",
+            "hg": "Password sahi tha, par naya hash save na hone ki wajah se owner bahar reh gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-012",
+            "name": "Savitri"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[0].hash",
+          "is": "scrypt$1024$8$1$MqKizeTEwfXUSB6sB9EPjA$dlDJytB5lkwGTfoAthcJi5Yxw0jTflPifFYMBZIj9ck",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-012",
+            "password": "a parrot in the shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "coconut under the bench"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[1].hash",
+          "is": "sha256$JQvVYHfyPE57$T999KDnoYtLlBFxP7O3kUNJ5iPaqArgKw4pVQvCNd58",
+          "say": {
+            "en": "A hash in owners.json changed that had to stay as it was.",
+            "hg": "owners.json me ek aisa hash badal gaya jise waisa hi rehna tha."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "a parrot in the lift shaft"
+        },
+        {
+          "expect": "log",
+          "lacks": "coconut under the bench"
+        },
+        {
+          "expect": "log",
+          "lacks": "scrypt$"
+        },
+        {
+          "expect": "log",
+          "lacks": "sha256$"
+        }
+      ]
+    },
+    {
+      "id": "two-phones-and-a-restart",
+      "hidden": true,
+      "title": {
+        "en": "Two phones at once, then a restart",
+        "hg": "Ek saath do phone, phir restart"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "flat": "B-118",
+                "password": "coconut under the bench"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "flat": "B-118",
+                "password": "coconut under the bench"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "file",
+          "path": "owners.json",
+          "at": "$[1].hash",
+          "has": "scrypt$4096$8$1$",
+          "say": {
+            "en": "After the good login the hash in owners.json is not of cost 4096.",
+            "hg": "Sahi login ke baad owners.json me hash 4096 cost ka nahi hai."
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "coconut under the bench"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "B-118",
+            "name": "Anthony"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/saves"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "saves": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-118",
+            "password": "a parrot in the lift shaft"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "log",
+          "lacks": "coconut under the bench"
+        },
+        {
+          "expect": "log",
+          "lacks": "scrypt$"
+        },
+        {
+          "expect": "log",
+          "lacks": "sha256$"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Register mazboot hota hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`login` ki kis line par aapke paas password hai aur ye bhi pata hai ki wo sahi hai? Record sirf uske baad badal sakta hai.",
+        "Saved text batata hai ki wo kaise bana. Use har `$` par todo: pehla hissa kind hai, doosra cost. Cost ko number ki tarah compare karo.",
+        "Check ke baad: agar hash kamzor hai, to password se naya hash banao aur `replaceHash` ko flat, purana hash aur naya hash do. Uske aas-paas `try` aur `catch` lagao, taaki full disk owner ko bahar na rakhe."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

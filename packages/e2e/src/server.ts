@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execute, WebRoutedRunner, type CodeRunner } from "@parikshaa/runner";
 import { connect } from "@parikshaa/store";
-import { chromiumPath, webJudge } from "@parikshaa/webjudge";
+import { chromiumPath, localStage, webJudge } from "@parikshaa/webjudge";
 import { appUrl, DATA_KEY, resetDatabase, SECRET } from "./database.js";
 
 /**
@@ -37,7 +37,7 @@ const runner: CodeRunner | undefined =
         const workRoot = join(tmpdir(), "parikshaa-e2e-runs");
         mkdirSync(workRoot, { recursive: true });
         // Code Studio's Submit is judged as in production, in a Chromium of its own, outside the page under test.
-        const judged: CodeRunner = { run: (request) => webJudge(chromiumPath)(request, { workRoot, slot: null }) };
+        const judged: CodeRunner = { run: (request) => webJudge(chromiumPath, () => localStage(workRoot))(request, { workRoot, slot: null }) };
         return new WebRoutedRunner({ run: (request) => execute(request, { workRoot, slot: null }) }, judged);
       })()
     : process.env["E2E_RUNNER"] === "simulated"

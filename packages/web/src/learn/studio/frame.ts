@@ -1,7 +1,7 @@
 import type { Built } from "@parikshaa/studio-kit";
 import type { WebDeed, WebFiles, WebHost, WebLeaving, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
 import { buildPage } from "./build.ts";
-import type { FromFrame, ToFrame } from "./shim.ts";
+import type { Arrival, FromFrame, ToFrame } from "./shim.ts";
 
 /**
  * A preview frame: a learner's page in `sandbox="allow-scripts"`, an origin of its own that is nobody's. It cannot read
@@ -24,6 +24,23 @@ const OPEN_MS = 10_000;
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const text = (v: unknown, most: number): string | null => (typeof v === "string" ? v.slice(0, most) : null);
 
+/** What a page may leave for the next one, of both storages together: characters. */
+const KEPT_MOST = 200_000;
+
+/** What a page says goes with a link. Only ever given back to a page of the same learner's, in the same sandbox. */
+export function readArrival(data: unknown): Arrival {
+  const from = isRecord(data) ? data : {};
+  const at = text(from["at"], 2000) ?? "";
+  let room = KEPT_MOST;
+  const kept = (list: unknown): [string, string][] =>
+    (Array.isArray(list) ? list : []).flatMap((pair: unknown) => {
+      if (!Array.isArray(pair) || typeof pair[0] !== "string" || typeof pair[1] !== "string") return [];
+      room -= pair[0].length + pair[1].length;
+      return room < 0 ? [] : [[pair[0], pair[1]] as [string, string]];
+    });
+  return { at: /^[?#]/.test(at) ? at : "", local: kept(from["local"]), session: kept(from["session"]) };
+}
+
 /** A message of the load `id`, as it is known here; null for anything else. */
 export function readMessage(data: unknown, id: string): FromFrame | null {
   if (!isRecord(data) || data["p"] !== id) return null;
@@ -45,7 +62,7 @@ export function readMessage(data: unknown, id: string): FromFrame | null {
     }
     case "open": {
       const path = text(data["path"], 80);
-      return path === null ? null : { kind: "open", path };
+      return path === null ? null : { kind: "open", path, arrive: readArrival(data["arrive"]) };
     }
     case "left": {
       const to = text(data["to"], 80);
@@ -95,17 +112,21 @@ export function openFrame(options: {
   readonly lines?: Built["lines"];
   readonly modules?: readonly (readonly [string, string])[];
   readonly entry: string;
+  /** What came with the link that opened this page. */
+  readonly arrive?: Arrival | undefined;
   readonly title: string;
   readonly width?: number;
   readonly height?: number;
   /** A check's frame: its script may move the focus. In the live preview it may not until the learner is in it, or an `autofocus` would take them out of the editor. */
   readonly focus?: boolean;
+  /** With `ask`: what answers in the page (core's `webProbeSource`). Without it nothing does. */
+  readonly probe?: string;
   readonly hear?: (message: FromFrame) => void;
   /** The frame has been taken away: it stopped answering. */
   readonly stuck?: () => void;
 }): PreviewFrame {
   const id = crypto.randomUUID();
-  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry, check: options.focus === true }, options.modules);
+  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry, check: options.focus === true, probe: options.probe, arrive: options.arrive }, options.modules);
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("referrerpolicy", "no-referrer");

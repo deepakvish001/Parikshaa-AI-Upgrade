@@ -1,0 +1,1506 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-late-night-login",
+  "version": 1,
+  "title": "Passwords tried at night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "rate-limit",
+      "login-throttle",
+      "signed-cookie"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of a growing delay and of a known device are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Rate limits",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Split the work: who is counted, how long that one has to wait, and only then the password. The first question has two answers: a browser known for this account, or everybody else who tries it.",
+    "The cookie must say for which account it was given, and something random that is this browser's own. Read it only from where cookie-parser puts what it has verified, and compare its account with the one being tried.",
+    "Looking at a password takes a moment, and other tries come in meanwhile. Write the try down as a wrong one, with its wait, before you look. If the password was right, delete the count."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "env": {
+      "COOKIE_SECRET": "clinic-cookie-key-example"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "users.js",
+        "content": {
+          "$file": "start/users.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "login.js",
+      "content": {
+        "$file": "reference/login.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "owner-waits-too",
+      "why": "Has one count for the account, so a stranger's wrong tries keep the owner out.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/owner-waits-too/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-never-waits",
+      "why": "Never makes an unknown email wait, so a stranger learns which emails have an account.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/unknown-never-waits/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-known-cookie",
+      "why": "Believes the signed cookie without asking for which account it was given.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/any-known-cookie/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-after-the-look",
+      "why": "Counts a wrong try only after the password was looked at, so many at one moment all get a look.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/counts-after-the-look/login.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-wrong-then-a-minute",
+      "hidden": false,
+      "title": {
+        "en": "After three wrong ones even the right password waits",
+        "hg": "Teen galat ke baad sahi password bhi rukta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "monsoon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "blue gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "ward seven"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/bench/looked"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 3,
+          "say": {
+            "en": "The password should have been looked at 3 times by now.",
+            "hg": "Ab tak password 3 baar dekha jaana chahiye tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "two cups of chai"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 45
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "15"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 15
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "name": "Asha"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/looked"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 5,
+          "say": {
+            "en": "The password should have been looked at 5 times by now.",
+            "hg": "Ab tak password 5 baar dekha jaana chahiye tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-wait-doubles",
+      "hidden": false,
+      "title": {
+        "en": "The next wrong ones wait 2 and 4 minutes",
+        "hg": "Agle galat par 2 aur 4 minute"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "mango tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "asha asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "clinic"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "monsoon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "blue gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "120"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "ward seven"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "120"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 120
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "mango tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "two cups of chai"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "240"
+        }
+      ]
+    },
+    {
+      "id": "the-owner-gets-in",
+      "hidden": false,
+      "title": {
+        "en": "The owner's browser is known, and not kept out",
+        "hg": "Malik ka browser jaana hua hai, wo bahar nahi rehta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          },
+          "save": {
+            "known": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "known=s%3A"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "SameSite=Lax"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Max-Age=15552000"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "asha asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "clinic"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "monsoon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{known}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Strangers have used up their tries. The owner comes from a browser that has logged in before, and must get in.",
+            "hg": "Ajnabiyon ki koshishein khatam ho gayi. Malik us browser se aata hai jo pehle login kar chuka hai, use andar aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        }
+      ]
+    },
+    {
+      "id": "never-more-than-fifteen",
+      "hidden": true,
+      "title": {
+        "en": "The wait stops growing at 15 minutes, and a right login clears it",
+        "hg": "Wait 15 minute par rukta hai, aur sahi login use mita deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "blue gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "ward seven"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "mango tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "asha asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 120
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "clinic"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 240
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "monsoon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "480"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 480
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "blue gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "ward seven"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "900"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 900
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "mango tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 899.5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 0.5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "asha asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "clinic"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "an-email-nobody-has",
+      "hidden": true,
+      "title": {
+        "en": "An unknown email is answered just as a known one",
+        "hg": "Anjaan email ko wahi jawab milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nobody@mail.example",
+            "password": "monsoon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nobody@mail.example",
+            "password": "blue gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nobody@mail.example",
+            "password": "ward seven"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nobody@mail.example",
+            "password": "mango tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nobody@mail.example",
+            "password": "asha asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nobody@mail.example",
+            "password": "clinic"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "120"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "somebody-elses-cookie",
+      "hidden": true,
+      "title": {
+        "en": "Another account's cookie, or a made-up one, is a stranger's",
+        "hg": "Doosre account ki cookie, ya banayi hui, ajnabi ki hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "two cups of chai"
+          },
+          "save": {
+            "bilal": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "monsoon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{bilal}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "blue gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "known=asha@mail.example"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "ward seven"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{bilal}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "This cookie was given for Bilal's account. For Asha's it says nothing.",
+            "hg": "Ye cookie Bilal ke account ke liye mili thi. Asha ke account ke liye iska koi matlab nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "known=asha@mail.example"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "known=s%3Aasha%40mail.example.made-up"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{bilal}}"
+          },
+          "json": {
+            "email": "bilal@mail.example",
+            "password": "two cups of chai"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "each-browser-its-own-count",
+      "hidden": true,
+      "title": {
+        "en": "Each known browser has a count of its own",
+        "hg": "Har jaane hue browser ki apni ginti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          },
+          "save": {
+            "desk": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{phone}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "mango tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{phone}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "asha asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{phone}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "clinic"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{phone}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{desk}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "cookie": "{{phone}}"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "many-at-one-moment",
+      "hidden": true,
+      "title": {
+        "en": "Nine tries at one moment get three looks",
+        "hg": "Ek hi pal ki nau koshishon ko teen hi mauke"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": " ASHA@mail.example",
+                "password": "monsoon"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": "asha@mail.example",
+                "password": "blue gate"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": "Asha@Mail.example",
+                "password": "ward seven"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": "asha@mail.example",
+                "password": "mango tree"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": "Asha@Mail.example",
+                "password": "asha asha"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": "asha@mail.example",
+                "password": "clinic"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": " ASHA@mail.example",
+                "password": "monsoon"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": "asha@mail.example",
+                "password": "blue gate"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "json": {
+                "email": "Asha@Mail.example",
+                "password": "ward seven"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "times": 6
+        },
+        {
+          "do": "request",
+          "path": "/bench/looked"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 3,
+          "say": {
+            "en": "The password should have been looked at 3 times by now.",
+            "hg": "Ab tak password 3 baar dekha jaana chahiye tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-two-counters-one-gate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ko password ke tukke",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kaam ko baanto: kise gina ja raha hai, use kitna rukna hai, aur uske baad hi password. Pehle sawaal ke do jawab hain: is account ke liye jaana hua browser, ya is account par koshish karne wale baaki sab.",
+        "Cookie ko batana hai ki wo kis account ke liye mili thi, aur kuch random bhi ho jo sirf is browser ka ho. Use wahin se padho jahan cookie-parser jaanchi hui cookies rakhta hai, aur uske account ko us account se milao jis par koshish ho rahi hai.",
+        "Password dekhne me ek pal lagta hai, aur tab tak doosri koshishein aa jaati hain. Dekhne se pehle hi is koshish ko galat maankar likh lo, uske wait ke saath. Password sahi nikle to ginti hata do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

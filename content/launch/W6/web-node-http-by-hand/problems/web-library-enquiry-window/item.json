@@ -1,0 +1,547 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-library-enquiry-window",
+  "version": 1,
+  "title": "The library's enquiry window",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "http"
+    ],
+    "patterns": [
+      "request-line",
+      "query-parameters"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, books, addresses, checks and editorial; the common idea of a small server that looks at a request's method and address is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "A web server by hand",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the address apart first, on the function's first line. Then ask your questions one after another, and leave the function with each answer.",
+    "Ask about the address before the method. For the shelf there are three cases, not two: it is not there, it is there and empty, it has a name.",
+    "searchParams.get gives null when the shelf is missing and \"\" when it is empty, so compare with each of them by ===. It has already turned + and % codes into letters: compare its value with book.shelf as it is."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "cuts-by-hand",
+      "why": "Cuts the shelf out of the address by hand, so a + that stands for a space stays a +.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cuts-by-hand/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-shows-all",
+      "why": "Asks `if (!shelf)`, so an empty shelf counts as no shelf and all books come.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-shows-all/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "method-first",
+      "why": "Looks at the method before the address, so a POST to an address that nobody has gets 405.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/method-first/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-in-capitals",
+      "why": "Reads req.headers[\"X-Card\"], but Node keeps every header's name in small letters.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/header-in-capitals/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-shelf",
+      "hidden": false,
+      "title": {
+        "en": "The books of one shelf",
+        "hg": "Ek shelf ki kitaabein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?shelf=Science"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "code": "S-40",
+              "title": "Stars over Ladakh",
+              "shelf": "Science"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?shelf=Gardening"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "all-books",
+      "hidden": false,
+      "title": {
+        "en": "Without a shelf all books come",
+        "hg": "Shelf na ho to saari kitaabein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "code": "K-12",
+              "title": "Raja and the Clay Horse",
+              "shelf": "Children 5+"
+            },
+            {
+              "code": "N-03",
+              "title": "Monsoon on Platform 2",
+              "shelf": "New arrivals"
+            },
+            {
+              "code": "N-07",
+              "title": "The Well at Devgaon",
+              "shelf": "New arrivals"
+            },
+            {
+              "code": "H-21",
+              "title": "नदी की आवाज़",
+              "shelf": "कविता"
+            },
+            {
+              "code": "S-40",
+              "title": "Stars over Ladakh",
+              "shelf": "Science"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-card",
+      "hidden": false,
+      "title": {
+        "en": "The card number from the header",
+        "hg": "Header se card ka number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/card",
+          "headers": {
+            "X-Card": "R-117"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "card": "R-117"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/card"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "card": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-here",
+      "hidden": false,
+      "title": {
+        "en": "An address that nobody has",
+        "hg": "Address jo kisi ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/magazines"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "only-get",
+      "hidden": false,
+      "title": {
+        "en": "Another method on a known address",
+        "hg": "Sahi address par doosra method"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "code": "Z-1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 405
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "is": "GET"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/card"
+        },
+        {
+          "expect": "status",
+          "is": 405
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "is": "GET"
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "names-with-signs",
+      "hidden": true,
+      "title": {
+        "en": "Shelves with a space, a + and Hindi letters",
+        "hg": "Shelf jisme space, + ya Hindi letters hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?shelf=New+arrivals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].code",
+          "is": [
+            "N-03",
+            "N-07"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?shelf=New%20arrivals"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].code",
+          "is": [
+            "N-03",
+            "N-07"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?shelf=Children+5%2B"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].code",
+          "is": [
+            "K-12"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?shelf=%E0%A4%95%E0%A4%B5%E0%A4%BF%E0%A4%A4%E0%A4%BE"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "code": "H-21",
+              "title": "नदी की आवाज़",
+              "shelf": "कविता"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty-shelf",
+      "hidden": true,
+      "title": {
+        "en": "A shelf without a name",
+        "hg": "Shelf ka naam khaali"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?shelf="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?from=app"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 5
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "nobody-and-other-books",
+      "hidden": true,
+      "title": {
+        "en": "A wrong address stays wrong for every method",
+        "hg": "Galat address har method ke liye galat hai"
+      },
+      "files": {
+        "books.js": "export const books = [\n  { code: \"L-01\", title: \"Letters from Kochi\", shelf: \"Travel\" },\n  { code: \"L-02\", title: \"Know Your Panchayat\", shelf: \"Law\" },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/magazines",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/books/new"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/books?floor=1&shelf=Law"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "code": "L-02",
+              "title": "Know Your Panchayat",
+              "shelf": "Law"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ki enquiry window",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Sabse pehle, function ki pehli line me, address ko hisson me baanto. Phir ek-ek karke sawaal poocho, aur har jawab ke saath function se bahar niklo.",
+        "Method se pehle address ke baare me poocho. Shelf ke do nahi, teen case hain: wo hai hi nahi, wo hai par khaali hai, uska naam hai.",
+        "Shelf na ho to searchParams.get null deta hai, khaali ho to \"\", isliye dono se alag-alag === karke compare karo. + aur % wale code wo pehle hi letters bana chuka hai: uski value ko seedha book.shelf se compare karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

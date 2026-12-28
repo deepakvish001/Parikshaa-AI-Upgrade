@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-three-camp-boards",
+  "version": 1,
+  "title": "Printed, pinned up, or called out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "caching"
+    ],
+    "patterns": [
+      "static-and-dynamic",
+      "revalidate-seconds",
+      "force-dynamic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Caching and revalidation",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/queue/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/queue/page.tsx",
+        "content": {
+          "$file": "start/app/queue/page.tsx"
+        }
+      },
+      {
+        "path": "app/rules/page.tsx",
+        "content": {
+          "$file": "start/app/rules/page.tsx"
+        }
+      },
+      {
+        "path": "app/camps/page.tsx",
+        "content": {
+          "$file": "start/app/camps/page.tsx"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/camp.ts",
+        "content": {
+          "$file": "start/lib/camp.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/reads/route.ts",
+        "content": {
+          "$file": "start/app/api/reads/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/queue/route.ts",
+        "content": {
+          "$file": "start/app/api/queue/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/queue/page.tsx",
+      "content": {
+        "$file": "reference/app/queue/page.tsx"
+      }
+    },
+    {
+      "path": "app/rules/page.tsx",
+      "content": {
+        "$file": "reference/app/rules/page.tsx"
+      }
+    },
+    {
+      "path": "app/camps/page.tsx",
+      "content": {
+        "$file": "reference/app/camps/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "queue-from-the-build",
+      "why": "Nothing on the queue's page asks for a visitor, so it is drawn once, when the site is built.",
+      "files": [
+        {
+          "path": "app/queue/page.tsx",
+          "content": {
+            "$file": "wrong/queue-from-the-build/app/queue/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "queue-each-second",
+      "why": "A page that is good for one second is still a kept page: people who come close together all see one number, and the first of them an old one.",
+      "files": [
+        {
+          "path": "app/queue/page.tsx",
+          "content": {
+            "$file": "wrong/queue-each-second/app/queue/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camps-never-again",
+      "why": "The camps are drawn when the site is built and never looked at again.",
+      "files": [
+        {
+          "path": "app/camps/page.tsx",
+          "content": {
+            "$file": "wrong/camps-never-again/app/camps/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rules-for-each-visit",
+      "why": "The rules never change, and still they are read again for every visitor.",
+      "files": [
+        {
+          "path": "app/rules/page.tsx",
+          "content": {
+            "$file": "wrong/rules-for-each-visit/app/rules/page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "queue",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The queue is counted for each visit",
+        "hg": "Queue har visit par gini jaati hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/queue"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "3 people are waiting"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/queue"
+        },
+        {
+          "do": "open",
+          "path": "/queue"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "4 people are waiting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "The rules are ready before the first visitor comes",
+        "hg": "Pehle visitor ke aane se pehle rules taiyaar hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/rules"
+        },
+        {
+          "expect": "body",
+          "has": "Bring a photo card."
+        },
+        {
+          "do": "request",
+          "path": "/rules"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.rules",
+          "is": 0,
+          "say": {
+            "en": "The rules should have been read 0 time(s) since the site was started.",
+            "hg": "Site shuru hone ke baad rules 0 baar padha jaana chahiye tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "camps",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The camps are kept for an hour",
+        "hg": "Camps ek ghante tak rakhe jaate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/camps"
+        },
+        {
+          "expect": "body",
+          "has": "Alibag, 17 January"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "s-maxage=3600",
+          "say": {
+            "en": "The answer of /camps should say s-maxage=3600: good for an hour.",
+            "hg": "/camps ke jawab me s-maxage=3600 hona chahiye: ek ghante tak chalega."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.camps",
+          "is": 0,
+          "say": {
+            "en": "The camps should have been read 0 time(s) since the site was started.",
+            "hg": "Site shuru hone ke baad camps 0 baar padha jaana chahiye tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Three visitors close together, and each is counted anew",
+        "hg": "Teen visitors ek ke turant baad ek, har ek ke liye nayi ginti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.queue",
+          "is": 0,
+          "say": {
+            "en": "The queue should have been read 0 time(s) since the site was started.",
+            "hg": "Site shuru hone ke baad queue 0 baar padha jaana chahiye tha."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/queue"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/queue"
+        },
+        {
+          "do": "open",
+          "path": "/queue"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "4 people are waiting"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/queue"
+        },
+        {
+          "do": "open",
+          "path": "/queue"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "5 people are waiting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "hidden": false,
+      "title": {
+        "en": "From the home page by the links",
+        "hg": "Home page se links ke raaste"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Before you come"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 3
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Before you come"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/camps"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Nashik, 10 January",
+            "Alibag, 17 January",
+            "Satara, 24 January"
+          ]
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Camps this month"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/queue"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Waiting now"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "For each page ask: may two visitors see the same answer, and for how long?",
+    "One page says today that it wants to be drawn for each visit, though it never changes. Another needs that line and does not have it.",
+    "A page can export a number of seconds, too. Until they are over, everybody gets the kept page."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhapa hua, chipkaya hua, ya pukara hua",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har page ke liye poochho: kya do visitors ko wahi jawab dikh sakta hai, aur kitni der tak?",
+        "Ek page aaj kehta hai ki use har visit par banna hai, jabki wo kabhi nahi badalta. Doosre ko wahi line chahiye aur uske paas nahi hai.",
+        "Page seconds ka ek number bhi export kar sakta hai. Jab tak wo poore na hon, sabko rakha hua page milta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

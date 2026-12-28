@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to go back to, as it is called in the store
+        required: true
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+env:
+  VERSION: ${{ inputs.version || github.sha }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code and the scripts
+        uses: actions/checkout@v7
+      - name: Remember what runs now
+        id: before
+        run: echo "version=$(./ops/running.sh)" >> "$GITHUB_OUTPUT"
+      - name: Build the image
+        if: github.event_name == 'push'
+        run: ./ops/build.sh "$VERSION"
+      - name: Start it
+        run: ./ops/start.sh "$VERSION"
+      - name: Ask whether it is ready
+        run: ./ops/ready.sh
+      - name: Put the old version back
+        if: failure()
+        run: ./ops/start.sh "${{ steps.before.outputs.version }}"

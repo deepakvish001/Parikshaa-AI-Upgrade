@@ -1,0 +1,634 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-exam-guides-under-budget",
+  "version": 1,
+  "title": "Exam guides under a budget",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "filtering",
+      "pagination"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, data, checks and editorial; the common idea of filtering, sorting and paging one list is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Lists: filter, sort, pages",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do one thing to the list at a time, and ask at each step what the next one needs: a page needs the sorted list, sorting needs what was found.",
+    "Everything in an address is text, and a filter that was not sent is `undefined`. Which other values would `if (maxPrice)` or `if (inStock)` treat wrongly?",
+    "Begin with all guides and make the list smaller once for each filter that was sent. Then sort the whole result, take its length for the total, and cut the page last."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "guides.js",
+        "content": {
+          "$file": "start/guides.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "order.js",
+        "content": {
+          "$file": "start/order.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zero-is-no-budget",
+      "why": "Asks whether the price is truthy: a budget of `0` counts as not sent, and the student sees every guide.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-is-no-budget/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "false-is-a-yes",
+      "why": "Takes `inStock` for a yes or no, but it is the text `false`, which is truthy: only guides in stock come.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/false-is-a-yes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorts-one-page",
+      "why": "Cuts first and sorts the page afterwards: each page looks sorted, yet the dearest guide is not on the first.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sorts-one-page/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "either-end-of-the-price",
+      "why": "Joins the two price filters with `else if`: when both are sent, the upper end is forgotten.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/either-end-of-the-price/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "dearest-maths-first",
+      "hidden": false,
+      "title": {
+        "en": "Maths up to 150, the dearest first",
+        "hg": "150 tak ki maths, sabse mehngi pehle"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/guides?subject=Maths&maxPrice=150&sort=-price&limit=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": 9,
+                "title": "Geometry Made Plain",
+                "subject": "Maths",
+                "price": 150,
+                "copies": 2
+              },
+              {
+                "id": 3,
+                "title": "Fast Sums for Clerks",
+                "subject": "Maths",
+                "price": 120,
+                "copies": 2
+              }
+            ],
+            "page": 1,
+            "limit": 2,
+            "total": 5,
+            "pages": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?subject=Maths&maxPrice=150&sort=-price&limit=2&page=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            2
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 3,
+            "limit": 2,
+            "total": 5,
+            "pages": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-sent",
+      "hidden": false,
+      "title": {
+        "en": "Nothing sent: the first five as they lie",
+        "hg": "Kuch nahi bheja: pehli paanch jaise rakhi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/guides"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            8,
+            1,
+            6,
+            10
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 5,
+            "total": 10,
+            "pages": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?page=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            2,
+            7,
+            4,
+            9,
+            5
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 2,
+            "limit": 5,
+            "total": 10,
+            "pages": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "left-or-sold-out",
+      "hidden": false,
+      "title": {
+        "en": "Copies left, or sold out",
+        "hg": "Copies bachi hain, ya sab bik gayi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/guides?inStock=true&subject=Maths"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            10,
+            2,
+            7,
+            9
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 5,
+            "total": 5,
+            "pages": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?inStock=false"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            8,
+            4,
+            5
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 5,
+            "total": 3,
+            "pages": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "between-two-prices",
+      "hidden": false,
+      "title": {
+        "en": "Between two prices, both ends count",
+        "hg": "Do prices ke beech, dono sire shaamil"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/guides?minPrice=80&maxPrice=120"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            8,
+            7,
+            4
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 5,
+            "total": 4,
+            "pages": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?subject=Biology"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": []
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 5,
+            "total": 0,
+            "pages": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-money-at-all",
+      "hidden": true,
+      "title": {
+        "en": "A budget of 0",
+        "hg": "0 ka budget"
+      },
+      "files": {
+        "guides.js": "export const guides = [\n  { id: 31, title: \"Rivers and Rainfall\", subject: \"Geography\", price: 45, copies: 0 },\n  { id: 12, title: \"Map Work, Left by a Student\", subject: \"Geography\", price: 0, copies: 1 },\n  { id: 25, title: \"Dates to Remember\", subject: \"History\", price: 0, copies: 0 },\n  { id: 18, title: \"Who Ruled Where\", subject: \"History\", price: 130, copies: 2 },\n  { id: 40, title: \"Soils of India\", subject: \"Geography\", price: 90, copies: 6 },\n  { id: 16, title: \"Winds in Ten Drawings\", subject: \"Geography\", price: 45, copies: 3 },\n  { id: 22, title: \"Rocks for Beginners\", subject: \"Geography\", price: 210, copies: 1 },\n  { id: 37, title: \"Freedom in Forty Letters\", subject: \"History\", price: 70, copies: 1 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/guides?maxPrice=0"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            12,
+            25
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 5,
+            "total": 2,
+            "pages": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?maxPrice=0&inStock=true"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            12
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 5,
+            "total": 1,
+            "pages": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?minPrice=0&limit=20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            31,
+            12,
+            25,
+            18,
+            40,
+            16,
+            22,
+            37
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 20,
+            "total": 8,
+            "pages": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Every filter together, on several pages",
+        "hg": "Saare filters ek saath, kai pages par"
+      },
+      "files": {
+        "guides.js": "export const guides = [\n  { id: 31, title: \"Rivers and Rainfall\", subject: \"Geography\", price: 45, copies: 0 },\n  { id: 12, title: \"Map Work, Left by a Student\", subject: \"Geography\", price: 0, copies: 1 },\n  { id: 25, title: \"Dates to Remember\", subject: \"History\", price: 0, copies: 0 },\n  { id: 18, title: \"Who Ruled Where\", subject: \"History\", price: 130, copies: 2 },\n  { id: 40, title: \"Soils of India\", subject: \"Geography\", price: 90, copies: 6 },\n  { id: 16, title: \"Winds in Ten Drawings\", subject: \"Geography\", price: 45, copies: 3 },\n  { id: 22, title: \"Rocks for Beginners\", subject: \"Geography\", price: 210, copies: 1 },\n  { id: 37, title: \"Freedom in Forty Letters\", subject: \"History\", price: 70, copies: 1 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/guides?limit=1&page=2&sort=price&inStock=true&maxPrice=210&minPrice=45&subject=Geography"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            40
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 2,
+            "limit": 1,
+            "total": 3,
+            "pages": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?limit=1&page=1&sort=-price&inStock=true&maxPrice=210&minPrice=45&subject=Geography"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            22
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 1,
+            "total": 3,
+            "pages": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?limit=1&page=4&sort=price&inStock=true&maxPrice=210&minPrice=45&subject=Geography"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": []
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 4,
+            "limit": 1,
+            "total": 3,
+            "pages": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?minPrice=100&maxPrice=50"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": []
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 5,
+            "total": 0,
+            "pages": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/guides?sort=price&limit=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            12,
+            25,
+            16
+          ]
+        },
+        {
+          "expect": "json",
+          "has": {
+            "page": 1,
+            "limit": 3,
+            "total": 8,
+            "pages": 3
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Budget ke andar exam guides",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "List ke saath ek baar me ek hi kaam karo, aur har kadam par poocho ki agle ko kya chahiye: page ko sorted list chahiye, sorting ko wo jo mila.",
+        "Address me sab kuch text hai, aur jo filter nahi bheja wo `undefined` hai. `if (maxPrice)` ya `if (inStock)` aur kin values ke saath galat karega?",
+        "Saari guides se shuru karo aur har bheje gaye filter ke liye list ko ek baar chhota karo. Phir poora result sort karo, total ke liye uski lambai lo, aur page sabse aakhir me kaato."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

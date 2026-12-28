@@ -601,6 +601,35 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
   ],
   "web": [
     {
+      "folder": "W10",
+      "slug": "web-w10",
+      "prefix": "web-",
+      "title": "How the internet works",
+      "title_hg": "Internet kaise chalta hai",
+      "chapters": [
+        {
+          "title": "Addresses",
+          "title_hg": "Address aur URL"
+        },
+        {
+          "title": "Names and packets",
+          "title_hg": "Naam aur packets"
+        },
+        {
+          "title": "HTTP requests and responses",
+          "title_hg": "HTTP request aur response"
+        },
+        {
+          "title": "Cookies, login and trust",
+          "title_hg": "Cookies, login aur bharosa"
+        },
+        {
+          "title": "Fast pages",
+          "title_hg": "Tez pages"
+        }
+      ]
+    },
+    {
       "folder": "W0",
       "slug": "web-w0",
       "prefix": "web-",

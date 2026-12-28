@@ -1,0 +1,556 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-saved-stalls",
+  "version": 1,
+  "title": "Stalls to come back to",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react"
+    ],
+    "patterns": [
+      "hydration",
+      "browser-storage"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Server and client components",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/stall-saver.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "components/stall-saver.tsx",
+        "content": {
+          "$file": "start/components/stall-saver.tsx"
+        }
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/stalls.ts",
+        "content": {
+          "$file": "start/lib/stalls.ts"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "components/stall-saver.tsx",
+      "content": {
+        "$file": "reference/components/stall-saver.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "storage-in-start",
+      "why": "Reads localStorage in the start value of the state, which the server runs too: the build stops while it draws the page.",
+      "files": [
+        {
+          "path": "components/stall-saver.tsx",
+          "content": {
+            "$file": "wrong/storage-in-start/components/stall-saver.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "window-guard",
+      "why": "Asks typeof window in the start value, so on a later visit the browser's first drawing differs from the server's: a hydration error.",
+      "files": [
+        {
+          "path": "components/stall-saver.tsx",
+          "content": {
+            "$file": "wrong/window-guard/components/stall-saver.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empties-first",
+      "why": "An effect writes the still empty list before the saved one is read, so each visit wipes the store.",
+      "files": [
+        {
+          "path": "components/stall-saver.tsx",
+          "content": {
+            "$file": "wrong/empties-first/components/stall-saver.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unsave-forgotten",
+      "why": "Writes to the store only when a stall is saved, so one that was let go comes back.",
+      "files": [
+        {
+          "path": "components/stall-saver.tsx",
+          "content": {
+            "$file": "wrong/unsave-forgotten/components/stall-saver.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "press",
+      "hidden": false,
+      "title": {
+        "en": "A press saves a stall and counts it",
+        "hg": "Press se stall save hota hai aur gina jaata hai"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 0"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 11"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 11"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 11"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 4"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 1"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "still-saved",
+      "hidden": false,
+      "title": {
+        "en": "Saved stalls are there when the page opens again",
+        "hg": "Page dobara khulne par saved stalls wahin hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 4"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 42"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 2"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 2"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 4"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 42"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 11"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "first-html",
+      "hidden": false,
+      "title": {
+        "en": "The server's HTML shows the stalls, none saved",
+        "hg": "Server ke HTML me stalls hain, koi saved nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Bengal Loom"
+        },
+        {
+          "expect": "body",
+          "has": "aria-pressed=\"false\""
+        },
+        {
+          "expect": "body",
+          "lacks": "aria-pressed=\"true\""
+        }
+      ]
+    },
+    {
+      "id": "no-error-later",
+      "hidden": true,
+      "title": {
+        "en": "A later visit throws no error",
+        "hg": "Baad ki visit par koi error nahi aata"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 23"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 1"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 23"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "noErrors",
+          "say": {
+            "en": "Opened again with a saved stall, the page throws an error. Is the browser's first drawing the same as the server's?",
+            "hg": "Ek saved stall ke saath dobara kholne par page error deta hai. Kya browser ka pehla roop server jaisa hi hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "let-go",
+      "hidden": true,
+      "title": {
+        "en": "A stall that was let go stays let go",
+        "hg": "Hataya hua stall hata hi rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 4"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 23"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 4"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 1"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 1"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 23"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 4"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 23"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 0"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 0"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 23"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "three-visits",
+      "hidden": true,
+      "title": {
+        "en": "Older stalls stay through several visits",
+        "hg": "Purane stalls kai visits tak bane rehte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 42"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 42"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 42"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save stall 11"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 2"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Saved: 2"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 11"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Save stall 42"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "source",
+          "file": "components/stall-saver.tsx",
+          "has": "localStorage"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Your component runs on the server first. What does it know there about the saved stalls?",
+    "Begin with an empty list everywhere. Read the store at a moment that comes only in the browser, after the first drawing.",
+    "Read localStorage in a useEffect that runs once and put the list into the state. Write the new list in toggle, for saving and for letting go."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why not read `localStorage` in the start value of `useState` in a client component?",
+    "back": "The server draws the component too and has no `localStorage`. With a `typeof window` guard the two first drawings differ: a hydration error. Read it in an effect."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Jin stalls par wapas aana hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Tumhara component pehle server par chalta hai. Wahan use saved stalls ke baare me kya pata hai?",
+        "Har jagah khaali list se shuru karo. Store ko us waqt padho jo sirf browser me aata hai, pehle roop ke baad.",
+        "Ek baar chalne wale useEffect me localStorage padho aur list state me rakho. Nayi list toggle me likho, save karne par bhi aur hatane par bhi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Client component me `useState` ki shuruaati value me `localStorage` kyon nahi padhte?",
+        "back": "Component ko server bhi banata hai, aur uske paas `localStorage` nahi hai. `typeof window` guard se dono pehle roop alag ho jaate hain: hydration error. Use effect me padho."
+      }
+    }
+  }
+}
