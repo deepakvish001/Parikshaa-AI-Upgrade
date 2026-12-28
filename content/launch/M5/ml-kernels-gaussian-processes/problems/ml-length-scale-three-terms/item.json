@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-length-scale-three-terms",
+  "version": 1,
+  "title": "How far does one hour's weather reach?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gaussian-processes",
+      "model-selection"
+    ],
+    "patterns": [
+      "marginal-likelihood",
+      "cholesky-log-determinant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is choosing a kernel's length scale by the log marginal likelihood.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Kernels and Gaussian processes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case has four lines: `n`, `g`, `s` and `v`; then the `n` hours; the `n` readings; and the `g` length scales.",
+  "output_format": "For every case: one line with the chosen length scale, then `g` lines with the three terms and their total. All numbers have 8 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 400, 1 ≤ g ≤ 12`\n- `0 ≤ hour ≤ 1000, -100 ≤ y ≤ 100`\n- `0.1 ≤ s ≤ 100, 0.01 ≤ v ≤ 100`\n- `0.1 ≤ length scale ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "length",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reading and one length scale.",
+    "ties": "Totals closer than 0.000000001 are equal; the smallest length scale wins. No other totals come close to each other at the top.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-logarithm-of-a-lost-determinant.py"
+      },
+      "expect": "FAIL",
+      "why": "Forms the determinant first; with hundreds of readings it becomes 0 or infinity and its logarithm is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-fit-only.py"
+      },
+      "expect": "WA",
+      "why": "Chooses by the first term alone, so the penalty for a covariance that allows everything never counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-of-the-logarithm.py"
+      },
+      "expect": "WA",
+      "why": "Takes the sum of the logarithms of the triangle's diagonal as the whole log determinant and halves it once more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-in-the-list-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first of the equal totals in the list and not the smallest length scale."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 3 1\n7\n2\n5 0.5\n",
+          "expected": "0.50000000\n-0.50000000 -0.69314718 -0.91893853 -2.11208571\n-0.50000000 -0.69314718 -0.91893853 -2.11208571\n",
+          "explanation": "With one reading the length scale does nothing: C is 3 + 1 = 4 for both. The terms are -4/8, -log(4)/2 and -log(2 pi)/2. The totals are equal, so the smaller length scale 0.5 wins, though it comes second."
+        },
+        {
+          "input": "1\n3 3 4 0.5\n0 1 2\n2 2.2 1.9\n0.2 2 50\n",
+          "expected": "50.00000000\n-1.38332702 -2.25611610 -2.75681560 -6.39625871\n-0.57520725 -1.28067476 -2.75681560 -4.61269761\n-0.54276520 -0.57277791 -2.75681560 -3.87235872\n",
+          "explanation": "The three readings are nearly equal, so a short length scale, which calls them unrelated, is unlikely. The longest one has the best total: a slow change explains them with the least freedom."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n0\n1\n",
+          "note": "one reading, one length scale"
+        },
+        {
+          "input": "1\n2 1 2 0.5\n1 3\n1 -1\n2\n",
+          "note": "two readings, one length scale"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 100 100\n0 1000\n-100 100\n1000 0.1\n",
+          "note": "the largest values and both ends of the length scales"
+        },
+        {
+          "input": "1\n3 2 0.1 0.01\n0 0.1 0.2\n0.1 0.2 0.1\n0.1 1\n",
+          "note": "the smallest variances"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 5 0.5\n6 6 6 6\n1 1.2 0.7 1.1\n20 3 8\n",
+          "note": "all readings at the same hour: every length scale is equal"
+        },
+        {
+          "input": "1\n4 3 6 0.3\n0 2 5 6\n0 0 0 0\n1 30 4\n",
+          "note": "all readings are 0: only the penalty decides"
+        },
+        {
+          "input": "1\n5 3 4 0.2\n0 1 2 3 4\n3 -3 3 -3 3\n10 0.4 3\n",
+          "note": "readings that jump: the shortest length scale fits best"
+        },
+        {
+          "input": "1\n5 3 3 0.4\n0 2 4 6 8\n0.3 0.5 0.4 0.2 0.1\n0.5 5 40\n",
+          "note": "the best fit term does not have the best total"
+        },
+        {
+          "input": "1\n5 4 9 1\n12 0 7 3 20\n2 -1.5 3 0.4 -2\n60 10 4 0.5\n",
+          "note": "hours not in order, length scales falling"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          6,
+          6,
+          "same"
+        ],
+        [
+          13,
+          30,
+          9,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          7,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          12,
+          "full"
+        ],
+        [
+          22,
+          5,
+          200,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          400,
+          10,
+          "sink"
+        ],
+        [
+          32,
+          1,
+          400,
+          10,
+          "swell"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "With 400 readings, how big or small can the determinant of a 400 by 400 matrix be? Can a float hold it?",
+    "Never form the determinant. Only its logarithm is needed, and a product inside a logarithm becomes a sum.",
+    "Write `C` as a lower triangle times its transpose. The logarithm of the determinant is twice the sum of the logarithms of the triangle's diagonal, and one solve with that triangle gives the first term as a sum of squares."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g n^3)",
+      "space": "O(n^2)",
+      "summary": "Add the readings one at a time by plain elimination; every pivot gives one logarithm and one squared surprise."
+    },
+    {
+      "name": "optimal",
+      "time": "O(g n^3)",
+      "space": "O(n^2)",
+      "summary": "One Cholesky factor per length scale gives both the logarithm of the determinant and the fit term, without ever forming the determinant or an inverse."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine readings with the curve that one length scale draws through them, and beside it the two terms that change and their total for every length scale tried. The slider makes the length scale longer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ell","kind":"slider","label":{"en":"Length scale (hours)","hi-Latn":"Length scale (ghante)"},"values":["0.3","0.5","0.8","1.2","1.7","2.3","3","4","5.5","7.5","10","14"],"start":1}],"marks":[{"type":"line","points":[[0,-0.285],[0.3333,-0.9794],[0.6667,-0.9794],[1,-0.2839],[1.333,0.00006251],[1.667,0.1535],[2,0.2857],[2.333,0.155],[2.667,0.05837],[3,0.4048],[3.333,1.388],[3.667,1.388],[4,0.4125],[4.333,0.2277],[4.667,1.234],[5,2.286],[5.333,1.233],[5.667,0.1936],[6,0.01436],[6.333,0.1211],[6.667,0.7706],[7,1.429],[7.333,0.7706],[7.667,0.1209],[8,0.002577],[8.333,-0.06443],[8.667,-0.411],[9,-0.7619],[9.333,-0.411],[9.667,-0.06461],[10,-0.01105],[10.33,-0.1774],[10.67,-1.13],[11,-2.095],[11.33,-1.13],[11.67,-0.1775],[12,-0.01399],[12.33,-0.1291],[12.67,-0.822],[13,-1.524],[13.33,-0.822],[13.67,-0.129],[14,-0.003682],[14.33,0.0483],[14.67,0.3082],[15,0.5714],[15.33,0.3082],[15.67,0.04838],[16,0.002209]],"tone":"main"},{"type":"dots","points":[[0.5,-1.2],[2,0.3],[3.5,1.7],[5,2.4],[7,1.5],[9,-0.8],[11,-2.2],[13,-1.6],[15,0.6]],"tone":"third","big":true},{"type":"line","points":[[-0.5229,-3.306],[-0.301,-3.292],[-0.09691,-3.044],[0.07918,-2.606],[0.2304,-2.461],[0.3617,-2.752],[0.4771,-3.583],[0.6021,-6.273],[0.7404,-16.25],[0.8751,-35.94],[1,-40],[1.146,-40]],"tone":"second","dashed":true},{"type":"line","points":[[-0.5229,-5.163],[-0.301,-5.163],[-0.09691,-5.117],[0.07918,-4.652],[0.2304,-3.368],[0.3617,-1.701],[0.4771,-0.2994],[0.6021,0.9841],[0.7404,2.138],[0.8751,3.026],[1,3.673],[1.146,4.261]],"tone":"third","dashed":true},{"type":"line","points":[[-0.5229,-16.74],[-0.301,-16.73],[-0.09691,-16.43],[0.07918,-15.53],[0.2304,-14.1],[0.3617,-12.72],[0.4771,-12.15],[0.6021,-13.56],[0.7404,-22.39],[0.8751,-40],[1,-40],[1.146,-40]],"tone":"main"},{"type":"segments","pairs":[[-0.5229,-40,-0.5229,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.5229,-16.74]],"tone":"main","big":true},{"type":"line","points":[[0,-0.6949],[0.3333,-1.083],[0.6667,-1.076],[1,-0.6569],[1.333,-0.1701],[1.667,0.1516],[2,0.286],[2.333,0.3283],[2.667,0.5125],[3,1.004],[3.333,1.523],[3.667,1.572],[4,1.273],[4.333,1.33],[4.667,1.921],[5,2.287],[5.333,1.824],[5.667,0.9735],[6,0.5003],[6.333,0.6519],[6.667,1.152],[7,1.429],[7.333,1.141],[7.667,0.5653],[8,0.09019],[8.333,-0.2723],[8.667,-0.6044],[9,-0.7619],[9.333,-0.618],[9.667,-0.373],[10,-0.3865],[10.33,-0.8828],[10.67,-1.68],[11,-2.095],[11.33,-1.683],[11.67,-0.9046],[12,-0.4896],[12.33,-0.6861],[12.67,-1.228],[13,-1.524],[13.33,-1.218],[13.67,-0.6099],[14,-0.1288],[14.33,0.1916],[14.67,0.4521],[15,0.5714],[15.33,0.4579],[15.67,0.2351],[16,0.0774]],"tone":"main"},{"type":"segments","pairs":[[-0.301,-40,-0.301,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.301,-16.73]],"tone":"main","big":true},{"type":"line","points":[[0,-0.9659],[0.3333,-1.132],[0.6667,-1.093],[1,-0.8427],[1.333,-0.4649],[1.667,-0.06795],[2,0.2862],[2.333,0.6031],[2.667,0.9151],[3,1.228],[3.333,1.513],[3.667,1.752],[4,1.962],[4.333,2.162],[4.667,2.305],[5,2.299],[5.333,2.103],[5.667,1.805],[6,1.565],[6.333,1.476],[6.667,1.481],[7,1.431],[7.333,1.205],[7.667,0.7954],[8,0.2926],[8.333,-0.1845],[8.667,-0.5459],[9,-0.7632],[9.333,-0.8836],[9.667,-1.014],[10,-1.254],[10.33,-1.604],[10.67,-1.941],[11,-2.1],[11.33,-2.014],[11.67,-1.784],[12,-1.589],[12.33,-1.533],[12.67,-1.564],[13,-1.527],[13.33,-1.301],[13.67,-0.8862],[14,-0.3835],[14.33,0.08116],[14.67,0.4127],[15,0.5684],[15.33,0.5593],[15.67,0.4415],[16,0.2884]],"tone":"main"},{"type":"segments","pairs":[[-0.09691,-40,-0.09691,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.09691,-16.43]],"tone":"main","big":true},{"type":"line","points":[[0,-1.144],[0.3333,-1.166],[0.6667,-1.061],[1,-0.83],[1.333,-0.5016],[1.667,-0.1189],[2,0.274],[2.333,0.6447],[2.667,0.9782],[3,1.275],[3.333,1.541],[3.667,1.782],[4,1.993],[4.333,2.162],[4.667,2.273],[5,2.316],[5.333,2.291],[5.667,2.206],[6,2.076],[6.333,1.907],[6.667,1.698],[7,1.441],[7.333,1.129],[7.667,0.7679],[8,0.3734],[8.333,-0.02867],[8.667,-0.4139],[9,-0.7671],[9.333,-1.084],[9.667,-1.368],[10,-1.621],[10.33,-1.837],[10.67,-2.007],[11,-2.119],[11.33,-2.168],[11.67,-2.157],[12,-2.091],[12.33,-1.971],[12.67,-1.788],[13,-1.533],[13.33,-1.202],[13.67,-0.8093],[14,-0.39],[14.33,0.007603],[14.67,0.3344],[15,0.5551],[15.33,0.6576],[15.67,0.6543],[16,0.5748]],"tone":"main"},{"type":"segments","pairs":[[0.07918,-40,0.07918,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.07918,-15.53]],"tone":"main","big":true},{"type":"line","points":[[0,-1.257],[0.3333,-1.176],[0.6667,-1.012],[1,-0.7699],[1.333,-0.4657],[1.667,-0.1194],[2,0.247],[2.333,0.6127],[2.667,0.9608],[3,1.28],[3.333,1.562],[3.667,1.805],[4,2.005],[4.333,2.16],[4.667,2.268],[5,2.325],[5.333,2.326],[5.667,2.269],[6,2.151],[6.333,1.972],[6.667,1.734],[7,1.445],[7.333,1.112],[7.667,0.7471],[8,0.3637],[8.333,-0.02417],[8.667,-0.4034],[9,-0.7624],[9.333,-1.092],[9.667,-1.387],[10,-1.643],[10.33,-1.856],[10.67,-2.024],[11,-2.144],[11.33,-2.209],[11.67,-2.214],[12,-2.15],[12.33,-2.012],[12.67,-1.8],[13,-1.519],[13.33,-1.181],[13.67,-0.8065],[14,-0.4211],[14.33,-0.05304],[14.67,0.2709],[15,0.5294],[15.33,0.7095],[15.67,0.8082],[16,0.8316]],"tone":"main"},{"type":"segments","pairs":[[0.2304,-40,0.2304,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.2304,-14.1]],"tone":"main","big":true},{"type":"line","points":[[0,-1.297],[0.3333,-1.161],[0.6667,-0.9691],[1,-0.7248],[1.333,-0.4364],[1.667,-0.1146],[2,0.2282],[2.333,0.5786],[2.667,0.9236],[3,1.251],[3.333,1.549],[3.667,1.809],[4,2.024],[4.333,2.187],[4.667,2.295],[5,2.344],[5.333,2.333],[5.667,2.262],[6,2.132],[6.333,1.946],[6.667,1.709],[7,1.425],[7.333,1.104],[7.667,0.7527],[8,0.3827],[8.333,0.003772],[8.667,-0.3734],[9,-0.7384],[9.333,-1.081],[9.667,-1.394],[10,-1.666],[10.33,-1.892],[10.67,-2.064],[11,-2.176],[11.33,-2.224],[11.67,-2.204],[12,-2.116],[12.33,-1.961],[12.67,-1.743],[13,-1.472],[13.33,-1.159],[13.67,-0.8191],[14,-0.4681],[14.33,-0.1236],[14.67,0.1977],[15,0.4813],[15.33,0.7158],[15.67,0.8938],[16,1.012]],"tone":"main"},{"type":"segments","pairs":[[0.3617,-40,0.3617,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3617,-12.72]],"tone":"main","big":true},{"type":"line","points":[[0,-1.317],[0.3333,-1.145],[0.6667,-0.931],[1,-0.6786],[1.333,-0.3938],[1.667,-0.08355],[2,0.2434],[2.333,0.5774],[2.667,0.9083],[3,1.226],[3.333,1.519],[3.667,1.779],[4,1.998],[4.333,2.167],[4.667,2.281],[5,2.336],[5.333,2.33],[5.667,2.262],[6,2.133],[6.333,1.948],[6.667,1.71],[7,1.426],[7.333,1.103],[7.667,0.7507],[8,0.3786],[8.333,-0.00303],[8.667,-0.3833],[9,-0.7513],[9.333,-1.096],[9.667,-1.408],[10,-1.676],[10.33,-1.894],[10.67,-2.054],[11,-2.151],[11.33,-2.183],[11.67,-2.15],[12,-2.052],[12.33,-1.895],[12.67,-1.685],[13,-1.43],[13.33,-1.141],[13.67,-0.8286],[14,-0.5049],[14.33,-0.1817],[14.67,0.1296],[15,0.4189],[15.33,0.6775],[15.67,0.8987],[16,1.078]],"tone":"main"},{"type":"segments","pairs":[[0.4771,-40,0.4771,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.4771,-12.15]],"tone":"good","big":true},{"type":"line","points":[[0,-1.359],[0.3333,-1.137],[0.6667,-0.8845],[1,-0.6068],[1.333,-0.3087],[1.667,0.003465],[2,0.3229],[2.333,0.6419],[2.667,0.9524],[3,1.246],[3.333,1.515],[3.667,1.752],[4,1.948],[4.333,2.098],[4.667,2.197],[5,2.242],[5.333,2.228],[5.667,2.158],[6,2.03],[6.333,1.849],[6.667,1.618],[7,1.345],[7.333,1.036],[7.667,0.6998],[8,0.3467],[8.333,-0.01366],[8.667,-0.3707],[9,-0.7143],[9.333,-1.035],[9.667,-1.322],[10,-1.57],[10.33,-1.77],[10.67,-1.918],[11,-2.01],[11.33,-2.045],[11.67,-2.023],[12,-1.945],[12.33,-1.815],[12.67,-1.638],[13,-1.42],[13.33,-1.168],[13.67,-0.8908],[14,-0.5958],[14.33,-0.2917],[14.67,0.01325],[15,0.3113],[15.33,0.5952],[15.67,0.8588],[16,1.097]],"tone":"main"},{"type":"segments","pairs":[[0.6021,-40,0.6021,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6021,-13.56]],"tone":"main","big":true},{"type":"line","points":[[0,-1.297],[0.3333,-0.9972],[0.6667,-0.6892],[1,-0.3778],[1.333,-0.06801],[1.667,0.235],[2,0.526],[2.333,0.7999],[2.667,1.052],[3,1.277],[3.333,1.471],[3.667,1.63],[4,1.752],[4.333,1.833],[4.667,1.874],[5,1.872],[5.333,1.829],[5.667,1.745],[6,1.623],[6.333,1.465],[6.667,1.276],[7,1.06],[7.333,0.821],[7.667,0.566],[8,0.3005],[8.333,0.0306],[8.667,-0.2373],[9,-0.497],[9.333,-0.7426],[9.667,-0.9685],[10,-1.169],[10.33,-1.341],[10.67,-1.479],[11,-1.581],[11.33,-1.644],[11.67,-1.668],[12,-1.651],[12.33,-1.595],[12.67,-1.5],[13,-1.369],[13.33,-1.204],[13.67,-1.009],[14,-0.7875],[14.33,-0.5446],[14.67,-0.2847],[15,-0.01274],[15.33,0.2664],[15.67,0.5477],[16,0.8264]],"tone":"main"},{"type":"segments","pairs":[[0.7404,-40,0.7404,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.7404,-22.39]],"tone":"main","big":true},{"type":"line","points":[[0,-0.6158],[0.3333,-0.3829],[0.6667,-0.1581],[1,0.05652],[1.333,0.2588],[1.667,0.4467],[2,0.6184],[2.333,0.7723],[2.667,0.9069],[3,1.021],[3.333,1.114],[3.667,1.184],[4,1.232],[4.333,1.258],[4.667,1.261],[5,1.242],[5.333,1.202],[5.667,1.142],[6,1.064],[6.333,0.9683],[6.667,0.8577],[7,0.7339],[7.333,0.5992],[7.667,0.4559],[8,0.3066],[8.333,0.1537],[8.667,-0.0002929],[9,-0.1527],[9.333,-0.3011],[9.667,-0.443],[10,-0.5761],[10.33,-0.6983],[10.67,-0.8076],[11,-0.9022],[11.33,-0.9805],[11.67,-1.041],[12,-1.083],[12.33,-1.106],[12.67,-1.109],[13,-1.092],[13.33,-1.055],[13.67,-0.9985],[14,-0.9229],[14.33,-0.8291],[14.67,-0.7183],[15,-0.5918],[15.33,-0.4509],[15.67,-0.2975],[16,-0.1331]],"tone":"main"},{"type":"segments","pairs":[[0.8751,-40,0.8751,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8751,-40]],"tone":"main","big":true},{"type":"line","points":[[0,0.07707],[0.3333,0.1804],[0.6667,0.277],[1,0.3663],[1.333,0.448],[1.667,0.5214],[2,0.5864],[2.333,0.6426],[2.667,0.6898],[3,0.7277],[3.333,0.7564],[3.667,0.7758],[4,0.7859],[4.333,0.7868],[4.667,0.7788],[5,0.7621],[5.333,0.737],[5.667,0.7038],[6,0.6631],[6.333,0.6154],[6.667,0.5611],[7,0.5009],[7.333,0.4354],[7.667,0.3653],[8,0.2913],[8.333,0.2142],[8.667,0.1346],[9,0.05339],[9.333,-0.02873],[9.667,-0.111],[10,-0.1926],[10.33,-0.2729],[10.67,-0.3511],[11,-0.4265],[11.33,-0.4985],[11.67,-0.5665],[12,-0.6299],[12.33,-0.6881],[12.67,-0.7407],[13,-0.7872],[13.33,-0.8273],[13.67,-0.8607],[14,-0.887],[14.33,-0.9063],[14.67,-0.9182],[15,-0.9227],[15.33,-0.9199],[15.67,-0.9098],[16,-0.8924]],"tone":"main"},{"type":"segments","pairs":[[1,-40,1,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,-40]],"tone":"main","big":true},{"type":"line","points":[[0,0.4724],[0.3333,0.4956],[0.6667,0.5159],[1,0.5331],[1.333,0.5472],[1.667,0.5582],[2,0.5661],[2.333,0.5707],[2.667,0.5722],[3,0.5704],[3.333,0.5654],[3.667,0.5573],[4,0.546],[4.333,0.5316],[4.667,0.5141],[5,0.4936],[5.333,0.4702],[5.667,0.444],[6,0.4151],[6.333,0.3835],[6.667,0.3494],[7,0.3128],[7.333,0.274],[7.667,0.2331],[8,0.1902],[8.333,0.1454],[8.667,0.09897],[9,0.051],[9.333,0.001668],[9.667,-0.04885],[10,-0.1004],[10.33,-0.1528],[10.67,-0.2058],[11,-0.2594],[11.33,-0.3132],[11.67,-0.3672],[12,-0.4211],[12.33,-0.4748],[12.67,-0.5282],[13,-0.581],[13.33,-0.633],[13.67,-0.6842],[14,-0.7344],[14.33,-0.7833],[14.67,-0.831],[15,-0.8772],[15.33,-0.9218],[15.67,-0.9647],[16,-1.006]],"tone":"main"},{"type":"segments","pairs":[[1.146,-40,1.146,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.146,-40]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Length scale 0.3: fit -3.3, penalty term -5.2, total -16.7. Too short: neighbours are treated as strangers.","hi-Latn":"Length scale 0.3: fit -3.3, penalty term -5.2, total -16.7. Bahut chhoti: padosi ghante ajnabi maane jaate hain."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[0,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,5,6],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-3.31","tone":"second"},{"label":"Penalty term","value":"-5.16","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-16.74","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 0.5: fit -3.3, penalty term -5.2, total -16.7. Too short: neighbours are treated as strangers.","hi-Latn":"Length scale 0.5: fit -3.3, penalty term -5.2, total -16.7. Bahut chhoti: padosi ghante ajnabi maane jaate hain."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[7,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,8,9],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-3.29","tone":"second"},{"label":"Penalty term","value":"-5.16","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-16.73","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 0.8: fit -3.0, penalty term -5.1, total -16.4. Too short: neighbours are treated as strangers.","hi-Latn":"Length scale 0.8: fit -3.0, penalty term -5.1, total -16.4. Bahut chhoti: padosi ghante ajnabi maane jaate hain."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[10,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,11,12],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-3.04","tone":"second"},{"label":"Penalty term","value":"-5.12","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-16.43","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 1.2: fit -2.6, penalty term -4.7, total -15.5. Too short: neighbours are treated as strangers.","hi-Latn":"Length scale 1.2: fit -2.6, penalty term -4.7, total -15.5. Bahut chhoti: padosi ghante ajnabi maane jaate hain."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[13,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,14,15],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-2.61","tone":"second"},{"label":"Penalty term","value":"-4.65","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-15.53","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 1.7: fit -2.5, penalty term -3.4, total -14.1. Too short: neighbours are treated as strangers.","hi-Latn":"Length scale 1.7: fit -2.5, penalty term -3.4, total -14.1. Bahut chhoti: padosi ghante ajnabi maane jaate hain."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[16,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,17,18],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-2.46","tone":"second"},{"label":"Penalty term","value":"-3.37","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-14.10","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 2.3: fit -2.8, penalty term -1.7, total -12.7. Too short: neighbours are treated as strangers.","hi-Latn":"Length scale 2.3: fit -2.8, penalty term -1.7, total -12.7. Bahut chhoti: padosi ghante ajnabi maane jaate hain."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[19,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,20,21],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-2.75","tone":"second"},{"label":"Penalty term","value":"-1.70","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-12.72","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 3: fit -3.6, penalty term -0.3, total -12.2. This is the best total.","hi-Latn":"Length scale 3: fit -3.6, penalty term -0.3, total -12.2. Ye sabse achha total hai."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[22,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,23,24],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-3.58","tone":"second"},{"label":"Penalty term","value":"-0.30","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-12.15","tone":"good"}]}]},{"frames":[{"caption":{"en":"Length scale 4: fit -6.3, penalty term 1.0, total -13.6. Too long: the curve is too stiff for the readings.","hi-Latn":"Length scale 4: fit -6.3, penalty term 1.0, total -13.6. Bahut lambi: curve readings ke liye bahut sakht hai."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[25,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,26,27],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-6.27","tone":"second"},{"label":"Penalty term","value":"0.98","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-13.56","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 5.5: fit -16.3, penalty term 2.1, total -22.4. Too long: the curve is too stiff for the readings.","hi-Latn":"Length scale 5.5: fit -16.3, penalty term 2.1, total -22.4. Bahut lambi: curve readings ke liye bahut sakht hai."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[28,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,29,30],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-16.25","tone":"second"},{"label":"Penalty term","value":"2.14","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-22.39","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 7.5: fit -35.9, penalty term 3.0, total -41.2. Too long: the curve is too stiff for the readings.","hi-Latn":"Length scale 7.5: fit -35.9, penalty term 3.0, total -41.2. Bahut lambi: curve readings ke liye bahut sakht hai."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[31,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,32,33],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-35.94","tone":"second"},{"label":"Penalty term","value":"3.03","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-41.19","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 10: fit -51.5, penalty term 3.7, total -56.1. Too long: the curve is too stiff for the readings.","hi-Latn":"Length scale 10: fit -51.5, penalty term 3.7, total -56.1. Bahut lambi: curve readings ke liye bahut sakht hai."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[34,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,35,36],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-51.48","tone":"second"},{"label":"Penalty term","value":"3.67","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-56.08","tone":"main"}]}]},{"frames":[{"caption":{"en":"Length scale 14: fit -59.1, penalty term 4.3, total -63.1. Too long: the curve is too stiff for the readings.","hi-Latn":"Length scale 14: fit -59.1, penalty term 4.3, total -63.1. Bahut lambi: curve readings ke liye bahut sakht hai."},"panels":[{"type":"plot","x":[0,16],"y":[-3.5,3.5],"marks":[37,1],"xLabel":"hour","yLabel":"deg from mean","title":{"en":"Curve at this length scale","hi-Latn":"Is length scale ki curve"}},{"type":"plot","x":[-0.6,1.25],"y":[-40,8],"marks":[2,3,4,38,39],"xLabel":"log10 of length scale","yLabel":"log","title":{"en":"Fit, penalty (dashed), total (solid)","hi-Latn":"Fit, penalty (tooti), total (seedhi)"}}],"readouts":[{"label":"Fit","value":"-59.09","tone":"second"},{"label":"Penalty term","value":"4.26","tone":"third"},{"label":"Constant","value":"-8.27"},{"label":"Total","value":"-63.09","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does the log marginal likelihood not simply choose the length scale that fits best?",
+    "back": "It adds minus half the log determinant of the covariance. A flexible model spreads its probability over many shapes and pays there. Get it from a Cholesky diagonal, never from det."
+  },
+  "related": [
+    "ml-two-thermometer-forecast",
+    "ml-leaf-map-new-leaves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek ghante ka mausam kitni door tak asar karta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case mein chaar lines hain: `n`, `g`, `s` aur `v`; phir `n` ghante; `n` readings; aur `g` length scales.",
+      "output_format": "Har case ke liye: ek line mein chuni hui length scale, phir `g` lines mein teeno terms aur unka total. Sab numbers 8 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 400, 1 ≤ g ≤ 12`\n- `0 ≤ hour ≤ 1000, -100 ≤ y ≤ 100`\n- `0.1 ≤ s ≤ 100, 0.01 ≤ v ≤ 100`\n- `0.1 ≤ length scale ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading aur ek length scale hamesha hoti hai.",
+        "ties": "0.000000001 se kam farq wale totals barabar hain; sabse chhoti length scale jeetti hai. Iske alawa top par koi do totals paas paas nahi aate.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "400 readings hon to 400 by 400 matrix ka determinant kitna bada ya chhota ho sakta hai? Kya float use rakh sakta hai?",
+        "Determinant kabhi mat banao. Sirf uska logarithm chahiye, aur logarithm ke andar ka product sum ban jaata hai.",
+        "`C` ko lower triangle guna uske transpose mein likho. Determinant ka logarithm triangle ke diagonal ke logarithms ke sum ka do guna hai, aur us triangle ke saath ek solve se pehla term squares ka sum ban jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plain elimination se readings ek ek karke jodo; har pivot ek logarithm aur ek squared surprise deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har length scale ke liye ek Cholesky factor se determinant ka logarithm aur fit term dono milte hain, determinant ya inverse kabhi banaye bina."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek reading ho to length scale kuch nahi karti: dono ke liye C = 3 + 1 = 4 hai. Terms -4/8, -log(4)/2 aur -log(2 pi)/2 hain. Totals barabar hain, isliye chhoti length scale 0.5 jeetti hai, chahe wo doosre number par ho."
+            },
+            {
+              "explanation": "Teeno readings lagbhag barabar hain, isliye chhoti length scale, jo unhe alag alag maanti hai, kam likely hai. Sabse lambi ka total sabse achha hai: dheema badlaav sabse kam aazaadi mein unhe samjha deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau readings aur unke beech se ek length scale ki banayi curve, aur saath mein har try ki gayi length scale ke do badalne wale terms aur unka total. Slider length scale ko lamba karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Log marginal likelihood sirf sabse achhe fit wali length scale kyun nahi chunta?",
+        "back": "Usme covariance ke log determinant ka minus aadha judta hai. Lacheela model apni probability bahut saari shapes par failata hai aur wahin keemat chukata hai. Use Cholesky ke diagonal se nikalo, det se kabhi nahi."
+      }
+    }
+  }
+}

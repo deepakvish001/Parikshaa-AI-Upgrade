@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-leaf-map-new-leaves",
+  "version": 1,
+  "title": "New leaves on an old map",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "kernels",
+      "dimension-reduction"
+    ],
+    "patterns": [
+      "kernel-pca",
+      "centring",
+      "eigenvectors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is kernel PCA with projection of unseen points (Scholkopf, Smola and Muller, 1998).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Kernels and Gaussian processes",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `m`, `d`, `k` and `gamma`. Then come `n` lines with the old leaves and `m` lines with the new leaves, `d` numbers in each.",
+  "output_format": "For every case: one line with the `k` spreads, then `m` lines with the `k` coordinates of each new leaf, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 400, 1 ≤ m ≤ 4000`\n- `1 ≤ d ≤ 6, 1 ≤ k ≤ 4, k < n`\n- `0.001 ≤ gamma ≤ 10`\n- `-10 ≤ measurement ≤ 10, at most 4 decimals`\n- The `k` spreads are above `0.0001` and clearly different.\n- The first old leaf never has a coordinate near `0`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 400
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10,
+      "note": "one measurement"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two old leaves and one new leaf.",
+    "ties": "The spreads are clearly different, so the order is never in doubt.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-rows-not-centred.py"
+      },
+      "expect": "WA",
+      "why": "Uses the raw kernel rows of the new leaves, so the old mean is never taken off and the whole map is shifted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centres-by-the-new-leaves.py"
+      },
+      "expect": "WA",
+      "why": "Takes off the mean of the new leaves instead of the old ones, so a leaf moves when other new leaves arrive with it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-matrix-not-centred.py"
+      },
+      "expect": "WA",
+      "why": "Takes the eigenvectors of the raw matrix, so the first direction mostly points at the mean and not at the spread."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Skips the division by the root of the eigenvalue, so the direction does not have length 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 1 1\n0.0000\n1.0000\n0.0000\n1.0000\n0.2500\n",
+          "expected": "0.63212056\n0.56219239\n-0.56219239\n0.32873999\n",
+          "explanation": "The two old leaves have kernel 0.367879, so the centred matrix has the one spread 1 - 0.367879 = 0.632121. A new leaf equal to an old one lands on it: plus or minus the root of 0.632121 / 2."
+        },
+        {
+          "input": "1\n4 2 2 2 0.5\n0.0000 0.0000\n1.0000 0.0000\n0.0000 2.0000\n3.0000 1.0000\n0.0000 0.0000\n9.0000 -9.0000\n",
+          "expected": "1.16627588 0.98732593\n0.54465398 0.06217283\n-0.13927358 -0.01874867\n",
+          "explanation": "The first new leaf equals the first old leaf, so both coordinates are positive. The second is far from all leaves: its kernel row is 0, yet its place is not 0, because the old mean is still taken off."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 0.5\n2.0000\n-1.0000\n1.0000\n",
+          "note": "two old leaves and one new leaf"
+        },
+        {
+          "input": "1\n3 1 1 2 1\n0.0000\n0.5000\n2.0000\n1.0000\n",
+          "note": "three leaves, two directions"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 2 0.001\n-10.0000 -10.0000\n10.0000 9.0000\n10.0000 -8.0000\n0.0000 0.0000\n10.0000 10.0000\n",
+          "note": "the largest measurements and a small gamma"
+        },
+        {
+          "input": "1\n3 2 6 1 10\n0.1000 0.2000 0.1000 0.0000 0.0000 0.1000\n0.2000 0.1000 0.1000 0.1000 0.0000 0.0000\n0.4000 0.3000 0.0000 0.1000 0.3000 0.2000\n0.1000 0.1000 0.1000 0.1000 0.1000 0.1000\n-10.0000 0.0000 0.0000 0.0000 0.0000 0.0000\n",
+          "note": "the largest gamma, six measurements"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2 0.5\n1.0000 1.0000\n1.0000 1.0000\n2.0000 0.0000\n-1.0000 0.5000\n1.0000 1.0000\n0.0000 0.0000\n",
+          "note": "the same old leaf twice"
+        },
+        {
+          "input": "1\n4 3 3 2 0.4\n1.0000 5.0000 0.0000\n2.5000 5.0000 1.0000\n0.0000 5.0000 3.0000\n4.0000 5.0000 0.5000\n1.0000 5.0000 0.0000\n1.0000 4.0000 0.0000\n2.0000 5.0000 2.0000\n",
+          "note": "a measurement that never changes"
+        },
+        {
+          "input": "1\n5 1 1 2 0.3\n0.0000\n1.0000\n1.7000\n3.0000\n4.5000\n2.0000\n",
+          "note": "only one new leaf: its own column means are itself"
+        },
+        {
+          "input": "1\n4 3 1 2 2\n0.0000\n0.3000\n1.0000\n1.2000\n9.0000\n-9.0000\n10.0000\n",
+          "note": "all new leaves are very far away"
+        },
+        {
+          "input": "2\n4 2 1 1 0.1\n0.0000\n1.0000\n2.5000\n4.0000\n0.5000\n3.0000\n4 2 1 1 3\n0.0000\n1.0000\n2.5000\n4.0000\n0.5000\n3.0000\n",
+          "note": "two cases one after another, the same leaves and another gamma"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          6,
+          5,
+          "groups"
+        ],
+        [
+          13,
+          30,
+          7,
+          4,
+          "shift"
+        ],
+        [
+          14,
+          30,
+          5,
+          6,
+          "groups"
+        ],
+        [
+          15,
+          40,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          8,
+          3,
+          "shift"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          4000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          200,
+          600,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          400,
+          4000,
+          "far"
+        ],
+        [
+          32,
+          50,
+          40,
+          30,
+          "shift"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "You never see the hidden features, only their dot products. Write the dot product of two centred leaves using values of `k` alone.",
+    "Each direction is a mix of the centred old leaves. The weights of the mix come from an eigenvector of the centred old matrix, and the eigenvalue is the spread.",
+    "A new leaf needs its dot products with the centred old leaves, with the old mean taken off on both sides. Divide by the root of the eigenvalue, because the direction must have length 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3 · sweeps + m n d)",
+      "space": "O(n^2)",
+      "summary": "Centre every dot product with four separate means, then turn pairs of rows and columns until the matrix is diagonal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3 + m n (d + k))",
+      "space": "O(n^2 + m n)",
+      "summary": "Centre the old matrix, take its top eigenvectors, and multiply the new rows, centred with the old means, by the eigenvectors divided by the root of each eigenvalue."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left, old leaves form a small group inside a ring, and one new leaf travels outwards. On the right is the map of the same leaves, where the new leaf is placed twice: once with the old mean taken off and once without.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gamma","kind":"choice","label":{"en":"gamma","hi-Latn":"gamma"},"values":["0.2","0.5","1"],"start":1}],"marks":[{"type":"dots","points":[[0.3344,0.08866],[-0.0451,0.2975],[-0.3465,0.04234],[-0.1076,-0.2855]],"tone":"second"},{"type":"dots","points":[[1.96,0.3576],[1.318,1.488],[-0.06541,1.799],[-1.333,1.417],[-2.099,0.254],[-1.9,-1.007],[-0.6147,-1.713],[0.8013,-1.759],[1.984,-0.8363]],"tone":"third","shape":"square"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"dots","points":[[0.1684,0.06841],[-0.02744,0.1951],[-0.1943,0.06056],[-0.07836,-0.1247]],"tone":"second"},{"type":"dots","points":[[0.6762,0.05176],[0.4646,0.4484],[0.01441,0.6397],[-0.4065,0.4836],[-0.6396,0.07085],[-0.5871,-0.3216],[-0.2428,-0.6143],[0.2404,-0.628],[0.612,-0.3298]],"tone":"third","shape":"square"},{"type":"arrows","pairs":[[-0.02756,0.07378,-0.01317,0.03155]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.02756,0.07378]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.01317,0.03155]],"tone":"main","big":true},{"type":"dots","points":[[0.3836,0.2352]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.1831,0.1868,0.1975,0.1446]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1831,0.1868]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.1975,0.1446]],"tone":"main","big":true},{"type":"dots","points":[[0.7673,0.4704]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.3678,0.2738,0.3821,0.2316]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3678,0.2738]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.3821,0.2316]],"tone":"main","big":true},{"type":"dots","points":[[1.151,0.7056]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.5011,0.325,0.5155,0.2827]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5011,0.325]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5155,0.2827]],"tone":"main","big":true},{"type":"dots","points":[[1.535,0.9408]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.5682,0.3379,0.5826,0.2956]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5682,0.3379]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5826,0.2956]],"tone":"main","big":true},{"type":"dots","points":[[1.918,1.176]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.5681,0.3174,0.5825,0.2751]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5681,0.3174]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5825,0.2751]],"tone":"main","big":true},{"type":"dots","points":[[2.302,1.411]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.5124,0.2732,0.5268,0.231]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5124,0.2732]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5268,0.231]],"tone":"main","big":true},{"type":"dots","points":[[0.5825,0.2185],[0.6448,0.06336],[0.6342,-0.09686],[0.6166,-0.01976]],"tone":"second"},{"type":"dots","points":[[-0.3789,0.6071],[-0.2742,0.425],[-0.1208,0.03938],[-0.1851,-0.3397],[-0.3027,-0.5972],[-0.3195,-0.5728],[-0.1911,-0.2855],[-0.2821,0.08671],[-0.4238,0.4717]],"tone":"third","shape":"square"},{"type":"arrows","pairs":[[0.8814,0.08117,0.6722,0.06105]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8814,0.08117]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.6722,0.06105]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.754,0.2716,0.5448,0.2515]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.754,0.2716]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5448,0.2515]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.4703,0.4358,0.2611,0.4157]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.4703,0.4358]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.2611,0.4157]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.161,0.5476,-0.04831,0.5275]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.161,0.5476]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.04831,0.5275]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.06045,0.5749,-0.2697,0.5547]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.06045,0.5749]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.2697,0.5547]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.1539,0.5066,-0.3632,0.4864]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.1539,0.5066]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.3632,0.4864]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.1486,0.3721,-0.3579,0.352]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.1486,0.3721]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.3579,0.352]],"tone":"main","big":true},{"type":"dots","points":[[0.6244,0.0853],[0.6889,0.01347],[0.6762,-0.04442],[0.6574,-0.01304]],"tone":"second"},{"type":"dots","points":[[-0.327,0.5904],[-0.2965,0.3319],[-0.2479,-0.05577],[-0.2781,-0.3157],[-0.3127,-0.4963],[-0.3122,-0.4487],[-0.2547,-0.1922],[-0.2854,0.06185],[-0.3325,0.4832]],"tone":"third","shape":"square"},{"type":"arrows","pairs":[[0.9163,0.0263,0.7469,0.0187]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.9163,0.0263]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.7469,0.0187]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.7352,0.1086,0.5658,0.101]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.7352,0.1086]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5658,0.101]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.3679,0.228,0.1985,0.2204]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3679,0.228]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.1985,0.2204]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.04532,0.3817,-0.1241,0.3741]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.04532,0.3817]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.1241,0.3741]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.1169,0.4715,-0.2864,0.4639]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.1169,0.4715]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.2864,0.4639]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.1335,0.4032,-0.3029,0.3956]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.1335,0.4032]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.3029,0.3956]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.08161,0.233,-0.251,0.2254]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.08161,0.233]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.251,0.2254]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"New leaf 0.00 from the middle: coordinate 1 is -0.01. The cross at -0.03 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.00 door: coordinate 1 hai -0.01. -0.03 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,2],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.7596,0.7962],"y":[-0.748,0.7597],"marks":[3,4,5,6,7],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.01, 0.03","tone":"main"},{"label":"Mean left in","value":"-0.03, 0.07","tone":"bad"}]},{"caption":{"en":"New leaf 0.45 from the middle: coordinate 1 is 0.20. The cross at 0.18 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.45 door: coordinate 1 hai 0.20. 0.18 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,8],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.7596,0.7962],"y":[-0.748,0.7597],"marks":[3,4,9,10,11],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.20, 0.14","tone":"main"},{"label":"Mean left in","value":"0.18, 0.19","tone":"bad"}]},{"caption":{"en":"New leaf 0.90 from the middle: coordinate 1 is 0.38. The cross at 0.37 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.90 door: coordinate 1 hai 0.38. 0.37 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,12],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.7596,0.7962],"y":[-0.748,0.7597],"marks":[3,4,13,14,15],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.38, 0.23","tone":"main"},{"label":"Mean left in","value":"0.37, 0.27","tone":"bad"}]},{"caption":{"en":"New leaf 1.35 from the middle: coordinate 1 is 0.52. The cross at 0.50 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 1.35 door: coordinate 1 hai 0.52. 0.50 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,16],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.7596,0.7962],"y":[-0.748,0.7597],"marks":[3,4,17,18,19],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.52, 0.28","tone":"main"},{"label":"Mean left in","value":"0.50, 0.32","tone":"bad"}]},{"caption":{"en":"New leaf 1.80 from the middle: coordinate 1 is 0.58. The cross at 0.57 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 1.80 door: coordinate 1 hai 0.58. 0.57 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,20],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.7596,0.7962],"y":[-0.748,0.7597],"marks":[3,4,21,22,23],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.58, 0.30","tone":"main"},{"label":"Mean left in","value":"0.57, 0.34","tone":"bad"}]},{"caption":{"en":"New leaf 2.25 from the middle: coordinate 1 is 0.58. The cross at 0.57 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 2.25 door: coordinate 1 hai 0.58. 0.57 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,24],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.7596,0.7962],"y":[-0.748,0.7597],"marks":[3,4,25,26,27],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.58, 0.28","tone":"main"},{"label":"Mean left in","value":"0.57, 0.32","tone":"bad"}]},{"caption":{"en":"New leaf 2.70 from the middle: coordinate 1 is 0.53. The cross at 0.51 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 2.70 door: coordinate 1 hai 0.53. 0.51 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,28],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.7596,0.7962],"y":[-0.748,0.7597],"marks":[3,4,29,30,31],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.53, 0.23","tone":"main"},{"label":"Mean left in","value":"0.51, 0.27","tone":"bad"}]}]},{"frames":[{"caption":{"en":"New leaf 0.00 from the middle: coordinate 1 is 0.67. The cross at 0.88 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.00 door: coordinate 1 hai 0.67. 0.88 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,2],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.5438,1.001],"y":[-0.7172,0.7271],"marks":[32,33,34,35,36],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.67, 0.06","tone":"main"},{"label":"Mean left in","value":"0.88, 0.08","tone":"bad"}]},{"caption":{"en":"New leaf 0.45 from the middle: coordinate 1 is 0.54. The cross at 0.75 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.45 door: coordinate 1 hai 0.54. 0.75 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,8],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.5438,1.001],"y":[-0.7172,0.7271],"marks":[32,33,37,38,39],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.54, 0.25","tone":"main"},{"label":"Mean left in","value":"0.75, 0.27","tone":"bad"}]},{"caption":{"en":"New leaf 0.90 from the middle: coordinate 1 is 0.26. The cross at 0.47 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.90 door: coordinate 1 hai 0.26. 0.47 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,12],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.5438,1.001],"y":[-0.7172,0.7271],"marks":[32,33,40,41,42],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.26, 0.42","tone":"main"},{"label":"Mean left in","value":"0.47, 0.44","tone":"bad"}]},{"caption":{"en":"New leaf 1.35 from the middle: coordinate 1 is -0.05. The cross at 0.16 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 1.35 door: coordinate 1 hai -0.05. 0.16 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,16],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.5438,1.001],"y":[-0.7172,0.7271],"marks":[32,33,43,44,45],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.05, 0.53","tone":"main"},{"label":"Mean left in","value":"0.16, 0.55","tone":"bad"}]},{"caption":{"en":"New leaf 1.80 from the middle: coordinate 1 is -0.27. The cross at -0.06 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 1.80 door: coordinate 1 hai -0.27. -0.06 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,20],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.5438,1.001],"y":[-0.7172,0.7271],"marks":[32,33,46,47,48],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.27, 0.55","tone":"main"},{"label":"Mean left in","value":"-0.06, 0.57","tone":"bad"}]},{"caption":{"en":"New leaf 2.25 from the middle: coordinate 1 is -0.36. The cross at -0.15 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 2.25 door: coordinate 1 hai -0.36. -0.15 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,24],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.5438,1.001],"y":[-0.7172,0.7271],"marks":[32,33,49,50,51],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.36, 0.49","tone":"main"},{"label":"Mean left in","value":"-0.15, 0.51","tone":"bad"}]},{"caption":{"en":"New leaf 2.70 from the middle: coordinate 1 is -0.36. The cross at -0.15 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 2.70 door: coordinate 1 hai -0.36. -0.15 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,28],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.5438,1.001],"y":[-0.7172,0.7271],"marks":[32,33,52,53,54],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.36, 0.35","tone":"main"},{"label":"Mean left in","value":"-0.15, 0.37","tone":"bad"}]}]},{"frames":[{"caption":{"en":"New leaf 0.00 from the middle: coordinate 1 is 0.75. The cross at 0.92 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.00 door: coordinate 1 hai 0.75. 0.92 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,2],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.4525,1.036],"y":[-0.6163,0.7104],"marks":[55,56,57,58,59],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.75, 0.02","tone":"main"},{"label":"Mean left in","value":"0.92, 0.03","tone":"bad"}]},{"caption":{"en":"New leaf 0.45 from the middle: coordinate 1 is 0.57. The cross at 0.74 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.45 door: coordinate 1 hai 0.57. 0.74 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,8],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.4525,1.036],"y":[-0.6163,0.7104],"marks":[55,56,60,61,62],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.57, 0.10","tone":"main"},{"label":"Mean left in","value":"0.74, 0.11","tone":"bad"}]},{"caption":{"en":"New leaf 0.90 from the middle: coordinate 1 is 0.20. The cross at 0.37 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 0.90 door: coordinate 1 hai 0.20. 0.37 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,12],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.4525,1.036],"y":[-0.6163,0.7104],"marks":[55,56,63,64,65],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"0.20, 0.22","tone":"main"},{"label":"Mean left in","value":"0.37, 0.23","tone":"bad"}]},{"caption":{"en":"New leaf 1.35 from the middle: coordinate 1 is -0.12. The cross at 0.05 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 1.35 door: coordinate 1 hai -0.12. 0.05 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,16],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.4525,1.036],"y":[-0.6163,0.7104],"marks":[55,56,66,67,68],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.12, 0.37","tone":"main"},{"label":"Mean left in","value":"0.05, 0.38","tone":"bad"}]},{"caption":{"en":"New leaf 1.80 from the middle: coordinate 1 is -0.29. The cross at -0.12 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 1.80 door: coordinate 1 hai -0.29. -0.12 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,20],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.4525,1.036],"y":[-0.6163,0.7104],"marks":[55,56,69,70,71],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.29, 0.46","tone":"main"},{"label":"Mean left in","value":"-0.12, 0.47","tone":"bad"}]},{"caption":{"en":"New leaf 2.25 from the middle: coordinate 1 is -0.30. The cross at -0.13 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 2.25 door: coordinate 1 hai -0.30. -0.13 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,24],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.4525,1.036],"y":[-0.6163,0.7104],"marks":[55,56,72,73,74],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.30, 0.40","tone":"main"},{"label":"Mean left in","value":"-0.13, 0.40","tone":"bad"}]},{"caption":{"en":"New leaf 2.70 from the middle: coordinate 1 is -0.25. The cross at -0.08 forgot to take off the old mean.","hi-Latn":"Nayi patti beech se 2.70 door: coordinate 1 hai -0.25. -0.08 wale cross ne purana mean nahi hataya."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.6,2.6],"marks":[0,1,28],"xLabel":"length","yLabel":"width","title":{"en":"Leaves as measured","hi-Latn":"Naapi hui pattiyan"}},{"type":"plot","x":[-0.4525,1.036],"y":[-0.6163,0.7104],"marks":[55,56,75,76,77],"xLabel":"coordinate 1","yLabel":"coordinate 2","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Right place","value":"-0.25, 0.23","tone":"main"},{"label":"Mean left in","value":"-0.08, 0.23","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you place a new point on a kernel PCA map?",
+    "back": "Take its kernel row to the training points, take off its own mean and the training column means, add the training grand mean, multiply by the eigenvector and divide by the root of the eigenvalue."
+  },
+  "related": [
+    "ml-two-thermometer-forecast",
+    "ml-length-scale-three-terms"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane map par nayi pattiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `m`, `d`, `k` aur `gamma` hain. Phir `n` lines mein purani pattiyan aur `m` lines mein nayi pattiyan, har line mein `d` numbers.",
+      "output_format": "Har case ke liye: ek line mein `k` spreads, phir `m` lines mein har nayi patti ke `k` coordinates, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 400, 1 ≤ m ≤ 4000`\n- `1 ≤ d ≤ 6, 1 ≤ k ≤ 4, k < n`\n- `0.001 ≤ gamma ≤ 10`\n- `-10 ≤ measurement ≤ 10, at most 4 decimals`\n- `k` spreads `0.0001` se upar hain aur saaf alag hain.\n- Pehli purani patti ka coordinate kabhi `0` ke paas nahi hota.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do purani pattiyan aur ek nayi patti hamesha hoti hai.",
+        "ties": "Spreads saaf alag hain, isliye order mein kabhi shak nahi.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Chhupe features kabhi dikhte nahi, sirf unke dot products milte hain. Do centred pattiyon ka dot product sirf `k` ki values se likho.",
+        "Har direction centred purani pattiyon ka mix hai. Mix ke weights centred purani matrix ke eigenvector se aate hain, aur eigenvalue hi spread hai.",
+        "Nayi patti ke liye centred purani pattiyon ke saath dot products chahiye, dono taraf se purana mean hata kar. Phir eigenvalue ke root se divide karo, kyunki direction ki length 1 honi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har dot product ko chaar alag means se centre karo, phir rows aur columns ke jode ghumate raho jab tak matrix diagonal na ho jaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purani matrix ko centre karo, uske top eigenvectors lo, aur nayi rows ko purane means se centre karke eigenvalue ke root se divide kiye eigenvectors se multiply karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do purani pattiyon ka kernel 0.367879 hai, isliye centred matrix ka ek hi spread hai: 1 - 0.367879 = 0.632121. Purani patti jaisi nayi patti usi jagah aati hai: 0.632121 / 2 ka root, plus ya minus."
+            },
+            {
+              "explanation": "Pehli nayi patti pehli purani patti jaisi hai, isliye dono coordinates positive hain. Doosri sabse door hai: uski kernel row 0 hai, phir bhi jagah 0 nahi, kyunki purana mean tab bhi hatta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Left mein purani pattiyan ek ring aur uske andar chhota group banati hain, aur ek nayi patti bahar ki taraf chalti hai. Right mein unhi ka map hai, jahan nayi patti do baar rakhi hai: ek baar purana mean hata kar, ek baar bina hataye."
+        }
+      ],
+      "revision_card": {
+        "front": "Kernel PCA ke map par naya point kaise rakhte hain?",
+        "back": "Training points ke saath uski kernel row lo, uska apna mean aur training ke column means hatao, training ka grand mean jodo, eigenvector se multiply karo aur eigenvalue ke root se divide karo."
+      }
+    }
+  }
+}
