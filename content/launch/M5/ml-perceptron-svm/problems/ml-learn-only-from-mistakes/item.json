@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-learn-only-from-mistakes",
+  "version": 1,
+  "title": "The rule that moves only when it is wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "perceptron",
+      "training"
+    ],
+    "patterns": [
+      "mistake-driven-updates",
+      "online-learning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the perceptron's update after each mistake.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Perceptron and SVM",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d passes`. Then come `n` lines, each with the `d` numbers of a seed and its label.",
+  "output_format": "For every case two lines. The first holds the number of mistakes in each pass made. The second holds `b` and then the `d` weights. All are whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, 1 ≤ d ≤ 20, 1 ≤ passes ≤ 1000`\n- `the sum of n × passes over all cases ≤ 60000`\n- `-1000 ≤ each number of a seed ≤ 1000`\n- `a label is 1 or -1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n * passes over all cases is at most 60000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "passes",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one seed.",
+    "ties": "A score of exactly 0 is a mistake for both labels.",
+    "floating": "All answers are whole numbers; a tolerance of 0.000001 is used to compare them."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-counts-as-right.py"
+      },
+      "expect": "WA",
+      "why": "Treats a score of 0 as a right guess, so the zero weights at the start never change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-after-the-pass.py"
+      },
+      "expect": "WA",
+      "why": "Scores all rows with the weights from the start of the pass and adds the changes at the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-stays-behind.py"
+      },
+      "expect": "WA",
+      "why": "Moves the weights after a mistake but forgets the bias."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clean-pass-not-listed.py"
+      },
+      "expect": "WA",
+      "why": "Stops at a pass without mistakes before writing its 0 into the list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2 5\n2 1 1\n1 3 -1\n3 0 1\n2 1 2\n1 1\n1 -1\n",
+          "expected": "2 2 1 0\n1 4 -3\n2 2\n0 0\n",
+          "explanation": "Case 1: passes 1 and 2 have two mistakes each and pass 3 has one. Pass 4 is clean, so training ends with bias 1 and weights 4 and -3. Case 2: equal seeds with opposite labels undo each other, and both passes are used."
+        },
+        {
+          "input": "1\n2 1 1\n5 1\n3 -1\n",
+          "expected": "2\n0 2\n",
+          "explanation": "The first seed has score 0, a mistake: weight 5, bias 1. The second then scores 16 but did not sprout: weight 2, bias 0. Only one pass is allowed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0 1\n",
+          "note": "one seed, one pass"
+        },
+        {
+          "input": "1\n1 1 3\n0 -1\n",
+          "note": "one seed, enough passes to see a clean one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 4\n1000 -1000 1000 1\n-1000 1000 -1000 -1\n",
+          "note": "largest numbers, both signs"
+        },
+        {
+          "input": "2\n3 2 4\n2 1 1\n1 3 -1\n3 0 1\n3 2 3\n2 1 1\n1 3 -1\n3 0 1\n",
+          "note": "exactly as many passes as the clean one needs, then one fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 5\n1 2 3 1\n1 2 3 1\n1 2 3 1\n1 2 3 1\n",
+          "note": "all seeds are the same and sprouted"
+        },
+        {
+          "input": "1\n3 2 6\n0 0 1\n0 0 1\n0 0 -1\n",
+          "note": "rows of zeros: only the bias can learn"
+        },
+        {
+          "input": "1\n4 1 6\n1 1\n-1 1\n1 -1\n2 -1\n",
+          "note": "scores come back to exactly 0"
+        },
+        {
+          "input": "1\n4 2 3\n1 1 -1\n-3 2 -1\n0 -4 -1\n2 2 -1\n",
+          "note": "only failures"
+        },
+        {
+          "input": "1\n4 2 7\n0 0 -1\n1 1 -1\n0 1 1\n1 0 1\n",
+          "note": "no line can split these four"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          6,
+          "split"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          6,
+          "mixed"
+        ],
+        [
+          13,
+          40,
+          8,
+          2,
+          10,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          5,
+          4,
+          8,
+          "one"
+        ],
+        [
+          15,
+          40,
+          8,
+          3,
+          20,
+          "split"
+        ],
+        [
+          16,
+          30,
+          12,
+          5,
+          12,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          20,
+          30,
+          "full"
+        ],
+        [
+          22,
+          6,
+          500,
+          19,
+          20,
+          "fullmixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10,
+          2,
+          60,
+          "split"
+        ],
+        [
+          32,
+          60,
+          10,
+          1,
+          90,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the very first seed do, when every weight is still 0? Follow two seeds by hand before you write code.",
+    "Two loops, one inside the other: passes outside, rows inside. The score of a row must use the weights as they are at that moment.",
+    "Multiply the label by the score. If the product is 0 or less, add the label times the row to the weights and the label to the bias, and count one. A pass whose count stays 0 ends the training."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d · passes)",
+      "space": "O(d)",
+      "summary": "Follow the rule word by word with plain lists: one score, one check and maybe one change for each seed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d · passes)",
+      "space": "O(d)",
+      "summary": "Walk the rows in order, compare y times the score with 0, and add y times the row on a mistake; NumPy does the d multiplications of each row at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five seeds on a map of water and warmth. One seed is shown at a time; after each mistake the border line between the two guesses jumps to a new place, until a whole pass goes by without a mistake.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"first","kind":"choice","label":{"en":"First seed shown","hi-Latn":"Pehle dikhaya beej"},"values":["1","4"],"start":0}],"marks":[{"type":"dots","points":[[2,3],[3,0]],"tone":"good","big":true},{"type":"dots","points":[[-1,2],[0,-1],[1,-2]],"tone":"second","shape":"cross","big":true},{"type":"rects","boxes":[[1.55,2.55,2.45,3.45]],"tone":"bad"},{"type":"segments","pairs":[[-4,2.333,4,-3]],"tone":"main"},{"type":"rects","boxes":[[2.55,-0.45,3.45,0.45]],"tone":"mute"},{"type":"rects","boxes":[[-1.45,1.55,-0.55,2.45]],"tone":"bad"},{"type":"segments","pairs":[[-1.333,4,1.333,-4]],"tone":"main"},{"type":"rects","boxes":[[-0.45,-1.45,0.45,-0.55]],"tone":"mute"},{"type":"rects","boxes":[[0.55,-2.45,1.45,-1.55]],"tone":"bad"},{"type":"segments","pairs":[[-4,3,4,-2.333]],"tone":"main"},{"type":"rects","boxes":[[1.55,2.55,2.45,3.45]],"tone":"mute"},{"type":"segments","pairs":[[-0.6667,4,2,-4]],"tone":"main"},{"type":"rects","boxes":[[0.55,-2.45,1.45,-1.55]],"tone":"mute"},{"type":"rects","boxes":[[-1.45,1.55,-0.55,2.45]],"tone":"mute"},{"type":"rects","boxes":[[-0.45,-1.45,0.45,-0.55]],"tone":"bad"},{"type":"segments","pairs":[[-4,1,4,1]],"tone":"main"},{"type":"rects","boxes":[[2.55,-0.45,3.45,0.45]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Pass 1: this seed sprouted, its score was 0. A mistake: the weights are now (2, 3), the bias 1.","hi-Latn":"Pass 1: ye beej ugaa, score 0 tha. Galti: ab weights (2, 3) hain, bias 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,2,3],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"0","tone":"bad"},{"label":"Mistakes so far","value":"1","tone":"bad"}]},{"caption":{"en":"Pass 1: this seed sprouted, its score is 7. Right, so nothing changes.","hi-Latn":"Pass 1: ye beej ugaa, score 7 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,4,3],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"7","tone":"good"},{"label":"Mistakes so far","value":"1","tone":"bad"}]},{"caption":{"en":"Pass 1: this seed did not sprout, its score was 5. A mistake: the weights are now (3, 1), the bias 0.","hi-Latn":"Pass 1: ye beej nahi ugaa, score 5 tha. Galti: ab weights (3, 1) hain, bias 0."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,5,6],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"5","tone":"bad"},{"label":"Mistakes so far","value":"2","tone":"bad"}]},{"caption":{"en":"Pass 1: this seed did not sprout, its score is -1. Right, so nothing changes.","hi-Latn":"Pass 1: ye beej nahi ugaa, score -1 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,7,6],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"-1","tone":"good"},{"label":"Mistakes so far","value":"2","tone":"bad"}]},{"caption":{"en":"Pass 1: this seed did not sprout, its score was 1. A mistake: the weights are now (2, 3), the bias -1.","hi-Latn":"Pass 1: ye beej nahi ugaa, score 1 tha. Galti: ab weights (2, 3) hain, bias -1."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,8,9],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"1","tone":"bad"},{"label":"Mistakes so far","value":"3","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed sprouted, its score is 12. Right, so nothing changes.","hi-Latn":"Pass 2: ye beej ugaa, score 12 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,10,9],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"12","tone":"good"},{"label":"Mistakes so far","value":"3","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed sprouted, its score is 5. Right, so nothing changes.","hi-Latn":"Pass 2: ye beej ugaa, score 5 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,4,9],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"5","tone":"good"},{"label":"Mistakes so far","value":"3","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed did not sprout, its score was 3. A mistake: the weights are now (3, 1), the bias -2.","hi-Latn":"Pass 2: ye beej nahi ugaa, score 3 tha. Galti: ab weights (3, 1) hain, bias -2."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,5,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"3","tone":"bad"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed did not sprout, its score is -3. Right, so nothing changes.","hi-Latn":"Pass 2: ye beej nahi ugaa, score -3 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,7,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"-3","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed did not sprout, its score is -1. Right, so nothing changes.","hi-Latn":"Pass 2: ye beej nahi ugaa, score -1 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,12,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"-1","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed sprouted, its score is 7. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej ugaa, score 7 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,10,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"7","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed sprouted, its score is 7. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej ugaa, score 7 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,4,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"7","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed did not sprout, its score is -3. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej nahi ugaa, score -3 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,13,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"-3","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed did not sprout, its score is -3. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej nahi ugaa, score -3 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,7,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"-3","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed did not sprout, its score is -1. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej nahi ugaa, score -1 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,12,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"-1","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Pass 1: this seed did not sprout, its score was 0. A mistake: the weights are now (0, 1), the bias -1.","hi-Latn":"Pass 1: ye beej nahi ugaa, score 0 tha. Galti: ab weights (0, 1) hain, bias -1."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,14,15],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"0","tone":"bad"},{"label":"Mistakes so far","value":"1","tone":"bad"}]},{"caption":{"en":"Pass 1: this seed did not sprout, its score is -3. Right, so nothing changes.","hi-Latn":"Pass 1: ye beej nahi ugaa, score -3 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,12,15],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"-3","tone":"good"},{"label":"Mistakes so far","value":"1","tone":"bad"}]},{"caption":{"en":"Pass 1: this seed sprouted, its score is 2. Right, so nothing changes.","hi-Latn":"Pass 1: ye beej ugaa, score 2 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,10,15],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"2","tone":"good"},{"label":"Mistakes so far","value":"1","tone":"bad"}]},{"caption":{"en":"Pass 1: this seed sprouted, its score was -1. A mistake: the weights are now (3, 1), the bias 0.","hi-Latn":"Pass 1: ye beej ugaa, score -1 tha. Galti: ab weights (3, 1) hain, bias 0."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,16,6],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"-1","tone":"bad"},{"label":"Mistakes so far","value":"2","tone":"bad"}]},{"caption":{"en":"Pass 1: this seed did not sprout, its score is -1. Right, so nothing changes.","hi-Latn":"Pass 1: ye beej nahi ugaa, score -1 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,13,6],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"1"},{"label":"Score","value":"-1","tone":"good"},{"label":"Mistakes so far","value":"2","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed did not sprout, its score is -1. Right, so nothing changes.","hi-Latn":"Pass 2: ye beej nahi ugaa, score -1 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,7,6],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"-1","tone":"good"},{"label":"Mistakes so far","value":"2","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed did not sprout, its score was 1. A mistake: the weights are now (2, 3), the bias -1.","hi-Latn":"Pass 2: ye beej nahi ugaa, score 1 tha. Galti: ab weights (2, 3) hain, bias -1."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,8,9],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"1","tone":"bad"},{"label":"Mistakes so far","value":"3","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed sprouted, its score is 12. Right, so nothing changes.","hi-Latn":"Pass 2: ye beej ugaa, score 12 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,10,9],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"12","tone":"good"},{"label":"Mistakes so far","value":"3","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed sprouted, its score is 5. Right, so nothing changes.","hi-Latn":"Pass 2: ye beej ugaa, score 5 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,4,9],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"5","tone":"good"},{"label":"Mistakes so far","value":"3","tone":"bad"}]},{"caption":{"en":"Pass 2: this seed did not sprout, its score was 3. A mistake: the weights are now (3, 1), the bias -2.","hi-Latn":"Pass 2: ye beej nahi ugaa, score 3 tha. Galti: ab weights (3, 1) hain, bias -2."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,5,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"2"},{"label":"Score","value":"3","tone":"bad"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed did not sprout, its score is -3. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej nahi ugaa, score -3 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,7,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"-3","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed did not sprout, its score is -1. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej nahi ugaa, score -1 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,12,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"-1","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed sprouted, its score is 7. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej ugaa, score 7 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,10,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"7","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed sprouted, its score is 7. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej ugaa, score 7 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,4,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"7","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]},{"caption":{"en":"Pass 3: this seed did not sprout, its score is -3. Right, so nothing changes.","hi-Latn":"Pass 3: ye beej nahi ugaa, score -3 hai. Sahi, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,13,11],"xLabel":"water","yLabel":"warmth","equal":true,"title":{"en":"Dot: sprouted, cross: did not","hi-Latn":"Dot: ugaa, cross: nahi ugaa"}}],"readouts":[{"label":"Pass","value":"3"},{"label":"Score","value":"-3","tone":"good"},{"label":"Mistakes so far","value":"4","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does the simplest online classifier change its weights, and by how much?",
+    "back": "Only after a mistake, when y times the score is 0 or less. Then w gets y times x and b gets y. A pass with no mistake ends training."
+  },
+  "related": [
+    "ml-gap-between-pass-and-fail",
+    "ml-average-of-all-guesses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rule jo sirf galti par badalta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d passes` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein beej ke `d` numbers aur uska label.",
+      "output_format": "Har case ke liye do lines. Pehli mein har kiye gaye pass ki galtiyon ki ginti. Doosri mein `b` aur phir `d` weights. Sab whole numbers hain.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, 1 ≤ d ≤ 20, 1 ≤ passes ≤ 1000`\n- `the sum of n × passes over all cases ≤ 60000`\n- `-1000 ≤ each number of a seed ≤ 1000`\n- `a label is 1 or -1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek beej hamesha hota hai.",
+        "ties": "Theek 0 score dono labels ke liye galti hai.",
+        "floating": "Saare jawab whole numbers hain; 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sabse pehla beej kya karta hai, jab har weight abhi 0 hai? Code likhne se pehle do beej haath se chala kar dekho.",
+        "Do loops, ek ke andar ek: bahar passes, andar rows. Row ka score us pal ke weights se banna chahiye.",
+        "Label ko score se guna karo. Product 0 ya kam ho to weights mein label guna row jodo, bias mein label jodo, aur ek gino. Jis pass ki ginti 0 rahe, wahan training khatam."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rule ko shabd ba shabd plain lists se chalao: har beej ke liye ek score, ek jaanch aur shayad ek badlaav."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows par kram se chalo, y guna score ko 0 se compare karo, aur galti par y guna row jodo; har row ke d multiplication NumPy ek saath karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: pass 1 aur 2 mein do do galtiyan hain aur pass 3 mein ek. Pass 4 saaf hai, isliye training bias 1 aur weights 4 aur -3 par rukti hai. Case 2: ulte labels wale barabar beej ek doosre ko mita dete hain, aur dono passes lag jaate hain."
+            },
+            {
+              "explanation": "Pehle beej ka score 0 hai, yaani galti: weight 5, bias 1. Phir doosre ka score 16 hai par wo ugaa nahi: weight 2, bias 0. Sirf ek pass ki ijazat hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paani aur garmi ke map par paanch beej. Ek baar mein ek beej dikhta hai; har galti ke baad dono andazon ke beech ki border line nayi jagah jaati hai, jab tak poora pass bina galti ke na nikle."
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse simple online classifier apne weights kab badalta hai, aur kitna?",
+        "back": "Sirf galti ke baad, jab y guna score 0 ya kam ho. Tab w mein y guna x judta hai aur b mein y. Bina galti ka pass training khatam karta hai."
+      }
+    }
+  }
+}

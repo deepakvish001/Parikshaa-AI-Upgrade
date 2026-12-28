@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-penalty-inside-the-street",
+  "version": 1,
+  "title": "A penalty for standing inside the street",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hinge-loss",
+      "subgradient"
+    ],
+    "patterns": [
+      "vectorised-loss",
+      "subgradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic idea is the hinge loss with a squared penalty and its subgradient.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Perceptron and SVM",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m lam corner`. Then come `n` lines, each with the `d` numbers of a row and its label. Then come `m` lines, each with the bias of a border and its `d` weights.",
+  "output_format": "For every border one line: $J$, then $g_b$, then the `d` numbers of $g_w$, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, 1 ≤ d ≤ 30, 1 ≤ m ≤ 300`\n- `the sum of n × d over all cases ≤ 60000, the sum of n × m ≤ 900000`\n- `0 ≤ lam ≤ 10 and 0 ≤ corner ≤ 1, at most 4 decimals`\n- `the numbers of a row are multiples of 0.25 from -100 to 100`\n- `weights and biases are multiples of 0.25 from -10 to 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum of n * d over all cases is at most 60000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "the sum of n * m over all cases is at most 900000"
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "corner",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one border.",
+    "ties": "At a margin of exactly 1 the share is corner. All numbers are multiples of 0.25, so a margin is worked out without rounding.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-corner-is-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Gives every row at a margin of exactly 1 a share of 0 and ignores the given number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-is-penalised.py"
+      },
+      "expect": "WA",
+      "why": "Adds the penalty's slope to the bias as well, although J has no term for b."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-only-on-the-wrong-side.py"
+      },
+      "expect": "WA",
+      "why": "Lets a row push only when its margin is below 0, so rows inside the street on the correct side are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-is-lost.py"
+      },
+      "expect": "WA",
+      "why": "Uses lambda times the squared length without the half, so cost and slope no longer belong together."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2 0.5 0.5\n1 0 1\n0 2 -1\n2 1 1\n0 1 0\n1 0 -1\n",
+          "expected": "0.583333333 0.166666667 0.333333333 0.666666667\n0.583333333 -0.333333333 -0.833333333 -0.500000000\n",
+          "explanation": "Border 1 has margins 1, 0 and 2: the shares are 0.5, 1 and 0, the payment is 1/3 and the penalty 0.25. Border 2 has margins 1, 1 and 0, so two rows sit on the corner."
+        },
+        {
+          "input": "1\n2 1 1 1 0\n3 1\n-1 -1\n0 0\n",
+          "expected": "1.000000000 0.000000000 -2.000000000\n",
+          "explanation": "With all zeros each margin is 0, so both rows pay 1. The pushes are 3 and 1; their mean is 2, and the slope is -2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.5\n0.25 1\n0.5 1\n",
+          "note": "one row inside the street"
+        },
+        {
+          "input": "1\n1 1 1 2 1\n4 1\n0 3\n",
+          "note": "one row far outside: only the penalty is left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 0 0\n100 -100 1\n-100 100 1\n10 10 -10\n-10 -10 10\n",
+          "note": "largest numbers and no penalty"
+        },
+        {
+          "input": "2\n2 1 1 1 0\n1 1\n-1 -1\n0 1\n2 1 1 1 1\n1 1\n-1 -1\n0 1\n",
+          "note": "corner is 0 and then 1 for the same rows on the corner"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 0.3 0.7\n0 0 1\n0 0 -1\n4 4 1\n1 0 0\n",
+          "note": "margin 1 only thanks to the bias"
+        },
+        {
+          "input": "1\n1 3 4 0.1 0.25\n1 -2 0.5 -1\n0 0 0 0\n-1 1 1 1\n0 -1 0 0\n2 0.25 2 0.5\n",
+          "note": "one row, many borders"
+        },
+        {
+          "input": "1\n5 2 1 0.2 0.5\n1 1 -1\n-1 -1 -1\n0 1 -1\n2 -3 -1\n0.25 0.25 -1\n0.5 -1 0.5\n",
+          "note": "many rows, one border; all labels are the same"
+        },
+        {
+          "input": "1\n2 1 2 10 0.5\n1 1\n2 -1\n10 0.5\n-10 0.5\n",
+          "note": "the bias is large, so a penalty on it would show"
+        },
+        {
+          "input": "1\n3 1 1 0 0.5\n0.75 1\n1 1\n1.25 1\n0 1\n",
+          "note": "just inside and just outside the corner"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          4,
+          "mixed"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          4,
+          "corner"
+        ],
+        [
+          13,
+          40,
+          8,
+          2,
+          3,
+          "corner"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          3,
+          "zero"
+        ],
+        [
+          15,
+          30,
+          6,
+          3,
+          3,
+          "nolam"
+        ],
+        [
+          16,
+          30,
+          6,
+          5,
+          4,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          20,
+          300,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          30,
+          300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          2,
+          6,
+          "corner"
+        ],
+        [
+          32,
+          60,
+          12,
+          1,
+          6,
+          "corner"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First do one border and three rows by hand. Which rows pay, and which rows push the weights?",
+    "All margins fit in one table with a row for each data row and a column for each border. One matrix product fills it.",
+    "Turn the table of margins into a table of shares: 1, 0 or `corner`. Multiply it by the labels. One more matrix product with `X` then adds up the pushes of all rows for all borders."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n · d)",
+      "space": "O(d)",
+      "summary": "For each border walk all rows, work out the margin, add the payment and add the push of the row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n · d)",
+      "space": "O(n · m)",
+      "summary": "One matrix product gives the margins of all rows for all borders, a second one adds up the pushes of the rows; the number of steps is the same but NumPy does them in fast blocks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The cost J drawn against one weight w, made of straight pieces and a gentle bowl, with its slope at the chosen w. Beside it five rows sit on the payment curve and slide along it as w moves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"Penalty on w","hi-Latn":"w par penalty"},"values":["0.1","0.6"],"start":0},{"id":"w","kind":"slider","label":{"en":"Weight w","hi-Latn":"Weight w"},"values":["-0.5","-0.25","0","0.25","0.4","0.5","0.75","1","1.25","1.5","1.75","2"],"start":2}],"marks":[{"type":"segments","pairs":[[-0.95,2.46,-0.05,1.065]],"tone":"second"},{"type":"line","points":[[-0.95,2.47],[-0.9,2.391],[-0.85,2.311],[-0.8,2.232],[-0.75,2.153],[-0.7,2.075],[-0.65,1.996],[-0.6,1.918],[-0.55,1.84],[-0.5,1.762],[-0.45,1.685],[-0.4,1.608],[-0.35,1.531],[-0.3,1.454],[-0.25,1.378],[-0.2,1.302],[-0.15,1.226],[-0.1,1.15],[-0.05,1.075],[2.22e-16,1],[0.05,0.9251],[0.1,0.8505],[0.15,0.7761],[0.2,0.702],[0.25,0.6281],[0.3,0.5945],[0.35,0.5611],[0.4,0.528],[0.45,0.4951],[0.5,0.4625],[0.55,0.4501],[0.6,0.438],[0.65,0.4261],[0.7,0.4145],[0.75,0.4031],[0.8,0.392],[0.85,0.3811],[0.9,0.3705],[0.95,0.3601],[1,0.35],[1.05,0.3601],[1.1,0.3705],[1.15,0.3811],[1.2,0.392],[1.25,0.4031],[1.3,0.4145],[1.35,0.4261],[1.4,0.438],[1.45,0.4501],[1.5,0.4625],[1.55,0.4751],[1.6,0.488],[1.65,0.5011],[1.7,0.5145],[1.75,0.5281],[1.8,0.542],[1.85,0.5561],[1.9,0.5705],[1.95,0.5851],[2,0.6],[2.05,0.6151],[2.1,0.6305],[2.15,0.6461],[2.2,0.662],[2.25,0.6781],[2.3,0.6945],[2.35,0.7111],[2.4,0.728],[2.45,0.7451]],"tone":"main"},{"type":"dots","points":[[-0.5,1.762]],"tone":"main","big":true},{"type":"dots","points":[[-1,2],[-0.5,1.5],[-0.5,1.5],[0.25,0.75],[-2,3]],"tone":"bad","big":true},{"type":"rects","boxes":[[-2.5,0,1,3.2]],"tone":"mute"},{"type":"line","points":[[-2.2,3.2],[1,0],[8.5,0]],"tone":"mute"},{"type":"segments","pairs":[[-0.7,2.064,0.2,0.6919]],"tone":"second"},{"type":"dots","points":[[-0.25,1.378]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,1.5],[-0.25,1.25],[-0.25,1.25],[0.125,0.875],[-1,2]],"tone":"bad","big":true},{"type":"segments","pairs":[[-0.45,1.675,0.45,0.325]],"tone":"second"},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"dots","points":[[0,1],[0,1],[0,1],[0,1],[0,1]],"tone":"bad","big":true},{"type":"segments","pairs":[[-0.2,1.292,0.7,-0.03563]],"tone":"second","dashed":true},{"type":"segments","pairs":[[-0.2,0.9319,0.7,0.3244]],"tone":"second","dashed":true},{"type":"dots","points":[[0.25,0.6281]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.5],[0.25,0.75],[0.25,0.75],[-0.125,1.125]],"tone":"bad","big":true},{"type":"dots","points":[[1,0]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-0.05,0.825,0.85,0.231]],"tone":"second"},{"type":"dots","points":[[0.4,0.528]],"tone":"main","big":true},{"type":"dots","points":[[0.8,0.2],[0.4,0.6],[0.4,0.6],[-0.2,1.2]],"tone":"bad","big":true},{"type":"dots","points":[[1.6,0]],"tone":"good","big":true},{"type":"segments","pairs":[[0.05,0.755,0.95,0.17]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.05,0.575,0.95,0.35]],"tone":"second","dashed":true},{"type":"dots","points":[[0.5,0.4625]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.5],[0.5,0.5],[-0.25,1.25]],"tone":"bad","big":true},{"type":"dots","points":[[2,0]],"tone":"good","big":true},{"type":"segments","pairs":[[0.3,0.5044,1.2,0.3019]],"tone":"second"},{"type":"dots","points":[[0.75,0.4031]],"tone":"main","big":true},{"type":"dots","points":[[0.75,0.25],[0.75,0.25],[-0.375,1.375]],"tone":"bad","big":true},{"type":"dots","points":[[1.5,0],[3,0]],"tone":"good","big":true},{"type":"segments","pairs":[[0.55,0.44,1.45,0.26]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.55,0.26,1.45,0.44]],"tone":"second","dashed":true},{"type":"dots","points":[[1,0.35]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,1.5]],"tone":"bad","big":true},{"type":"dots","points":[[2,0],[4,0]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[1,0]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.8,0.3019,1.7,0.5044]],"tone":"second"},{"type":"dots","points":[[1.25,0.4031]],"tone":"main","big":true},{"type":"dots","points":[[-0.625,1.625]],"tone":"bad","big":true},{"type":"dots","points":[[2.5,0],[1.25,0],[1.25,0],[5,0]],"tone":"good","big":true},{"type":"segments","pairs":[[1.05,0.35,1.95,0.575]],"tone":"second"},{"type":"dots","points":[[1.5,0.4625]],"tone":"main","big":true},{"type":"dots","points":[[-0.75,1.75]],"tone":"bad","big":true},{"type":"dots","points":[[3,0],[1.5,0],[1.5,0],[6,0]],"tone":"good","big":true},{"type":"segments","pairs":[[1.3,0.4044,2.2,0.6519]],"tone":"second"},{"type":"dots","points":[[1.75,0.5281]],"tone":"main","big":true},{"type":"dots","points":[[-0.875,1.875]],"tone":"bad","big":true},{"type":"dots","points":[[3.5,0],[1.75,0],[1.75,0],[7,0]],"tone":"good","big":true},{"type":"segments","pairs":[[1.55,0.465,2.45,0.735]],"tone":"second"},{"type":"dots","points":[[2,0.6]],"tone":"main","big":true},{"type":"dots","points":[[-1,2]],"tone":"bad","big":true},{"type":"dots","points":[[4,0],[2,0],[2,0],[8,0]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.95,2.635,-0.05,1.015]],"tone":"second"},{"type":"line","points":[[-0.95,2.696],[-0.9,2.593],[-0.85,2.492],[-0.8,2.392],[-0.75,2.294],[-0.7,2.197],[-0.65,2.102],[-0.6,2.008],[-0.55,1.916],[-0.5,1.825],[-0.45,1.736],[-0.4,1.648],[-0.35,1.562],[-0.3,1.477],[-0.25,1.394],[-0.2,1.312],[-0.15,1.232],[-0.1,1.153],[-0.05,1.076],[2.22e-16,1],[0.05,0.9258],[0.1,0.853],[0.15,0.7817],[0.2,0.712],[0.25,0.6437],[0.3,0.617],[0.35,0.5917],[0.4,0.568],[0.45,0.5457],[0.5,0.525],[0.55,0.5258],[0.6,0.528],[0.65,0.5318],[0.7,0.537],[0.75,0.5437],[0.8,0.552],[0.85,0.5617],[0.9,0.573],[0.95,0.5857],[1,0.6],[1.05,0.6358],[1.1,0.673],[1.15,0.7118],[1.2,0.752],[1.25,0.7938],[1.3,0.837],[1.35,0.8818],[1.4,0.928],[1.45,0.9758],[1.5,1.025],[1.55,1.076],[1.6,1.128],[1.65,1.182],[1.7,1.237],[1.75,1.294],[1.8,1.352],[1.85,1.412],[1.9,1.473],[1.95,1.536],[2,1.6],[2.05,1.666],[2.1,1.733],[2.15,1.802],[2.2,1.872],[2.25,1.944],[2.3,2.017],[2.35,2.092],[2.4,2.168],[2.45,2.246]],"tone":"main"},{"type":"dots","points":[[-0.5,1.825]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.7,2.136,0.2,0.6513]],"tone":"second"},{"type":"dots","points":[[-0.25,1.394]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.2,1.251,0.7,0.03625]],"tone":"second","dashed":true},{"type":"segments","pairs":[[-0.2,0.8912,0.7,0.3963]],"tone":"second","dashed":true},{"type":"dots","points":[[0.25,0.6438]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.05,0.775,0.85,0.361]],"tone":"second"},{"type":"dots","points":[[0.4,0.568]],"tone":"main","big":true},{"type":"segments","pairs":[[0.05,0.705,0.95,0.345]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.05,0.525,0.95,0.525]],"tone":"second","dashed":true},{"type":"dots","points":[[0.5,0.525]],"tone":"main","big":true},{"type":"segments","pairs":[[0.3,0.4762,1.2,0.6112]],"tone":"second"},{"type":"dots","points":[[0.75,0.5437]],"tone":"main","big":true},{"type":"segments","pairs":[[0.55,0.465,1.45,0.735]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.55,0.285,1.45,0.915]],"tone":"second","dashed":true},{"type":"dots","points":[[1,0.6]],"tone":"main","big":true},{"type":"segments","pairs":[[0.8,0.4112,1.7,1.176]],"tone":"second"},{"type":"dots","points":[[1.25,0.7937]],"tone":"main","big":true},{"type":"segments","pairs":[[1.05,0.575,1.95,1.475]],"tone":"second"},{"type":"dots","points":[[1.5,1.025]],"tone":"main","big":true},{"type":"segments","pairs":[[1.3,0.7763,2.2,1.811]],"tone":"second"},{"type":"dots","points":[[1.75,1.294]],"tone":"main","big":true},{"type":"segments","pairs":[[1.55,1.015,2.45,2.185]],"tone":"second"},{"type":"dots","points":[[2,1.6]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"w = -0.50: 5 of 5 rows pay, the cost is 1.76 and the slope is -1.55.","hi-Latn":"w = -0.50: 5 mein se 5 rows deti hain, cost 1.76 hai aur slope -1.55."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,0,2],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,3],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.762","tone":"main"},{"label":"Slope","value":"-1.55","tone":"second"},{"label":"Rows that pay","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = -0.25: 5 of 5 rows pay, the cost is 1.38 and the slope is -1.52.","hi-Latn":"w = -0.25: 5 mein se 5 rows deti hain, cost 1.38 hai aur slope -1.52."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,6,7],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,8],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.378","tone":"main"},{"label":"Slope","value":"-1.52","tone":"second"},{"label":"Rows that pay","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.00: 5 of 5 rows pay, the cost is 1.00 and the slope is -1.50.","hi-Latn":"w = 0.00: 5 mein se 5 rows deti hain, cost 1.00 hai aur slope -1.50."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,9,10],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,11],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.000","tone":"main"},{"label":"Slope","value":"-1.50","tone":"second"},{"label":"Rows that pay","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.25: 1 on a corner (square). Every slope from -1.48 to -0.67 touches the curve from below.","hi-Latn":"w = 0.25: 1 row kone par (square). -1.48 se -0.67 tak har slope curve ko neeche se chhooti hai."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,12,13,14],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,15,16],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.628","tone":"main"},{"label":"Slope","value":"-1.48 to -0.67","tone":"second"},{"label":"Rows that pay","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.40: 4 of 5 rows pay, the cost is 0.53 and the slope is -0.66.","hi-Latn":"w = 0.40: 5 mein se 4 rows deti hain, cost 0.53 hai aur slope -0.66."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,17,18],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,19,20],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.528","tone":"main"},{"label":"Slope","value":"-0.66","tone":"second"},{"label":"Rows that pay","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.50: 1 on a corner (square). Every slope from -0.65 to -0.25 touches the curve from below.","hi-Latn":"w = 0.50: 1 row kone par (square). -0.65 se -0.25 tak har slope curve ko neeche se chhooti hai."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,21,22,23],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,24,25,16],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.463","tone":"main"},{"label":"Slope","value":"-0.65 to -0.25","tone":"second"},{"label":"Rows that pay","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.75: 3 of 5 rows pay, the cost is 0.40 and the slope is -0.22.","hi-Latn":"w = 0.75: 5 mein se 3 rows deti hain, cost 0.40 hai aur slope -0.22."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,26,27],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,28,29],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.403","tone":"main"},{"label":"Slope","value":"-0.22","tone":"second"},{"label":"Rows that pay","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 1.00: 2 on a corner (square). Every slope from -0.20 to 0.20 touches the curve from below.","hi-Latn":"w = 1.00: 2 row kone par (square). -0.20 se 0.20 tak har slope curve ko neeche se chhooti hai."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,30,31,32],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,33,34,35],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.350","tone":"main"},{"label":"Slope","value":"-0.20 to 0.20","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 1.25: 1 of 5 rows pay, the cost is 0.40 and the slope is 0.23.","hi-Latn":"w = 1.25: 5 mein se 1 rows deti hain, cost 0.40 hai aur slope 0.23."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,36,37],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,38,39],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.403","tone":"main"},{"label":"Slope","value":"0.23","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 1.50: 1 of 5 rows pay, the cost is 0.46 and the slope is 0.25.","hi-Latn":"w = 1.50: 5 mein se 1 rows deti hain, cost 0.46 hai aur slope 0.25."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,40,41],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,42,43],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.463","tone":"main"},{"label":"Slope","value":"0.25","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 1.75: 1 of 5 rows pay, the cost is 0.53 and the slope is 0.28.","hi-Latn":"w = 1.75: 5 mein se 1 rows deti hain, cost 0.53 hai aur slope 0.28."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,44,45],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,46,47],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.528","tone":"main"},{"label":"Slope","value":"0.28","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 2.00: 1 of 5 rows pay, the cost is 0.60 and the slope is 0.30.","hi-Latn":"w = 2.00: 5 mein se 1 rows deti hain, cost 0.60 hai aur slope 0.30."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[1,48,49],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,50,51],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.600","tone":"main"},{"label":"Slope","value":"0.30","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = -0.50: 5 of 5 rows pay, the cost is 1.82 and the slope is -1.80.","hi-Latn":"w = -0.50: 5 mein se 5 rows deti hain, cost 1.82 hai aur slope -1.80."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,52,54],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,3],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.825","tone":"main"},{"label":"Slope","value":"-1.80","tone":"second"},{"label":"Rows that pay","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = -0.25: 5 of 5 rows pay, the cost is 1.39 and the slope is -1.65.","hi-Latn":"w = -0.25: 5 mein se 5 rows deti hain, cost 1.39 hai aur slope -1.65."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,55,56],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,8],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.394","tone":"main"},{"label":"Slope","value":"-1.65","tone":"second"},{"label":"Rows that pay","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.00: 5 of 5 rows pay, the cost is 1.00 and the slope is -1.50.","hi-Latn":"w = 0.00: 5 mein se 5 rows deti hain, cost 1.00 hai aur slope -1.50."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,9,10],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,11],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.000","tone":"main"},{"label":"Slope","value":"-1.50","tone":"second"},{"label":"Rows that pay","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.25: 1 on a corner (square). Every slope from -1.35 to -0.55 touches the curve from below.","hi-Latn":"w = 0.25: 1 row kone par (square). -1.35 se -0.55 tak har slope curve ko neeche se chhooti hai."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,57,58,59],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,15,16],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.644","tone":"main"},{"label":"Slope","value":"-1.35 to -0.55","tone":"second"},{"label":"Rows that pay","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.40: 4 of 5 rows pay, the cost is 0.57 and the slope is -0.46.","hi-Latn":"w = 0.40: 5 mein se 4 rows deti hain, cost 0.57 hai aur slope -0.46."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,60,61],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,19,20],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.568","tone":"main"},{"label":"Slope","value":"-0.46","tone":"second"},{"label":"Rows that pay","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.50: 1 on a corner (square). Every slope from -0.40 to 0.00 touches the curve from below.","hi-Latn":"w = 0.50: 1 row kone par (square). -0.40 se 0.00 tak har slope curve ko neeche se chhooti hai."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,62,63,64],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,24,25,16],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.525","tone":"main"},{"label":"Slope","value":"-0.40 to 0.00","tone":"second"},{"label":"Rows that pay","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 0.75: 3 of 5 rows pay, the cost is 0.54 and the slope is 0.15.","hi-Latn":"w = 0.75: 5 mein se 3 rows deti hain, cost 0.54 hai aur slope 0.15."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,65,66],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,28,29],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.544","tone":"main"},{"label":"Slope","value":"0.15","tone":"second"},{"label":"Rows that pay","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 1.00: 2 on a corner (square). Every slope from 0.30 to 0.70 touches the curve from below.","hi-Latn":"w = 1.00: 2 row kone par (square). 0.30 se 0.70 tak har slope curve ko neeche se chhooti hai."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,67,68,69],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,33,34,35],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.600","tone":"main"},{"label":"Slope","value":"0.30 to 0.70","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 1.25: 1 of 5 rows pay, the cost is 0.79 and the slope is 0.85.","hi-Latn":"w = 1.25: 5 mein se 1 rows deti hain, cost 0.79 hai aur slope 0.85."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,70,71],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,38,39],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"0.794","tone":"main"},{"label":"Slope","value":"0.85","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 1.50: 1 of 5 rows pay, the cost is 1.02 and the slope is 1.00.","hi-Latn":"w = 1.50: 5 mein se 1 rows deti hain, cost 1.02 hai aur slope 1.00."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,72,73],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,42,43],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.025","tone":"main"},{"label":"Slope","value":"1.00","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 1.75: 1 of 5 rows pay, the cost is 1.29 and the slope is 1.15.","hi-Latn":"w = 1.75: 5 mein se 1 rows deti hain, cost 1.29 hai aur slope 1.15."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,74,75],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,46,47],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.294","tone":"main"},{"label":"Slope","value":"1.15","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"w = 2.00: 1 of 5 rows pay, the cost is 1.60 and the slope is 1.30.","hi-Latn":"w = 2.00: 5 mein se 1 rows deti hain, cost 1.60 hai aur slope 1.30."},"panels":[{"type":"plot","x":[-1,2.5],"y":[0,2.6],"marks":[53,76,77],"xLabel":"weight w","yLabel":"cost J","title":{"en":"Cost and its slope","hi-Latn":"Cost aur uski slope"}},{"type":"plot","x":[-2.5,8.5],"y":[0,3.2],"marks":[4,5,50,51],"xLabel":"margin of a row","yLabel":"payment","title":{"en":"Shaded: pays, below margin 1","hi-Latn":"Shaded: margin 1 se kam, deti hai"}}],"readouts":[{"label":"Cost","value":"1.600","tone":"main"},{"label":"Slope","value":"1.30","tone":"second"},{"label":"Rows that pay","value":"1","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the hinge loss of a row and its slope for the weights?",
+    "back": "The loss is max(0, 1 - m) with margin m. Below 1 the slope is -y x, above 1 it is 0, and at exactly 1 any share from 0 to 1 of -y x is allowed."
+  },
+  "related": [
+    "ml-gap-between-pass-and-fail",
+    "ml-shrinking-steps-for-the-street"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Street ke andar khade hone ka jurmana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m lam corner` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein row ke `d` numbers aur uska label. Phir `m` lines aati hain, har ek mein border ka bias aur uske `d` weights.",
+      "output_format": "Har border ke liye ek line: $J$, phir $g_b$, phir $g_w$ ke `d` numbers, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, 1 ≤ d ≤ 30, 1 ≤ m ≤ 300`\n- `the sum of n × d over all cases ≤ 60000, the sum of n × m ≤ 900000`\n- `0 ≤ lam ≤ 10 and 0 ≤ corner ≤ 1, at most 4 decimals`\n- `the numbers of a row are multiples of 0.25 from -100 to 100`\n- `weights and biases are multiples of 0.25 from -10 to 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek border hamesha hota hai.",
+        "ties": "Margin theek 1 ho to hissa corner hai. Saare numbers 0.25 ke multiples hain, isliye margin bina rounding ke nikalta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ek border aur teen rows haath se karo. Kaunsi rows deti hain, aur kaunsi weights ko dhakelti hain?",
+        "Saare margins ek table mein aa jaate hain: har data row ki ek row aur har border ka ek column. Ek matrix product use bhar deta hai.",
+        "Margins ki table ko hisson ki table mein badlo: 1, 0 ya `corner`. Use labels se guna karo. Phir `X` ke saath ek aur matrix product sab borders ke liye saari rows ke dhakke jod deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har border ke liye saari rows par chalo, margin nikalo, payment jodo aur row ka dhakka jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product sab borders ke liye saari rows ke margins deta hai, doosra rows ke dhakke jodta hai; steps utne hi hain par NumPy unhe tez blocks mein karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Border 1 ke margins 1, 0 aur 2 hain: hisse 0.5, 1 aur 0 hain, payment 1/3 aur penalty 0.25. Border 2 ke margins 1, 1 aur 0 hain, isliye do rows kone par hain."
+            },
+            {
+              "explanation": "Sab zero ho to har margin 0 hai, isliye dono rows 1 deti hain. Dhakke 3 aur 1 hain; unka mean 2 hai, aur slope -2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Cost J ek weight w ke saamne, seedhe tukdon aur halke katore se bani, chune hue w par slope ke saath. Saath mein paanch rows payment curve par baithi hain aur w ke badalne par us par khisakti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek row ka hinge loss kya hai aur weights ke liye uski slope?",
+        "back": "Loss max(0, 1 - m) hai, m margin hai. 1 se neeche slope -y x hai, 1 se upar 0, aur theek 1 par -y x ka 0 se 1 tak koi bhi hissa chalta hai."
+      }
+    }
+  }
+}
