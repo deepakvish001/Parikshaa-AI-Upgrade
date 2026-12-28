@@ -1,0 +1,315 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tapes-to-new-shelf",
+  "version": 1,
+  "title": "Old tapes for the new shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "processes"
+    ],
+    "patterns": [
+      "spawn-output-stream",
+      "exit-code-and-signal"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, copying program, box, files, checks and editorial; the common idea of reading another program's output as a stream is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Workers and child processes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three separate questions: which lines came, is the output over, and how did the program end. Each has its own place in Node, and the answer to one does not answer the others.",
+    "Let readline cut the stream into lines: it knows about halves of lines, halves of letters and a last line without an end. The option stdio can send the other program's errors straight to your own.",
+    "The event \"exit\" is too early, \"close\" comes when the output is over too. It gives a code and a signal, one of which is null. Ask for the event before you begin to read, and turn a code of null into 1."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "report.js",
+    "start": "node report.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "report.js",
+        "content": {
+          "$file": "start/report.js"
+        }
+      },
+      {
+        "path": "copy-tapes.js",
+        "content": {
+          "$file": "start/copy-tapes.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "box.json",
+        "content": {
+          "$file": "start/box.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "report.js",
+      "content": {
+        "$file": "reference/report.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "all-in-one-buffer",
+      "why": "Waits for the whole output with execFile, which kills the program once it has written more than 1 MB.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/all-in-one-buffer/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "text-of-each-piece",
+      "why": "Makes text of every piece by itself, so a Hindi letter cut between two pieces makes a voice that nobody has.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/text-of-each-piece/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exit-is-the-end",
+      "why": "Prints the report at the event exit, when the last lines may still be on their way.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/exit-is-the-end/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "killed-looks-fine",
+      "why": "Hands the exit code on as it is. After a signal it is null, and null ends the program with 0.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/killed-looks-fine/report.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "seven-tapes",
+      "hidden": false,
+      "title": {
+        "en": "The seven tapes of box.json",
+        "hg": "box.json ki saat tapes"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "Imran Qureshi: 3 copied, 0 skipped\nMira Devi: 1 copied, 1 skipped\nSaroj Yadav: 2 copied, 0 skipped"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "tape 5 is blank"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "ended-with-4",
+      "hidden": false,
+      "files": {
+        "box.json": "{\n  \"tapes\": 5,\n  \"voices\": [\n    \"Leela Nair\",\n    \"रामू काका\"\n  ],\n  \"blankEvery\": 3,\n  \"helper\": false,\n  \"ends\": 4\n}"
+      },
+      "title": {
+        "en": "The copying ends with code 4",
+        "hg": "Copy code 4 se khatam hoti hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "रामू काका: 2 copied, 1 skipped\nLeela Nair: 2 copied, 0 skipped"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "tape 3 is blank"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "copy-tapes ended with 4"
+        },
+        {
+          "expect": "exit",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "id": "a-big-box",
+      "hidden": false,
+      "files": {
+        "box.json": "{\n  \"tapes\": 40000,\n  \"voices\": [\n    \"सरोज यादव\",\n    \"मीरा देवी\",\n    \"Imran Qureshi\",\n    \"प्रेमचंद चौधरी\"\n  ],\n  \"blankEvery\": 1000,\n  \"helper\": false,\n  \"ends\": 0\n}"
+      },
+      "title": {
+        "en": "A box of 40,000 tapes",
+        "hg": "40,000 tapes ka box"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "मीरा देवी: 10000 copied, 0 skipped\nImran Qureshi: 10000 copied, 0 skipped\nप्रेमचंद चौधरी: 10000 copied, 0 skipped\nसरोज यादव: 9960 copied, 40 skipped"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "is blank",
+          "times": 40
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "killed-on-the-way",
+      "hidden": true,
+      "files": {
+        "box.json": "{\n  \"tapes\": 8,\n  \"voices\": [\n    \"गोविंद मिश्रा\",\n    \"Fatima Bano\",\n    \"कौशल्या बाई\"\n  ],\n  \"blankEvery\": 100,\n  \"helper\": false,\n  \"ends\": \"SIGKILL\"\n}"
+      },
+      "title": {
+        "en": "The copying is killed",
+        "hg": "Copy ko maar diya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "Fatima Bano: 3 copied, 0 skipped\nकौशल्या बाई: 3 copied, 0 skipped\nगोविंद मिश्रा: 2 copied, 0 skipped"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "copy-tapes was killed by SIGKILL"
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "copy-tapes was killed, so report.js must end with 1. After a signal there is no exit code to hand on.",
+            "hg": "copy-tapes maara gaya, isliye report.js ko 1 se khatam hona chahiye. Signal ke baad aage dene ko koi exit code nahi hota."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-helper-writes-the-end",
+      "hidden": true,
+      "files": {
+        "box.json": "{\n  \"tapes\": 30001,\n  \"voices\": [\n    \"गोविंद मिश्रा\",\n    \"Fatima Bano\",\n    \"कौशल्या बाई\"\n  ],\n  \"blankEvery\": 7000,\n  \"helper\": true,\n  \"ends\": 3\n}"
+      },
+      "title": {
+        "en": "A helper writes the last lines",
+        "hg": "Aakhri lines helper likhta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "Fatima Bano: 9999 copied, 2 skipped\nकौशल्या बाई: 9999 copied, 1 skipped\nगोविंद मिश्रा: 9999 copied, 1 skipped"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "is blank",
+          "times": 4
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "copy-tapes ended with 3"
+        },
+        {
+          "expect": "exit",
+          "is": 3
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Nayi shelf ke liye purani tapes",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen alag sawaal: kaunsi lines aayi, kya output poora hua, aur program kaise khatam hua. Node me har ek ki apni jagah hai, aur ek ka jawab doosre ka jawab nahi hai.",
+        "Stream ko lines me readline se kaatne do: use aadhi lines, aadhe letters aur bina end wali aakhri line, sab pata hai. stdio option doosre program ke errors seedhe aapke apne errors me bhej sakta hai.",
+        "Event \"exit\" jaldi aata hai, \"close\" tab aata hai jab output bhi poora ho. Wo ek code aur ek signal deta hai, jinme se ek null hota hai. Padhna shuru karne se pehle event maango, aur null code ko 1 bana do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
