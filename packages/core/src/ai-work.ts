@@ -210,7 +210,7 @@ export function requestMarks(text: string, files: readonly string[], tickets: re
     file: files.some((f) => low.includes(f.toLowerCase())),
     ticket: tickets.some((t) => low.includes(t.toLowerCase())),
     result: /\b(must|should|want|only|once|so that|return|returns|show|shows|round)\b/.test(low),
-    check: /\d+[.:]\d+|₹\s?\d|\btwice\b|\btests?\b|→|->/.test(low),
+    check: /\d[.:]\d|₹\s?\d|\btwice\b|\btests?\b|→|->/.test(low),
   };
 }
 export const marksOf = (marks: AiRequestMarks): number => Object.values(marks).filter(Boolean).length;

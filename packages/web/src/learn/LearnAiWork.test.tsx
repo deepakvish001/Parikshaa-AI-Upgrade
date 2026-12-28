@@ -64,7 +64,7 @@ describe("a drill", () => {
       { drill: { step: "prove", line: 3, fine: null }, said: null },
       { drill: {}, said: { kind: "same", output: "1" } },
       { drill: { step: "fix", proof: { input: "a = [5], target = 5", got: "-1", want: "0" } }, said: null },
-      { drill: { step: "done", done: true, code: AI_DRILL.code.replace("<", "<="), learnt: { kind: "Missed the last element", keep: "Use lo <= hi." } }, said: null },
+      { drill: { step: "done", done: true, code: AI_DRILL.code.replace("lo < hi", "lo <= hi"), learnt: { kind: "Missed the last element", keep: "Use lo <= hi." } }, said: null },
     ];
     api.routes[`GET ${W}/drills/first-index`] = () => ({ body: now });
     api.routes[`POST ${W}/drills/first-index`] = () => {

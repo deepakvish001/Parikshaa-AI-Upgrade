@@ -224,6 +224,8 @@ describe("a ticket lab", () => {
     expect(last(await step({ do: "decide", yes: false, why: "No key looks like a key" }))).toMatchObject({ text: expect.stringContaining("Good catch") });
     await step({ do: "decide", yes: true, why: "Only when a key was sent" });
     expect(await no(url, 409, { do: "answer", n: 0, text: "Three samosas alone round to 38" })).toBe("not_yet");
+    // A word every object has is no file of the lab.
+    for (const file of ["constructor", "__proto__", "nope.js"]) for (const more of [{ do: "restore" }, { do: "save", source: "x" }]) expect(await no(url, 404, { ...more, file })).toBe("not_found");
     // The last one by hand: code that does not read spoils only its own tests.
     await step({ do: "save", file: "time.js", source: "export function readyTime( {" });
     const broken = await step({ do: "run" });

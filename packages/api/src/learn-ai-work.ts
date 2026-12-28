@@ -436,6 +436,9 @@ function offer(lab: LabText, s: LabState, id: string, now: string): LabState["me
   return { who: "helper", at: now, text: next.say, change: { ticket: id, n, file: next.file, before: s.files[next.file]!, after: next.source, answer: null } };
 }
 
+/** The lab's own name for a file asked for: a word every object has, such as "constructor", is no file. */
+const fileNamed = (lab: LabText, asked: string): string => Object.keys(lab.files).find((name) => name === asked) ?? missing();
+
 function labMove(lab: LabText, s: LabState, ask: Exclude<LabAsk, { do: "again" }>, now: string, ran: { readonly files: string; readonly tests: NonNullable<LabState["tests"]> } | null): LabState {
   if (s.finishedAt !== null) notYet("This lab is finished. Start it again to change something.");
   if (ask.do === "plan") {
@@ -472,14 +475,15 @@ function labMove(lab: LabText, s: LabState, ask: Exclude<LabAsk, { do: "again" }
       };
     }
     case "save": {
-      if (lab.files[ask.file] === undefined) return missing();
+      const file = fileNamed(lab, ask.file);
       const source = clean(ask.source);
-      return source === s.files[ask.file] ? s : { ...s, files: { ...s.files, [ask.file]: source }, stale: s.tests !== null };
+      return source === s.files[file] ? s : { ...s, files: { ...s.files, [file]: source }, stale: s.tests !== null };
     }
     case "restore": {
-      const first = lab.files[ask.file] ?? missing();
-      const offered = Object.fromEntries(Object.entries(s.offered).filter(([id]) => lab.tickets.find((t) => t.id === id)?.file !== ask.file));
-      return first === s.files[ask.file] ? s : { ...s, files: { ...s.files, [ask.file]: first }, offered, stale: s.tests !== null };
+      const file = fileNamed(lab, ask.file);
+      const first = lab.files[file]!;
+      const offered = Object.fromEntries(Object.entries(s.offered).filter(([id]) => lab.tickets.find((t) => t.id === id)?.file !== file));
+      return first === s.files[file] ? s : { ...s, files: { ...s.files, [file]: first }, offered, stale: s.tests !== null };
     }
     case "run": {
       // The change taken last was tried: that is what "ran the tests after a change" counts.
