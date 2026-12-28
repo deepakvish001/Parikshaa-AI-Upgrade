@@ -19,6 +19,13 @@ export function brief(e: Any): Any {
   return { version: e.explainVersion, nested: s.queryPlanner.winningPlan.queryPlan !== undefined, plan: chain(s.queryPlanner.winningPlan.queryPlan ?? s.queryPlanner.winningPlan), ns: s.queryPlanner.namespace, stats: x && { n: x.nReturned, keys: x.totalKeysExamined, docs: x.totalDocsExamined, ok: x.executionSuccess }, rest: e.stages?.slice(1).map((y: Any) => Object.keys(y)[0]) };
 }
 
+/** The documents by their ids, as far as MongoDB promises them: among those that sort alike it leaves the order open, and with a limit the choice. */
+function promised(r: Any[], o: Any): Any {
+  if (!o.sort || "_id" in o.sort) return r.map((x) => x._id ?? x);
+  const by = r.map((x) => Object.keys(o.sort).map((k) => (k === "l" ? (o.sort.l < 0 ? Math.max : Math.min)(...x.l) : k.split(".").reduce((v: Any, p) => v?.[p], x) ?? null)));
+  return { by, ...(o.limit || o.skip ? {} : { ids: r.map((x) => x._id).sort((a, b) => a - b) }) };
+}
+
 export function indexes(c: Cases): void {
   const set = (name: string, make: (t: Any) => Promise<unknown>, queries: [Any, Any?][]): void => {
     for (const [f, o = {}] of queries) {
@@ -27,7 +34,7 @@ export function indexes(c: Cases): void {
         await t.insertMany(DOCS as Any[]);
         await make(t);
         const q = (): Any => t.find(f, o);
-        return { ids: await outcome(q().toArray().then((r: Any[]) => r.map((x) => x._id ?? x))), why: await outcome(q().explain("executionStats").then(brief)) };
+        return { ids: await outcome(q().toArray().then((r: Any[]) => promised(r, o))), why: await outcome(q().explain("executionStats").then(brief)) };
       });
     }
   };
@@ -57,13 +64,13 @@ export function indexes(c: Cases): void {
   });
   const ids = (r: Any[]): Any[] => r.map((x) => x._id);
   more("aggregate begins with a match", async (t) => [ids(await t.aggregate([{ $match: { a: { $gt: 4 } } }]).toArray()), brief(await t.aggregate([{ $match: { a: { $gt: 4 } } }, { $group: { _id: "$b" } }]).explain("executionStats"))]);
-  more("aggregate begins with a sort", async (t) => [ids(await t.aggregate([{ $sort: { a: 1 } }]).toArray()), brief(await t.aggregate([{ $sort: { a: 1 } }, { $limit: 3 }]).explain("queryPlanner"))]);
+  more("aggregate begins with a sort", async (t) => [(await t.aggregate([{ $sort: { a: 1 } }]).toArray()).map((x: Any) => x.a), brief(await t.aggregate([{ $sort: { a: 1 } }, { $limit: 3 }]).explain("queryPlanner"))]);
   more("aggregate without one", async (t) => [ids(await t.aggregate([{ $project: { a: 1 } }]).toArray())]);
   more("updateOne takes the first of the index", async (t) => [await t.updateOne({ a: { $gt: 3 } }, { $set: { hit: 1 } }), ids(await t.find({ hit: 1 }).toArray())]);
   more("deleteOne takes the first of the index", async (t) => [await t.deleteOne({ a: { $gt: 3 } }), await t.countDocuments(), ids(await t.find().toArray())]);
   more("findOneAndUpdate takes the first of the index", async (t) => (await t.findOneAndUpdate({ a: { $gt: 3 } }, { $set: { hit: 1 } }))._id);
   more("updateMany that moves documents along the index", async (t) => [await t.updateMany({ a: { $gt: 3 } }, { $inc: { a: 10 } }), ids(await t.find({ a: { $gt: 3 } }).toArray())]);
-  more("distinct", async (t) => [await t.distinct("a"), await t.distinct("a", { a: { $gt: 3 } })]);
+  more("distinct", async (t) => [(await t.distinct("a")).sort(), (await t.distinct("a", { a: { $gt: 3 } })).sort()]);
   more("hidden", async (t) => {
     await t.createIndex({ b: 1 }, { hidden: true });
     return [brief(await t.find({ b: "x" }).explain("queryPlanner")), await outcome(t.find({ b: "x" }).hint({ b: 1 }).toArray()), await t.indexes()];
@@ -118,7 +125,11 @@ export function indexes(c: Cases): void {
     more(`explain of ${JSON.stringify(p)}`, async (t) => {
       const o = t.db.collection("o");
       await o.insertMany([1, 2, 3, 4, 5, 6].map((i) => ({ _id: i, k: i % 4 })));
-      return [brief(await t.aggregate(p).explain("executionStats")), await t.aggregate([...p, { $sort: { _id: 1 } }]).toArray(), await outcome(t.aggregate(p).toArray().then((r: Any[]) => (p.some((s) => "$group" in s) ? r.length : r.map((x) => x._id))))];
+      // Which of the groups, or of the documents that sort alike, a limit keeps is left open; the order of either too.
+      const open = p.some((s) => "$group" in s || ("$sort" in s && !("_id" in s.$sort)));
+      const chosen = open && p.some((s, i) => "$limit" in s && !p.slice(0, i).some((b) => "$sort" in b && "_id" in b.$sort));
+      const all = await t.aggregate([...p, { $sort: { _id: 1, l: 1 } }]).toArray();
+      return [brief(await t.aggregate(p).explain("executionStats")), chosen ? all.length : all, await outcome(t.aggregate(p).toArray().then((r: Any[]) => (open ? r.length : r.map((x) => x._id))))];
     });
   }
 
