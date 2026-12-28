@@ -1,0 +1,897 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-bangle-shop-picker",
+  "version": 1,
+  "title": "The bangle shop picker",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "keyboard",
+      "accessibility"
+    ],
+    "patterns": [
+      "default-type-parameter",
+      "roving-tabindex",
+      "listbox"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, rules, checks and editorial; the public pattern of a listbox with a roving tab stop is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Helpers for any type",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two things are asked of the type: any kind of item can go in, and with no type named it means texts. A parameter can have a value for when it is left out. So can a type.",
+    "Make a list of only the options that can be picked. Moving is then a step in that list, and its two ends are easy to hold.",
+    "Keep one place for the tab stop and one function that moves it. Let `Enter` and `Space` do exactly what a click does, so that the rules for picking are written once."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shop.ts",
+        "content": {
+          "$file": "start/shop.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "picker.ts",
+        "content": {
+          "$file": "start/picker.ts"
+        }
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "picker.ts",
+      "content": {
+        "$file": "reference/picker.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "mouse-takes-sold-out",
+      "why": "The arrow keys pass over a sold-out set, but a click on it still picks it.",
+      "files": [
+        {
+          "path": "picker.ts",
+          "content": {
+            "$file": "wrong/mouse-takes-sold-out/picker.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "moving-is-picking",
+      "why": "Every move with the arrow keys picks the option as well, so the slip fills up on the way.",
+      "files": [
+        {
+          "path": "picker.ts",
+          "content": {
+            "$file": "wrong/moving-is-picking/picker.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tab-stop-stays-first",
+      "why": "The focus moves but `tabindex=\"0\"` stays on the first option, so coming back with Tab starts at the top.",
+      "files": [
+        {
+          "path": "picker.ts",
+          "content": {
+            "$file": "wrong/tab-stop-stays-first/picker.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "default-is-any",
+      "why": "The default type is `any`, so a price would be read from a plain text without a word.",
+      "files": [
+        {
+          "path": "picker.ts",
+          "content": {
+            "$file": "wrong/default-is-any/picker.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "both-lists",
+      "hidden": false,
+      "title": {
+        "en": "Texts in one list, sets in the other",
+        "hg": "Ek list me texts, doosri me sets"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#colours [role=option]"
+          },
+          "are": [
+            "Maroon",
+            "Bottle green",
+            "Haldi yellow",
+            "Rani pink"
+          ],
+          "say": {
+            "en": "The colours should show the four texts as they are.",
+            "hg": "Colours me chaaron texts waise hi dikhne chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#sets [role=option]"
+          },
+          "are": [
+            "Bridal lac, sold out",
+            "Daily glass, ₹60",
+            "Mirror work, sold out",
+            "Kundan, ₹900",
+            "Oxidised, ₹150",
+            "Silk thread, sold out"
+          ],
+          "say": {
+            "en": "The sets should show what `text` gives for each.",
+            "hg": "Sets me har ek ke liye wahi dikhna chahiye jo `text` deta hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Bridal lac, sold out"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#colours [tabindex=\"0\"]"
+          },
+          "are": [
+            "Maroon"
+          ],
+          "say": {
+            "en": "In this list only Maroon should have tabindex=\"0\".",
+            "hg": "Is list me sirf Maroon par tabindex=\"0\" hona chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#sets [tabindex=\"0\"]"
+          },
+          "are": [
+            "Daily glass, ₹60"
+          ],
+          "say": {
+            "en": "In this list only Daily glass, ₹60 should have tabindex=\"0\".",
+            "hg": "Is list me sirf Daily glass, ₹60 par tabindex=\"0\" hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "click-picks",
+      "hidden": false,
+      "title": {
+        "en": "A click picks one colour",
+        "hg": "Click ek colour chunta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "name": "Bottle green"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Bottle green"
+          },
+          "name": "aria-selected",
+          "is": "true"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Colour: bottle green"
+          ],
+          "say": {
+            "en": "The slip should hold: Colour: bottle green",
+            "hg": "Slip par ye hona chahiye: Colour: bottle green"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "name": "Rani pink"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Rani pink"
+          },
+          "name": "aria-selected",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Bottle green"
+          },
+          "name": "aria-selected",
+          "is": "false"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Colour: bottle green",
+            "Colour: rani pink"
+          ],
+          "say": {
+            "en": "The slip should hold: Colour: bottle green | Colour: rani pink",
+            "hg": "Slip par ye hona chahiye: Colour: bottle green | Colour: rani pink"
+          }
+        }
+      ]
+    },
+    {
+      "id": "end-and-enter",
+      "hidden": false,
+      "title": {
+        "en": "End, then Enter, in the sets",
+        "hg": "Sets me End, phir Enter"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "option",
+            "name": "Daily glass, ₹60"
+          }
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "option",
+            "name": "Oxidised, ₹150"
+          },
+          "say": {
+            "en": "The focus should be on: Oxidised, ₹150",
+            "hg": "Focus is par hona chahiye: Oxidised, ₹150"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#slip li"
+          },
+          "is": 0,
+          "say": {
+            "en": "Nothing is picked yet, so the slip should be empty.",
+            "hg": "Abhi kuch chuna nahi gaya, isliye slip khaali honi chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Oxidised, ₹150"
+          },
+          "name": "aria-selected",
+          "is": "true"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Set: Oxidised, ₹150, 5 left"
+          ],
+          "say": {
+            "en": "The slip should hold: Set: Oxidised, ₹150, 5 left",
+            "hg": "Slip par ye hona chahiye: Set: Oxidised, ₹150, 5 left"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arrows",
+      "hidden": true,
+      "title": {
+        "en": "Arrows pass over sold-out sets and stop at the ends",
+        "hg": "Arrows sold out sets ko chhodte hain aur kinaron par rukte hain"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "option",
+            "name": "Daily glass, ₹60"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "option",
+            "name": "Daily glass, ₹60"
+          },
+          "say": {
+            "en": "The focus should be on: Daily glass, ₹60",
+            "hg": "Focus is par hona chahiye: Daily glass, ₹60"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "option",
+            "name": "Kundan, ₹900"
+          },
+          "say": {
+            "en": "The focus should be on: Kundan, ₹900",
+            "hg": "Focus is par hona chahiye: Kundan, ₹900"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "option",
+            "name": "Oxidised, ₹150"
+          },
+          "say": {
+            "en": "The focus should be on: Oxidised, ₹150",
+            "hg": "Focus is par hona chahiye: Oxidised, ₹150"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "option",
+            "name": "Kundan, ₹900"
+          },
+          "say": {
+            "en": "The focus should be on: Kundan, ₹900",
+            "hg": "Focus is par hona chahiye: Kundan, ₹900"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "option",
+            "name": "Daily glass, ₹60"
+          },
+          "say": {
+            "en": "The focus should be on: Daily glass, ₹60",
+            "hg": "Focus is par hona chahiye: Daily glass, ₹60"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#slip li"
+          },
+          "is": 0,
+          "say": {
+            "en": "Nothing is picked yet, so the slip should be empty.",
+            "hg": "Abhi kuch chuna nahi gaya, isliye slip khaali honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sold-out-click",
+      "hidden": true,
+      "title": {
+        "en": "A click on a sold-out set does nothing",
+        "hg": "Sold out set par click se kuch nahi hota"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "name": "Kundan, ₹900"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "name": "Mirror work, sold out"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Set: Kundan, ₹900, 3 left"
+          ],
+          "say": {
+            "en": "The slip should hold: Set: Kundan, ₹900, 3 left",
+            "hg": "Slip par ye hona chahiye: Set: Kundan, ₹900, 3 left"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Kundan, ₹900"
+          },
+          "name": "aria-selected",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Mirror work, sold out"
+          },
+          "name": "aria-selected",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "one-tab-stop",
+      "hidden": true,
+      "title": {
+        "en": "The tab stop goes along, and each list has its own",
+        "hg": "Tab stop saath chalta hai, aur har list ka apna hai"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "option",
+            "name": "Maroon"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#colours [tabindex=\"0\"]"
+          },
+          "are": [
+            "Haldi yellow"
+          ],
+          "say": {
+            "en": "In this list only Haldi yellow should have tabindex=\"0\".",
+            "hg": "Is list me sirf Haldi yellow par tabindex=\"0\" hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "option",
+            "name": "Daily glass, ₹60"
+          },
+          "say": {
+            "en": "The focus should be on: Daily glass, ₹60",
+            "hg": "Focus is par hona chahiye: Daily glass, ₹60"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Shift+Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "option",
+            "name": "Haldi yellow"
+          },
+          "say": {
+            "en": "The focus should be on: Haldi yellow",
+            "hg": "Focus is par hona chahiye: Haldi yellow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "name": "Oxidised, ₹150"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#sets [tabindex=\"0\"]"
+          },
+          "are": [
+            "Oxidised, ₹150"
+          ],
+          "say": {
+            "en": "In this list only Oxidised, ₹150 should have tabindex=\"0\".",
+            "hg": "Is list me sirf Oxidised, ₹150 par tabindex=\"0\" hona chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#colours [tabindex=\"0\"]"
+          },
+          "are": [
+            "Haldi yellow"
+          ],
+          "say": {
+            "en": "In this list only Haldi yellow should have tabindex=\"0\".",
+            "hg": "Is list me sirf Haldi yellow par tabindex=\"0\" hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "space-and-again",
+      "hidden": true,
+      "title": {
+        "en": "Space picks, and picking the same again is not told",
+        "hg": "Space chunta hai, aur wahi phir chunna bataya nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "option",
+            "name": "Maroon"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Bottle green"
+          },
+          "name": "aria-selected",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "name": "Bottle green"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Colour: bottle green"
+          ],
+          "say": {
+            "en": "The slip should hold: Colour: bottle green",
+            "hg": "Slip par ye hona chahiye: Colour: bottle green"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Colour: bottle green",
+            "Colour: maroon"
+          ],
+          "say": {
+            "en": "The slip should hold: Colour: bottle green | Colour: maroon",
+            "hg": "Slip par ye hona chahiye: Colour: bottle green | Colour: maroon"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "option",
+            "name": "Bottle green"
+          },
+          "name": "aria-selected",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "Fits a phone",
+        "hg": "Phone par poora dikhta hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "name": "Kundan, ₹900"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Set: Kundan, ₹900, 3 left"
+          ],
+          "say": {
+            "en": "The slip should hold: Set: Kundan, ₹900, 3 left",
+            "hg": "Slip par ye hona chahiye: Set: Kundan, ₹900, 3 left"
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "picker.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in picker.ts: let the types show what is wrong.",
+            "hg": "picker.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `interface PickerOptions<T = string>` allow?",
+    "back": "`PickerOptions` with no type named means `PickerOptions<string>`. Any other type is still named in the `<…>`, or read from the values in a call."
+  },
+  "related": [
+    "web-tiffin-tray-totals",
+    "web-canteen-ask-panel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Choodi ki dukaan ka picker",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Type se do cheezein chahiye: kisi bhi tarah ka item andar jaaye, aur type ka naam na ho to matlab texts. Parameter chhoot jaaye to uski ek value ho sakti hai. Type ki bhi.",
+        "Sirf un options ki list banao jo chune ja sakte hain. Phir hilna us list me ek kadam hai, aur uske dono kinare sambhalna aasaan hai.",
+        "Tab stop ki ek jagah rakho aur use hilane wala ek function. `Enter` aur `Space` wahi karein jo click karta hai, taaki chunne ke niyam ek hi baar likhe jaayein."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`interface PickerOptions<T = string>` se kya ho jaata hai?",
+        "back": "Bina type ke naam wala `PickerOptions` matlab `PickerOptions<string>`. Koi aur type ab bhi `<…>` me likha jaata hai, ya call me values se padha jaata hai."
+      }
+    }
+  }
+}

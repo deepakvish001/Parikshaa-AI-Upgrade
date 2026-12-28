@@ -1,0 +1,897 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-scooter-rental-form",
+  "version": 1,
+  "title": "Two forms at the scooter shop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "forms"
+    ],
+    "patterns": [
+      "mapped-types",
+      "typed-form-validation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, fields, rules, checks and editorial; the public idea of checkers that follow from a form's type is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types from types",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Both types have the same fields as `F`. A type can go over `keyof F` and give each key a type of its own.",
+    "In the brackets write `K in keyof F`. The value of that field has the type `F[K]`. For the problems, each field may also be missing.",
+    "In `check`, go over the form and not over the checkers, hand each checker the value and the whole form, and keep the answer only when it is not `null`."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "forms.ts",
+        "content": {
+          "$file": "start/forms.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "return.ts",
+        "content": {
+          "$file": "start/return.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.ts",
+        "content": {
+          "$file": "start/page.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "checkers.ts",
+        "content": {
+          "$file": "start/checkers.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "checkers.ts",
+      "content": {
+        "$file": "reference/checkers.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "checkers-own-order",
+      "why": "Walks over the checkers, not the form, so the focus goes to the wrong field when the checkers are written in another order.",
+      "files": [
+        {
+          "path": "checkers.ts",
+          "content": {
+            "$file": "wrong/checkers-own-order/checkers.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stops-at-first",
+      "why": "Stops at the first problem, so the other fields show no error.",
+      "files": [
+        {
+          "path": "checkers.ts",
+          "content": {
+            "$file": "wrong/stops-at-first/checkers.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "helmets-alone",
+      "why": "Looks at the helmets without the rest of the form, so two people may ride with one helmet.",
+      "files": [
+        {
+          "path": "checkers.ts",
+          "content": {
+            "$file": "wrong/helmets-alone/checkers.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-checkers",
+      "why": "Gives each checker `any`, so a checker may treat a text as a number.",
+      "files": [
+        {
+          "path": "checkers.ts",
+          "content": {
+            "$file": "wrong/any-checkers/checkers.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "empty-form",
+      "hidden": false,
+      "title": {
+        "en": "An empty form shows four errors",
+        "hg": "Khaali form par chaar errors"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#name-error"
+          },
+          "is": "Write the rider's name."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#age-error"
+          },
+          "is": "The rider must be 18 or older."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hours-error"
+          },
+          "is": "Hours go from 1 to 12."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pillion-error"
+          },
+          "is": "",
+          "say": {
+            "en": "There should be no error at the field `pillion` now.",
+            "hg": "Ab field `pillion` par koi error nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#helmets-error"
+          },
+          "is": "Take at least 1 helmet."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Rider's name"
+          },
+          "name": "aria-invalid",
+          "is": "true"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Rider's name"
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "right-form",
+      "hidden": false,
+      "title": {
+        "en": "A right form is booked",
+        "hg": "Sahi form book hota hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Rider's name"
+          },
+          "text": "Zoya",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age"
+          },
+          "text": "18",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helmets"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rental [role=status]"
+          },
+          "is": "Booked for Zoya. Hours: 3, helmets: 1."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-invalid]"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "two-riders",
+      "hidden": false,
+      "title": {
+        "en": "Two people need two helmets",
+        "hg": "Do logon ko do helmets chahiye"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Rider's name"
+          },
+          "text": "Joseph",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age"
+          },
+          "text": "34",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "12",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "A second person rides along"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helmets"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#helmets-error"
+          },
+          "is": "Take at least 2 helmets."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Helmets"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helmets"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#helmets-error"
+          },
+          "is": "",
+          "say": {
+            "en": "There should be no error at the field `helmets` now.",
+            "hg": "Ab field `helmets` par koi error nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rental [role=status]"
+          },
+          "is": "Booked for Joseph. Hours: 12, helmets: 2."
+        }
+      ]
+    },
+    {
+      "id": "edges",
+      "hidden": true,
+      "title": {
+        "en": "Spaces, 17 years, 0 and 13 hours",
+        "hg": "Spaces, 17 saal, 0 aur 13 ghante"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Rider's name"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age"
+          },
+          "text": "17",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helmets"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#name-error"
+          },
+          "is": "Write the rider's name."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#age-error"
+          },
+          "is": "The rider must be 18 or older."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hours-error"
+          },
+          "is": "Hours go from 1 to 12."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#helmets-error"
+          },
+          "is": "Take at least 1 helmet."
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Rider's name"
+          },
+          "text": "Gurpreet",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age"
+          },
+          "text": "18",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "13",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#name-error"
+          },
+          "is": "",
+          "say": {
+            "en": "There should be no error at the field `name` now.",
+            "hg": "Ab field `name` par koi error nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#age-error"
+          },
+          "is": "",
+          "say": {
+            "en": "There should be no error at the field `age` now.",
+            "hg": "Ab field `age` par koi error nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hours-error"
+          },
+          "is": "Hours go from 1 to 12."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Hours"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#hours-error"
+          },
+          "is": "",
+          "say": {
+            "en": "There should be no error at the field `hours` now.",
+            "hg": "Ab field `hours` par koi error nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-form",
+      "hidden": true,
+      "title": {
+        "en": "The return form starts from its own top",
+        "hg": "Return form apne upar se shuru hota hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Return"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#bill-error"
+          },
+          "is": "Write the bill number."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#before-error"
+          },
+          "is": "Write the kilometres at the start."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#after-error"
+          },
+          "is": "Write the kilometres at the end."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Bill number"
+          },
+          "say": {
+            "en": "The focus should go to Bill number: the problems come in the order of the form's fields, not of the checkers.",
+            "hg": "Focus Bill number par jaana chahiye: problems form ki fields ke order me aati hain, checkers ke order me nahi."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bill number"
+          },
+          "text": "B-27",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Kilometres at the start"
+          },
+          "text": "140",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Kilometres at the end"
+          },
+          "text": "95",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Return"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#after-error"
+          },
+          "is": "The end cannot be less than the start."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Kilometres at the end"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Kilometres at the end"
+          },
+          "text": "163",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Return"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#return [role=status]"
+          },
+          "is": "Bill B-27 is closed. Kilometres: 23."
+        }
+      ]
+    },
+    {
+      "id": "keyboard-and-mended",
+      "hidden": true,
+      "title": {
+        "en": "By keyboard on a phone, and mended by another field",
+        "hg": "Phone par keyboard se, aur doosri field se theek"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "A second person rides along"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Rider's name"
+          },
+          "text": "Meher",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age"
+          },
+          "text": "41",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helmets"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Helmets"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#helmets-error"
+          },
+          "is": "Take at least 2 helmets."
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "label": "A second person rides along"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#helmets-error"
+          },
+          "is": "",
+          "say": {
+            "en": "There should be no error at the field `helmets` now.",
+            "hg": "Ab field `helmets` par koi error nahi hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Helmets"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rental [role=status]"
+          },
+          "is": "Booked for Meher. Hours: 2, helmets: 1."
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "checkers.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in checkers.ts: let the types show what is wrong.",
+            "hg": "checkers.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Write a type with the same keys as `F`, where each key holds a function that takes that field's value.",
+    "back": "`{ [K in keyof F]: (value: F[K]) => string | null }`. `K` goes over the keys, and `F[K]` is the type of the field `K`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Scooter ki dukaan ke do forms",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono types me wahi fields hain jo `F` me hain. Ek type `keyof F` par chal sakti hai aur har key ko apni type de sakti hai.",
+        "Brackets me `K in keyof F` likho. Us field ki value ki type `F[K]` hai. Problems me har field gayab bhi ho sakti hai.",
+        "`check` me checkers par nahi, form par chalo, har checker ko value aur poora form do, aur jawab tabhi rakho jab wo `null` na ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Aisi type likho jisme `F` wali hi keys hon, aur har key par us field ki value lene wala function ho.",
+        "back": "`{ [K in keyof F]: (value: F[K]) => string | null }`. `K` keys par chalta hai, aur `F[K]` field `K` ki type hai."
+      }
+    }
+  }
+}

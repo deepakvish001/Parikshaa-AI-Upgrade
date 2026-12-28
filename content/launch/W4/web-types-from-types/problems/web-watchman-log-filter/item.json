@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-watchman-log-filter",
+  "version": 1,
+  "title": "Sorting the watchman's log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "arrays"
+    ],
+    "patterns": [
+      "extract-and-exclude",
+      "non-nullable",
+      "type-predicate"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, rules, checks and editorial; the public idea of picking members out of a union is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types from types",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "`Entry` already knows the four kinds. Ask it for the type of its `kind`, then take `note` out.",
+    "Give `ofKind` a type `K` for the kind it is called with. What comes back is the member of `Entry` whose `kind` is `K`; TypeScript has a helper that keeps the members of a union that fit.",
+    "The function inside `filter` needs `entry is …` with the same type as the answer. For the gate, `NonNullable` drops `null` and `undefined`; let your test drop just those two."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.ts",
+        "content": {
+          "$file": "start/data.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "log.ts",
+        "content": {
+          "$file": "start/log.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "log.ts",
+      "content": {
+        "$file": "reference/log.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "gate-zero-lost",
+      "why": "Tests the gate as true or false, so gate 0 is not a gate.",
+      "files": [
+        {
+          "path": "log.ts",
+          "content": {
+            "$file": "wrong/gate-zero-lost/log.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-let-through",
+      "why": "Leaves out only a missing gate, so the page prints `gate null`; the types believe the guard.",
+      "files": [
+        {
+          "path": "log.ts",
+          "content": {
+            "$file": "wrong/null-let-through/log.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "notes-as-a-kind",
+      "why": "Takes every kind of the log, so the watchman's notes can be picked too.",
+      "files": [
+        {
+          "path": "log.ts",
+          "content": {
+            "$file": "wrong/notes-as-a-kind/log.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-entry-back",
+      "why": "Gives back `any[]`, so a visitor may be asked for a plate.",
+      "files": [
+        {
+          "path": "log.ts",
+          "content": {
+            "$file": "wrong/any-entry-back/log.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "visitors",
+      "hidden": false,
+      "title": {
+        "en": "The day's visitors",
+        "hg": "Din ke visitors"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "visitor 2"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "08:05 Salma Ansari for B-12",
+            "10:00 Dorjee Bhutia for C-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buttons",
+      "hidden": false,
+      "title": {
+        "en": "One button for each kind",
+        "hg": "Har kind ka ek button"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#kinds button"
+          },
+          "are": [
+            "all 8",
+            "visitor 2",
+            "delivery 1",
+            "vehicle 4"
+          ],
+          "say": {
+            "en": "The buttons should read: all 8, visitor 2, delivery 1, vehicle 4.",
+            "hg": "Buttons par ye hona chahiye: all 8, visitor 2, delivery 1, vehicle 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "known-gates",
+      "hidden": false,
+      "title": {
+        "en": "Gate 0 is a gate",
+        "hg": "Gate 0 bhi gate hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#gates li",
+            "nth": 0
+          },
+          "is": "MH 12 AB 4417, gate 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#gates li",
+            "nth": 1
+          },
+          "is": "KA 05 MN 2290, gate 0"
+        }
+      ]
+    },
+    {
+      "id": "gate-not-seen",
+      "hidden": true,
+      "title": {
+        "en": "A gate nobody saw is not known",
+        "hg": "Jo gate kisi ne nahi dekha wo pata nahi"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#gates li"
+          },
+          "are": [
+            "MH 12 AB 4417, gate 2",
+            "KA 05 MN 2290, gate 0"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "night"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#gates li"
+          },
+          "are": [
+            "No gate written down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-found",
+      "hidden": true,
+      "title": {
+        "en": "No delivery at night, then all again",
+        "hg": "Raat ko koi delivery nahi, phir sab wapas"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "night"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#kinds button"
+          },
+          "are": [
+            "all 3",
+            "visitor 1",
+            "delivery 0",
+            "vehicle 1"
+          ],
+          "say": {
+            "en": "The buttons should read: all 3, visitor 1, delivery 0, vehicle 1.",
+            "hg": "Buttons par ye hona chahiye: all 3, visitor 1, delivery 0, vehicle 1."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "delivery 0"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": []
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#told"
+          },
+          "is": "Nothing in this log"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "all 3"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "22:30 Manpreet Gill for A-7",
+            "23:10 Note: Dog asleep by the pump",
+            "02:40 DL 3C AY 6612"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#told"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "On a phone, by keyboard",
+        "hg": "Phone par, keyboard se"
+      },
+      "width": 375,
+      "height": 720,
+      "steps": [
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "vehicle 4"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "07:10 MH 12 AB 4417",
+            "09:15 KA 05 MN 2290",
+            "11:20 GJ 01 RT 8086",
+            "12:45 TN 09 CX 5531"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "vehicle 4"
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "kinds-from-entry",
+      "hidden": true,
+      "title": {
+        "en": "The types come from `Entry` and `Vehicle`",
+        "hg": "Types `Entry` aur `Vehicle` se aati hain"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "\"visitor\" |",
+          "say": {
+            "en": "Take FilterKind from Entry: do not join the kinds by hand again.",
+            "hg": "FilterKind ko Entry se lo: kinds ko phir haath se mat jodo."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "| \"visitor\"",
+          "say": {
+            "en": "Take FilterKind from Entry: do not join the kinds by hand again.",
+            "hg": "FilterKind ko Entry se lo: kinds ko phir haath se mat jodo."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "\"delivery\" |",
+          "say": {
+            "en": "Take FilterKind from Entry: do not join the kinds by hand again.",
+            "hg": "FilterKind ko Entry se lo: kinds ko phir haath se mat jodo."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "| \"delivery\"",
+          "say": {
+            "en": "Take FilterKind from Entry: do not join the kinds by hand again.",
+            "hg": "FilterKind ko Entry se lo: kinds ko phir haath se mat jodo."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "'visitor' |",
+          "say": {
+            "en": "Take FilterKind from Entry: do not join the kinds by hand again.",
+            "hg": "FilterKind ko Entry se lo: kinds ko phir haath se mat jodo."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "| 'visitor'",
+          "say": {
+            "en": "Take FilterKind from Entry: do not join the kinds by hand again.",
+            "hg": "FilterKind ko Entry se lo: kinds ko phir haath se mat jodo."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "'delivery' |",
+          "say": {
+            "en": "Take FilterKind from Entry: do not join the kinds by hand again.",
+            "hg": "FilterKind ko Entry se lo: kinds ko phir haath se mat jodo."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "| 'delivery'",
+          "say": {
+            "en": "Take FilterKind from Entry: do not join the kinds by hand again.",
+            "hg": "FilterKind ko Entry se lo: kinds ko phir haath se mat jodo."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "number",
+          "say": {
+            "en": "Take the gate's type from Vehicle: the word number should not stand in log.ts.",
+            "hg": "Gate ki type Vehicle se lo: number shabd log.ts me nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any`, and no `as` other than `as const`",
+        "hg": "`any` nahi, aur `as const` ke alawa `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as unknown",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as never",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as Entry",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as Extract",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as Vehicle",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as GatedVehicle",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as FilterKind",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as K",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as NonNullable",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as Exclude",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "log.ts",
+          "lacks": "as readonly",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in log.ts: let the types show what is wrong.",
+            "hg": "log.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you get the one member of a union `Entry` whose `kind` is `\"vehicle\"`? And all kinds but `\"note\"`?",
+    "back": "`Extract<Entry, { kind: \"vehicle\" }>` keeps what fits. `Exclude<Entry[\"kind\"], \"note\">` drops what fits."
+  },
+  "related": [
+    "web-housing-member-edit",
+    "web-parcel-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Watchman ke log ki chhaant",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`Entry` ko chaaron kinds pehle se pata hain. Usse uske `kind` ki type maango, phir `note` nikaal do.",
+        "`ofKind` ko us kind ke liye ek type `K` do jisse use bulaya gaya. Wapas `Entry` ka wo member aata hai jiska `kind` `K` hai; TypeScript me ek helper hai jo union ke baithne wale members rakhta hai.",
+        "`filter` ke andar wale function ko `entry is …` chahiye, usi type ke saath jo jawab ki hai. Gate ke liye `NonNullable` `null` aur `undefined` hatata hai; tumhari jaanch bhi bas yahi do hataaye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Union `Entry` ka wo ek member kaise mile jiska `kind` `\"vehicle\"` hai? Aur `\"note\"` ke alawa saare kinds?",
+        "back": "`Extract<Entry, { kind: \"vehicle\" }>` baithne wale ko rakhta hai. `Exclude<Entry[\"kind\"], \"note\">` baithne wale ko hatata hai."
+      }
+    }
+  }
+}

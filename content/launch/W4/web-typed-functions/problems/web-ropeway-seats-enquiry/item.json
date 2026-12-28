@@ -1,0 +1,504 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-ropeway-seats-enquiry",
+  "version": 1,
+  "title": "Seats on the hill ropeway",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "async"
+    ],
+    "patterns": [
+      "promise-types",
+      "null-is-not-zero",
+      "promise-all"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, rules, checks and editorial; the public idea of typing an async function is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Functions as values",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What does `seatsLeft` give: the number, or something that will hold it later? Read its type in `server.ts`.",
+    "Make both functions `async`, wait for the answer, and write what comes out as `Promise<…>`. Then handle `null` and `0` apart.",
+    "For the sum, start all the questions with `map`, wait once with `Promise.all`, and count `null` as 0."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.ts",
+        "content": {
+          "$file": "start/data.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "enquiry.ts",
+        "content": {
+          "$file": "start/enquiry.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "enquiry.ts",
+      "content": {
+        "$file": "reference/enquiry.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zero-means-closed",
+      "why": "Tests `!left`, so a full trip with 0 seats is shown as not running.",
+      "files": [
+        {
+          "path": "enquiry.ts",
+          "content": {
+            "$file": "wrong/zero-means-closed/enquiry.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-by-one",
+      "why": "Waits for each answer inside the loop, so only one question is open at a time.",
+      "files": [
+        {
+          "path": "enquiry.ts",
+          "content": {
+            "$file": "wrong/one-by-one/enquiry.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-on-the-board",
+      "why": "Never tests for `null`, so the board says `null seats left`.",
+      "files": [
+        {
+          "path": "enquiry.ts",
+          "content": {
+            "$file": "wrong/null-on-the-board/enquiry.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-promise",
+      "why": "Promises `any`, so a wrong use of the answers is no longer found.",
+      "files": [
+        {
+          "path": "enquiry.ts",
+          "content": {
+            "$file": "wrong/any-promise/enquiry.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "saturday",
+      "hidden": false,
+      "title": {
+        "en": "Saturday's trips have their answers",
+        "hg": "Saturday ki trips ke jawab"
+      },
+      "steps": [
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#trips .answer"
+          },
+          "are": [
+            "12 seats left",
+            "1 seat left",
+            "Not running",
+            "24 seats left"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "saturday-sum",
+      "hidden": false,
+      "title": {
+        "en": "Saturday's seats are added up",
+        "hg": "Saturday ki seats ka jod"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count all seats"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "has": "37 seats in all"
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "hidden": false,
+      "title": {
+        "en": "All the trips are asked about together",
+        "hg": "Saari trips ke baare me ek saath poochha"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count all seats"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "37 seats in all, 4 trips asked at one time",
+          "say": {
+            "en": "The line under the button should give the right sum, and say that every trip was asked about at one time.",
+            "hg": "Button ke neeche wali line me sahi jod hona chahiye, aur ye ki saari trips ke baare me ek saath poochha gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-is-an-answer",
+      "hidden": true,
+      "title": {
+        "en": "No seats is not the same as no trip",
+        "hg": "Zero seat aur trip na hona alag hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Sunday"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#trips .answer"
+          },
+          "are": [
+            "Full",
+            "7 seats left",
+            "Full",
+            "Not running",
+            "2 seats left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunday-sum",
+      "hidden": true,
+      "title": {
+        "en": "Another day, five trips",
+        "hg": "Doosra din, paanch trips"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Sunday"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count all seats"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "9 seats in all, 5 trips asked at one time",
+          "say": {
+            "en": "The line under the button should give the right sum, and say that every trip was asked about at one time.",
+            "hg": "Button ke neeche wali line me sahi jod hona chahiye, aur ye ki saari trips ke baare me ek saath poochha gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rest-day",
+      "hidden": true,
+      "title": {
+        "en": "A day with no trips has 0 seats",
+        "hg": "Bina trip wale din 0 seats"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Tuesday"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count all seats"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "0 seats in all, 0 trips asked at one time"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Saturday"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#trips .answer"
+          },
+          "are": [
+            "12 seats left",
+            "1 seat left",
+            "Not running",
+            "24 seats left"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "enquiry.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in enquiry.ts: let the types show what is wrong.",
+            "hg": "enquiry.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "An `async` function ends with `return \"Full\"`. What is its return type?",
+    "back": "`Promise<string>`. The type in the brackets is what `await` gives you, and the caller must wait for it."
+  },
+  "related": [
+    "web-turnstile-gate-count",
+    "web-canteen-ask-panel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pahadi ropeway ki seats",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`seatsLeft` kya deta hai: number, ya kuch aisa jisme number baad me aayega? `server.ts` me uska type padho.",
+        "Dono functions ko `async` banao, jawab ka intezaar karo, aur jo bahar aata hai use `Promise<…>` likho. Phir `null` aur `0` ko alag-alag sambhalo.",
+        "Jod ke liye `map` se saare sawaal shuru karo, `Promise.all` se ek baar intezaar karo, aur `null` ko 0 gino."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek `async` function `return \"Full\"` par khatam hota hai. Uska return type kya hai?",
+        "back": "`Promise<string>`. Brackets ke andar wahi type hai jo `await` se milta hai, aur bulane wale ko intezaar karna padta hai."
+      }
+    }
+  }
+}
