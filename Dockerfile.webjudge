@@ -24,7 +24,6 @@ COPY packages/webjudge packages/webjudge
 # The compiler and React it serves are made here, from the versions in the lock file (packages/studio-kit/build.mjs).
 RUN npx tsc -b packages/webjudge \
  && node packages/studio-kit/build.mjs \
- && node packages/webjudge/server-kit.mjs \
  && npm prune --omit=dev
 
 # Bookworm, as the runner: a newer util-linux's `unshare` wants pidfd_open, which older gVisor releases do not have.
@@ -45,8 +44,6 @@ COPY --from=build /app/packages/studio-kit/dist ./packages/studio-kit/dist
 COPY --from=build /app/packages/studio-kit/kit ./packages/studio-kit/kit
 COPY --from=build /app/packages/studio-kit/package.json ./packages/studio-kit/package.json
 COPY --from=build /app/packages/webjudge/dist ./packages/webjudge/dist
-# What a learner's server may import, by itself: root's, so no program of theirs can change it.
-COPY --from=build /app/packages/webjudge/server-kit ./packages/webjudge/server-kit
 COPY --from=build /app/packages/webjudge/package.json ./packages/webjudge/package.json
 ENV NODE_ENV=production RUNNER_WORKDIR=/tmp/parikshaa-web PORT=4000
 EXPOSE 4000
