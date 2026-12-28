@@ -29,13 +29,22 @@ const HUNG = {
   hg: "Page ne jawab dena band kar diya: aisa loop dekho jo kabhi khatam nahi hota.",
 };
 
+/** Asked for a server's checks where they are not switched on: the asker is told the judge is not there, not that it failed. */
+export class ServersOff extends Error {
+  readonly statusCode = 503;
+  constructor() {
+    super("This web judge runs no servers: JUDGE_SERVERS is not on, or its sandbox did not pass at start");
+    this.name = "ServersOff";
+  }
+}
+
 /** `server`: where a project with a server side runs (docs/content/SERVER-PROBLEM.md); without it such a project is refused. */
 export function webJudge(chromium: () => string, server?: (options: SandboxOptions) => Promise<Stage>): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
   return async (request, options) => {
     const files = decodeWebFiles(request.source);
     const run = files === null ? null : decodeRun(request.source);
     if (files !== null && run !== null) {
-      if (server === undefined) throw new Error("This judge does not run servers");
+      if (server === undefined) throw new ServersOff();
       return judgeServer(files, run, request, options, server);
     }
     const entry = files === null ? undefined : entryOf(files);

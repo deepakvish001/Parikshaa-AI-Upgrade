@@ -283,7 +283,7 @@ profile starts it, and the API sends Next.js projects nowhere until `NEXT_RUNNER
 `NEXT_RUNNER_URLS` and `NEXT_RUNNER_TOKEN`. Each judge builds and clicks through a site of its own before it serves.
 
 It adds to a server problem's sandbox: a browser in namespaces and a uid of its own; our kit read-only, a submission's copy of the cache thrown away with it. A hostile project's code runs at build time as well as at run time, and
-`next-sandbox.test.ts` (`scripts/nextjudge-gvisor.sh`, by hand: CI has no gVisor) tries both: it finds no token, expected answer or network, can write to nothing of ours and leaves no process; an endless or hungry build, a server that ends itself, hangs
+`next-sandbox.test.ts` (`scripts/nextjudge-gvisor.sh`, in CI too) tries both: it finds no token, expected answer or network, can write to nothing of ours and leaves no process; an endless or hungry build, a server that ends itself, hangs
 or answers without end each get a verdict, and the next check gets a server that works.
 
 **Not verified:** the image itself (this session cannot build it; CI's `docker` job does) and the compose file under Docker with `runsc`; the judge was run whole under `runsc do`. Studio's side (editor, preview, types) for Next.js is not built, and learners' submissions
