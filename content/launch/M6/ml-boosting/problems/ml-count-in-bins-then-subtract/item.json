@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-count-in-bins-then-subtract",
+  "version": 1,
+  "title": "Read only the smaller half",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1940,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boosting",
+      "tree-splits"
+    ],
+    "patterns": [
+      "histogram",
+      "cumulative-sum",
+      "subtract-from-total"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is histogram-based tree growing with the subtraction of the smaller child.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Boosting",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `m`, `d`, `B`, `lam` and `low`. Then come `d` lines, one for each feature, with `3 · B` whole numbers: slope sum, bend sum and count of bin 0, then of bin 1, and so on. Then `m` lines, one for each loan of the smaller child: its slope, its bend and its `d` bins.",
+  "output_format": "For every case two lines, the smaller child first: the gain with 6 decimals, the feature and the bin. A difference up to `0.000001` in the gain is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000, 1 ≤ d ≤ 20, 2 ≤ B ≤ 64`\n- `the sum of m · d over all cases ≤ 200000`\n- `-9 ≤ g ≤ 9 and 1 ≤ h ≤ 9, whole numbers`\n- `m ≤ loans in the node - m, and the node has at most 2000000 loans`\n- `0 ≤ lam ≤ 100, 1 ≤ low ≤ 1000000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of m times d over all cases is at most 200000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 2,
+      "max": 64
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "lam",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Both children always have at least one loan.",
+    "ties": "The smallest feature, then the smallest bin, among gains within 1e-9 of the largest.",
+    "no_answer": "Gain 0, feature -1 and bin -1 for that child.",
+    "floating": "The gain is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-node-as-larger-child.py"
+      },
+      "expect": "WA",
+      "why": "Uses the node's own table for the larger child and never takes the smaller child's loans out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-only-the-left.py"
+      },
+      "expect": "WA",
+      "why": "Asks for enough loans on the left side only, so a cut may leave the right side empty or too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-equal-gains.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of the equal gains; an empty bin makes two cuts equal, and the smaller bin was asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loans-instead-of-bends.py"
+      },
+      "expect": "WA",
+      "why": "Uses the number of loans where the sum of their bends belongs, which is right only when every bend is 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 0 1\n7 3 3 -2 1 1 -6 2 2\n-2 2 2 -1 2 2 2 2 2\n2 1 0 1\n-3 1 2 1\n",
+          "expected": "12.500000 0 0\n25.000000 0 0\n",
+          "explanation": "The smaller child has slopes 2 and -3 in bins 0 and 2 of feature 0: gain 4 + 9 - 0.5. Bins 0 and 1 cut it alike, so bin 0. The larger child keeps 5, -2, -3 in feature 0, with bends 2, 1, 1: the cut after bin 0 gives 12.5 + 12.5 - 0."
+        },
+        {
+          "input": "1\n1 1 4 1 1\n-4 2 2 0 0 0 6 3 1 5 2 1\n5 2 3\n",
+          "expected": "0.000000 -1 -1\n13.666667 0 0\n",
+          "explanation": "One loan cannot be cut. In the larger child bin 3 is now empty, so a cut after bin 2 would leave no loan on the right. The cut after bin 0 gives 16/3 + 36/4 - 4/6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 0 1\n3 1 1 -2 1 1\n3 1 0\n",
+          "note": "one loan in each child"
+        },
+        {
+          "input": "1\n2 1 2 0 1\n4 2 2 -4 2 2\n1 1 0\n-1 1 1\n",
+          "note": "two loans in each child, two bins"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 3 100 1\n9 9 1 -9 9 1 18 18 2\n9 9 0\n-9 9 1\n2 1 3 0 1000000\n9 9 1 -9 9 1 18 18 2\n9 9 0\n-9 9 1\n",
+          "note": "the largest lambda and a least size that no child reaches"
+        },
+        {
+          "input": "1\n1 2 2 0 1\n9000 3000000 1000000 -8000 4000000 900000\n500 3500000 950000 500 3500000 950000\n-1 9 0 1\n",
+          "note": "a very large node with a tiny child"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 5 0 1\n5 3 2 0 0 0 -4 2 2 9 4 1 -1 6 3\n2 1 0\n3 2 0\n9 4 3\n",
+          "note": "the larger child is empty in the bins where the smaller one sits"
+        },
+        {
+          "input": "1\n2 2 3 1 1\n6 3 3 0 0 0 -6 3 3\n-6 3 3 0 0 0 6 3 3\n2 1 0 2\n-2 1 2 0\n",
+          "note": "the same gain in two features"
+        },
+        {
+          "input": "1\n2 1 4 0 1\n0 0 0 0 0 0 3 9 5 0 0 0\n1 2 2\n-3 2 2\n",
+          "note": "all loans in one bin: no cut at all"
+        },
+        {
+          "input": "1\n2 1 3 0 1\n4 2 2 4 2 2 4 2 2\n2 1 0\n2 1 2\n",
+          "note": "all slopes alike: every cut has gain 0"
+        },
+        {
+          "input": "1\n3 1 4 0 2\n4 4 4 2 2 2 1 1 1 -9 2 2\n1 1 0\n1 1 1\n-4 1 3\n",
+          "note": "the best place would leave one loan on the right, two are asked for"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          5,
+          "plain"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          6,
+          "gaps"
+        ],
+        [
+          13,
+          40,
+          8,
+          2,
+          8,
+          "one"
+        ],
+        [
+          14,
+          50,
+          5,
+          4,
+          4,
+          "plain"
+        ],
+        [
+          15,
+          40,
+          12,
+          3,
+          9,
+          "gaps"
+        ],
+        [
+          16,
+          50,
+          3,
+          3,
+          3,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          16000,
+          12,
+          64,
+          "full"
+        ],
+        [
+          22,
+          4,
+          4000,
+          10,
+          32,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          16000,
+          12,
+          64,
+          "sparse"
+        ],
+        [
+          32,
+          6,
+          1500,
+          20,
+          64,
+          "sparse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every loan of the node is in exactly one child. What does that say about the three numbers of one bin in the node and in its children?",
+    "Build the smaller child's table from its loans; the larger child's table is what is left of the node's table. After that both children are the same small question.",
+    "To fill all features in one go, give each pair (feature, bin) its own number, feature times B plus bin, and add up by that number. Running sums along the bins then give the left side of every cut."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m d + d B^2)",
+      "space": "O(d B)",
+      "summary": "Fill the smaller child's table loan by loan, take it off the node's table, and add up both sides again for every cut."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m d + d B)",
+      "space": "O(m d)",
+      "summary": "Add up the smaller child's loans by the number feature times B plus bin, subtract that table from the node's table, and read all cuts of a child from running sums along the bins."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One feature with six bins. Seven loans of the smaller child are read one by one and drop into the upper bars. The lower bars start as the whole node and lose each loan that is read, until only the larger child is left. Choose which sum the bars show.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sum","kind":"choice","label":{"en":"Bars show","hi-Latn":"Bars dikhayein"},"values":["loans","slopes"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing is read yet. The lower bars show the whole node: 45 loans, slope sum -3.","hi-Latn":"Abhi kuch nahi padha. Neeche ki bars poora node dikhati hain: 45 loans, slope sum -3."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[0,0,0,0,0,0],"range":[0,13],"tones":["main","main","main","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[9,7,12,4,8,5],"range":[0,13],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"0","tone":"main"},{"label":"Sum above","value":"0","tone":"main"},{"label":"Sum below","value":"45","tone":"mute"}]},{"caption":{"en":"Loan 1 has slope 3 and sits in bin 0. That bin: 1 above, 8 below, 9 together.","hi-Latn":"Loan 1 ki slope 3 hai aur wo bin 0 mein hai. Us bin mein: upar 1, neeche 8, milakar 9."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,0,0,0,0,0],"range":[0,13],"tones":["second","main","main","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[8,7,12,4,8,5],"range":[0,13],"tones":["bad","mute","mute","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"1","tone":"main"},{"label":"Sum above","value":"1","tone":"main"},{"label":"Sum below","value":"44","tone":"mute"}]},{"caption":{"en":"Loan 2 has slope -2 and sits in bin 4. That bin: 1 above, 7 below, 8 together.","hi-Latn":"Loan 2 ki slope -2 hai aur wo bin 4 mein hai. Us bin mein: upar 1, neeche 7, milakar 8."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,0,0,0,1,0],"range":[0,13],"tones":["main","main","main","main","second","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[8,7,12,4,7,5],"range":[0,13],"tones":["mute","mute","mute","mute","bad","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"2","tone":"main"},{"label":"Sum above","value":"2","tone":"main"},{"label":"Sum below","value":"43","tone":"mute"}]},{"caption":{"en":"Loan 3 has slope 4 and sits in bin 1. That bin: 1 above, 6 below, 7 together.","hi-Latn":"Loan 3 ki slope 4 hai aur wo bin 1 mein hai. Us bin mein: upar 1, neeche 6, milakar 7."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,1,0,0,1,0],"range":[0,13],"tones":["main","second","main","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[8,6,12,4,7,5],"range":[0,13],"tones":["mute","bad","mute","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"3","tone":"main"},{"label":"Sum above","value":"3","tone":"main"},{"label":"Sum below","value":"42","tone":"mute"}]},{"caption":{"en":"Loan 4 has slope 1 and sits in bin 1. That bin: 2 above, 5 below, 7 together.","hi-Latn":"Loan 4 ki slope 1 hai aur wo bin 1 mein hai. Us bin mein: upar 2, neeche 5, milakar 7."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,2,0,0,1,0],"range":[0,13],"tones":["main","second","main","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[8,5,12,4,7,5],"range":[0,13],"tones":["mute","bad","mute","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"4","tone":"main"},{"label":"Sum above","value":"4","tone":"main"},{"label":"Sum below","value":"41","tone":"mute"}]},{"caption":{"en":"Loan 5 has slope -3 and sits in bin 5. That bin: 1 above, 4 below, 5 together.","hi-Latn":"Loan 5 ki slope -3 hai aur wo bin 5 mein hai. Us bin mein: upar 1, neeche 4, milakar 5."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,2,0,0,1,1],"range":[0,13],"tones":["main","main","main","main","main","second"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[8,5,12,4,7,4],"range":[0,13],"tones":["mute","mute","mute","mute","mute","bad"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"5","tone":"main"},{"label":"Sum above","value":"5","tone":"main"},{"label":"Sum below","value":"40","tone":"mute"}]},{"caption":{"en":"Loan 6 has slope 2 and sits in bin 2. That bin: 1 above, 11 below, 12 together.","hi-Latn":"Loan 6 ki slope 2 hai aur wo bin 2 mein hai. Us bin mein: upar 1, neeche 11, milakar 12."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,2,1,0,1,1],"range":[0,13],"tones":["main","main","second","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[8,5,11,4,7,4],"range":[0,13],"tones":["mute","mute","bad","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"6","tone":"main"},{"label":"Sum above","value":"6","tone":"main"},{"label":"Sum below","value":"39","tone":"mute"}]},{"caption":{"en":"Loan 7 has slope -4 and sits in bin 4. That bin: 2 above, 6 below, 8 together.","hi-Latn":"Loan 7 ki slope -4 hai aur wo bin 4 mein hai. Us bin mein: upar 2, neeche 6, milakar 8."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,2,1,0,2,1],"range":[0,13],"tones":["main","main","main","main","second","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[8,5,11,4,6,4],"range":[0,13],"tones":["good","good","good","good","good","good"],"title":{"en":"Larger child","hi-Latn":"Bada child"}}],"readouts":[{"label":"Loans read","value":"7","tone":"main"},{"label":"Sum above","value":"7","tone":"main"},{"label":"Sum below","value":"38","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing is read yet. The lower bars show the whole node: 45 loans, slope sum -3.","hi-Latn":"Abhi kuch nahi padha. Neeche ki bars poora node dikhati hain: 45 loans, slope sum -3."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[0,0,0,0,0,0],"range":[-9,9],"tones":["main","main","main","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[4,3,-5,2,-6,-1],"range":[-9,9],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"0","tone":"main"},{"label":"Sum above","value":"0","tone":"main"},{"label":"Sum below","value":"-3","tone":"mute"}]},{"caption":{"en":"Loan 1 has slope 3 and sits in bin 0. That bin: 3 above, 1 below, 4 together.","hi-Latn":"Loan 1 ki slope 3 hai aur wo bin 0 mein hai. Us bin mein: upar 3, neeche 1, milakar 4."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[3,0,0,0,0,0],"range":[-9,9],"tones":["second","main","main","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,3,-5,2,-6,-1],"range":[-9,9],"tones":["bad","mute","mute","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"1","tone":"main"},{"label":"Sum above","value":"3","tone":"main"},{"label":"Sum below","value":"-6","tone":"mute"}]},{"caption":{"en":"Loan 2 has slope -2 and sits in bin 4. That bin: -2 above, -4 below, -6 together.","hi-Latn":"Loan 2 ki slope -2 hai aur wo bin 4 mein hai. Us bin mein: upar -2, neeche -4, milakar -6."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[3,0,0,0,-2,0],"range":[-9,9],"tones":["main","main","main","main","second","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,3,-5,2,-4,-1],"range":[-9,9],"tones":["mute","mute","mute","mute","bad","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"2","tone":"main"},{"label":"Sum above","value":"1","tone":"main"},{"label":"Sum below","value":"-4","tone":"mute"}]},{"caption":{"en":"Loan 3 has slope 4 and sits in bin 1. That bin: 4 above, -1 below, 3 together.","hi-Latn":"Loan 3 ki slope 4 hai aur wo bin 1 mein hai. Us bin mein: upar 4, neeche -1, milakar 3."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[3,4,0,0,-2,0],"range":[-9,9],"tones":["main","second","main","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,-1,-5,2,-4,-1],"range":[-9,9],"tones":["mute","bad","mute","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"3","tone":"main"},{"label":"Sum above","value":"5","tone":"main"},{"label":"Sum below","value":"-8","tone":"mute"}]},{"caption":{"en":"Loan 4 has slope 1 and sits in bin 1. That bin: 5 above, -2 below, 3 together.","hi-Latn":"Loan 4 ki slope 1 hai aur wo bin 1 mein hai. Us bin mein: upar 5, neeche -2, milakar 3."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[3,5,0,0,-2,0],"range":[-9,9],"tones":["main","second","main","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,-2,-5,2,-4,-1],"range":[-9,9],"tones":["mute","bad","mute","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"4","tone":"main"},{"label":"Sum above","value":"6","tone":"main"},{"label":"Sum below","value":"-9","tone":"mute"}]},{"caption":{"en":"Loan 5 has slope -3 and sits in bin 5. That bin: -3 above, 2 below, -1 together.","hi-Latn":"Loan 5 ki slope -3 hai aur wo bin 5 mein hai. Us bin mein: upar -3, neeche 2, milakar -1."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[3,5,0,0,-2,-3],"range":[-9,9],"tones":["main","main","main","main","main","second"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,-2,-5,2,-4,2],"range":[-9,9],"tones":["mute","mute","mute","mute","mute","bad"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"5","tone":"main"},{"label":"Sum above","value":"3","tone":"main"},{"label":"Sum below","value":"-6","tone":"mute"}]},{"caption":{"en":"Loan 6 has slope 2 and sits in bin 2. That bin: 2 above, -7 below, -5 together.","hi-Latn":"Loan 6 ki slope 2 hai aur wo bin 2 mein hai. Us bin mein: upar 2, neeche -7, milakar -5."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[3,5,2,0,-2,-3],"range":[-9,9],"tones":["main","main","second","main","main","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,-2,-7,2,-4,2],"range":[-9,9],"tones":["mute","mute","bad","mute","mute","mute"],"title":{"en":"Node without the loans read","hi-Latn":"Node, padhe hue loans ke bina"}}],"readouts":[{"label":"Loans read","value":"6","tone":"main"},{"label":"Sum above","value":"5","tone":"main"},{"label":"Sum below","value":"-8","tone":"mute"}]},{"caption":{"en":"Loan 7 has slope -4 and sits in bin 4. That bin: -6 above, 0 below, -6 together.","hi-Latn":"Loan 7 ki slope -4 hai aur wo bin 4 mein hai. Us bin mein: upar -6, neeche 0, milakar -6."},"panels":[{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[3,5,2,0,-6,-3],"range":[-9,9],"tones":["main","main","main","main","second","main"],"title":{"en":"Smaller child, read so far","hi-Latn":"Chhota child, ab tak padha"}},{"type":"bars","names":["bin 0","bin 1","bin 2","bin 3","bin 4","bin 5"],"values":[1,-2,-7,2,0,2],"range":[-9,9],"tones":["good","good","good","good","good","good"],"title":{"en":"Larger child","hi-Latn":"Bada child"}}],"readouts":[{"label":"Loans read","value":"7","tone":"main"},{"label":"Sum above","value":"1","tone":"main"},{"label":"Sum below","value":"-4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A node's histogram is known and one child has been counted. How do you get the other child's histogram?",
+    "back": "Subtract, bin by bin: every loan is in exactly one child, so other = node - child. Count only the smaller child; the larger one costs d times B steps, whatever its size."
+  },
+  "related": [
+    "ml-gain-from-slope-and-bend",
+    "ml-richest-leaf-grows-next",
+    "ml-any-loss-one-recipe"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf chhota hissa padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m`, `d`, `B`, `lam` aur `low` se shuru hota hai. Phir `d` lines, har feature ki ek, jismein `3 · B` poore numbers hain: bin 0 ka slope sum, bend sum aur ginti, phir bin 1 ka, aur aage bhi aise hi. Phir `m` lines, chhote child ke har loan ki ek: uski slope, uska bend aur uske `d` bins.",
+      "output_format": "Har case ke liye do lines, chhota child pehle: gain 6 decimals ke saath, feature aur bin. Gain mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000, 1 ≤ d ≤ 20, 2 ≤ B ≤ 64`\n- `the sum of m · d over all cases ≤ 200000`\n- `-9 ≤ g ≤ 9 and 1 ≤ h ≤ 9, whole numbers`\n- `m ≤ loans in the node - m, and the node has at most 2000000 loans`\n- `0 ≤ lam ≤ 100, 1 ≤ low ≤ 1000000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Dono children mein kam se kam ek loan hamesha hota hai.",
+        "ties": "Sabse bade gain se 1e-9 ke andar wale gains mein sabse chhota feature, phir sabse chhota bin.",
+        "no_answer": "Us child ke liye gain 0, feature -1 aur bin -1.",
+        "floating": "Gain 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Node ka har loan theek ek child mein hai. Ye node aur uske children mein ek bin ke teen numbers ke baare mein kya batata hai?",
+        "Chhote child ki table uske loans se banao; bade child ki table wo hai jo node ki table mein bachta hai. Uske baad dono children ek hi chhota sawaal hain.",
+        "Saare features ek saath bharne ke liye har (feature, bin) jodi ko apna number do, feature guna B plus bin, aur us number se jodo. Phir bins par running sums har cut ka left hissa dete hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chhote child ki table ek ek loan se bharo, use node ki table se ghatao, aur har cut ke liye dono taraf dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chhote child ke loans ko feature guna B plus bin number se jodo, us table ko node ki table se ghatao, aur bins par running sums se child ke saare cuts ek saath padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhote child mein slopes 2 aur -3 feature 0 ke bins 0 aur 2 mein hain: gain 4 + 9 - 0.5. Bin 0 aur 1 use ek jaisa kaatte hain, isliye bin 0. Bade child ke paas feature 0 mein 5, -2, -3 bachte hain, bends 2, 1, 1: bin 0 ke baad ka cut 12.5 + 12.5 - 0 deta hai."
+            },
+            {
+              "explanation": "Ek loan ko kaata nahi ja sakta. Bade child mein bin 3 ab khaali hai, isliye bin 2 ke baad ka cut right mein koi loan nahi chhodta. Bin 0 ke baad ka cut 16/3 + 36/4 - 4/6 deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek feature, chhe bins. Chhote child ke saat loans ek ek karke padhe jaate hain aur upar ki bars mein girte hain. Neeche ki bars poore node se shuru hoti hain aur har padhe hue loan ko khoti hain, jab tak sirf bada child na bache. Chuno ki bars kaunsa sum dikhayein."
+        }
+      ],
+      "revision_card": {
+        "front": "Node ka histogram pata hai aur ek child gin liya hai. Doosre child ka histogram kaise milega?",
+        "back": "Bin dar bin ghatao: har loan theek ek child mein hai, isliye doosra = node - child. Sirf chhote child ko gino; bade ka kharch d guna B steps hai, chahe wo kitna bhi bada ho."
+      }
+    }
+  }
+}

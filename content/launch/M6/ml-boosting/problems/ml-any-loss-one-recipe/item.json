@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-any-loss-one-recipe",
+  "version": 1,
+  "title": "One recipe for five kinds of mistake",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boosting",
+      "loss-functions"
+    ],
+    "patterns": [
+      "pseudo-residuals",
+      "group-statistics"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is one round of gradient boosting for a general loss (Friedman, 2001).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Boosting",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `kind`, `p`, `n` and `L`; then the `n` values of `y`; then the `n` values of `F`; then the `n` leaf numbers. `p` is 0 when the loss does not use it.",
+  "output_format": "For every case two lines: the `n` pulls, then the `L` steps, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 25000, the sum of n over all cases ≤ 25000`\n- `1 ≤ L ≤ 10000, the sum of L over all cases ≤ 10000`\n- `-1000 ≤ y, F ≤ 1000, at most 3 decimals`\n- `pinball: p is a whole number from 1 to 99`\n- `huber: 0.01 ≤ p ≤ 100, at most 2 decimals`\n- `logistic: |F| ≤ 10 or |F| ≥ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 25000,
+      "note": "the sum over all cases is at most 25000"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "F",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A leaf without rows has step 0.",
+    "ties": "When many steps are equally good, the middle one for absolute and the smallest one for pinball.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-middle-value.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the upper of the two middle values when a leaf has an even number of rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rank-one-too-far.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the rank down and forgets that ranks start at 0, so a share that fits exactly takes the next value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-huber-from-zero.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the gaps themselves and takes their mean, so the step can never be longer than delta."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-pull-for-logistic.py"
+      },
+      "expect": "WA",
+      "why": "Uses the mean pull as the step of the logistic loss and leaves out how fast the slope itself changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-over-exp.py"
+      },
+      "expect": "WA",
+      "why": "Writes the chance as e^F / (1 + e^F), which becomes infinity over infinity for a large F."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nabsolute 0 5 2\n10 12 7 20 9\n8 9 9 10 9\n0 0 1 0 0\npinball 75 4 1\n5 6 8 14\n5 5 5 5\n0 0 0 0\n",
+          "expected": "1.000000 1.000000 -1.000000 1.000000 0.000000\n2.500000 -2.000000\n0.000000 0.750000 0.750000 0.750000\n3.000000\n",
+          "explanation": "In case 1 leaf 0 has the gaps 2, 3, 10 and 0. Every step from 2 to 3 is equally good, so the middle 2.5 is taken. In case 2 the gaps are 0, 1, 3 and 9; steps from 3 to 9 are equally good and the smallest is 3."
+        },
+        {
+          "input": "3\nsquared 0 3 1\n4 6 11\n3 3 3\n0 0 0\nhuber 2 3 1\n4 6 13\n3 3 3\n0 0 0\nlogistic 0 2 2\n1 0\n0 0\n1 1\n",
+          "expected": "1.000000 3.000000 8.000000\n4.000000\n1.000000 2.000000 2.000000\n3.000000\n0.500000 -0.500000\n0.000000 0.000000\n",
+          "explanation": "Squared: the mean gap is 4. Huber: the middle gap is 3; the rests -2, 0 and 7 are cut to -2, 0 and 2, with mean 0, so the step stays 3. Logistic: leaf 0 is empty, and in leaf 1 the two pulls cancel."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsquared 0 1 1\n5.5\n2.25\n0\n",
+          "note": "one row, squared"
+        },
+        {
+          "input": "1\nlogistic 0 1 1\n1\n0.7\n0\n",
+          "note": "one row, logistic"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\npinball 1 4 1\n1000 -1000 1000 -1000\n-1000 1000 1000 -1000\n0 0 0 0\npinball 99 4 1\n1000 -1000 1000 -1000\n-1000 1000 1000 -1000\n0 0 0 0\n",
+          "note": "values at both ends, the smallest and the largest percent"
+        },
+        {
+          "input": "2\nhuber 0.01 3 1\n5 -3 1.5\n0 0 0\n0 0 0\nhuber 100 3 1\n500 -300 1.5\n0 0 0\n0 0 0\n",
+          "note": "the smallest and the largest delta"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlogistic 0 6 3\n1 0 1 0 1 0\n800 -800 -1000 1000 0.5 720\n0 0 1 1 2 2\n",
+          "note": "very large guesses with the logistic loss, alone in a leaf and beside a normal one"
+        },
+        {
+          "input": "1\npinball 7 100 1\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "a share of the rows that is a whole number, where 0.07 times 100 is not"
+        },
+        {
+          "input": "5\nsquared 0 3 2\n1 2 3\n1 2 3\n0 1 1\nabsolute 0 3 2\n1 2 3\n1 2 3\n0 1 1\npinball 30 3 2\n1 2 3\n1 2 3\n0 1 1\nhuber 1 3 2\n1 2 3\n1 2 3\n0 1 1\nlogistic 0 3 2\n1 1 0\n1000 1000 -1000\n0 1 1\n",
+          "note": "every guess is already right"
+        },
+        {
+          "input": "2\nabsolute 0 4 6\n3 5 8 1\n1 1 1 1\n1 1 4 4\nhuber 1.5 4 6\n3 5 28 1\n1 1 1 1\n1 1 4 4\n",
+          "note": "leaves without rows at the start, in the middle and at the end"
+        },
+        {
+          "input": "2\nhuber 1 5 1\n50 51 52 53 900\n2 2 2 2 2\n0 0 0 0 0\nabsolute 0 5 1\n50 51 52 53 900\n2 2 2 2 2\n0 0 0 0 0\n",
+          "note": "one broken scale in a leaf, and gaps far from zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          3,
+          "mix",
+          "tie"
+        ],
+        [
+          12,
+          40,
+          9,
+          3,
+          "mix",
+          "real"
+        ],
+        [
+          13,
+          40,
+          12,
+          4,
+          "pinball",
+          "tie"
+        ],
+        [
+          14,
+          40,
+          10,
+          4,
+          "logistic",
+          "far"
+        ],
+        [
+          15,
+          40,
+          10,
+          3,
+          "huber",
+          "real"
+        ],
+        [
+          16,
+          50,
+          20,
+          6,
+          "mix",
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          5000,
+          2000,
+          "mix",
+          "full"
+        ],
+        [
+          22,
+          1,
+          25000,
+          10000,
+          "huber",
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          25000,
+          10000,
+          "pinball",
+          "full"
+        ],
+        [
+          32,
+          2,
+          12000,
+          5000,
+          "absolute",
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw each loss against F for a fixed y. Where is it steep, where is it flat, and which way must F move to go down?",
+    "Move the step v slowly from left to right. For `absolute` and `pinball` the total loss changes its slope only when v passes one of the d values, so the best step is found by counting how many of them lie on the left.",
+    "Sort the rows once by leaf and, inside a leaf, by d. Then every leaf is one block with a known start and size: the middle values and the value at a chosen rank are read with one indexing step for all leaves together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n L + n log n)",
+      "space": "O(n)",
+      "summary": "Go through all rows again for each leaf, collect its gaps, and test every gap as the step for the two losses with corners."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n + L)",
+      "summary": "Take the slopes for all rows at once, then sort the gaps by leaf and value so that each leaf is a block; means come from counts and sums, medians and quantiles from fixed places in the block."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left, the loss of one row against its guess F, with a straight line touching the curve at the present guess. On the right, the pull at every guess tried so far. Step through the guesses, and choose one of five losses.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"loss","kind":"choice","label":{"en":"Loss","hi-Latn":"Loss"},"values":["squared","absolute","pinball 80","huber 1","logistic"],"start":3}],"marks":[{"type":"line","points":[[-4,12.5],[-3.667,10.89],[-3.333,9.389],[-3,8],[-2.667,6.722],[-2.333,5.556],[-2,4.5],[-1.667,3.556],[-1.333,2.722],[-1,2],[-0.6667,1.389],[-0.3333,0.8889],[0,0.5],[0.3333,0.2222],[0.6667,0.05556],[1,0],[1.333,0.05556],[1.667,0.2222],[2,0.5],[2.333,0.8889],[2.667,1.389],[3,2],[3.333,2.722],[3.667,3.556],[4,4.5],[4.333,5.556],[4.667,6.722],[5,8]],"tone":"mute"},{"type":"segments","pairs":[[1,0,1,14.37]],"tone":"good","dashed":true},{"type":"words","at":[1.15,13.22],"text":{"en":"y = 1"},"tone":"good"},{"type":"line","points":[[-4,12],[-2,4]],"tone":"second"},{"type":"dots","points":[[-3,8]],"tone":"main","big":true},{"type":"segments","pairs":[[-4,0,5,0]],"tone":"mute"},{"type":"arrows","pairs":[[-3,0,-3,4]],"tone":"main"},{"type":"dots","points":[[-3,4]],"tone":"second","big":true},{"type":"line","points":[[-2.5,5.625],[-0.5,0.625]],"tone":"second"},{"type":"dots","points":[[-1.5,3.125]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.5,0,-1.5,2.5]],"tone":"main"},{"type":"dots","points":[[-3,4],[-1.5,2.5]],"tone":"second","big":true},{"type":"line","points":[[-0.9,1.725],[-0.1,0.525]],"tone":"second"},{"type":"dots","points":[[-0.5,1.125]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.5,0,-0.5,1.5]],"tone":"main"},{"type":"dots","points":[[-3,4],[-1.5,2.5],[-0.5,1.5]],"tone":"second","big":true},{"type":"line","points":[[0.1,0.325],[0.9,0]],"tone":"second"},{"type":"dots","points":[[0.5,0.125]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.5,0,0.5,0.5]],"tone":"main"},{"type":"dots","points":[[-3,4],[-1.5,2.5],[-0.5,1.5],[0.5,0.5]],"tone":"second","big":true},{"type":"line","points":[[1.1,0],[1.9,0.325]],"tone":"second"},{"type":"dots","points":[[1.5,0.125]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.5,0,1.5,-0.5]],"tone":"main"},{"type":"dots","points":[[-3,4],[-1.5,2.5],[-0.5,1.5],[0.5,0.5],[1.5,-0.5]],"tone":"second","big":true},{"type":"line","points":[[2.6,1.2],[3.4,2.8]],"tone":"second"},{"type":"dots","points":[[3,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,0,3,-2]],"tone":"main"},{"type":"dots","points":[[-3,4],[-1.5,2.5],[-0.5,1.5],[0.5,0.5],[1.5,-0.5],[3,-2]],"tone":"second","big":true},{"type":"line","points":[[3,1.5],[5,7.5]],"tone":"second"},{"type":"dots","points":[[4,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[4,0,4,-3]],"tone":"main"},{"type":"dots","points":[[-3,4],[-1.5,2.5],[-0.5,1.5],[0.5,0.5],[1.5,-0.5],[3,-2],[4,-3]],"tone":"second","big":true},{"type":"line","points":[[-4,5],[-3.667,4.667],[-3.333,4.333],[-3,4],[-2.667,3.667],[-2.333,3.333],[-2,3],[-1.667,2.667],[-1.333,2.333],[-1,2],[-0.6667,1.667],[-0.3333,1.333],[0,1],[0.3333,0.6667],[0.6667,0.3333],[1,0],[1.333,0.3333],[1.667,0.6667],[2,1],[2.333,1.333],[2.667,1.667],[3,2],[3.333,2.333],[3.667,2.667],[4,3],[4.333,3.333],[4.667,3.667],[5,4]],"tone":"mute"},{"type":"segments","pairs":[[1,0,1,5.75]],"tone":"good","dashed":true},{"type":"words","at":[1.15,5.29],"text":{"en":"y = 1"},"tone":"good"},{"type":"line","points":[[-4,5],[-2,3]],"tone":"second"},{"type":"dots","points":[[-3,4]],"tone":"main","big":true},{"type":"arrows","pairs":[[-3,0,-3,1]],"tone":"main"},{"type":"dots","points":[[-3,1]],"tone":"second","big":true},{"type":"line","points":[[-2.5,3.5],[-0.5,1.5]],"tone":"second"},{"type":"dots","points":[[-1.5,2.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.5,0,-1.5,1]],"tone":"main"},{"type":"dots","points":[[-3,1],[-1.5,1]],"tone":"second","big":true},{"type":"line","points":[[-1.5,2.5],[0.5,0.5]],"tone":"second"},{"type":"dots","points":[[-0.5,1.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.5,0,-0.5,1]],"tone":"main"},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1]],"tone":"second","big":true},{"type":"line","points":[[0.1,0.9],[0.9,0.1]],"tone":"second"},{"type":"dots","points":[[0.5,0.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.5,0,0.5,1]],"tone":"main"},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1],[0.5,1]],"tone":"second","big":true},{"type":"line","points":[[1.1,0.1],[1.9,0.9]],"tone":"second"},{"type":"dots","points":[[1.5,0.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.5,0,1.5,-1]],"tone":"main"},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1],[0.5,1],[1.5,-1]],"tone":"second","big":true},{"type":"line","points":[[2,1],[4,3]],"tone":"second"},{"type":"arrows","pairs":[[3,0,3,-1]],"tone":"main"},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1],[0.5,1],[1.5,-1],[3,-1]],"tone":"second","big":true},{"type":"line","points":[[3,2],[5,4]],"tone":"second"},{"type":"dots","points":[[4,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[4,0,4,-1]],"tone":"main"},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1],[0.5,1],[1.5,-1],[3,-1],[4,-1]],"tone":"second","big":true},{"type":"line","points":[[-4,4],[-3.667,3.733],[-3.333,3.467],[-3,3.2],[-2.667,2.933],[-2.333,2.667],[-2,2.4],[-1.667,2.133],[-1.333,1.867],[-1,1.6],[-0.6667,1.333],[-0.3333,1.067],[0,0.8],[0.3333,0.5333],[0.6667,0.2667],[1,0],[1.333,0.06667],[1.667,0.1333],[2,0.2],[2.333,0.2667],[2.667,0.3333],[3,0.4],[3.333,0.4667],[3.667,0.5333],[4,0.6],[4.333,0.6667],[4.667,0.7333],[5,0.8]],"tone":"mute"},{"type":"segments","pairs":[[1,0,1,4.6]],"tone":"good","dashed":true},{"type":"words","at":[1.15,4.232],"text":{"en":"y = 1"},"tone":"good"},{"type":"line","points":[[-4,4],[-2,2.4]],"tone":"second"},{"type":"dots","points":[[-3,3.2]],"tone":"main","big":true},{"type":"arrows","pairs":[[-3,0,-3,0.8]],"tone":"main"},{"type":"dots","points":[[-3,0.8]],"tone":"second","big":true},{"type":"line","points":[[-2.5,2.8],[-0.5,1.2]],"tone":"second"},{"type":"dots","points":[[-1.5,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.5,0,-1.5,0.8]],"tone":"main"},{"type":"dots","points":[[-3,0.8],[-1.5,0.8]],"tone":"second","big":true},{"type":"line","points":[[-1.5,2],[0.5,0.4]],"tone":"second"},{"type":"dots","points":[[-0.5,1.2]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.5,0,-0.5,0.8]],"tone":"main"},{"type":"dots","points":[[-3,0.8],[-1.5,0.8],[-0.5,0.8]],"tone":"second","big":true},{"type":"line","points":[[0.1,0.72],[0.9,0.08]],"tone":"second"},{"type":"dots","points":[[0.5,0.4]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.5,0,0.5,0.8]],"tone":"main"},{"type":"dots","points":[[-3,0.8],[-1.5,0.8],[-0.5,0.8],[0.5,0.8]],"tone":"second","big":true},{"type":"line","points":[[1.1,0.02],[1.9,0.18]],"tone":"second"},{"type":"dots","points":[[1.5,0.1]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.5,0,1.5,-0.2]],"tone":"main"},{"type":"dots","points":[[-3,0.8],[-1.5,0.8],[-0.5,0.8],[0.5,0.8],[1.5,-0.2]],"tone":"second","big":true},{"type":"line","points":[[2,0.2],[4,0.6]],"tone":"second"},{"type":"dots","points":[[3,0.4]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,0,3,-0.2]],"tone":"main"},{"type":"dots","points":[[-3,0.8],[-1.5,0.8],[-0.5,0.8],[0.5,0.8],[1.5,-0.2],[3,-0.2]],"tone":"second","big":true},{"type":"line","points":[[3,0.4],[5,0.8]],"tone":"second"},{"type":"dots","points":[[4,0.6]],"tone":"main","big":true},{"type":"arrows","pairs":[[4,0,4,-0.2]],"tone":"main"},{"type":"dots","points":[[-3,0.8],[-1.5,0.8],[-0.5,0.8],[0.5,0.8],[1.5,-0.2],[3,-0.2],[4,-0.2]],"tone":"second","big":true},{"type":"line","points":[[-4,4.5],[-3.667,4.167],[-3.333,3.833],[-3,3.5],[-2.667,3.167],[-2.333,2.833],[-2,2.5],[-1.667,2.167],[-1.333,1.833],[-1,1.5],[-0.6667,1.167],[-0.3333,0.8333],[0,0.5],[0.3333,0.2222],[0.6667,0.05556],[1,0],[1.333,0.05556],[1.667,0.2222],[2,0.5],[2.333,0.8333],[2.667,1.167],[3,1.5],[3.333,1.833],[3.667,2.167],[4,2.5],[4.333,2.833],[4.667,3.167],[5,3.5]],"tone":"mute"},{"type":"segments","pairs":[[1,0,1,5.175]],"tone":"good","dashed":true},{"type":"words","at":[1.15,4.761],"text":{"en":"y = 1"},"tone":"good"},{"type":"line","points":[[-4,4.5],[-2,2.5]],"tone":"second"},{"type":"dots","points":[[-3,3.5]],"tone":"main","big":true},{"type":"line","points":[[-2.5,3],[-0.5,1]],"tone":"second"},{"type":"line","points":[[-0.9,1.4],[-0.1,0.6]],"tone":"second"},{"type":"dots","points":[[-0.5,1]],"tone":"main","big":true},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1],[0.5,0.5]],"tone":"second","big":true},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1],[0.5,0.5],[1.5,-0.5]],"tone":"second","big":true},{"type":"line","points":[[2,0.5],[4,2.5]],"tone":"second"},{"type":"dots","points":[[3,1.5]],"tone":"main","big":true},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1],[0.5,0.5],[1.5,-0.5],[3,-1]],"tone":"second","big":true},{"type":"line","points":[[3,1.5],[5,3.5]],"tone":"second"},{"type":"dots","points":[[4,2.5]],"tone":"main","big":true},{"type":"dots","points":[[-3,1],[-1.5,1],[-0.5,1],[0.5,0.5],[1.5,-0.5],[3,-1],[4,-1]],"tone":"second","big":true},{"type":"line","points":[[-4,4.018],[-3.667,3.692],[-3.333,3.368],[-3,3.049],[-2.667,2.734],[-2.333,2.426],[-2,2.127],[-1.667,1.84],[-1.333,1.567],[-1,1.313],[-0.6667,1.081],[-0.3333,0.8736],[0,0.6931],[0.3333,0.5403],[0.6667,0.4144],[1,0.3133],[1.333,0.234],[1.667,0.173],[2,0.1269],[2.333,0.09255],[2.667,0.06718],[3,0.04859],[3.333,0.03505],[3.667,0.02524],[4,0.01815],[4.333,0.01304],[4.667,0.00936],[5,0.006715]],"tone":"mute"},{"type":"segments","pairs":[[1,0,1,4.621]],"tone":"good","dashed":true},{"type":"words","at":[1.15,4.251],"text":{"en":"y = 1"},"tone":"good"},{"type":"line","points":[[-4,4.001],[-2,2.096]],"tone":"second"},{"type":"dots","points":[[-3,3.049]],"tone":"main","big":true},{"type":"arrows","pairs":[[-3,0,-3,0.9526]],"tone":"main"},{"type":"dots","points":[[-3,0.9526]],"tone":"second","big":true},{"type":"line","points":[[-2.5,2.519],[-0.5,0.8838]],"tone":"second"},{"type":"dots","points":[[-1.5,1.701]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.5,0,-1.5,0.8176]],"tone":"main"},{"type":"dots","points":[[-3,0.9526],[-1.5,0.8176]],"tone":"second","big":true},{"type":"line","points":[[-1.5,1.597],[0.5,0.3516]],"tone":"second"},{"type":"dots","points":[[-0.5,0.9741]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.5,0,-0.5,0.6225]],"tone":"main"},{"type":"dots","points":[[-3,0.9526],[-1.5,0.8176],[-0.5,0.6225]],"tone":"second","big":true},{"type":"line","points":[[-0.5,0.8516],[1.5,0.09654]],"tone":"second"},{"type":"dots","points":[[0.5,0.4741]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.5,0,0.5,0.3775]],"tone":"main"},{"type":"dots","points":[[-3,0.9526],[-1.5,0.8176],[-0.5,0.6225],[0.5,0.3775]],"tone":"second","big":true},{"type":"line","points":[[0.5,0.3838],[2.5,0.01899]],"tone":"second"},{"type":"dots","points":[[1.5,0.2014]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.5,0,1.5,0.1824]],"tone":"main"},{"type":"dots","points":[[-3,0.9526],[-1.5,0.8176],[-0.5,0.6225],[0.5,0.3775],[1.5,0.1824]],"tone":"second","big":true},{"type":"line","points":[[2,0.09601],[4,0.001161]],"tone":"second"},{"type":"dots","points":[[3,0.04859]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,0,3,0.04743]],"tone":"main"},{"type":"dots","points":[[-3,0.9526],[-1.5,0.8176],[-0.5,0.6225],[0.5,0.3775],[1.5,0.1824],[3,0.04743]],"tone":"second","big":true},{"type":"line","points":[[3,0.03614],[5,0.0001637]],"tone":"second"},{"type":"dots","points":[[4,0.01815]],"tone":"main","big":true},{"type":"dots","points":[[4,0]],"tone":"main"},{"type":"dots","points":[[-3,0.9526],[-1.5,0.8176],[-0.5,0.6225],[0.5,0.3775],[1.5,0.1824],[3,0.04743],[4,0.01799]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"F = -3.0: the loss is 8.00. The pull 4.00 sends the guess up.","hi-Latn":"F = -3.0: loss 8.00 hai. Pull 4.00 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,14.37],"marks":[0,1,2,3,4],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-5,5],"marks":[5,6,7],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"8.00"},{"label":"Pull","value":"4.00","tone":"second"}]},{"caption":{"en":"F = -1.5: the loss is 3.12. The pull 2.50 sends the guess up.","hi-Latn":"F = -1.5: loss 3.12 hai. Pull 2.50 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,14.37],"marks":[0,1,2,8,9],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-5,5],"marks":[5,10,11],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"3.12"},{"label":"Pull","value":"2.50","tone":"second"}]},{"caption":{"en":"F = -0.5: the loss is 1.12. The pull 1.50 sends the guess up.","hi-Latn":"F = -0.5: loss 1.12 hai. Pull 1.50 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,14.37],"marks":[0,1,2,12,13],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-5,5],"marks":[5,14,15],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"1.12"},{"label":"Pull","value":"1.50","tone":"second"}]},{"caption":{"en":"F = 0.5: the loss is 0.12. The pull 0.50 sends the guess up.","hi-Latn":"F = 0.5: loss 0.12 hai. Pull 0.50 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,14.37],"marks":[0,1,2,16,17],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-5,5],"marks":[5,18,19],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.12"},{"label":"Pull","value":"0.50","tone":"second"}]},{"caption":{"en":"F = 1.5: the loss is 0.12. The pull -0.50 sends the guess down.","hi-Latn":"F = 1.5: loss 0.12 hai. Pull -0.50 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,14.37],"marks":[0,1,2,20,21],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-5,5],"marks":[5,22,23],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.12"},{"label":"Pull","value":"-0.50","tone":"second"}]},{"caption":{"en":"F = 3.0: the loss is 2.00. The pull -2.00 sends the guess down.","hi-Latn":"F = 3.0: loss 2.00 hai. Pull -2.00 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,14.37],"marks":[0,1,2,24,25],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-5,5],"marks":[5,26,27],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"2.00"},{"label":"Pull","value":"-2.00","tone":"second"}]},{"caption":{"en":"F = 4.0: the loss is 4.50. The pull -3.00 sends the guess down.","hi-Latn":"F = 4.0: loss 4.50 hai. Pull -3.00 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,14.37],"marks":[0,1,2,28,29],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-5,5],"marks":[5,30,31],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"4.50"},{"label":"Pull","value":"-3.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"F = -3.0: the loss is 4.00. The pull 1.00 sends the guess up.","hi-Latn":"F = -3.0: loss 4.00 hai. Pull 1.00 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.75],"marks":[32,33,34,35,36],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,37,38],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"4.00"},{"label":"Pull","value":"1.00","tone":"second"}]},{"caption":{"en":"F = -1.5: the loss is 2.50. The pull 1.00 sends the guess up.","hi-Latn":"F = -1.5: loss 2.50 hai. Pull 1.00 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.75],"marks":[32,33,34,39,40],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,41,42],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"2.50"},{"label":"Pull","value":"1.00","tone":"second"}]},{"caption":{"en":"F = -0.5: the loss is 1.50. The pull 1.00 sends the guess up.","hi-Latn":"F = -0.5: loss 1.50 hai. Pull 1.00 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.75],"marks":[32,33,34,43,44],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,45,46],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"1.50"},{"label":"Pull","value":"1.00","tone":"second"}]},{"caption":{"en":"F = 0.5: the loss is 0.50. The pull 1.00 sends the guess up.","hi-Latn":"F = 0.5: loss 0.50 hai. Pull 1.00 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.75],"marks":[32,33,34,47,48],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,49,50],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.50"},{"label":"Pull","value":"1.00","tone":"second"}]},{"caption":{"en":"F = 1.5: the loss is 0.50. The pull -1.00 sends the guess down.","hi-Latn":"F = 1.5: loss 0.50 hai. Pull -1.00 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.75],"marks":[32,33,34,51,52],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,53,54],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.50"},{"label":"Pull","value":"-1.00","tone":"second"}]},{"caption":{"en":"F = 3.0: the loss is 2.00. The pull -1.00 sends the guess down.","hi-Latn":"F = 3.0: loss 2.00 hai. Pull -1.00 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.75],"marks":[32,33,34,55,25],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,56,57],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"2.00"},{"label":"Pull","value":"-1.00","tone":"second"}]},{"caption":{"en":"F = 4.0: the loss is 3.00. The pull -1.00 sends the guess down.","hi-Latn":"F = 4.0: loss 3.00 hai. Pull -1.00 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.75],"marks":[32,33,34,58,59],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,60,61],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"3.00"},{"label":"Pull","value":"-1.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"F = -3.0: the loss is 3.20. The pull 0.80 sends the guess up.","hi-Latn":"F = -3.0: loss 3.20 hai. Pull 0.80 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.6],"marks":[62,63,64,65,66],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,67,68],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"3.20"},{"label":"Pull","value":"0.80","tone":"second"}]},{"caption":{"en":"F = -1.5: the loss is 2.00. The pull 0.80 sends the guess up.","hi-Latn":"F = -1.5: loss 2.00 hai. Pull 0.80 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.6],"marks":[62,63,64,69,70],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,71,72],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"2.00"},{"label":"Pull","value":"0.80","tone":"second"}]},{"caption":{"en":"F = -0.5: the loss is 1.20. The pull 0.80 sends the guess up.","hi-Latn":"F = -0.5: loss 1.20 hai. Pull 0.80 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.6],"marks":[62,63,64,73,74],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,75,76],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"1.20"},{"label":"Pull","value":"0.80","tone":"second"}]},{"caption":{"en":"F = 0.5: the loss is 0.40. The pull 0.80 sends the guess up.","hi-Latn":"F = 0.5: loss 0.40 hai. Pull 0.80 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.6],"marks":[62,63,64,77,78],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,79,80],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.40"},{"label":"Pull","value":"0.80","tone":"second"}]},{"caption":{"en":"F = 1.5: the loss is 0.10. The pull -0.20 sends the guess down.","hi-Latn":"F = 1.5: loss 0.10 hai. Pull -0.20 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.6],"marks":[62,63,64,81,82],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,83,84],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.10"},{"label":"Pull","value":"-0.20","tone":"second"}]},{"caption":{"en":"F = 3.0: the loss is 0.40. The pull -0.20 sends the guess down.","hi-Latn":"F = 3.0: loss 0.40 hai. Pull -0.20 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.6],"marks":[62,63,64,85,86],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,87,88],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.40"},{"label":"Pull","value":"-0.20","tone":"second"}]},{"caption":{"en":"F = 4.0: the loss is 0.60. The pull -0.20 sends the guess down.","hi-Latn":"F = 4.0: loss 0.60 hai. Pull -0.20 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.6],"marks":[62,63,64,89,90],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,91,92],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.60"},{"label":"Pull","value":"-0.20","tone":"second"}]}]},{"frames":[{"caption":{"en":"F = -3.0: the loss is 3.50. The pull 1.00 sends the guess up.","hi-Latn":"F = -3.0: loss 3.50 hai. Pull 1.00 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.175],"marks":[93,94,95,96,97],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,37,38],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"3.50"},{"label":"Pull","value":"1.00","tone":"second"}]},{"caption":{"en":"F = -1.5: the loss is 2.00. The pull 1.00 sends the guess up.","hi-Latn":"F = -1.5: loss 2.00 hai. Pull 1.00 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.175],"marks":[93,94,95,98,70],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,41,42],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"2.00"},{"label":"Pull","value":"1.00","tone":"second"}]},{"caption":{"en":"F = -0.5: the loss is 1.00. The pull 1.00 sends the guess up.","hi-Latn":"F = -0.5: loss 1.00 hai. Pull 1.00 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.175],"marks":[93,94,95,99,100],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,45,46],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"1.00"},{"label":"Pull","value":"1.00","tone":"second"}]},{"caption":{"en":"F = 0.5: the loss is 0.12. The pull 0.50 sends the guess up.","hi-Latn":"F = 0.5: loss 0.12 hai. Pull 0.50 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.175],"marks":[93,94,95,16,17],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,18,101],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.12"},{"label":"Pull","value":"0.50","tone":"second"}]},{"caption":{"en":"F = 1.5: the loss is 0.12. The pull -0.50 sends the guess down.","hi-Latn":"F = 1.5: loss 0.12 hai. Pull -0.50 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.175],"marks":[93,94,95,20,21],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,22,102],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.12"},{"label":"Pull","value":"-0.50","tone":"second"}]},{"caption":{"en":"F = 3.0: the loss is 1.50. The pull -1.00 sends the guess down.","hi-Latn":"F = 3.0: loss 1.50 hai. Pull -1.00 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.175],"marks":[93,94,95,103,104],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,56,105],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"1.50"},{"label":"Pull","value":"-1.00","tone":"second"}]},{"caption":{"en":"F = 4.0: the loss is 2.50. The pull -1.00 sends the guess down.","hi-Latn":"F = 4.0: loss 2.50 hai. Pull -1.00 andaaze ko neeche bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,5.175],"marks":[93,94,95,106,107],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,60,108],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"2.50"},{"label":"Pull","value":"-1.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"F = -3.0: the loss is 3.05. The pull 0.95 sends the guess up.","hi-Latn":"F = -3.0: loss 3.05 hai. Pull 0.95 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.621],"marks":[109,110,111,112,113],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,114,115],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"3.05"},{"label":"Pull","value":"0.95","tone":"second"}]},{"caption":{"en":"F = -1.5: the loss is 1.70. The pull 0.82 sends the guess up.","hi-Latn":"F = -1.5: loss 1.70 hai. Pull 0.82 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.621],"marks":[109,110,111,116,117],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,118,119],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"1.70"},{"label":"Pull","value":"0.82","tone":"second"}]},{"caption":{"en":"F = -0.5: the loss is 0.97. The pull 0.62 sends the guess up.","hi-Latn":"F = -0.5: loss 0.97 hai. Pull 0.62 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.621],"marks":[109,110,111,120,121],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,122,123],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.97"},{"label":"Pull","value":"0.62","tone":"second"}]},{"caption":{"en":"F = 0.5: the loss is 0.47. The pull 0.38 sends the guess up.","hi-Latn":"F = 0.5: loss 0.47 hai. Pull 0.38 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.621],"marks":[109,110,111,124,125],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,126,127],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.47"},{"label":"Pull","value":"0.38","tone":"second"}]},{"caption":{"en":"F = 1.5: the loss is 0.20. The pull 0.18 sends the guess up.","hi-Latn":"F = 1.5: loss 0.20 hai. Pull 0.18 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.621],"marks":[109,110,111,128,129],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,130,131],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.20"},{"label":"Pull","value":"0.18","tone":"second"}]},{"caption":{"en":"F = 3.0: the loss is 0.05. The pull 0.05 sends the guess up.","hi-Latn":"F = 3.0: loss 0.05 hai. Pull 0.05 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.621],"marks":[109,110,111,132,133],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,134,135],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.05"},{"label":"Pull","value":"0.05","tone":"second"}]},{"caption":{"en":"F = 4.0: the loss is 0.02. The pull 0.02 sends the guess up.","hi-Latn":"F = 4.0: loss 0.02 hai. Pull 0.02 andaaze ko upar bhejta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[0,4.621],"marks":[109,110,111,136,137],"xLabel":"guess F","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"plot","x":[-4,5],"y":[-1.25,1.25],"marks":[5,138,139],"xLabel":"guess F","yLabel":"pull","title":{"en":"Pulls so far","hi-Latn":"Ab tak ke pull"}}],"readouts":[{"label":"Loss","value":"0.02"},{"label":"Pull","value":"0.02","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In boosting, what changes when you swap the loss, and what stays?",
+    "back": "The tree is fitted to minus the slope of the loss, and each leaf gets the step that lowers its own loss most: mean for squared, median for absolute, a quantile for pinball, sum of pulls over sum of q(1 - q) for logistic."
+  },
+  "related": [
+    "ml-fit-what-is-left-over",
+    "ml-gain-from-slope-and-bend",
+    "ml-yield-with-broken-scales"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch tarah ki galti, ek hi tareeka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `kind`, `p`, `n` aur `L`; phir `y` ki `n` values; phir `F` ki `n` values; phir `n` leaf numbers. Jis loss ko zaroorat nahi, uske liye `p` 0 hai.",
+      "output_format": "Har case ke liye do lines: `n` pulls, phir `L` steps, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 25000, the sum of n over all cases ≤ 25000`\n- `1 ≤ L ≤ 10000, the sum of L over all cases ≤ 10000`\n- `-1000 ≤ y, F ≤ 1000, at most 3 decimals`\n- `pinball: p is a whole number from 1 to 99`\n- `huber: 0.01 ≤ p ≤ 100, at most 2 decimals`\n- `logistic: |F| ≤ 10 or |F| ≥ 100`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wali leaf ka step 0 hai.",
+        "ties": "Kai steps barabar achhe hon to absolute mein beech wala aur pinball mein sabse chhota.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek fixed y ke liye har loss ko F ke saamne banao. Wo kahan khada hai, kahan sapaat, aur neeche jaane ke liye F kis taraf jaayega?",
+        "Step v ko dheere dheere baayein se daayein le jao. `absolute` aur `pinball` mein kul loss ki slope sirf tab badalti hai jab v kisi d ke paar jaata hai, isliye sabse achha step ye ginkar milta hai ki kitne d baayein hain.",
+        "Rows ko ek baar leaf ke hisaab se aur leaf ke andar d ke hisaab se sort karo. Ab har leaf ek block hai jiska start aur size pata hai: beech ki values aur kisi rank ki value saari leaves ke liye ek hi indexing mein mil jaati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har leaf ke liye saari rows dobara dekho, uske gaps jama karo, aur kone wale do losses mein har gap ko step maan kar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari rows ki slope ek saath lo, phir gaps ko leaf aur value se sort karo taaki har leaf ek block ho; mean ginti aur sum se milta hai, median aur quantile block ki tay jagah se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein leaf 0 ke gaps 2, 3, 10 aur 0 hain. 2 se 3 tak ka har step barabar achha hai, isliye beech ka 2.5 liya. Case 2 mein gaps 0, 1, 3 aur 9 hain; 3 se 9 tak ke steps barabar achhe hain aur sabse chhota 3 hai."
+            },
+            {
+              "explanation": "Squared: gaps ka mean 4 hai. Huber: beech ka gap 3 hai; bache hue -2, 0 aur 7 katkar -2, 0 aur 2 bante hain, mean 0, isliye step 3 hi rehta hai. Logistic: leaf 0 khaali hai, aur leaf 1 mein dono pull ek doosre ko kaat dete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek row ka loss uske andaaze F ke saamne, aur abhi ke andaaze par curve ko chhooti seedhi line. Daayein ab tak ke har andaaze ka pull. Andaaze ek ek karke badlo, aur paanch mein se ek loss chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Boosting mein loss badalne par kya badalta hai aur kya wahi rehta hai?",
+        "back": "Tree loss ki slope ke minus par fit hota hai, aur har leaf ko wo step milta hai jo uska loss sabse zyada ghataaye: squared mein mean, absolute mein median, pinball mein quantile, logistic mein pulls ka sum bata q(1 - q) ka sum."
+      }
+    }
+  }
+}

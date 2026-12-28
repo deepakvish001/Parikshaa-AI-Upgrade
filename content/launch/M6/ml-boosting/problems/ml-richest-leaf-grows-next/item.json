@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-richest-leaf-grows-next",
+  "version": 1,
+  "title": "Which leaf should open next?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2020,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boosting",
+      "tree-growing"
+    ],
+    "patterns": [
+      "best-first-search",
+      "greedy",
+      "priority-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is leaf-wise (best-first) tree growth against level-wise growth.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Boosting",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `d`, `budget` and `low`; then the `n` values of `y`; then `n` lines with the `d` feature values of each farm.",
+  "output_format": "For every case six lines, three for `richest` and then three for `level`: the number of opened nodes followed by their numbers; the error of the tree with 6 decimals; the final leaf of every farm. A difference up to `0.000001` in the error is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, 1 ≤ d ≤ 10`\n- `the sum of n · d over all cases ≤ 20000`\n- `1 ≤ budget ≤ 300, 1 ≤ low ≤ n`\n- `-50 ≤ y ≤ 50, whole numbers`\n- `-1000 ≤ X[i][j] ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum of n times d over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -50,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With budget 1, or without any cut, no node is opened and every farm stays in node 0.",
+    "ties": "The smallest node number among gains within 1e-9 of the largest.",
+    "floating": "The error is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-newest-leaves.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the two leaves made last, so an older leaf with a larger gain waits for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gain-per-farm.py"
+      },
+      "expect": "WA",
+      "why": "Divides the gain by the number of farms in the leaf, so tiny leaves win although the total error falls less."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-max-of-gains.py"
+      },
+      "expect": "WA",
+      "why": "Compares the gains as they are, so rounding or the newest node decides between leaves that are equally good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deep-first-for-level.py"
+      },
+      "expect": "WA",
+      "why": "Takes the newest node in the level style, which runs down one branch and does not finish a level."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8 1 3 1\n1 1 2 2 4 4 30 44\n1\n2\n3\n4\n5\n6\n7\n8\n",
+          "expected": "2 0 2\n9.333333\n1 1 1 1 1 1 3 4\n2 0 1\n99.000000\n3 3 3 3 4 4 2 2\n",
+          "explanation": "The first cut parts the last two farms from the rest. Opening node 2 (30 and 44) lowers the error by 98, opening node 1 only by 8.333333. The level style must take node 1 first and has no leaf left to spend."
+        },
+        {
+          "input": "1\n4 2 5 1\n7 0 7 0\n5 3\n5 1\n5 4\n5 2\n",
+          "expected": "1 0\n0.000000\n2 1 2 1\n1 0\n0.000000\n2 1 2 1\n",
+          "explanation": "Feature 0 is the same for all farms. The cut 2.5 on feature 1 makes both leaves perfect, so no leaf can be opened any more, although the budget is 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 4 1\n9\n3\n",
+          "note": "one farm"
+        },
+        {
+          "input": "1\n3 1 1 1\n1 5 9\n1\n2\n3\n",
+          "note": "a budget of one leaf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 300 1\n50 -50 50 -50\n-1000\n-0.01\n0\n1000\n",
+          "note": "the largest values, and more budget than farms"
+        },
+        {
+          "input": "1\n6 1 6 3\n1 2 3 40 50 45\n1\n2\n3\n4\n5\n6\n",
+          "note": "low so high that only the middle cut is allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 1 3 1\n0 4 0 4 30 34 30 34\n1\n2\n3\n4\n5\n6\n7\n8\n",
+          "note": "two leaves with the same gain: the smaller number first"
+        },
+        {
+          "input": "1\n7 1 4 1\n0 0 0 40 50 44 38\n1\n2\n3\n4\n5\n6\n7\n",
+          "note": "a perfect leaf on the left is skipped by the level style"
+        },
+        {
+          "input": "1\n9 1 5 1\n0 9 1 8 40 41 49 20 21\n1\n2\n3\n4\n5\n6\n7\n8\n9\n",
+          "note": "an older leaf becomes the richest again"
+        },
+        {
+          "input": "1\n12 1 3 1\n0 0 0 0 0 6 6 6 6 6 40 48\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n",
+          "note": "a small leaf with a large gain per farm against a large leaf with a larger gain"
+        },
+        {
+          "input": "1\n5 2 5 1\n7 7 7 7 7\n1 2\n2 1\n3 5\n4 4\n5 3\n",
+          "note": "all yields equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          9,
+          2,
+          6,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          10,
+          1,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          12,
+          2,
+          7,
+          "steps"
+        ],
+        [
+          14,
+          30,
+          10,
+          3,
+          9,
+          "plain"
+        ],
+        [
+          15,
+          30,
+          12,
+          2,
+          5,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          14,
+          2,
+          8,
+          "steps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          6,
+          300,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1000,
+          4,
+          120,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          3000,
+          6,
+          300,
+          "lopsided"
+        ],
+        [
+          32,
+          10,
+          500,
+          4,
+          60,
+          "lopsided"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Opening one leaf does not touch the farms of any other leaf. Which gains have to be worked out again after a step?",
+    "Keep all leaves that wait, each with its rows and its best cut. A step takes one leaf out and puts two in. One opened leaf means one more leaf in the tree.",
+    "Look at how the numbers are given out in the level style: a node higher up, or further left on the same level, always has the smaller number. So both styles differ only in how the next number is picked."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(budget^2 d n^2)",
+      "space": "O(n + budget)",
+      "summary": "Before every step work out the best cut of every leaf again from its farms, then pick the leaf by the rule of the style."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d n log n) for each level of the tree, plus O(budget^2)",
+      "space": "O(n d)",
+      "summary": "Work out the best cut of a leaf once, when it is born, and keep it waiting; each step picks one waiting leaf, by gain or by number, and adds two."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fourteen farms in a row and the tree that cuts them, growing one leaf at a time until it has seven leaves. The number in a waiting leaf is its gain. Below, the farms and the steps the tree predicts. Choose the style of growing.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"style","kind":"choice","label":{"en":"Style","hi-Latn":"Style"},"values":["richest","level"],"start":0}],"marks":[{"type":"dots","points":[[1,3],[2,4],[3,3],[4,4],[5,6],[6,7],[7,6],[8,7],[9,12],[10,30],[11,14],[12,38],[13,22],[14,45]],"tone":"third"},{"type":"segments","pairs":[[0.5,14.36,14.5,14.36]],"tone":"main"},{"type":"segments","pairs":[[0.5,5.778,9.5,5.778],[9.5,29.8,14.5,29.8]],"tone":"main"},{"type":"segments","pairs":[[0.5,5.778,9.5,5.778],[9.5,26,13.5,26],[13.5,45,14.5,45]],"tone":"main"},{"type":"segments","pairs":[[0.5,5.778,9.5,5.778],[9.5,22,11.5,22],[11.5,30,13.5,30],[13.5,45,14.5,45]],"tone":"main"},{"type":"segments","pairs":[[0.5,5.778,9.5,5.778],[9.5,30,10.5,30],[10.5,14,11.5,14],[11.5,30,13.5,30],[13.5,45,14.5,45]],"tone":"main"},{"type":"segments","pairs":[[0.5,5.778,9.5,5.778],[9.5,30,10.5,30],[10.5,14,11.5,14],[11.5,38,12.5,38],[12.5,22,13.5,22],[13.5,45,14.5,45]],"tone":"main"},{"type":"segments","pairs":[[0.5,5,8.5,5],[8.5,12,9.5,12],[9.5,30,10.5,30],[10.5,14,11.5,14],[11.5,38,12.5,38],[12.5,22,13.5,22],[13.5,45,14.5,45]],"tone":"main"},{"type":"segments","pairs":[[0.5,5,8.5,5],[8.5,12,9.5,12],[9.5,29.8,14.5,29.8]],"tone":"main"},{"type":"segments","pairs":[[0.5,5,8.5,5],[8.5,12,9.5,12],[9.5,26,13.5,26],[13.5,45,14.5,45]],"tone":"main"},{"type":"segments","pairs":[[0.5,3.5,4.5,3.5],[4.5,6.5,8.5,6.5],[8.5,12,9.5,12],[9.5,26,13.5,26],[13.5,45,14.5,45]],"tone":"main"},{"type":"segments","pairs":[[0.5,3.5,4.5,3.5],[4.5,6.5,8.5,6.5],[8.5,12,9.5,12],[9.5,22,11.5,22],[11.5,30,13.5,30],[13.5,45,14.5,45]],"tone":"main"},{"type":"segments","pairs":[[0.5,3,1.5,3],[1.5,3.667,4.5,3.667],[4.5,6.5,8.5,6.5],[8.5,12,9.5,12],[9.5,22,11.5,22],[11.5,30,13.5,30],[13.5,45,14.5,45]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Next: the leaf with farms 1 to 14, gain 1855. The largest gain waiting is 1855.","hi-Latn":"Agli: khet 1 se 14 wali leaf, gain 1855. Intezaar mein sabse bada gain 1855 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"1855","tone":"second"}],"edges":[],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,1],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"1","tone":"main"},{"label":"Error","value":"2527","tone":"bad"},{"label":"Depth","value":"0","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 10 to 14, gain 289. The largest gain waiting is 289.","hi-Latn":"Agli: khet 10 se 14 wali leaf, gain 289. Intezaar mein sabse bada gain 289 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"44","tone":"main"},{"id":"2","x":0.7087,"y":0.28,"text":"289","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,2],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"2","tone":"main"},{"label":"Error","value":"672","tone":"bad"},{"label":"Depth","value":"1","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 10 to 13, gain 64. The largest gain waiting is 64.","hi-Latn":"Agli: khet 10 se 13 wali leaf, gain 64. Intezaar mein sabse bada gain 64 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"44","tone":"main"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.6544,"y":0.49,"text":"64","tone":"second"},{"id":"4","x":0.9257,"y":0.49,"text":"0","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"2","to":"3"},{"from":"2","to":"4"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,3],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"3","tone":"main"},{"label":"Error","value":"384","tone":"bad"},{"label":"Depth","value":"2","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 10 to 11, gain 128. The largest gain waiting is 128.","hi-Latn":"Agli: khet 10 se 11 wali leaf, gain 128. Intezaar mein sabse bada gain 128 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"44","tone":"main"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.6544,"y":0.49,"text":"cut","tone":"mute"},{"id":"4","x":0.9257,"y":0.49,"text":"0","tone":"main"},{"id":"5","x":0.5459,"y":0.7,"text":"128","tone":"second"},{"id":"6","x":0.763,"y":0.7,"text":"128","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"2","to":"3"},{"from":"2","to":"4"},{"from":"3","to":"5"},{"from":"3","to":"6"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,4],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"4","tone":"main"},{"label":"Error","value":"320","tone":"bad"},{"label":"Depth","value":"3","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 12 to 13, gain 128. The largest gain waiting is 128.","hi-Latn":"Agli: khet 12 se 13 wali leaf, gain 128. Intezaar mein sabse bada gain 128 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"44","tone":"main"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.6544,"y":0.49,"text":"cut","tone":"mute"},{"id":"4","x":0.9257,"y":0.49,"text":"0","tone":"main"},{"id":"5","x":0.5459,"y":0.7,"text":"cut","tone":"mute"},{"id":"6","x":0.763,"y":0.7,"text":"128","tone":"second"},{"id":"7","x":0.4917,"y":0.91,"text":"0","tone":"main"},{"id":"8","x":0.6002,"y":0.91,"text":"0","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"2","to":"3"},{"from":"2","to":"4"},{"from":"3","to":"5"},{"from":"3","to":"6"},{"from":"5","to":"7"},{"from":"5","to":"8"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,5],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"5","tone":"main"},{"label":"Error","value":"192","tone":"bad"},{"label":"Depth","value":"4","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 1 to 9, gain 44. The largest gain waiting is 44.","hi-Latn":"Agli: khet 1 se 9 wali leaf, gain 44. Intezaar mein sabse bada gain 44 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"44","tone":"second"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.6544,"y":0.49,"text":"cut","tone":"mute"},{"id":"4","x":0.9257,"y":0.49,"text":"0","tone":"main"},{"id":"5","x":0.5459,"y":0.7,"text":"cut","tone":"mute"},{"id":"6","x":0.763,"y":0.7,"text":"cut","tone":"mute"},{"id":"7","x":0.4917,"y":0.91,"text":"0","tone":"main"},{"id":"8","x":0.6002,"y":0.91,"text":"0","tone":"main"},{"id":"9","x":0.7087,"y":0.91,"text":"0","tone":"main"},{"id":"10","x":0.8172,"y":0.91,"text":"0","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"2","to":"3"},{"from":"2","to":"4"},{"from":"3","to":"5"},{"from":"3","to":"6"},{"from":"5","to":"7"},{"from":"5","to":"8"},{"from":"6","to":"9"},{"from":"6","to":"10"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,6],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"6","tone":"main"},{"label":"Error","value":"64","tone":"bad"},{"label":"Depth","value":"4","tone":"mute"}]},{"caption":{"en":"Seven leaves, the budget is used. The error is 20 and the deepest leaf is at depth 4.","hi-Latn":"Saat leaves, budget poora hua. Error 20 hai aur sabse gehri leaf depth 4 par hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"cut","tone":"mute"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.6544,"y":0.49,"text":"cut","tone":"mute"},{"id":"4","x":0.9257,"y":0.49,"text":"0","tone":"main"},{"id":"5","x":0.5459,"y":0.7,"text":"cut","tone":"mute"},{"id":"6","x":0.763,"y":0.7,"text":"cut","tone":"mute"},{"id":"7","x":0.4917,"y":0.91,"text":"0","tone":"main"},{"id":"8","x":0.6002,"y":0.91,"text":"0","tone":"main"},{"id":"9","x":0.7087,"y":0.91,"text":"0","tone":"main"},{"id":"10","x":0.8172,"y":0.91,"text":"0","tone":"main"},{"id":"11","x":0.187,"y":0.49,"text":"18","tone":"main"},{"id":"12","x":0.3957,"y":0.49,"text":"0","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"2","to":"3"},{"from":"2","to":"4"},{"from":"3","to":"5"},{"from":"3","to":"6"},{"from":"5","to":"7"},{"from":"5","to":"8"},{"from":"6","to":"9"},{"from":"6","to":"10"},{"from":"1","to":"11"},{"from":"1","to":"12"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,7],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"7","tone":"main"},{"label":"Error","value":"20","tone":"good"},{"label":"Depth","value":"4","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Next: the leaf with farms 1 to 14, gain 1855. The largest gain waiting is 1855.","hi-Latn":"Agli: khet 1 se 14 wali leaf, gain 1855. Intezaar mein sabse bada gain 1855 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"1855","tone":"second"}],"edges":[],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,1],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"1","tone":"main"},{"label":"Error","value":"2527","tone":"bad"},{"label":"Depth","value":"0","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 1 to 9, gain 44. The largest gain waiting is 289.","hi-Latn":"Agli: khet 1 se 9 wali leaf, gain 44. Intezaar mein sabse bada gain 289 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"44","tone":"second"},{"id":"2","x":0.7087,"y":0.28,"text":"289","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,2],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"2","tone":"main"},{"label":"Error","value":"672","tone":"bad"},{"label":"Depth","value":"1","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 10 to 14, gain 289. The largest gain waiting is 289.","hi-Latn":"Agli: khet 10 se 14 wali leaf, gain 289. Intezaar mein sabse bada gain 289 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"cut","tone":"mute"},{"id":"2","x":0.7087,"y":0.28,"text":"289","tone":"second"},{"id":"3","x":0.187,"y":0.49,"text":"18","tone":"main"},{"id":"4","x":0.3957,"y":0.49,"text":"0","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,8],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"3","tone":"main"},{"label":"Error","value":"629","tone":"bad"},{"label":"Depth","value":"2","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 1 to 8, gain 18. The largest gain waiting is 64.","hi-Latn":"Agli: khet 1 se 8 wali leaf, gain 18. Intezaar mein sabse bada gain 64 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"cut","tone":"mute"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.187,"y":0.49,"text":"18","tone":"second"},{"id":"4","x":0.3957,"y":0.49,"text":"0","tone":"main"},{"id":"5","x":0.6544,"y":0.49,"text":"64","tone":"main"},{"id":"6","x":0.9257,"y":0.49,"text":"0","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,9],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"4","tone":"main"},{"label":"Error","value":"340","tone":"bad"},{"label":"Depth","value":"2","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 10 to 13, gain 64. The largest gain waiting is 64.","hi-Latn":"Agli: khet 10 se 13 wali leaf, gain 64. Intezaar mein sabse bada gain 64 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"cut","tone":"mute"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.187,"y":0.49,"text":"cut","tone":"mute"},{"id":"4","x":0.3957,"y":0.49,"text":"0","tone":"main"},{"id":"5","x":0.6544,"y":0.49,"text":"64","tone":"second"},{"id":"6","x":0.9257,"y":0.49,"text":"0","tone":"main"},{"id":"7","x":0.1035,"y":0.7,"text":"0.3","tone":"main"},{"id":"8","x":0.2704,"y":0.7,"text":"0.3","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"3","to":"7"},{"from":"3","to":"8"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,10],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"5","tone":"main"},{"label":"Error","value":"322","tone":"bad"},{"label":"Depth","value":"3","tone":"mute"}]},{"caption":{"en":"Next: the leaf with farms 1 to 4, gain 0.3. The largest gain waiting is 128.","hi-Latn":"Agli: khet 1 se 4 wali leaf, gain 0.3. Intezaar mein sabse bada gain 128 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"cut","tone":"mute"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.187,"y":0.49,"text":"cut","tone":"mute"},{"id":"4","x":0.3957,"y":0.49,"text":"0","tone":"main"},{"id":"5","x":0.6544,"y":0.49,"text":"cut","tone":"mute"},{"id":"6","x":0.9257,"y":0.49,"text":"0","tone":"main"},{"id":"7","x":0.1035,"y":0.7,"text":"0.3","tone":"second"},{"id":"8","x":0.2704,"y":0.7,"text":"0.3","tone":"main"},{"id":"9","x":0.5459,"y":0.7,"text":"128","tone":"main"},{"id":"10","x":0.763,"y":0.7,"text":"128","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"3","to":"7"},{"from":"3","to":"8"},{"from":"5","to":"9"},{"from":"5","to":"10"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,11],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"6","tone":"main"},{"label":"Error","value":"258","tone":"bad"},{"label":"Depth","value":"3","tone":"mute"}]},{"caption":{"en":"Seven leaves, the budget is used. The error is 258 and the deepest leaf is at depth 4.","hi-Latn":"Saat leaves, budget poora hua. Error 258 hai aur sabse gehri leaf depth 4 par hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.07,"text":"cut","tone":"mute"},{"id":"1","x":0.2287,"y":0.28,"text":"cut","tone":"mute"},{"id":"2","x":0.7087,"y":0.28,"text":"cut","tone":"mute"},{"id":"3","x":0.187,"y":0.49,"text":"cut","tone":"mute"},{"id":"4","x":0.3957,"y":0.49,"text":"0","tone":"main"},{"id":"5","x":0.6544,"y":0.49,"text":"cut","tone":"mute"},{"id":"6","x":0.9257,"y":0.49,"text":"0","tone":"main"},{"id":"7","x":0.1035,"y":0.7,"text":"cut","tone":"mute"},{"id":"8","x":0.2704,"y":0.7,"text":"0.3","tone":"main"},{"id":"9","x":0.5459,"y":0.7,"text":"128","tone":"main"},{"id":"10","x":0.763,"y":0.7,"text":"128","tone":"main"},{"id":"11","x":0.04087,"y":0.91,"text":"0","tone":"main"},{"id":"12","x":0.1243,"y":0.91,"text":"0.2","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"3","to":"7"},{"from":"3","to":"8"},{"from":"5","to":"9"},{"from":"5","to":"10"},{"from":"7","to":"11"},{"from":"7","to":"12"}],"title":{"en":"The tree, with the gain in each leaf","hi-Latn":"Tree, har leaf mein uska gain"}},{"type":"plot","x":[0,15],"y":[0,50],"marks":[0,12],"xLabel":"farm","yLabel":"yield","title":{"en":"Farms and predictions","hi-Latn":"Khet aur andaaze"}}],"readouts":[{"label":"Leaves","value":"7","tone":"main"},{"label":"Error","value":"258","tone":"good"},{"label":"Depth","value":"4","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the difference between leaf-wise and level-wise tree growth?",
+    "back": "Leaf-wise always opens the waiting leaf with the largest gain, so with few leaves the training error usually falls faster, but the tree may get deep and lopsided. Level-wise opens leaves from the top, left to right."
+  },
+  "related": [
+    "ml-gain-from-slope-and-bend",
+    "ml-count-in-bins-then-subtract",
+    "ml-more-rain-never-less-yield"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agli baar kaunsi leaf khule?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `budget` aur `low` se shuru hota hai; phir `n` values `y` ki; phir `n` lines, har ek mein khet ki `d` feature values.",
+      "output_format": "Har case ke liye chhe lines, teen `richest` ki aur phir teen `level` ki: khule nodes ki ginti aur uske baad unke numbers; tree ka error 6 decimals ke saath; har khet ki aakhri leaf. Error mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, 1 ≤ d ≤ 10`\n- `the sum of n · d over all cases ≤ 20000`\n- `1 ≤ budget ≤ 300, 1 ≤ low ≤ n`\n- `-50 ≤ y ≤ 50, whole numbers`\n- `-1000 ≤ X[i][j] ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Budget 1 ho ya koi cut na ho, to koi node nahi khulta aur har khet node 0 mein rehta hai.",
+        "ties": "Sabse bade gain se 1e-9 ke andar wale gains mein sabse chhota node number.",
+        "floating": "Error 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek leaf kholne se baaki leaves ke khet nahi badalte. Ek step ke baad kaunse gains dobara nikaalne padenge?",
+        "Saari intezaar karti leaves rakho, har ek apni rows aur apne sabse achhe cut ke saath. Ek step ek leaf nikaalta hai aur do daalta hai. Ek leaf khulne ka matlab hai tree mein ek leaf zyada.",
+        "Dekho level style mein numbers kaise bante hain: upar wale node ka, ya usi level par zyada left wale ka number hamesha chhota hota hai. To dono styles mein farq bas itna hai ki agla number kaise chuna jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step se pehle har leaf ka sabse achha cut uske kheton se dobara nikaalo, phir style ke rule se leaf chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Leaf ka sabse achha cut ek hi baar nikaalo, jab wo banti hai, aur use intezaar mein rakho; har step ek leaf chunta hai, gain se ya number se, aur do jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla cut aakhri do kheton ko baaki se alag karta hai. Node 2 (30 aur 44) kholne se error 98 girta hai, node 1 kholne se sirf 8.333333. Level style ko pehle node 1 lena padta hai aur phir budget khatam."
+            },
+            {
+              "explanation": "Feature 0 saare kheton ke liye ek hi hai. Feature 1 par cut 2.5 dono leaves ko perfect bana deta hai, isliye budget 5 hone par bhi ab koi leaf nahi khul sakti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek line mein chaudah khet aur unhe kaatne wala tree, jo ek ek leaf karke saat leaves tak badhta hai. Intezaar karti leaf mein likha number uska gain hai. Neeche khet aur tree ke andaaze ki seedhiyan. Badhne ka style chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Leaf-wise aur level-wise tree growth mein kya farq hai?",
+        "back": "Leaf-wise hamesha sabse bade gain wali leaf kholta hai, isliye kam leaves mein training error aksar jaldi girta hai, par tree gehra aur ek taraf jhuka ho sakta hai. Level-wise upar se, left se right leaves kholta hai."
+      }
+    }
+  }
+}
