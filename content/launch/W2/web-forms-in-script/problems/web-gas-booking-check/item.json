@@ -1,0 +1,746 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gas-booking-check",
+  "version": 1,
+  "title": "The gas booking form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "forms"
+    ],
+    "patterns": [
+      "validate-on-blur",
+      "live-correction"
+    ],
+    "extra": [
+      "focus-first-error"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of choosing the moment when an error is shown is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Forms with a script",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three moments matter: a key, leaving the field, and sending the form. Write down for each one whether a message may appear, change or go.",
+    "For a key, one question decides: is a message on the page for this field now? If yes, bring it up to date. If not, stay quiet. You need no extra memory for that.",
+    "On leaving, check the field only when it has text. On sending, check every field afresh, without asking what the page shows."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "from-the-first-key",
+      "why": "Shows the message on every key, so a person is told off after typing one digit.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/from-the-first-key/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "goes-only-on-leaving",
+      "why": "Listens for leaving only, so the message stays while the number is already right.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/goes-only-on-leaving/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "untouched-is-forgotten",
+      "why": "On sending, only fields with a message count as wrong, so an empty form is booked.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/untouched-is-forgotten/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-quiet-again",
+      "why": "Remembers that a field was once wrong, so after the correction every key brings a message back.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/never-quiet-again/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "quiet-while-typing",
+      "hidden": false,
+      "title": {
+        "en": "No message while typing the first time",
+        "hg": "Pehli baar type karte waqt koi message nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "98"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "",
+          "say": {
+            "en": "The person is still typing, so there should be no message yet.",
+            "hg": "Insaan abhi type kar raha hai, isliye abhi koi message nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Mobile number"
+          },
+          "name": "aria-invalid",
+          "absent": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "765"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Mobile number"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "on-leaving",
+      "hidden": false,
+      "title": {
+        "en": "The message comes when the field is left",
+        "hg": "Field chhodne par message aata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "98765"
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "PIN code"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "10 digits needed, you have 5"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Mobile number"
+          },
+          "name": "aria-invalid",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "goes-at-the-key",
+      "hidden": false,
+      "title": {
+        "en": "It follows each key and goes when the number is right",
+        "hg": "Har key ke saath badalta hai, sahi hote hi hat jaata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "98765"
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "10 digits needed, you have 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": " 4321"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "10 digits needed, you have 9"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "",
+          "say": {
+            "en": "The number is right now, so the message should go at this key.",
+            "hg": "Number ab sahi hai, isliye isi key par message hat jaana chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Mobile number"
+          },
+          "name": "aria-invalid",
+          "absent": true
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Mobile number"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-form",
+      "hidden": false,
+      "title": {
+        "en": "An empty form shows both messages",
+        "hg": "Khaali form dono messages dikhata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "Write your mobile number"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": "Write your PIN code"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Mobile number"
+          },
+          "name": "aria-invalid",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "PIN code"
+          },
+          "name": "aria-invalid",
+          "is": "true"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Mobile number"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#booked"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "quiet-again",
+      "hidden": true,
+      "title": {
+        "en": "After the correction the field is quiet again",
+        "hg": "Sudhaar ke baad field phir chup rehta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "56003"
+        },
+        {
+          "do": "press",
+          "key": "Shift+Tab"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": "6 digits needed, you have 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "4"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "9"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": "",
+          "say": {
+            "en": "The message went away, so a new one should wait until the field is left again.",
+            "hg": "Message hat chuka tha, isliye naya message field dobara chhodne tak rukna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "PIN code"
+          },
+          "name": "aria-invalid",
+          "absent": true
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": "6 digits needed, you have 7"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "PIN code"
+          },
+          "name": "aria-invalid",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "left-empty",
+      "hidden": true,
+      "title": {
+        "en": "Walking through empty fields brings no message",
+        "hg": "Khaali fields se guzarne par koi message nahi"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "label": "Mobile number"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Book cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "",
+          "say": {
+            "en": "A field left empty should get no message before the form is sent.",
+            "hg": "Khaali chhode gaye field ko form bhejne se pehle koi message nahi milna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": ""
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "Write your mobile number"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": "Write your PIN code"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "The first digit must be 6, 7, 8 or 9"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "8",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "10 digits needed, you have 1"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "x"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": "Use digits only"
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "hidden": true,
+      "title": {
+        "en": "Only a right form is booked",
+        "hg": "Sirf sahi form book hota hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Mobile number"
+          },
+          "text": "98765 43210"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": "Write your PIN code"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "PIN code"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#booked"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "560 034"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": ""
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "PIN code"
+          },
+          "name": "aria-invalid",
+          "absent": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#booked"
+          },
+          "is": "Cylinder booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#mobile-error"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "PIN code"
+          },
+          "text": "060034",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": ""
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pin-error"
+          },
+          "is": "The first digit cannot be 0"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "PIN code"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#booked"
+          },
+          "is": "",
+          "say": {
+            "en": "The form is wrong now, so the old booking line should be gone.",
+            "hg": "Form ab galat hai, isliye booking wali purani line hat jaani chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Kind form errors: when does a message appear, and when does it go?",
+    "back": "It appears on leaving the field (`blur`) or on `submit`. It goes at once, on the `input` that makes the field right."
+  },
+  "related": [
+    "web-blood-camp-form",
+    "web-tea-bill-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gas booking ka form",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen mauke hain: ek key, field chhodna, aur form bhejna. Har ek ke liye likh lo ki message aa sakta hai, badal sakta hai ya jaa sakta hai.",
+        "Key ke liye ek hi sawaal hai: is field ka message abhi page par hai? Haan to use taaza karo. Nahi to chup raho. Iske liye alag se kuch yaad rakhna nahi padta.",
+        "Field chhodne par tabhi jaancho jab usme text ho. Bhejne par har field naye sire se jaancho, ye poochhe bina ki page kya dikha raha hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Achhe form me error message kab aata hai aur kab jaata hai?",
+        "back": "Field chhodne par (`blur`) ya `submit` par aata hai. Jis `input` se field sahi ho, usi par turant jaata hai."
+      }
+    }
+  }
+}

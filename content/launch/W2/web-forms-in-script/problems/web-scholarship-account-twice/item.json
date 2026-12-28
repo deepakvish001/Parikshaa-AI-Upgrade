@@ -1,0 +1,811 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-scholarship-account-twice",
+  "version": 1,
+  "title": "The account number, twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "forms"
+    ],
+    "patterns": [
+      "custom-validity",
+      "fields-that-agree"
+    ],
+    "extra": [
+      "constraint-validation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a value typed twice to catch slips is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Forms with a script",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which of the two fields will be changed last? You cannot know, so the comparison has to run for both.",
+    "A field has a method that gives it an error message of your own. As long as that text is not empty, the browser will not send the form. So you also have to say when the error is over.",
+    "Compare the texts of the fields, not numbers made from them. If either one is empty, there is nothing to compare yet, and your message is empty."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-second-field",
+      "why": "Compares only when the second field changes, so a correction in the first one is not noticed.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/only-the-second-field/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "message-never-emptied",
+      "why": "Sets the browser's message but never empties it, so the form can never be sent.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/message-never-emptied/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compared-as-numbers",
+      "why": "Compares numbers, not text, so leading zeros vanish and very long numbers are rounded.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/compared-as-numbers/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "checked-on-submit",
+      "why": "Tells the browser only when the form is sent, and by then the browser has already let it go.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/checked-on-submit/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "same-and-saved",
+      "hidden": false,
+      "title": {
+        "en": "The same number twice is saved",
+        "hg": "Do baar wahi number ho to save hota hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "001234554321"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Write the number in both fields"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "001234554321"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Both numbers are the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should accept the second field now: its own message has to be empty.",
+            "hg": "Browser ko ab doosra field maan lena chahiye: uska apna message khaali hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "IFSC"
+          },
+          "text": "SBIN0004321"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "Account ending 4321 saved"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "not-the-same",
+      "hidden": false,
+      "title": {
+        "en": "Two different numbers cannot be sent",
+        "hg": "Do alag number bheje nahi ja sakte"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "001234554321"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "001234554312"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "The two account numbers are not the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should refuse the second field now, so that the form cannot be sent.",
+            "hg": "Browser ko ab doosra field mana karna chahiye, taaki form bheja na ja sake."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "IFSC"
+          },
+          "text": "SBIN0004321"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "",
+          "say": {
+            "en": "The numbers differ, so nothing should be saved.",
+            "hg": "Number alag hain, isliye kuch save nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-corrected",
+      "hidden": false,
+      "title": {
+        "en": "Correct the second number, then send",
+        "hg": "Doosra number sudhaaro, phir bhejo"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "50100234567"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "50100234576"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "The two account numbers are not the same"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "IFSC"
+          },
+          "text": "HDFC0000060"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "50100234567",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Both numbers are the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should accept the second field now: its own message has to be empty.",
+            "hg": "Browser ko ab doosra field maan lena chahiye: uska apna message khaali hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "Account ending 4567 saved"
+        }
+      ]
+    },
+    {
+      "id": "first-corrected",
+      "hidden": true,
+      "title": {
+        "en": "Correct the first number, then send",
+        "hg": "Pehla number sudhaaro, phir bhejo"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "33344455566"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "33344455577"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "The two account numbers are not the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should refuse the second field now, so that the form cannot be sent.",
+            "hg": "Browser ko ab doosra field mana karna chahiye, taaki form bheja na ja sake."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "33344455577",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Both numbers are the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should accept the second field now: its own message has to be empty.",
+            "hg": "Browser ko ab doosra field maan lena chahiye: uska apna message khaali hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "IFSC"
+          },
+          "text": "PUNB0112300"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "Account ending 5577 saved"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "8"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "The two account numbers are not the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should refuse the second field now, so that the form cannot be sent.",
+            "hg": "Browser ko ab doosra field mana karna chahiye, taaki form bheja na ja sake."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "",
+          "say": {
+            "en": "The number was changed after saving, so the old line should be gone.",
+            "hg": "Save karne ke baad number badla hai, isliye purani line hat jaani chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "zeros-count",
+      "hidden": true,
+      "title": {
+        "en": "Zeros at the start count",
+        "hg": "Shuru ke zero bhi gine jaate hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "0012345678901"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "12345678901"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "The two account numbers are not the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should refuse the second field now, so that the form cannot be sent.",
+            "hg": "Browser ko ab doosra field mana karna chahiye, taaki form bheja na ja sake."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "IFSC"
+          },
+          "text": "SBIN0004321"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "0012345678901",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Both numbers are the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should accept the second field now: its own message has to be empty.",
+            "hg": "Browser ko ab doosra field maan lena chahiye: uska apna message khaali hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-digit",
+      "hidden": true,
+      "title": {
+        "en": "18 digits that differ only at the end",
+        "hg": "18 digits jinme sirf aakhri alag hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "123456789012345678"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "123456789012345679"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "The two account numbers are not the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should refuse the second field now, so that the form cannot be sent.",
+            "hg": "Browser ko ab doosra field mana karna chahiye, taaki form bheja na ja sake."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "IFSC"
+          },
+          "text": "BARB0INDORE"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "123456789012345679",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Both numbers are the same"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should accept the second field now: its own message has to be empty.",
+            "hg": "Browser ko ab doosra field maan lena chahiye: uska apna message khaali hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "Account ending 5679 saved"
+        }
+      ]
+    },
+    {
+      "id": "one-is-empty",
+      "hidden": true,
+      "title": {
+        "en": "An empty field is not a different number",
+        "hg": "Khaali field alag number nahi hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "987654321"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Write the number in both fields"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should accept the second field now: its own message has to be empty.",
+            "hg": "Browser ko ab doosra field maan lena chahiye: uska apna message khaali hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number"
+          },
+          "text": "98765"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "The two account numbers are not the same"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Account number again"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Write the number in both fields"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#again:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "The browser should refuse the second field now, so that the form cannot be sent.",
+            "hg": "Browser ko ab doosra field mana karna chahiye, taaki form bheja na ja sake."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "IFSC"
+          },
+          "text": "SBIN0004321"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save account"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you take back an error set with `setCustomValidity`?",
+    "back": "Call it again with empty text: `field.setCustomValidity(\"\")`. Until then the form cannot be sent."
+  },
+  "related": [
+    "web-gas-booking-check",
+    "web-blood-camp-form"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Account number, do baar",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono me se aakhir me kaun sa field badlega? Ye pata nahi ho sakta, isliye milana dono ke liye chalna chahiye.",
+        "Field ka ek method hai jo use tumhara apna error message deta hai. Jab tak wo text khaali nahi hai, browser form nahi bhejega. Isliye tumhe ye bhi batana hai ki error kab khatam hua.",
+        "Fields ke text milao, unse bane number nahi. Ek bhi khaali ho to abhi milane ko kuch nahi hai, aur tumhara message khaali hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`setCustomValidity` se lagaya error wapas kaise lete hain?",
+        "back": "Use khaali text ke saath phir bulao: `field.setCustomValidity(\"\")`. Tab tak form bheja nahi ja sakta."
+      }
+    }
+  }
+}
