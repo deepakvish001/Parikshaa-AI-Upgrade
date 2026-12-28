@@ -77,8 +77,12 @@ for (const [name, doc] of Object.entries(SCENE_FIXTURES))
       });
       expect(out, `${width} px`).toBe(0);
       const next = figure.getByRole("button", { name: "Step forward" });
+      const count = figure.locator(".sc-count");
       while (await next.isEnabled()) {
+        // Until the step is drawn the button may still look enabled: on the last one a second click would wait for ever.
+        const was = (await count.textContent()) ?? "";
         await next.click();
+        await expect(count).not.toHaveText(was);
         expect(await places(page), `${width} px, ${await figure.locator(".sc-count").textContent()}`).toEqual(first);
       }
     }
@@ -101,7 +105,8 @@ for (const theme of ["dark", "light"] as const)
       expect(await serious(page)).toEqual([]);
       const room = (await box.boundingBox())!.height;
       await box.getByRole("button", { name: "Step forward" }).click();
-      expect((await box.boundingBox())!.height).toBe(room);
+      // To the pixel: an engine may give the same height with other last decimals.
+      expect(Math.abs((await box.boundingBox())!.height - room)).toBeLessThan(0.5);
       await box.getByRole("button", { name: "Show as a table" }).click();
       expect(await serious(page)).toEqual([]);
     });
