@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-spread-table-fit-slope",
+  "version": 1,
+  "title": "Which way the spread table wants to change",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1760,
+  "tags": {
+    "topics": [
+      "numpy",
+      "log-determinant",
+      "matrix-calculus"
+    ],
+    "patterns": [
+      "log-determinant-gradient",
+      "gaussian-likelihood"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic gradient of the Gaussian log-likelihood with respect to its covariance matrix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Matrix calculus",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n` and `d`; one line with the `d` numbers of `mu`; `n` lines with the rows of `X`; `d` lines with the rows of `S`.",
+  "output_format": "For every case one line with $F(S)$, then `d` lines with the rows of `G`, all with 9 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000, 1 ≤ d ≤ 100`\n- the sum of `n * d + d * d` over all cases is at most `60000`\n- `-10000 ≤ X[i][j], mu[j] ≤ 10000`\n- `0.000001 ≤ S[i][i] ≤ 100000`\n- `S` is symmetric, and its largest eigenvalue is at most 1000 times its smallest",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "n * d + d * d adds up to at most 60000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "mu",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "S",
+      "type": "float",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one reading.",
+    "floating": "Every number is compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-the-determinant.py"
+      },
+      "expect": "WA",
+      "why": "Works out the determinant first and takes its log after, so with many readings it becomes 0 or infinity."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centre-from-the-rows.py"
+      },
+      "expect": "WA",
+      "why": "Measures the distances from the average of the rows and not from the given centre."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mirror-cells-move-together.py"
+      },
+      "expect": "WA",
+      "why": "Counts a cell and its mirror cell as one variable, so every slope off the diagonal comes out twice as large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-determinant-slope.py"
+      },
+      "expect": "WA",
+      "why": "Takes the slope of the distance part only and forgets that the log-determinant also depends on S."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1\n1\n1\n3\n1\n",
+          "expected": "-1.918938533\n0.500000000\n",
+          "explanation": "The squared distances from the centre are 0 and 4, on average 2. So F = -(1.837877 + 0 + 2) / 2, and the slope is (2 - 1) / 2: a wider spread would fit better."
+        },
+        {
+          "input": "1\n1 2\n0 0\n3 0\n2 1\n1 2\n",
+          "expected": "-5.387183211\n1.666666667 -0.833333333\n-0.833333333 0.166666667\n",
+          "explanation": "The determinant is 3 and the inverse times x is (2, -1), so the distance part is 6. G is half of [[4, -2], [-2, 1]] minus the inverse [[2/3, -1/3], [-1/3, 2/3]]."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n2.5\n2.5\n4\n",
+          "note": "one row that sits on the centre"
+        },
+        {
+          "input": "1\n1 2\n1 -1\n2 1\n1 0\n0 1\n",
+          "note": "one row, two readings, a plain table"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1\n0\n0.002\n-0.001\n0.000001\n2 1\n-10000\n-9500\n-10000\n100000\n",
+          "note": "the smallest and the largest spread"
+        },
+        {
+          "input": "1\n3 2\n0 0\n1 1\n2 1.5\n-1 -1.2\n1 0.99\n0.99 1\n",
+          "note": "readings that vary almost together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n0 0\n1 1\n1 -1\n-1 1\n-1 -1\n1 0\n0 1\n",
+          "note": "the table is exactly the scatter: every slope is 0"
+        },
+        {
+          "input": "1\n3 2\n0 0\n5 4\n5 4\n5 4\n2 -1\n-1 3\n",
+          "note": "all rows are equal and far from the centre"
+        },
+        {
+          "input": "1\n4 3\n10 20 30\n11 22 33\n12 21 32\n13 23 30\n11 25 31\n3 1 0\n1 4 -1\n0 -1 5\n",
+          "note": "the centre is not the average of the rows"
+        },
+        {
+          "input": "1\n2 2\n0 0\n0.01 10\n-0.02 5\n0.1 0.2\n0.2 1\n",
+          "note": "readings on very different scales"
+        },
+        {
+          "input": "1\n3 4\n0 0 0 0\n1 2 3 4\n-1 0 1 0\n2 2 -2 1\n4 1 0 1\n1 5 2 0\n0 2 6 1\n1 0 1 3\n",
+          "note": "whole numbers everywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          5,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          5,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          480,
+          100,
+          "full"
+        ],
+        [
+          22,
+          40,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          100,
+          "tiny"
+        ],
+        [
+          32,
+          1,
+          300,
+          100,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try `d = 1` first. Then $F = -\\frac{1}{2}(\\log 2\\pi + \\log s + c/s)$, where $c$ is the average squared distance from the centre. What is its slope in $s$? Which two parts fight each other?",
+    "Two rules carry this over to tables. For a symmetric table the slope of $\\log|S|$ is $S^{-1}$. And a small change $D$ of the table changes its inverse by $-S^{-1} D S^{-1}$.",
+    "With $C$ the average of $(x-\\mu)(x-\\mu)^\\top$, the slope is half of $S^{-1} C S^{-1} - S^{-1}$. A product of 100 small numbers becomes 0 in the computer, so get the log of the determinant without the determinant."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d! · d^2 + n · d^4)",
+      "space": "O(d^2)",
+      "summary": "Expand every determinant by hand, build the inverse from the small determinants, and add up the change of the fit cell by cell and row by row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(n d + d^2)",
+      "summary": "Take the log-determinant directly, solve once for all rows, and join the two rules of the slope: half of the pulled-in scatter minus half of the inverse."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Left: twelve mornings as dots and an oval that shows the spread table. Right: the curve of the fit against the cell that ties the two readings together, with the slope at the chosen value. The slider changes that cell, so the oval tilts and the point walks along the curve.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"s","kind":"slider","label":{"en":"Cells S12 and S21","hi-Latn":"Cells S12 aur S21"},"values":["-0.9","-0.7","-0.5","-0.3","-0.1","0.1","0.3","0.5","0.7","0.9","1","1.1","1.2"],"start":3}],"marks":[{"type":"line","points":[[2.683,-1.342],[2.65,-1.093],[2.552,-0.8176],[2.391,-0.522],[2.171,-0.2136],[1.897,0.1001],[1.577,0.4114],[1.218,0.7125],[0.8292,0.9961],[0.4198,1.255],[1.643e-16,1.483],[-0.4198,1.675],[-0.8292,1.825],[-1.218,1.931],[-1.577,1.989],[-1.897,1.997],[-2.171,1.957],[-2.391,1.869],[-2.552,1.734],[-2.65,1.557],[-2.683,1.342],[-2.65,1.093],[-2.552,0.8176],[-2.391,0.522],[-2.171,0.2136],[-1.897,-0.1001],[-1.577,-0.4114],[-1.218,-0.7125],[-0.8292,-0.9961],[-0.4198,-1.255],[-4.929e-16,-1.483],[0.4198,-1.675],[0.8292,-1.825],[1.218,-1.931],[1.577,-1.989],[1.897,-1.997],[2.171,-1.957],[2.391,-1.869],[2.552,-1.734],[2.65,-1.557],[2.683,-1.342]],"tone":"main"},{"type":"dots","points":[[-2.1,-1],[-1.6,-1.7],[-1.2,0.1],[-0.8,-0.9],[-0.4,0.5],[-0.1,-0.3],[0.3,0.6],[0.6,-0.4],[1,1.2],[1.4,0.3],[1.9,1.6],[2.3,0.9]],"tone":"second"},{"type":"line","points":[[-1,-5.071],[-0.962,-4.787],[-0.924,-4.558],[-0.886,-4.37],[-0.848,-4.213],[-0.81,-4.079],[-0.772,-3.965],[-0.734,-3.866],[-0.696,-3.779],[-0.658,-3.703],[-0.62,-3.635],[-0.582,-3.574],[-0.544,-3.52],[-0.506,-3.47],[-0.468,-3.425],[-0.43,-3.384],[-0.392,-3.346],[-0.354,-3.31],[-0.316,-3.277],[-0.278,-3.247],[-0.24,-3.218],[-0.202,-3.191],[-0.164,-3.165],[-0.126,-3.14],[-0.088,-3.117],[-0.05,-3.095],[-0.012,-3.073],[0.026,-3.052],[0.064,-3.032],[0.102,-3.012],[0.14,-2.993],[0.178,-2.974],[0.216,-2.956],[0.254,-2.938],[0.292,-2.919],[0.33,-2.902],[0.368,-2.884],[0.406,-2.866],[0.444,-2.848],[0.482,-2.83],[0.52,-2.813],[0.558,-2.795],[0.596,-2.777],[0.634,-2.758],[0.672,-2.74],[0.71,-2.721],[0.748,-2.703],[0.786,-2.684],[0.824,-2.666],[0.862,-2.647],[0.9,-2.629],[0.938,-2.612],[0.976,-2.596],[1.014,-2.583],[1.052,-2.574],[1.09,-2.572],[1.128,-2.583],[1.166,-2.618],[1.204,-2.702],[1.242,-2.902],[1.28,-3.469]],"tone":"mute"},{"type":"line","points":[[-1.004,-4.935],[-0.7964,-3.935]],"tone":"third"},{"type":"dots","points":[[-0.9,-4.435]],"tone":"main","big":true},{"type":"line","points":[[2.683,-1.043],[2.65,-0.7637],[2.552,-0.4652],[2.391,-0.1552],[2.171,0.1587],[1.897,0.4686],[1.577,0.767],[1.218,1.046],[0.8292,1.3],[0.4198,1.522],[1.643e-16,1.706],[-0.4198,1.848],[-0.8292,1.945],[-1.218,1.994],[-1.577,1.994],[-1.897,1.944],[-2.171,1.847],[-2.391,1.704],[-2.552,1.52],[-2.65,1.298],[-2.683,1.043],[-2.65,0.7637],[-2.552,0.4652],[-2.391,0.1552],[-2.171,-0.1587],[-1.897,-0.4686],[-1.577,-0.767],[-1.218,-1.046],[-0.8292,-1.3],[-0.4198,-1.522],[-4.929e-16,-1.706],[0.4198,-1.848],[0.8292,-1.945],[1.218,-1.994],[1.577,-1.994],[1.897,-1.944],[2.171,-1.847],[2.391,-1.704],[2.552,-1.52],[2.65,-1.298],[2.683,-1.043]],"tone":"main"},{"type":"line","points":[[-0.9311,-4.288],[-0.4689,-3.288]],"tone":"third"},{"type":"dots","points":[[-0.7,-3.788]],"tone":"main","big":true},{"type":"line","points":[[2.683,-0.7454],[2.65,-0.4458],[2.552,-0.1354],[2.391,0.1785],[2.171,0.4879],[1.897,0.7853],[1.577,1.063],[1.218,1.315],[0.8292,1.535],[0.4198,1.716],[1.643e-16,1.856],[-0.4198,1.95],[-0.8292,1.995],[-1.218,1.992],[-1.577,1.94],[-1.897,1.839],[-2.171,1.694],[-2.391,1.507],[-2.552,1.282],[-2.65,1.027],[-2.683,0.7454],[-2.65,0.4458],[-2.552,0.1354],[-2.391,-0.1785],[-2.171,-0.4879],[-1.897,-0.7853],[-1.577,-1.063],[-1.218,-1.315],[-0.8292,-1.535],[-0.4198,-1.716],[-4.929e-16,-1.856],[0.4198,-1.95],[0.8292,-1.995],[1.218,-1.992],[1.577,-1.94],[1.897,-1.839],[2.171,-1.694],[2.391,-1.507],[2.552,-1.282],[2.65,-1.027],[2.683,-0.7454]],"tone":"main"},{"type":"line","points":[[-0.8,-3.83],[-0.2,-3.095]],"tone":"third"},{"type":"dots","points":[[-0.5,-3.463]],"tone":"main","big":true},{"type":"line","points":[[2.683,-0.4472],[2.65,-0.1368],[2.552,0.1771],[2.391,0.4865],[2.171,0.784],[1.897,1.062],[1.577,1.314],[1.218,1.534],[0.8292,1.716],[0.4198,1.855],[1.643e-16,1.949],[-0.4198,1.995],[-0.8292,1.992],[-1.218,1.94],[-1.577,1.84],[-1.897,1.695],[-2.171,1.508],[-2.391,1.283],[-2.552,1.028],[-2.65,0.7467],[-2.683,0.4472],[-2.65,0.1368],[-2.552,-0.1771],[-2.391,-0.4865],[-2.171,-0.784],[-1.897,-1.062],[-1.577,-1.314],[-1.218,-1.534],[-0.8292,-1.716],[-0.4198,-1.855],[-4.929e-16,-1.949],[0.4198,-1.995],[0.8292,-1.992],[1.218,-1.94],[1.577,-1.84],[1.897,-1.695],[2.171,-1.508],[2.391,-1.283],[2.552,-1.028],[2.65,-0.7467],[2.683,-0.4472]],"tone":"main"},{"type":"line","points":[[-0.6,-3.508],[0,-3.021]],"tone":"third"},{"type":"dots","points":[[-0.3,-3.264]],"tone":"main","big":true},{"type":"line","points":[[2.683,-0.1491],[2.65,0.1648],[2.552,0.4745],[2.391,0.7726],[2.171,1.052],[1.897,1.305],[1.577,1.526],[1.218,1.709],[0.8292,1.851],[0.4198,1.947],[1.643e-16,1.994],[-0.4198,1.993],[-0.8292,1.943],[-1.218,1.845],[-1.577,1.701],[-1.897,1.516],[-2.171,1.293],[-2.391,1.038],[-2.552,0.7581],[-2.65,0.4592],[-2.683,0.1491],[-2.65,-0.1648],[-2.552,-0.4745],[-2.391,-0.7726],[-2.171,-1.052],[-1.897,-1.305],[-1.577,-1.526],[-1.218,-1.709],[-0.8292,-1.851],[-0.4198,-1.947],[-4.929e-16,-1.994],[0.4198,-1.993],[0.8292,-1.943],[1.218,-1.845],[1.577,-1.701],[1.897,-1.516],[2.171,-1.293],[2.391,-1.038],[2.552,-0.7581],[2.65,-0.4592],[2.683,-0.1491]],"tone":"main"},{"type":"line","points":[[-0.4,-3.307],[0.2,-2.941]],"tone":"third"},{"type":"dots","points":[[-0.1,-3.124]],"tone":"main","big":true},{"type":"line","points":[[2.683,0.1491],[2.65,0.4592],[2.552,0.7581],[2.391,1.038],[2.171,1.293],[1.897,1.516],[1.577,1.701],[1.218,1.845],[0.8292,1.943],[0.4198,1.993],[1.643e-16,1.994],[-0.4198,1.947],[-0.8292,1.851],[-1.218,1.709],[-1.577,1.526],[-1.897,1.305],[-2.171,1.052],[-2.391,0.7726],[-2.552,0.4745],[-2.65,0.1648],[-2.683,-0.1491],[-2.65,-0.4592],[-2.552,-0.7581],[-2.391,-1.038],[-2.171,-1.293],[-1.897,-1.516],[-1.577,-1.701],[-1.218,-1.845],[-0.8292,-1.943],[-0.4198,-1.993],[-4.929e-16,-1.994],[0.4198,-1.947],[0.8292,-1.851],[1.218,-1.709],[1.577,-1.526],[1.897,-1.305],[2.171,-1.052],[2.391,-0.7726],[2.552,-0.4745],[2.65,-0.1648],[2.683,0.1491]],"tone":"main"},{"type":"line","points":[[-0.2,-3.167],[0.4,-2.86]],"tone":"third"},{"type":"dots","points":[[0.1,-3.013]],"tone":"main","big":true},{"type":"line","points":[[2.683,0.4472],[2.65,0.7467],[2.552,1.028],[2.391,1.283],[2.171,1.508],[1.897,1.695],[1.577,1.84],[1.218,1.94],[0.8292,1.992],[0.4198,1.995],[1.643e-16,1.949],[-0.4198,1.855],[-0.8292,1.716],[-1.218,1.534],[-1.577,1.314],[-1.897,1.062],[-2.171,0.784],[-2.391,0.4865],[-2.552,0.1771],[-2.65,-0.1368],[-2.683,-0.4472],[-2.65,-0.7467],[-2.552,-1.028],[-2.391,-1.283],[-2.171,-1.508],[-1.897,-1.695],[-1.577,-1.84],[-1.218,-1.94],[-0.8292,-1.992],[-0.4198,-1.995],[-4.929e-16,-1.949],[0.4198,-1.855],[0.8292,-1.716],[1.218,-1.534],[1.577,-1.314],[1.897,-1.062],[2.171,-0.784],[2.391,-0.4865],[2.552,-0.1771],[2.65,0.1368],[2.683,0.4472]],"tone":"main"},{"type":"line","points":[[0,-3.057],[0.6,-2.774]],"tone":"third"},{"type":"dots","points":[[0.3,-2.916]],"tone":"main","big":true},{"type":"line","points":[[2.683,0.7454],[2.65,1.027],[2.552,1.282],[2.391,1.507],[2.171,1.694],[1.897,1.839],[1.577,1.94],[1.218,1.992],[0.8292,1.995],[0.4198,1.95],[1.643e-16,1.856],[-0.4198,1.716],[-0.8292,1.535],[-1.218,1.315],[-1.577,1.063],[-1.897,0.7853],[-2.171,0.4879],[-2.391,0.1785],[-2.552,-0.1354],[-2.65,-0.4458],[-2.683,-0.7454],[-2.65,-1.027],[-2.552,-1.282],[-2.391,-1.507],[-2.171,-1.694],[-1.897,-1.839],[-1.577,-1.94],[-1.218,-1.992],[-0.8292,-1.995],[-0.4198,-1.95],[-4.929e-16,-1.856],[0.4198,-1.716],[0.8292,-1.535],[1.218,-1.315],[1.577,-1.063],[1.897,-0.7853],[2.171,-0.4879],[2.391,-0.1785],[2.552,0.1354],[2.65,0.4458],[2.683,0.7454]],"tone":"main"},{"type":"line","points":[[0.2,-2.963],[0.8,-2.681]],"tone":"third"},{"type":"dots","points":[[0.5,-2.822]],"tone":"main","big":true},{"type":"line","points":[[2.683,1.043],[2.65,1.298],[2.552,1.52],[2.391,1.704],[2.171,1.847],[1.897,1.944],[1.577,1.994],[1.218,1.994],[0.8292,1.945],[0.4198,1.848],[1.643e-16,1.706],[-0.4198,1.522],[-0.8292,1.3],[-1.218,1.046],[-1.577,0.767],[-1.897,0.4686],[-2.171,0.1587],[-2.391,-0.1552],[-2.552,-0.4652],[-2.65,-0.7637],[-2.683,-1.043],[-2.65,-1.298],[-2.552,-1.52],[-2.391,-1.704],[-2.171,-1.847],[-1.897,-1.944],[-1.577,-1.994],[-1.218,-1.994],[-0.8292,-1.945],[-0.4198,-1.848],[-4.929e-16,-1.706],[0.4198,-1.522],[0.8292,-1.3],[1.218,-1.046],[1.577,-0.767],[1.897,-0.4686],[2.171,-0.1587],[2.391,0.1552],[2.552,0.4652],[2.65,0.7637],[2.683,1.043]],"tone":"main"},{"type":"line","points":[[0.4,-2.873],[1,-2.58]],"tone":"third"},{"type":"dots","points":[[0.7,-2.726]],"tone":"main","big":true},{"type":"line","points":[[2.683,1.342],[2.65,1.557],[2.552,1.734],[2.391,1.869],[2.171,1.957],[1.897,1.997],[1.577,1.989],[1.218,1.931],[0.8292,1.825],[0.4198,1.675],[1.643e-16,1.483],[-0.4198,1.255],[-0.8292,0.9961],[-1.218,0.7125],[-1.577,0.4114],[-1.897,0.1001],[-2.171,-0.2136],[-2.391,-0.522],[-2.552,-0.8176],[-2.65,-1.093],[-2.683,-1.342],[-2.65,-1.557],[-2.552,-1.734],[-2.391,-1.869],[-2.171,-1.957],[-1.897,-1.997],[-1.577,-1.989],[-1.218,-1.931],[-0.8292,-1.825],[-0.4198,-1.675],[-4.929e-16,-1.483],[0.4198,-1.255],[0.8292,-0.9961],[1.218,-0.7125],[1.577,-0.4114],[1.897,-0.1001],[2.171,0.2136],[2.391,0.522],[2.552,0.8176],[2.65,1.093],[2.683,1.342]],"tone":"main"},{"type":"line","points":[[0.6,-2.769],[1.2,-2.49]],"tone":"third"},{"type":"dots","points":[[0.9,-2.629]],"tone":"main","big":true},{"type":"line","points":[[2.683,1.491],[2.65,1.681],[2.552,1.83],[2.391,1.934],[2.171,1.99],[1.897,1.997],[1.577,1.955],[1.218,1.865],[0.8292,1.729],[0.4198,1.55],[1.643e-16,1.333],[-0.4198,1.084],[-0.8292,0.8074],[-1.218,0.5112],[-1.577,0.2025],[-1.897,-0.1113],[-2.171,-0.4223],[-2.391,-0.7229],[-2.552,-1.006],[-2.65,-1.264],[-2.683,-1.491],[-2.65,-1.681],[-2.552,-1.83],[-2.391,-1.934],[-2.171,-1.99],[-1.897,-1.997],[-1.577,-1.955],[-1.218,-1.865],[-0.8292,-1.729],[-0.4198,-1.55],[-4.929e-16,-1.333],[0.4198,-1.084],[0.8292,-0.8074],[1.218,-0.5112],[1.577,-0.2025],[1.897,0.1113],[2.171,0.4223],[2.391,0.7229],[2.552,1.006],[2.65,1.264],[2.683,1.491]],"tone":"main"},{"type":"line","points":[[0.7,-2.689],[1.3,-2.486]],"tone":"third"},{"type":"dots","points":[[1,-2.588]],"tone":"main","big":true},{"type":"line","points":[[2.683,1.64],[2.65,1.799],[2.552,1.913],[2.391,1.981],[2.171,2],[1.897,1.969],[1.577,1.89],[1.218,1.765],[0.8292,1.596],[0.4198,1.387],[1.643e-16,1.145],[-0.4198,0.8744],[-0.8292,0.5823],[-1.218,0.2758],[-1.577,-0.03749],[-1.897,-0.3498],[-2.171,-0.6536],[-2.391,-0.9412],[-2.552,-1.206],[-2.65,-1.44],[-2.683,-1.64],[-2.65,-1.799],[-2.552,-1.913],[-2.391,-1.981],[-2.171,-2],[-1.897,-1.969],[-1.577,-1.89],[-1.218,-1.765],[-0.8292,-1.596],[-0.4198,-1.387],[-4.929e-16,-1.145],[0.4198,-0.8744],[0.8292,-0.5823],[1.218,-0.2758],[1.577,0.03749],[1.897,0.3498],[2.171,0.6536],[2.391,0.9412],[2.552,1.206],[2.65,1.44],[2.683,1.64]],"tone":"main"},{"type":"line","points":[[0.8,-2.52],[1.4,-2.627]],"tone":"third"},{"type":"dots","points":[[1.1,-2.573]],"tone":"main","big":true},{"type":"line","points":[[2.683,1.789],[2.65,1.907],[2.552,1.978],[2.391,2],[2.171,1.973],[1.897,1.897],[1.577,1.775],[1.218,1.609],[0.8292,1.403],[0.4198,1.163],[1.643e-16,0.8944],[-0.4198,0.6036],[-0.8292,0.2979],[-1.218,-0.01518],[-1.577,-0.3279],[-1.897,-0.6325],[-2.171,-0.9215],[-2.391,-1.188],[-2.552,-1.425],[-2.65,-1.627],[-2.683,-1.789],[-2.65,-1.907],[-2.552,-1.978],[-2.391,-2],[-2.171,-1.973],[-1.897,-1.897],[-1.577,-1.775],[-1.218,-1.609],[-0.8292,-1.403],[-0.4198,-1.163],[-4.929e-16,-0.8944],[0.4198,-0.6036],[0.8292,-0.2979],[1.218,0.01518],[1.577,0.3279],[1.897,0.6325],[2.171,0.9215],[2.391,1.188],[2.552,1.425],[2.65,1.627],[2.683,1.789]],"tone":"main"},{"type":"line","points":[[1.033,-2.189],[1.367,-3.189]],"tone":"third"},{"type":"dots","points":[[1.2,-2.689]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"S12 = -0.9. G12 and G21 are 2.413 each; the fit rises when the cell grows.","hi-Latn":"S12 = -0.9. G12 aur G21 dono 2.413 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,3,4],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-4.435","tone":"main"},{"label":"G12","value":"2.413","tone":"third"},{"label":"G11","value":"1.683"},{"label":"G22","value":"2.916"}]}]},{"frames":[{"caption":{"en":"S12 = -0.7. G12 and G21 are 1.082 each; the fit rises when the cell grows.","hi-Latn":"S12 = -0.7. G12 aur G21 dono 1.082 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[5,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,6,7],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-3.788","tone":"main"},{"label":"G12","value":"1.082","tone":"third"},{"label":"G11","value":"0.671"},{"label":"G22","value":"1.122"}]}]},{"frames":[{"caption":{"en":"S12 = -0.5. G12 and G21 are 0.613 each; the fit rises when the cell grows.","hi-Latn":"S12 = -0.5. G12 aur G21 dono 0.613 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[8,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,9,10],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-3.463","tone":"main"},{"label":"G12","value":"0.613","tone":"third"},{"label":"G11","value":"0.303"},{"label":"G22","value":"0.473"}]}]},{"frames":[{"caption":{"en":"S12 = -0.3. G12 and G21 are 0.406 each; the fit rises when the cell grows.","hi-Latn":"S12 = -0.3. G12 aur G21 dono 0.406 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[11,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,12,13],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-3.264","tone":"main"},{"label":"G12","value":"0.406","tone":"third"},{"label":"G11","value":"0.130"},{"label":"G22","value":"0.168"}]}]},{"frames":[{"caption":{"en":"S12 = -0.1. G12 and G21 are 0.305 each; the fit rises when the cell grows.","hi-Latn":"S12 = -0.1. G12 aur G21 dono 0.305 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[14,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,15,16],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-3.124","tone":"main"},{"label":"G12","value":"0.305","tone":"third"},{"label":"G11","value":"0.033"},{"label":"G22","value":"-0.003"}]}]},{"frames":[{"caption":{"en":"S12 = 0.1. G12 and G21 are 0.256 each; the fit rises when the cell grows.","hi-Latn":"S12 = 0.1. G12 aur G21 dono 0.256 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[17,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,18,19],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-3.013","tone":"main"},{"label":"G12","value":"0.256","tone":"third"},{"label":"G11","value":"-0.029"},{"label":"G22","value":"-0.115"}]}]},{"frames":[{"caption":{"en":"S12 = 0.3. G12 and G21 are 0.236 each; the fit rises when the cell grows.","hi-Latn":"S12 = 0.3. G12 aur G21 dono 0.236 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[20,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,21,22],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-2.916","tone":"main"},{"label":"G12","value":"0.236","tone":"third"},{"label":"G11","value":"-0.074"},{"label":"G22","value":"-0.199"}]}]},{"frames":[{"caption":{"en":"S12 = 0.5. G12 and G21 are 0.235 each; the fit rises when the cell grows.","hi-Latn":"S12 = 0.5. G12 aur G21 dono 0.235 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[23,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,24,25],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-2.822","tone":"main"},{"label":"G12","value":"0.235","tone":"third"},{"label":"G11","value":"-0.111"},{"label":"G22","value":"-0.271"}]}]},{"frames":[{"caption":{"en":"S12 = 0.7. G12 and G21 are 0.244 each; the fit rises when the cell grows.","hi-Latn":"S12 = 0.7. G12 aur G21 dono 0.244 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[26,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,27,28],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-2.726","tone":"main"},{"label":"G12","value":"0.244","tone":"third"},{"label":"G11","value":"-0.140"},{"label":"G22","value":"-0.337"}]}]},{"frames":[{"caption":{"en":"S12 = 0.9. G12 and G21 are 0.232 each; the fit rises when the cell grows.","hi-Latn":"S12 = 0.9. G12 aur G21 dono 0.232 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[29,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,30,31],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-2.629","tone":"main"},{"label":"G12","value":"0.232","tone":"third"},{"label":"G11","value":"-0.141"},{"label":"G22","value":"-0.367"}]}]},{"frames":[{"caption":{"en":"S12 = 1.0. G12 and G21 are 0.169 each; the fit rises when the cell grows.","hi-Latn":"S12 = 1.0. G12 aur G21 dono 0.169 hain; cell badhne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[32,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,33,34],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-2.588","tone":"main"},{"label":"G12","value":"0.169","tone":"third"},{"label":"G11","value":"-0.094"},{"label":"G22","value":"-0.309"}]}]},{"frames":[{"caption":{"en":"S12 = 1.1. G12 and G21 are -0.089 each; the fit rises when the cell shrinks.","hi-Latn":"S12 = 1.1. G12 aur G21 dono -0.089 hain; cell ghatne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[35,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,36,37],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-2.573","tone":"main"},{"label":"G12","value":"-0.089","tone":"third"},{"label":"G11","value":"0.107"},{"label":"G22","value":"0.003"}]}]},{"frames":[{"caption":{"en":"S12 = 1.2. G12 and G21 are -1.494 each; the fit rises when the cell shrinks.","hi-Latn":"S12 = 1.2. G12 aur G21 dono -1.494 hain; cell ghatne par fit badhta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[38,1],"xLabel":"reading 1","yLabel":"reading 2","equal":true,"title":{"en":"The mornings and the table's oval","hi-Latn":"Subahein aur table ka oval"}},{"type":"plot","x":[-1.45,1.45],"y":[-5.5,-2.2],"marks":[2,39,40],"xLabel":"S12 = S21","yLabel":"fit F"}],"readouts":[{"label":"F","value":"-2.689","tone":"main"},{"label":"G12","value":"-1.494","tone":"third"},{"label":"G11","value":"1.183"},{"label":"G22","value":"1.818"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does the average Gaussian log-likelihood change with each cell of the covariance S?",
+    "back": "Half of (inverse · C · inverse minus inverse), where C is the average outer product of the rows minus the given centre. It is zero when S equals C. Take the log-determinant directly, never the log of the determinant."
+  },
+  "related": [
+    "ml-diagonal-sum-of-big-grid",
+    "ml-shared-load-bill-slope"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Spread table kis taraf badalna chahta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n` aur `d`; ek line mein `mu` ke `d` numbers; `n` lines mein `X` ki rows; `d` lines mein `S` ki rows.",
+      "output_format": "Har case ke liye ek line mein $F(S)$, phir `d` lines mein `G` ki rows, sab 9 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000, 1 ≤ d ≤ 100`\n- saare cases mein `n * d + d * d` ka sum zyada se zyada `60000`\n- `-10000 ≤ X[i][j], mu[j] ≤ 10000`\n- `0.000001 ≤ S[i][i] ≤ 100000`\n- `S` symmetric hai, aur uska sabse bada eigenvalue sabse chhote ka zyada se zyada 1000 guna hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek reading hamesha hoti hai.",
+        "floating": "Har number 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle `d = 1` lo. Tab $F = -\\frac{1}{2}(\\log 2\\pi + \\log s + c/s)$, jahan $c$ centre se squared doori ka average hai. $s$ mein iska slope kya hai? Kaunse do hisse aapas mein ladte hain?",
+        "Do rules isse tables tak le jaate hain. Symmetric table ke liye $\\log|S|$ ka slope $S^{-1}$ hai. Aur table mein chhota badlaav $D$ uske inverse ko $-S^{-1} D S^{-1}$ se badalta hai.",
+        "$C$ agar $(x-\\mu)(x-\\mu)^\\top$ ka average hai, to slope $S^{-1} C S^{-1} - S^{-1}$ ka aadha hai. 100 chhote numbers ka product computer mein 0 ban jaata hai, isliye determinant ka log determinant nikale bina lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har determinant ko haath wale tareeke se kholo, chhote determinants se inverse banao, aur fit ka badlaav cell by cell aur row by row jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log-determinant seedha lo, saari rows ke liye ek baar solve karo, aur slope ke dono rules jodo: andar kheenche scatter ka aadha minus inverse ka aadha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Centre se squared dooriyan 0 aur 4 hain, average 2. Isliye F = -(1.837877 + 0 + 2) / 2, aur slope (2 - 1) / 2 hai: zyada spread behtar fit deta."
+            },
+            {
+              "explanation": "Determinant 3 hai aur inverse times x (2, -1) hai, isliye doori wala hissa 6 hai. G, [[4, -2], [-2, 1]] minus inverse [[2/3, -1/3], [-1/3, 2/3]] ka aadha hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein: baarah subah dots ke roop mein aur ek oval jo spread table dikhata hai. Daayein: fit ka curve us cell ke saath jo dono readings ko jodta hai, aur chuni hui value par slope. Slider us cell ko badalta hai, to oval jhukta hai aur point curve par chalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Average Gaussian log-likelihood covariance S ke har cell ke saath kaise badalta hai?",
+        "back": "(inverse · C · inverse minus inverse) ka aadha, jahan C rows minus diye hue centre ke outer product ka average hai. S jab C ke barabar ho tab ye zero hai. Log-determinant seedha lo, determinant ka log kabhi nahi."
+      }
+    }
+  }
+}

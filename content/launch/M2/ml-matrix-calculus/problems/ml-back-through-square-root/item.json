@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-back-through-square-root",
+  "version": 1,
+  "title": "Sending a slope back through a triangle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2280,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cholesky",
+      "matrix-calculus"
+    ],
+    "patterns": [
+      "cholesky-adjoint",
+      "reverse-mode"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic reverse-mode derivative of the Cholesky factorisation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Matrix calculus",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`; `n` lines with the rows of `A`; `n` lines with the rows of `W`.",
+  "output_format": "For every case one line with $f(A)$, then the `n` rows of $S$, all with 9 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 150`\n- `the sum of n * n over all cases ≤ 25000`\n- `-10000 ≤ A[i][j] ≤ 10000`\n- `-1000 ≤ W[i][j] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 150,
+      "note": "n * n adds up to at most 25000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column.",
+    "floating": "Every number is compared with a relative or absolute tolerance of 0.000001. The tables A of the tests are far from singular."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-diagonal-kept.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the diagonal of the middle table whole, although it is shared by the triangle and its mirror image."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-left-lopsided.py"
+      },
+      "expect": "WA",
+      "why": "Returns the table before it is averaged with its mirror, so it is not symmetric."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-table-not-cut.py"
+      },
+      "expect": "WA",
+      "why": "Uses all of L transposed times W and forgets to drop the part above the diagonal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-sum-doubled.py"
+      },
+      "expect": "WA",
+      "why": "Adds the mirror image but does not halve the sum, so every slope is twice too large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1\n4\n3\n",
+          "expected": "6.000000000\n0.750000000\n",
+          "explanation": "L is the square root of 4, so f = 3 * 2 = 6. The slope of a square root is 1 / (2 * 2) = 0.25, times 3 is 0.75."
+        },
+        {
+          "input": "1\n2\n4 2\n2 5\n1 9\n3 4\n",
+          "expected": "13.000000000\n0.125000000 0.250000000\n0.250000000 1.000000000\n",
+          "explanation": "L = [[2, 0], [1, 2]] and the 9 is ignored, so f = 2 + 3 + 8 = 13. Moving both cells that hold 2 changes f at the speed 0.5, and each of them carries half of it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n2 1\n1 2\n0 7\n0 0\n",
+          "note": "all weights that count are 0"
+        },
+        {
+          "input": "1\n2\n1 0\n0 1\n0 0\n1 0\n",
+          "note": "the plain table, one weight off the diagonal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n10000 -5000\n-5000 10000\n1000 -1000\n-1000 1000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n1\n0.01\n-2\n",
+          "note": "a small table entry"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n4 2 0\n2 5 2\n0 2 5\n0 0 0\n0 0 0\n0 0 1\n",
+          "note": "only the last corner of L counts"
+        },
+        {
+          "input": "1\n3\n4 2 0\n2 5 2\n0 2 5\n1 8 8\n0 0 8\n0 0 0\n",
+          "note": "only the first corner of L counts"
+        },
+        {
+          "input": "1\n3\n1 0 0\n0 4 0\n0 0 9\n1 5 5\n2 3 5\n4 6 7\n",
+          "note": "a diagonal table: L is a row of square roots"
+        },
+        {
+          "input": "1\n2\n4 2\n2 5\n2 0\n1 2\n",
+          "note": "the weights are the cells of L: the value is the sum of the diagonal of A"
+        },
+        {
+          "input": "1\n4\n4 2 0 2\n2 5 2 1\n0 2 5 2\n2 1 2 6\n1 1 1 1\n-2 1 1 1\n3 0 -1 1\n0 2 1 5\n",
+          "note": "whole numbers, four by four"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          3,
+          "clean"
+        ],
+        [
+          14,
+          30,
+          4,
+          "diag"
+        ],
+        [
+          15,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          140,
+          "full"
+        ],
+        [
+          22,
+          25,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          150,
+          "full"
+        ],
+        [
+          32,
+          1,
+          149,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go forward first. If $A$ moves by $D$ and $L$ by $K$, then $D = K L^\\top + L K^\\top$, with $K$ lower triangular. Multiply by $L^{-1}$ from the left and by $L^{-\\top}$ from the right. What kind of table is $L^{-1} K$?",
+    "A symmetric table is a lower triangular one plus its mirror image in only one way: keep the part below the diagonal, halve the diagonal, drop the rest. Call this step $\\Phi$. Then $K = L \\, \\Phi(L^{-1} D L^{-\\top})$.",
+    "Now read $\\sum W_{ij} K_{ij}$ backwards, one factor at a time. A factor on the left moves over to the other side as its transpose, and $\\Phi$ goes over as the same step on the table $L^\\top W$. At the end two triangular solves remain, and the result must be made symmetric."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^5)",
+      "space": "O(n^2)",
+      "summary": "Nudge one cell of A and its mirror at a time, follow the exact speed of every cell of L through the splitting loop, and weigh the speeds with W."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Split A once, form the lower half of L-transposed times W with a halved diagonal, pull it back through two triangular solves, and average the result with its mirror."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three small tables for a four by four A. The slider picks one cell of A to nudge together with its mirror. The next step shows how fast each cell of the triangle L moves, and the last step weighs these speeds with W to get one cell of the slope.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cell","kind":"slider","label":{"en":"Nudged cell (row, col)","hi-Latn":"Hilaya cell (row, col)"},"values":["11","21","22","31","32","33","41","42","43","44"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nudge A(1,1) at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(1,1) ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"9 of 10","tone":"second"}]},{"caption":{"en":"9 of the 10 cells of L start to move. Nothing in a column before column 1 does.","hi-Latn":"L ke 10 mein se 9 cells hilna shuru karte hain. Column 1 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.25",null,null,null],["-0.12","0.06",null,null],["0.00","-0.03","0.02",null],["-0.12","0.12","-0.07","0.10"]],"tones":[["second",null,null,null],["second","second",null,null],[null,"second","second",null],["second","second","second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"9 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at 0.29.","hi-Latn":"Har speed ko W se tolo aur jodo: f 0.29 se hilta hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[["mute",null,null,null],["mute","mute",null,null],[null,"mute","mute",null],["mute","mute","mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.25",null,null,null],["-0.25","-0.06",null,null],["0.00","-0.03","0.03",null],["0.12","0.00","-0.07","0.29"]],"tones":[["third",null,null,null],["third","third",null,null],[null,"third","third",null],["third","third","third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"9 of 10","tone":"second"},{"label":"S(1,1)","value":"0.29","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(2,1) and its mirror at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(2,1) aur uska mirror ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,"main",null,null],["main",null,null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"7 of 10","tone":"second"}]},{"caption":{"en":"7 of the 10 cells of L start to move. Nothing in a column before column 1 does.","hi-Latn":"L ke 10 mein se 7 cells hilna shuru karte hain. Column 1 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,"main",null,null],["main",null,null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.50","-0.25",null,null],["0.00","0.12","-0.06",null],["0.00","-0.25","0.16","-0.08"]],"tones":[[null,null,null,null],["second","second",null,null],[null,"second","second",null],[null,"second","second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"7 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at 1.17. Two mirror cells share it: 0.59 each.","hi-Latn":"Har speed ko W se tolo aur jodo: f 1.17 se hilta hai. Do mirror cells ise baantte hain: har ek ko 0.59."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],["mute","mute",null,null],[null,"mute","mute",null],[null,"mute","mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["1.00","0.25",null,null],["0.00","0.12","-0.12",null],["0.00","0.00","0.16","-0.23"]],"tones":[[null,null,null,null],["third","third",null,null],[null,"third","third",null],[null,"third","third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"7 of 10","tone":"second"},{"label":"S(2,1)","value":"0.59","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(2,2) at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(2,2) ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"5 of 10","tone":"second"}]},{"caption":{"en":"5 of the 10 cells of L start to move. Nothing in a column before column 2 does.","hi-Latn":"L ke 10 mein se 5 cells hilna shuru karte hain. Column 2 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.25",null,null],["0.00","-0.12","0.06",null],["0.00","0.00","-0.03","0.02"]],"tones":[[null,null,null,null],[null,"second",null,null],[null,"second","second",null],[null,null,"second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"5 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at -0.23.","hi-Latn":"Har speed ko W se tolo aur jodo: f -0.23 se hilta hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],[null,"mute",null,null],[null,"mute","mute",null],[null,null,"mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","-0.25",null,null],["0.00","-0.12","0.12",null],["0.00","0.00","-0.03","0.05"]],"tones":[[null,null,null,null],[null,"third",null,null],[null,"third","third",null],[null,null,"third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"5 of 10","tone":"second"},{"label":"S(2,2)","value":"-0.23","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(3,1) and its mirror at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(3,1) aur uska mirror ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,"main",null],[null,null,null,null],["main",null,null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"5 of 10","tone":"second"}]},{"caption":{"en":"5 of the 10 cells of L start to move. Nothing in a column before column 1 does.","hi-Latn":"L ke 10 mein se 5 cells hilna shuru karte hain. Column 1 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,"main",null],[null,null,null,null],["main",null,null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.50","-0.25","0.12",null],["0.00","0.00","-0.31","0.16"]],"tones":[[null,null,null,null],[null,null,null,null],["second","second","second",null],[null,null,"second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"5 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at 0.16. Two mirror cells share it: 0.08 each.","hi-Latn":"Har speed ko W se tolo aur jodo: f 0.16 se hilta hai. Do mirror cells ise baantte hain: har ek ko 0.08."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],[null,null,null,null],["mute","mute","mute",null],[null,null,"mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","-0.25","0.25",null],["0.00","0.00","-0.31","0.47"]],"tones":[[null,null,null,null],[null,null,null,null],["third","third","third",null],[null,null,"third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"5 of 10","tone":"second"},{"label":"S(3,1)","value":"0.08","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(3,2) and its mirror at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(3,2) aur uska mirror ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,"main",null],[null,"main",null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"4 of 10","tone":"second"}]},{"caption":{"en":"4 of the 10 cells of L start to move. Nothing in a column before column 2 does.","hi-Latn":"L ke 10 mein se 4 cells hilna shuru karte hain. Column 2 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,"main",null],[null,"main",null,null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.50","-0.25",null],["0.00","0.00","0.12","-0.06"]],"tones":[[null,null,null,null],[null,null,null,null],[null,"second","second",null],[null,null,"second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"4 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at -0.06. Two mirror cells share it: -0.03 each.","hi-Latn":"Har speed ko W se tolo aur jodo: f -0.06 se hilta hai. Do mirror cells ise baantte hain: har ek ko -0.03."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],[null,null,null,null],[null,"mute","mute",null],[null,null,"mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.50","-0.50",null],["0.00","0.00","0.12","-0.19"]],"tones":[[null,null,null,null],[null,null,null,null],[null,"third","third",null],[null,null,"third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"4 of 10","tone":"second"},{"label":"S(3,2)","value":"-0.03","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(3,3) at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(3,3) ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"3 of 10","tone":"second"}]},{"caption":{"en":"3 of the 10 cells of L start to move. Nothing in a column before column 3 does.","hi-Latn":"L ke 10 mein se 3 cells hilna shuru karte hain. Column 3 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.25",null],["0.00","0.00","-0.12","0.06"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"second",null],[null,null,"second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"3 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at 0.56.","hi-Latn":"Har speed ko W se tolo aur jodo: f 0.56 se hilta hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"mute",null],[null,null,"mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.50",null],["0.00","0.00","-0.12","0.19"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"third",null],[null,null,"third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"3 of 10","tone":"second"},{"label":"S(3,3)","value":"0.56","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(4,1) and its mirror at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(4,1) aur uska mirror ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"4 of 10","tone":"second"}]},{"caption":{"en":"4 of the 10 cells of L start to move. Nothing in a column before column 1 does.","hi-Latn":"L ke 10 mein se 4 cells hilna shuru karte hain. Column 1 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.00",null],["0.50","-0.25","0.12","-0.31"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["second","second","second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"4 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at -1.31. Two mirror cells share it: -0.66 each.","hi-Latn":"Har speed ko W se tolo aur jodo: f -1.31 se hilta hai. Do mirror cells ise baantte hain: har ek ko -0.66."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["mute","mute","mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.00",null],["-0.50","0.00","0.12","-0.94"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["third","third","third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"4 of 10","tone":"second"},{"label":"S(4,1)","value":"-0.66","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(4,2) and its mirror at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(4,2) aur uska mirror ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null],[null,"main",null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"3 of 10","tone":"second"}]},{"caption":{"en":"3 of the 10 cells of L start to move. Nothing in a column before column 2 does.","hi-Latn":"L ke 10 mein se 3 cells hilna shuru karte hain. Column 2 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null],[null,"main",null,null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.00",null],["0.00","0.50","-0.25","0.12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,"second","second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"3 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at 0.12. Two mirror cells share it: 0.06 each.","hi-Latn":"Har speed ko W se tolo aur jodo: f 0.12 se hilta hai. Do mirror cells ise baantte hain: har ek ko 0.06."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,"mute","mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.00",null],["0.00","0.00","-0.25","0.38"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,"third","third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"3 of 10","tone":"second"},{"label":"S(4,2)","value":"0.06","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(4,3) and its mirror at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(4,3) aur uska mirror ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"],[null,null,"main",null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"2 of 10","tone":"second"}]},{"caption":{"en":"2 of the 10 cells of L start to move. Nothing in a column before column 3 does.","hi-Latn":"L ke 10 mein se 2 cells hilna shuru karte hain. Column 3 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"],[null,null,"main",null]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.00",null],["0.00","0.00","0.50","-0.25"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,"second","second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"2 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at -0.25. Two mirror cells share it: -0.12 each.","hi-Latn":"Har speed ko W se tolo aur jodo: f -0.25 se hilta hai. Do mirror cells ise baantte hain: har ek ko -0.12."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,"mute","mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.00",null],["0.00","0.00","0.50","-0.75"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,"third","third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"2 of 10","tone":"second"},{"label":"S(4,3)","value":"-0.12","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nudge A(4,4) at speed 1. The triangle L must follow, so that L times its mirror stays equal to A.","hi-Latn":"A(4,4) ko speed 1 se hilao. Triangle L ko peeche chalna hoga, taaki L times uska mirror A ke barabar rahe."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["2.00",null,null,null],["1.00","2.00",null,null],["0.00","1.00","2.00",null],["1.00","0.00","1.00","2.00"]],"title":{"en":"Triangle L","hi-Latn":"Triangle L"}}],"readouts":[{"label":"Cells of L that move","value":"1 of 10","tone":"second"}]},{"caption":{"en":"1 of the 10 cells of L start to move. Nothing in a column before column 4 does.","hi-Latn":"L ke 10 mein se 1 cells hilna shuru karte hain. Column 4 se pehle ke kisi column mein kuch nahi hilta."},"panels":[{"type":"cells","rows":[["4","2","0","2"],["2","5","2","1"],["0","2","5","2"],["2","1","2","6"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"title":{"en":"Table A","hi-Latn":"Table A"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.00",null],["0.00","0.00","0.00","0.25"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"second"]],"title":{"en":"Speed of each cell of L","hi-Latn":"L ke har cell ki speed"}}],"readouts":[{"label":"Cells of L that move","value":"1 of 10","tone":"second"}]},{"caption":{"en":"Weigh each speed with W and add: f moves at 0.75.","hi-Latn":"Har speed ko W se tolo aur jodo: f 0.75 se hilta hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null],["2.00","-1.00",null,null],["0.00","1.00","2.00",null],["-1.00","0.00","1.00","3.00"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"mute"]],"title":{"en":"Weights W","hi-Latn":"Weights W"}},{"type":"cells","rows":[["0.00",null,null,null],["0.00","0.00",null,null],["0.00","0.00","0.00",null],["0.00","0.00","0.00","0.75"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"third"]],"title":{"en":"W times speed","hi-Latn":"W times speed"}}],"readouts":[{"label":"Cells of L that move","value":"1 of 10","tone":"second"},{"label":"S(4,4)","value":"0.75","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a slope for the Cholesky factor L turn into a slope for A?",
+    "back": "Take the lower half of L-transposed times W, halve its diagonal, solve with L-transposed on the left and with L on the right, then average with the mirror image. One pass costs about as much as the factorisation."
+  },
+  "related": [
+    "ml-warm-rooms-blame-links",
+    "ml-spread-table-fit-slope"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Triangle ke peeche slope bhejna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`; `n` lines mein `A` ki rows; `n` lines mein `W` ki rows.",
+      "output_format": "Har case ke liye ek line mein $f(A)$, phir $S$ ki `n` rows, sab 9 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 150`\n- `the sum of n * n over all cases ≤ 25000`\n- `-10000 ≤ A[i][j] ≤ 10000`\n- `-1000 ≤ W[i][j] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai.",
+        "floating": "Har number 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai. Tests ki tables A singular hone se bahut door hain."
+      },
+      "hints": [
+        "Pehle aage chalo. $A$ agar $D$ se hile aur $L$ agar $K$ se, to $D = K L^\\top + L K^\\top$, jahan $K$ lower triangular hai. Baayein se $L^{-1}$ aur daayein se $L^{-\\top}$ se multiply karo. $L^{-1} K$ kis tarah ki table hai?",
+        "Symmetric table ko lower triangular table plus uski mirror image ki tarah sirf ek tareeke se likh sakte hain: diagonal ke neeche ka hissa rakho, diagonal aadha karo, baaki hatao. Is step ko $\\Phi$ kaho. Tab $K = L \\, \\Phi(L^{-1} D L^{-\\top})$.",
+        "Ab $\\sum W_{ij} K_{ij}$ ko ulta padho, ek ek factor karke. Baayein ka factor doosri taraf apna transpose bankar jaata hai, aur $\\Phi$ usi step ki tarah table $L^\\top W$ par lagta hai. Ant mein do triangular solves bachte hain, aur result ko symmetric banana hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "A ka ek cell aur uska mirror ek baar mein hilao, todne wale loop mein L ke har cell ki exact speed ka peecha karo, aur speeds ko W se tolo."
+        },
+        {
+          "name": "optimal",
+          "summary": "A ko ek baar todo, L-transpose times W ka neeche wala hissa aadhe diagonal ke saath lo, use do triangular solves se peeche kheencho, aur result ka uske mirror ke saath average lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "L, 4 ka square root hai, isliye f = 3 * 2 = 6. Square root ka slope 1 / (2 * 2) = 0.25 hai, times 3 yaani 0.75."
+            },
+            {
+              "explanation": "L = [[2, 0], [1, 2]] hai aur 9 chhod diya jaata hai, isliye f = 2 + 3 + 8 = 13. Dono 2 wale cells hilane par f 0.5 ki speed se badalta hai, aur har ek uska aadha rakhta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar by chaar A ke liye teen chhoti tables. Slider A ka ek cell chunta hai jo apne mirror ke saath hilta hai. Agla step dikhata hai ki triangle L ka har cell kitni tezi se hilta hai, aur aakhri step in speeds ko W se tolkar slope ka ek cell deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Cholesky factor L ka slope A ke slope mein kaise badalta hai?",
+        "back": "L-transpose times W ka neeche wala hissa lo, diagonal aadha karo, baayein L-transpose aur daayein L se solve karo, phir mirror image ke saath average lo. Ek pass ka kharch factorisation jitna hi hai."
+      }
+    }
+  }
+}

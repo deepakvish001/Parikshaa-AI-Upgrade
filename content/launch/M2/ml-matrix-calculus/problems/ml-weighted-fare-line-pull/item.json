@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-weighted-fare-line-pull",
+  "version": 1,
+  "title": "Which way the fare line wants to move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "least-squares",
+      "matrix-calculus"
+    ],
+    "patterns": [
+      "weighted-least-squares",
+      "ridge-gradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic gradient of weighted least squares with a ridge penalty and a free intercept.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Matrix calculus",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `d`, `q` and `lam`; then `n` lines, one a ride: its `d` numbers, its fare `y`, its trust `s`; then `q` lines, one a guess: the `d` values of `w`, then `b`.",
+  "output_format": "For every guess one line: the loss, the derivative for `b`, then the `d` derivatives for `w`, all with 9 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`, `1 ≤ d ≤ 20`, `1 ≤ q ≤ 1000`\n- The sum of `n · (d + 2)` over all cases is at most `100000`, the sum of `q · (d + 1)` at most `25000`.\n- Every value of `X`, `y`, `w` and `b` is from `-1000` to `1000`.\n- `0 ≤ s ≤ 100`, `0 ≤ lam ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ride. If all trusts are 0, only the penalty is left.",
+    "floating": "Every number is compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-rides.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of rides, as in the plain mean, and not by the sum of the trusts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-the-fixed-part.py"
+      },
+      "expect": "WA",
+      "why": "Puts the fixed part b under the penalty too, in the loss and in its derivative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-twice.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the misses by the trust before squaring, so every trust is squared."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 2 0.5\n1 30 1\n2 50 3\n3 40 0\n10 10\n0 50\n",
+          "expected": "375.000000000 -35.000000000 -55.000000000\n100.000000000 10.000000000 10.000000000\n",
+          "explanation": "Guess 1 misses by -10, -20 and 0 with trusts 1, 3 and 0. The loss is 1300 / 4 + 0.5·100 = 375. For `b`: 2·(-10 - 60) / 4 = -35. For `w`: 2·(-10 - 120) / 4 = -65, and the penalty adds 10."
+        },
+        {
+          "input": "1\n2 2 1 2\n1 5 100 0\n4 2 300 0\n3 -1 7\n",
+          "expected": "20.000000000 0.000000000 12.000000000 -4.000000000\n",
+          "explanation": "No ride is trusted, so only the penalty is left: 2·(9 + 1) = 20, with the derivatives 4·3 and 4·(-1). The fixed part feels nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0\n2 7 1\n3 1\n",
+          "note": "one ride, one number, a perfect guess"
+        },
+        {
+          "input": "1\n1 1 1 1\n2 10 5\n1 1\n",
+          "note": "one ride whose trust is not 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 100\n1000 -1000 100\n-1000 1000 100\n1000 1000\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "1\n2 2 1 0\n0 0 0 0\n0 0 0 0\n0 0 0\n",
+          "note": "all zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 0.5\n1 2 10 1\n3 -4 20 2\n1 1 5\n-2 3 0\n",
+          "note": "as many rides as numbers, so a wrong axis would not crash"
+        },
+        {
+          "input": "1\n3 1 1 10\n1 5 1\n2 5 1\n3 5 2\n0 40\n",
+          "note": "w is zero: the penalty is silent, b is large"
+        },
+        {
+          "input": "1\n3 2 1 0\n1 0 4 0.1\n0 1 9 50\n2 2 1 0.5\n3 3 3\n",
+          "note": "a trust below 1 and one far above it"
+        },
+        {
+          "input": "1\n2 1 2 100\n5 5 0\n6 6 0\n2 9\n0 9\n",
+          "note": "all trusts zero with a large penalty"
+        },
+        {
+          "input": "1\n4 1 1 1\n1 2 3\n2 4 3\n3 6 3\n4 9 3\n1 1\n",
+          "note": "trusts are equal but their sum is not the number of rides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          3,
+          3,
+          "holes"
+        ],
+        [
+          13,
+          30,
+          5,
+          4,
+          3,
+          "same"
+        ],
+        [
+          14,
+          30,
+          5,
+          3,
+          3,
+          "free"
+        ],
+        [
+          15,
+          40,
+          4,
+          2,
+          2,
+          "big"
+        ],
+        [
+          16,
+          40,
+          1,
+          4,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4500,
+          20,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          30,
+          60,
+          20,
+          30,
+          "holes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          18,
+          1000,
+          "full"
+        ],
+        [
+          32,
+          1,
+          5000,
+          1,
+          1000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make one array of misses, guess minus fare, and look at its shape. It must be `(n,)`; a column minus a row gives a whole table.",
+    "A small move of `b` moves every miss by the same amount. A small move of $w_k$ moves miss $i$ by $x_{ik}$ times as much. The square brings a factor 2.",
+    "Divide the trusts by their sum once. Then the pull on `b` is twice the sum of trust times miss, the pull on `w` is twice the columns of `X` against trust times miss, and only `w` gets the extra $2 \\lambda w$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q n d^2)",
+      "space": "O(n d)",
+      "summary": "Write the loss as a plain loop. For each derivative move that one number up and down by 1 and halve the difference; the loss is a parabola in each number, so this is exact."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q n d)",
+      "space": "O(n)",
+      "summary": "One array of misses, one array of trusts that add to 1, and two products with X give the loss and every derivative of a guess."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five rides and a guessed fare line. One odd ride gets more and more trust from step to step. The bars show how the rides pull on the price w, how the penalty pulls on it, and the pull on the fixed part b.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"Penalty","hi-Latn":"Penalty"},"values":["0","1","3"],"start":1}],"marks":[{"type":"line","points":[[0,18],[6,90]],"tone":"main"},{"type":"segments","pairs":[[1,31,1,30],[2,40,2,42],[3,58,3,54],[4,66,4,66]],"tone":"second"},{"type":"segments","pairs":[[5,40,5,78]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,31],[2,40],[3,58],[4,66]],"tone":"second","big":true},{"type":"dots","points":[[5,40]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[5,40,5,78]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Trust in the cross: 0.0. For w: -4.5 from the rides + 0.0 from the penalty = -4.5. For b: -1.5, rides only.","hi-Latn":"Cross par bharosa: 0.0. w ke liye: rides se -4.5 + penalty se 0.0 = -4.5. b ke liye: -1.5, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,2,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[-4.5,0,-4.5,-1.5],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"0.0","tone":"bad"},{"label":"Sum of trusts","value":"4.0","tone":"second"},{"label":"Loss","value":"5.2","tone":"main"}]},{"caption":{"en":"Trust in the cross: 0.5. For w: 38.2 from the rides + 0.0 from the penalty = 38.2. For b: 7.1, rides only.","hi-Latn":"Cross par bharosa: 0.5. w ke liye: rides se 38.2 + penalty se 0.0 = 38.2. b ke liye: 7.1, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[38.22,0,38.22,7.111],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"0.5","tone":"bad"},{"label":"Sum of trusts","value":"4.5","tone":"second"},{"label":"Loss","value":"165.1","tone":"main"}]},{"caption":{"en":"Trust in the cross: 1.0. For w: 72.4 from the rides + 0.0 from the penalty = 72.4. For b: 14.0, rides only.","hi-Latn":"Cross par bharosa: 1.0. w ke liye: rides se 72.4 + penalty se 0.0 = 72.4. b ke liye: 14.0, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[72.4,0,72.4,14],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"1.0","tone":"bad"},{"label":"Sum of trusts","value":"5.0","tone":"second"},{"label":"Loss","value":"293.0","tone":"main"}]},{"caption":{"en":"Trust in the cross: 1.5. For w: 100.4 from the rides + 0.0 from the penalty = 100.4. For b: 19.6, rides only.","hi-Latn":"Cross par bharosa: 1.5. w ke liye: rides se 100.4 + penalty se 0.0 = 100.4. b ke liye: 19.6, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[100.4,0,100.4,19.64],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"1.5","tone":"bad"},{"label":"Sum of trusts","value":"5.5","tone":"second"},{"label":"Loss","value":"397.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 2.0. For w: 123.7 from the rides + 0.0 from the penalty = 123.7. For b: 24.3, rides only.","hi-Latn":"Cross par bharosa: 2.0. w ke liye: rides se 123.7 + penalty se 0.0 = 123.7. b ke liye: 24.3, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[123.7,0,123.7,24.33],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"2.0","tone":"bad"},{"label":"Sum of trusts","value":"6.0","tone":"second"},{"label":"Loss","value":"484.8","tone":"main"}]},{"caption":{"en":"Trust in the cross: 2.5. For w: 143.4 from the rides + 0.0 from the penalty = 143.4. For b: 28.3, rides only.","hi-Latn":"Cross par bharosa: 2.5. w ke liye: rides se 143.4 + penalty se 0.0 = 143.4. b ke liye: 28.3, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[143.4,0,143.4,28.31],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"2.5","tone":"bad"},{"label":"Sum of trusts","value":"6.5","tone":"second"},{"label":"Loss","value":"558.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 3.0. For w: 160.3 from the rides + 0.0 from the penalty = 160.3. For b: 31.7, rides only.","hi-Latn":"Cross par bharosa: 3.0. w ke liye: rides se 160.3 + penalty se 0.0 = 160.3. b ke liye: 31.7, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[160.3,0,160.3,31.71],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"3.0","tone":"bad"},{"label":"Sum of trusts","value":"7.0","tone":"second"},{"label":"Loss","value":"621.9","tone":"main"}]},{"caption":{"en":"Trust in the cross: 3.5. For w: 174.9 from the rides + 0.0 from the penalty = 174.9. For b: 34.7, rides only.","hi-Latn":"Cross par bharosa: 3.5. w ke liye: rides se 174.9 + penalty se 0.0 = 174.9. b ke liye: 34.7, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[174.9,0,174.9,34.67],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"3.5","tone":"bad"},{"label":"Sum of trusts","value":"7.5","tone":"second"},{"label":"Loss","value":"676.7","tone":"main"}]},{"caption":{"en":"Trust in the cross: 4.0. For w: 187.8 from the rides + 0.0 from the penalty = 187.8. For b: 37.2, rides only.","hi-Latn":"Cross par bharosa: 4.0. w ke liye: rides se 187.8 + penalty se 0.0 = 187.8. b ke liye: 37.2, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[187.8,0,187.8,37.25],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"4.0","tone":"bad"},{"label":"Sum of trusts","value":"8.0","tone":"second"},{"label":"Loss","value":"724.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 4.5. For w: 199.1 from the rides + 0.0 from the penalty = 199.1. For b: 39.5, rides only.","hi-Latn":"Cross par bharosa: 4.5. w ke liye: rides se 199.1 + penalty se 0.0 = 199.1. b ke liye: 39.5, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[199.1,0,199.1,39.53],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"4.5","tone":"bad"},{"label":"Sum of trusts","value":"8.5","tone":"second"},{"label":"Loss","value":"766.9","tone":"main"}]},{"caption":{"en":"Trust in the cross: 5.0. For w: 209.1 from the rides + 0.0 from the penalty = 209.1. For b: 41.6, rides only.","hi-Latn":"Cross par bharosa: 5.0. w ke liye: rides se 209.1 + penalty se 0.0 = 209.1. b ke liye: 41.6, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[209.1,0,209.1,41.56],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"5.0","tone":"bad"},{"label":"Sum of trusts","value":"9.0","tone":"second"},{"label":"Loss","value":"804.6","tone":"main"}]}]},{"frames":[{"caption":{"en":"Trust in the cross: 0.0. For w: -4.5 from the rides + 24.0 from the penalty = 19.5. For b: -1.5, rides only.","hi-Latn":"Cross par bharosa: 0.0. w ke liye: rides se -4.5 + penalty se 24.0 = 19.5. b ke liye: -1.5, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,2,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[-4.5,24,19.5,-1.5],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"0.0","tone":"bad"},{"label":"Sum of trusts","value":"4.0","tone":"second"},{"label":"Loss","value":"149.2","tone":"main"}]},{"caption":{"en":"Trust in the cross: 0.5. For w: 38.2 from the rides + 24.0 from the penalty = 62.2. For b: 7.1, rides only.","hi-Latn":"Cross par bharosa: 0.5. w ke liye: rides se 38.2 + penalty se 24.0 = 62.2. b ke liye: 7.1, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[38.22,24,62.22,7.111],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"0.5","tone":"bad"},{"label":"Sum of trusts","value":"4.5","tone":"second"},{"label":"Loss","value":"309.1","tone":"main"}]},{"caption":{"en":"Trust in the cross: 1.0. For w: 72.4 from the rides + 24.0 from the penalty = 96.4. For b: 14.0, rides only.","hi-Latn":"Cross par bharosa: 1.0. w ke liye: rides se 72.4 + penalty se 24.0 = 96.4. b ke liye: 14.0, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[72.4,24,96.4,14],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"1.0","tone":"bad"},{"label":"Sum of trusts","value":"5.0","tone":"second"},{"label":"Loss","value":"437.0","tone":"main"}]},{"caption":{"en":"Trust in the cross: 1.5. For w: 100.4 from the rides + 24.0 from the penalty = 124.4. For b: 19.6, rides only.","hi-Latn":"Cross par bharosa: 1.5. w ke liye: rides se 100.4 + penalty se 24.0 = 124.4. b ke liye: 19.6, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[100.4,24,124.4,19.64],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"1.5","tone":"bad"},{"label":"Sum of trusts","value":"5.5","tone":"second"},{"label":"Loss","value":"541.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 2.0. For w: 123.7 from the rides + 24.0 from the penalty = 147.7. For b: 24.3, rides only.","hi-Latn":"Cross par bharosa: 2.0. w ke liye: rides se 123.7 + penalty se 24.0 = 147.7. b ke liye: 24.3, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[123.7,24,147.7,24.33],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"2.0","tone":"bad"},{"label":"Sum of trusts","value":"6.0","tone":"second"},{"label":"Loss","value":"628.8","tone":"main"}]},{"caption":{"en":"Trust in the cross: 2.5. For w: 143.4 from the rides + 24.0 from the penalty = 167.4. For b: 28.3, rides only.","hi-Latn":"Cross par bharosa: 2.5. w ke liye: rides se 143.4 + penalty se 24.0 = 167.4. b ke liye: 28.3, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[143.4,24,167.4,28.31],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"2.5","tone":"bad"},{"label":"Sum of trusts","value":"6.5","tone":"second"},{"label":"Loss","value":"702.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 3.0. For w: 160.3 from the rides + 24.0 from the penalty = 184.3. For b: 31.7, rides only.","hi-Latn":"Cross par bharosa: 3.0. w ke liye: rides se 160.3 + penalty se 24.0 = 184.3. b ke liye: 31.7, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[160.3,24,184.3,31.71],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"3.0","tone":"bad"},{"label":"Sum of trusts","value":"7.0","tone":"second"},{"label":"Loss","value":"765.9","tone":"main"}]},{"caption":{"en":"Trust in the cross: 3.5. For w: 174.9 from the rides + 24.0 from the penalty = 198.9. For b: 34.7, rides only.","hi-Latn":"Cross par bharosa: 3.5. w ke liye: rides se 174.9 + penalty se 24.0 = 198.9. b ke liye: 34.7, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[174.9,24,198.9,34.67],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"3.5","tone":"bad"},{"label":"Sum of trusts","value":"7.5","tone":"second"},{"label":"Loss","value":"820.7","tone":"main"}]},{"caption":{"en":"Trust in the cross: 4.0. For w: 187.8 from the rides + 24.0 from the penalty = 211.8. For b: 37.2, rides only.","hi-Latn":"Cross par bharosa: 4.0. w ke liye: rides se 187.8 + penalty se 24.0 = 211.8. b ke liye: 37.2, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[187.8,24,211.8,37.25],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"4.0","tone":"bad"},{"label":"Sum of trusts","value":"8.0","tone":"second"},{"label":"Loss","value":"868.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 4.5. For w: 199.1 from the rides + 24.0 from the penalty = 223.1. For b: 39.5, rides only.","hi-Latn":"Cross par bharosa: 4.5. w ke liye: rides se 199.1 + penalty se 24.0 = 223.1. b ke liye: 39.5, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[199.1,24,223.1,39.53],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"4.5","tone":"bad"},{"label":"Sum of trusts","value":"8.5","tone":"second"},{"label":"Loss","value":"910.9","tone":"main"}]},{"caption":{"en":"Trust in the cross: 5.0. For w: 209.1 from the rides + 24.0 from the penalty = 233.1. For b: 41.6, rides only.","hi-Latn":"Cross par bharosa: 5.0. w ke liye: rides se 209.1 + penalty se 24.0 = 233.1. b ke liye: 41.6, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[209.1,24,233.1,41.56],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"5.0","tone":"bad"},{"label":"Sum of trusts","value":"9.0","tone":"second"},{"label":"Loss","value":"948.6","tone":"main"}]}]},{"frames":[{"caption":{"en":"Trust in the cross: 0.0. For w: -4.5 from the rides + 72.0 from the penalty = 67.5. For b: -1.5, rides only.","hi-Latn":"Cross par bharosa: 0.0. w ke liye: rides se -4.5 + penalty se 72.0 = 67.5. b ke liye: -1.5, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,2,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[-4.5,72,67.5,-1.5],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"0.0","tone":"bad"},{"label":"Sum of trusts","value":"4.0","tone":"second"},{"label":"Loss","value":"437.2","tone":"main"}]},{"caption":{"en":"Trust in the cross: 0.5. For w: 38.2 from the rides + 72.0 from the penalty = 110.2. For b: 7.1, rides only.","hi-Latn":"Cross par bharosa: 0.5. w ke liye: rides se 38.2 + penalty se 72.0 = 110.2. b ke liye: 7.1, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[38.22,72,110.2,7.111],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"0.5","tone":"bad"},{"label":"Sum of trusts","value":"4.5","tone":"second"},{"label":"Loss","value":"597.1","tone":"main"}]},{"caption":{"en":"Trust in the cross: 1.0. For w: 72.4 from the rides + 72.0 from the penalty = 144.4. For b: 14.0, rides only.","hi-Latn":"Cross par bharosa: 1.0. w ke liye: rides se 72.4 + penalty se 72.0 = 144.4. b ke liye: 14.0, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[72.4,72,144.4,14],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"1.0","tone":"bad"},{"label":"Sum of trusts","value":"5.0","tone":"second"},{"label":"Loss","value":"725.0","tone":"main"}]},{"caption":{"en":"Trust in the cross: 1.5. For w: 100.4 from the rides + 72.0 from the penalty = 172.4. For b: 19.6, rides only.","hi-Latn":"Cross par bharosa: 1.5. w ke liye: rides se 100.4 + penalty se 72.0 = 172.4. b ke liye: 19.6, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[100.4,72,172.4,19.64],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"1.5","tone":"bad"},{"label":"Sum of trusts","value":"5.5","tone":"second"},{"label":"Loss","value":"829.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 2.0. For w: 123.7 from the rides + 72.0 from the penalty = 195.7. For b: 24.3, rides only.","hi-Latn":"Cross par bharosa: 2.0. w ke liye: rides se 123.7 + penalty se 72.0 = 195.7. b ke liye: 24.3, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[123.7,72,195.7,24.33],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"2.0","tone":"bad"},{"label":"Sum of trusts","value":"6.0","tone":"second"},{"label":"Loss","value":"916.8","tone":"main"}]},{"caption":{"en":"Trust in the cross: 2.5. For w: 143.4 from the rides + 72.0 from the penalty = 215.4. For b: 28.3, rides only.","hi-Latn":"Cross par bharosa: 2.5. w ke liye: rides se 143.4 + penalty se 72.0 = 215.4. b ke liye: 28.3, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[143.4,72,215.4,28.31],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"2.5","tone":"bad"},{"label":"Sum of trusts","value":"6.5","tone":"second"},{"label":"Loss","value":"990.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 3.0. For w: 160.3 from the rides + 72.0 from the penalty = 232.3. For b: 31.7, rides only.","hi-Latn":"Cross par bharosa: 3.0. w ke liye: rides se 160.3 + penalty se 72.0 = 232.3. b ke liye: 31.7, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[160.3,72,232.3,31.71],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"3.0","tone":"bad"},{"label":"Sum of trusts","value":"7.0","tone":"second"},{"label":"Loss","value":"1053.9","tone":"main"}]},{"caption":{"en":"Trust in the cross: 3.5. For w: 174.9 from the rides + 72.0 from the penalty = 246.9. For b: 34.7, rides only.","hi-Latn":"Cross par bharosa: 3.5. w ke liye: rides se 174.9 + penalty se 72.0 = 246.9. b ke liye: 34.7, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[174.9,72,246.9,34.67],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"3.5","tone":"bad"},{"label":"Sum of trusts","value":"7.5","tone":"second"},{"label":"Loss","value":"1108.7","tone":"main"}]},{"caption":{"en":"Trust in the cross: 4.0. For w: 187.8 from the rides + 72.0 from the penalty = 259.8. For b: 37.2, rides only.","hi-Latn":"Cross par bharosa: 4.0. w ke liye: rides se 187.8 + penalty se 72.0 = 259.8. b ke liye: 37.2, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[187.8,72,259.8,37.25],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"4.0","tone":"bad"},{"label":"Sum of trusts","value":"8.0","tone":"second"},{"label":"Loss","value":"1156.6","tone":"main"}]},{"caption":{"en":"Trust in the cross: 4.5. For w: 199.1 from the rides + 72.0 from the penalty = 271.1. For b: 39.5, rides only.","hi-Latn":"Cross par bharosa: 4.5. w ke liye: rides se 199.1 + penalty se 72.0 = 271.1. b ke liye: 39.5, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[199.1,72,271.1,39.53],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"4.5","tone":"bad"},{"label":"Sum of trusts","value":"8.5","tone":"second"},{"label":"Loss","value":"1198.9","tone":"main"}]},{"caption":{"en":"Trust in the cross: 5.0. For w: 209.1 from the rides + 72.0 from the penalty = 281.1. For b: 41.6, rides only.","hi-Latn":"Cross par bharosa: 5.0. w ke liye: rides se 209.1 + penalty se 72.0 = 281.1. b ke liye: 41.6, sirf rides se."},"panels":[{"type":"plot","x":[0,6],"y":[0,90],"marks":[0,1,5,3,4],"xLabel":"km","yLabel":"fare","title":{"en":"The guess and its misses","hi-Latn":"Guess aur uske misses"}},{"type":"bars","names":["rides on w","penalty on w","total on w","total on b"],"values":[209.1,72,281.1,41.56],"range":[-20,300],"tones":["second","third","main","main"],"title":{"en":"Derivatives","hi-Latn":"Derivatives"}}],"readouts":[{"label":"Trust","value":"5.0","tone":"bad"},{"label":"Sum of trusts","value":"9.0","tone":"second"},{"label":"Loss","value":"1236.6","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In weighted least squares with a ridge penalty, which parts of the gradient does the intercept get?",
+    "back": "Only the data part: twice the weighted mean of the misses. The penalty's $2 \\lambda w$ goes to the slopes alone. The weights are divided by their own sum, not by the number of rows."
+  },
+  "related": [
+    "ml-shared-load-bill-slope",
+    "ml-diagonal-sum-of-big-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fare line kis taraf hilna chahti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`, `d`, `q` aur `lam`; phir `n` lines, har ride ki ek: uske `d` numbers, uska fare `y`, uska bharosa `s`; phir `q` lines, har guess ki ek: `w` ki `d` values, phir `b`.",
+      "output_format": "Har guess ke liye ek line: loss, `b` ka derivative, phir `w` ke `d` derivatives, sab 9 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`, `1 ≤ d ≤ 20`, `1 ≤ q ≤ 1000`\n- Sab cases mein `n · (d + 2)` ka sum zyada se zyada `100000` hai, `q · (d + 1)` ka sum zyada se zyada `25000`.\n- `X`, `y`, `w` aur `b` ki har value `-1000` se `1000` tak hai.\n- `0 ≤ s ≤ 100`, `0 ≤ lam ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ride hamesha hoti hai. Saare bharose 0 hon to sirf penalty bachti hai.",
+        "floating": "Har number 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle misses ka ek array banao, guess minus fare, aur uski shape dekho. Wo `(n,)` honi chahiye; column minus row se poori table ban jaati hai.",
+        "`b` thoda hile to har miss utna hi hilta hai. $w_k$ thoda hile to miss $i$ uska $x_{ik}$ guna hilta hai. Square se factor 2 aata hai.",
+        "Bharoson ko ek baar unke sum se divide karo. Phir `b` par pull hai bharosa times miss ke sum ka do guna, `w` par pull hai `X` ke columns ka bharosa times miss ke saath do guna, aur extra $2 \\lambda w$ sirf `w` ko milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loss ko seedhe loop se likho. Har derivative ke liye us ek number ko 1 upar aur 1 neeche karo aur farq ka aadha lo; loss har number mein parabola hai, isliye ye bilkul sahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Misses ka ek array, sum 1 wale bharoson ka ek array, aur X ke saath do products se ek guess ka loss aur har derivative mil jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guess 1 ke misses -10, -20 aur 0 hain, bharose 1, 3 aur 0. Loss 1300 / 4 + 0.5·100 = 375 hai. `b` ke liye: 2·(-10 - 60) / 4 = -35. `w` ke liye: 2·(-10 - 120) / 4 = -65, aur penalty 10 jodti hai."
+            },
+            {
+              "explanation": "Kisi ride par bharosa nahi, isliye sirf penalty bachti hai: 2·(9 + 1) = 20, derivatives 4·3 aur 4·(-1). Fixed hisse par koi asar nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch rides aur fare ki ek andazan line. Ek ajeeb ride ka bharosa har step par badhta hai. Bars dikhate hain ki rides daam w ko kitna kheenchti hain, penalty use kitna kheenchti hai, aur fixed hisse b par kitna pull hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ridge penalty wale weighted least squares mein intercept ko gradient ke kaunse hisse milte hain?",
+        "back": "Sirf data wala: misses ke weighted mean ka do guna. Penalty ka $2 \\lambda w$ sirf slopes ko milta hai. Weights apne sum se divide hote hain, rows ki ginti se nahi."
+      }
+    }
+  }
+}

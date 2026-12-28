@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-warm-rooms-blame-links",
+  "version": 1,
+  "title": "Which wall made the rooms colder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-systems",
+      "matrix-calculus"
+    ],
+    "patterns": [
+      "adjoint-method",
+      "implicit-differentiation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic adjoint gradient of a linear functional of the solution of a linear system.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Matrix calculus",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n` and `m`; `n` lines with the rows of `A`; `m` lines with the rows of `B`; `m` lines with the rows of `C`.",
+  "output_format": "For every case one line with $J$, then the `n` rows of `GA`, then the `m` rows of `GB`, all with 9 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 180, 1 ≤ m ≤ 500`\n- `the sum of n * n + 2 * n * m over all cases ≤ 60000`\n- `-1000 ≤ A[i][j], B[k][j], C[k][j] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 180,
+      "note": "n * n + 2 * n * m adds up to at most 60000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one room and one day.",
+    "floating": "Every number is compared with a relative or absolute tolerance of 0.000001. The tables A of the tests are safe to solve with 64-bit floats."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-table-on-the-way-back.py"
+      },
+      "expect": "WA",
+      "why": "Solves with A itself on the way back, which is right only for a symmetric table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-and-columns-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Puts the temperatures on the rows of the slope table, so cell (i, j) holds the slope of cell (j, i)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minus-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a larger cell of A lowers the temperatures: the slope of an inverse has a minus sign."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixes-the-days.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the days first and multiplies after, which pairs the temperatures of one day with the importance of another."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1\n2\n6\n5\n",
+          "expected": "15.000000000\n-7.500000000\n2.500000000\n",
+          "explanation": "The room has 6 / 2 = 3 degrees, so J = 15. A little more heat gives 5 / 2 = 2.5 for each unit. A larger leak costs 2.5 * 3 = 7.5 for each unit."
+        },
+        {
+          "input": "1\n2 1\n1 1\n0 2\n3 4\n1 0\n",
+          "expected": "1.000000000\n-1.000000000 -2.000000000\n0.500000000 1.000000000\n1.000000000 -0.500000000\n",
+          "explanation": "The temperatures are x = (1, 2) and only room 1 counts, so J = 1. The heaters are worth 1 and -0.5. Cell (1, 2) has the slope -(1 * 2) = -2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n4\n8\n0\n",
+          "note": "nobody cares: the importance is 0"
+        },
+        {
+          "input": "1\n2 1\n2 0\n0 5\n2 10\n1 1\n",
+          "note": "two rooms that do not touch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000 -500\n300 1000\n1000 -1000\n-1000 1000\n1000 1000\n-1000 1000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n1 4\n-4\n1\n2\n3\n4\n4\n3\n2\n1\n",
+          "note": "more days than rooms"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n0 2 0\n0 0 4\n5 0 0\n2 4 10\n1 2 3\n",
+          "note": "zeros on the whole diagonal"
+        },
+        {
+          "input": "1\n2 2\n3 1\n-1 2\n1 2\n-1 -2\n1 0\n0 1\n",
+          "note": "two days whose heats cancel, with different importance"
+        },
+        {
+          "input": "1\n2 1\n2 1\n1 3\n1 -1\n2 1\n",
+          "note": "a symmetric table"
+        },
+        {
+          "input": "1\n3 1\n4 1 0\n0 3 1\n1 0 5\n0 0 0\n1 2 3\n",
+          "note": "no heat at all: only the heaters have a slope"
+        },
+        {
+          "input": "1\n3 2\n1 0 0\n-2 1 0\n3 -1 2\n1 1 1\n2 0 -1\n0 0 1\n1 0 0\n",
+          "note": "heat flows one way only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          2,
+          "shuffled"
+        ],
+        [
+          13,
+          30,
+          4,
+          3,
+          "shuffled"
+        ],
+        [
+          14,
+          30,
+          3,
+          4,
+          "sym"
+        ],
+        [
+          15,
+          40,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          4,
+          1,
+          "shuffled"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          180,
+          70,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          180,
+          75,
+          "full"
+        ],
+        [
+          32,
+          1,
+          179,
+          1,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one room and one day: $J = c b / a$. Its slopes are $c / a$ and $-c b / a^2$. Can you write the second one with the first and with $x$?",
+    "When $A$ changes by $D$ and $b$ stays, $A x = b$ says that $x$ changes by $-A^{-1} D x$. So $J$ changes by $-(c^\\top A^{-1}) D x$. The row $c^\\top A^{-1}$ does not depend on $D$.",
+    "That row, stood up as a column $z$, solves $A^\\top z = c$. One more solve gives it for each day. Cell $(i, j)$ of the slope then needs only $z_i$ and $x_j$, added over the days."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n^5)",
+      "space": "O(n^2)",
+      "summary": "For each cell of A and each heater, work out how the temperatures themselves would move by solving the building once more, then weigh that move."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3 + m n^2)",
+      "space": "O(n^2 + m n)",
+      "summary": "Solve once with A for the temperatures and once with its transpose for the importance of each heater; every slope is a product of the two answers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A net of three heaters, the leak table and three rooms. First the heat travels to the rooms, then the importance travels back to the heaters. After that a three by three table of slopes fills up one cell at a time from the two sets of numbers.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"who","kind":"choice","label":{"en":"We care about","hi-Latn":"Importance kiski"},"values":["room 1","all rooms"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The heaters give 4, 6 and 2. The leaks turn that into the temperatures 2.50, 3.50, 2.75.","hi-Latn":"Heaters 4, 6 aur 2 dete hain. Leaks use temperatures 2.50, 3.50, 2.75 mein badal dete hain."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"b1 = 4","tone":"main"},{"id":"b1","x":0.1,"y":0.5,"text":"b2 = 6","tone":"main"},{"id":"b2","x":0.1,"y":0.85,"text":"b3 = 2","tone":"main"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"main"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"main"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"main"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"main"}],"edges":[{"from":"b0","to":"A","tone":"main"},{"from":"A","to":"x0","tone":"main"},{"from":"b1","to":"A","tone":"main"},{"from":"A","to":"x1","tone":"main"},{"from":"b2","to":"A","tone":"main"},{"from":"A","to":"x2","tone":"main"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"}]},{"caption":{"en":"Now the other way: we care about room 1, and each heater gets its worth z = 0.38, 0.12, 0.12.","hi-Latn":"Ab ulti taraf: importance 1, 0, 0, aur har heater ko uski keemat milti hai, z = 0.38, 0.12, 0.12."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"second"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"second"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"second"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"second"},{"id":"x0","x":0.9,"y":0.15,"text":"c1 = 1","tone":"second"},{"id":"x1","x":0.9,"y":0.5,"text":"c2 = 0","tone":"second"},{"id":"x2","x":0.9,"y":0.85,"text":"c3 = 0","tone":"second"}],"edges":[{"from":"A","to":"b0","tone":"second"},{"from":"x0","to":"A","tone":"second"},{"from":"A","to":"b1","tone":"second"},{"from":"x1","to":"A","tone":"second"},{"from":"A","to":"b2","tone":"second"},{"from":"x2","to":"A","tone":"second"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"}]},{"caption":{"en":"Cell (1, 1) of A touches only z1 = 0.38 and x1 = 2.50: the slope is -0.94.","hi-Latn":"A ka cell (1, 1) sirf z1 = 0.38 aur x1 = 2.50 ko chhoota hai: slope -0.94 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"second"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"main"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94",null,null],[null,null,null],[null,null,null]],"tones":[["third",null,null],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-0.94","tone":"third"}]},{"caption":{"en":"Cell (1, 2) of A touches only z1 = 0.38 and x2 = 3.50: the slope is -1.31.","hi-Latn":"A ka cell (1, 2) sirf z1 = 0.38 aur x2 = 3.50 ko chhoota hai: slope -1.31 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"second"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"main"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94","-1.31",null],[null,null,null],[null,null,null]],"tones":[[null,"third",null],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-1.31","tone":"third"}]},{"caption":{"en":"Cell (1, 3) of A touches only z1 = 0.38 and x3 = 2.75: the slope is -1.03.","hi-Latn":"A ka cell (1, 3) sirf z1 = 0.38 aur x3 = 2.75 ko chhoota hai: slope -1.03 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"second"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"main"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94","-1.31","-1.03"],[null,null,null],[null,null,null]],"tones":[[null,null,"third"],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-1.03","tone":"third"}]},{"caption":{"en":"Cell (2, 1) of A touches only z2 = 0.12 and x1 = 2.50: the slope is -0.31.","hi-Latn":"A ka cell (2, 1) sirf z2 = 0.12 aur x1 = 2.50 ko chhoota hai: slope -0.31 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"second"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"main"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94","-1.31","-1.03"],["-0.31",null,null],[null,null,null]],"tones":[[null,null,null],["third",null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-0.31","tone":"third"}]},{"caption":{"en":"Cell (2, 2) of A touches only z2 = 0.12 and x2 = 3.50: the slope is -0.44.","hi-Latn":"A ka cell (2, 2) sirf z2 = 0.12 aur x2 = 3.50 ko chhoota hai: slope -0.44 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"second"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"main"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94","-1.31","-1.03"],["-0.31","-0.44",null],[null,null,null]],"tones":[[null,null,null],[null,"third",null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-0.44","tone":"third"}]},{"caption":{"en":"Cell (2, 3) of A touches only z2 = 0.12 and x3 = 2.75: the slope is -0.34.","hi-Latn":"A ka cell (2, 3) sirf z2 = 0.12 aur x3 = 2.75 ko chhoota hai: slope -0.34 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"second"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"main"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94","-1.31","-1.03"],["-0.31","-0.44","-0.34"],[null,null,null]],"tones":[[null,null,null],[null,null,"third"],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-0.34","tone":"third"}]},{"caption":{"en":"Cell (3, 1) of A touches only z3 = 0.12 and x1 = 2.50: the slope is -0.31.","hi-Latn":"A ka cell (3, 1) sirf z3 = 0.12 aur x1 = 2.50 ko chhoota hai: slope -0.31 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"second"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"main"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94","-1.31","-1.03"],["-0.31","-0.44","-0.34"],["-0.31",null,null]],"tones":[[null,null,null],[null,null,null],["third",null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-0.31","tone":"third"}]},{"caption":{"en":"Cell (3, 2) of A touches only z3 = 0.12 and x2 = 3.50: the slope is -0.44.","hi-Latn":"A ka cell (3, 2) sirf z3 = 0.12 aur x2 = 3.50 ko chhoota hai: slope -0.44 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"second"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"main"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94","-1.31","-1.03"],["-0.31","-0.44","-0.34"],["-0.31","-0.44",null]],"tones":[[null,null,null],[null,null,null],[null,"third",null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-0.44","tone":"third"}]},{"caption":{"en":"Cell (3, 3) of A touches only z3 = 0.12 and x3 = 2.75: the slope is -0.34.","hi-Latn":"A ka cell (3, 3) sirf z3 = 0.12 aur x3 = 2.75 ko chhoota hai: slope -0.34 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.38","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.12","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 0.12","tone":"second"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"main"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-0.94","-1.31","-1.03"],["-0.31","-0.44","-0.34"],["-0.31","-0.44","-0.34"]],"tones":[[null,null,null],[null,null,null],[null,null,"third"]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"2.500","tone":"main"},{"label":"Slope","value":"-0.34","tone":"third"}]}]},{"frames":[{"caption":{"en":"The heaters give 4, 6 and 2. The leaks turn that into the temperatures 2.50, 3.50, 2.75.","hi-Latn":"Heaters 4, 6 aur 2 dete hain. Leaks use temperatures 2.50, 3.50, 2.75 mein badal dete hain."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"b1 = 4","tone":"main"},{"id":"b1","x":0.1,"y":0.5,"text":"b2 = 6","tone":"main"},{"id":"b2","x":0.1,"y":0.85,"text":"b3 = 2","tone":"main"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"main"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"main"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"main"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"main"}],"edges":[{"from":"b0","to":"A","tone":"main"},{"from":"A","to":"x0","tone":"main"},{"from":"b1","to":"A","tone":"main"},{"from":"A","to":"x1","tone":"main"},{"from":"b2","to":"A","tone":"main"},{"from":"A","to":"x2","tone":"main"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"}]},{"caption":{"en":"Now the other way: we care about all rooms, and each heater gets its worth z = 0.56, 0.69, 1.19.","hi-Latn":"Ab ulti taraf: importance 1, 1, 1, aur har heater ko uski keemat milti hai, z = 0.56, 0.69, 1.19."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"second"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"second"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"second"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"second"},{"id":"x0","x":0.9,"y":0.15,"text":"c1 = 1","tone":"second"},{"id":"x1","x":0.9,"y":0.5,"text":"c2 = 1","tone":"second"},{"id":"x2","x":0.9,"y":0.85,"text":"c3 = 1","tone":"second"}],"edges":[{"from":"A","to":"b0","tone":"second"},{"from":"x0","to":"A","tone":"second"},{"from":"A","to":"b1","tone":"second"},{"from":"x1","to":"A","tone":"second"},{"from":"A","to":"b2","tone":"second"},{"from":"x2","to":"A","tone":"second"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"}]},{"caption":{"en":"Cell (1, 1) of A touches only z1 = 0.56 and x1 = 2.50: the slope is -1.41.","hi-Latn":"A ka cell (1, 1) sirf z1 = 0.56 aur x1 = 2.50 ko chhoota hai: slope -1.41 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"second"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"main"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41",null,null],[null,null,null],[null,null,null]],"tones":[["third",null,null],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-1.41","tone":"third"}]},{"caption":{"en":"Cell (1, 2) of A touches only z1 = 0.56 and x2 = 3.50: the slope is -1.97.","hi-Latn":"A ka cell (1, 2) sirf z1 = 0.56 aur x2 = 3.50 ko chhoota hai: slope -1.97 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"second"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"main"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41","-1.97",null],[null,null,null],[null,null,null]],"tones":[[null,"third",null],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-1.97","tone":"third"}]},{"caption":{"en":"Cell (1, 3) of A touches only z1 = 0.56 and x3 = 2.75: the slope is -1.55.","hi-Latn":"A ka cell (1, 3) sirf z1 = 0.56 aur x3 = 2.75 ko chhoota hai: slope -1.55 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"second"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"main"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41","-1.97","-1.55"],[null,null,null],[null,null,null]],"tones":[[null,null,"third"],[null,null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-1.55","tone":"third"}]},{"caption":{"en":"Cell (2, 1) of A touches only z2 = 0.69 and x1 = 2.50: the slope is -1.72.","hi-Latn":"A ka cell (2, 1) sirf z2 = 0.69 aur x1 = 2.50 ko chhoota hai: slope -1.72 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"second"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"main"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41","-1.97","-1.55"],["-1.72",null,null],[null,null,null]],"tones":[[null,null,null],["third",null,null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-1.72","tone":"third"}]},{"caption":{"en":"Cell (2, 2) of A touches only z2 = 0.69 and x2 = 3.50: the slope is -2.41.","hi-Latn":"A ka cell (2, 2) sirf z2 = 0.69 aur x2 = 3.50 ko chhoota hai: slope -2.41 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"second"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"main"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41","-1.97","-1.55"],["-1.72","-2.41",null],[null,null,null]],"tones":[[null,null,null],[null,"third",null],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-2.41","tone":"third"}]},{"caption":{"en":"Cell (2, 3) of A touches only z2 = 0.69 and x3 = 2.75: the slope is -1.89.","hi-Latn":"A ka cell (2, 3) sirf z2 = 0.69 aur x3 = 2.75 ko chhoota hai: slope -1.89 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"second"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"mute"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"main"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41","-1.97","-1.55"],["-1.72","-2.41","-1.89"],[null,null,null]],"tones":[[null,null,null],[null,null,"third"],[null,null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-1.89","tone":"third"}]},{"caption":{"en":"Cell (3, 1) of A touches only z3 = 1.19 and x1 = 2.50: the slope is -2.97.","hi-Latn":"A ka cell (3, 1) sirf z3 = 1.19 aur x1 = 2.50 ko chhoota hai: slope -2.97 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"second"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"main"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41","-1.97","-1.55"],["-1.72","-2.41","-1.89"],["-2.97",null,null]],"tones":[[null,null,null],[null,null,null],["third",null,null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-2.97","tone":"third"}]},{"caption":{"en":"Cell (3, 2) of A touches only z3 = 1.19 and x2 = 3.50: the slope is -4.16.","hi-Latn":"A ka cell (3, 2) sirf z3 = 1.19 aur x2 = 3.50 ko chhoota hai: slope -4.16 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"second"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"main"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"mute"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41","-1.97","-1.55"],["-1.72","-2.41","-1.89"],["-2.97","-4.16",null]],"tones":[[null,null,null],[null,null,null],[null,"third",null]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-4.16","tone":"third"}]},{"caption":{"en":"Cell (3, 3) of A touches only z3 = 1.19 and x3 = 2.75: the slope is -3.27.","hi-Latn":"A ka cell (3, 3) sirf z3 = 1.19 aur x3 = 2.75 ko chhoota hai: slope -3.27 hai."},"panels":[{"type":"net","nodes":[{"id":"b0","x":0.1,"y":0.15,"text":"z1 = 0.56","tone":"mute"},{"id":"b1","x":0.1,"y":0.5,"text":"z2 = 0.69","tone":"mute"},{"id":"b2","x":0.1,"y":0.85,"text":"z3 = 1.19","tone":"second"},{"id":"A","x":0.5,"y":0.5,"text":"A","tone":"mute"},{"id":"x0","x":0.9,"y":0.15,"text":"x1 = 2.50","tone":"mute"},{"id":"x1","x":0.9,"y":0.5,"text":"x2 = 3.50","tone":"mute"},{"id":"x2","x":0.9,"y":0.85,"text":"x3 = 2.75","tone":"main"}],"edges":[{"from":"b0","to":"A","tone":"mute"},{"from":"A","to":"x0","tone":"mute"},{"from":"b1","to":"A","tone":"mute"},{"from":"A","to":"x1","tone":"mute"},{"from":"b2","to":"A","tone":"mute"},{"from":"A","to":"x2","tone":"mute"}],"title":{"en":"Heaters on the left, rooms on the right","hi-Latn":"Baayein heaters, daayein kamre"}},{"type":"cells","rows":[["-1.41","-1.97","-1.55"],["-1.72","-2.41","-1.89"],["-2.97","-4.16","-3.27"]],"tones":[[null,null,null],[null,null,null],[null,null,"third"]],"rowNames":["z1","z2","z3"],"colNames":["x1","x2","x3"],"title":{"en":"Slope of J for each cell of A","hi-Latn":"A ke har cell ke liye J ka slope"}}],"readouts":[{"label":"J","value":"8.750","tone":"main"},{"label":"Slope","value":"-3.27","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "J is the sum of c · x with A x = b. How do you get its slope for every cell of A with one more solve?",
+    "back": "Solve A-transpose z = c. The slope for b is z, and the slope for cell (i, j) of A is minus z_i times x_j, added over all right sides."
+  },
+  "related": [
+    "ml-push-meets-pull-two-layers",
+    "ml-diagonal-sum-of-big-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsi deewar ne kamre thande kiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n` aur `m`; `n` lines mein `A` ki rows; `m` lines mein `B` ki rows; `m` lines mein `C` ki rows.",
+      "output_format": "Har case ke liye ek line mein $J$, phir `GA` ki `n` rows, phir `GB` ki `m` rows, sab 9 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 180, 1 ≤ m ≤ 500`\n- `the sum of n * n + 2 * n * m over all cases ≤ 60000`\n- `-1000 ≤ A[i][j], B[k][j], C[k][j] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek kamra aur ek din hamesha hota hai.",
+        "floating": "Har number 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai. Tests ki tables A ko 64-bit floats se solve karna safe hai."
+      },
+      "hints": [
+        "Ek kamra aur ek din lo: $J = c b / a$. Iske slopes $c / a$ aur $-c b / a^2$ hain. Kya doosre ko pehle aur $x$ se likh sakte ho?",
+        "Jab $A$ mein $D$ ka badlaav ho aur $b$ wahi rahe, to $A x = b$ kehta hai ki $x$ mein $-A^{-1} D x$ ka badlaav hoga. Isliye $J$ mein $-(c^\\top A^{-1}) D x$ ka badlaav hoga. Row $c^\\top A^{-1}$ $D$ par nirbhar nahi hai.",
+        "Wo row, column $z$ banakar khadi ki jaaye, to $A^\\top z = c$ ko solve karti hai. Ek aur solve har din ke liye use de deta hai. Phir slope ke cell $(i, j)$ ko sirf $z_i$ aur $x_j$ chahiye, dinon par jode hue."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "A ke har cell aur har heater ke liye building ek baar aur solve karke dekho ki temperatures khud kaise hilenge, phir us harkat ko importance se tolo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar A se temperatures solve karo aur ek baar uske transpose se har heater ki importance; har slope in do jawabon ka product hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kamre ka temperature 6 / 2 = 3 hai, isliye J = 15. Thodi zyada garmi har unit par 5 / 2 = 2.5 deti hai. Bada leak har unit par 2.5 * 3 = 7.5 ka nuksaan karta hai."
+            },
+            {
+              "explanation": "Temperatures x = (1, 2) hain aur sirf kamra 1 gina jaata hai, isliye J = 1. Heaters ki keemat 1 aur -0.5 hai. Cell (1, 2) ka slope -(1 * 2) = -2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen heaters, leak table aur teen kamron ka net. Pehle garmi kamron tak jaati hai, phir importance heaters tak wapas aati hai. Uske baad slopes ki teen by teen table in do number sets se ek ek cell karke bharti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "J, c · x ka sum hai jahan A x = b. Sirf ek aur solve se A ke har cell ka slope kaise milta hai?",
+        "back": "A-transpose z = c solve karo. b ka slope z hai, aur A ke cell (i, j) ka slope minus z_i times x_j hai, saare right sides par jodkar."
+      }
+    }
+  }
+}

@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-push-meets-pull-two-layers",
+  "version": 1,
+  "title": "A push from the front, a pull from the back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1660,
+  "tags": {
+    "topics": [
+      "numpy",
+      "jacobian",
+      "matrix-calculus"
+    ],
+    "patterns": [
+      "forward-mode",
+      "reverse-mode"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic Jacobian-vector and vector-Jacobian products of a two-layer function.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Matrix calculus",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `d`, `h` and `m`; then the rows of `W1` (`h` lines), one line with `b`, the rows of `W2` (`m` lines), of `X` (`n` lines), of `V` (`n` lines) and of `U` (`n` lines).",
+  "output_format": "For every row of every case two lines: the `m` numbers of the push, then the `d` numbers of the pull, all with 9 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`, `1 ≤ d, m ≤ 14000`, `1 ≤ h ≤ 100`\n- The sum of `h · (d + m + 1) + n · (2 · d + m)` over all cases is at most `100000`.\n- Every value is from `-100` to `100`, with at most 2 decimals.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 14000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 14000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No size is ever 0.",
+    "floating": "Every number is compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-over-one-plus-exp.py"
+      },
+      "expect": "WA",
+      "why": "Writes the slope as exp(a) / (1 + exp(a)); above about 709 both are infinite and the result is nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-offset.py"
+      },
+      "expect": "WA",
+      "why": "Thinks a constant b cannot matter to a derivative; it moves the point where the slope is taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-slope-on-the-way-back.py"
+      },
+      "expect": "WA",
+      "why": "Uses the slopes on the way forward only and sends u straight through the two transposed matrices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-at-the-output.py"
+      },
+      "expect": "WA",
+      "why": "Takes the slope at the hidden value after the curve and not at the number that went into it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 1\n1.00 2.00\n3.00 0.00\n-5.00 -3.00\n2.00 1.00\n1.00 2.00\n1.00 -1.00\n4.00\n",
+          "expected": "0.500000000\n10.000000000 8.000000000\n",
+          "explanation": "Both entries of a are 0, where the slope is 1/2. The push: `v` becomes (-1, 3), then (-0.5, 1.5), then 2·(-0.5) + 1.5 = 0.5. The pull: 4 becomes (8, 4), then (4, 2), then (10, 8). Check: 4·0.5 = 2 = 10 - 8."
+        },
+        {
+          "input": "1\n2 1 1 2\n10.00\n0.00\n1.00\n3.00\n100.00\n-100.00\n2.00\n2.00\n1.00 1.00\n1.00 1.00\n",
+          "expected": "20.000000000 60.000000000\n40.000000000\n0.000000000 0.000000000\n0.000000000\n",
+          "explanation": "In row 1 a is 1000 and the slope is 1: the hidden number is just passed on. In row 2 a is -1000 and the slope is 0: nothing gets through either way."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2.00\n0.00\n3.00\n0.00\n1.00\n1.00\n",
+          "note": "every size is 1"
+        },
+        {
+          "input": "1\n1 1 1 1\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n",
+          "note": "no push and no pull"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 1\n100.00 100.00\n-100.00 -100.00\n100.00 100.00\n100.00 -100.00\n100.00 100.00\n100.00 50.00\n-100.00\n",
+          "note": "the largest values: a is 20000 and more"
+        },
+        {
+          "input": "1\n2 2 1 2\n0.01 -0.02\n0.01\n50.00\n-40.00\n0.50 0.50\n-0.50 0.10\n90.00 10.00\n-20.00 70.00\n3.00 4.00\n-5.00 60.00\n",
+          "note": "small weights: every slope is near a half"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2\n1.00 2.00\n-1.00 0.50\n0.50 -0.50\n2.00 0.00\n1.00 -3.00\n0.50 1.00\n-1.00 0.20\n1.00 2.00\n3.00 -1.00\n2.00 1.00\n0.00 4.00\n",
+          "note": "all sizes equal: a missing transpose would not crash"
+        },
+        {
+          "input": "1\n1 2 2 2\n1.00 2.00\n3.00 4.00\n2.00 -2.00\n1.00 0.00\n0.00 1.00\n0.00 0.00\n1.00 1.00\n1.00 1.00\n",
+          "note": "x is zero: the slopes come from b alone"
+        },
+        {
+          "input": "1\n1 4 1 3\n1.00 -1.00 2.00 0.50\n0.30\n1.00\n2.00\n-3.00\n0.10 0.20 0.30 0.40\n4.00 3.00 2.00 1.00\n1.00 0.00 2.00\n",
+          "note": "one hidden number between wide ends"
+        },
+        {
+          "input": "1\n1 1 2 1\n50.00\n-50.00\n0.00 0.00\n7.00 9.00\n80.00\n3.00\n5.00\n",
+          "note": "one hidden number fully open, one fully shut"
+        },
+        {
+          "input": "1\n3 1 1 1\n1.00\n-1.00\n4.00\n0.50\n0.50\n0.50\n1.00\n2.00\n-3.00\n-1.00\n0.00\n5.00\n",
+          "note": "the same point three times with different pushes and pulls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          4,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          4,
+          3,
+          4,
+          "big"
+        ],
+        [
+          13,
+          30,
+          3,
+          3,
+          3,
+          3,
+          "square"
+        ],
+        [
+          14,
+          30,
+          4,
+          5,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          1,
+          3,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          3,
+          2,
+          4,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          80,
+          60,
+          100,
+          "full"
+        ],
+        [
+          22,
+          40,
+          12,
+          25,
+          15,
+          25,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1,
+          14000,
+          2,
+          14000,
+          "full"
+        ],
+        [
+          32,
+          1,
+          1,
+          14000,
+          2,
+          13900,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the derivative of $\\log(1 + e^a)$? It always lies between 0 and 1. Write it so that a large positive and a large negative $a$ are both safe.",
+    "Follow the small move `v` through the function, one step at a time: first `W1`, then each hidden number with its own slope, then `W2`. You never need to know $J$.",
+    "$J$ is the product of three matrices. Its transpose is the three transposes in the opposite order, so the pull walks the same road from `u` back to the inputs, with the same slopes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m d h)",
+      "space": "O(m d)",
+      "summary": "For each row write down every entry of J as a sum over the hidden numbers, then multiply J by v and its transpose by u."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n h (d + m))",
+      "space": "O(n (d + h + m))",
+      "summary": "Compute the hidden slopes once; send v through W1, the slopes and W2, and send u through the transposed W2, the same slopes and the transposed W1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A network with two inputs, three hidden numbers and two outputs. First a push v travels from left to right, then a pull u travels from right to left. Both trips end in the same single number.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"x1","kind":"slider","label":{"en":"Input x1","hi-Latn":"Input x1"},"values":["-2","0","2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"At x = (-2.0, 0.5) each hidden number has its own slope: 0.08, 0.27, 0.96.","hi-Latn":"x = (-2.0, 0.5) par har hidden number ka apna slope hai: 0.08, 0.27, 0.96."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.08","tone":"third"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.27","tone":"third"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.96","tone":"third"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The push: input 1 starts to move by 1, input 2 by 0.5.","hi-Latn":"Dhakka: input 1 speed 1 se hilta hai, input 2 speed 0.5 se."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"1.00","tone":"main"},{"id":"x1","x":0.08,"y":0.7,"text":"0.50","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.08","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.27","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.96","tone":"mute"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The move reaches the hidden numbers as 0.50, 1.00, -0.75.","hi-Latn":"Harkat hidden numbers tak 0.50, 1.00, -0.75 bankar pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"1.00","tone":"main"},{"id":"x1","x":0.08,"y":0.7,"text":"0.50","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"0.50","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"1.00","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.75","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"main"},{"from":"x0","to":"h1","tone":"main"},{"from":"x0","to":"h2","tone":"main"},{"from":"x1","to":"h0","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"x1","to":"h2","tone":"main"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"Each one passes on only its slope's part: 0.04, 0.27, -0.72.","hi-Latn":"Har ek sirf apne slope jitna hissa aage deta hai: 0.04, 0.27, -0.72."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"0.04","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"0.27","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.72","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The outputs move by 1.30, -1.69. With u = (2, 1) that makes 0.902.","hi-Latn":"Outputs 1.30, -1.69 se hilte hain. u = (2, 1) ke saath ye 0.902 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"0.04","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"0.27","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.72","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"1.30","tone":"main"},{"id":"y1","x":0.92,"y":0.7,"text":"-1.69","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"main"},{"from":"h0","to":"y1","tone":"main"},{"from":"h1","to":"y0","tone":"main"},{"from":"h1","to":"y1","tone":"main"},{"from":"h2","to":"y0","tone":"main"},{"from":"h2","to":"y1","tone":"main"}]}],"readouts":[{"label":"u . push","value":"0.902","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The pull: we care about 2 times y1 plus 1 times y2.","hi-Latn":"Kheench: humein 2 times y1 plus 1 times y2 se matlab hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.08","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.27","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.96","tone":"mute"},{"id":"y0","x":0.92,"y":0.3,"text":"2.00","tone":"second"},{"id":"y1","x":0.92,"y":0.7,"text":"1.00","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"0.902","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"Going back, the hidden numbers matter by 2.50, 3.00, 0.00.","hi-Latn":"Wapas jaate hue hidden numbers ka asar 2.50, 3.00, 0.00 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"2.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"3.00","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"2.00","tone":"second"},{"id":"y1","x":0.92,"y":0.7,"text":"1.00","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"second"},{"from":"y1","to":"h0","tone":"second"},{"from":"y0","to":"h1","tone":"second"},{"from":"y1","to":"h1","tone":"second"},{"from":"y0","to":"h2","tone":"second"},{"from":"y1","to":"h2","tone":"second"}]}],"readouts":[{"label":"u . push","value":"0.902","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The same slopes shrink them to 0.19, 0.81, 0.00.","hi-Latn":"Wahi slopes unhe 0.19, 0.81, 0.00 bana dete hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"0.19","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.81","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"0.902","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The inputs matter by 0.59, 0.62. With v = (1, 0.5) that makes 0.902, the same number.","hi-Latn":"Inputs ka asar 0.59, 0.62 hai. v = (1, 0.5) ke saath ye 0.902 hai, wahi number."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"0.59","tone":"second"},{"id":"x1","x":0.08,"y":0.7,"text":"0.62","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"0.19","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.81","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"h0","to":"x0","tone":"second"},{"from":"h1","to":"x0","tone":"second"},{"from":"h2","to":"x0","tone":"second"},{"from":"h0","to":"x1","tone":"second"},{"from":"h1","to":"x1","tone":"second"},{"from":"h2","to":"x1","tone":"second"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"0.902","tone":"main"},{"label":"v . pull","value":"0.902","tone":"second"}]}]},{"frames":[{"caption":{"en":"At x = (0.0, 0.5) each hidden number has its own slope: 0.38, 0.50, 0.78.","hi-Latn":"x = (0.0, 0.5) par har hidden number ka apna slope hai: 0.38, 0.50, 0.78."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.38","tone":"third"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.50","tone":"third"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.78","tone":"third"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The push: input 1 starts to move by 1, input 2 by 0.5.","hi-Latn":"Dhakka: input 1 speed 1 se hilta hai, input 2 speed 0.5 se."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"1.00","tone":"main"},{"id":"x1","x":0.08,"y":0.7,"text":"0.50","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.38","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.50","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.78","tone":"mute"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The move reaches the hidden numbers as 0.50, 1.00, -0.75.","hi-Latn":"Harkat hidden numbers tak 0.50, 1.00, -0.75 bankar pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"1.00","tone":"main"},{"id":"x1","x":0.08,"y":0.7,"text":"0.50","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"0.50","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"1.00","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.75","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"main"},{"from":"x0","to":"h1","tone":"main"},{"from":"x0","to":"h2","tone":"main"},{"from":"x1","to":"h0","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"x1","to":"h2","tone":"main"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"Each one passes on only its slope's part: 0.19, 0.50, -0.58.","hi-Latn":"Har ek sirf apne slope jitna hissa aage deta hai: 0.19, 0.50, -0.58."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"0.19","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"0.50","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.58","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The outputs move by 1.77, -1.57. With u = (2, 1) that makes 1.972.","hi-Latn":"Outputs 1.77, -1.57 se hilte hain. u = (2, 1) ke saath ye 1.972 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"0.19","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"0.50","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.58","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"1.77","tone":"main"},{"id":"y1","x":0.92,"y":0.7,"text":"-1.57","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"main"},{"from":"h0","to":"y1","tone":"main"},{"from":"h1","to":"y0","tone":"main"},{"from":"h1","to":"y1","tone":"main"},{"from":"h2","to":"y0","tone":"main"},{"from":"h2","to":"y1","tone":"main"}]}],"readouts":[{"label":"u . push","value":"1.972","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The pull: we care about 2 times y1 plus 1 times y2.","hi-Latn":"Kheench: humein 2 times y1 plus 1 times y2 se matlab hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.38","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.50","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.78","tone":"mute"},{"id":"y0","x":0.92,"y":0.3,"text":"2.00","tone":"second"},{"id":"y1","x":0.92,"y":0.7,"text":"1.00","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"1.972","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"Going back, the hidden numbers matter by 2.50, 3.00, 0.00.","hi-Latn":"Wapas jaate hue hidden numbers ka asar 2.50, 3.00, 0.00 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"2.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"3.00","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"2.00","tone":"second"},{"id":"y1","x":0.92,"y":0.7,"text":"1.00","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"second"},{"from":"y1","to":"h0","tone":"second"},{"from":"y0","to":"h1","tone":"second"},{"from":"y1","to":"h1","tone":"second"},{"from":"y0","to":"h2","tone":"second"},{"from":"y1","to":"h2","tone":"second"}]}],"readouts":[{"label":"u . push","value":"1.972","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The same slopes shrink them to 0.94, 1.50, 0.00.","hi-Latn":"Wahi slopes unhe 0.94, 1.50, 0.00 bana dete hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"0.94","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"1.50","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"1.972","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The inputs matter by 1.69, 0.56. With v = (1, 0.5) that makes 1.972, the same number.","hi-Latn":"Inputs ka asar 1.69, 0.56 hai. v = (1, 0.5) ke saath ye 1.972 hai, wahi number."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"1.69","tone":"second"},{"id":"x1","x":0.08,"y":0.7,"text":"0.56","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"0.94","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"1.50","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"h0","to":"x0","tone":"second"},{"from":"h1","to":"x0","tone":"second"},{"from":"h2","to":"x0","tone":"second"},{"from":"h0","to":"x1","tone":"second"},{"from":"h1","to":"x1","tone":"second"},{"from":"h2","to":"x1","tone":"second"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"1.972","tone":"main"},{"label":"v . pull","value":"1.972","tone":"second"}]}]},{"frames":[{"caption":{"en":"At x = (2.0, 0.5) each hidden number has its own slope: 0.82, 0.73, 0.32.","hi-Latn":"x = (2.0, 0.5) par har hidden number ka apna slope hai: 0.82, 0.73, 0.32."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.82","tone":"third"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.73","tone":"third"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.32","tone":"third"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The push: input 1 starts to move by 1, input 2 by 0.5.","hi-Latn":"Dhakka: input 1 speed 1 se hilta hai, input 2 speed 0.5 se."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"1.00","tone":"main"},{"id":"x1","x":0.08,"y":0.7,"text":"0.50","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.82","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.73","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.32","tone":"mute"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The move reaches the hidden numbers as 0.50, 1.00, -0.75.","hi-Latn":"Harkat hidden numbers tak 0.50, 1.00, -0.75 bankar pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"1.00","tone":"main"},{"id":"x1","x":0.08,"y":0.7,"text":"0.50","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"0.50","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"1.00","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.75","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"main"},{"from":"x0","to":"h1","tone":"main"},{"from":"x0","to":"h2","tone":"main"},{"from":"x1","to":"h0","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"x1","to":"h2","tone":"main"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"Each one passes on only its slope's part: 0.41, 0.73, -0.24.","hi-Latn":"Har ek sirf apne slope jitna hissa aage deta hai: 0.41, 0.73, -0.24."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"0.41","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"0.73","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.24","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"mute"},{"from":"h0","to":"y1","tone":"mute"},{"from":"h1","to":"y0","tone":"mute"},{"from":"h1","to":"y1","tone":"mute"},{"from":"h2","to":"y0","tone":"mute"},{"from":"h2","to":"y1","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"?","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The outputs move by 2.11, -1.01. With u = (2, 1) that makes 3.215.","hi-Latn":"Outputs 2.11, -1.01 se hilte hain. u = (2, 1) ke saath ye 3.215 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"0.41","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"0.73","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.24","tone":"main"},{"id":"y0","x":0.92,"y":0.3,"text":"2.11","tone":"main"},{"id":"y1","x":0.92,"y":0.7,"text":"-1.01","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"y0","tone":"main"},{"from":"h0","to":"y1","tone":"main"},{"from":"h1","to":"y0","tone":"main"},{"from":"h1","to":"y1","tone":"main"},{"from":"h2","to":"y0","tone":"main"},{"from":"h2","to":"y1","tone":"main"}]}],"readouts":[{"label":"u . push","value":"3.215","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The pull: we care about 2 times y1 plus 1 times y2.","hi-Latn":"Kheench: humein 2 times y1 plus 1 times y2 se matlab hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.82","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"slope 0.73","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"slope 0.32","tone":"mute"},{"id":"y0","x":0.92,"y":0.3,"text":"2.00","tone":"second"},{"id":"y1","x":0.92,"y":0.7,"text":"1.00","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"3.215","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"Going back, the hidden numbers matter by 2.50, 3.00, 0.00.","hi-Latn":"Wapas jaate hue hidden numbers ka asar 2.50, 3.00, 0.00 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"2.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"3.00","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"2.00","tone":"second"},{"id":"y1","x":0.92,"y":0.7,"text":"1.00","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"second"},{"from":"y1","to":"h0","tone":"second"},{"from":"y0","to":"h1","tone":"second"},{"from":"y1","to":"h1","tone":"second"},{"from":"y0","to":"h2","tone":"second"},{"from":"y1","to":"h2","tone":"second"}]}],"readouts":[{"label":"u . push","value":"3.215","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The same slopes shrink them to 2.04, 2.19, 0.00.","hi-Latn":"Wahi slopes unhe 2.04, 2.19, 0.00 bana dete hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"x1","tone":"mute"},{"id":"x1","x":0.08,"y":0.7,"text":"x2","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"2.04","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"2.19","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"3.215","tone":"main"},{"label":"v . pull","value":"?","tone":"second"}]},{"caption":{"en":"The inputs matter by 3.14, 0.15. With v = (1, 0.5) that makes 3.215, the same number.","hi-Latn":"Inputs ka asar 3.14, 0.15 hai. v = (1, 0.5) ke saath ye 3.215 hai, wahi number."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.3,"text":"3.14","tone":"second"},{"id":"x1","x":0.08,"y":0.7,"text":"0.15","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"2.04","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"2.19","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"second"},{"id":"y0","x":0.92,"y":0.3,"text":"y1","tone":"mute"},{"id":"y1","x":0.92,"y":0.7,"text":"y2","tone":"mute"}],"edges":[{"from":"h0","to":"x0","tone":"second"},{"from":"h1","to":"x0","tone":"second"},{"from":"h2","to":"x0","tone":"second"},{"from":"h0","to":"x1","tone":"second"},{"from":"h1","to":"x1","tone":"second"},{"from":"h2","to":"x1","tone":"second"},{"from":"y0","to":"h0","tone":"mute"},{"from":"y1","to":"h0","tone":"mute"},{"from":"y0","to":"h1","tone":"mute"},{"from":"y1","to":"h1","tone":"mute"},{"from":"y0","to":"h2","tone":"mute"},{"from":"y1","to":"h2","tone":"mute"}]}],"readouts":[{"label":"u . push","value":"3.215","tone":"main"},{"label":"v . pull","value":"3.215","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "For $y = W_2 \\phi(W_1 x + b)$, how do you get $Jv$ and $J^\\top u$ without J?",
+    "back": "With the hidden slopes $s = \\phi'(a)$: $Jv = W_2(s \\odot W_1 v)$ and $J^\\top u = W_1^\\top(s \\odot W_2^\\top u)$. Test: $u \\cdot Jv = v \\cdot J^\\top u$."
+  },
+  "related": [
+    "ml-nudge-scores-shares-move",
+    "ml-shared-load-bill-slope"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aage se dhakka, peeche se kheench",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`, `d`, `h` aur `m`; phir `W1` ki rows (`h` lines), ek line mein `b`, phir `W2` ki rows (`m` lines), `X` ki (`n` lines), `V` ki (`n` lines) aur `U` ki (`n` lines).",
+      "output_format": "Har case ki har row ke liye do lines: push ke `m` numbers, phir pull ke `d` numbers, sab 9 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`, `1 ≤ d, m ≤ 14000`, `1 ≤ h ≤ 100`\n- Sab cases mein `h · (d + m + 1) + n · (2 · d + m)` ka sum zyada se zyada `100000` hai.\n- Har value `-100` se `100` tak hai, 2 decimals tak.",
+      "statement_rules": {
+        "output_when_empty": "Koi size kabhi 0 nahi hota.",
+        "floating": "Har number 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "$\\log(1 + e^a)$ ka derivative kya hai? Wo hamesha 0 aur 1 ke beech rehta hai. Use aise likho ki bahut bada positive aur bahut bada negative $a$ dono safe hon.",
+        "Chhoti harkat `v` ke peeche function mein ek ek kadam chalo: pehle `W1`, phir har hidden number apne slope ke saath, phir `W2`. $J$ ko jaanne ki zaroorat hi nahi.",
+        "$J$ teen matrices ka product hai. Uska transpose teeno ke transpose hain, ulte order mein, isliye pull wahi raasta `u` se inputs tak wapas chalta hai, unhi slopes ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke liye J ki har entry ko hidden numbers par sum ki tarah likho, phir J ko v se aur uske transpose ko u se multiply karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hidden slopes ek baar nikalo; v ko W1, slopes aur W2 se bhejo, aur u ko W2 ke transpose, unhi slopes aur W1 ke transpose se bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "a ki dono entries 0 hain, jahan slope 1/2 hai. Push: `v` pehle (-1, 3) banta hai, phir (-0.5, 1.5), phir 2·(-0.5) + 1.5 = 0.5. Pull: 4 pehle (8, 4) banta hai, phir (4, 2), phir (10, 8). Check: 4·0.5 = 2 = 10 - 8."
+            },
+            {
+              "explanation": "Row 1 mein a 1000 hai aur slope 1: hidden number seedha aage jaata hai. Row 2 mein a -1000 hai aur slope 0: kisi bhi taraf se kuch paar nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek network jisme do inputs, teen hidden numbers aur do outputs hain. Pehle dhakka v baayein se daayein jaata hai, phir kheench u daayein se baayein. Dono safar ek hi number par khatam hote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "$y = W_2 \\phi(W_1 x + b)$ ke liye J ke bina $Jv$ aur $J^\\top u$ kaise milte hain?",
+        "back": "Hidden slopes $s = \\phi'(a)$ ke saath: $Jv = W_2(s \\odot W_1 v)$ aur $J^\\top u = W_1^\\top(s \\odot W_2^\\top u)$. Test: $u \\cdot Jv = v \\cdot J^\\top u$."
+      }
+    }
+  }
+}

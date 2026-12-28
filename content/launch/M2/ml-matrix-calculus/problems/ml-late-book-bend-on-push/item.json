@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-late-book-bend-on-push",
+  "version": 1,
+  "title": "How the slope turns along one push",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1830,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hessian",
+      "matrix-calculus"
+    ],
+    "patterns": [
+      "hessian-vector-product",
+      "logistic-loss"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic Hessian-vector product of the logistic loss, with repeat counts on the rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Matrix calculus",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d`, `k`, `lam` and `seed`. If `seed` is 0, these lines follow: one with `y`, one with `c`, one with `w`, then the `n` rows of `X`, then the `k` rows of `V`. If `seed` is above 0, nothing follows: the program around your function makes the arrays from `np.random.default_rng(seed)`.",
+  "output_format": "For every case one line with $F(w)$, one line with the slope, then `k` lines with the rows of the third result, all with 9 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 12000, 1 ≤ k ≤ 10`\n- `the sum of n * d over all cases ≤ 7200000`\n- `0 ≤ lam ≤ 10`\n- `-100 ≤ X[i][j], V[r][j] ≤ 100, -50 ≤ w[j] ≤ 50`\n- `0 ≤ c[i] ≤ 1000, whole numbers, sum of c ≥ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 12000,
+      "note": "n * d is at most 7200000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 12000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one record with a count above 0.",
+    "floating": "Every number is compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-labels-taken-as-zero-one.py"
+      },
+      "expect": "WA",
+      "why": "Uses the slope p - y, which is right for labels 0 and 1 but not for -1 and 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-log-of-one-plus-exp.py"
+      },
+      "expect": "WA",
+      "why": "Works out e to the power -m directly, which overflows to infinity for a record that is far on the wrong side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-label-stays-in-the-bend.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one label in the second slope, although it appears twice and its square is 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-over-the-records.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of records and not by the sum of the counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-penalty-missing-in-the-bend.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the slope of the penalty also changes when the weights move."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 0.5 0\n1\n1\n0 0\n1 2\n1 0\n",
+          "expected": "0.693147181\n-0.500000000 -1.000000000\n0.750000000 0.500000000\n",
+          "explanation": "At w = 0 the record is unsure: p = 0.5, so p(1-p) = 0.25. The push (1, 0) moves its score by 1, which gives 0.25 times (1, 2), and the penalty adds 0.5 times (1, 0)."
+        },
+        {
+          "input": "1\n2 1 2 0 0\n-1 1\n3 1\n0\n2\n-1\n1\n-2\n",
+          "expected": "0.693147181\n0.875000000\n0.812500000\n-1.625000000\n",
+          "explanation": "The counts are 3 and 1, so the bend for a push of 1 is (3 * 4 + 1 * 1) * 0.25 / 4 = 0.8125. A push of -2 gives -2 times as much."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 0\n-1\n2\n0.5\n2\n3\n",
+          "note": "one record, one weight"
+        },
+        {
+          "input": "1\n1 2 1 2 0\n1\n1\n1 -1\n0 0\n1 1\n",
+          "note": "a record of zeros: only the penalty is left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 10 0\n1 -1\n1 1\n50 50\n100 100\n100 100\n1 -1\n",
+          "note": "the largest weights, right and wrong side"
+        },
+        {
+          "input": "1\n3 1 1 0 0\n1 -1 1\n1000 0 1000\n0.1\n1\n100\n-2\n1\n",
+          "note": "the largest counts beside an unused record"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1 0 0\n-1 1\n1 1\n40 -30 20\n50 -20 10\n-30 40 -5\n1 2 3\n",
+          "note": "far on the wrong side: the loss is in the thousands"
+        },
+        {
+          "input": "1\n2 2 2 0 0\n1 -1\n1 2\n50 0\n60 1\n-60 1\n1 0\n0 1\n",
+          "note": "far on the right side: nothing bends, no penalty"
+        },
+        {
+          "input": "1\n2 2 1 0.5 0\n1 1\n1 1\n0.3 -0.2\n1 2\n2 1\n0 0\n",
+          "note": "the zero push"
+        },
+        {
+          "input": "1\n2 2 1 0 0\n1 -1\n2 1\n0.4 0.1\n1 2\n1 2\n3 -1\n",
+          "note": "both labels on the same record"
+        },
+        {
+          "input": "1\n3 2 4 0.1 0\n-1 -1 1\n1 0 4\n0.2 0.5\n1 2\n50 50\n-1 0.5\n1 0\n0 1\n1 1\n-2 3\n",
+          "note": "more directions than weights, and an unused record"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          2,
+          "far"
+        ],
+        [
+          14,
+          30,
+          4,
+          4,
+          4,
+          "far"
+        ],
+        [
+          15,
+          40,
+          8,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          1,
+          5,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          120,
+          10,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2500,
+          2500,
+          3,
+          "seeded"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          600,
+          12000,
+          2,
+          "seeded"
+        ],
+        [
+          32,
+          1,
+          12000,
+          600,
+          5,
+          "seeded"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one record first. Its loss depends on $w$ only through the one number $m = y \\, x \\cdot w$. When $w$ moves along $v$, how fast does $m$ move?",
+    "With $p = 1/(1 + e^{-m})$, the slope of the loss in $m$ is $-(1-p)$, and that slope itself changes at the speed $p(1-p)$. What happens to the label when it appears twice?",
+    "Go right to left: first one number for each record from `X` and `v`, then scale it by $c_i \\, p_i (1-p_i)$, then come back through `X`. No square table appears. For the loss use a log of a sum of exponentials that cannot overflow."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^2 + k d^2)",
+      "space": "O(d^2)",
+      "summary": "Build the whole d by d table of second slopes, one record and one pair of weights at a time, and multiply it by each direction."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d k)",
+      "space": "O(n k + d k)",
+      "summary": "Turn each direction into one number a record, scale it by the record's own bend, and send it back through X; the square table is never built."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Top: a hill-shaped curve that says how strongly a record bends the loss at its score, with six records as dots. Bottom: what each record adds to the bend along the chosen push. The slider makes the weights longer, so the dots slide away from the top of the hill.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"slider","label":{"en":"Size of the weights","hi-Latn":"Weights ka size"},"values":["0","0.25","0.5","0.75","1","1.25","1.5","2","2.5","3"],"start":2},{"id":"push","kind":"choice","label":{"en":"Push on","hi-Latn":"Dhakka kis par"},"values":["weight 1","weight 2"],"start":0}],"marks":[{"type":"line","points":[[-8,0.0003352],[-7.733,0.0004376],[-7.467,0.0005712],[-7.2,0.0007455],[-6.933,0.0009728],[-6.667,0.001269],[-6.4,0.001656],[-6.133,0.00216],[-5.867,0.002816],[-5.6,0.003671],[-5.333,0.004782],[-5.067,0.006225],[-4.8,0.008096],[-4.533,0.01052],[-4.267,0.01364],[-4,0.01766],[-3.733,0.02281],[-3.467,0.02936],[-3.2,0.03763],[-2.933,0.04798],[-2.667,0.06075],[-2.4,0.07625],[-2.133,0.09468],[-1.867,0.116],[-1.6,0.1398],[-1.333,0.1651],[-1.067,0.1905],[-0.8,0.2139],[-0.5333,0.233],[-0.2667,0.2456],[0,0.25],[0.2667,0.2456],[0.5333,0.233],[0.8,0.2139],[1.067,0.1905],[1.333,0.1651],[1.6,0.1398],[1.867,0.116],[2.133,0.09468],[2.4,0.07625],[2.667,0.06075],[2.933,0.04798],[3.2,0.03763],[3.467,0.02936],[3.733,0.02281],[4,0.01766],[4.267,0.01364],[4.533,0.01052],[4.8,0.008096],[5.067,0.006225],[5.333,0.004782],[5.6,0.003671],[5.867,0.002816],[6.133,0.00216],[6.4,0.001656],[6.667,0.001269],[6.933,0.0009728],[7.2,0.0007455],[7.467,0.0005712],[7.733,0.0004376],[8,0.0003352]],"tone":"mute"},{"type":"segments","pairs":[[0,0,0,0.25],[0,0,0,0.25],[0,0,0,0.25],[0,0,0,0.25],[0,0,0,0.25],[0,0,0,0.25]],"tone":"main","dashed":true},{"type":"dots","points":[[0,0.25],[0,0.25],[0,0.25],[0,0.25],[0,0.25],[0,0.25]],"tone":"main","big":true},{"type":"segments","pairs":[[0.575,0,0.575,0.2304],[-0.025,0,-0.025,0.25],[-0.025,0,-0.025,0.25],[-0.575,0,-0.575,0.2304],[0.4,0,0.4,0.2403],[0.35,0,0.35,0.2425]],"tone":"main","dashed":true},{"type":"dots","points":[[0.575,0.2304],[-0.025,0.25],[-0.025,0.25],[-0.575,0.2304],[0.4,0.2403],[0.35,0.2425]],"tone":"main","big":true},{"type":"segments","pairs":[[1.15,0,1.15,0.1827],[-0.05,0,-0.05,0.2498],[-0.05,0,-0.05,0.2498],[-1.15,0,-1.15,0.1827],[0.8,0,0.8,0.2139],[0.7,0,0.7,0.2217]],"tone":"main","dashed":true},{"type":"dots","points":[[1.15,0.1827],[-0.05,0.2498],[-0.05,0.2498],[-1.15,0.1827],[0.8,0.2139],[0.7,0.2217]],"tone":"main","big":true},{"type":"segments","pairs":[[1.725,0,1.725,0.1284],[-0.075,0,-0.075,0.2496],[-0.075,0,-0.075,0.2496],[-1.725,0,-1.725,0.1284],[1.2,0,1.2,0.1779],[1.05,0,1.05,0.192]],"tone":"main","dashed":true},{"type":"dots","points":[[1.725,0.1284],[-0.075,0.2496],[-0.075,0.2496],[-1.725,0.1284],[1.2,0.1779],[1.05,0.192]],"tone":"main","big":true},{"type":"segments","pairs":[[2.3,0,2.3,0.08282],[-0.1,0,-0.1,0.2494],[-0.1,0,-0.1,0.2494],[-2.3,0,-2.3,0.08282],[1.6,0,1.6,0.1398],[1.4,0,1.4,0.1587]],"tone":"main","dashed":true},{"type":"dots","points":[[2.3,0.08282],[-0.1,0.2494],[-0.1,0.2494],[-2.3,0.08282],[1.6,0.1398],[1.4,0.1587]],"tone":"main","big":true},{"type":"segments","pairs":[[2.875,0,2.875,0.05055],[-0.125,0,-0.125,0.249],[-0.125,0,-0.125,0.249],[-2.875,0,-2.875,0.05055],[2,0,2,0.105],[1.75,0,1.75,0.1261]],"tone":"main","dashed":true},{"type":"dots","points":[[2.875,0.05055],[-0.125,0.249],[-0.125,0.249],[-2.875,0.05055],[2,0.105],[1.75,0.1261]],"tone":"main","big":true},{"type":"segments","pairs":[[3.45,0,3.45,0.02982],[-0.15,0,-0.15,0.2486],[-0.15,0,-0.15,0.2486],[-3.45,0,-3.45,0.02982],[2.4,0,2.4,0.07625],[2.1,0,2.1,0.09719]],"tone":"main","dashed":true},{"type":"dots","points":[[3.45,0.02982],[-0.15,0.2486],[-0.15,0.2486],[-3.45,0.02982],[2.4,0.07625],[2.1,0.09719]],"tone":"main","big":true},{"type":"segments","pairs":[[4.6,0,4.6,0.009853],[-0.2,0,-0.2,0.2475],[-0.2,0,-0.2,0.2475],[-4.6,0,-4.6,0.009853],[3.2,0,3.2,0.03763],[2.8,0,2.8,0.05404]],"tone":"main","dashed":true},{"type":"dots","points":[[4.6,0.009853],[-0.2,0.2475],[-0.2,0.2475],[-4.6,0.009853],[3.2,0.03763],[2.8,0.05404]],"tone":"main","big":true},{"type":"segments","pairs":[[5.75,0,5.75,0.003163],[-0.25,0,-0.25,0.2461],[-0.25,0,-0.25,0.2461],[-5.75,0,-5.75,0.003163],[4,0,4,0.01766],[3.5,0,3.5,0.02845]],"tone":"main","dashed":true},{"type":"dots","points":[[5.75,0.003163],[-0.25,0.2461],[-0.25,0.2461],[-5.75,0.003163],[4,0.01766],[3.5,0.02845]],"tone":"main","big":true},{"type":"segments","pairs":[[6.9,0,6.9,0.001006],[-0.3,0,-0.3,0.2445],[-0.3,0,-0.3,0.2445],[-6.9,0,-6.9,0.001006],[4.8,0,4.8,0.008096],[4.2,0,4.2,0.01456]],"tone":"main","dashed":true},{"type":"dots","points":[[6.9,0.001006],[-0.3,0.2445],[-0.3,0.2445],[-6.9,0.001006],[4.8,0.008096],[4.2,0.01456]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Weights times 0: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.429.","hi-Latn":"Weights times 0: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.429."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,1,2],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.1667,0.04167,0.01042,0.1667,0.04167,0.001667],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.429","tone":"second"},{"label":"Largest p(1-p)","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 0: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.365.","hi-Latn":"Weights times 0: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.365."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,1,2],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.01042,0.09375,0.04167,0.01042,0.04167,0.1667],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.365","tone":"second"},{"label":"Largest p(1-p)","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 0.25: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.401.","hi-Latn":"Weights times 0.25: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.401."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,3,4],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.1536,0.04166,0.01042,0.1536,0.04004,0.001617],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.401","tone":"second"},{"label":"Largest p(1-p)","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 0.25: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.356.","hi-Latn":"Weights times 0.25: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.356."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,3,4],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.009601,0.09374,0.04166,0.009601,0.04004,0.1617],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.356","tone":"second"},{"label":"Largest p(1-p)","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 0.5: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.333.","hi-Latn":"Weights times 0.5: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.333."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,5,6],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.1218,0.04164,0.01041,0.1218,0.03565,0.001478],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.333","tone":"second"},{"label":"Largest p(1-p)","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 0.5: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.334.","hi-Latn":"Weights times 0.5: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.334."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,5,6],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.007611,0.09369,0.04164,0.007611,0.03565,0.1478],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.334","tone":"second"},{"label":"Largest p(1-p)","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 0.75: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.254.","hi-Latn":"Weights times 0.75: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.254."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,7,8],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.08557,0.04161,0.0104,0.08557,0.02965,0.00128],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.254","tone":"second"},{"label":"Largest p(1-p)","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 0.75: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.304.","hi-Latn":"Weights times 0.75: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.304."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,7,8],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.005348,0.09362,0.04161,0.005348,0.02965,0.128],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.304","tone":"second"},{"label":"Largest p(1-p)","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 1: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.187.","hi-Latn":"Weights times 1: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.187."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,9,10],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.05521,0.04156,0.01039,0.05521,0.02329,0.001058],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.187","tone":"second"},{"label":"Largest p(1-p)","value":"0.249","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 1: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.271.","hi-Latn":"Weights times 1: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.271."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,9,10],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.003451,0.09352,0.04156,0.003451,0.02329,0.1058],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.271","tone":"second"},{"label":"Largest p(1-p)","value":"0.249","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 1.25: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.138.","hi-Latn":"Weights times 1.25: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.138."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,11,12],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.0337,0.0415,0.01038,0.0337,0.0175,0.0008409],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.138","tone":"second"},{"label":"Largest p(1-p)","value":"0.249","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 1.25: 0 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.241.","hi-Latn":"Weights times 1.25: 6 mein se 0 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.241."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,11,12],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.002106,0.09338,0.0415,0.002106,0.0175,0.08409],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.241","tone":"second"},{"label":"Largest p(1-p)","value":"0.249","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 1.5: 2 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.105.","hi-Latn":"Weights times 1.5: 6 mein se 2 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.105."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,13,14],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.01988,0.04143,0.01036,0.01988,0.01271,0.000648],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.105","tone":"second"},{"label":"Largest p(1-p)","value":"0.249","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 1.5: 2 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.215.","hi-Latn":"Weights times 1.5: 6 mein se 2 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.215."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,13,14],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.001243,0.09322,0.04143,0.001243,0.01271,0.0648],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.215","tone":"second"},{"label":"Largest p(1-p)","value":"0.249","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 2: 3 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.071.","hi-Latn":"Weights times 2: 6 mein se 3 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.071."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,15,16],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.006569,0.04125,0.01031,0.006569,0.006272,0.0003603],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.071","tone":"second"},{"label":"Largest p(1-p)","value":"0.248","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 2: 3 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.177.","hi-Latn":"Weights times 2: 6 mein se 3 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.177."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,15,16],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.0004105,0.09282,0.04125,0.0004105,0.006272,0.03603],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.177","tone":"second"},{"label":"Largest p(1-p)","value":"0.248","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 2.5: 4 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.059.","hi-Latn":"Weights times 2.5: 6 mein se 4 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.059."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,17,18],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.002108,0.04102,0.01026,0.002108,0.002944,0.0001897],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.059","tone":"second"},{"label":"Largest p(1-p)","value":"0.246","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 2.5: 4 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.155.","hi-Latn":"Weights times 2.5: 6 mein se 4 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.155."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,17,18],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.0001318,0.0923,0.04102,0.0001318,0.002944,0.01897],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.155","tone":"second"},{"label":"Largest p(1-p)","value":"0.246","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 3: 4 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.054.","hi-Latn":"Weights times 3: 6 mein se 4 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.054."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,19,20],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.0006705,0.04074,0.01019,0.0006705,0.001349,0.00009704],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.054","tone":"second"},{"label":"Largest p(1-p)","value":"0.244","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights times 3: 4 of 6 records are so sure (p(1-p) under 0.05) that they hardly bend. Sum of the bars: 0.144.","hi-Latn":"Weights times 3: 6 mein se 4 records itne pakke hain (p(1-p) 0.05 se kam) ki mushkil se modte hain. Bars ka sum: 0.144."},"panels":[{"type":"plot","x":[-8,8],"y":[0,0.32],"marks":[0,19,20],"xLabel":"score x . w","yLabel":"p (1 - p)","title":{"en":"How strongly each record bends the loss","hi-Latn":"Har record loss ko kitna modta hai"}},{"type":"bars","names":["r1","r2","r3","r4","r5","r6"],"values":[0.00004191,0.09167,0.04074,0.00004191,0.001349,0.009704],"range":[0,0.18],"tones":["second","second","second","second","second","second"],"title":{"en":"Its part of the bend along the push","hi-Latn":"Dhakke ke saath mod mein uska hissa"}}],"readouts":[{"label":"Bend along the push","value":"0.144","tone":"second"},{"label":"Largest p(1-p)","value":"0.244","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you multiply the Hessian of the logistic loss by a vector without building it?",
+    "back": "Take X times v, scale each record by its share times p(1-p), then come back with X transposed; add lambda times v. The labels -1 and 1 vanish, because they appear squared."
+  },
+  "related": [
+    "ml-push-meets-pull-two-layers",
+    "ml-shared-load-bill-slope"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dhakke par slope kaise mudta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n`, `d`, `k`, `lam` aur `seed` hain. Agar `seed` 0 hai to ye lines aati hain: ek mein `y`, ek mein `c`, ek mein `w`, phir `X` ki `n` rows, phir `V` ki `k` rows. Agar `seed` 0 se bada hai to aage kuch nahi aata: function ke aas paas ka program arrays `np.random.default_rng(seed)` se banata hai.",
+      "output_format": "Har case ke liye ek line mein $F(w)$, ek line mein slope, phir `k` lines mein teesre result ki rows, sab 9 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 12000, 1 ≤ k ≤ 10`\n- `the sum of n * d over all cases ≤ 7200000`\n- `0 ≤ lam ≤ 10`\n- `-100 ≤ X[i][j], V[r][j] ≤ 100, -50 ≤ w[j] ≤ 50`\n- `0 ≤ c[i] ≤ 1000, whole numbers, sum of c ≥ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek record ka count hamesha 0 se bada hota hai.",
+        "floating": "Har number 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek record dekho. Uska loss $w$ par sirf ek number $m = y \\, x \\cdot w$ ke through nirbhar hai. Jab $w$ disha $v$ mein hilta hai, to $m$ kitni tezi se hilta hai?",
+        "$p = 1/(1 + e^{-m})$ ke saath, $m$ mein loss ka slope $-(1-p)$ hai, aur wo slope khud $p(1-p)$ ki speed se badalta hai. Label jab do baar aata hai to uska kya hota hai?",
+        "Daayein se baayein chalo: pehle `X` aur `v` se har record ka ek number, phir use $c_i \\, p_i (1-p_i)$ se scale karo, phir `X` se wapas aao. Koi square table nahi banti. Loss ke liye exponentials ke sum ka aisa log lo jo overflow na kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Doosre slopes ki poori d by d table banao, ek record aur weights ke ek pair ko ek baar mein lekar, phir use har disha se multiply karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har disha ko har record ke ek number mein badlo, use record ke apne mod se scale karo, aur X se wapas bhejo; square table kabhi nahi banti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "w = 0 par record ko kuch pakka nahi: p = 0.5, isliye p(1-p) = 0.25. Dhakka (1, 0) uska score 1 se hilata hai, jo 0.25 times (1, 2) deta hai, aur penalty 0.5 times (1, 0) jodti hai."
+            },
+            {
+              "explanation": "Counts 3 aur 1 hain, isliye 1 ke dhakke par mod (3 * 4 + 1 * 1) * 0.25 / 4 = 0.8125 hai. -2 ka dhakka uska -2 guna deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar: pahaadi jaisa curve jo batata hai ki apne score par record loss ko kitna modta hai, aur chhah records dots ke roop mein. Neeche: chune hue dhakke par har record mod mein kitna jodta hai. Slider weights ko lamba karta hai, to dots pahaadi ki choti se door khisakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Logistic loss ke Hessian ko banaye bina vector se kaise multiply karte hain?",
+        "back": "X times v lo, har record ko uske share times p(1-p) se scale karo, phir X transpose se wapas aao; lambda times v jodo. Labels -1 aur 1 gayab ho jaate hain, kyunki wo square mein aate hain."
+      }
+    }
+  }
+}

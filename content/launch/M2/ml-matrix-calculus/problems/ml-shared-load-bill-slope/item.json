@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shared-load-bill-slope",
+  "version": 1,
+  "title": "The bill when machines disturb each other",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1320,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quadratic-form",
+      "matrix-calculus"
+    ],
+    "patterns": [
+      "quadratic-form-gradient",
+      "batch-einsum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic value and gradient of a quadratic form whose matrix is not symmetric.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Matrix calculus",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n` and `d`; then `d` lines with the rows of `A`; then one line with the `d` values of `b`; then `n` lines with the rows of `X`.",
+  "output_format": "For every day of every case one line: the bill, then the `d` slopes, all with 6 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 200`\n- The sum of `d · (n + d)` over all cases is at most `100000`.\n- Every value of `A`, `b` and `X` is from `-100` to `100`, with at most 2 decimals.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day and one machine.",
+    "floating": "Every number is compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-doubles-the-row-product.py"
+      },
+      "expect": "WA",
+      "why": "Uses twice A times x, the rule for a symmetric matrix, so the column part is replaced by a second row part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-x-once.py"
+      },
+      "expect": "WA",
+      "why": "Treats one of the two x as a constant and keeps only the row product."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-diagonal.py"
+      },
+      "expect": "WA",
+      "why": "Squares each entry with its own price only and forgets the pairs of two different machines in the bill."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n1.00 4.00\n0.00 2.00\n1.00 -1.00\n1.00 2.00\n3.00 0.00\n",
+          "expected": "16.000000 11.000000 11.000000\n12.000000 7.000000 11.000000\n",
+          "explanation": "Day 1: 1 + 8 + 0 + 8 = 17 from the pairs and 1 - 2 = -1 from `b`, so 16. The slope of machine 1 is 2·1·1 + (4 + 0)·2 + 1 = 11. Day 2 has only machine 1 running, yet machine 2 has the slope 11: starting it would meet machine 1."
+        },
+        {
+          "input": "2\n1 1\n3.00\n0.50\n-2.00\n1 3\n0.00 1.00 0.00\n0.00 0.00 2.00\n5.00 0.00 0.00\n0.00 0.00 0.00\n1.00 1.00 2.00\n",
+          "expected": "11.000000 -11.500000\n15.000000 11.000000 5.000000 7.000000\n",
+          "explanation": "With one machine it is school maths: 3·4 - 1 = 11 and 6·(-2) + 0.5 = -11.5. In case 2 the pairs give 1 + 4 + 10 = 15, and machine 1 has the slope 1·1 + 5·2 = 11."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7.00\n-3.00\n0.00\n",
+          "note": "one day at zero: the bill is 0 and the slope is b"
+        },
+        {
+          "input": "1\n1 1\n-2.50\n1.50\n4.00\n",
+          "note": "one machine, one day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n100.00 -100.00\n100.00 100.00\n-100.00 100.00\n100.00 -100.00\n-100.00 -100.00\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "1\n2 3\n0.01 0.02 -0.01\n0.03 -0.01 0.02\n0.00 0.05 0.01\n0.01 -0.02 0.03\n0.01 0.02 0.03\n-0.03 0.01 0.02\n",
+          "note": "the smallest steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n1.00 2.00 3.00\n0.00 4.00 -1.00\n5.00 1.00 0.00\n1.00 0.00 -2.00\n1.00 2.00 3.00\n-1.00 0.00 2.00\n4.00 -2.00 1.00\n",
+          "note": "as many days as machines: a wrong axis would not crash"
+        },
+        {
+          "input": "1\n2 2\n0.00 6.00\n-6.00 0.00\n2.00 3.00\n5.00 7.00\n-4.00 9.00\n",
+          "note": "the two effects cancel: the pairs add nothing to the bill or the slope"
+        },
+        {
+          "input": "1\n2 3\n0.00 0.00 9.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n2.00 5.00 0.00\n1.00 1.00 1.00\n",
+          "note": "only one direction of the effect has a price"
+        },
+        {
+          "input": "1\n2 2\n2.00 3.00\n3.00 -1.00\n0.00 0.00\n1.50 2.50\n-2.00 4.00\n",
+          "note": "a symmetric table"
+        },
+        {
+          "input": "1\n3 2\n1.00 -2.00\n4.00 3.00\n0.50 0.50\n2.00 1.00\n2.00 1.00\n2.00 1.00\n",
+          "note": "the same day three times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          5,
+          "upper"
+        ],
+        [
+          13,
+          30,
+          5,
+          4,
+          "skew"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          "big"
+        ],
+        [
+          15,
+          40,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          1,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          280,
+          200,
+          "full"
+        ],
+        [
+          22,
+          40,
+          40,
+          30,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          2,
+          "long"
+        ],
+        [
+          32,
+          1,
+          280,
+          200,
+          "upper"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two machines and write the double sum out as four terms. In which of them does the first machine appear?",
+    "The number $x_k$ sits in the sum twice: once in the place of $i$, along row $k$ of `A`, and once in the place of $j$, down column $k$.",
+    "So the slope needs the row product and the column product, plus `b`. For the bills, multiply `X` times `A` place by place with `X` and add along each row; no table of day against day is needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^3)",
+      "space": "O(d)",
+      "summary": "Add the double sum with loops. For a slope, move one entry up by 1 and down by 1 and halve the difference, which is exact when no power is above two."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d^2)",
+      "space": "O(n d)",
+      "summary": "The slope of a day is the matrix plus its transpose, times the day, plus b; the bills are the row sums of X times A multiplied place by place with X."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A closed curve of days that all have the same bill. A point walks round it. The solid arrow is the true uphill direction, measured by small steps; the dashed arrow is twice A times x. The control makes A less symmetric.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gap","kind":"choice","label":{"en":"A12 minus A21","hi-Latn":"A12 minus A21"},"values":["0","0.6","1.4"],"start":1}],"marks":[{"type":"line","points":[[1,0],[0.9396,0.09875],[0.8831,0.1877],[0.8295,0.2695],[0.7777,0.3463],[0.7269,0.4196],[0.676,0.4911],[0.6242,0.562],[0.5705,0.6336],[0.5138,0.7072],[0.4528,0.7842],[0.3857,0.8663],[0.3104,0.9554],[0.224,1.054],[0.1224,1.165],[3.657e-16,1.291],[-0.1509,1.436],[-0.3403,1.601],[-0.5783,1.78],[-0.8666,1.946],[-1.177,2.039],[-1.436,1.976],[-1.567,1.74],[-1.57,1.413],[-1.499,1.089],[-1.404,0.8107],[-1.308,0.5823],[-1.219,0.3959],[-1.138,0.2419],[-1.066,0.112],[-1,5.666e-16],[-0.9396,-0.09875],[-0.8831,-0.1877],[-0.8295,-0.2695],[-0.7777,-0.3463],[-0.7269,-0.4196],[-0.676,-0.4911],[-0.6242,-0.562],[-0.5705,-0.6336],[-0.5138,-0.7072],[-0.4528,-0.7842],[-0.3857,-0.8663],[-0.3104,-0.9554],[-0.224,-1.054],[-0.1224,-1.165],[-2.372e-16,-1.291],[0.1509,-1.436],[0.3403,-1.601],[0.5783,-1.78],[0.8666,-1.946],[1.177,-2.039],[1.436,-1.976],[1.567,-1.74],[1.57,-1.413],[1.499,-1.089],[1.404,-0.8107],[1.308,-0.5823],[1.219,-0.3959],[1.138,-0.2419],[1.066,-0.112],[1,-1.133e-15]],"tone":"mute"},{"type":"arrows","pairs":[[0.8881,0.18,1.785,0.7568]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[0.8881,0.18,1.785,0.7568]],"tone":"main"},{"type":"dots","points":[[0.8881,0.18]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.6289,0.5556,1.495,1.195]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[0.6289,0.5556,1.495,1.195]],"tone":"main"},{"type":"dots","points":[[0.6289,0.5556]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.3176,0.947,1.115,1.63]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[0.3176,0.947,1.115,1.63]],"tone":"main"},{"type":"dots","points":[[0.3176,0.947]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.3214,1.585,0.2455,2.268]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[-0.3214,1.585,0.2455,2.268]],"tone":"main"},{"type":"dots","points":[[-0.3214,1.585]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.561,1.767,-2.012,1.878]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[-1.561,1.767,-2.012,1.878]],"tone":"main"},{"type":"dots","points":[[-1.561,1.767]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.226,0.4113,-2.108,-0.02882]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[-1.226,0.4113,-2.108,-0.02882]],"tone":"main"},{"type":"dots","points":[[-1.226,0.4113]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.8881,-0.18,-1.785,-0.7568]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[-0.8881,-0.18,-1.785,-0.7568]],"tone":"main"},{"type":"dots","points":[[-0.8881,-0.18]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.6289,-0.5556,-1.495,-1.195]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[-0.6289,-0.5556,-1.495,-1.195]],"tone":"main"},{"type":"dots","points":[[-0.6289,-0.5556]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.3176,-0.947,-1.115,-1.63]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[-0.3176,-0.947,-1.115,-1.63]],"tone":"main"},{"type":"dots","points":[[-0.3176,-0.947]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.3214,-1.585,-0.2455,-2.268]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[0.3214,-1.585,-0.2455,-2.268]],"tone":"main"},{"type":"dots","points":[[0.3214,-1.585]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.561,-1.767,2.012,-1.878]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[1.561,-1.767,2.012,-1.878]],"tone":"main"},{"type":"dots","points":[[1.561,-1.767]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.226,-0.4113,2.108,0.02882]],"tone":"good","dashed":true},{"type":"arrows","pairs":[[1.226,-0.4113,2.108,0.02882]],"tone":"main"},{"type":"dots","points":[[1.226,-0.4113]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.8881,0.18,1.833,0.517]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.6289,0.5556,1.645,1.025]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.3176,0.947,1.371,1.544]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.3214,1.585,0.6736,2.355]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.561,1.767,-1.535,2.299]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.226,0.4113,-1.997,0.3023]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.8881,-0.18,-1.833,-0.517]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.6289,-0.5556,-1.645,-1.025]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.3176,-0.947,-1.371,-1.544]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.3214,-1.585,-0.6736,-2.355]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.561,-1.767,1.535,-2.299]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.226,-0.4113,1.997,-0.3023]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.8881,0.18,1.898,0.1973]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.6289,0.5556,1.845,0.799]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.3176,0.947,1.712,1.43]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.3214,1.585,1.244,2.47]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.561,1.767,-0.8985,2.861]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.226,0.4113,-1.849,0.7437]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.8881,-0.18,-1.898,-0.1973]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.6289,-0.5556,-1.845,-0.799]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.3176,-0.947,-1.712,-1.43]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.3214,-1.585,-1.244,-2.47]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.561,-1.767,0.8985,-2.861]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.226,-0.4113,1.849,-0.7437]],"tone":"bad","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Day (0.89, 0.18). A is symmetric, so both arrows agree: (1.99, 1.28).","hi-Latn":"Din (0.89, 0.18). A symmetric hai, isliye dono arrows ek hain: (1.99, 1.28)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,1,2,3],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (0.63, 0.56). A is symmetric, so both arrows agree: (1.92, 1.42).","hi-Latn":"Din (0.63, 0.56). A symmetric hai, isliye dono arrows ek hain: (1.92, 1.42)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,4,5,6],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (0.32, 0.95). A is symmetric, so both arrows agree: (1.77, 1.52).","hi-Latn":"Din (0.32, 0.95). A symmetric hai, isliye dono arrows ek hain: (1.77, 1.52)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,7,8,9],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (-0.32, 1.59). A is symmetric, so both arrows agree: (1.26, 1.52).","hi-Latn":"Din (-0.32, 1.59). A symmetric hai, isliye dono arrows ek hain: (1.26, 1.52)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,10,11,12],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (-1.56, 1.77). A is symmetric, so both arrows agree: (-1.00, 0.25).","hi-Latn":"Din (-1.56, 1.77). A symmetric hai, isliye dono arrows ek hain: (-1.00, 0.25)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,13,14,15],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (-1.23, 0.41). A is symmetric, so both arrows agree: (-1.96, -0.98).","hi-Latn":"Din (-1.23, 0.41). A symmetric hai, isliye dono arrows ek hain: (-1.96, -0.98)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,16,17,18],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (-0.89, -0.18). A is symmetric, so both arrows agree: (-1.99, -1.28).","hi-Latn":"Din (-0.89, -0.18). A symmetric hai, isliye dono arrows ek hain: (-1.99, -1.28)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,19,20,21],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (-0.63, -0.56). A is symmetric, so both arrows agree: (-1.92, -1.42).","hi-Latn":"Din (-0.63, -0.56). A symmetric hai, isliye dono arrows ek hain: (-1.92, -1.42)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,22,23,24],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (-0.32, -0.95). A is symmetric, so both arrows agree: (-1.77, -1.52).","hi-Latn":"Din (-0.32, -0.95). A symmetric hai, isliye dono arrows ek hain: (-1.77, -1.52)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,25,26,27],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (0.32, -1.59). A is symmetric, so both arrows agree: (-1.26, -1.52).","hi-Latn":"Din (0.32, -1.59). A symmetric hai, isliye dono arrows ek hain: (-1.26, -1.52)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,28,29,30],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (1.56, -1.77). A is symmetric, so both arrows agree: (1.00, -0.25).","hi-Latn":"Din (1.56, -1.77). A symmetric hai, isliye dono arrows ek hain: (1.00, -0.25)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,31,32,33],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]},{"caption":{"en":"Day (1.23, -0.41). A is symmetric, so both arrows agree: (1.96, 0.98).","hi-Latn":"Din (1.23, -0.41). A symmetric hai, isliye dono arrows ek hain: (1.96, 0.98)."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,34,35,36],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.60","tone":"second"},{"label":"A21","value":"0.60","tone":"second"},{"label":"Angle between arrows","value":"0 deg","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day (0.89, 0.18). The real slope is (1.99, 1.28). The dashed one, (2.10, 0.75), is 13 degrees off.","hi-Latn":"Din (0.89, 0.18). Asli slope (1.99, 1.28) hai. Dashed wala, (2.10, 0.75), 13 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,37,2,3],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"13 deg","tone":"bad"}]},{"caption":{"en":"Day (0.63, 0.56). The real slope is (1.92, 1.42). The dashed one, (2.26, 1.04), is 12 degrees off.","hi-Latn":"Din (0.63, 0.56). Asli slope (1.92, 1.42) hai. Dashed wala, (2.26, 1.04), 12 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,38,5,6],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"12 deg","tone":"bad"}]},{"caption":{"en":"Day (0.32, 0.95). The real slope is (1.77, 1.52). The dashed one, (2.34, 1.33), is 11 degrees off.","hi-Latn":"Din (0.32, 0.95). Asli slope (1.77, 1.52) hai. Dashed wala, (2.34, 1.33), 11 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,39,8,9],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"11 deg","tone":"bad"}]},{"caption":{"en":"Day (-0.32, 1.59). The real slope is (1.26, 1.52). The dashed one, (2.21, 1.71), is 13 degrees off.","hi-Latn":"Din (-0.32, 1.59). Asli slope (1.26, 1.52) hai. Dashed wala, (2.21, 1.71), 13 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,40,11,12],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"13 deg","tone":"bad"}]},{"caption":{"en":"Day (-1.56, 1.77). The real slope is (-1.00, 0.25). The dashed one, (0.06, 1.18), is 79 degrees off.","hi-Latn":"Din (-1.56, 1.77). Asli slope (-1.00, 0.25) hai. Dashed wala, (0.06, 1.18), 79 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,41,14,15],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"79 deg","tone":"bad"}]},{"caption":{"en":"Day (-1.23, 0.41). The real slope is (-1.96, -0.98). The dashed one, (-1.71, -0.24), is 18 degrees off.","hi-Latn":"Din (-1.23, 0.41). Asli slope (-1.96, -0.98) hai. Dashed wala, (-1.71, -0.24), 18 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,42,17,18],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"18 deg","tone":"bad"}]},{"caption":{"en":"Day (-0.89, -0.18). The real slope is (-1.99, -1.28). The dashed one, (-2.10, -0.75), is 13 degrees off.","hi-Latn":"Din (-0.89, -0.18). Asli slope (-1.99, -1.28) hai. Dashed wala, (-2.10, -0.75), 13 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,43,20,21],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"13 deg","tone":"bad"}]},{"caption":{"en":"Day (-0.63, -0.56). The real slope is (-1.92, -1.42). The dashed one, (-2.26, -1.04), is 12 degrees off.","hi-Latn":"Din (-0.63, -0.56). Asli slope (-1.92, -1.42) hai. Dashed wala, (-2.26, -1.04), 12 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,44,23,24],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"12 deg","tone":"bad"}]},{"caption":{"en":"Day (-0.32, -0.95). The real slope is (-1.77, -1.52). The dashed one, (-2.34, -1.33), is 11 degrees off.","hi-Latn":"Din (-0.32, -0.95). Asli slope (-1.77, -1.52) hai. Dashed wala, (-2.34, -1.33), 11 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,45,26,27],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"11 deg","tone":"bad"}]},{"caption":{"en":"Day (0.32, -1.59). The real slope is (-1.26, -1.52). The dashed one, (-2.21, -1.71), is 13 degrees off.","hi-Latn":"Din (0.32, -1.59). Asli slope (-1.26, -1.52) hai. Dashed wala, (-2.21, -1.71), 13 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,46,29,30],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"13 deg","tone":"bad"}]},{"caption":{"en":"Day (1.56, -1.77). The real slope is (1.00, -0.25). The dashed one, (-0.06, -1.18), is 79 degrees off.","hi-Latn":"Din (1.56, -1.77). Asli slope (1.00, -0.25) hai. Dashed wala, (-0.06, -1.18), 79 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,47,32,33],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"79 deg","tone":"bad"}]},{"caption":{"en":"Day (1.23, -0.41). The real slope is (1.96, 0.98). The dashed one, (1.71, 0.24), is 18 degrees off.","hi-Latn":"Din (1.23, -0.41). Asli slope (1.96, 0.98) hai. Dashed wala, (1.71, 0.24), 18 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,48,35,36],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"0.90","tone":"second"},{"label":"A21","value":"0.30","tone":"second"},{"label":"Angle between arrows","value":"18 deg","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Day (0.89, 0.18). The real slope is (1.99, 1.28). The dashed one, (2.24, 0.04), is 32 degrees off.","hi-Latn":"Din (0.89, 0.18). Asli slope (1.99, 1.28) hai. Dashed wala, (2.24, 0.04), 32 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,49,2,3],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"32 deg","tone":"bad"}]},{"caption":{"en":"Day (0.63, 0.56). The real slope is (1.92, 1.42). The dashed one, (2.70, 0.54), is 25 degrees off.","hi-Latn":"Din (0.63, 0.56). Asli slope (1.92, 1.42) hai. Dashed wala, (2.70, 0.54), 25 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,50,5,6],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"25 deg","tone":"bad"}]},{"caption":{"en":"Day (0.32, 0.95). The real slope is (1.77, 1.52). The dashed one, (3.10, 1.07), is 21 degrees off.","hi-Latn":"Din (0.32, 0.95). Asli slope (1.77, 1.52) hai. Dashed wala, (3.10, 1.07), 21 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,51,8,9],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"21 deg","tone":"bad"}]},{"caption":{"en":"Day (-0.32, 1.59). The real slope is (1.26, 1.52). The dashed one, (3.48, 1.97), is 21 degrees off.","hi-Latn":"Din (-0.32, 1.59). Asli slope (1.26, 1.52) hai. Dashed wala, (3.48, 1.97), 21 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,52,11,12],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"21 deg","tone":"bad"}]},{"caption":{"en":"Day (-1.56, 1.77). The real slope is (-1.00, 0.25). The dashed one, (1.47, 2.43), is 107 degrees off.","hi-Latn":"Din (-1.56, 1.77). Asli slope (-1.00, 0.25) hai. Dashed wala, (1.47, 2.43), 107 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,53,14,15],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"107 deg","tone":"bad"}]},{"caption":{"en":"Day (-1.23, 0.41). The real slope is (-1.96, -0.98). The dashed one, (-1.38, 0.74), is 55 degrees off.","hi-Latn":"Din (-1.23, 0.41). Asli slope (-1.96, -0.98) hai. Dashed wala, (-1.38, 0.74), 55 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,54,17,18],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"55 deg","tone":"bad"}]},{"caption":{"en":"Day (-0.89, -0.18). The real slope is (-1.99, -1.28). The dashed one, (-2.24, -0.04), is 32 degrees off.","hi-Latn":"Din (-0.89, -0.18). Asli slope (-1.99, -1.28) hai. Dashed wala, (-2.24, -0.04), 32 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,55,20,21],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"32 deg","tone":"bad"}]},{"caption":{"en":"Day (-0.63, -0.56). The real slope is (-1.92, -1.42). The dashed one, (-2.70, -0.54), is 25 degrees off.","hi-Latn":"Din (-0.63, -0.56). Asli slope (-1.92, -1.42) hai. Dashed wala, (-2.70, -0.54), 25 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,56,23,24],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"25 deg","tone":"bad"}]},{"caption":{"en":"Day (-0.32, -0.95). The real slope is (-1.77, -1.52). The dashed one, (-3.10, -1.07), is 21 degrees off.","hi-Latn":"Din (-0.32, -0.95). Asli slope (-1.77, -1.52) hai. Dashed wala, (-3.10, -1.07), 21 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,57,26,27],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"21 deg","tone":"bad"}]},{"caption":{"en":"Day (0.32, -1.59). The real slope is (-1.26, -1.52). The dashed one, (-3.48, -1.97), is 21 degrees off.","hi-Latn":"Din (0.32, -1.59). Asli slope (-1.26, -1.52) hai. Dashed wala, (-3.48, -1.97), 21 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,58,29,30],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"21 deg","tone":"bad"}]},{"caption":{"en":"Day (1.56, -1.77). The real slope is (1.00, -0.25). The dashed one, (-1.47, -2.43), is 107 degrees off.","hi-Latn":"Din (1.56, -1.77). Asli slope (1.00, -0.25) hai. Dashed wala, (-1.47, -2.43), 107 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,59,32,33],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"107 deg","tone":"bad"}]},{"caption":{"en":"Day (1.23, -0.41). The real slope is (1.96, 0.98). The dashed one, (1.38, -0.74), is 55 degrees off.","hi-Latn":"Din (1.23, -0.41). Asli slope (1.96, 0.98) hai. Dashed wala, (1.38, -0.74), 55 degree hata hua hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.4,3.4],"marks":[0,60,35,36],"xLabel":"machine 1","yLabel":"machine 2","equal":true,"title":{"en":"All days on the curve have the bill 1.0","hi-Latn":"Curve ke har din ka bill 1.0 hai"}}],"readouts":[{"label":"A12","value":"1.30","tone":"second"},{"label":"A21","value":"-0.10","tone":"second"},{"label":"Angle between arrows","value":"55 deg","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the gradient of $x^\\top A x + b^\\top x$ when `A` is not symmetric?",
+    "back": "$(A + A^\\top) x + b$. Each entry of x sits in the sum twice, once along a row and once down a column. Only for a symmetric `A` is it twice `A` times x."
+  },
+  "related": [
+    "ml-weighted-fare-line-pull",
+    "ml-diagonal-sum-of-big-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill jab machines ek doosre ko chhedti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n` aur `d`; phir `d` lines mein `A` ki rows; phir ek line mein `b` ki `d` values; phir `n` lines mein `X` ki rows.",
+      "output_format": "Har case ke har din ke liye ek line: bill, phir `d` slopes, sab 6 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 200`\n- Sab cases mein `d · (n + d)` ka sum zyada se zyada `100000` hai.\n- `A`, `b` aur `X` ki har value `-100` se `100` tak hai, 2 decimals tak.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din aur ek machine hamesha hoti hai.",
+        "floating": "Har number 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Do machines lo aur double sum ko chaar terms mein khol kar likho. Pehli machine kin terms mein aati hai?",
+        "Number $x_k$ sum mein do baar baitha hai: ek baar $i$ ki jagah, `A` ki row $k$ ke saath, aur ek baar $j$ ki jagah, column $k$ ke saath.",
+        "Isliye slope ko row wala product aur column wala product dono chahiye, aur upar se `b`. Bills ke liye `X` times `A` ko `X` se jagah-jagah multiply karo aur har row mein jodo; din-ke-saamne-din wali table nahi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Double sum ko loops se jodo. Slope ke liye ek entry ko 1 upar aur 1 neeche karo aur farq ka aadha lo; jab koi power do se upar na ho to ye bilkul sahi hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek din ka slope hai matrix plus uska transpose, times wo din, plus b; bills hain X times A ko X se jagah-jagah multiply karke har row ka sum."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1: pairs se 1 + 8 + 0 + 8 = 17 aur `b` se 1 - 2 = -1, isliye 16. Machine 1 ka slope 2·1·1 + (4 + 0)·2 + 1 = 11 hai. Din 2 mein sirf machine 1 chali, phir bhi machine 2 ka slope 11 hai: use chalu karte hi wo machine 1 se takrayegi."
+            },
+            {
+              "explanation": "Ek machine ho to ye school ki maths hai: 3·4 - 1 = 11 aur 6·(-2) + 0.5 = -11.5. Case 2 mein pairs se 1 + 4 + 10 = 15 aata hai, aur machine 1 ka slope 1·1 + 5·2 = 11 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek band curve jiske har din ka bill barabar hai. Ek point uspar chalta hai. Poora arrow asli chadhai ki disha hai, chhote kadam se naapi hui; dashed arrow do guna A times x hai. Control se A kam symmetric hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab `A` symmetric na ho to $x^\\top A x + b^\\top x$ ka gradient kya hai?",
+        "back": "$(A + A^\\top) x + b$. x ki har entry sum mein do baar baithi hai, ek baar row ke saath aur ek baar column ke saath. Sirf symmetric `A` ke liye ye do guna `A` times x hota hai."
+      }
+    }
+  }
+}
