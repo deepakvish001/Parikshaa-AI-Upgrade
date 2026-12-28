@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ten-percent-then-stop",
+  "version": 1,
+  "title": "Ten percent, then stop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1730,
+  "tags": {
+    "topics": [
+      "numpy",
+      "canary",
+      "sequential-test",
+      "likelihood"
+    ],
+    "patterns": [
+      "log-likelihood-ratio",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a sequential test with two lines, used on a release that grows in steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `s` (steps), `n` (looks), `lift`, `a` and `b`; the `s` shares; the `n` totals; the `n` base chances; and `f` followed by the `f` numbers of `bad` in rising order.",
+  "output_format": "For every case one line: verdict, look, step, sent, failed and the score with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 8, 1 ≤ n ≤ 20000, the sum of n ≤ 40000`\n- `1 ≤ share ≤ 100, whole percents, never falling`\n- `0 ≤ total[i] ≤ 100000`\n- `0.0001 ≤ base[i] ≤ 0.2, 1.1 ≤ lift ≤ 4`\n- `0.001 ≤ a, b ≤ 0.3`\n- `0 ≤ f ≤ 50000, the sum of f ≤ 50000, the numbers in bad are different`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "total",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "base",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one look. A look can give the new service no request; the score then stays as it is.",
+    "ties": "A score equal to a line counts as reaching it. No test has a score within 0.000000001 of a line.",
+    "floating": "The score is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-failures-speak.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the failures and forgets that every request that went well speaks for the new service."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-base-for-the-day.py"
+      },
+      "expect": "WA",
+      "why": "Uses the average failure chance for all looks, so a hard evening is blamed on the new service."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lines-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Mixes up the two kinds of error in the lines."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failures-counted-from-the-start.py"
+      },
+      "expect": "WA",
+      "why": "In a new step takes all failures since the start of the release, not only those of the step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-crossing-decides.py"
+      },
+      "expect": "WA",
+      "why": "Reads the whole log first and trusts the last look past a line, though the release was stopped or moved at the first one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4 3 0.05 0.1\n10 50\n1000 1000 100 1000\n0.02 0.02 0.02 0.02\n10 10 60 110 150 190 205 210 222 230 248\n",
+          "expected": "ROLLBACK 3 2 250 10 3.617790\n",
+          "explanation": "In step 1 the new service gets 100 requests a look. After look 1 the score is -1.89, after look 2 it is -2.63, under the low line -2.25: up to 50 percent. Look 3 brings 50 requests with 5 failures: 3.62, over the high line 2.89."
+        },
+        {
+          "input": "2\n1 2 2 0.2 0.2\n100\n10 10\n0.1 0.2\n1 25\n2 2 2 0.2 0.2\n50 100\n10 40\n0.1 0.2\n1 25\n",
+          "expected": "FINISH 2 1 20 0 -4.054651\nWAIT 2 2 25 1 0.000000\n",
+          "explanation": "Case 1 has 20 good requests, and the last step is passed. In case 2 the first look sends 5 and the second 20, with one failure: -3.71 passes step 1 at the very last look, so step 2 waits with score 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 0.3 0.3\n100\n1\n0.1\n1 1\n",
+          "note": "one look, one request that fails"
+        },
+        {
+          "input": "1\n1 1 2 0.05 0.05\n1\n99\n0.05\n0\n",
+          "note": "one look with no request at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 8 4 0.3 0.3\n1 2 3 4 5 50 100 100\n100000 100000 100000 100000 100000 100000 100000 100000\n0.2 0.2 0.2 0.2 0.2 0.2 0.2 0.2\n0\n",
+          "note": "eight steps passed one after the other"
+        },
+        {
+          "input": "1\n2 3 1.1 0.001 0.001\n1 1\n1000 100000 5\n0.0001 0.0001 0.0001\n2 3 900\n",
+          "note": "smallest chances, tight lines, the looks run out"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 3 0.01 0.3\n100\n20 20 20 20\n0.05 0.05 0.05 0.05\n3 5 30 31\n",
+          "note": "two different error limits: the lines are not mirror images"
+        },
+        {
+          "input": "1\n1 4 2 0.1 0.05\n100\n50 50 50 50\n0.01 0.01 0.15 0.15\n14 60 101 107 111 118 124 130 139 147 156 163 171 180 199\n",
+          "note": "the evening is harder for both services"
+        },
+        {
+          "input": "1\n2 6 2 0.05 0.05\n10 40\n500 500 500 500 500 500\n0.05 0.05 0.05 0.05 0.05 0.05\n22 12 77 130 160 171 180 188 195 201 207 214 220 226 233 239 246 254 261 270 280 290 299\n",
+          "note": "a clean first step, then the failures come in the second"
+        },
+        {
+          "input": "1\n1 5 3 0.2 0.2\n100\n10 10 100 100 100\n0.05 0.05 0.05 0.05 0.05\n3 1 4 9\n",
+          "note": "over the high line early, back under it later: the first look decides"
+        },
+        {
+          "input": "1\n2 3 2 0.2 0.1\n25 75\n9 7 11\n0.1 0.2 0.1\n4 2 500 501 100000\n",
+          "note": "failures listed far past the last request"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          12,
+          200,
+          "same"
+        ],
+        [
+          12,
+          40,
+          3,
+          12,
+          200,
+          "broken"
+        ],
+        [
+          13,
+          40,
+          3,
+          20,
+          150,
+          "between"
+        ],
+        [
+          14,
+          40,
+          5,
+          30,
+          60,
+          "same"
+        ],
+        [
+          15,
+          40,
+          4,
+          30,
+          60,
+          "between"
+        ],
+        [
+          16,
+          40,
+          2,
+          40,
+          40,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          8,
+          20000,
+          60,
+          "full"
+        ],
+        [
+          22,
+          2,
+          4,
+          20000,
+          60,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5,
+          200,
+          300,
+          "between"
+        ],
+        [
+          32,
+          60,
+          8,
+          300,
+          300,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one request. If it fails, by what factor does \"broken\" explain it better than \"fine\"? And if it does not fail?",
+    "A failure adds the log of `lift`. A request that went well takes off a little, and how much depends on `base` at that look.",
+    "Keep two running numbers for the whole release (sent, failed) and one for the step (score). How many of `bad` are at most `sent`? A sorted search tells you."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(requests)",
+      "space": "O(f)",
+      "summary": "Play every single request of the new service, one after the other, and move the score each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + s · n + n log f)",
+      "space": "O(n + f)",
+      "summary": "For each step work out the score after every look in one go with running sums, find the first look past a line, and start the next step from there."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A score walks between two lines, one look at a time. Below, the share of requests sent to the new service climbs a step each time the lower line is reached, or drops to zero when the upper line is reached.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"service","kind":"choice","label":{"en":"The new service is","hi-Latn":"Nayi service"},"values":["fine","broken","breaks later"],"start":2}],"marks":[{"type":"segments","pairs":[[0,2.89,14,2.89]],"tone":"bad"},{"type":"segments","pairs":[[0,-2.251,14,-2.251]],"tone":"good"},{"type":"words","at":[12,3.69],"text":{"en":"roll back","hi-Latn":"roll back"},"tone":"bad"},{"type":"words","at":[12,-3.251],"text":{"en":"step passed","hi-Latn":"step paas"},"tone":"good"},{"type":"line","points":[[0,0],[1,-1.549]],"tone":"main"},{"type":"dots","points":[[1,-1.549]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,-1.549],[2,-3.098]],"tone":"main"},{"type":"dots","points":[[2,-3.098]],"tone":"good","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,20]],"tone":"second"},{"type":"line","points":[[2,0],[3,0.0255]],"tone":"main"},{"type":"dots","points":[[3,0.0255]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,20],[3,20],[3,20]],"tone":"second"},{"type":"line","points":[[2,0],[3,0.0255],[4,-0.9298]],"tone":"main"},{"type":"dots","points":[[4,-0.9298]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,20],[3,20],[3,20],[4,20],[4,20]],"tone":"second"},{"type":"line","points":[[2,0],[3,0.0255],[4,-0.9298],[5,-2.866]],"tone":"main"},{"type":"dots","points":[[5,-2.866]],"tone":"good","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,20],[3,20],[3,20],[4,20],[4,20],[5,20],[5,60]],"tone":"second"},{"type":"line","points":[[5,0],[6,-1.343]],"tone":"main"},{"type":"dots","points":[[6,-1.343]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,20],[3,20],[3,20],[4,20],[4,20],[5,20],[5,60],[6,60],[6,60]],"tone":"second"},{"type":"line","points":[[5,0],[6,-1.343],[7,-2.685]],"tone":"main"},{"type":"dots","points":[[7,-2.685]],"tone":"good","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,20],[3,20],[3,20],[4,20],[4,20],[5,20],[5,60],[6,60],[6,60],[7,60],[7,100]],"tone":"second"},{"type":"line","points":[[0,0],[1,-0.5681]],"tone":"main"},{"type":"dots","points":[[1,-0.5681]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,-0.5681],[2,-1.136]],"tone":"main"},{"type":"dots","points":[[2,-1.136]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,-0.5681],[2,-1.136],[3,1.238]],"tone":"main"},{"type":"dots","points":[[3,1.238]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,5],[3,5],[3,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,-0.5681],[2,-1.136],[3,1.238],[4,2.632]],"tone":"main"},{"type":"dots","points":[[4,2.632]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,5],[3,5],[3,5],[4,5],[4,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,-0.5681],[2,-1.136],[3,1.238],[4,2.632],[5,2.064]],"tone":"main"},{"type":"dots","points":[[5,2.064]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,5],[3,5],[3,5],[4,5],[4,5],[5,5],[5,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,-0.5681],[2,-1.136],[3,1.238],[4,2.632],[5,2.064],[6,2.476]],"tone":"main"},{"type":"dots","points":[[6,2.476]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,5],[3,5],[3,5],[4,5],[4,5],[5,5],[5,5],[6,5],[6,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,-0.5681],[2,-1.136],[3,1.238],[4,2.632],[5,2.064],[6,2.476],[7,2.889]],"tone":"main"},{"type":"dots","points":[[7,2.889]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,5],[3,5],[3,5],[4,5],[4,5],[5,5],[5,5],[6,5],[6,5],[7,5],[7,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,-0.5681],[2,-1.136],[3,1.238],[4,2.632],[5,2.064],[6,2.476],[7,2.889],[8,2.321]],"tone":"main"},{"type":"dots","points":[[8,2.321]],"tone":"main","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,5],[3,5],[3,5],[4,5],[4,5],[5,5],[5,5],[6,5],[6,5],[7,5],[7,5],[8,5],[8,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,-0.5681],[2,-1.136],[3,1.238],[4,2.632],[5,2.064],[6,2.476],[7,2.889],[8,2.321],[9,3.715]],"tone":"main"},{"type":"dots","points":[[9,3.715]],"tone":"bad","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,5],[3,5],[3,5],[4,5],[4,5],[5,5],[5,5],[6,5],[6,5],[7,5],[7,5],[8,5],[8,5],[9,5],[9,0]],"tone":"second"},{"type":"line","points":[[2,0],[3,1.987]],"tone":"main"},{"type":"dots","points":[[3,1.987]],"tone":"main","big":true},{"type":"line","points":[[2,0],[3,1.987],[4,2.993]],"tone":"main"},{"type":"dots","points":[[4,2.993]],"tone":"bad","big":true},{"type":"line","points":[[0,5],[1,5],[1,5],[2,5],[2,20],[3,20],[3,20],[4,20],[4,0]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Look 1: 24 requests, 0 failed, 1.0 expected. The score is -1.55, between the lines.","hi-Latn":"Look 1: 24 requests, 0 fail, 1.0 ki ummeed thi. Score -1.55 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,4,5],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[6],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-1.55","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 2: the score -3.10 is under the low line. Up from 5 to 20 percent, and the score starts at 0 again.","hi-Latn":"Look 2: score -3.10 neeche ki line ke paar. 5 se 20 percent, aur score phir 0 se shuru."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,8],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[9],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-3.10","tone":"good"},{"label":"Share","value":"20%","tone":"second"}]},{"caption":{"en":"Look 3: 30 requests, 2 failed, 1.2 expected. The score is 0.03, between the lines.","hi-Latn":"Look 3: 30 requests, 2 fail, 1.2 ki ummeed thi. Score 0.03 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,10,11],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[12],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"0.03","tone":"main"},{"label":"Share","value":"20%","tone":"second"}]},{"caption":{"en":"Look 4: 30 requests, 1 failed, 1.2 expected. The score is -0.93, between the lines.","hi-Latn":"Look 4: 30 requests, 1 fail, 1.2 ki ummeed thi. Score -0.93 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,13,14],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[15],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-0.93","tone":"main"},{"label":"Share","value":"20%","tone":"second"}]},{"caption":{"en":"Look 5: the score -2.87 is under the low line. Up from 20 to 60 percent, and the score starts at 0 again.","hi-Latn":"Look 5: score -2.87 neeche ki line ke paar. 20 se 60 percent, aur score phir 0 se shuru."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,16,17],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[18],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-2.87","tone":"good"},{"label":"Share","value":"60%","tone":"second"}]},{"caption":{"en":"Look 6: 36 requests, 1 failed, 1.4 expected. The score is -1.34, between the lines.","hi-Latn":"Look 6: 36 requests, 1 fail, 1.4 ki ummeed thi. Score -1.34 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,16,19,20],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[21],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-1.34","tone":"main"},{"label":"Share","value":"60%","tone":"second"}]},{"caption":{"en":"Look 7: the score -2.69 is under the low line at the last step. The new service gets everything.","hi-Latn":"Look 7: aakhri step par score -2.69 neeche ki line ke paar. Nayi service ko sab mil jaata hai."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,16,22,23],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[24],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-2.69","tone":"good"},{"label":"Share","value":"100%","tone":"second"}]}]},{"frames":[{"caption":{"en":"Look 1: 24 requests, 1 failed, 1.0 expected. The score is -0.57, between the lines.","hi-Latn":"Look 1: 24 requests, 1 fail, 1.0 ki ummeed thi. Score -0.57 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,25,26],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[6],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-0.57","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 2: 24 requests, 1 failed, 1.0 expected. The score is -1.14, between the lines.","hi-Latn":"Look 2: 24 requests, 1 fail, 1.0 ki ummeed thi. Score -1.14 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,27,28],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[29],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-1.14","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 3: 24 requests, 4 failed, 1.0 expected. The score is 1.24, between the lines.","hi-Latn":"Look 3: 24 requests, 4 fail, 1.0 ki ummeed thi. Score 1.24 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,30,31],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[32],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"1.24","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 4: 24 requests, 3 failed, 1.0 expected. The score is 2.63, between the lines.","hi-Latn":"Look 4: 24 requests, 3 fail, 1.0 ki ummeed thi. Score 2.63 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,33,34],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[35],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"2.63","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 5: 24 requests, 1 failed, 1.0 expected. The score is 2.06, between the lines.","hi-Latn":"Look 5: 24 requests, 1 fail, 1.0 ki ummeed thi. Score 2.06 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,36,37],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[38],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"2.06","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 6: 24 requests, 2 failed, 1.0 expected. The score is 2.48, between the lines.","hi-Latn":"Look 6: 24 requests, 2 fail, 1.0 ki ummeed thi. Score 2.48 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,39,40],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[41],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"2.48","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 7: 24 requests, 2 failed, 1.0 expected. The score is 2.89, between the lines.","hi-Latn":"Look 7: 24 requests, 2 fail, 1.0 ki ummeed thi. Score 2.89 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,42,43],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[44],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"2.89","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 8: 24 requests, 1 failed, 1.0 expected. The score is 2.32, between the lines.","hi-Latn":"Look 8: 24 requests, 1 fail, 1.0 ki ummeed thi. Score 2.32 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,45,46],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[47],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"2.32","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 9: 3 of 24 failed, 1.0 expected. The score 3.71 is over the high line: roll back.","hi-Latn":"Look 9: 24 mein se 3 fail, 1.0 ki ummeed thi. Score 3.71 upar ki line ke paar: roll back."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,48,49],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[50],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"3.71","tone":"bad"},{"label":"Share","value":"0%","tone":"second"}]}]},{"frames":[{"caption":{"en":"Look 1: 24 requests, 0 failed, 1.0 expected. The score is -1.55, between the lines.","hi-Latn":"Look 1: 24 requests, 0 fail, 1.0 ki ummeed thi. Score -1.55 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,4,5],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[6],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-1.55","tone":"main"},{"label":"Share","value":"5%","tone":"second"}]},{"caption":{"en":"Look 2: the score -3.10 is under the low line. Up from 5 to 20 percent, and the score starts at 0 again.","hi-Latn":"Look 2: score -3.10 neeche ki line ke paar. 5 se 20 percent, aur score phir 0 se shuru."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,8],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[9],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"-3.10","tone":"good"},{"label":"Share","value":"20%","tone":"second"}]},{"caption":{"en":"Look 3: 30 requests, 4 failed, 1.2 expected. The score is 1.99, between the lines.","hi-Latn":"Look 3: 30 requests, 4 fail, 1.2 ki ummeed thi. Score 1.99 hai, lines ke beech."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,51,52],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[12],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"1.99","tone":"main"},{"label":"Share","value":"20%","tone":"second"}]},{"caption":{"en":"Look 4: 3 of 30 failed, 1.2 expected. The score 2.99 is over the high line: roll back.","hi-Latn":"Look 4: 30 mein se 3 fail, 1.2 ki ummeed thi. Score 2.99 upar ki line ke paar: roll back."},"panels":[{"type":"plot","x":[0,14],"y":[-6,6],"marks":[0,1,2,3,7,53,54],"xLabel":"look","yLabel":"score"},{"type":"plot","x":[0,14],"y":[0,105],"marks":[55],"xLabel":"look","yLabel":"percent to new"}],"readouts":[{"label":"Score","value":"2.99","tone":"bad"},{"label":"Share","value":"0%","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you watch a release at every look without fooling yourself?",
+    "back": "Keep one log score: a failure adds log(lift), a good request takes a little off. Two lines set from the error limits say stop, pass or go on."
+  },
+  "related": [
+    "ml-quiet-twin-of-the-eta",
+    "ml-fraud-news-comes-late",
+    "ml-day-to-train-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Das percent, phir ruko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `s` (steps), `n` (looks), `lift`, `a` aur `b`; `s` shares; `n` totals; `n` base chances; aur `f` ke baad `bad` ke `f` numbers badhte kram mein.",
+      "output_format": "Har case ke liye ek line: verdict, look, step, sent, failed aur score 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 8, 1 ≤ n ≤ 20000, the sum of n ≤ 40000`\n- `1 ≤ share ≤ 100, whole percents, never falling`\n- `0 ≤ total[i] ≤ 100000`\n- `0.0001 ≤ base[i] ≤ 0.2, 1.1 ≤ lift ≤ 4`\n- `0.001 ≤ a, b ≤ 0.3`\n- `0 ≤ f ≤ 50000, the sum of f ≤ 50000, the numbers in bad are different`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek look hamesha hota hai. Kisi look mein nayi service ko ek bhi request na mile, ye ho sakta hai; tab score waisa hi rehta hai.",
+        "ties": "Score line ke barabar ho to line tak pahunch gaya. Kisi test mein score line ke 0.000000001 ke andar nahi hai.",
+        "floating": "Score 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek request lo. Wo fail ho to \"kharab\" kahani use \"theek\" se kitne guna behtar samjhati hai? Aur fail na ho to?",
+        "Ek failure `lift` ka log jodta hai. Jo request theek gayi wo thoda ghatati hai, aur kitna, ye us look ke `base` par hai.",
+        "Poore release ke liye do running numbers rakho (sent, failed) aur step ke liye ek (score). `bad` mein kitne numbers `sent` tak hain? Sorted search batata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Nayi service ki har ek request ko baari baari chalao aur har baar score badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step ke liye running sums se har look ke baad ka score ek saath nikalo, line paar karne wala pehla look dhoondo, aur agla step wahin se shuru karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1 mein nayi service ko har look par 100 requests milti hain. Look 1 ke baad score -1.89 hai, look 2 ke baad -2.63, neeche ki line -2.25 ke paar: 50 percent par. Look 3 mein 50 requests aur 5 failures: 3.62, upar ki line 2.89 ke paar."
+            },
+            {
+              "explanation": "Case 1 mein 20 achhi requests hain, aur aakhri step paas hai. Case 2 mein pehla look 5 aur doosra 20 bhejta hai, ek failure ke saath: -3.71 se step 1 bilkul aakhri look par paas hota hai, isliye step 2 score 0 ke saath ruka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek score do lines ke beech ek ek look chalta hai. Neeche nayi service ko bheji requests ka hissa har baar ek step chadhta hai jab neeche ki line chhoo li jaati hai, ya zero ho jaata hai jab upar ki line chhoo li jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Release ko har look par bina khud ko dhokha diye kaise dekhein?",
+        "back": "Ek log score rakho: failure log(lift) jodta hai, achhi request thoda ghatati hai. Error limits se bani do lines kehti hain ruko, paas ya aage."
+      }
+    }
+  }
+}

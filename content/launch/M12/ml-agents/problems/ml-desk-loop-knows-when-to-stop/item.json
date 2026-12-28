@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-desk-loop-knows-when-to-stop",
+  "version": 1,
+  "title": "The helper that will not go round for ever",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "limits"
+    ],
+    "patterns": [
+      "prefix-sum",
+      "binary-search",
+      "sliding-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own travel desk, stop rules, numbers and tests; the general idea of step, time, money and repeat limits on an agent's loop.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case starts with a line `n`, `q`, `window`; then a line with the `n` values of `calls`, one with `secs` and one with `cost`; then `q` lines with `S`, `T`, `M`, `R`.",
+  "output_format": "For every setting one line: the reason, the steps done, the time used and the money spent.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ q ≤ 12000`\n- Over all cases the sum of `n` is at most `20000` and the sum of `q` at most `12000`\n- `1 ≤ window ≤ n`\n- `1 ≤ calls ≤ 1000000, 1 ≤ secs ≤ 1000, 0 ≤ cost ≤ 1000`\n- `1 ≤ S, R ≤ 20000`\n- `1 ≤ T ≤ 20000000` and `0 ≤ M ≤ 20000000`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 12000,
+      "note": "the sum over all cases is at most 12000"
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "secs",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 20000000
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 0,
+      "max": 20000000
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step and one setting.",
+    "ties": "When several limits are reached at the same step, the first in the order of the questions is the reason."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-first-looks-later.py"
+      },
+      "expect": "WA",
+      "why": "Stops only once the limit is already passed, so the step that breaks the purse is still paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-step-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Gives the money of a step back when it is cut off in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-whole-trip.py"
+      },
+      "expect": "WA",
+      "why": "Counts a call over the whole trip and never lets old steps leave the window."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-before-the-questions.py"
+      },
+      "expect": "WA",
+      "why": "Reports time whenever the step would run too long, even if the money or the repeats had already forbidden it to start."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 5 4\n7 9 7 9 7\n10 20 10 20 10\n5 5 5 5 5\n9 100 100 2\n9 100 12 2\n3 100 100 2\n9 35 100 2\n9 100 100 1\n",
+          "expected": "done 5 70 25\nmoney 2 30 10\nsteps 3 40 15\ntime 2 35 15\nsame 2 30 10\n",
+          "explanation": "In setting 1 the last step is the third call 7, but its window of 4 steps holds only two of them, so nothing stops the trip. In setting 4 the third step is cut at 35 seconds and stays paid."
+        },
+        {
+          "input": "1\n3 4 3\n5 5 6\n8 8 8\n3 4 0\n3 24 7 3\n9 16 7 3\n9 9 7 1\n9 9 3 3\n",
+          "expected": "done 3 24 7\ntime 2 16 7\nsame 1 8 3\nmoney 1 8 3\n",
+          "explanation": "Setting 1 finishes exactly on all its limits. Setting 2 has used all 16 seconds, so step 2 never starts. In settings 3 and 4 the second step would also run too long, but the repeats and the money forbid it to start, so nothing more is paid."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n4\n5\n6\n1 5 6 1\n",
+          "note": "one step that fits"
+        },
+        {
+          "input": "1\n1 2 1\n4\n5\n6\n1 5 5 1\n1 4 6 1\n",
+          "note": "one step that is too dear, and one that is too slow"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4 4\n1 2 1 2\n3 3 3 3\n2 2 2 2\n4 12 8 2\n3 12 8 2\n4 11 8 2\n4 12 7 2\n",
+          "note": "every limit exactly reached at the end, then one less each"
+        },
+        {
+          "input": "1\n2 3 2\n1000000 1000000\n1000 1000\n1000 1000\n20000 20000000 20000000 20000\n20000 1000 20000000 20000\n20000 1999 1999 20000\n",
+          "note": "largest single values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n1 2 3 4\n2 2 2 2\n0 0 0 1\n9 99 0 1\n9 5 0 1\n",
+          "note": "free steps with no money at all"
+        },
+        {
+          "input": "1\n4 2 1\n8 8 8 8\n1 1 1 1\n1 1 1 1\n9 99 99 1\n2 99 99 1\n",
+          "note": "a window of one never sees a repeat"
+        },
+        {
+          "input": "1\n4 5 4\n3 3 3 3\n5 5 5 5\n2 2 2 2\n2 10 4 2\n9 10 4 2\n9 12 4 2\n9 12 99 2\n9 12 99 9\n",
+          "note": "several limits at the same step: the order decides"
+        },
+        {
+          "input": "1\n7 3 3\n1 1 2 3 1 1 1\n1 1 1 1 1 1 1\n1 2 3 4 5 6 7\n20 99 99 2\n20 99 99 1\n20 6 99 2\n",
+          "note": "the same call leaves the window and comes back"
+        },
+        {
+          "input": "1\n2 2 2\n1 2\n50 60\n9 9\n5 49 9 1\n5 50 9 1\n",
+          "note": "cut in the very first step"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          8,
+          "loop"
+        ],
+        [
+          13,
+          40,
+          8,
+          8,
+          "loose"
+        ],
+        [
+          14,
+          50,
+          10,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          12,
+          10,
+          "loop"
+        ],
+        [
+          16,
+          60,
+          10,
+          10,
+          "loose"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          12000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          300,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          12000,
+          "late"
+        ],
+        [
+          32,
+          60,
+          300,
+          200,
+          "loop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one limit alone. At which step would it stop the trip if the other three were not there?",
+    "That step does not depend on the other limits, and the trip ends at the earliest of the four. Running sums of time and money answer two of them without walking through the log.",
+    "For the repeats, count once per step how often its call appears in its window, and take the largest count so far, which never falls. Two limits may point to the same step: then use the order of the questions, and remember that a cut comes after all of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n * window)",
+      "space": "O(1)",
+      "summary": "Replay the log step by step for every setting and count the repeats in the window from the start each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n + q)",
+      "summary": "Each limit alone has a first step where it stops the trip; running sums and a running maximum are sorted, so a binary search finds it for all settings at once, and the earliest step wins."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four bars show how much of each limit is used: steps, time, money and repeats. With every step of the trip the bars grow, until one of them may not go on. The control chooses the trip.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"trip","kind":"choice","label":{"en":"Trip","hi-Latn":"Trip"},"values":["steady","going round","slow tool","dear tools"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Limits: 8 steps, 40 seconds, Rs 45, and a call at most 2 times in 5 steps.","hi-Latn":"Limits: 8 steps, 40 seconds, Rs 45, aur ek call 2 baar tak, 5 steps mein."},"panels":[{"type":"cells","rows":[["search",5,4],["seats",6,3],["fares",4,5],["book",7,12],["pay",5,9],["mail",3,2]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0,0,0,0],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"0 of 40"},{"label":"Money","value":"0 of 45"},{"label":"State","value":"ready","tone":"good"}]},{"caption":{"en":"search is done: 5 seconds and Rs 4 used so far.","hi-Latn":"search ho gaya: ab tak 5 seconds aur Rs 4 lage."},"panels":[{"type":"cells","rows":[["search",5,4],["seats",6,3],["fares",4,5],["book",7,12],["pay",5,9],["mail",3,2]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.125,0.125,0.08889,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"5 of 40"},{"label":"Money","value":"4 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"seats is done: 11 seconds and Rs 7 used so far.","hi-Latn":"seats ho gaya: ab tak 11 seconds aur Rs 7 lage."},"panels":[{"type":"cells","rows":[["search",5,4],["seats",6,3],["fares",4,5],["book",7,12],["pay",5,9],["mail",3,2]],"tones":[[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.25,0.275,0.1556,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"11 of 40"},{"label":"Money","value":"7 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"fares is done: 15 seconds and Rs 12 used so far.","hi-Latn":"fares ho gaya: ab tak 15 seconds aur Rs 12 lage."},"panels":[{"type":"cells","rows":[["search",5,4],["seats",6,3],["fares",4,5],["book",7,12],["pay",5,9],["mail",3,2]],"tones":[[null,null,null],[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.375,0.375,0.2667,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"15 of 40"},{"label":"Money","value":"12 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"book is done: 22 seconds and Rs 24 used so far.","hi-Latn":"book ho gaya: ab tak 22 seconds aur Rs 24 lage."},"panels":[{"type":"cells","rows":[["search",5,4],["seats",6,3],["fares",4,5],["book",7,12],["pay",5,9],["mail",3,2]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.5,0.55,0.5333,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"22 of 40"},{"label":"Money","value":"24 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"pay is done: 27 seconds and Rs 33 used so far.","hi-Latn":"pay ho gaya: ab tak 27 seconds aur Rs 33 lage."},"panels":[{"type":"cells","rows":[["search",5,4],["seats",6,3],["fares",4,5],["book",7,12],["pay",5,9],["mail",3,2]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.625,0.675,0.7333,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"27 of 40"},{"label":"Money","value":"33 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"mail is done: 30 seconds and Rs 35 used so far.","hi-Latn":"mail ho gaya: ab tak 30 seconds aur Rs 35 lage."},"panels":[{"type":"cells","rows":[["search",5,4],["seats",6,3],["fares",4,5],["book",7,12],["pay",5,9],["mail",3,2]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.75,0.75,0.7778,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"30 of 40"},{"label":"Money","value":"35 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"All 6 steps are done and no limit was reached.","hi-Latn":"Saare 6 steps ho gaye aur koi limit nahi aayi."},"panels":[{"type":"cells","rows":[["search",5,4],["seats",6,3],["fares",4,5],["book",7,12],["pay",5,9],["mail",3,2]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.75,0.75,0.7778,0],"range":[0,1.2],"tones":["good","good","good","good"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"30 of 40"},{"label":"Money","value":"35 of 45"},{"label":"State","value":"done","tone":"good"}]}]},{"frames":[{"caption":{"en":"Limits: 8 steps, 40 seconds, Rs 45, and a call at most 2 times in 5 steps.","hi-Latn":"Limits: 8 steps, 40 seconds, Rs 45, aur ek call 2 baar tak, 5 steps mein."},"panels":[{"type":"cells","rows":[["search",4,3],["seats",5,3],["search",4,3],["seats",5,3],["search",4,3],["seats",5,3]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0,0,0,0],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"0 of 40"},{"label":"Money","value":"0 of 45"},{"label":"State","value":"ready","tone":"good"}]},{"caption":{"en":"search is done: 4 seconds and Rs 3 used so far.","hi-Latn":"search ho gaya: ab tak 4 seconds aur Rs 3 lage."},"panels":[{"type":"cells","rows":[["search",4,3],["seats",5,3],["search",4,3],["seats",5,3],["search",4,3],["seats",5,3]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.125,0.1,0.06667,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"4 of 40"},{"label":"Money","value":"3 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"seats is done: 9 seconds and Rs 6 used so far.","hi-Latn":"seats ho gaya: ab tak 9 seconds aur Rs 6 lage."},"panels":[{"type":"cells","rows":[["search",4,3],["seats",5,3],["search",4,3],["seats",5,3],["search",4,3],["seats",5,3]],"tones":[[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.25,0.225,0.1333,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"9 of 40"},{"label":"Money","value":"6 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"search is done: 13 seconds and Rs 9 used so far.","hi-Latn":"search ho gaya: ab tak 13 seconds aur Rs 9 lage."},"panels":[{"type":"cells","rows":[["search",4,3],["seats",5,3],["search",4,3],["seats",5,3],["search",4,3],["seats",5,3]],"tones":[[null,null,null],[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.375,0.325,0.2,1],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"13 of 40"},{"label":"Money","value":"9 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"seats is done: 18 seconds and Rs 12 used so far.","hi-Latn":"seats ho gaya: ab tak 18 seconds aur Rs 12 lage."},"panels":[{"type":"cells","rows":[["search",4,3],["seats",5,3],["search",4,3],["seats",5,3],["search",4,3],["seats",5,3]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.5,0.45,0.2667,1],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"18 of 40"},{"label":"Money","value":"12 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"search would run for the 3rd time in 5 steps, over 2. It does not start.","hi-Latn":"search 5 steps mein 3vi baar chalta, 2 se zyada. Wo shuru nahi hota."},"panels":[{"type":"cells","rows":[["search",4,3],["seats",5,3],["search",4,3],["seats",5,3],["search",4,3],["seats",5,3]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["bad","bad","bad"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.5,0.45,0.2667,1.2],"range":[0,1.2],"tones":["main","main","main","bad"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"18 of 40"},{"label":"Money","value":"12 of 45"},{"label":"State","value":"same","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Limits: 8 steps, 40 seconds, Rs 45, and a call at most 2 times in 5 steps.","hi-Latn":"Limits: 8 steps, 40 seconds, Rs 45, aur ek call 2 baar tak, 5 steps mein."},"panels":[{"type":"cells","rows":[["search",9,4],["map",14,6],["seats",11,3],["fares",12,5],["book",7,12]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0,0,0,0],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"0 of 40"},{"label":"Money","value":"0 of 45"},{"label":"State","value":"ready","tone":"good"}]},{"caption":{"en":"search is done: 9 seconds and Rs 4 used so far.","hi-Latn":"search ho gaya: ab tak 9 seconds aur Rs 4 lage."},"panels":[{"type":"cells","rows":[["search",9,4],["map",14,6],["seats",11,3],["fares",12,5],["book",7,12]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.125,0.225,0.08889,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"9 of 40"},{"label":"Money","value":"4 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"map is done: 23 seconds and Rs 10 used so far.","hi-Latn":"map ho gaya: ab tak 23 seconds aur Rs 10 lage."},"panels":[{"type":"cells","rows":[["search",9,4],["map",14,6],["seats",11,3],["fares",12,5],["book",7,12]],"tones":[[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.25,0.575,0.2222,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"23 of 40"},{"label":"Money","value":"10 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"seats is done: 34 seconds and Rs 13 used so far.","hi-Latn":"seats ho gaya: ab tak 34 seconds aur Rs 13 lage."},"panels":[{"type":"cells","rows":[["search",9,4],["map",14,6],["seats",11,3],["fares",12,5],["book",7,12]],"tones":[[null,null,null],[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.375,0.85,0.2889,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"34 of 40"},{"label":"Money","value":"13 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"fares needs 12 s but only 6 are left. It is cut off, and its Rs 5 are gone.","hi-Latn":"fares ko 12 s chahiye par 6 hi bache hain. Wo kat jaata hai, aur uske Rs 5 gaye."},"panels":[{"type":"cells","rows":[["search",9,4],["map",14,6],["seats",11,3],["fares",12,5],["book",7,12]],"tones":[[null,null,null],[null,null,null],[null,null,null],["bad","bad","bad"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.375,1,0.4,0.5],"range":[0,1.2],"tones":["main","bad","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"40 of 40"},{"label":"Money","value":"18 of 45"},{"label":"State","value":"time","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Limits: 8 steps, 40 seconds, Rs 45, and a call at most 2 times in 5 steps.","hi-Latn":"Limits: 8 steps, 40 seconds, Rs 45, aur ek call 2 baar tak, 5 steps mein."},"panels":[{"type":"cells","rows":[["search",3,9],["photos",5,16],["fares",4,11],["video",6,18],["book",7,12]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0,0,0,0],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"0 of 40"},{"label":"Money","value":"0 of 45"},{"label":"State","value":"ready","tone":"good"}]},{"caption":{"en":"search is done: 3 seconds and Rs 9 used so far.","hi-Latn":"search ho gaya: ab tak 3 seconds aur Rs 9 lage."},"panels":[{"type":"cells","rows":[["search",3,9],["photos",5,16],["fares",4,11],["video",6,18],["book",7,12]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.125,0.075,0.2,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"3 of 40"},{"label":"Money","value":"9 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"photos is done: 8 seconds and Rs 25 used so far.","hi-Latn":"photos ho gaya: ab tak 8 seconds aur Rs 25 lage."},"panels":[{"type":"cells","rows":[["search",3,9],["photos",5,16],["fares",4,11],["video",6,18],["book",7,12]],"tones":[[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.25,0.2,0.5556,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"8 of 40"},{"label":"Money","value":"25 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"fares is done: 12 seconds and Rs 36 used so far.","hi-Latn":"fares ho gaya: ab tak 12 seconds aur Rs 36 lage."},"panels":[{"type":"cells","rows":[["search",3,9],["photos",5,16],["fares",4,11],["video",6,18],["book",7,12]],"tones":[[null,null,null],[null,null,null],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.375,0.3,0.8,0.5],"range":[0,1.2],"tones":["main","main","main","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"12 of 40"},{"label":"Money","value":"36 of 45"},{"label":"State","value":"running","tone":"good"}]},{"caption":{"en":"video would bring the money to Rs 54, over 45. It does not start.","hi-Latn":"video se kharch Rs 54 ho jaata, 45 se zyada. Wo shuru nahi hota."},"panels":[{"type":"cells","rows":[["search",3,9],["photos",5,16],["fares",4,11],["video",6,18],["book",7,12]],"tones":[[null,null,null],[null,null,null],[null,null,null],["bad","bad","bad"],["mute","mute","mute"]],"colNames":["call","secs","Rs"]},{"type":"bars","names":["steps","time","money","same call"],"values":[0.375,0.3,0.8,0.5],"range":[0,1.2],"tones":["main","main","bad","main"],"title":{"en":"Share of each limit used (1 is full)","hi-Latn":"Har limit ka laga hissa (1 matlab poora)"}}],"readouts":[{"label":"Time","value":"12 of 40"},{"label":"Money","value":"36 of 45"},{"label":"State","value":"money","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find which of several limits stops a loop first, for many settings at once?",
+    "back": "Find for each limit alone the first step it forbids. Running sums and a running maximum never fall, so a binary search does it. The earliest step wins; at the same step the order of the checks decides."
+  },
+  "related": [
+    "ml-desk-bill-by-step",
+    "ml-ticket-booked-only-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Helper jo hamesha gol gol nahi ghoomega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case ek line `n`, `q`, `window` se shuru hota hai; phir ek line `calls` ki `n` values ki, ek `secs` ki aur ek `cost` ki; phir `q` lines `S`, `T`, `M`, `R` ki.",
+      "output_format": "Har setting ke liye ek line: kaaran, done steps, laga samay aur kharch paisa.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ q ≤ 12000`\n- Sab cases mein `n` ka jod zyada se zyada `20000` aur `q` ka jod zyada se zyada `12000`\n- `1 ≤ window ≤ n`\n- `1 ≤ calls ≤ 1000000, 1 ≤ secs ≤ 1000, 0 ≤ cost ≤ 1000`\n- `1 ≤ S, R ≤ 20000`\n- `1 ≤ T ≤ 20000000` aur `0 ≤ M ≤ 20000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step aur ek setting hamesha hote hain.",
+        "ties": "Ek hi step par kai limits aa jaayein to sawaalon ke kram mein pehla kaaran hai."
+      },
+      "hints": [
+        "Ek limit ko akele dekho. Baaki teen na hon to wo trip ko kis step par rokegi?",
+        "Wo step baaki limits par nirbhar nahi, aur trip chaaron mein sabse pehle wale par rukti hai. Samay aur paise ke running sums do limits ka jawab log par chale bina de dete hain.",
+        "Repeats ke liye har step par ek baar gino ki uska call uski window mein kitni baar aata hai, aur ab tak ki sabse badi ginti lo, jo kabhi girti nahi. Do limits ek hi step bata sakti hain: tab sawaalon ka kram lagao, aur yaad rakho ki kaatna un sabke baad aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har setting ke liye log ko step by step chalao aur window mein repeats har baar shuru se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har limit ka akele ek pehla step hai jahan wo trip rokti hai; running sums aur running maximum sorted hain, isliye binary search use saari settings ke liye ek saath dhoondh leta hai, aur sabse pehla step jeetta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Setting 1 mein aakhri step teesra call 7 hai, par uski 4 steps ki window mein wo do hi baar hai, isliye trip ko kuch nahi rokta. Setting 4 mein teesra step 35 seconds par kat jaata hai aur uska daam diya hua rehta hai."
+            },
+            {
+              "explanation": "Setting 1 apni saari limits par theek khatam hoti hai. Setting 2 ke 16 seconds lag chuke, isliye step 2 shuru hi nahi hota. Setting 3 aur 4 mein doosra step der tak bhi chalta, par repeats aur paisa use shuru hi nahi hone dete, isliye aur kuch nahi diya jaata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar bars dikhate hain ki har limit ka kitna hissa lag chuka hai: steps, samay, paisa aur repeats. Trip ke har step ke saath bars badhte hain, jab tak koi ek aage na jaa sake. Control se trip chuni jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai limits mein se loop ko pehle kaun rokta hai, bahut si settings ke liye ek saath kaise nikaalein?",
+        "back": "Har limit ke liye akele wo pehla step nikaalo jise wo rokti hai. Running sums aur running maximum kabhi nahi girte, isliye binary search kaam karta hai. Sabse pehla step jeetta hai; ek hi step ho to checks ka kram."
+      }
+    }
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-trip-jobs-side-by-side",
+  "version": 1,
+  "title": "Three phone lines, one big trip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1590,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "planning"
+    ],
+    "patterns": [
+      "topological-sort",
+      "priority-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of list scheduling on a graph of jobs, longest remaining chain first.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case starts with a line `n`, `m`, `lines`, where `m` is the number of rows of `needs`; then a line with the `n` values of `mins`; then `m` lines with `a` and `b`.",
+  "output_format": "For every case two lines. For a good plan: the word `plan`, the finish and the chain; then the `n` start minutes. For a broken one: the word `loop` and the number of stuck jobs; then their numbers.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `0 ≤ m ≤ 40000`\n- Over all cases the sum of `n` is at most `20000` and the sum of `m` at most `40000`\n- `1 ≤ lines ≤ n`\n- `1 ≤ mins[i] ≤ 1000`\n- `0 ≤ a, b < n`, `a ≠ b`, and no row of `needs` comes twice",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "mins",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 19999
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 19999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one job; there may be no rows of needs.",
+    "ties": "Ready jobs with equal tails start in rising order of their numbers.",
+    "no_answer": "If some jobs can never start, print loop, how many they are, and their numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-number-first.py"
+      },
+      "expect": "WA",
+      "why": "Starts the ready job with the smallest number and forgets how much work still hangs on each job."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-ending-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Lets only one job end before it chooses again, so a job unlocked at the same minute comes too late to be compared."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-circle.py"
+      },
+      "expect": "WA",
+      "why": "Reports only stuck jobs that some stuck job waits for, and forgets those at the far end behind the circle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-job-first.py"
+      },
+      "expect": "WA",
+      "why": "Compares the ready jobs by their own time and not by the whole chain behind them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 1 2\n2 2 3 4\n2 3\n4 3 2\n1 1 1 1\n0 1\n1 0\n1 2\n",
+          "expected": "plan 7 7\n0 2 0 3\nloop 3\n0 1 2\n",
+          "explanation": "The tails are 2, 2, 7 and 4. Job 2 starts first, then job 0, because of its smaller number. Line one is free at 2 for job 1, and at 3 job 3 can start. In case 2 jobs 0 and 1 wait for each other and job 2 waits for job 1; only job 3 could run."
+        },
+        {
+          "input": "1\n3 1 1\n1 5 1\n0 1\n",
+          "expected": "plan 7 6\n0 1 6\n",
+          "explanation": "With one line, job 0 (tail 6) goes first. At minute 1 job 1 has tail 5 and job 2 has tail 1, so job 2 waits until 6. The longest chain takes 6, one minute less than the plan."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1\n5\n",
+          "note": "one job"
+        },
+        {
+          "input": "1\n2 2 1\n1 1\n0 1\n1 0\n",
+          "note": "two jobs that wait for each other"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 4 5\n1000 1000 1000 1000 1000\n4 3\n3 2\n2 1\n1 0\n",
+          "note": "a line for every job, longest times"
+        },
+        {
+          "input": "1\n6 0 1\n1 1 1 1 1 1\n",
+          "note": "one line, all jobs equal and free"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 2\n2 2 1 1 9\n0 2\n1 3\n3 4\n",
+          "note": "two jobs end together and the second one unlocks the job with the larger tail"
+        },
+        {
+          "input": "1\n7 4 2\n3 3 2 5 1 4 1\n0 2\n0 6\n1 3\n1 5\n",
+          "note": "two lines free at the same minute, unlocked jobs compared together"
+        },
+        {
+          "input": "1\n7 7 3\n1 2 3 1 2 3 1\n0 1\n1 2\n2 3\n3 1\n3 4\n4 5\n0 6\n",
+          "note": "a circle with jobs in front of it and jobs behind it"
+        },
+        {
+          "input": "1\n5 6 3\n1 4 2 3 2\n0 3\n1 3\n2 3\n0 4\n3 4\n2 4\n",
+          "note": "a job unlocked by three jobs that end at three different times"
+        },
+        {
+          "input": "1\n6 3 1\n5 2 2 2 6 1\n1 2\n2 3\n3 5\n",
+          "note": "a long job alone against a chain of short ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          9,
+          14,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          7,
+          8,
+          "loop"
+        ],
+        [
+          15,
+          40,
+          10,
+          12,
+          "loop"
+        ],
+        [
+          16,
+          40,
+          12,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20000,
+          30000,
+          "bigloop"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          0,
+          "chain"
+        ],
+        [
+          32,
+          60,
+          330,
+          650,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the lines first. Which jobs could ever run? Take away the jobs that wait for nothing, again and again, and look at what is left.",
+    "The order in which you took the jobs away is useful once more: read it backwards and every tail is ready before it is needed.",
+    "Then jump from one ending to the next instead of going minute by minute. Keep the running jobs by their end and the ready ones by tail and number, and let all jobs with the same end finish before you choose."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(finish · n · m)",
+      "space": "O(n + m)",
+      "summary": "Go through the minutes one by one, and at each minute look at all jobs to see which have ended, which are ready and which has the largest tail."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log n)",
+      "space": "O(n + m)",
+      "summary": "Take jobs away in dependency order to find the stuck ones, read that order backwards for the tails, then jump from ending to ending with one heap of running jobs and one of ready jobs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On top a graph of eight trip jobs with arrows from each job to those that need it. Below, a time chart with one row for each phone line, filling with blocks as jobs start. The control sets the number of lines.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lines","kind":"slider","label":{"en":"Phone lines","hi-Latn":"Phone lines"},"values":["1","2","3"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0.1,3,0.9]],"tone":"main","labels":["0"]},{"type":"segments","pairs":[[0,0,0,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9]],"tone":"good","labels":["0"]},{"type":"rects","boxes":[[3,0.1,5,0.9]],"tone":"main","labels":["1"]},{"type":"segments","pairs":[[3,0,3,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[3,0.1,5,0.9]],"tone":"good","labels":["0","1"]},{"type":"rects","boxes":[[5,0.1,9,0.9]],"tone":"main","labels":["2"]},{"type":"segments","pairs":[[5,0,5,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[3,0.1,5,0.9],[5,0.1,9,0.9]],"tone":"good","labels":["0","1","2"]},{"type":"rects","boxes":[[9,0.1,14,0.9]],"tone":"main","labels":["4"]},{"type":"segments","pairs":[[9,0,9,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[3,0.1,5,0.9],[5,0.1,9,0.9],[9,0.1,14,0.9]],"tone":"good","labels":["0","1","2","4"]},{"type":"rects","boxes":[[14,0.1,16,0.9]],"tone":"main","labels":["3"]},{"type":"segments","pairs":[[14,0,14,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[3,0.1,5,0.9],[5,0.1,9,0.9],[9,0.1,14,0.9],[14,0.1,16,0.9]],"tone":"good","labels":["0","1","2","4","3"]},{"type":"rects","boxes":[[16,0.1,19,0.9]],"tone":"main","labels":["5"]},{"type":"segments","pairs":[[16,0,16,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[3,0.1,5,0.9],[5,0.1,9,0.9],[9,0.1,14,0.9],[14,0.1,16,0.9],[16,0.1,19,0.9]],"tone":"good","labels":["0","1","2","4","3","5"]},{"type":"rects","boxes":[[19,0.1,21,0.9]],"tone":"main","labels":["7"]},{"type":"segments","pairs":[[19,0,19,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[3,0.1,5,0.9],[5,0.1,9,0.9],[9,0.1,14,0.9],[14,0.1,16,0.9],[16,0.1,19,0.9],[19,0.1,21,0.9]],"tone":"good","labels":["0","1","2","4","3","5","7"]},{"type":"rects","boxes":[[21,0.1,22,0.9]],"tone":"main","labels":["6"]},{"type":"segments","pairs":[[21,0,21,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[3,0.1,5,0.9],[5,0.1,9,0.9],[9,0.1,14,0.9],[14,0.1,16,0.9],[16,0.1,19,0.9],[19,0.1,21,0.9],[21,0.1,22,0.9]],"tone":"good","labels":["0","1","2","4","3","5","7","6"]},{"type":"segments","pairs":[[22,0,22,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9]],"tone":"main","labels":["0","1"]},{"type":"rects","boxes":[[0,1.1,2,1.9]],"tone":"good","labels":["1"]},{"type":"rects","boxes":[[0,0.1,3,0.9],[2,1.1,7,1.9]],"tone":"main","labels":["0","4"]},{"type":"segments","pairs":[[2,0,2,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9]],"tone":"good","labels":["0","1"]},{"type":"rects","boxes":[[2,1.1,7,1.9],[3,0.1,7,0.9]],"tone":"main","labels":["4","2"]},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9],[2,1.1,7,1.9],[3,0.1,7,0.9]],"tone":"good","labels":["0","1","4","2"]},{"type":"rects","boxes":[[7,0.1,9,0.9],[7,1.1,9,1.9]],"tone":"main","labels":["3","7"]},{"type":"segments","pairs":[[7,0,7,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9],[2,1.1,7,1.9],[3,0.1,7,0.9],[7,0.1,9,0.9],[7,1.1,9,1.9]],"tone":"good","labels":["0","1","4","2","3","7"]},{"type":"rects","boxes":[[9,0.1,12,0.9],[9,1.1,10,1.9]],"tone":"main","labels":["5","6"]},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9],[2,1.1,7,1.9],[3,0.1,7,0.9],[7,0.1,9,0.9],[7,1.1,9,1.9],[9,0.1,12,0.9],[9,1.1,10,1.9]],"tone":"good","labels":["0","1","4","2","3","7","5","6"]},{"type":"segments","pairs":[[12,0,12,3]],"tone":"bad"},{"type":"rects","boxes":[[2,1.1,7,1.9],[3,0.1,7,0.9],[3,2.1,5,2.9]],"tone":"main","labels":["4","2","3"]},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9],[3,2.1,5,2.9]],"tone":"good","labels":["0","1","3"]},{"type":"rects","boxes":[[2,1.1,7,1.9],[3,0.1,7,0.9],[5,2.1,6,2.9]],"tone":"main","labels":["4","2","6"]},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9],[3,2.1,5,2.9],[5,2.1,6,2.9]],"tone":"good","labels":["0","1","3","6"]},{"type":"segments","pairs":[[6,0,6,3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9],[2,1.1,7,1.9],[3,0.1,7,0.9],[3,2.1,5,2.9],[5,2.1,6,2.9]],"tone":"good","labels":["0","1","4","2","3","6"]},{"type":"rects","boxes":[[7,0.1,10,0.9],[7,1.1,9,1.9]],"tone":"main","labels":["5","7"]},{"type":"rects","boxes":[[0,0.1,3,0.9],[0,1.1,2,1.9],[2,1.1,7,1.9],[3,0.1,7,0.9],[3,2.1,5,2.9],[5,2.1,6,2.9],[7,0.1,10,0.9],[7,1.1,9,1.9]],"tone":"good","labels":["0","1","4","2","3","6","5","7"]},{"type":"segments","pairs":[[10,0,10,3]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Minute 0: start 0. Free lines left: 0.","hi-Latn":"Minute 0: 0 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"main"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"mute"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"mute"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"mute"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[0,1],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"0"},{"label":"Running","value":"1","tone":"main"},{"label":"Done","value":"0","tone":"good"}]},{"caption":{"en":"Minute 3: start 1. Free lines left: 0.","hi-Latn":"Minute 3: 1 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"main"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"mute"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"mute"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[2,3,4],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"3"},{"label":"Running","value":"1","tone":"main"},{"label":"Done","value":"1","tone":"good"}]},{"caption":{"en":"Minute 5: start 2. Free lines left: 0.","hi-Latn":"Minute 5: 2 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"main"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"mute"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[5,6,7],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"5"},{"label":"Running","value":"1","tone":"main"},{"label":"Done","value":"2","tone":"good"}]},{"caption":{"en":"Minute 9: start 4. Free lines left: 0.","hi-Latn":"Minute 9: 4 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"main"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[8,9,10],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"9"},{"label":"Running","value":"1","tone":"main"},{"label":"Done","value":"3","tone":"good"}]},{"caption":{"en":"Minute 14: start 3. Free lines left: 0.","hi-Latn":"Minute 14: 3 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"main"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[11,12,13],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"14"},{"label":"Running","value":"1","tone":"main"},{"label":"Done","value":"4","tone":"good"}]},{"caption":{"en":"Minute 16: start 5. Free lines left: 0.","hi-Latn":"Minute 16: 5 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"main"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[14,15,16],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"16"},{"label":"Running","value":"1","tone":"main"},{"label":"Done","value":"5","tone":"good"}]},{"caption":{"en":"Minute 19: start 7. Free lines left: 0.","hi-Latn":"Minute 19: 7 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"good"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"main"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[17,18,19],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"19"},{"label":"Running","value":"1","tone":"main"},{"label":"Done","value":"6","tone":"good"}]},{"caption":{"en":"Minute 21: start 6. Free lines left: 0.","hi-Latn":"Minute 21: 6 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"good"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"main"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"good"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[20,21,22],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"21"},{"label":"Running","value":"1","tone":"main"},{"label":"Done","value":"7","tone":"good"}]},{"caption":{"en":"Minute 22: all jobs have ended. The longest chain alone needs 10.","hi-Latn":"Minute 22: sab jobs khatam. Sabse lambi chain akele 10 leti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"good"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"good"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"good"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[23,24],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"22"},{"label":"Running","value":"0","tone":"main"},{"label":"Done","value":"8","tone":"good"}]}]},{"frames":[{"caption":{"en":"Minute 0: start 0, 1. Free lines left: 0.","hi-Latn":"Minute 0: 0, 1 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"main"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"main"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"mute"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"mute"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[25,1],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"0"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"0","tone":"good"}]},{"caption":{"en":"Minute 2: start 4. Free lines left: 0.","hi-Latn":"Minute 2: 4 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"main"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"mute"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"main"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[26,27,28],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"2"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"1","tone":"good"}]},{"caption":{"en":"Minute 3: start 2. Free lines left: 0.","hi-Latn":"Minute 3: 2 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"main"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"main"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[29,30,4],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"3"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"2","tone":"good"}]},{"caption":{"en":"Minute 7: start 3, 7. Free lines left: 0.","hi-Latn":"Minute 7: 3, 7 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"main"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"main"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[31,32,33],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"7"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"4","tone":"good"}]},{"caption":{"en":"Minute 9: start 5, 6. Free lines left: 0.","hi-Latn":"Minute 9: 5, 6 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"main"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"main"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"good"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[34,35,10],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"9"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"6","tone":"good"}]},{"caption":{"en":"Minute 12: all jobs have ended. The longest chain alone needs 10.","hi-Latn":"Minute 12: sab jobs khatam. Sabse lambi chain akele 10 leti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"good"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"good"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"good"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[36,37],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"12"},{"label":"Running","value":"0","tone":"main"},{"label":"Done","value":"8","tone":"good"}]}]},{"frames":[{"caption":{"en":"Minute 0: start 0, 1. Free lines left: 1.","hi-Latn":"Minute 0: 0, 1 shuru. Khaali bachi lines: 1."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"main"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"main"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"mute"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"mute"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[25,1],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"0"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"0","tone":"good"}]},{"caption":{"en":"Minute 2: start 4. Free lines left: 1.","hi-Latn":"Minute 2: 4 shuru. Khaali bachi lines: 1."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"main"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"mute"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"mute"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"main"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[26,27,28],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"2"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"1","tone":"good"}]},{"caption":{"en":"Minute 3: start 2, 3. Free lines left: 0.","hi-Latn":"Minute 3: 2, 3 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"main"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"main"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"main"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"mute"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[29,38,4],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"3"},{"label":"Running","value":"3","tone":"main"},{"label":"Done","value":"2","tone":"good"}]},{"caption":{"en":"Minute 5: start 6. Free lines left: 0.","hi-Latn":"Minute 5: 6 shuru. Khaali bachi lines: 0."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"main"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"main"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"main"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[39,40,7],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"5"},{"label":"Running","value":"3","tone":"main"},{"label":"Done","value":"3","tone":"good"}]},{"caption":{"en":"Minute 6: nothing is ready. Waiting lines: 1.","hi-Latn":"Minute 6: kuch ready nahi. Intezaar mein lines: 1."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"main"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"main"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"mute"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"good"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"mute"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[41,30,42],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"6"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"4","tone":"good"}]},{"caption":{"en":"Minute 7: start 5, 7. Free lines left: 1.","hi-Latn":"Minute 7: 5, 7 shuru. Khaali bachi lines: 1."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"main"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"good"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"main"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[43,44,33],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"7"},{"label":"Running","value":"2","tone":"main"},{"label":"Done","value":"6","tone":"good"}]},{"caption":{"en":"Minute 10: all jobs have ended. The longest chain alone needs 10.","hi-Latn":"Minute 10: sab jobs khatam. Sabse lambi chain akele 10 leti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.25,"text":"0: 3m","tone":"good"},{"id":"1","x":0.08,"y":0.75,"text":"1: 2m","tone":"good"},{"id":"2","x":0.4,"y":0.1,"text":"2: 4m","tone":"good"},{"id":"3","x":0.4,"y":0.5,"text":"3: 2m","tone":"good"},{"id":"4","x":0.4,"y":0.9,"text":"4: 5m","tone":"good"},{"id":"5","x":0.75,"y":0.1,"text":"5: 3m","tone":"good"},{"id":"6","x":0.75,"y":0.5,"text":"6: 1m","tone":"good"},{"id":"7","x":0.75,"y":0.9,"text":"7: 2m","tone":"good"}],"edges":[{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"3","to":"5"},{"from":"4","to":"7"},{"from":"3","to":"6"}],"title":{"en":"Job number and minutes","hi-Latn":"Job number aur minute"}},{"type":"plot","x":[0,23],"y":[0,3],"marks":[45,46],"xLabel":"minute","yLabel":"line"}],"readouts":[{"label":"Minute","value":"10"},{"label":"Running","value":"0","tone":"main"},{"label":"Done","value":"8","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An agent has jobs that need each other and only a few lines. Which ready job goes first, and how do you see a broken plan?",
+    "back": "The one with the longest chain still behind it. Take away jobs that wait for nothing, again and again; whatever is left is in or behind a circle."
+  },
+  "related": [
+    "ml-desk-loop-knows-when-to-stop",
+    "ml-ticket-booked-only-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen phone line, ek badi trip",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case ek line `n`, `m`, `lines` se shuru hota hai, jahan `m` `needs` ki rows ki ginti hai; phir ek line `mins` ki `n` values ki; phir `m` lines `a` aur `b` ki.",
+      "output_format": "Har case ke liye do lines. Sahi plan ho to: shabd `plan`, finish aur chain; phir `n` start minutes. Toota plan ho to: shabd `loop` aur atki jobs ki ginti; phir unke number.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `0 ≤ m ≤ 40000`\n- Sab cases mein `n` ka jod zyada se zyada `20000` aur `m` ka jod zyada se zyada `40000`\n- `1 ≤ lines ≤ n`\n- `1 ≤ mins[i] ≤ 1000`\n- `0 ≤ a, b < n`, `a ≠ b`, aur `needs` ki koi row do baar nahi aati",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek job hamesha hoti hai; needs ki rows shayad na hon.",
+        "ties": "Barabar tail wali ready jobs apne number ke badhte kram mein shuru hoti hain.",
+        "no_answer": "Kuch jobs kabhi shuru na ho sakein to loop, unki ginti aur unke number print karo."
+      },
+      "hints": [
+        "Pehle lines ko bhool jao. Kaunsi jobs kabhi bhi chal sakti hain? Jo kisi ka intezaar nahi karti unhe baar baar hatao, aur dekho kya bachta hai.",
+        "Jis kram mein jobs hatayi thin wo ek baar aur kaam aata hai: use ulta padho, to har tail zaroorat se pehle taiyaar hota hai.",
+        "Phir minute dar minute chalne ke bajaye ek khatam hone se agle par koodo. Chalti jobs ko unke ant se aur ready jobs ko tail aur number se rakho, aur chunne se pehle ek hi ant wali sab jobs ko khatam hone do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek minute chalo, aur har minute sab jobs dekho: kaunsi khatam hui, kaunsi ready hai aur kiska tail sabse bada hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zaroorat ke kram mein jobs hata kar atki hui dhoondho, wahi kram ulta padh kar tail nikaalo, phir chalti jobs ke ek heap aur ready jobs ke ek heap ke saath ek ant se agle ant par koodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tail 2, 2, 7 aur 4 hain. Pehle job 2 shuru hoti hai, phir chhote number ki wajah se job 0. Minute 2 par job 1 ke liye line khaali hoti hai, aur 3 par job 3 shuru ho sakti hai. Case 2 mein jobs 0 aur 1 ek doosre ka intezaar karti hain aur job 2, job 1 ka; sirf job 3 chal sakti thi."
+            },
+            {
+              "explanation": "Ek line ke saath job 0 (tail 6) pehle jaati hai. Minute 1 par job 1 ka tail 5 aur job 2 ka tail 1 hai, isliye job 2, 6 tak rukti hai. Sabse lambi chain 6 leti hai, plan se ek minute kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar aath trip jobs ka graph hai, teer har job se un jobs tak jinhe wo chahiye. Neeche time chart hai, har phone line ki ek row, jobs shuru hote hi blocks bharte hain. Control lines ki ginti badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ke paas ek doosre par tiki jobs hain aur thodi hi lines. Kaunsi ready job pehle jaaye, aur toota plan kaise dikhta hai?",
+        "back": "Jiske peeche sabse lambi chain baaki hai. Jo kisi ka intezaar nahi karti un jobs ko baar baar hatao; jo bache wo circle mein ya uske peeche hai."
+      }
+    }
+  }
+}

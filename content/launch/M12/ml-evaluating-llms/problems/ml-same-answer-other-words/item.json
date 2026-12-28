@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-answer-other-words",
+  "version": 1,
+  "title": "The same answer in other words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "evaluation",
+      "text-matching"
+    ],
+    "patterns": [
+      "text-normalisation",
+      "bag-overlap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab-helper story, cleaning rules, numbers and tests; the classic ideas of exact match and word-overlap F1.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Evaluating LLM systems",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of questions. Each question has: a line with `r`, the number of right answers; a line with the fillers, split by spaces; a line with the reply; then `r` lines with one right answer each. Every line of text starts with a `:` that is not part of the text, so an empty text is the line `:`.",
+  "output_format": "For every question one line: the strict mark and the kind mark with 6 decimals. Then one line with the average strict mark and the average kind mark, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 2000`\n- `1 ≤ r ≤ 6`\n- `0 ≤ letters in one text ≤ 400, plain keyboard characters, no two spaces together`\n- `the whole input has at most 700000 characters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Two texts with no word left are equal: both marks are 1. One empty text against a text with words gives 0 and 0.",
+    "floating": "The kind mark and the averages are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-a-word-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Looks at sets of words, so a word that both texts repeat is shared only one time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-glues-the-parts-together.py"
+      },
+      "expect": "WA",
+      "why": "Deletes the marks instead of turning them into spaces, so \"gate-4\" becomes the one word \"gate4\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-first-right-answer.py"
+      },
+      "expect": "WA",
+      "why": "Compares the reply with the first right answer only and never looks at the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2\n:a the is at\n:The cab is at Gate-4!\n:gate 4\n:Your cab: gate 4.\n1\n:a the\n:Pay Rs. 90\n:pay the rs 90\n",
+          "expected": "0 0.857143\n1 1.000000\n0.500000 0.928571\n",
+          "explanation": "The first reply cleans to cab, gate, 4. Against \"gate 4\" F is 2·2/(3+2) = 0.8; against \"your cab gate 4\" it is 2·3/(3+4) = 0.857143, the larger. The second reply is the same as its answer once \"the\" is dropped."
+        },
+        {
+          "input": "2\n1\n:\n:no no cab\n:cab no no no\n1\n:is\n:Is?\n:...\n",
+          "expected": "0 0.857143\n1 1.000000\n0.500000 0.928571\n",
+          "explanation": "In question 1 \"no\" is shared 2 times and \"cab\" once: 2·3/(3+4) = 0.857143. In question 2 both texts have no word left, so both marks are 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n:\n:yes\n:Yes\n",
+          "note": "one word, equal"
+        },
+        {
+          "input": "1\n1\n:\n:yes\n:no\n",
+          "note": "one word, different"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\n:the\n:\n:gate 4\n:cab\n2\n:the\n:The the\n:gate\n:the\n",
+          "note": "empty reply against words and against nothing"
+        },
+        {
+          "input": "1\n6\n:a\n:Ravi is late\n:x\n:y\n:z\n:late\n:is Ravi late\n:ravi, is a LATE!\n",
+          "note": "six right answers, the last one fits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n:the\n:late the driver\n:Driver late\n",
+          "note": "the same words in another order: only the kind mark is full"
+        },
+        {
+          "input": "2\n1\n:\n:12-min,wait\n:12 min wait\n1\n:s\n:Ravi's cab\n:ravi cab\n",
+          "note": "marks between letters split words"
+        },
+        {
+          "input": "2\n1\n:\n:cab cab cab cab\n:cab\n1\n:\n:cab\n:cab cab cab cab\n",
+          "note": "repeated words on one side only"
+        },
+        {
+          "input": "1\n3\n:at\n:At gate 9\n:bus stop\n:gate 9\n:nine\n",
+          "note": "one right answer fits exactly and another shares nothing"
+        },
+        {
+          "input": "1\n2\n:the at\n:THE theatre At eight\n:theatre eight\n:atre eight\n",
+          "note": "a filler with a capital letter, and a word that only holds a filler"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          7,
+          "repeat"
+        ],
+        [
+          14,
+          40,
+          5,
+          "bare"
+        ],
+        [
+          15,
+          40,
+          3,
+          "repeat"
+        ],
+        [
+          16,
+          40,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          40,
+          "big"
+        ],
+        [
+          22,
+          1500,
+          22,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1500,
+          14,
+          "repeat"
+        ],
+        [
+          32,
+          1500,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the cleaning as its own small function first. The same function must run on the reply and on every right answer.",
+    "Put the formulas for P and R into F and simplify: only the shared count and the two lengths stay, and P + R = 0 is no longer a danger.",
+    "Count each word in both texts. The shared count is the sum, over all words, of the smaller of the two counts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r a b)",
+      "space": "O(a + b)",
+      "summary": "Clean letter by letter, then cross out one equal word of the right answer for each word of the reply."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r (a + b))",
+      "space": "O(r v)",
+      "summary": "Clean every text with one function, turn each into a row of word counts, and take the smaller count per word; F is then 2c / (a + b)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The words of one reply on top and one right answer below. Step by step each reply word finds a free partner of the same kind or stays alone, and the mark is worked out at the end. A control changes the right answer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"right","kind":"choice","label":{"en":"Right answer","hi-Latn":"Sahi jawab"},"values":["4 words","5 words","2 words"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Both texts are clean. The reply has 7 words, this right answer has 4.","hi-Latn":"Dono texts saaf hain. Reply mein 7 words hain, is sahi jawab mein 4."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[[null,null,null,null,null,null,null],["mute","mute","mute","mute",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"}]},{"caption":{"en":"Word 1, \"meet\", finds no free partner and stays alone.","hi-Latn":"Word 1, \"meet\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[["bad",null,null,null,null,null,null],["mute","mute","mute","mute",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"}]},{"caption":{"en":"Word 2, \"ravi\", finds no free partner and stays alone.","hi-Latn":"Word 2, \"ravi\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[["bad","bad",null,null,null,null,null],["mute","mute","mute","mute",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"}]},{"caption":{"en":"Word 3, \"near\", finds a free partner: 1 shared so far.","hi-Latn":"Word 3, \"near\", ko khaali saathi mila: ab tak 1 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[["bad","bad","good",null,null,null,null],["mute","mute","good","mute",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"}]},{"caption":{"en":"Word 4, \"bus\", finds a free partner: 2 shared so far.","hi-Latn":"Word 4, \"bus\", ko khaali saathi mila: ab tak 2 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[["bad","bad","good","good",null,null,null],["good","mute","good","mute",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"2","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"}]},{"caption":{"en":"Word 5, \"stop\", finds a free partner: 3 shared so far.","hi-Latn":"Word 5, \"stop\", ko khaali saathi mila: ab tak 3 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[["bad","bad","good","good","good",null,null],["good","mute","good","good",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"3","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"}]},{"caption":{"en":"Word 6, \"bus\", finds no free partner and stays alone.","hi-Latn":"Word 6, \"bus\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[["bad","bad","good","good","good","bad",null],["good","mute","good","good",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"3","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"}]},{"caption":{"en":"Word 7, \"7\", finds a free partner: 4 shared so far.","hi-Latn":"Word 7, \"7\", ko khaali saathi mila: ab tak 4 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[["bad","bad","good","good","good","bad","good"],["good","good","good","good",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"4","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"}]},{"caption":{"en":"P = 4/7 = 0.57 and R = 4/4 = 1.00, so F = 0.727.","hi-Latn":"P = 4/7 = 0.57 aur R = 4/4 = 1.00, isliye F = 0.727."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["bus","7","near","stop",null,null,null]],"tones":[["bad","bad","good","good","good","bad","good"],["good","good","good","good",null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"4","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"4"},{"label":"F","value":"0.727","tone":"main"}]}]},{"frames":[{"caption":{"en":"Both texts are clean. The reply has 7 words, this right answer has 5.","hi-Latn":"Dono texts saaf hain. Reply mein 7 words hain, is sahi jawab mein 5."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[[null,null,null,null,null,null,null],["mute","mute","mute","mute","mute",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"}]},{"caption":{"en":"Word 1, \"meet\", finds no free partner and stays alone.","hi-Latn":"Word 1, \"meet\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[["bad",null,null,null,null,null,null],["mute","mute","mute","mute","mute",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"}]},{"caption":{"en":"Word 2, \"ravi\", finds a free partner: 1 shared so far.","hi-Latn":"Word 2, \"ravi\", ko khaali saathi mila: ab tak 1 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[["bad","good",null,null,null,null,null],["good","mute","mute","mute","mute",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"}]},{"caption":{"en":"Word 3, \"near\", finds a free partner: 2 shared so far.","hi-Latn":"Word 3, \"near\", ko khaali saathi mila: ab tak 2 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[["bad","good","good",null,null,null,null],["good","good","mute","mute","mute",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"2","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"}]},{"caption":{"en":"Word 4, \"bus\", finds a free partner: 3 shared so far.","hi-Latn":"Word 4, \"bus\", ko khaali saathi mila: ab tak 3 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[["bad","good","good","good",null,null,null],["good","good","good","mute","mute",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"3","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"}]},{"caption":{"en":"Word 5, \"stop\", finds a free partner: 4 shared so far.","hi-Latn":"Word 5, \"stop\", ko khaali saathi mila: ab tak 4 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[["bad","good","good","good","good",null,null],["good","good","good","mute","good",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"4","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"}]},{"caption":{"en":"Word 6, \"bus\", finds a free partner: 5 shared so far.","hi-Latn":"Word 6, \"bus\", ko khaali saathi mila: ab tak 5 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[["bad","good","good","good","good","good",null],["good","good","good","good","good",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"5","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"}]},{"caption":{"en":"Word 7, \"7\", finds no free partner and stays alone.","hi-Latn":"Word 7, \"7\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[["bad","good","good","good","good","good","bad"],["good","good","good","good","good",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"5","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"}]},{"caption":{"en":"P = 5/7 = 0.71 and R = 5/5 = 1.00, so F = 0.833.","hi-Latn":"P = 5/7 = 0.71 aur R = 5/5 = 1.00, isliye F = 0.833."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["ravi","near","bus","bus","stop",null,null]],"tones":[["bad","good","good","good","good","good","bad"],["good","good","good","good","good",null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"5","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"5"},{"label":"F","value":"0.833","tone":"main"}]}]},{"frames":[{"caption":{"en":"Both texts are clean. The reply has 7 words, this right answer has 2.","hi-Latn":"Dono texts saaf hain. Reply mein 7 words hain, is sahi jawab mein 2."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"}]},{"caption":{"en":"Word 1, \"meet\", finds no free partner and stays alone.","hi-Latn":"Word 1, \"meet\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["mute","mute",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"}]},{"caption":{"en":"Word 2, \"ravi\", finds a free partner: 1 shared so far.","hi-Latn":"Word 2, \"ravi\", ko khaali saathi mila: ab tak 1 common."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[["bad","good",null,null,null,null,null],["mute","good",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"}]},{"caption":{"en":"Word 3, \"near\", finds no free partner and stays alone.","hi-Latn":"Word 3, \"near\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[["bad","good","bad",null,null,null,null],["mute","good",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"}]},{"caption":{"en":"Word 4, \"bus\", finds no free partner and stays alone.","hi-Latn":"Word 4, \"bus\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[["bad","good","bad","bad",null,null,null],["mute","good",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"}]},{"caption":{"en":"Word 5, \"stop\", finds no free partner and stays alone.","hi-Latn":"Word 5, \"stop\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[["bad","good","bad","bad","bad",null,null],["mute","good",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"}]},{"caption":{"en":"Word 6, \"bus\", finds no free partner and stays alone.","hi-Latn":"Word 6, \"bus\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[["bad","good","bad","bad","bad","bad",null],["mute","good",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"}]},{"caption":{"en":"Word 7, \"7\", finds no free partner and stays alone.","hi-Latn":"Word 7, \"7\", ko koi khaali saathi nahi mila, akela raha."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[["bad","good","bad","bad","bad","bad","bad"],["mute","good",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"}]},{"caption":{"en":"P = 1/7 = 0.14 and R = 1/2 = 0.50, so F = 0.222.","hi-Latn":"P = 1/7 = 0.14 aur R = 1/2 = 0.50, isliye F = 0.222."},"panels":[{"type":"cells","rows":[["meet","ravi","near","bus","stop","bus","7"],["call","ravi",null,null,null,null,null]],"tones":[["bad","good","bad","bad","bad","bad","bad"],["mute","good",null,null,null,null,null]],"rowNames":["reply","right"],"colNames":["1","2","3","4","5","6","7"]}],"readouts":[{"label":"Shared","value":"1","tone":"good"},{"label":"Reply words","value":"7"},{"label":"Right words","value":"2"},{"label":"F","value":"0.222","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you mark a free-text answer when the words may differ a little from the right one?",
+    "back": "Clean both texts the same way. Exact match compares the word lists. Word-overlap F1 is 2c / (a + b), where c adds the smaller count of every word. Take the best over all right answers."
+  },
+  "related": [
+    "ml-option-the-helper-leans-to",
+    "ml-marks-sheet-with-gaps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi jawab, doosre shabdon mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, sawaalon ki ginti. Har sawaal mein: ek line mein `r`, sahi jawabon ki ginti; ek line mein fillers, beech mein spaces; ek line mein reply; phir `r` lines, har ek mein ek sahi jawab. Text ki har line `:` se shuru hoti hai jo text ka hissa nahi hai, isliye khaali text sirf `:` wali line hai.",
+      "output_format": "Har sawaal ke liye ek line: sakht mark aur naram mark 6 decimals ke saath. Phir ek line mein sakht mark ka average aur naram mark ka average, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 2000`\n- `1 ≤ r ≤ 6`\n- `0 ≤ letters in one text ≤ 400, plain keyboard characters, no two spaces together`\n- `the whole input has at most 700000 characters`",
+      "statement_rules": {
+        "output_when_empty": "Jin do texts mein koi word na bache wo barabar hain: dono marks 1. Ek khaali text aur ek words wala text ho to 0 aur 0.",
+        "floating": "Naram mark aur average 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle saaf karne ka kaam ek alag chhote function mein likho. Wahi function reply par aur har sahi jawab par chalna chahiye.",
+        "P aur R ke formulas ko F mein daal kar chhota karo: sirf common ginti aur dono lambaiyan bachti hain, aur P + R = 0 ka khatra nahi rehta.",
+        "Dono texts mein har word ko gino. Common ginti ka matlab hai: saare words par, dono gintiyon mein se chhoti ka sum."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek letter karke saaf karo, phir reply ke har word ke liye sahi jawab ka ek barabar word kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har text ko ek hi function se saaf karo, use word counts ki ek row banao, aur har word ki chhoti ginti lo; phir F = 2c / (a + b)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla reply saaf hokar cab, gate, 4 banta hai. \"gate 4\" ke saath F = 2·2/(3+2) = 0.8; \"your cab gate 4\" ke saath 2·3/(3+4) = 0.857143, jo bada hai. Doosra reply \"the\" hatne par apne jawab jaisa hi hai."
+            },
+            {
+              "explanation": "Sawaal 1 mein \"no\" 2 baar aur \"cab\" ek baar common hai: 2·3/(3+4) = 0.857143. Sawaal 2 mein dono texts mein koi word nahi bacha, isliye dono marks 1 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar ek reply ke words aur neeche ek sahi jawab. Har step mein reply ka ek word apne jaisa khaali saathi dhoondhta hai ya akela reh jaata hai, aur ant mein mark nikalta hai. Control se sahi jawab badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab words sahi jawab se thode alag ho sakte hain, tab free text jawab ko marks kaise doge?",
+        "back": "Dono texts ko ek hi tarah saaf karo. Exact match word lists ko milata hai. Word-overlap F1 = 2c / (a + b), jahan c har word ki chhoti ginti ka sum hai. Saare sahi jawabon mein sabse achha lo."
+      }
+    }
+  }
+}

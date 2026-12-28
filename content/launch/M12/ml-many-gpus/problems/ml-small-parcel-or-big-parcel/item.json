@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-parcel-or-big-parcel",
+  "version": 1,
+  "title": "Small parcel or big parcel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "communication",
+      "cost-model"
+    ],
+    "patterns": [
+      "closed-form",
+      "latency-bandwidth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, prices and tests; the classic idea is the latency and bandwidth cost of joining gradients in two ways.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Many GPUs, on paper",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `k m a B c`, then the `m` sizes.",
+  "output_format": "For every case `m` lines, each with the knock-out time and the circle time of one size, then one line with the switch size. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 10000`\n- `1 ≤ m, the sum of m over all cases ≤ 30000`\n- `0.01 ≤ a ≤ 10, at most 2 decimals`\n- `0.5 ≤ B ≤ 100, at most 2 decimals`\n- `0 ≤ c ≤ 1, at most 3 decimals`\n- `0 ≤ S ≤ 10000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "B",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.5"
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "S",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one size. With k = 1 every number is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-count-down.py"
+      },
+      "expect": "WA",
+      "why": "Takes the rounds of the knock-out way rounded down, as if an odd shed never needed one more round."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-table-round-the-circle.py"
+      },
+      "expect": "WA",
+      "why": "Lets every shed send its whole table in each round of the circle, not one piece of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-on-the-way-back.py"
+      },
+      "expect": "WA",
+      "why": "Charges for adding in every round, also when the finished sum is only handed out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 1.00 2.00 0.500\n1.00 8.00\n",
+          "expected": "7.000000 7.125000\n28.000000 15.000000\n1.066667\n",
+          "explanation": "With 4 sheds the knock-out way takes 4 + 3S ms and the circle 6 + 1.125S ms. They meet at 2 / 1.875 = 1.066667 MB."
+        },
+        {
+          "input": "2\n2 1 3.00 1.00 1.000\n5.00\n1 2 2.00 4.00 0.000\n0.00 9.00\n",
+          "expected": "21.000000 13.500000\n0.000000\n0.000000 0.000000\n0.000000 0.000000\n0.000000\n",
+          "explanation": "Two sheds need 2 rounds either way, so the times are equal at S = 0, and the circle is quicker for anything larger. One shed sends nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.01 0.50 0.000\n0.00\n",
+          "note": "one shed"
+        },
+        {
+          "input": "1\n2 1 1.00 1.00 0.000\n0.00\n",
+          "note": "two sheds and an empty table"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10000 2 10.00 0.50 1.000\n0.00 10000.00\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n10000 2 0.01 100.00 0.000\n0.01 10000.00\n",
+          "note": "the smallest prices"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 5.00 2.00 0.250\n0.00 6.00\n",
+          "note": "three sheds: the odd one waits, both ways start 4 belts"
+        },
+        {
+          "input": "1\n5 3 1.00 1.00 0.000\n0.00 1.00 10.00\n",
+          "note": "five sheds need three rounds, not two"
+        },
+        {
+          "input": "1\n8 2 2.00 4.00 0.000\n3.00 40.00\n",
+          "note": "adding is free"
+        },
+        {
+          "input": "1\n6 2 0.50 100.00 1.000\n1.00 2.00\n",
+          "note": "adding costs more than sending"
+        },
+        {
+          "input": "3\n15 1 1.00 2.00 0.100\n7.00\n16 1 1.00 2.00 0.100\n7.00\n17 1 1.00 2.00 0.100\n7.00\n",
+          "note": "one below, at and one above a power of two"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          8,
+          5,
+          "free"
+        ],
+        [
+          14,
+          20,
+          300,
+          4,
+          "power"
+        ],
+        [
+          15,
+          60,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          100,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          10000,
+          500,
+          "fullmix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10000,
+          500,
+          "power"
+        ],
+        [
+          32,
+          30,
+          10000,
+          1000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the sizes for a moment and count rounds. With 5 sheds, how many are in play after each round of the knock-out way?",
+    "An odd shed waits, so the number in play goes from `k` to `k / 2` rounded **up**. That gives $R$, the smallest number with $2^R \\ge k$, and the way back needs $R$ rounds too. The circle needs $2(k - 1)$ rounds.",
+    "Both times are the number of starts times `a`, plus `S` times the cost of one MB. Set them equal and solve for `S`: the difference in starts times `a`, divided by the difference in cost for each MB. Take care which rounds pay `c`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · k)",
+      "space": "O(1)",
+      "summary": "Play both ways round by round and add up the time of each round; the times grow evenly with S, so two trial sizes give the switch size."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Count the rounds of both ways, write each time as a straight line in S, and solve where the two lines meet."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two straight lines show the time of the knock-out way and of the circle way against the size of the table. A slider moves the size, another control changes the number of sheds, and the quicker way is named.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sheds","kind":"choice","label":{"en":"Sheds","hi-Latn":"Sheds"},"values":["5","8","12"],"start":1},{"id":"size","kind":"slider","label":{"en":"Size in MB","hi-Latn":"Size MB mein"},"values":["0","2","5","8","12","18","24","30"],"start":1}],"marks":[{"type":"line","points":[[0,12],[30,111]],"tone":"main"},{"type":"line","points":[[0,16],[30,42.4]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0,0,0,119.9]],"tone":"mute"},{"type":"dots","points":[[0,12]],"tone":"main","big":true},{"type":"dots","points":[[0,16]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[2,0,2,119.9]],"tone":"mute"},{"type":"dots","points":[[2,18.6]],"tone":"main","big":true},{"type":"dots","points":[[2,17.76]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[5,0,5,119.9]],"tone":"mute"},{"type":"dots","points":[[5,28.5]],"tone":"main","big":true},{"type":"dots","points":[[5,20.4]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[8,0,8,119.9]],"tone":"mute"},{"type":"dots","points":[[8,38.4]],"tone":"main","big":true},{"type":"dots","points":[[8,23.04]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[12,0,12,119.9]],"tone":"mute"},{"type":"dots","points":[[12,51.6]],"tone":"main","big":true},{"type":"dots","points":[[12,26.56]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[18,0,18,119.9]],"tone":"mute"},{"type":"dots","points":[[18,71.4]],"tone":"main","big":true},{"type":"dots","points":[[18,31.84]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[24,0,24,119.9]],"tone":"mute"},{"type":"dots","points":[[24,91.2]],"tone":"main","big":true},{"type":"dots","points":[[24,37.12]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[30,0,30,119.9]],"tone":"mute"},{"type":"dots","points":[[30,111]],"tone":"main","big":true},{"type":"dots","points":[[30,42.4]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,28],[30,56.88]],"tone":"second","dashed":true},{"type":"dots","points":[[0,28]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,29.93]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,32.81]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[8,35.7]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[12,39.55]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[18,45.33]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[24,51.1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[30,56.88]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,16],[30,148]],"tone":"main"},{"type":"line","points":[[0,44],[30,74.25]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0,0,0,159.8]],"tone":"mute"},{"type":"dots","points":[[0,16]],"tone":"main","big":true},{"type":"dots","points":[[0,44]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[2,0,2,159.8]],"tone":"mute"},{"type":"dots","points":[[2,24.8]],"tone":"main","big":true},{"type":"dots","points":[[2,46.02]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[5,0,5,159.8]],"tone":"mute"},{"type":"dots","points":[[5,38]],"tone":"main","big":true},{"type":"dots","points":[[5,49.04]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[8,0,8,159.8]],"tone":"mute"},{"type":"dots","points":[[8,51.2]],"tone":"main","big":true},{"type":"dots","points":[[8,52.07]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[12,0,12,159.8]],"tone":"mute"},{"type":"dots","points":[[12,68.8]],"tone":"main","big":true},{"type":"dots","points":[[12,56.1]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[18,0,18,159.8]],"tone":"mute"},{"type":"dots","points":[[18,95.2]],"tone":"main","big":true},{"type":"dots","points":[[18,62.15]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[24,0,24,159.8]],"tone":"mute"},{"type":"dots","points":[[24,121.6]],"tone":"main","big":true},{"type":"dots","points":[[24,68.2]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[30,0,30,159.8]],"tone":"mute"},{"type":"dots","points":[[30,148]],"tone":"main","big":true},{"type":"dots","points":[[30,74.25]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"5 sheds, 0 MB: knock-out 12.0 ms, circle 16.0 ms. Quicker: the knock-out way.","hi-Latn":"5 sheds, 0 MB: knock-out 12.0 ms, circle 16.0 ms. Tez: knock-out tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,1,2,3,4],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"12.0 ms","tone":"main"},{"label":"Circle","value":"16.0 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 sheds, 2 MB: knock-out 18.6 ms, circle 17.8 ms. Quicker: the circle way.","hi-Latn":"5 sheds, 2 MB: knock-out 18.6 ms, circle 17.8 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,1,5,6,7],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"18.6 ms","tone":"main"},{"label":"Circle","value":"17.8 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 sheds, 5 MB: knock-out 28.5 ms, circle 20.4 ms. Quicker: the circle way.","hi-Latn":"5 sheds, 5 MB: knock-out 28.5 ms, circle 20.4 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,1,8,9,10],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"28.5 ms","tone":"main"},{"label":"Circle","value":"20.4 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 sheds, 8 MB: knock-out 38.4 ms, circle 23.0 ms. Quicker: the circle way.","hi-Latn":"5 sheds, 8 MB: knock-out 38.4 ms, circle 23.0 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,1,11,12,13],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"38.4 ms","tone":"main"},{"label":"Circle","value":"23.0 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 sheds, 12 MB: knock-out 51.6 ms, circle 26.6 ms. Quicker: the circle way.","hi-Latn":"5 sheds, 12 MB: knock-out 51.6 ms, circle 26.6 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,1,14,15,16],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"51.6 ms","tone":"main"},{"label":"Circle","value":"26.6 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 sheds, 18 MB: knock-out 71.4 ms, circle 31.8 ms. Quicker: the circle way.","hi-Latn":"5 sheds, 18 MB: knock-out 71.4 ms, circle 31.8 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,1,17,18,19],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"71.4 ms","tone":"main"},{"label":"Circle","value":"31.8 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 sheds, 24 MB: knock-out 91.2 ms, circle 37.1 ms. Quicker: the circle way.","hi-Latn":"5 sheds, 24 MB: knock-out 91.2 ms, circle 37.1 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,1,20,21,22],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"91.2 ms","tone":"main"},{"label":"Circle","value":"37.1 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 sheds, 30 MB: knock-out 111.0 ms, circle 42.4 ms. Quicker: the circle way.","hi-Latn":"5 sheds, 30 MB: knock-out 111.0 ms, circle 42.4 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,1,23,24,25],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"111.0 ms","tone":"main"},{"label":"Circle","value":"42.4 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 sheds, 0 MB: knock-out 12.0 ms, circle 28.0 ms. Quicker: the knock-out way.","hi-Latn":"8 sheds, 0 MB: knock-out 12.0 ms, circle 28.0 ms. Tez: knock-out tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,26,2,3,27],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"12.0 ms","tone":"main"},{"label":"Circle","value":"28.0 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 sheds, 2 MB: knock-out 18.6 ms, circle 29.9 ms. Quicker: the knock-out way.","hi-Latn":"8 sheds, 2 MB: knock-out 18.6 ms, circle 29.9 ms. Tez: knock-out tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,26,5,6,28],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"18.6 ms","tone":"main"},{"label":"Circle","value":"29.9 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 sheds, 5 MB: knock-out 28.5 ms, circle 32.8 ms. Quicker: the knock-out way.","hi-Latn":"8 sheds, 5 MB: knock-out 28.5 ms, circle 32.8 ms. Tez: knock-out tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,26,8,9,29],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"28.5 ms","tone":"main"},{"label":"Circle","value":"32.8 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 sheds, 8 MB: knock-out 38.4 ms, circle 35.7 ms. Quicker: the circle way.","hi-Latn":"8 sheds, 8 MB: knock-out 38.4 ms, circle 35.7 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,26,11,12,30],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"38.4 ms","tone":"main"},{"label":"Circle","value":"35.7 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 sheds, 12 MB: knock-out 51.6 ms, circle 39.5 ms. Quicker: the circle way.","hi-Latn":"8 sheds, 12 MB: knock-out 51.6 ms, circle 39.5 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,26,14,15,31],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"51.6 ms","tone":"main"},{"label":"Circle","value":"39.5 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 sheds, 18 MB: knock-out 71.4 ms, circle 45.3 ms. Quicker: the circle way.","hi-Latn":"8 sheds, 18 MB: knock-out 71.4 ms, circle 45.3 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,26,17,18,32],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"71.4 ms","tone":"main"},{"label":"Circle","value":"45.3 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 sheds, 24 MB: knock-out 91.2 ms, circle 51.1 ms. Quicker: the circle way.","hi-Latn":"8 sheds, 24 MB: knock-out 91.2 ms, circle 51.1 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,26,20,21,33],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"91.2 ms","tone":"main"},{"label":"Circle","value":"51.1 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 sheds, 30 MB: knock-out 111.0 ms, circle 56.9 ms. Quicker: the circle way.","hi-Latn":"8 sheds, 30 MB: knock-out 111.0 ms, circle 56.9 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,119.9],"marks":[0,26,23,24,34],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"111.0 ms","tone":"main"},{"label":"Circle","value":"56.9 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"12 sheds, 0 MB: knock-out 16.0 ms, circle 44.0 ms. Quicker: the knock-out way.","hi-Latn":"12 sheds, 0 MB: knock-out 16.0 ms, circle 44.0 ms. Tez: knock-out tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,159.8],"marks":[35,36,37,38,39],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"16.0 ms","tone":"main"},{"label":"Circle","value":"44.0 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"12 sheds, 2 MB: knock-out 24.8 ms, circle 46.0 ms. Quicker: the knock-out way.","hi-Latn":"12 sheds, 2 MB: knock-out 24.8 ms, circle 46.0 ms. Tez: knock-out tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,159.8],"marks":[35,36,40,41,42],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"24.8 ms","tone":"main"},{"label":"Circle","value":"46.0 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"12 sheds, 5 MB: knock-out 38.0 ms, circle 49.0 ms. Quicker: the knock-out way.","hi-Latn":"12 sheds, 5 MB: knock-out 38.0 ms, circle 49.0 ms. Tez: knock-out tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,159.8],"marks":[35,36,43,44,45],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"38.0 ms","tone":"main"},{"label":"Circle","value":"49.0 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"12 sheds, 8 MB: knock-out 51.2 ms, circle 52.1 ms. Quicker: the knock-out way.","hi-Latn":"12 sheds, 8 MB: knock-out 51.2 ms, circle 52.1 ms. Tez: knock-out tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,159.8],"marks":[35,36,46,47,48],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"51.2 ms","tone":"main"},{"label":"Circle","value":"52.1 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"12 sheds, 12 MB: knock-out 68.8 ms, circle 56.1 ms. Quicker: the circle way.","hi-Latn":"12 sheds, 12 MB: knock-out 68.8 ms, circle 56.1 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,159.8],"marks":[35,36,49,50,51],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"68.8 ms","tone":"main"},{"label":"Circle","value":"56.1 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"12 sheds, 18 MB: knock-out 95.2 ms, circle 62.1 ms. Quicker: the circle way.","hi-Latn":"12 sheds, 18 MB: knock-out 95.2 ms, circle 62.1 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,159.8],"marks":[35,36,52,53,54],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"95.2 ms","tone":"main"},{"label":"Circle","value":"62.1 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"12 sheds, 24 MB: knock-out 121.6 ms, circle 68.2 ms. Quicker: the circle way.","hi-Latn":"12 sheds, 24 MB: knock-out 121.6 ms, circle 68.2 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,159.8],"marks":[35,36,55,56,57],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"121.6 ms","tone":"main"},{"label":"Circle","value":"68.2 ms","tone":"second"}]}]},{"frames":[{"caption":{"en":"12 sheds, 30 MB: knock-out 148.0 ms, circle 74.2 ms. Quicker: the circle way.","hi-Latn":"12 sheds, 30 MB: knock-out 148.0 ms, circle 74.2 ms. Tez: circle tareeka."},"panels":[{"type":"plot","x":[0,31],"y":[0,159.8],"marks":[35,36,58,59,60],"xLabel":"size of the table, MB","yLabel":"ms","title":{"en":"Solid: knock-out. Dashed: circle","hi-Latn":"Solid: knock-out. Dashed: circle"}}],"readouts":[{"label":"Knock-out","value":"148.0 ms","tone":"main"},{"label":"Circle","value":"74.2 ms","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a tree win for small tables and a ring for large ones when gradients are joined?",
+    "back": "A tree starts few belts, about 2 log2 k, but sends the whole table each time. A ring starts 2(k − 1) belts and sends only pieces, under two tables in all. Small tables pay for starts, large ones for MB."
+  },
+  "related": [
+    "ml-ring-pass-in-pieces",
+    "ml-two-way-belts-grid",
+    "ml-how-often-to-save"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhota parcel ya bada parcel",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `k m a B c`, phir `m` sizes.",
+      "output_format": "Har case ke liye `m` lines, har ek mein ek size ka knock-out time aur circle time, phir ek line mein switch size. Saare numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 10000`\n- `1 ≤ m, the sum of m over all cases ≤ 30000`\n- `0.01 ≤ a ≤ 10, at most 2 decimals`\n- `0.5 ≤ B ≤ 100, at most 2 decimals`\n- `0 ≤ c ≤ 1, at most 3 decimals`\n- `0 ≤ S ≤ 10000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek size hamesha hota hai. k = 1 par har number 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Thodi der sizes ko bhool jao aur rounds gino. 5 sheds ho to knock-out tareeke mein har round ke baad kitne khel mein hain?",
+        "Odd shed intezaar karta hai, isliye khel mein ginti `k` se `k / 2` par jaati hai, **upar** ki taraf round hokar. Isse $R$ milta hai, sabse chhota number jismein $2^R \\ge k$, aur wapsi mein bhi $R$ rounds lagte hain. Circle mein $2(k - 1)$ rounds lagte hain.",
+        "Dono times starts ki ginti guna `a`, plus `S` guna ek MB ka kharch hain. Unhe barabar rakho aur `S` nikaalo: starts ka farq guna `a`, divide har MB ke kharch ka farq. Dhyan rakho ki `c` kaunse rounds mein lagta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono tareeke round by round chalao aur har round ka time jodo; time S ke saath barabar badhta hai, isliye do trial sizes se switch size milta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono tareekon ke rounds gino, har time ko S ki seedhi line ki tarah likho, aur nikaalo ki dono lines kahan milti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 sheds ke saath knock-out tareeka 4 + 3S ms leta hai aur circle 6 + 1.125S ms. Dono 2 / 1.875 = 1.066667 MB par milte hain."
+            },
+            {
+              "explanation": "Do sheds ko dono tareekon mein 2 rounds chahiye, isliye S = 0 par times barabar hain, aur usse bade par circle tez hai. Ek shed kuch nahi bhejta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do seedhi lines table ke size ke saamne knock-out tareeke aur circle tareeke ka time dikhati hain. Ek slider size badalta hai, doosra control sheds ki ginti, aur tez tareeke ka naam aata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Gradients jodne mein chhoti tables ke liye tree aur badi tables ke liye ring kyun jeetta hai?",
+        "back": "Tree kam belts shuru karta hai, lagbhag 2 log2 k, par har baar poori table bhejta hai. Ring 2(k − 1) belts shuru karta hai aur sirf tukde bhejta hai, kul do tables se kam. Chhoti table starts ka kharch deti hai, badi table MB ka."
+      }
+    }
+  }
+}

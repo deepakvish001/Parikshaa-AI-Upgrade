@@ -1,0 +1,491 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pack-the-question-bag",
+  "version": 1,
+  "title": "Pack the bag for one question",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1570,
+  "tags": {
+    "topics": [
+      "numpy",
+      "retrieval",
+      "reranking",
+      "context-budget"
+    ],
+    "patterns": [
+      "masking",
+      "greedy-selection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic steps of a retrieval pipeline: rescoring a short list word by word, filling a token budget, and keeping the best pieces at the two ends of the prompt.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Retrieval and RAG",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `n`, `L`, `d`, `a`, `m`, `budget`, `tag`, `cap`. The next line holds the `a · d` numbers of the question, word after word. Then come `n` lines, one for each piece: `first`, `book`, `count` and the `L · d` numbers of its rows.",
+  "output_format": "For every case one line: the tokens used, then the ids in prompt order. If no piece fits, the line is just `0`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ n ≤ 500`\n- `1 ≤ count ≤ L ≤ 40`\n- `1 ≤ d ≤ 8, 1 ≤ a ≤ 12`\n- `the sum of n · L · d over all cases ≤ 100000`\n- `0 ≤ budget ≤ 20000, 0 ≤ tag ≤ 50, 1 ≤ cap ≤ 500`\n- `0 ≤ first ≤ 1000000, 1 ≤ book ≤ 1000, whole numbers`\n- `-1000 ≤ every number of a vector ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "m is at most n"
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "tag",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "book",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no piece fits, the used tokens are 0 and the list is empty.",
+    "ties": "Equal quick scores: smaller id ahead. Equal new scores: the piece ahead in the short list goes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leftovers-count-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Turns the dot products of the leftover rows into 0, which still beats a piece whose real words all score below 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-misfit.py"
+      },
+      "expect": "WA",
+      "why": "Stops packing at the first piece that does not fit, though a shorter piece further down still would."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-pieces-in-the-middle.py"
+      },
+      "expect": "WA",
+      "why": "Puts the second half of the bag in falling order, so the second best piece lands in the middle and not at the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rescoring-everything.py"
+      },
+      "expect": "WA",
+      "why": "Rescores all the pieces, so one the quick search had left out of the short list gets into the bag."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2 3 8 1 1\n1 0 0 1\n9 1 2 3 0 0 2\n7 1 1 4 3 9 9\n5 2 2 1 1 2 -1\n2 3 1 9 9 0 0\n",
+          "expected": "5 1 2\n",
+          "explanation": "Piece 3 is not in the short list. The new scores are 5, 7 and 3: the row `9 9` of piece 1 is a leftover. Piece 1 goes in for 2 tokens, piece 0 is from the same book, and piece 2 goes in for 3."
+        },
+        {
+          "input": "1\n5 3 1 1 5 11 2 2\n2\n1 4 3 5 4 1\n1 4 1 4 0 0\n1 4 1 3 0 0\n1 7 3 1 2 -1\n1 8 1 1 0 0\n",
+          "expected": "11 0 4 1\n",
+          "explanation": "Pieces 0 and 1 use 5 + 3 = 8 tokens. Piece 2 is a third one from book 4. Piece 3 needs 5 tokens, too many, but piece 4 needs only 3. Taken in the order 0, 1, 4, they stand as 0, 4, 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 3 2 1\n5\n1 1 1 7\n",
+          "note": "one piece that fits exactly"
+        },
+        {
+          "input": "1\n1 1 1 1 1 2 2 1\n5\n1 1 1 7\n",
+          "note": "one piece, one token too long"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 2 1 2 0 0 1\n1 1\n3 1 1 1 1 0 0\n4 2 2 1 1 0 0\n2 2 2 1 2 3 0 1\n1 1\n3 1 1 1 1 0 0\n4 2 2 1 1 0 0\n",
+          "note": "budget 0 and a free tag"
+        },
+        {
+          "input": "1\n3 1 2 2 3 200 50 1\n1000 1000 -1000 -1000\n1000000 1000 1 -1000 -1000\n0 999 1 1000 1000\n1000000 998 1 1000 -1000\n",
+          "note": "largest and smallest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1 2 3 4 1 3\n1 2\n5 1 1 -4 0 0\n5 2 2 -3 -3 0\n5 3 1 -1 0 0\n",
+          "note": "all real words score below 0, leftovers are 0"
+        },
+        {
+          "input": "1\n4 1 1 1 4 40 1 4\n1\n1 1 1 6\n9 2 1 6\n5 3 1 6\n9 4 1 6\n",
+          "note": "equal new scores: the short list order decides, not the id"
+        },
+        {
+          "input": "1\n5 1 1 1 2 40 1 5\n1\n7 1 1 1\n7 2 1 2\n7 3 1 50\n7 4 1 60\n2 5 1 99\n",
+          "note": "equal quick scores at the edge of the short list"
+        },
+        {
+          "input": "1\n7 2 1 1 7 100 0 7\n1\n1 1 1 3 0\n1 1 1 9 0\n1 1 1 1 0\n1 1 1 7 0\n1 1 1 5 0\n1 1 1 8 0\n1 1 1 2 0\n",
+          "note": "seven pieces, all taken"
+        },
+        {
+          "input": "1\n4 4 2 3 4 5 1 1\n1 0 0 1 1 1\n5 1 4 9 9 9 9 9 9 9 9\n4 2 4 8 8 8 8 8 8 8 8\n3 3 2 1 1 1 1 9 9 9 9\n2 4 2 1 0 0 1 9 9 9 9\n",
+          "note": "the longest piece is the best and never fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          4,
+          2,
+          3,
+          "ties"
+        ],
+        [
+          13,
+          40,
+          8,
+          4,
+          3,
+          2,
+          "below"
+        ],
+        [
+          14,
+          40,
+          9,
+          6,
+          2,
+          2,
+          "tight"
+        ],
+        [
+          15,
+          40,
+          14,
+          3,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          14,
+          2,
+          2,
+          2,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          40,
+          5,
+          12,
+          "full"
+        ],
+        [
+          22,
+          4,
+          150,
+          20,
+          8,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          6,
+          3,
+          5,
+          "below"
+        ],
+        [
+          32,
+          60,
+          80,
+          5,
+          3,
+          4,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One matrix product between all the words of the short list and all the words of the question gives every dot product at once. What is its shape?",
+    "The leftover rows must never win the largest dot product, even when all the real ones are negative. Which value loses against everything?",
+    "Take the maximum over the piece's rows, then the sum over the question's words. For the prompt order, look at the places 1, 3, 5, … and 2, 4, 6, … of the taken list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · L · a · d + n^2)",
+      "space": "O(n)",
+      "summary": "Score each piece with four nested loops and choose the next best piece by looking through the whole list each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · L · a · d + n log n)",
+      "space": "O(m · L · a)",
+      "summary": "Rescore the short list with one matrix product and a mask over the leftover rows, sort once, then walk down the list while watching the budget and the count for each book."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two strips. The upper one is the bag filling with pieces, each as wide as its tokens, against a budget line. The lower one is the same pieces in prompt order. The slider changes the budget.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"budget","kind":"slider","label":{"en":"Token budget","hi-Latn":"Token budget"},"values":["28","44","60"],"start":1}],"marks":[{"type":"rects","boxes":[[0.4,0.15,15.6,0.85]],"tone":"main","labels":["A"]},{"type":"segments","pairs":[[28,0,28,1]],"tone":"bad"},{"type":"rects","boxes":[[0.4,0.15,15.6,0.85]],"tone":"good","labels":["A"]},{"type":"rects","boxes":[[0.4,0.15,15.6,0.85]],"tone":"mute","labels":["A"]},{"type":"rects","boxes":[[16.4,0.15,26.6,0.85]],"tone":"main","labels":["B"]},{"type":"rects","boxes":[[16.4,0.15,26.6,0.85]],"tone":"good","labels":["B"]},{"type":"rects","boxes":[[16.4,0.15,26.6,0.85]],"tone":"mute","labels":["B"]},{"type":"segments","pairs":[[44,0,44,1]],"tone":"bad"},{"type":"rects","boxes":[[27.4,0.15,35.6,0.85]],"tone":"main","labels":["E"]},{"type":"rects","boxes":[[16.4,0.15,24.6,0.85]],"tone":"second","labels":["E"]},{"type":"rects","boxes":[[25.4,0.15,35.6,0.85]],"tone":"good","labels":["B"]},{"type":"rects","boxes":[[27.4,0.15,35.6,0.85]],"tone":"mute","labels":["E"]},{"type":"segments","pairs":[[60,0,60,1]],"tone":"bad"},{"type":"rects","boxes":[[27.4,0.15,46.6,0.85]],"tone":"main","labels":["D"]},{"type":"rects","boxes":[[16.4,0.15,35.6,0.85]],"tone":"second","labels":["D"]},{"type":"rects","boxes":[[36.4,0.15,46.6,0.85]],"tone":"good","labels":["B"]},{"type":"rects","boxes":[[27.4,0.15,46.6,0.85]],"tone":"mute","labels":["D"]},{"type":"rects","boxes":[[47.4,0.15,55.6,0.85]],"tone":"main","labels":["E"]},{"type":"rects","boxes":[[36.4,0.15,44.6,0.85]],"tone":"second","labels":["E"]},{"type":"rects","boxes":[[45.4,0.15,55.6,0.85]],"tone":"good","labels":["B"]},{"type":"rects","boxes":[[47.4,0.15,55.6,0.85]],"tone":"mute","labels":["E"]}],"scenes":[{"frames":[{"caption":{"en":"A (Atlas, score 31) goes in for 16 tokens: 16 of 28 used.","hi-Latn":"A (Atlas, score 31) 16 tokens mein andar: 28 mein se 16 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[0,1],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,1],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"16 / 28","tone":"main"},{"label":"Pieces","value":"1","tone":"good"}]},{"caption":{"en":"B (Atlas, score 28) goes in for 11 tokens: 27 of 28 used.","hi-Latn":"B (Atlas, score 28) 11 tokens mein andar: 28 mein se 27 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,4,1],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,1],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 28","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"C (Atlas, score 26) needs 10 tokens but only 1 are free. Leave it, look on.","hi-Latn":"C (Atlas, score 26) ko 10 tokens chahiye par sirf 1 khaali hain. Chhodo, aage dekho."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,1],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,1],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 28","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"D (Botany, score 22) needs 20 tokens but only 1 are free. Leave it, look on.","hi-Latn":"D (Botany, score 22) ko 20 tokens chahiye par sirf 1 khaali hain. Chhodo, aage dekho."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,1],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,1],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 28","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"E (Civics, score 19) needs 9 tokens but only 1 are free. Leave it, look on.","hi-Latn":"E (Civics, score 19) ko 9 tokens chahiye par sirf 1 khaali hain. Chhodo, aage dekho."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,1],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,1],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 28","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"F (Botany, score 12) needs 13 tokens but only 1 are free. Leave it, look on.","hi-Latn":"F (Botany, score 12) ko 13 tokens chahiye par sirf 1 khaali hain. Chhodo, aage dekho."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,1],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,1],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 28","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"A (Atlas, score 31) goes in for 16 tokens: 16 of 44 used.","hi-Latn":"A (Atlas, score 31) 16 tokens mein andar: 44 mein se 16 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[0,7],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,7],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"16 / 44","tone":"main"},{"label":"Pieces","value":"1","tone":"good"}]},{"caption":{"en":"B (Atlas, score 28) goes in for 11 tokens: 27 of 44 used.","hi-Latn":"B (Atlas, score 28) 11 tokens mein andar: 44 mein se 27 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,4,7],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,7],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 44","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"C (score 26) would fit, but Atlas already has 2 pieces in the bag.","hi-Latn":"C (score 26) aa jaata, par Atlas ke 2 pieces pehle se bag mein hain."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,7],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,7],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 44","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"D (Botany, score 22) needs 20 tokens but only 17 are free. Leave it, look on.","hi-Latn":"D (Botany, score 22) ko 20 tokens chahiye par sirf 17 khaali hain. Chhodo, aage dekho."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,7],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,7],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 44","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"E (Civics, score 19) goes in for 9 tokens: 36 of 44 used.","hi-Latn":"E (Civics, score 19) 9 tokens mein andar: 44 mein se 36 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,8,7],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,9,10,7],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"36 / 44","tone":"main"},{"label":"Pieces","value":"3","tone":"good"}]},{"caption":{"en":"F (Botany, score 12) needs 13 tokens but only 8 are free. Leave it, look on.","hi-Latn":"F (Botany, score 12) ko 13 tokens chahiye par sirf 8 khaali hain. Chhodo, aage dekho."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,11,7],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,9,10,7],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"36 / 44","tone":"main"},{"label":"Pieces","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"A (Atlas, score 31) goes in for 16 tokens: 16 of 60 used.","hi-Latn":"A (Atlas, score 31) 16 tokens mein andar: 60 mein se 16 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[0,12],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,12],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"16 / 60","tone":"main"},{"label":"Pieces","value":"1","tone":"good"}]},{"caption":{"en":"B (Atlas, score 28) goes in for 11 tokens: 27 of 60 used.","hi-Latn":"B (Atlas, score 28) 11 tokens mein andar: 60 mein se 27 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,4,12],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,12],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 60","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"C (score 26) would fit, but Atlas already has 2 pieces in the bag.","hi-Latn":"C (score 26) aa jaata, par Atlas ke 2 pieces pehle se bag mein hain."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,12],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,5,12],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"27 / 60","tone":"main"},{"label":"Pieces","value":"2","tone":"good"}]},{"caption":{"en":"D (Botany, score 22) goes in for 20 tokens: 47 of 60 used.","hi-Latn":"D (Botany, score 22) 20 tokens mein andar: 60 mein se 47 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,13,12],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,14,15,12],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"47 / 60","tone":"main"},{"label":"Pieces","value":"3","tone":"good"}]},{"caption":{"en":"E (Civics, score 19) goes in for 9 tokens: 56 of 60 used.","hi-Latn":"E (Civics, score 19) 9 tokens mein andar: 60 mein se 56 kharch."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,16,17,12],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,14,18,19,12],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"56 / 60","tone":"main"},{"label":"Pieces","value":"4","tone":"good"}]},{"caption":{"en":"F (Botany, score 12) needs 13 tokens but only 4 are free. Leave it, look on.","hi-Latn":"F (Botany, score 12) ko 13 tokens chahiye par sirf 4 khaali hain. Chhodo, aage dekho."},"panels":[{"type":"plot","x":[0,66],"y":[0,1],"marks":[3,6,16,20,12],"xLabel":"tokens","title":{"en":"Bag, in the order taken","hi-Latn":"Bag, lene ke kram mein"}},{"type":"plot","x":[0,66],"y":[0,1],"marks":[2,14,18,19,12],"xLabel":"tokens","title":{"en":"Prompt: the two best at the ends","hi-Latn":"Prompt: do sabse achhe siron par"}}],"readouts":[{"label":"Used","value":"56 / 60","tone":"main"},{"label":"Pieces","value":"4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which steps stand between a quick search and the prompt?",
+    "back": "Rescore a short list with a slower, better score; ignore padding with a value that always loses. Then fill the token budget from the best down, skip what does not fit, limit each source, and keep the best pieces at the two ends."
+  },
+  "related": [
+    "ml-same-point-said-twice",
+    "ml-two-librarians-one-list",
+    "ml-old-notice-still-found"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek question ke liye bag pack karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `n`, `L`, `d`, `a`, `m`, `budget`, `tag`, `cap` se shuru hota hai. Agli line mein question ke `a · d` numbers hain, word ke baad word. Phir `n` lines hain, har piece ke liye ek: `first`, `book`, `count` aur uski rows ke `L · d` numbers.",
+      "output_format": "Har case ke liye ek line: kharch hue tokens, phir prompt ke kram mein ids. Agar koi piece na aaye to line mein sirf `0` hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ n ≤ 500`\n- `1 ≤ count ≤ L ≤ 40`\n- `1 ≤ d ≤ 8, 1 ≤ a ≤ 12`\n- `the sum of n · L · d over all cases ≤ 100000`\n- `0 ≤ budget ≤ 20000, 0 ≤ tag ≤ 50, 1 ≤ cap ≤ 500`\n- `0 ≤ first ≤ 1000000, 1 ≤ book ≤ 1000, whole numbers`\n- `-1000 ≤ every number of a vector ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Koi piece na aaye to tokens 0 hain aur list khaali hai.",
+        "ties": "Quick score barabar: chhoti id aage. Naya score barabar: short list mein aage wala piece pehle."
+      },
+      "hints": [
+        "Short list ke saare words aur question ke saare words ka ek matrix product har dot product ek saath de deta hai. Uska shape kya hai?",
+        "Bachi hui rows kabhi bhi sabse bada dot product na jeetein, chahe saare asli negative hon. Kaunsi value sabse haar jaati hai?",
+        "Piece ki rows par maximum lo, phir question ke words par sum. Prompt ke kram ke liye li gayi list ki jagah 1, 3, 5, … aur 2, 4, 6, … ko dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har piece ka score chaar loops se nikalo aur agla sabse achha piece har baar poori list dekh kar chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Short list ko ek matrix product aur bachi rows par mask ke saath dobara score karo, ek baar sort karo, phir budget aur har kitaab ki ginti dekhte hue list par neeche chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Piece 3 short list mein nahi hai. Naye scores 5, 7 aur 3 hain: piece 1 ki row `9 9` bacha hua maal hai. Piece 1 2 tokens mein aata hai, piece 0 usi kitaab ka hai, aur piece 2 3 tokens mein aata hai."
+            },
+            {
+              "explanation": "Pieces 0 aur 1 mein 5 + 3 = 8 tokens lagte hain. Piece 2 kitaab 4 ka teesra hai. Piece 3 ko 5 tokens chahiye, bahut zyada, par piece 4 ko sirf 3. Lene ka kram 0, 1, 4 hai, to wo 0, 4, 1 khade hote hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do pattiyan. Upar wali mein bag pieces se bharta hai, har piece apne tokens jitna chauda, aur ek budget line hai. Neeche wali mein wahi pieces prompt ke kram mein hain. Slider budget badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tez search aur prompt ke beech kaunse steps hote hain?",
+        "back": "Short list ko dheeme par behtar score se dobara dekho; padding ko aisi value do jo hamesha haare. Phir sabse achhe se neeche token budget bharo, jo na aaye use chhodo, har source ki limit rakho, aur sabse achhe pieces dono siron par rakho."
+      }
+    }
+  }
+}

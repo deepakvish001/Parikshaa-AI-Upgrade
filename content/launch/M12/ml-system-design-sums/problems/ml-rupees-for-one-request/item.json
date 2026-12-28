@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rupees-for-one-request",
+  "version": 1,
+  "title": "What does one answer cost?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1270,
+  "tags": {
+    "topics": [
+      "numpy",
+      "system-design",
+      "cost"
+    ],
+    "patterns": [
+      "round-up",
+      "weighted-total"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab helper, prices and tests; the usual sum of machine hours over requests for a served model.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` (the number of hours), `hit`, `busy`, `least`, `rent`, `look`; then `tokens_in`, `tokens_out`, `speed_in`, `speed_out`; then the `n` values of `load`.",
+  "output_format": "For every case one line: the largest number of machines as a whole number, then the bill, the rupees per 1000 requests and the idle share with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ load ≤ 1000, at most 2 decimals`\n- `0 ≤ hit ≤ 1`\n- `0.05 ≤ busy ≤ 1`\n- `0 ≤ least ≤ 100`\n- `0 ≤ rent ≤ 5000`\n- `0 ≤ look ≤ 100`\n- `0 ≤ tokens_in, tokens_out ≤ 10000`\n- `10 ≤ speed_in, speed_out ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "load",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "hit",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "busy",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.05"
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "rent",
+      "type": "float",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "look",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "tokens_in",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "tokens_out",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "speed_in",
+      "type": "int",
+      "min": 10,
+      "max": 100000
+    },
+    {
+      "name": "speed_out",
+      "type": "int",
+      "min": 10,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without requests the rupees per 1000 are 0; without machines the idle share is 0.",
+    "ties": "A need at most 0.000001 above a whole number counts as that whole number.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rents-parts-of-machines.py"
+      },
+      "expect": "WA",
+      "why": "Pays for exactly the need, as if 3.1 machines could be rented, so the bill is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-cache-misses.py"
+      },
+      "expect": "WA",
+      "why": "Divides the bill by the requests that reached a machine, although the cached answers were served too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plans-for-the-average-hour.py"
+      },
+      "expect": "WA",
+      "why": "Rents the same number of machines all day from the average load, so busy hours are short of machines."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 0.5 0.8 1 200.00 0.50\n1000 200 10000 500\n10.00 40.00\n",
+          "expected": "13 3490.000000 19.388889 0.264706\n",
+          "explanation": "A request takes 0.1 + 0.4 = 0.5 seconds. The needs are 3.125 and 12.5, so 4 and 13 machines. 17 machine hours cost 3400, the cache 90, for 180 thousand requests."
+        },
+        {
+          "input": "1\n3 0 0.5 2 100.00 0.00\n500 0 5000 100\n0.00 0.60 3.00\n",
+          "expected": "2 600.000000 46.296296 0.940000\n",
+          "explanation": "No hour needs even one machine, but at least 2 are always rented. They work 0.36 of 6 machine hours, so 94 percent of the rent is for waiting."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1 0 50.00 1.00\n100 100 1000 100\n0.00\n",
+          "note": "nothing rented and nothing asked"
+        },
+        {
+          "input": "1\n1 0 1 0 50.00 1.00\n100 100 1000 100\n0.50\n",
+          "note": "one small hour"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 0.5 0 900.00 2.50\n4000 500 1000 50\n100.00 20.00\n2 1 0.5 3 900.00 2.50\n4000 500 1000 50\n100.00 20.00\n",
+          "note": "everything comes from the cache"
+        },
+        {
+          "input": "1\n2 0 0.05 100 5000.00 100.00\n10000 10000 1000 1000\n1000.00 0.01\n",
+          "note": "the largest load, rent and look-up price"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 0 0.3 0 70.00 0.00\n100 0 1000 100\n3.00 6.00 9.00 27.00\n4 0 0.7 0 70.00 0.00\n100 0 1000 100\n7.00 14.00 21.00 49.00\n3 0 0.1 0 70.00 0.00\n100 0 1000 100\n1.00 3.00 7.00\n",
+          "note": "needs that are exactly whole numbers though the division is not exact"
+        },
+        {
+          "input": "1\n3 0 0.5 0 80.00 0.20\n100 0 1000 100\n5.01 10.01 14.99\n",
+          "note": "just above a whole number"
+        },
+        {
+          "input": "1\n6 0.2 0.6 1 340.00 0.10\n800 300 8000 600\n0.20 0.10 55.50 0.30 0.10 0.00\n",
+          "note": "one very busy hour and many quiet ones"
+        },
+        {
+          "input": "1\n2 0.3 0.8 1 0.00 1.75\n800 300 8000 600\n4.00 9.00\n",
+          "note": "a free machine: only the look-up is paid"
+        },
+        {
+          "input": "2\n2 0 0.8 0 300.00 0.40\n0 0 1000 100\n5.00 5.00\n2 0 0.8 2 300.00 0.40\n0 0 1000 100\n5.00 5.00\n",
+          "note": "answers without any tokens: only the floor is rented"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          8,
+          "low"
+        ],
+        [
+          14,
+          30,
+          8,
+          "spike"
+        ],
+        [
+          15,
+          40,
+          24,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          5,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "spike"
+        ],
+        [
+          32,
+          60,
+          300,
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the need of one hour on paper first. Which requests reach a machine, and how many seconds does each one take there?",
+    "You cannot rent for the average of the day: each hour is rounded up on its own, and only then are the machine hours added.",
+    "Round up `need - 0.000001`, then take the larger of that and `least`. One hour has 3600 seconds, so the requests are 3600 times the sum of `load`. The work in machine hours is the sum of `load * (1 - hit) * s`, without `busy`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · machines)",
+      "space": "O(1)",
+      "summary": "For each hour rent one more machine until the need is covered, and add up the rent, the requests and the work as you go."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "The seconds of work each second brings, over the allowed busy share, is the need; round every hour up, lift it to the floor, and divide the summed bill by all requests."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On top the number of rented machines climbs in steps as the load grows, with the exact need as a sloping line. Below, the rupees per 1000 requests jump up at every step and slide down between the steps.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"load","kind":"slider","label":{"en":"Requests a second","hi-Latn":"Requests per sec"},"values":["1","2","3","4","5","6","8","9","10","12","13","16","17","20"],"start":4},{"id":"share","kind":"choice","label":{"en":"Cache share","hi-Latn":"Cache ka hissa"},"values":["0","0.5"],"start":0}],"marks":[{"type":"line","points":[[0,0],[20,5]],"tone":"second","dashed":true},{"type":"line","points":[[1,1],[1.2,1],[1.4,1],[1.6,1],[1.8,1],[2,1],[2.2,1],[2.4,1],[2.6,1],[2.8,1],[3,1],[3.2,1],[3.4,1],[3.6,1],[3.8,1],[4,1],[4.2,1],[4.2,2],[4.4,2],[4.6,2],[4.8,2],[5,2],[5.2,2],[5.4,2],[5.6,2],[5.8,2],[6,2],[6.2,2],[6.4,2],[6.6,2],[6.8,2],[7,2],[7.2,2],[7.4,2],[7.6,2],[7.8,2],[8,2],[8.2,2],[8.2,3],[8.4,3],[8.6,3],[8.8,3],[9,3],[9.2,3],[9.4,3],[9.6,3],[9.8,3],[10,3],[10.2,3],[10.4,3],[10.6,3],[10.8,3],[11,3],[11.2,3],[11.4,3],[11.6,3],[11.8,3],[12,3],[12.2,3],[12.2,4],[12.4,4],[12.6,4],[12.8,4],[13,4],[13.2,4],[13.4,4],[13.6,4],[13.8,4],[14,4],[14.2,4],[14.4,4],[14.6,4],[14.8,4],[15,4],[15.2,4],[15.4,4],[15.6,4],[15.8,4],[16,4],[16.2,4],[16.2,5],[16.4,5],[16.6,5],[16.8,5],[17,5],[17.2,5],[17.4,5],[17.6,5],[17.8,5],[18,5],[18.2,5],[18.4,5],[18.6,5],[18.8,5],[19,5],[19.2,5],[19.4,5],[19.6,5],[19.8,5],[20,5]],"tone":"mute"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"dots","points":[[1,0.25]],"tone":"second","big":true},{"type":"line","points":[[1,50],[1.2,41.67],[1.4,35.71],[1.6,31.25],[1.8,27.78],[2,25],[2.2,22.73],[2.4,20.83],[2.6,19.23],[2.8,17.86],[3,16.67],[3.2,15.62],[3.4,14.71],[3.6,13.89],[3.8,13.16],[4,12.5],[4.2,23.81],[4.4,22.73],[4.6,21.74],[4.8,20.83],[5,20],[5.2,19.23],[5.4,18.52],[5.6,17.86],[5.8,17.24],[6,16.67],[6.2,16.13],[6.4,15.62],[6.6,15.15],[6.8,14.71],[7,14.29],[7.2,13.89],[7.4,13.51],[7.6,13.16],[7.8,12.82],[8,12.5],[8.2,18.29],[8.4,17.86],[8.6,17.44],[8.8,17.05],[9,16.67],[9.2,16.3],[9.4,15.96],[9.6,15.62],[9.8,15.31],[10,15],[10.2,14.71],[10.4,14.42],[10.6,14.15],[10.8,13.89],[11,13.64],[11.2,13.39],[11.4,13.16],[11.6,12.93],[11.8,12.71],[12,12.5],[12.2,16.39],[12.4,16.13],[12.6,15.87],[12.8,15.62],[13,15.38],[13.2,15.15],[13.4,14.93],[13.6,14.71],[13.8,14.49],[14,14.29],[14.2,14.08],[14.4,13.89],[14.6,13.7],[14.8,13.51],[15,13.33],[15.2,13.16],[15.4,12.99],[15.6,12.82],[15.8,12.66],[16,12.5],[16.2,15.43],[16.4,15.24],[16.6,15.06],[16.8,14.88],[17,14.71],[17.2,14.53],[17.4,14.37],[17.6,14.2],[17.8,14.04],[18,13.89],[18.2,13.74],[18.4,13.59],[18.6,13.44],[18.8,13.3],[19,13.16],[19.2,13.02],[19.4,12.89],[19.6,12.76],[19.8,12.63],[20,12.5]],"tone":"mute"},{"type":"dots","points":[[1,50]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[20,2.5]],"tone":"second","dashed":true},{"type":"line","points":[[1,1],[1.2,1],[1.4,1],[1.6,1],[1.8,1],[2,1],[2.2,1],[2.4,1],[2.6,1],[2.8,1],[3,1],[3.2,1],[3.4,1],[3.6,1],[3.8,1],[4,1],[4.2,1],[4.4,1],[4.6,1],[4.8,1],[5,1],[5.2,1],[5.4,1],[5.6,1],[5.8,1],[6,1],[6.2,1],[6.4,1],[6.6,1],[6.8,1],[7,1],[7.2,1],[7.4,1],[7.6,1],[7.8,1],[8,1],[8.2,1],[8.2,2],[8.4,2],[8.6,2],[8.8,2],[9,2],[9.2,2],[9.4,2],[9.6,2],[9.8,2],[10,2],[10.2,2],[10.4,2],[10.6,2],[10.8,2],[11,2],[11.2,2],[11.4,2],[11.6,2],[11.8,2],[12,2],[12.2,2],[12.4,2],[12.6,2],[12.8,2],[13,2],[13.2,2],[13.4,2],[13.6,2],[13.8,2],[14,2],[14.2,2],[14.4,2],[14.6,2],[14.8,2],[15,2],[15.2,2],[15.4,2],[15.6,2],[15.8,2],[16,2],[16.2,2],[16.2,3],[16.4,3],[16.6,3],[16.8,3],[17,3],[17.2,3],[17.4,3],[17.6,3],[17.8,3],[18,3],[18.2,3],[18.4,3],[18.6,3],[18.8,3],[19,3],[19.2,3],[19.4,3],[19.6,3],[19.8,3],[20,3]],"tone":"mute"},{"type":"dots","points":[[1,0.125]],"tone":"second","big":true},{"type":"line","points":[[1,50],[1.2,41.67],[1.4,35.71],[1.6,31.25],[1.8,27.78],[2,25],[2.2,22.73],[2.4,20.83],[2.6,19.23],[2.8,17.86],[3,16.67],[3.2,15.62],[3.4,14.71],[3.6,13.89],[3.8,13.16],[4,12.5],[4.2,11.9],[4.4,11.36],[4.6,10.87],[4.8,10.42],[5,10],[5.2,9.615],[5.4,9.259],[5.6,8.929],[5.8,8.621],[6,8.333],[6.2,8.065],[6.4,7.812],[6.6,7.576],[6.8,7.353],[7,7.143],[7.2,6.944],[7.4,6.757],[7.6,6.579],[7.8,6.41],[8,6.25],[8.2,12.2],[8.4,11.9],[8.6,11.63],[8.8,11.36],[9,11.11],[9.2,10.87],[9.4,10.64],[9.6,10.42],[9.8,10.2],[10,10],[10.2,9.804],[10.4,9.615],[10.6,9.434],[10.8,9.259],[11,9.091],[11.2,8.929],[11.4,8.772],[11.6,8.621],[11.8,8.475],[12,8.333],[12.2,8.197],[12.4,8.065],[12.6,7.937],[12.8,7.812],[13,7.692],[13.2,7.576],[13.4,7.463],[13.6,7.353],[13.8,7.246],[14,7.143],[14.2,7.042],[14.4,6.944],[14.6,6.849],[14.8,6.757],[15,6.667],[15.2,6.579],[15.4,6.494],[15.6,6.41],[15.8,6.329],[16,6.25],[16.2,9.259],[16.4,9.146],[16.6,9.036],[16.8,8.929],[17,8.824],[17.2,8.721],[17.4,8.621],[17.6,8.523],[17.8,8.427],[18,8.333],[18.2,8.242],[18.4,8.152],[18.6,8.065],[18.8,7.979],[19,7.895],[19.2,7.812],[19.4,7.732],[19.6,7.653],[19.8,7.576],[20,7.5]],"tone":"mute"},{"type":"dots","points":[[2,1]],"tone":"main","big":true},{"type":"dots","points":[[2,0.5]],"tone":"second","big":true},{"type":"dots","points":[[2,25]],"tone":"bad","big":true},{"type":"dots","points":[[2,0.25]],"tone":"second","big":true},{"type":"dots","points":[[3,1]],"tone":"main","big":true},{"type":"dots","points":[[3,0.75]],"tone":"second","big":true},{"type":"dots","points":[[3,16.67]],"tone":"good","big":true},{"type":"dots","points":[[3,0.375]],"tone":"second","big":true},{"type":"dots","points":[[4,1]],"tone":"main","big":true},{"type":"dots","points":[[4,1]],"tone":"second","big":true},{"type":"dots","points":[[4,12.5]],"tone":"good","big":true},{"type":"dots","points":[[4,0.5]],"tone":"second","big":true},{"type":"dots","points":[[5,2]],"tone":"main","big":true},{"type":"dots","points":[[5,1.25]],"tone":"second","big":true},{"type":"dots","points":[[5,20]],"tone":"good","big":true},{"type":"dots","points":[[5,1]],"tone":"main","big":true},{"type":"dots","points":[[5,0.625]],"tone":"second","big":true},{"type":"dots","points":[[5,10]],"tone":"good","big":true},{"type":"dots","points":[[6,2]],"tone":"main","big":true},{"type":"dots","points":[[6,1.5]],"tone":"second","big":true},{"type":"dots","points":[[6,16.67]],"tone":"good","big":true},{"type":"dots","points":[[6,1]],"tone":"main","big":true},{"type":"dots","points":[[6,0.75]],"tone":"second","big":true},{"type":"dots","points":[[6,8.333]],"tone":"good","big":true},{"type":"dots","points":[[8,2]],"tone":"main","big":true},{"type":"dots","points":[[8,2]],"tone":"second","big":true},{"type":"dots","points":[[8,12.5]],"tone":"good","big":true},{"type":"dots","points":[[8,1]],"tone":"main","big":true},{"type":"dots","points":[[8,1]],"tone":"second","big":true},{"type":"dots","points":[[8,6.25]],"tone":"good","big":true},{"type":"dots","points":[[9,3]],"tone":"main","big":true},{"type":"dots","points":[[9,2.25]],"tone":"second","big":true},{"type":"dots","points":[[9,16.67]],"tone":"good","big":true},{"type":"dots","points":[[9,2]],"tone":"main","big":true},{"type":"dots","points":[[9,1.125]],"tone":"second","big":true},{"type":"dots","points":[[9,11.11]],"tone":"good","big":true},{"type":"dots","points":[[10,3]],"tone":"main","big":true},{"type":"dots","points":[[10,2.5]],"tone":"second","big":true},{"type":"dots","points":[[10,15]],"tone":"good","big":true},{"type":"dots","points":[[10,2]],"tone":"main","big":true},{"type":"dots","points":[[10,1.25]],"tone":"second","big":true},{"type":"dots","points":[[10,10]],"tone":"good","big":true},{"type":"dots","points":[[12,3]],"tone":"main","big":true},{"type":"dots","points":[[12,3]],"tone":"second","big":true},{"type":"dots","points":[[12,12.5]],"tone":"good","big":true},{"type":"dots","points":[[12,2]],"tone":"main","big":true},{"type":"dots","points":[[12,1.5]],"tone":"second","big":true},{"type":"dots","points":[[12,8.333]],"tone":"good","big":true},{"type":"dots","points":[[13,4]],"tone":"main","big":true},{"type":"dots","points":[[13,3.25]],"tone":"second","big":true},{"type":"dots","points":[[13,15.38]],"tone":"good","big":true},{"type":"dots","points":[[13,2]],"tone":"main","big":true},{"type":"dots","points":[[13,1.625]],"tone":"second","big":true},{"type":"dots","points":[[13,7.692]],"tone":"good","big":true},{"type":"dots","points":[[16,4]],"tone":"main","big":true},{"type":"dots","points":[[16,4]],"tone":"second","big":true},{"type":"dots","points":[[16,12.5]],"tone":"good","big":true},{"type":"dots","points":[[16,2]],"tone":"main","big":true},{"type":"dots","points":[[16,2]],"tone":"second","big":true},{"type":"dots","points":[[16,6.25]],"tone":"good","big":true},{"type":"dots","points":[[17,5]],"tone":"main","big":true},{"type":"dots","points":[[17,4.25]],"tone":"second","big":true},{"type":"dots","points":[[17,14.71]],"tone":"good","big":true},{"type":"dots","points":[[17,3]],"tone":"main","big":true},{"type":"dots","points":[[17,2.125]],"tone":"second","big":true},{"type":"dots","points":[[17,8.824]],"tone":"good","big":true},{"type":"dots","points":[[20,5]],"tone":"main","big":true},{"type":"dots","points":[[20,5]],"tone":"second","big":true},{"type":"dots","points":[[20,12.5]],"tone":"good","big":true},{"type":"dots","points":[[20,3]],"tone":"main","big":true},{"type":"dots","points":[[20,2.5]],"tone":"second","big":true},{"type":"dots","points":[[20,7.5]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Load 1 a second: the need is 0.25 machines, the number rented is 1, and 1000 requests cost Rs 50.0.","hi-Latn":"Load 1 per second: need 0.25 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 50.0 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,2,3],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,5],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.25","tone":"second"},{"label":"Rs for 1000","value":"50.0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Load 1 a second: the need is 0.12 machines, the number rented is 1, and 1000 requests cost Rs 50.0.","hi-Latn":"Load 1 per second: need 0.12 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 50.0 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,2,8],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,5],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.12","tone":"second"},{"label":"Rs for 1000","value":"50.0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Load 2 a second: the need is 0.50 machines, the number rented is 1, and 1000 requests cost Rs 25.0.","hi-Latn":"Load 2 per second: need 0.50 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 25.0 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,10,11],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,12],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.50","tone":"second"},{"label":"Rs for 1000","value":"25.0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Load 2 a second: the need is 0.25 machines, the number rented is 1, and 1000 requests cost Rs 25.0.","hi-Latn":"Load 2 per second: need 0.25 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 25.0 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,10,13],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,12],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.25","tone":"second"},{"label":"Rs for 1000","value":"25.0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Load 3 a second: the need is 0.75 machines, the number rented is 1, and 1000 requests cost Rs 16.7.","hi-Latn":"Load 3 per second: need 0.75 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 16.7 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,14,15],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,16],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.75","tone":"second"},{"label":"Rs for 1000","value":"16.7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 3 a second: the need is 0.38 machines, the number rented is 1, and 1000 requests cost Rs 16.7.","hi-Latn":"Load 3 per second: need 0.38 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 16.7 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,14,17],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,16],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.38","tone":"second"},{"label":"Rs for 1000","value":"16.7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 4 a second: the need is 1.00 machines, the number rented is 1, and 1000 requests cost Rs 12.5.","hi-Latn":"Load 4 per second: need 1.00 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 12.5 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,18,19],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,20],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"1.00","tone":"second"},{"label":"Rs for 1000","value":"12.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 4 a second: the need is 0.50 machines, the number rented is 1, and 1000 requests cost Rs 12.5.","hi-Latn":"Load 4 per second: need 0.50 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 12.5 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,18,21],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,20],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.50","tone":"second"},{"label":"Rs for 1000","value":"12.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 5 a second: the need is 1.25 machines, the number rented is 2, and 1000 requests cost Rs 20.0.","hi-Latn":"Load 5 per second: need 1.25 machines hai, kiraye ki ginti 2 hai, aur 1000 requests Rs 20.0 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,22,23],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,24],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"2","tone":"main"},{"label":"Needed","value":"1.25","tone":"second"},{"label":"Rs for 1000","value":"20.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 5 a second: the need is 0.62 machines, the number rented is 1, and 1000 requests cost Rs 10.0.","hi-Latn":"Load 5 per second: need 0.62 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 10.0 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,25,26],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,27],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.62","tone":"second"},{"label":"Rs for 1000","value":"10.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 6 a second: the need is 1.50 machines, the number rented is 2, and 1000 requests cost Rs 16.7.","hi-Latn":"Load 6 per second: need 1.50 machines hai, kiraye ki ginti 2 hai, aur 1000 requests Rs 16.7 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,28,29],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,30],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"2","tone":"main"},{"label":"Needed","value":"1.50","tone":"second"},{"label":"Rs for 1000","value":"16.7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 6 a second: the need is 0.75 machines, the number rented is 1, and 1000 requests cost Rs 8.3.","hi-Latn":"Load 6 per second: need 0.75 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 8.3 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,31,32],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,33],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"0.75","tone":"second"},{"label":"Rs for 1000","value":"8.3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 8 a second: the need is 2.00 machines, the number rented is 2, and 1000 requests cost Rs 12.5.","hi-Latn":"Load 8 per second: need 2.00 machines hai, kiraye ki ginti 2 hai, aur 1000 requests Rs 12.5 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,34,35],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,36],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"2","tone":"main"},{"label":"Needed","value":"2.00","tone":"second"},{"label":"Rs for 1000","value":"12.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 8 a second: the need is 1.00 machines, the number rented is 1, and 1000 requests cost Rs 6.2.","hi-Latn":"Load 8 per second: need 1.00 machines hai, kiraye ki ginti 1 hai, aur 1000 requests Rs 6.2 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,37,38],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,39],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"1","tone":"main"},{"label":"Needed","value":"1.00","tone":"second"},{"label":"Rs for 1000","value":"6.2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 9 a second: the need is 2.25 machines, the number rented is 3, and 1000 requests cost Rs 16.7.","hi-Latn":"Load 9 per second: need 2.25 machines hai, kiraye ki ginti 3 hai, aur 1000 requests Rs 16.7 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,40,41],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,42],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"3","tone":"main"},{"label":"Needed","value":"2.25","tone":"second"},{"label":"Rs for 1000","value":"16.7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 9 a second: the need is 1.12 machines, the number rented is 2, and 1000 requests cost Rs 11.1.","hi-Latn":"Load 9 per second: need 1.12 machines hai, kiraye ki ginti 2 hai, aur 1000 requests Rs 11.1 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,43,44],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,45],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"2","tone":"main"},{"label":"Needed","value":"1.12","tone":"second"},{"label":"Rs for 1000","value":"11.1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 10 a second: the need is 2.50 machines, the number rented is 3, and 1000 requests cost Rs 15.0.","hi-Latn":"Load 10 per second: need 2.50 machines hai, kiraye ki ginti 3 hai, aur 1000 requests Rs 15.0 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,46,47],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,48],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"3","tone":"main"},{"label":"Needed","value":"2.50","tone":"second"},{"label":"Rs for 1000","value":"15.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 10 a second: the need is 1.25 machines, the number rented is 2, and 1000 requests cost Rs 10.0.","hi-Latn":"Load 10 per second: need 1.25 machines hai, kiraye ki ginti 2 hai, aur 1000 requests Rs 10.0 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,49,50],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,51],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"2","tone":"main"},{"label":"Needed","value":"1.25","tone":"second"},{"label":"Rs for 1000","value":"10.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 12 a second: the need is 3.00 machines, the number rented is 3, and 1000 requests cost Rs 12.5.","hi-Latn":"Load 12 per second: need 3.00 machines hai, kiraye ki ginti 3 hai, aur 1000 requests Rs 12.5 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,52,53],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,54],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"3","tone":"main"},{"label":"Needed","value":"3.00","tone":"second"},{"label":"Rs for 1000","value":"12.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 12 a second: the need is 1.50 machines, the number rented is 2, and 1000 requests cost Rs 8.3.","hi-Latn":"Load 12 per second: need 1.50 machines hai, kiraye ki ginti 2 hai, aur 1000 requests Rs 8.3 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,55,56],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,57],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"2","tone":"main"},{"label":"Needed","value":"1.50","tone":"second"},{"label":"Rs for 1000","value":"8.3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 13 a second: the need is 3.25 machines, the number rented is 4, and 1000 requests cost Rs 15.4.","hi-Latn":"Load 13 per second: need 3.25 machines hai, kiraye ki ginti 4 hai, aur 1000 requests Rs 15.4 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,58,59],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,60],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"4","tone":"main"},{"label":"Needed","value":"3.25","tone":"second"},{"label":"Rs for 1000","value":"15.4","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 13 a second: the need is 1.62 machines, the number rented is 2, and 1000 requests cost Rs 7.7.","hi-Latn":"Load 13 per second: need 1.62 machines hai, kiraye ki ginti 2 hai, aur 1000 requests Rs 7.7 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,61,62],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,63],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"2","tone":"main"},{"label":"Needed","value":"1.62","tone":"second"},{"label":"Rs for 1000","value":"7.7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 16 a second: the need is 4.00 machines, the number rented is 4, and 1000 requests cost Rs 12.5.","hi-Latn":"Load 16 per second: need 4.00 machines hai, kiraye ki ginti 4 hai, aur 1000 requests Rs 12.5 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,64,65],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,66],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"4","tone":"main"},{"label":"Needed","value":"4.00","tone":"second"},{"label":"Rs for 1000","value":"12.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 16 a second: the need is 2.00 machines, the number rented is 2, and 1000 requests cost Rs 6.2.","hi-Latn":"Load 16 per second: need 2.00 machines hai, kiraye ki ginti 2 hai, aur 1000 requests Rs 6.2 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,67,68],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,69],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"2","tone":"main"},{"label":"Needed","value":"2.00","tone":"second"},{"label":"Rs for 1000","value":"6.2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 17 a second: the need is 4.25 machines, the number rented is 5, and 1000 requests cost Rs 14.7.","hi-Latn":"Load 17 per second: need 4.25 machines hai, kiraye ki ginti 5 hai, aur 1000 requests Rs 14.7 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,70,71],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,72],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"5","tone":"main"},{"label":"Needed","value":"4.25","tone":"second"},{"label":"Rs for 1000","value":"14.7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 17 a second: the need is 2.12 machines, the number rented is 3, and 1000 requests cost Rs 8.8.","hi-Latn":"Load 17 per second: need 2.12 machines hai, kiraye ki ginti 3 hai, aur 1000 requests Rs 8.8 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,73,74],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,75],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"3","tone":"main"},{"label":"Needed","value":"2.12","tone":"second"},{"label":"Rs for 1000","value":"8.8","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 20 a second: the need is 5.00 machines, the number rented is 5, and 1000 requests cost Rs 12.5.","hi-Latn":"Load 20 per second: need 5.00 machines hai, kiraye ki ginti 5 hai, aur 1000 requests Rs 12.5 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[0,1,76,77],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[4,78],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"5","tone":"main"},{"label":"Needed","value":"5.00","tone":"second"},{"label":"Rs for 1000","value":"12.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Load 20 a second: the need is 2.50 machines, the number rented is 3, and 1000 requests cost Rs 7.5.","hi-Latn":"Load 20 per second: need 2.50 machines hai, kiraye ki ginti 3 hai, aur 1000 requests Rs 7.5 ki padti hain."},"panels":[{"type":"plot","x":[0,20.5],"y":[0,5.5],"marks":[6,7,79,80],"xLabel":"requests a second","yLabel":"machines","title":{"en":"Rented (steps) and needed (dashed)","hi-Latn":"Kiraya (seedhi) aur need (dashed)"}},{"type":"plot","x":[0,20.5],"y":[0,55],"marks":[9,81],"xLabel":"requests a second","yLabel":"Rs for 1000"}],"readouts":[{"label":"Rented","value":"3","tone":"main"},{"label":"Needed","value":"2.50","tone":"second"},{"label":"Rs for 1000","value":"7.5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the cost of one request to a model on rented machines?",
+    "back": "Seconds of work a request, times the load that misses the cache, over the allowed busy share, is the need. Round up hour by hour, add the machine hours, and divide the whole bill by all requests, cached ones too."
+  },
+  "related": [
+    "ml-rides-to-requests-a-second",
+    "ml-small-model-first-then-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jawab kitne ka padta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` (ghanton ki ginti), `hit`, `busy`, `least`, `rent`, `look`; phir `tokens_in`, `tokens_out`, `speed_in`, `speed_out`; phir `load` ki `n` values.",
+      "output_format": "Har case ke liye ek line: machines ki sabse badi ginti poore number mein, phir bill, 1000 requests ke rupaye aur idle share 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ load ≤ 1000, at most 2 decimals`\n- `0 ≤ hit ≤ 1`\n- `0.05 ≤ busy ≤ 1`\n- `0 ≤ least ≤ 100`\n- `0 ≤ rent ≤ 5000`\n- `0 ≤ look ≤ 100`\n- `0 ≤ tokens_in, tokens_out ≤ 10000`\n- `10 ≤ speed_in, speed_out ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Requests na hon to 1000 ke rupaye 0 hain; machines na hon to idle share 0 hai.",
+        "ties": "Jo need poore number se zyada se zyada 0.000001 upar ho, wo wahi poora number hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Pehle ek ghante ki need kaagaz par nikalo. Kaunsi requests machine tak pahunchti hain, aur har ek wahan kitne second leti hai?",
+        "Din ke average ke hisaab se kiraya nahi hota: har ghanta apne aap upar round hota hai, uske baad hi machine ghante jodte hain.",
+        "`need - 0.000001` ko upar round karo, phir usme aur `least` mein se bada lo. Ek ghante mein 3600 seconds hain, isliye requests `load` ke jod ka 3600 guna hain. Machine ghanton mein kaam `load * (1 - hit) * s` ka jod hai, `busy` ke bina."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ghante ke liye ek ek machine badhao jab tak need poori na ho, aur saath saath kiraya, requests aur kaam jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har second mein aane wala kaam, busy hisse se divide hokar need hai; har ghante ko upar round karo, `least` tak uthao, aur kul bill ko saari requests se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek request 0.1 + 0.4 = 0.5 second leti hai. Need 3.125 aur 12.5 hai, isliye 4 aur 13 machines. 17 machine ghante 3400 ke, cache 90 ka, 180 hazaar requests ke liye."
+            },
+            {
+              "explanation": "Kisi ghante ko ek machine bhi poori nahi chahiye, par kam se kam 2 hamesha kiraye par hain. Wo 6 machine ghanton mein se 0.36 kaam karti hain, isliye 94 percent kiraya intezaar ka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar load badhne par kiraye ki machines seedhi ki tarah badhti hain, aur asli need ek tirchhi line hai. Neeche 1000 requests ke rupaye har seedhi par uchhalte hain aur beech mein neeche phisalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Kiraye ki machines par chalte model ki ek request ka kharch kaise nikalta hai?",
+        "back": "Ek request ka kaam seconds mein, guna cache se bachi load, bhaag busy hissa: yahi need hai. Har ghante ko upar round karo, machine ghante jodo, aur poore bill ko saari requests se divide karo, cached wali bhi."
+      }
+    }
+  }
+}

@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-way-belts-grid",
+  "version": 1,
+  "title": "Two ways across the grid of sheds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "topology",
+      "all-reduce",
+      "bandwidth"
+    ],
+    "patterns": [
+      "piecewise-linear",
+      "breakpoints"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the known idea of running a hierarchical all-reduce over a torus in both orders at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Many GPUs, on paper",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `a`, `b` and `q`; then `row_speed`, `col_speed`, `row_start`, `col_start` and `add`; then the `q` loads.",
+  "output_format": "For every load of every case one line: the share `x` and the time, both with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ a, b ≤ 64`\n- `1 ≤ q ≤ 20000, and the sum of q over all cases ≤ 20000`\n- `0.1 ≤ V ≤ 1000000`\n- `0.01 ≤ row_speed, col_speed ≤ 1000`\n- `0 ≤ row_start, col_start ≤ 1000, 0 ≤ add ≤ 10`\n- `every number has at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 2,
+      "max": 64
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 64
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "row_speed",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "col_speed",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "row_start",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "col_start",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "add",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "sizes",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one load; a route without crates costs 0 seconds in all phases.",
+    "ties": "The smallest share among those with the smallest time; times closer than one part in 1000000000 count as equal.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-levels-only-the-first-phase.py"
+      },
+      "expect": "WA",
+      "why": "Makes both routes equally long in phase 1 and stops there, although the best balance can come from phase 2 or 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-splits.py"
+      },
+      "expect": "WA",
+      "why": "Charges the starts of both routes even when one of them carries nothing, so small loads are never sent one way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-by-belt-speed.py"
+      },
+      "expect": "WA",
+      "why": "Splits the load in the ratio of the two belt speeds and forgets that the grid is not square and that starts cost time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-phase-two-carries-all.py"
+      },
+      "expect": "WA",
+      "why": "Lets phase 2 move the whole share again and not only the part that is left after the first join."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-share-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest of the equally fast shares and not the smallest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n2 1 1 3 0\n1 100\n",
+          "expected": "1.000000000 9.000000000\n0.693333333 77.333333333\n",
+          "explanation": "One crate goes one way: 8 seconds of starts and 1 of carrying. For 100 crates a split pays, although both routes now pay their starts: phase 1 is level at x = 52 / 75, and all three phases take 77.33 seconds, not 108."
+        },
+        {
+          "input": "1\n3 3 2\n1 1 2 5 0.5\n0.5 60\n",
+          "expected": "0.000000000 29.111111111\n0.550000000 103.333333333\n",
+          "explanation": "Rows and columns differ only in their starts. The small load is equally fast on either route alone, so the smaller share, 0, is returned. The large load is split, a little more of it on the rows, which start faster."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n1 1 0 0 0\n8\n",
+          "note": "the smallest grid, no starts, no adding"
+        },
+        {
+          "input": "1\n2 3 1\n1 2 1 1 0.1\n0.1\n",
+          "note": "the smallest load"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n64 64 2\n0.01 1000 1000 0 10\n1000000 0.1\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "1\n64 2 3\n1000 0.01 0 1000 0\n0.1 1000 1000000\n",
+          "note": "a slow start beside a fast one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 3\n1 4 3 1 0.2\n0.5 5 500\n",
+          "note": "columns are better for small loads"
+        },
+        {
+          "input": "1\n4 2 4\n5 0.5 0 0 2\n1 10 100 1000\n",
+          "note": "adding is dear: phase 1 and phase 3 want different shares"
+        },
+        {
+          "input": "1\n5 5 3\n2 2 4 1 0\n1 2 1000\n",
+          "note": "a square grid with equal speeds and different starts: a tie of both ways"
+        },
+        {
+          "input": "1\n3 3 3\n100 0.1 0.5 0.5 0.1\n1 40 9000\n",
+          "note": "one kind of belt is very slow"
+        },
+        {
+          "input": "1\n40 2 4\n1 1 0.1 0.2 0.3\n2 20 200 2000\n",
+          "note": "a long and narrow grid"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "nostart"
+        ],
+        [
+          13,
+          40,
+          8,
+          "small"
+        ],
+        [
+          14,
+          40,
+          8,
+          "square"
+        ],
+        [
+          15,
+          40,
+          8,
+          "late"
+        ],
+        [
+          16,
+          40,
+          8,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          40,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "late"
+        ],
+        [
+          32,
+          60,
+          300,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the time of one route in one phase as a number times its share plus a fixed part. What does the longer of two such straight lines look like?",
+    "The total is a sum of three \"larger of two lines\" shapes, so it is made of straight pieces and has one valley. A straight piece has its lowest point at one of its ends.",
+    "The pieces meet only where the two routes need equal time in one of the three phases: at most three inner shares. The shares 0 and 1 are special, because the starts of the empty route vanish there. That leaves five candidates; compute the time of each and compare."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * 200)",
+      "space": "O(1)",
+      "summary": "Act out the three phases for a given share, close in on the lowest share between 0 and 1 by comparing two inner points again and again, and compare the result with sending everything one way."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "The total time is convex and made of straight pieces, so for all loads at once compute the three shares at which the routes are level in a phase, add the two one-way plans without the starts of the empty route, and keep the best of the five."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A grid of two rows and three columns of sheds. In each of three phases the busy belts light up, in one colour for the rows-first route and another for the columns-first route, and bars show which route the phase waits for. The slider moves the share between the routes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"x","kind":"slider","label":{"en":"Percent on route R","hi-Latn":"Route R par percent"},"values":["0","20","40","50","60","70","80","100"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Phase 1: route R is on the row belts for 0.0 s, route C on the column belts for 9.5 s. It waits for C.","hi-Latn":"Phase 1: route R row belts par 0.0 s, route C column belts par 9.5 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"mute"},{"from":"01","to":"02","tone":"mute"},{"from":"10","to":"11","tone":"mute"},{"from":"11","to":"12","tone":"mute"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 1 of 3","hi-Latn":"3 mein se phase 1"}},{"type":"bars","names":["route R","route C"],"values":[0,9.5],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 1","hi-Latn":"Phase 1 ke seconds"}}],"readouts":[{"label":"Share of R","value":"0%","tone":"main"},{"label":"So far","value":"9.5 s"},{"label":"All phases","value":"24.0 s","tone":"third"}]},{"caption":{"en":"Phase 2: route R is on the column belts for 0.0 s, route C on the row belts for 8.0 s. It waits for C.","hi-Latn":"Phase 2: route R column belts par 0.0 s, route C row belts par 8.0 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"second"},{"from":"01","to":"02","tone":"second"},{"from":"10","to":"11","tone":"second"},{"from":"11","to":"12","tone":"second"},{"from":"00","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"02","to":"12","tone":"mute"}],"title":{"en":"Phase 2 of 3","hi-Latn":"3 mein se phase 2"}},{"type":"bars","names":["route R","route C"],"values":[0,8],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 2","hi-Latn":"Phase 2 ke seconds"}}],"readouts":[{"label":"Share of R","value":"0%","tone":"main"},{"label":"So far","value":"17.5 s"},{"label":"All phases","value":"24.0 s","tone":"third"}]},{"caption":{"en":"Phase 3: route R is on the row belts for 0.0 s, route C on the column belts for 6.5 s. It waits for C.","hi-Latn":"Phase 3: route R row belts par 0.0 s, route C column belts par 6.5 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"mute"},{"from":"01","to":"02","tone":"mute"},{"from":"10","to":"11","tone":"mute"},{"from":"11","to":"12","tone":"mute"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 3 of 3","hi-Latn":"3 mein se phase 3"}},{"type":"bars","names":["route R","route C"],"values":[0,6.5],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 3","hi-Latn":"Phase 3 ke seconds"}}],"readouts":[{"label":"Share of R","value":"0%","tone":"main"},{"label":"So far","value":"24.0 s"},{"label":"All phases","value":"24.0 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Phase 1: route R is on the row belts for 2.6 s, route C on the column belts for 7.7 s. It waits for C.","hi-Latn":"Phase 1: route R row belts par 2.6 s, route C column belts par 7.7 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 1 of 3","hi-Latn":"3 mein se phase 1"}},{"type":"bars","names":["route R","route C"],"values":[2.6,7.7],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 1","hi-Latn":"Phase 1 ke seconds"}}],"readouts":[{"label":"Share of R","value":"20%","tone":"main"},{"label":"So far","value":"7.7 s"},{"label":"All phases","value":"19.8 s","tone":"third"}]},{"caption":{"en":"Phase 2: route R is on the column belts for 2.0 s, route C on the row belts for 6.8 s. It waits for C.","hi-Latn":"Phase 2: route R column belts par 2.0 s, route C row belts par 6.8 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"second"},{"from":"01","to":"02","tone":"second"},{"from":"10","to":"11","tone":"second"},{"from":"11","to":"12","tone":"second"},{"from":"00","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"02","to":"12","tone":"main"}],"title":{"en":"Phase 2 of 3","hi-Latn":"3 mein se phase 2"}},{"type":"bars","names":["route R","route C"],"values":[2,6.8],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 2","hi-Latn":"Phase 2 ke seconds"}}],"readouts":[{"label":"Share of R","value":"20%","tone":"main"},{"label":"So far","value":"14.5 s"},{"label":"All phases","value":"19.8 s","tone":"third"}]},{"caption":{"en":"Phase 3: route R is on the row belts for 1.8 s, route C on the column belts for 5.3 s. It waits for C.","hi-Latn":"Phase 3: route R row belts par 1.8 s, route C column belts par 5.3 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 3 of 3","hi-Latn":"3 mein se phase 3"}},{"type":"bars","names":["route R","route C"],"values":[1.8,5.3],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 3","hi-Latn":"Phase 3 ke seconds"}}],"readouts":[{"label":"Share of R","value":"20%","tone":"main"},{"label":"So far","value":"19.8 s"},{"label":"All phases","value":"19.8 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Phase 1: route R is on the row belts for 4.2 s, route C on the column belts for 5.9 s. It waits for C.","hi-Latn":"Phase 1: route R row belts par 4.2 s, route C column belts par 5.9 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 1 of 3","hi-Latn":"3 mein se phase 1"}},{"type":"bars","names":["route R","route C"],"values":[4.2,5.9],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 1","hi-Latn":"Phase 1 ke seconds"}}],"readouts":[{"label":"Share of R","value":"40%","tone":"main"},{"label":"So far","value":"5.9 s"},{"label":"All phases","value":"15.6 s","tone":"third"}]},{"caption":{"en":"Phase 2: route R is on the column belts for 3.0 s, route C on the row belts for 5.6 s. It waits for C.","hi-Latn":"Phase 2: route R column belts par 3.0 s, route C row belts par 5.6 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"second"},{"from":"01","to":"02","tone":"second"},{"from":"10","to":"11","tone":"second"},{"from":"11","to":"12","tone":"second"},{"from":"00","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"02","to":"12","tone":"main"}],"title":{"en":"Phase 2 of 3","hi-Latn":"3 mein se phase 2"}},{"type":"bars","names":["route R","route C"],"values":[3,5.6],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 2","hi-Latn":"Phase 2 ke seconds"}}],"readouts":[{"label":"Share of R","value":"40%","tone":"main"},{"label":"So far","value":"11.5 s"},{"label":"All phases","value":"15.6 s","tone":"third"}]},{"caption":{"en":"Phase 3: route R is on the row belts for 2.6 s, route C on the column belts for 4.1 s. It waits for C.","hi-Latn":"Phase 3: route R row belts par 2.6 s, route C column belts par 4.1 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 3 of 3","hi-Latn":"3 mein se phase 3"}},{"type":"bars","names":["route R","route C"],"values":[2.6,4.1],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 3","hi-Latn":"Phase 3 ke seconds"}}],"readouts":[{"label":"Share of R","value":"40%","tone":"main"},{"label":"So far","value":"15.6 s"},{"label":"All phases","value":"15.6 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Phase 1: route R is on the row belts for 5.0 s, route C on the column belts for 5.0 s. It waits for R.","hi-Latn":"Phase 1: route R row belts par 5.0 s, route C column belts par 5.0 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 1 of 3","hi-Latn":"3 mein se phase 1"}},{"type":"bars","names":["route R","route C"],"values":[5,5],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 1","hi-Latn":"Phase 1 ke seconds"}}],"readouts":[{"label":"Share of R","value":"50%","tone":"main"},{"label":"So far","value":"5.0 s"},{"label":"All phases","value":"13.5 s","tone":"third"}]},{"caption":{"en":"Phase 2: route R is on the column belts for 3.5 s, route C on the row belts for 5.0 s. It waits for C.","hi-Latn":"Phase 2: route R column belts par 3.5 s, route C row belts par 5.0 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"second"},{"from":"01","to":"02","tone":"second"},{"from":"10","to":"11","tone":"second"},{"from":"11","to":"12","tone":"second"},{"from":"00","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"02","to":"12","tone":"main"}],"title":{"en":"Phase 2 of 3","hi-Latn":"3 mein se phase 2"}},{"type":"bars","names":["route R","route C"],"values":[3.5,5],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 2","hi-Latn":"Phase 2 ke seconds"}}],"readouts":[{"label":"Share of R","value":"50%","tone":"main"},{"label":"So far","value":"10.0 s"},{"label":"All phases","value":"13.5 s","tone":"third"}]},{"caption":{"en":"Phase 3: route R is on the row belts for 3.0 s, route C on the column belts for 3.5 s. It waits for C.","hi-Latn":"Phase 3: route R row belts par 3.0 s, route C column belts par 3.5 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 3 of 3","hi-Latn":"3 mein se phase 3"}},{"type":"bars","names":["route R","route C"],"values":[3,3.5],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 3","hi-Latn":"Phase 3 ke seconds"}}],"readouts":[{"label":"Share of R","value":"50%","tone":"main"},{"label":"So far","value":"13.5 s"},{"label":"All phases","value":"13.5 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Phase 1: route R is on the row belts for 5.8 s, route C on the column belts for 4.1 s. It waits for R.","hi-Latn":"Phase 1: route R row belts par 5.8 s, route C column belts par 4.1 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 1 of 3","hi-Latn":"3 mein se phase 1"}},{"type":"bars","names":["route R","route C"],"values":[5.8,4.1],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 1","hi-Latn":"Phase 1 ke seconds"}}],"readouts":[{"label":"Share of R","value":"60%","tone":"main"},{"label":"So far","value":"5.8 s"},{"label":"All phases","value":"13.6 s","tone":"third"}]},{"caption":{"en":"Phase 2: route R is on the column belts for 4.0 s, route C on the row belts for 4.4 s. It waits for C.","hi-Latn":"Phase 2: route R column belts par 4.0 s, route C row belts par 4.4 s. Phase C ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"second"},{"from":"01","to":"02","tone":"second"},{"from":"10","to":"11","tone":"second"},{"from":"11","to":"12","tone":"second"},{"from":"00","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"02","to":"12","tone":"main"}],"title":{"en":"Phase 2 of 3","hi-Latn":"3 mein se phase 2"}},{"type":"bars","names":["route R","route C"],"values":[4,4.4],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 2","hi-Latn":"Phase 2 ke seconds"}}],"readouts":[{"label":"Share of R","value":"60%","tone":"main"},{"label":"So far","value":"10.2 s"},{"label":"All phases","value":"13.6 s","tone":"third"}]},{"caption":{"en":"Phase 3: route R is on the row belts for 3.4 s, route C on the column belts for 2.9 s. It waits for R.","hi-Latn":"Phase 3: route R row belts par 3.4 s, route C column belts par 2.9 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 3 of 3","hi-Latn":"3 mein se phase 3"}},{"type":"bars","names":["route R","route C"],"values":[3.4,2.9],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 3","hi-Latn":"Phase 3 ke seconds"}}],"readouts":[{"label":"Share of R","value":"60%","tone":"main"},{"label":"So far","value":"13.6 s"},{"label":"All phases","value":"13.6 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Phase 1: route R is on the row belts for 6.6 s, route C on the column belts for 3.2 s. It waits for R.","hi-Latn":"Phase 1: route R row belts par 6.6 s, route C column belts par 3.2 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 1 of 3","hi-Latn":"3 mein se phase 1"}},{"type":"bars","names":["route R","route C"],"values":[6.6,3.2],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 1","hi-Latn":"Phase 1 ke seconds"}}],"readouts":[{"label":"Share of R","value":"70%","tone":"main"},{"label":"So far","value":"6.6 s"},{"label":"All phases","value":"14.9 s","tone":"third"}]},{"caption":{"en":"Phase 2: route R is on the column belts for 4.5 s, route C on the row belts for 3.8 s. It waits for R.","hi-Latn":"Phase 2: route R column belts par 4.5 s, route C row belts par 3.8 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"second"},{"from":"01","to":"02","tone":"second"},{"from":"10","to":"11","tone":"second"},{"from":"11","to":"12","tone":"second"},{"from":"00","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"02","to":"12","tone":"main"}],"title":{"en":"Phase 2 of 3","hi-Latn":"3 mein se phase 2"}},{"type":"bars","names":["route R","route C"],"values":[4.5,3.8],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 2","hi-Latn":"Phase 2 ke seconds"}}],"readouts":[{"label":"Share of R","value":"70%","tone":"main"},{"label":"So far","value":"11.1 s"},{"label":"All phases","value":"14.9 s","tone":"third"}]},{"caption":{"en":"Phase 3: route R is on the row belts for 3.8 s, route C on the column belts for 2.3 s. It waits for R.","hi-Latn":"Phase 3: route R row belts par 3.8 s, route C column belts par 2.3 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 3 of 3","hi-Latn":"3 mein se phase 3"}},{"type":"bars","names":["route R","route C"],"values":[3.8,2.3],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 3","hi-Latn":"Phase 3 ke seconds"}}],"readouts":[{"label":"Share of R","value":"70%","tone":"main"},{"label":"So far","value":"14.9 s"},{"label":"All phases","value":"14.9 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Phase 1: route R is on the row belts for 7.4 s, route C on the column belts for 2.3 s. It waits for R.","hi-Latn":"Phase 1: route R row belts par 7.4 s, route C column belts par 2.3 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 1 of 3","hi-Latn":"3 mein se phase 1"}},{"type":"bars","names":["route R","route C"],"values":[7.4,2.3],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 1","hi-Latn":"Phase 1 ke seconds"}}],"readouts":[{"label":"Share of R","value":"80%","tone":"main"},{"label":"So far","value":"7.4 s"},{"label":"All phases","value":"16.6 s","tone":"third"}]},{"caption":{"en":"Phase 2: route R is on the column belts for 5.0 s, route C on the row belts for 3.2 s. It waits for R.","hi-Latn":"Phase 2: route R column belts par 5.0 s, route C row belts par 3.2 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"second"},{"from":"01","to":"02","tone":"second"},{"from":"10","to":"11","tone":"second"},{"from":"11","to":"12","tone":"second"},{"from":"00","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"02","to":"12","tone":"main"}],"title":{"en":"Phase 2 of 3","hi-Latn":"3 mein se phase 2"}},{"type":"bars","names":["route R","route C"],"values":[5,3.2],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 2","hi-Latn":"Phase 2 ke seconds"}}],"readouts":[{"label":"Share of R","value":"80%","tone":"main"},{"label":"So far","value":"12.4 s"},{"label":"All phases","value":"16.6 s","tone":"third"}]},{"caption":{"en":"Phase 3: route R is on the row belts for 4.2 s, route C on the column belts for 1.7 s. It waits for R.","hi-Latn":"Phase 3: route R row belts par 4.2 s, route C column belts par 1.7 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"second"},{"from":"01","to":"11","tone":"second"},{"from":"02","to":"12","tone":"second"}],"title":{"en":"Phase 3 of 3","hi-Latn":"3 mein se phase 3"}},{"type":"bars","names":["route R","route C"],"values":[4.2,1.7],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 3","hi-Latn":"Phase 3 ke seconds"}}],"readouts":[{"label":"Share of R","value":"80%","tone":"main"},{"label":"So far","value":"16.6 s"},{"label":"All phases","value":"16.6 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Phase 1: route R is on the row belts for 9.0 s, route C on the column belts for 0.0 s. It waits for R.","hi-Latn":"Phase 1: route R row belts par 9.0 s, route C column belts par 0.0 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"02","to":"12","tone":"mute"}],"title":{"en":"Phase 1 of 3","hi-Latn":"3 mein se phase 1"}},{"type":"bars","names":["route R","route C"],"values":[9,0],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 1","hi-Latn":"Phase 1 ke seconds"}}],"readouts":[{"label":"Share of R","value":"100%","tone":"main"},{"label":"So far","value":"9.0 s"},{"label":"All phases","value":"20.0 s","tone":"third"}]},{"caption":{"en":"Phase 2: route R is on the column belts for 6.0 s, route C on the row belts for 0.0 s. It waits for R.","hi-Latn":"Phase 2: route R column belts par 6.0 s, route C row belts par 0.0 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"mute"},{"from":"01","to":"02","tone":"mute"},{"from":"10","to":"11","tone":"mute"},{"from":"11","to":"12","tone":"mute"},{"from":"00","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"02","to":"12","tone":"main"}],"title":{"en":"Phase 2 of 3","hi-Latn":"3 mein se phase 2"}},{"type":"bars","names":["route R","route C"],"values":[6,0],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 2","hi-Latn":"Phase 2 ke seconds"}}],"readouts":[{"label":"Share of R","value":"100%","tone":"main"},{"label":"So far","value":"15.0 s"},{"label":"All phases","value":"20.0 s","tone":"third"}]},{"caption":{"en":"Phase 3: route R is on the row belts for 5.0 s, route C on the column belts for 0.0 s. It waits for R.","hi-Latn":"Phase 3: route R row belts par 5.0 s, route C column belts par 0.0 s. Phase R ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.15,"y":0.25,"text":"0,0","tone":"mute"},{"id":"01","x":0.5,"y":0.25,"text":"0,1","tone":"mute"},{"id":"02","x":0.85,"y":0.25,"text":"0,2","tone":"mute"},{"id":"10","x":0.15,"y":0.75,"text":"1,0","tone":"mute"},{"id":"11","x":0.5,"y":0.75,"text":"1,1","tone":"mute"},{"id":"12","x":0.85,"y":0.75,"text":"1,2","tone":"mute"}],"edges":[{"from":"00","to":"01","tone":"main"},{"from":"01","to":"02","tone":"main"},{"from":"10","to":"11","tone":"main"},{"from":"11","to":"12","tone":"main"},{"from":"00","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"02","to":"12","tone":"mute"}],"title":{"en":"Phase 3 of 3","hi-Latn":"3 mein se phase 3"}},{"type":"bars","names":["route R","route C"],"values":[5,0],"range":[0,12],"tones":["main","second"],"title":{"en":"Seconds of phase 3","hi-Latn":"Phase 3 ke seconds"}}],"readouts":[{"label":"Share of R","value":"100%","tone":"main"},{"label":"So far","value":"20.0 s"},{"label":"All phases","value":"20.0 s","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two routes share a load and every phase waits for the slower one. How do you find the best split exactly?",
+    "back": "Each phase is the larger of two straight lines, so the total is made of straight pieces with one valley. Test the shares where the routes are level in some phase, and both one-way plans, where the starts of the empty route vanish."
+  },
+  "related": [
+    "ml-small-parcel-or-big-parcel",
+    "ml-ring-pass-in-pieces",
+    "ml-cut-the-line-fairly"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sheds ki grid par do raaste",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `a`, `b` aur `q`; phir `row_speed`, `col_speed`, `row_start`, `col_start` aur `add`; phir `q` loads.",
+      "output_format": "Har case ke har load ke liye ek line: share `x` aur time, dono 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ a, b ≤ 64`\n- `1 ≤ q ≤ 20000, and the sum of q over all cases ≤ 20000`\n- `0.1 ≤ V ≤ 1000000`\n- `0.01 ≤ row_speed, col_speed ≤ 1000`\n- `0 ≤ row_start, col_start ≤ 1000, 0 ≤ add ≤ 10`\n- `every number has at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek load hamesha hota hai; bina crates wala route har phase mein 0 seconds leta hai.",
+        "ties": "Sabse kam time wale shares mein sabse chhota; jin times ka farq 1000000000 mein ek hisse se kam hai wo barabar hain.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Ek phase mein ek route ka time uske share guna ek number plus ek fixed hissa ke roop mein likho. Aisi do seedhi lines mein se badi wali kaisi dikhti hai?",
+        "Total teen \"do lines mein se badi\" shapes ka sum hai, isliye seedhe tukdon se bana hai aur usme ek hi ghaati hai. Seedhe tukde ka sabse neecha point uske kisi sire par hota hai.",
+        "Tukde wahin milte hain jahan teen mein se kisi phase mein dono routes ko barabar time lage: zyada se zyada teen andar ke shares. Shares 0 aur 1 khaas hain, kyunki wahan khaali route ke starts gayab ho jaate hain. Bache paanch candidates; har ek ka time nikaalo aur compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Diye gaye share ke liye teeno phases chalao, 0 aur 1 ke beech do andar ke points ko baar baar compare karke sabse neeche wale share ke paas jao, aur result ko sab kuch ek hi raaste bhejne se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Total time convex hai aur seedhe tukdon se bana hai, isliye saare loads ke liye ek saath wo teen shares nikaalo jahan kisi phase mein dono routes barabar hain, khaali route ke starts ke bina dono ek-raasta plans jodo, aur paanch mein se sabse achha rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek crate ek hi raaste jaata hai: 8 seconds starts ke aur 1 le jaane ka. 100 crates par baantna fayda deta hai, jabki dono routes apne starts dete hain: phase 1 x = 52 / 75 par barabar hai, aur teeno phases 77.33 seconds lete hain, 108 nahi."
+            },
+            {
+              "explanation": "Rows aur columns mein sirf starts ka farq hai. Chhota load akele kisi bhi route par barabar tez hai, isliye chhota share 0 return hota hai. Bada load bantta hai, thoda zyada rows par, jo jaldi shuru hoti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do rows aur teen columns wale sheds ki grid. Teen phases mein chalti belts chamakti hain, rows-first route ek rang mein aur columns-first doosre mein, aur bars dikhate hain ki phase kis route ka intezaar karta hai. Slider routes ke beech share badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do routes ek load baantte hain aur har phase dheeme wale ka intezaar karta hai. Sabse achha split theek theek kaise milta hai?",
+        "back": "Har phase do seedhi lines mein se badi hai, isliye total seedhe tukdon se bana hai aur ek hi ghaati hai. Wo shares dekho jahan kisi phase mein routes barabar hain, aur dono ek-raasta plans, jahan khaali route ke starts gayab ho jaate hain."
+      }
+    }
+  }
+}

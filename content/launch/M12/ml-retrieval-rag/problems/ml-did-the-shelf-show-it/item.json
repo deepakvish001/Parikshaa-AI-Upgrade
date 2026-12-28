@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-did-the-shelf-show-it",
+  "version": 1,
+  "title": "Did the shelf show the right book?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "retrieval"
+    ],
+    "patterns": [
+      "first-occurrence",
+      "masked-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the two usual marks of a search system, counted per document and not per chunk.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Retrieval and RAG",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `q`, `m`, `b` and `k`. Then come `q` lines with the `m` values of `shown`. Then come `q` lines, one a question: how many books are right, then those books in rising order.",
+  "output_format": "For every case one line: the mean of `found` and the mean of `early`, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ m ≤ 50`\n- `1 ≤ k ≤ 50`\n- `1 ≤ b ≤ 500`\n- `-1 ≤ shown value < b, and -1 only at the end of a row`\n- `the sum of q · m over all cases ≤ 60000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "shown",
+      "type": "int",
+      "min": -1,
+      "max": 499
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no question has a right book, both marks are 0.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-take-places.py"
+      },
+      "expect": "WA",
+      "why": "Counts a right book once but lets the dropped pieces keep their places, so the books after them stand too low."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-all-questions.py"
+      },
+      "expect": "WA",
+      "why": "Gives a 0 to the questions that have no right book, and so pulls both means down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-k.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of books looked at and not by the number of right books, which is a different mark."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 5 6 2\n2 2 4 1 4\n3 0 3 5 -1\n1 1 1 1 1\n2 1 4\n1 5\n0\n",
+          "expected": "0.250000 0.416667\n",
+          "explanation": "Question 1 shows books 2, 4, 1: one of its two right books is in the first 2, and it stands at place 2. Question 2 shows 3, 0, 5: nothing in the first 2, right book at place 3. Question 3 has no right book and is left out. The means are (0.5 + 0) / 2 and (1/2 + 1/3) / 2."
+        },
+        {
+          "input": "2\n1 3 2 3\n0 0 -1\n0\n1 2 3 1\n1 2\n2 1 2\n",
+          "expected": "0.000000 0.000000\n0.500000 1.000000\n",
+          "explanation": "Case 1 has no question with a right book, so both marks are 0. In case 2 the first book is right, but it is only one of the two right books."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n1 0\n",
+          "note": "one piece, and it is right"
+        },
+        {
+          "input": "1\n1 1 1 1\n-1\n1 0\n",
+          "note": "nothing was shown"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 500 50\n499 499 0 7\n2 7 499\n",
+          "note": "k is larger than the row, and the last book is right"
+        },
+        {
+          "input": "1\n1 50 3 1\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2\n1 2\n",
+          "note": "one long row of the same book, the right one at the very end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 5 1\n3 2 1 0\n4 4 4 0\n1 0\n1 0\n",
+          "note": "the first right book stands after place k: early is not 0"
+        },
+        {
+          "input": "1\n1 5 6 2\n0 1 2 3 4\n5 0 1 2 3 4\n",
+          "note": "more right books than k"
+        },
+        {
+          "input": "1\n1 6 4 3\n2 2 2 2 2 2\n2 1 2\n",
+          "note": "the same right book many times counts once"
+        },
+        {
+          "input": "1\n4 3 4 2\n0 1 2\n1 2 3\n2 3 0\n3 3 1\n0\n0\n1 0\n0\n",
+          "note": "only one of four questions has a right book"
+        },
+        {
+          "input": "1\n3 3 3 2\n-1 -1 -1\n2 -1 -1\n2 0 1\n2 0 2\n1 1\n1 0\n",
+          "note": "rows with nothing shown beside full ones, book 0 is right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          6,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          8,
+          5,
+          4,
+          "repeat"
+        ],
+        [
+          13,
+          40,
+          6,
+          5,
+          4,
+          3,
+          "none"
+        ],
+        [
+          14,
+          30,
+          5,
+          7,
+          6,
+          5,
+          "all"
+        ],
+        [
+          15,
+          40,
+          1,
+          9,
+          9,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          12,
+          12,
+          12,
+          5,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          50,
+          500,
+          10,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          30,
+          60,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          40,
+          30,
+          6,
+          "repeat"
+        ],
+        [
+          32,
+          60,
+          20,
+          40,
+          400,
+          50,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one row by hand and cross out every piece whose book came before. What is left is the row that gets marked.",
+    "Mark each piece as new or not new. A running count of the new ones along the row is the place of each book.",
+    "A new piece is a hit when its book is right for that question. Hits with a place up to `k` give the first mark, and the largest `1 / place` among the hits gives the second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · m²)",
+      "space": "O(m + b)",
+      "summary": "For each question write out the list of different books, then count the right ones and look for the first."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · m²)",
+      "space": "O(q · m²)",
+      "summary": "Compare all pairs of pieces in a row to mark the new ones, count them along the row to get places, then read both marks from the table of hits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten pieces of books in the order the helper showed them. Play goes through them one by one, gives each new book a place, marks repeats, and a stair line below shows the share of right books found so far.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ask","kind":"choice","label":{"en":"Question","hi-Latn":"Sawaal"},"values":["exam dates","old maps","bee keeping"],"start":0}],"marks":[{"type":"line","points":[[0,0],[1,0]],"tone":"main"},{"type":"dots","points":[[1,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0]],"tone":"main"},{"type":"dots","points":[[2,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[3,0.5]],"tone":"main"},{"type":"dots","points":[[3,0.5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[3,0.5],[4,0.5]],"tone":"main"},{"type":"dots","points":[[4,0.5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[3,0.5],[4,0.5],[5,0.5],[5,1]],"tone":"main"},{"type":"dots","points":[[5,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[3,0.5],[4,0.5],[5,0.5],[5,1],[6,1]],"tone":"main"},{"type":"dots","points":[[6,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,0.3333]],"tone":"main"},{"type":"dots","points":[[1,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,0.3333],[2,0.3333]],"tone":"main"},{"type":"dots","points":[[2,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,0.3333],[2,0.3333],[3,0.3333]],"tone":"main"},{"type":"dots","points":[[3,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,0.3333],[2,0.3333],[3,0.3333],[4,0.3333]],"tone":"main"},{"type":"dots","points":[[4,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,0.3333],[2,0.3333],[3,0.3333],[4,0.3333],[5,0.3333],[5,0.6667]],"tone":"main"},{"type":"dots","points":[[5,0.6667]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,0.3333],[2,0.3333],[3,0.3333],[4,0.3333],[5,0.3333],[5,0.6667],[6,0.6667],[6,1]],"tone":"main"},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0]],"tone":"main"},{"type":"dots","points":[[3,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[4,0]],"tone":"main"},{"type":"dots","points":[[4,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],"tone":"main"},{"type":"dots","points":[[5,0]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Piece 1 brings book Q to place 1. It is not a right book.","hi-Latn":"Tukda 1 book Q ko jagah 1 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1",null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[0,1],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 2 is from book Q again: no new place, nothing changes.","hi-Latn":"Tukda 2 phir book Q ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again",null,null,null,null,null,null,null,null]],"tones":[["second","mute",null,null,null,null,null,null,null,null],["second","mute",null,null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[0,1],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 3 brings book M to place 2. It is not a right book.","hi-Latn":"Tukda 3 book M ko jagah 2 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again","2",null,null,null,null,null,null,null]],"tones":[["second","mute","second",null,null,null,null,null,null,null],["second","mute","second",null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[2,3],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 4 is from book Q again: no new place, nothing changes.","hi-Latn":"Tukda 4 phir book Q ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again","2","again",null,null,null,null,null,null]],"tones":[["second","mute","second","mute",null,null,null,null,null,null],["second","mute","second","mute",null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[2,3],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 5 brings book T to place 3. It is right: share found 0.50.","hi-Latn":"Tukda 5 book T ko jagah 3 par laata hai. Ye sahi hai: mila hissa 0.50."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again","2","again","3",null,null,null,null,null]],"tones":[["second","mute","second","mute","good",null,null,null,null,null],["second","mute","second","mute","good",null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[4,5],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"0.50","tone":"main"},{"label":"1 / first right place","value":"0.33","tone":"good"}]},{"caption":{"en":"Piece 6 is from book M again: no new place, nothing changes.","hi-Latn":"Tukda 6 phir book M ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again","2","again","3","again",null,null,null,null]],"tones":[["second","mute","second","mute","good","mute",null,null,null,null],["second","mute","second","mute","good","mute",null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[4,5],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"0.50","tone":"main"},{"label":"1 / first right place","value":"0.33","tone":"good"}]},{"caption":{"en":"Piece 7 brings book H to place 4. It is not a right book.","hi-Latn":"Tukda 7 book H ko jagah 4 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again","2","again","3","again","4",null,null,null]],"tones":[["second","mute","second","mute","good","mute","second",null,null,null],["second","mute","second","mute","good","mute","second",null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[6,7],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"0.50","tone":"main"},{"label":"1 / first right place","value":"0.33","tone":"good"}]},{"caption":{"en":"Piece 8 is from book T again: no new place, nothing changes.","hi-Latn":"Tukda 8 phir book T ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again","2","again","3","again","4","again",null,null]],"tones":[["second","mute","second","mute","good","mute","second","mute",null,null],["second","mute","second","mute","good","mute","second","mute",null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[6,7],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"0.50","tone":"main"},{"label":"1 / first right place","value":"0.33","tone":"good"}]},{"caption":{"en":"Piece 9 brings book B to place 5. It is right: share found 1.00.","hi-Latn":"Tukda 9 book B ko jagah 5 par laata hai. Ye sahi hai: mila hissa 1.00."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again","2","again","3","again","4","again","5",null]],"tones":[["second","mute","second","mute","good","mute","second","mute","good",null],["second","mute","second","mute","good","mute","second","mute","good",null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[8,9],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"1.00","tone":"main"},{"label":"1 / first right place","value":"0.33","tone":"good"}]},{"caption":{"en":"Piece 10 brings book K to place 6. It is not a right book.","hi-Latn":"Tukda 10 book K ko jagah 6 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["Q","Q","M","Q","T","M","H","T","B","K"],["1","again","2","again","3","again","4","again","5","6"]],"tones":[["second","mute","second","mute","good","mute","second","mute","good","second"],["second","mute","second","mute","good","mute","second","mute","good","second"]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[10,11],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"T B","tone":"good"},{"label":"Share found","value":"1.00","tone":"main"},{"label":"1 / first right place","value":"0.33","tone":"good"}]}]},{"frames":[{"caption":{"en":"Piece 1 brings book H to place 1. It is right: share found 0.33.","hi-Latn":"Tukda 1 book H ko jagah 1 par laata hai. Ye sahi hai: mila hissa 0.33."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1",null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[12,13],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.33","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 2 brings book K to place 2. It is not a right book.","hi-Latn":"Tukda 2 book K ko jagah 2 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2",null,null,null,null,null,null,null,null]],"tones":[["good","second",null,null,null,null,null,null,null,null],["good","second",null,null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[14,15],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.33","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 3 is from book H again: no new place, nothing changes.","hi-Latn":"Tukda 3 phir book H ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2","again",null,null,null,null,null,null,null]],"tones":[["good","second","mute",null,null,null,null,null,null,null],["good","second","mute",null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[14,15],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.33","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 4 is from book H again: no new place, nothing changes.","hi-Latn":"Tukda 4 phir book H ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2","again","again",null,null,null,null,null,null]],"tones":[["good","second","mute","mute",null,null,null,null,null,null],["good","second","mute","mute",null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[14,15],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.33","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 5 brings book M to place 3. It is not a right book.","hi-Latn":"Tukda 5 book M ko jagah 3 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2","again","again","3",null,null,null,null,null]],"tones":[["good","second","mute","mute","second",null,null,null,null,null],["good","second","mute","mute","second",null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[16,17],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.33","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 6 is from book K again: no new place, nothing changes.","hi-Latn":"Tukda 6 phir book K ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2","again","again","3","again",null,null,null,null]],"tones":[["good","second","mute","mute","second","mute",null,null,null,null],["good","second","mute","mute","second","mute",null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[16,17],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.33","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 7 brings book B to place 4. It is not a right book.","hi-Latn":"Tukda 7 book B ko jagah 4 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2","again","again","3","again","4",null,null,null]],"tones":[["good","second","mute","mute","second","mute","second",null,null,null],["good","second","mute","mute","second","mute","second",null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[18,19],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.33","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 8 brings book Q to place 5. It is right: share found 0.67.","hi-Latn":"Tukda 8 book Q ko jagah 5 par laata hai. Ye sahi hai: mila hissa 0.67."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2","again","again","3","again","4","5",null,null]],"tones":[["good","second","mute","mute","second","mute","second","good",null,null],["good","second","mute","mute","second","mute","second","good",null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[20,21],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.67","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 9 is from book B again: no new place, nothing changes.","hi-Latn":"Tukda 9 phir book B ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2","again","again","3","again","4","5","again",null]],"tones":[["good","second","mute","mute","second","mute","second","good","mute",null],["good","second","mute","mute","second","mute","second","good","mute",null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[20,21],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"0.67","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]},{"caption":{"en":"Piece 10 brings book T to place 6. It is right: share found 1.00.","hi-Latn":"Tukda 10 book T ko jagah 6 par laata hai. Ye sahi hai: mila hissa 1.00."},"panels":[{"type":"cells","rows":[["H","K","H","H","M","K","B","Q","B","T"],["1","2","again","again","3","again","4","5","again","6"]],"tones":[["good","second","mute","mute","second","mute","second","good","mute","good"],["good","second","mute","mute","second","mute","second","good","mute","good"]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[22,11],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"H Q T","tone":"good"},{"label":"Share found","value":"1.00","tone":"main"},{"label":"1 / first right place","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Piece 1 brings book M to place 1. It is not a right book.","hi-Latn":"Tukda 1 book M ko jagah 1 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1",null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[0,1],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 2 is from book M again: no new place, nothing changes.","hi-Latn":"Tukda 2 phir book M ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again",null,null,null,null,null,null,null,null]],"tones":[["second","mute",null,null,null,null,null,null,null,null],["second","mute",null,null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[0,1],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 3 is from book M again: no new place, nothing changes.","hi-Latn":"Tukda 3 phir book M ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again","again",null,null,null,null,null,null,null]],"tones":[["second","mute","mute",null,null,null,null,null,null,null],["second","mute","mute",null,null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[0,1],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 4 brings book T to place 2. It is not a right book.","hi-Latn":"Tukda 4 book T ko jagah 2 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again","again","2",null,null,null,null,null,null]],"tones":[["second","mute","mute","second",null,null,null,null,null,null],["second","mute","mute","second",null,null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[2,3],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 5 is from book T again: no new place, nothing changes.","hi-Latn":"Tukda 5 phir book T ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again","again","2","again",null,null,null,null,null]],"tones":[["second","mute","mute","second","mute",null,null,null,null,null],["second","mute","mute","second","mute",null,null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[2,3],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 6 brings book K to place 3. It is not a right book.","hi-Latn":"Tukda 6 book K ko jagah 3 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again","again","2","again","3",null,null,null,null]],"tones":[["second","mute","mute","second","mute","second",null,null,null,null],["second","mute","mute","second","mute","second",null,null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[23,24],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 7 is from book M again: no new place, nothing changes.","hi-Latn":"Tukda 7 phir book M ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again","again","2","again","3","again",null,null,null]],"tones":[["second","mute","mute","second","mute","second","mute",null,null,null],["second","mute","mute","second","mute","second","mute",null,null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[23,24],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 8 brings book Q to place 4. It is not a right book.","hi-Latn":"Tukda 8 book Q ko jagah 4 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again","again","2","again","3","again","4",null,null]],"tones":[["second","mute","mute","second","mute","second","mute","second",null,null],["second","mute","mute","second","mute","second","mute","second",null,null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[25,26],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 9 is from book Q again: no new place, nothing changes.","hi-Latn":"Tukda 9 phir book Q ka hai: nayi jagah nahi, kuch nahi badalta."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again","again","2","again","3","again","4","again",null]],"tones":[["second","mute","mute","second","mute","second","mute","second","mute",null],["second","mute","mute","second","mute","second","mute","second","mute",null]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[25,26],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]},{"caption":{"en":"Piece 10 brings book H to place 5. It is not a right book.","hi-Latn":"Tukda 10 book H ko jagah 5 par laata hai. Ye sahi book nahi hai."},"panels":[{"type":"cells","rows":[["M","M","M","T","T","K","M","Q","Q","H"],["1","again","again","2","again","3","again","4","again","5"]],"tones":[["second","mute","mute","second","mute","second","mute","second","mute","second"],["second","mute","mute","second","mute","second","mute","second","mute","second"]],"rowNames":["book","place"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Pieces in the order shown","hi-Latn":"Tukde, jis kram mein dikhe"}},{"type":"plot","x":[0,7],"y":[0,1.1],"marks":[27,28],"xLabel":"books seen","yLabel":"share found"}],"readouts":[{"label":"Right books","value":"B","tone":"good"},{"label":"Share found","value":"0.00","tone":"main"},{"label":"1 / first right place","value":"0.00","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The search returns chunks, but the right answers are books. What must happen before recall at k and the reciprocal rank are counted?",
+    "back": "Drop every chunk whose book came before, so later books move up. Then recall at k divides by the number of right books, and questions without a right book stay out of the mean."
+  },
+  "related": [
+    "ml-library-page-windows",
+    "ml-closest-note-by-angle",
+    "ml-only-open-near-rooms"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya shelf ne sahi book dikhayi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `q`, `m`, `b` aur `k` ki line se shuru hota hai. Phir `q` lines mein `shown` ki `m` values hain. Phir `q` lines, har sawaal ki ek: kitni books sahi hain, phir wo books badhte kram mein.",
+      "output_format": "Har case ke liye ek line: `found` ka mean aur `early` ka mean, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ m ≤ 50`\n- `1 ≤ k ≤ 50`\n- `1 ≤ b ≤ 500`\n- `-1 ≤ shown value < b, and -1 only at the end of a row`\n- `the sum of q · m over all cases ≤ 60000`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi sawaal ki sahi book nahi hai, to dono marks 0 hain.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek row haath se likho aur har us tukde ko kaat do jiski book pehle aa chuki hai. Jo bacha, marks usi row ke hain.",
+        "Har tukde par likho ki wo naya hai ya nahi. Row mein naye tukdon ki chalti ginti hi har book ki jagah hai.",
+        "Naya tukda hit hai jab uski book us sawaal ke liye sahi ho. `k` tak ki jagah wale hits se pehla mark milta hai, aur hits mein sabse bada `1 / place` doosra mark hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye alag alag books ki list likho, phir sahi books gino aur pehli sahi book dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row ke tukdon ke saare jode milakar naye tukde pehchano, row mein unhe gin kar jagah nikalo, phir hits ki table se dono marks padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sawaal 1 mein books 2, 4, 1 dikhti hain: do sahi books mein se ek pehli 2 mein hai, jagah 2 par. Sawaal 2 mein 3, 0, 5: pehli 2 mein kuch nahi, sahi book jagah 3 par. Sawaal 3 ki koi sahi book nahi, wo chhoot jaata hai. Means hain (0.5 + 0) / 2 aur (1/2 + 1/3) / 2."
+            },
+            {
+              "explanation": "Case 1 mein kisi sawaal ki sahi book nahi, isliye dono marks 0 hain. Case 2 mein pehli book sahi hai, par wo do sahi books mein se ek hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Books ke das tukde us kram mein jisme helper ne dikhaye. Play unhe ek ek karke dekhta hai, har nayi book ko jagah deta hai, dohraye tukde dikhata hai, aur neeche seedhi jaisi line ab tak mili sahi books ka hissa dikhati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Search chunks laati hai, par sahi jawab books hain. Recall at k aur reciprocal rank ginne se pehle kya karna hota hai?",
+        "back": "Jis chunk ki book pehle aa chuki ho use hata do, taaki baad ki books upar aayen. Phir recall at k sahi books ki ginti se divide hota hai, aur bina sahi book wale sawaal mean se bahar rehte hain."
+      }
+    }
+  }
+}

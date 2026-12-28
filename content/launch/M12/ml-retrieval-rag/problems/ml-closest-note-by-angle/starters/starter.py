@@ -1,0 +1,26 @@
+import sys
+import numpy as np
+
+
+def notes_same_way(notes, asks, k):
+    pass
+
+
+def main():
+    data = np.array(sys.stdin.read().split(), dtype=np.int64)
+    at = 1
+    out = []
+    for _ in range(int(data[0])):
+        n, d, q, k = (int(x) for x in data[at:at + 4])
+        at += 4
+        notes = data[at:at + n * d].reshape(n, d).copy()
+        at += n * d
+        asks = data[at:at + q * d].reshape(q, d).copy()
+        at += q * d
+        ids, close = notes_same_way(notes, asks, k)
+        for row, vals in zip(ids, close):
+            out.append(" ".join("%d %.6f" % (i, c + 0.0) for i, c in zip(row, vals)))
+    print("\n".join(out))
+
+
+main()

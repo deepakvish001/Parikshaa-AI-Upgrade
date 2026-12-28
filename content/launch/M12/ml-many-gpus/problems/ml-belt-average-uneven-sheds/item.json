@@ -1,0 +1,471 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-belt-average-uneven-sheds",
+  "version": 1,
+  "title": "The belt average that drifts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-parallel",
+      "gradients"
+    ],
+    "patterns": [
+      "weighted-mean",
+      "data-parallel-averaging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is averaging gradients in data parallel training.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Many GPUs, on paper",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d k steps lr`. Then come a line with the `k` sizes, a line with the `d` starting weights, and `n` lines, each with the `d` features of a row, its `y` and its `keep`.",
+  "output_format": "For every case one line: the `d` new weights and then the loss, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 10000`\n- `1 ≤ d ≤ 8, 1 ≤ k ≤ 20, 0 ≤ steps ≤ 100`\n- `the sum of steps × k over all cases ≤ 20000`\n- `0 ≤ size, the sizes add up to n`\n- `-3 ≤ feature, weight ≤ 3 and -20 ≤ y ≤ 20, at most 2 decimals`\n- `0.001 ≤ lr ≤ 0.01`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.01"
+    },
+    {
+      "name": "feature",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no row has keep = 1, the weights stay as they are and the loss is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-empty-sheds-only.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the sheds without a usable row but still gives a shed of 1 row and a shed of 100 rows the same say."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weighs-by-rows-dealt.py"
+      },
+      "expect": "WA",
+      "why": "Weighs each report by all the rows dealt to the shed, so rows with keep = 0 still count."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-gradient.py"
+      },
+      "expect": "WA",
+      "why": "The weights are right, but the loss is still the plain mean of the sheds' losses."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2 1 0.01\n3 1\n0.00\n1.00 2.00 1\n1.00 2.00 1\n1.00 2.00 1\n1.00 6.00 1\n",
+          "expected": "0.060000 11.643600\n",
+          "explanation": "The four misses are -2, -2, -2 and -6. Their mean gradient is 2 · (-12) / 4 = -6, so the weight becomes 0.06. The loss there is (3 · 1.94² + 5.94²) / 4 = 11.6436."
+        },
+        {
+          "input": "1\n4 2 3 1 0.01\n2 0 2\n1.00 0.00\n1.00 0.00 1.00 1\n0.00 1.00 3.00 1\n2.00 1.00 4.00 1\n1.00 1.00 9.00 0\n",
+          "expected": "1.026667 0.033333 4.154222\n",
+          "explanation": "Shed 1 is empty and the last row does not count, so N = 3. The misses 0, -3, -2 give the gradient (-8/3, -10/3)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.01\n1\n0.50\n2.00 -3.00 1\n",
+          "note": "one row, one shed, one step"
+        },
+        {
+          "input": "1\n1 1 3 1 0.01\n0 0 1\n1.00\n1.00 5.00 1\n",
+          "note": "one usable row in the last of three sheds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 0 0.01\n1 2\n1.00\n1.00 4.00 1\n2.00 2.00 1\n-1.00 6.00 1\n",
+          "note": "no step at all: only the loss is asked"
+        },
+        {
+          "input": "1\n3 2 2 100 0.01\n1 2\n3.00 -3.00\n3.00 3.00 20.00 1\n-3.00 3.00 -20.00 1\n3.00 -3.00 20.00 1\n",
+          "note": "the ends of the ranges"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 5 0.01\n1 2\n1.50 -2.00\n1.00 1.00 5.00 0\n2.00 0.00 7.00 0\n0.00 2.00 9.00 0\n",
+          "note": "no usable row anywhere: nothing moves"
+        },
+        {
+          "input": "1\n6 1 2 3 0.01\n3 3\n0.00\n1.00 1.00 1\n1.00 1.00 1\n1.00 1.00 1\n1.00 9.00 1\n1.00 20.00 0\n1.00 20.00 0\n",
+          "note": "equal sheds, but only one row of shed 1 counts"
+        },
+        {
+          "input": "1\n4 1 3 2 0.005\n1 2 1\n0.20\n1.00 3.00 1\n2.00 -20.00 0\n2.00 -20.00 0\n3.00 1.00 1\n",
+          "note": "a shed with rows but none usable"
+        },
+        {
+          "input": "1\n4 2 4 4 0.01\n0 4 0 0\n0.00 0.00\n1.00 2.00 3.00 1\n2.00 1.00 0.00 1\n0.00 1.00 5.00 1\n1.00 1.00 1.00 1\n",
+          "note": "one shed holds every row"
+        },
+        {
+          "input": "1\n4 1 2 5 0.01\n2 2\n0.00\n1.00 2.00 1\n2.00 3.00 1\n1.50 -4.00 1\n0.50 8.00 1\n",
+          "note": "even sheds, where a plain mean is right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          3,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          2,
+          4,
+          3,
+          "all"
+        ],
+        [
+          13,
+          30,
+          9,
+          3,
+          3,
+          5,
+          "even"
+        ],
+        [
+          14,
+          30,
+          10,
+          3,
+          5,
+          5,
+          "skew"
+        ],
+        [
+          15,
+          20,
+          5,
+          3,
+          4,
+          3,
+          "none"
+        ],
+        [
+          16,
+          30,
+          12,
+          4,
+          6,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          8,
+          20,
+          100,
+          "full"
+        ],
+        [
+          22,
+          5,
+          2000,
+          8,
+          20,
+          100,
+          "fullskew"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          900,
+          5,
+          20,
+          100,
+          "fullskew"
+        ],
+        [
+          32,
+          60,
+          150,
+          3,
+          6,
+          50,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two sheds, one with 3 usable rows and one with 1. How much does a single row of each shed move the joined number?",
+    "In the one big shed every usable row has the same say. A shed's report is already divided by its own count, so that count has to come back in before the reports are joined.",
+    "Multiply each report by the shed's number of rows with `keep = 1`, add everything, and divide once by the total of these numbers. The loss needs the same care as the gradient, and a total of 0 must not divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · n · d)",
+      "space": "O(n · d)",
+      "summary": "Forget the sheds: put all usable rows in one list and train on it with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · n · d)",
+      "space": "O(n · d)",
+      "summary": "Weigh every shed's report by its share of the usable rows; the weighted sum is exactly the mean over all usable rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three sheds as three lanes, every dot is the pull of one row. A slider changes how many rows shed C holds. Two upright lines show the pull of one big shed and the pull the old program sends, and they part when the sheds are uneven.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rows","kind":"slider","label":{"en":"Rows in shed C","hi-Latn":"Shed C ki rows"},"values":["0","1","2","3","4","5","6","7","8"],"start":4}],"marks":[{"type":"segments","pairs":[[0,1,10,1]],"tone":"mute"},{"type":"segments","pairs":[[0,2,10,2]],"tone":"mute"},{"type":"segments","pairs":[[0,3,10,3]],"tone":"mute"},{"type":"words","at":[-2.2,3.3],"text":{"en":"A: 4 rows","hi-Latn":"A: 4 rows"},"tone":"mute"},{"type":"dots","points":[[1.2,3],[2,3],[2.6,3],[3,3]],"tone":"second","big":true},{"type":"words","at":[-2.2,2.3],"text":{"en":"B: 4 rows","hi-Latn":"B: 4 rows"},"tone":"mute"},{"type":"dots","points":[[3.6,2],[4.4,2],[5,2],[5.8,2]],"tone":"second","big":true},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 0 rows","hi-Latn":"C: 0 rows"},"tone":"mute"},{"type":"segments","pairs":[[3.45,0.3,3.45,3.7]],"tone":"good"},{"type":"segments","pairs":[[2.3,0.3,2.3,3.7]],"tone":"bad","dashed":true},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 1 rows","hi-Latn":"C: 1 rows"},"tone":"mute"},{"type":"dots","points":[[8.2,1]],"tone":"second","big":true},{"type":"segments","pairs":[[3.978,0.3,3.978,3.7]],"tone":"good"},{"type":"segments","pairs":[[5.033,0.3,5.033,3.7]],"tone":"bad","dashed":true},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 2 rows","hi-Latn":"C: 2 rows"},"tone":"mute"},{"type":"dots","points":[[8.2,1],[9,1]],"tone":"second","big":true},{"type":"segments","pairs":[[4.48,0.3,4.48,3.7]],"tone":"good"},{"type":"segments","pairs":[[5.167,0.3,5.167,3.7]],"tone":"bad","dashed":true},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 3 rows","hi-Latn":"C: 3 rows"},"tone":"mute"},{"type":"dots","points":[[8.2,1],[9,1],[8.6,1]],"tone":"second","big":true},{"type":"segments","pairs":[[4.855,0.3,4.855,3.7]],"tone":"good"},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 4 rows","hi-Latn":"C: 4 rows"},"tone":"mute"},{"type":"dots","points":[[8.2,1],[9,1],[8.6,1],[9.4,1]],"tone":"second","big":true},{"type":"segments","pairs":[[5.233,0.3,5.233,3.7]],"tone":"good"},{"type":"segments","pairs":[[5.233,0.3,5.233,3.7]],"tone":"bad","dashed":true},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 5 rows","hi-Latn":"C: 5 rows"},"tone":"mute"},{"type":"dots","points":[[8.2,1],[9,1],[8.6,1],[9.4,1],[7.8,1]],"tone":"second","big":true},{"type":"segments","pairs":[[5.431,0.3,5.431,3.7]],"tone":"good"},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 6 rows","hi-Latn":"C: 6 rows"},"tone":"mute"},{"type":"dots","points":[[8.2,1],[9,1],[8.6,1],[9.4,1],[7.8,1],[8.8,1]],"tone":"second","big":true},{"type":"segments","pairs":[[5.671,0.3,5.671,3.7]],"tone":"good"},{"type":"segments","pairs":[[5.178,0.3,5.178,3.7]],"tone":"bad","dashed":true},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 7 rows","hi-Latn":"C: 7 rows"},"tone":"mute"},{"type":"dots","points":[[8.2,1],[9,1],[8.6,1],[9.4,1],[7.8,1],[8.8,1],[9.2,1]],"tone":"second","big":true},{"type":"segments","pairs":[[5.907,0.3,5.907,3.7]],"tone":"good"},{"type":"segments","pairs":[[5.205,0.3,5.205,3.7]],"tone":"bad","dashed":true},{"type":"words","at":[-2.2,1.3],"text":{"en":"C: 8 rows","hi-Latn":"C: 8 rows"},"tone":"mute"},{"type":"dots","points":[[8.2,1],[9,1],[8.6,1],[9.4,1],[7.8,1],[8.8,1],[9.2,1],[8,1]],"tone":"second","big":true},{"type":"segments","pairs":[[6.037,0.3,6.037,3.7]],"tone":"good"},{"type":"segments","pairs":[[5.175,0.3,5.175,3.7]],"tone":"bad","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Shed C holds 0 rows. One big shed pulls 3.45, the old program 2.30: off by 1.15.","hi-Latn":"Shed C mein 0 rows hain. Ek bada shed 3.45 kheenchta hai, purana program 2.30: farq 1.15."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[3.45,2.3],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"3.45","tone":"good"},{"label":"Old program","value":"2.30","tone":"bad"},{"label":"Gap","value":"1.15","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shed C holds 1 rows. One big shed pulls 3.98, the old program 5.03: off by 1.06.","hi-Latn":"Shed C mein 1 rows hain. Ek bada shed 3.98 kheenchta hai, purana program 5.03: farq 1.06."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,10,11,12,13],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[3.978,5.033],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"3.98","tone":"good"},{"label":"Old program","value":"5.03","tone":"bad"},{"label":"Gap","value":"1.06","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shed C holds 2 rows. One big shed pulls 4.48, the old program 5.17: off by 0.69.","hi-Latn":"Shed C mein 2 rows hain. Ek bada shed 4.48 kheenchta hai, purana program 5.17: farq 0.69."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,14,15,16,17],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[4.48,5.167],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"4.48","tone":"good"},{"label":"Old program","value":"5.17","tone":"bad"},{"label":"Gap","value":"0.69","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shed C holds 3 rows. One big shed pulls 4.85, the old program 5.17: off by 0.31.","hi-Latn":"Shed C mein 3 rows hain. Ek bada shed 4.85 kheenchta hai, purana program 5.17: farq 0.31."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,18,19,20,17],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[4.855,5.167],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"4.85","tone":"good"},{"label":"Old program","value":"5.17","tone":"bad"},{"label":"Gap","value":"0.31","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shed C holds 4 rows. One big shed pulls 5.23, the old program 5.23: they agree.","hi-Latn":"Shed C mein 4 rows hain. Ek bada shed 5.23 kheenchta hai, purana program 5.23: dono milte hain."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,21,22,23,24],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[5.233,5.233],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"5.23","tone":"good"},{"label":"Old program","value":"5.23","tone":"bad"},{"label":"Gap","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shed C holds 5 rows. One big shed pulls 5.43, the old program 5.17: off by 0.26.","hi-Latn":"Shed C mein 5 rows hain. Ek bada shed 5.43 kheenchta hai, purana program 5.17: farq 0.26."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,25,26,27,17],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[5.431,5.167],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"5.43","tone":"good"},{"label":"Old program","value":"5.17","tone":"bad"},{"label":"Gap","value":"0.26","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shed C holds 6 rows. One big shed pulls 5.67, the old program 5.18: off by 0.49.","hi-Latn":"Shed C mein 6 rows hain. Ek bada shed 5.67 kheenchta hai, purana program 5.18: farq 0.49."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,28,29,30,31],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[5.671,5.178],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"5.67","tone":"good"},{"label":"Old program","value":"5.18","tone":"bad"},{"label":"Gap","value":"0.49","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shed C holds 7 rows. One big shed pulls 5.91, the old program 5.20: off by 0.70.","hi-Latn":"Shed C mein 7 rows hain. Ek bada shed 5.91 kheenchta hai, purana program 5.20: farq 0.70."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,32,33,34,35],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[5.907,5.205],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"5.91","tone":"good"},{"label":"Old program","value":"5.20","tone":"bad"},{"label":"Gap","value":"0.70","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shed C holds 8 rows. One big shed pulls 6.04, the old program 5.17: off by 0.86.","hi-Latn":"Shed C mein 8 rows hain. Ek bada shed 6.04 kheenchta hai, purana program 5.17: farq 0.86."},"panels":[{"type":"plot","x":[-4,10],"y":[0,4],"marks":[0,1,2,3,4,5,6,36,37,38,39],"xLabel":"pull of a row on the weight","title":{"en":"Solid: big shed. Dashed: old program","hi-Latn":"Solid: bada shed. Dashed: purana"}},{"type":"bars","names":["one big shed","old program"],"values":[6.037,5.175],"range":[0,8],"tones":["good","bad"],"title":{"en":"The joined pull","hi-Latn":"Juda hua pull"}}],"readouts":[{"label":"One big shed","value":"6.04","tone":"good"},{"label":"Old program","value":"5.17","tone":"bad"},{"label":"Gap","value":"0.86","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When is the plain mean of the workers' gradients not the gradient of the whole batch?",
+    "back": "When the workers hold different numbers of rows that count. Weigh each mean by its count and divide once by the total count. Do the same for the loss."
+  },
+  "related": [
+    "ml-one-shed-memory-bill",
+    "ml-ring-pass-in-pieces",
+    "ml-shed-goes-dark-midday"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Belt ka average jo khisak jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d k steps lr` wali line se shuru hota hai. Phir ek line mein `k` sizes, ek line mein `d` shuruaati weights, aur `n` lines, har ek mein row ke `d` features, uska `y` aur uska `keep`.",
+      "output_format": "Har case ke liye ek line: `d` naye weights aur phir loss, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 10000`\n- `1 ≤ d ≤ 8, 1 ≤ k ≤ 20, 0 ≤ steps ≤ 100`\n- `the sum of steps × k over all cases ≤ 20000`\n- `0 ≤ size, the sizes add up to n`\n- `-3 ≤ feature, weight ≤ 3 and -20 ≤ y ≤ 20, at most 2 decimals`\n- `0.001 ≤ lr ≤ 0.01`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi row mein keep = 1 nahi, to weights waise hi rehte hain aur loss 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Do sheds lo, ek mein 3 kaam ki rows aur ek mein 1. Har shed ki ek akeli row jude hue number ko kitna hilati hai?",
+        "Ek bade shed mein har kaam ki row ki baat barabar chalti hai. Shed ki report apni ginti se pehle hi divide ho chuki hai, isliye reports jodne se pehle wo ginti wapas aani chahiye.",
+        "Har report ko shed ki `keep = 1` wali rows ki ginti se multiply karo, sab jodo, aur in gintiyon ke total se ek baar divide karo. Loss ko bhi gradient jaisi hi dekhbhaal chahiye, aur total 0 ho to divide mat karna."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sheds ko bhool jao: saari kaam ki rows ek list mein rakho aur seedhe loops se train karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shed ki report ko kaam ki rows mein uske hisse se tolo; ye weighted sum hi saari kaam ki rows ka sahi mean hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar misses -2, -2, -2 aur -6 hain. Unka mean gradient 2 · (-12) / 4 = -6 hai, isliye weight 0.06 ho jaata hai. Wahan loss (3 · 1.94² + 5.94²) / 4 = 11.6436 hai."
+            },
+            {
+              "explanation": "Shed 1 khaali hai aur aakhri row ginti mein nahi, isliye N = 3. Misses 0, -3, -2 se gradient (-8/3, -10/3) milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen sheds teen lanes hain, har dot ek row ka pull hai. Slider se shed C ki rows ki ginti badalti hai. Do khadi lines ek bade shed ka pull aur purane program ka pull dikhati hain, aur sheds uneven hone par alag ho jaati hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Workers ke gradients ka seedha mean poore batch ka gradient kab nahi hota?",
+        "back": "Jab workers ke paas ginti wali rows alag alag hon. Har mean ko uski ginti se tolo aur total ginti se ek baar divide karo. Loss ke saath bhi yahi karo."
+      }
+    }
+  }
+}
