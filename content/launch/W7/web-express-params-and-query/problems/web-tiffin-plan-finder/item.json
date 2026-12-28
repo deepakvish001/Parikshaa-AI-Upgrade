@@ -1,0 +1,842 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-plan-finder",
+  "version": 1,
+  "title": "Find your plan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "routes",
+      "urls",
+      "validation"
+    ],
+    "patterns": [
+      "query-string",
+      "text-to-values",
+      "combined-filters"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, plans, API, checks and editorial; the common ideas that query values are text and that filters combine are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Params and query",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print `req.query` for `/plans?veg=false&maxPrice=0`. What kind of value is each one, and what does `if` make of it?",
+    "Do the work in two parts. First look at all four values and refuse a bad one. Only then go through the plans.",
+    "Compare `veg` and `jain` with the two words, test `maxPrice` for digits alone, and make sure that `area` is one text and not empty. Then keep a plan when each filter is either undefined or fits."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "plans.js",
+        "content": {
+          "$file": "start/plans.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "text-is-truthy",
+      "why": "Takes the text `false` for true, so `veg=false` shows the vegetarian plans.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/text-is-truthy/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-nothing",
+      "why": "Makes the price a number and then asks `if (maxPrice)`, so 0 filters nothing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-is-nothing/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stops-when-empty",
+      "why": "Answers `[]` as soon as no plan is left, so a bad filter after it is never seen.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/stops-when-empty/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-number",
+      "why": "Tests the price with `Number`, so `2.5`, `1e3` and an empty price get through.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/any-number/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-together",
+      "hidden": false,
+      "title": {
+        "en": "Jain, at most 3000 rupees, in Camp",
+        "hg": "Jain, zyada se zyada 3000 rupaye, Camp me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/plans?jain=true&maxPrice=3000&area=Camp"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 2,
+              "name": "Jain thali",
+              "price": 2900,
+              "veg": true,
+              "jain": true,
+              "areas": [
+                "Camp",
+                "Hadapsar"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/plans?area=Hadapsar&maxPrice=2900&veg=true"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            4,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "true-and-false",
+      "hidden": false,
+      "title": {
+        "en": "`true` and `false`",
+        "hg": "`true` aur `false`"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/plans?veg=true"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/plans?veg=false"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            3,
+            7
+          ],
+          "say": {
+            "en": "GET /plans?veg=false must give the plans whose veg is false: 3 and 7.",
+            "hg": "GET /plans?veg=false me wahi plans aane chahiye jinka veg false hai: 3 aur 7."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?jain=false&veg=true"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-filter",
+      "hidden": false,
+      "title": {
+        "en": "No filter, and a name we do not know",
+        "hg": "Koi filter nahi, aur ek anjaan naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/plans"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/plans?page=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/plans?page=2&area=Baner"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bad-values",
+      "hidden": false,
+      "title": {
+        "en": "Bad values, then a good one",
+        "hg": "Kharab values, phir ek sahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/plans?veg=yes"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=2.5"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?jain="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?veg=true&veg=true"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?veg=true&area=Baner"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-pay",
+      "hidden": true,
+      "title": {
+        "en": "A price of 0",
+        "hg": "0 rupaye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=0"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            5
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=0&area=Camp"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=0&veg=true&jain=false"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bad-behind-an-empty-list",
+      "hidden": true,
+      "title": {
+        "en": "A bad filter when no plan is left",
+        "hg": "Kharab filter, jab koi plan bacha hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/plans?area=Baner&veg=false"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/plans?area=Wakad"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/plans?area=camp"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/plans?area=Baner&veg=false&maxPrice=cheap"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?area=Wakad&jain=maybe"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=0&area=Camp&veg=no"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?jain=true&veg=false&area="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nearly-good",
+      "hidden": true,
+      "title": {
+        "en": "Values that are nearly good",
+        "hg": "Values jo lagbhag sahi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/plans?maxPrice="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=1e3"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=-1"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=%20900"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=900&maxPrice=900"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?veg=TRUE"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?veg=1"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?jain=false&jain=true"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?area="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?area=Camp&area=Aundh"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Check the filters"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=2400&area=Kothrud"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-plans",
+      "hidden": true,
+      "title": {
+        "en": "Other plans",
+        "hg": "Doosre plans"
+      },
+      "files": {
+        "plans.js": "export const plans = [\n  { id: 21, name: \"Student half\", price: 999, veg: true, jain: false, areas: [\"Viman Nagar\", \"Karve Nagar\"] },\n  { id: 14, name: \"Mutton Sunday\", price: 1000, veg: false, jain: false, areas: [\"Karve Nagar\"] },\n  { id: 30, name: \"Paryushan special\", price: 1001, veg: true, jain: true, areas: [\"Viman Nagar\"] },\n  { id: 8, name: \"Full board\", price: 10000, veg: false, jain: false, areas: [\"Viman Nagar\", \"Nagar Road\"] },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/plans?maxPrice=1000"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            21,
+            14
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/plans?area=Viman%20Nagar"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            21,
+            30,
+            8
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/plans?area=Nagar"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/plans?veg=false&area=Karve+Nagar&maxPrice=1000"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            14
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/plans?jain=true&maxPrice=1000"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/plans?jain=false&maxPrice=10000&area=Viman+Nagar&veg=true"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            21
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Apna plan dhoondho",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`/plans?veg=false&maxPrice=0` ke liye `req.query` print karo. Har value kis tarah ki hai, aur `if` use kya samajhta hai?",
+        "Kaam do hisson me karo. Pehle chaaron values dekho aur kharab ho to mana karo. Uske baad hi plans par jao.",
+        "`veg` aur `jain` ko do words se compare karo, `maxPrice` me sirf digits hain ya nahi ye check karo, aur dekho ki `area` ek hi text hai aur khaali nahi. Phir plan tab rakho jab har filter ya to undefined ho ya match kare."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

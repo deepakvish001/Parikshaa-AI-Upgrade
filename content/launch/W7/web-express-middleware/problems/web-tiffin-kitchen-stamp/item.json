@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-kitchen-stamp",
+  "version": 1,
+  "title": "The kitchen's stamp",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "middleware"
+    ],
+    "patterns": [
+      "middleware-next"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea that a middleware must pass the request on is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Middleware and its order",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Send `POST /lids/9/printed` and look at the log. Rohan's line is there, so the request reaches his function. What happens to it after that line?",
+    "The function gets three things: the request, the answer, and a way to send the request further down the file. The third is used for some requests and not for others.",
+    "Write the header on every answer first, and call the third thing at the end for every request. Leave the function above the routes."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "lids.js",
+        "content": {
+          "$file": "start/lids.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "inside-the-routes",
+      "why": "Stamps in each route, so the 404 for an address without a route goes out with no stamp.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/inside-the-routes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-get",
+      "why": "Uses `app.get` for the stamp, so the answer to a POST has none.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-get/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "routes-first",
+      "why": "Puts the function below the routes, so a request that finds its route never reaches it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/routes-first/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-lid",
+      "hidden": false,
+      "title": {
+        "en": "Lid 9 comes with the stamp",
+        "hg": "Lid 9 mohar ke saath aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lids/9"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 9,
+            "name": "Anil Kulkarni",
+            "building": "Sai Krupa",
+            "printed": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-such-lid",
+      "hidden": false,
+      "title": {
+        "en": "The stamp on a 404 of the route",
+        "hg": "Route ke 404 par mohar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lids/5"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such lid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "printed",
+      "hidden": false,
+      "title": {
+        "en": "A label is printed",
+        "hg": "Ek label print hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lids/17/printed"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/lids"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].printed",
+          "is": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lids/18/printed"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such lid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-route",
+      "hidden": true,
+      "title": {
+        "en": "The stamp on addresses without a route",
+        "hg": "Bina route wale address par mohar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lid"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/lids/17"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "do": "request",
+          "path": "/lids/17"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        }
+      ]
+    },
+    {
+      "id": "other-lids",
+      "hidden": true,
+      "title": {
+        "en": "Other lids, one after the other",
+        "hg": "Doosre lids, ek ke baad ek"
+      },
+      "files": {
+        "lids.js": "export const lids = [\n  { number: 230, name: \"Tara Bhosale\", building: \"Mangal Niwas\", printed: true },\n  { number: 5, name: \"Vikram Rathi\", building: \"Laxmi Park\", printed: false },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lids/230"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 230,
+            "name": "Tara Bhosale",
+            "building": "Mangal Niwas",
+            "printed": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lids/5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Vikram Rathi"
+        },
+        {
+          "do": "request",
+          "path": "/lids/9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-kitchen",
+          "is": "Annapurna"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such lid"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitchen ki mohar",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`POST /lids/9/printed` bhejo aur log dekho. Rohan ki line wahan hai, yaani request uske function tak pahunchti hai. Us line ke baad uska kya hota hai?",
+        "Function ko teen cheezein milti hain: request, jawab, aur request ko file me aage neeche bhejne ka rasta. Teesri kuch requests ke liye kaam me li gayi hai, kuch ke liye nahi.",
+        "Pehle har jawab par header likho, aur aakhir me har request ke liye teesri cheez ko call karo. Function ko routes ke upar hi rehne do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

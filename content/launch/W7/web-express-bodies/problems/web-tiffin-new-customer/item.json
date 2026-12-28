@@ -1,0 +1,529 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-new-customer",
+  "version": 1,
+  "title": "A new tiffin customer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "request-body",
+      "status-codes"
+    ],
+    "patterns": [
+      "create-resource",
+      "allow-list-fields"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of 201 with Location and of taking only named fields are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Bodies: make, change, delete",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Send the example and open `GET /customers`. Which of the fields you see there should the caller never decide?",
+    "Do not copy the body and then repair it. Name the three fields you take, and build a new object in which the server sets all the rest.",
+    "Keep the new customer in one variable. Push it, then answer with status 201, with `location` made from its own `id`, and with the customer as JSON."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "customers.js",
+        "content": {
+          "$file": "start/customers.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "caller-has-the-last-word",
+      "why": "Spreads the body last, so the caller can set the balance and even the id.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/caller-has-the-last-word/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-all-that-came",
+      "why": "Sets the known fields after the body, but keeps every unknown field that was sent.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/keeps-all-that-came/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-taken-twice",
+      "why": "Asks for a second number for `Location`, so the address does not open the new customer.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/number-taken-twice/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-made-four",
+      "why": "Uses `||` for the rotis, so a customer who wants none gets four.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-made-four/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "made",
+      "hidden": false,
+      "title": {
+        "en": "The new customer comes back",
+        "hg": "Naya customer jawab me aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers",
+          "json": {
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 42,
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5,
+            "balance": 0,
+            "vip": false,
+            "since": "2026-03-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "hidden": false,
+      "title": {
+        "en": "Location opens the new customer",
+        "hg": "Location naye customer ko kholta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers",
+          "json": {
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5
+          },
+          "save": {
+            "place": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/customers/42"
+        },
+        {
+          "do": "request",
+          "path": "{{place}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 42,
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5,
+            "balance": 0,
+            "vip": false,
+            "since": "2026-03-09"
+          },
+          "say": {
+            "en": "The address in Location did not give the customer that was made.",
+            "hg": "Location ke address par wo customer nahi mila jo abhi bana tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-balance",
+      "hidden": false,
+      "title": {
+        "en": "The caller sends a balance",
+        "hg": "Bhejne wala balance bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers",
+          "json": {
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5,
+            "balance": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 42,
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5,
+            "balance": 0,
+            "vip": false,
+            "since": "2026-03-09"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/customers/42"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.balance",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "someone-elses-number",
+      "hidden": true,
+      "title": {
+        "en": "The caller sends the id of another customer",
+        "hg": "Bhejne wala kisi aur customer ka id bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers",
+          "json": {
+            "id": 9,
+            "vip": true,
+            "since": "2020-01-01",
+            "name": "Vikram Jagtap",
+            "area": "Pashan",
+            "rotis": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 42,
+            "name": "Vikram Jagtap",
+            "area": "Pashan",
+            "rotis": 3,
+            "balance": 0,
+            "vip": false,
+            "since": "2026-03-09"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/customers/9"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 9,
+            "name": "Nilima Deshpande",
+            "area": "Kothrud",
+            "rotis": 4,
+            "balance": 1200,
+            "vip": true,
+            "since": "2024-06-03"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/customers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            9,
+            26,
+            38,
+            42
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "unknown-field",
+      "hidden": true,
+      "title": {
+        "en": "A field nobody has heard of",
+        "hg": "Aisi field jo kisi ne suni nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers",
+          "json": {
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5,
+            "discount": 50,
+            "notes": [
+              "call first"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 42,
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5,
+            "balance": 0,
+            "vip": false,
+            "since": "2026-03-09"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/customers/42"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 42,
+            "name": "Sagar Kulkarni",
+            "area": "Baner",
+            "rotis": 5,
+            "balance": 0,
+            "vip": false,
+            "since": "2026-03-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-in-a-row",
+      "hidden": true,
+      "title": {
+        "en": "Two new customers in another list, one without rotis",
+        "hg": "Doosri list me do naye customer, ek bina roti ke"
+      },
+      "files": {
+        "customers.js": "export const customers = [\n  { id: 500, name: \"Kavita Bhosale\", area: \"Sangvi\", rotis: 3, balance: 90, vip: false, since: \"2025-08-18\" },\n];\n\nlet last = 706;\nexport const nextId = () => {\n  last += 1;\n  return last;\n};\n\nexport const today = () => \"2026-07-01\";\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers",
+          "json": {
+            "name": "Zoya Inamdar",
+            "area": "Camp",
+            "rotis": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/customers/707"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 707,
+            "name": "Zoya Inamdar",
+            "area": "Camp",
+            "rotis": 0,
+            "balance": 0,
+            "vip": false,
+            "since": "2026-07-01"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers",
+          "json": {
+            "name": "Zoya Inamdar",
+            "area": "Camp",
+            "rotis": 8
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/customers/708"
+        },
+        {
+          "do": "request",
+          "path": "/customers/707"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.rotis",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "path": "/customers/708"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.rotis",
+          "is": 8
+        },
+        {
+          "do": "request",
+          "path": "/customers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin ka naya customer",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Example bhejo aur `GET /customers` kholo. Wahan dikhne wali fields me se kaun si bhejne wale ko kabhi tay nahi karni chahiye?",
+        "Body ko copy karke baad me theek mat karo. Jo teen fields leni hain unke naam likho, aur ek naya object banao jisme baaki sab server tay kare.",
+        "Naye customer ko ek variable me rakho. Use push karo, phir status 201 do, `location` usi ke `id` se banao, aur customer ko JSON me bhejo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

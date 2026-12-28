@@ -1,0 +1,751 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-building-labels",
+  "version": 1,
+  "title": "Labels for Wing A/2 and 50% Tower",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "routes",
+      "urls"
+    ],
+    "patterns": [
+      "route-params",
+      "url-encoding"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea that a name must be encoded before it goes into an address is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Params and query",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Open the list of Shivaji Nagar and read the `link` of \"Wing A/2\". How many pieces does that address have between its slashes?",
+    "Some signs have work to do in an address. JavaScript has a function that codes one piece so that none of them is left. Express has already decoded the params when your route runs.",
+    "In the link, put `encodeURIComponent` around the area's name and around the building's name, each by itself. In the new route find the area first, then the building among the buildings of that area."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "areas.js",
+        "content": {
+          "$file": "start/areas.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "slash-stays",
+      "why": "`encodeURI` leaves `/` and `?` as they are, so the link of \"Wing A/2\" opens nothing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/slash-stays/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "area-left-raw",
+      "why": "Encodes the building but not the area, so no link of \"Sector 27/A, Nigdi\" works.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/area-left-raw/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opened-twice",
+      "why": "Decodes the params once more, so \"50% Tower\" throws an error and gets 500.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/opened-twice/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-area",
+      "why": "Looks for the building in all areas, so Camp's \"Wing A/2\" shows the gate in Shivaji Nagar.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/any-area/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-building",
+      "hidden": false,
+      "title": {
+        "en": "Café Row in Camp",
+        "hg": "Camp ki Café Row"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/areas/Camp/buildings/Caf%C3%A9%20Row"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Café Row",
+            "gate": "Beside the bakery",
+            "dabbas": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-the-link",
+      "hidden": false,
+      "title": {
+        "en": "The links of Shivaji Nagar",
+        "hg": "Shivaji Nagar ke links"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/areas/Shivaji%20Nagar/buildings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Sunrise",
+            "Wing A/2",
+            "50% Tower"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0].link",
+          "has": "/areas/"
+        },
+        {
+          "do": "request",
+          "path": "/areas/Shivaji%20Nagar/buildings",
+          "save": {
+            "link": "$[0].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].name",
+          "is": "Sunrise"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"Sunrise\" in Shivaji Nagar did not open that building.",
+            "hg": "Shivaji Nagar ki \"Sunrise\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Sunrise",
+            "gate": "Lane 2",
+            "dabbas": 6
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Shivaji%20Nagar/buildings",
+          "save": {
+            "link": "$[2].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[2].name",
+          "is": "50% Tower"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"50% Tower\" in Shivaji Nagar did not open that building.",
+            "hg": "Shivaji Nagar ki \"50% Tower\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "50% Tower",
+            "gate": "Main road",
+            "dabbas": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-ours",
+      "hidden": false,
+      "title": {
+        "en": "An area or a building we do not have",
+        "hg": "Aisa area ya building jo hamare paas nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/areas/Mumbai/buildings/Sunrise"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such area"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Mumbai/buildings"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such area"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Camp/buildings/Sunrise"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such building in this area"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "title": {
+        "en": "Wing A/2 in two areas",
+        "hg": "Do areas me Wing A/2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/areas/Camp/buildings/Wing%20A%2F2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Wing A/2",
+            "gate": "East Street",
+            "dabbas": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Shivaji%20Nagar/buildings/Wing%20A%2F2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Wing A/2",
+            "gate": "Back gate",
+            "dabbas": 14
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Shivaji%20Nagar/buildings/Caf%C3%A9%20Row"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such building in this area"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-link",
+      "hidden": true,
+      "title": {
+        "en": "Links with a slash or a question mark in the names",
+        "hg": "Aise links jinke naam me slash ya question mark hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/areas/Shivaji%20Nagar/buildings",
+          "save": {
+            "link": "$[1].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[1].name",
+          "is": "Wing A/2"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"Wing A/2\" in Shivaji Nagar did not open that building.",
+            "hg": "Shivaji Nagar ki \"Wing A/2\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Wing A/2",
+            "gate": "Back gate",
+            "dabbas": 14
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Camp/buildings",
+          "save": {
+            "link": "$[0].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].name",
+          "is": "Café Row"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"Café Row\" in Camp did not open that building.",
+            "hg": "Camp ki \"Café Row\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Café Row",
+            "gate": "Beside the bakery",
+            "dabbas": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Sector%2027%2FA%2C%20Nigdi/buildings",
+          "save": {
+            "link": "$[0].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].name",
+          "is": "Who's Home?"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"Who's Home?\" in Sector 27/A, Nigdi did not open that building.",
+            "hg": "Sector 27/A, Nigdi ki \"Who's Home?\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Who's Home?",
+            "gate": "Ring the bell",
+            "dabbas": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-buildings",
+      "hidden": true,
+      "title": {
+        "en": "An area without buildings, and names that match only in part",
+        "hg": "Bina building wala area, aur aise naam jo aadhe hi milte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/areas/Baner/buildings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/areas/Baner/buildings/Sunrise"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such building in this area"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Camp/buildings/Wing"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such building in this area"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Shivaji/buildings/Sunrise"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such area"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Shivaji%20Nagar/buildings/Sunrise"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.dabbas",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "id": "other-areas",
+      "hidden": true,
+      "title": {
+        "en": "Other areas with odd names",
+        "hg": "Ajeeb naamon wale doosre areas"
+      },
+      "files": {
+        "areas.js": "export const areas = [\n  { name: \"Koregaon Park\", buildings: [{ name: \"Lane 7\", gate: \"Lane 7\", dabbas: 1 }] },\n  {\n    name: \"Hadapsar 100%/Magarpatta\",\n    buildings: [\n      { name: \"Block 3/4 & Sons\", gate: \"Gate 9\", dabbas: 11 },\n      { name: \"Tower%20B\", gate: \"Gate 2\", dabbas: 4 },\n      { name: \"Row+House\", gate: \"Gate 5\", dabbas: 7 },\n      { name: \"Lane 7\", gate: \"Gate 1\", dabbas: 8 },\n    ],\n  },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/areas/Hadapsar%20100%25%2FMagarpatta/buildings",
+          "save": {
+            "link": "$[0].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].name",
+          "is": "Block 3/4 & Sons"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"Block 3/4 & Sons\" in Hadapsar 100%/Magarpatta did not open that building.",
+            "hg": "Hadapsar 100%/Magarpatta ki \"Block 3/4 & Sons\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Block 3/4 & Sons",
+            "gate": "Gate 9",
+            "dabbas": 11
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Hadapsar%20100%25%2FMagarpatta/buildings",
+          "save": {
+            "link": "$[1].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[1].name",
+          "is": "Tower%20B"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"Tower%20B\" in Hadapsar 100%/Magarpatta did not open that building.",
+            "hg": "Hadapsar 100%/Magarpatta ki \"Tower%20B\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Tower%20B",
+            "gate": "Gate 2",
+            "dabbas": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Hadapsar%20100%25%2FMagarpatta/buildings",
+          "save": {
+            "link": "$[2].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[2].name",
+          "is": "Row+House"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"Row+House\" in Hadapsar 100%/Magarpatta did not open that building.",
+            "hg": "Hadapsar 100%/Magarpatta ki \"Row+House\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Row+House",
+            "gate": "Gate 5",
+            "dabbas": 7
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Hadapsar%20100%25%2FMagarpatta/buildings",
+          "save": {
+            "link": "$[3].link"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[3].name",
+          "is": "Lane 7"
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The link of \"Lane 7\" in Hadapsar 100%/Magarpatta did not open that building.",
+            "hg": "Hadapsar 100%/Magarpatta ki \"Lane 7\" ka link us building ko nahi khol paya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Lane 7",
+            "gate": "Gate 1",
+            "dabbas": 8
+          }
+        },
+        {
+          "do": "request",
+          "path": "/areas/Koregaon%20Park/buildings/Lane%207"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.gate",
+          "is": "Lane 7"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wing A/2 aur 50% Tower ke label",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Shivaji Nagar ki list kholo aur \"Wing A/2\" ka `link` padho. Us address me slash ke beech kitne tukde hain?",
+        "Address me kuch nishaanon ka apna kaam hota hai. JavaScript me ek function hai jo ek tukde ko aise encode karta hai ki unme se koi na bache. Aapka route chalne tak Express params ko decode kar chuka hota hai.",
+        "Link me area ke naam par aur building ke naam par `encodeURIComponent` lagao, dono par alag-alag. Naye route me pehle area dhoondho, phir usi area ki buildings me building."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+import express from "express";
+import { customers, nextId, today } from "./customers.js";
+
+const app = express();
+app.use(express.json());
+
+app.get("/customers", (req, res) => {
+  res.json(customers);
+});
+
+app.get("/customers/:id", (req, res) => {
+  const customer = customers.find((c) => String(c.id) === req.params.id);
+  if (customer === undefined) return res.status(404).json({ error: "No such customer" });
+  res.json(customer);
+});
+
+app.post("/customers", (req, res) => {
+  customers.push({ id: nextId(), ...req.body });
+  res.json({ ok: true });
+});
+
+app.listen(process.env.PORT, () => console.log("Annapurna Tiffins is open"));
