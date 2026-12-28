@@ -1,6 +1,6 @@
-Book market apni poori catalogue CSV file me deta hai. Pehla version ek comma par hi ladkhada jaata hai, aur ek bhi kitab bhejne se pehle saari padh leta hai. **`spreadsheet.js` naye sire se likho:** uska default export `GET /catalogue.csv` ka jawab deta hai.
+Book market apni poori catalogue CSV file me deta hai. Pehla version comma par ladkhadata hai, aur ek bhi bhejne se pehle saari kitabein padh leta hai. **`spreadsheet.js` naye sire se likho:** uska default export `GET /catalogue.csv` ka jawab deta hai.
 
-Baaki sab diya hua aur read-only hai. `catalogue.js` ka `readBooks()` kitabein ek-ek karke deta hai (`for await`), aur kabhi bhi toot sakta hai.
+Baaki sab read-only hai. `catalogue.js` ka `readBooks()` kitabein ek-ek karke deta hai (`for await`), aur kabhi bhi toot sakta hai.
 
 **File**, `text/csv` ke roop me:
 
@@ -21,8 +21,8 @@ Jaise `books.json` ki kitab 2 ban jaati hai
 | pehli kitab se pehle | `500` aur `{"error": "The catalogue cannot be read"}`, JSON me |
 | uske baad | kata hua connection: jawab kabhi aise khatam na ho jaise poora ho |
 
-Dono ke baad server chalta rehta hai. `GET /try` dikhata hai ki aapke route ke caller ne kya dekha; katne par `whole` `false` hota hai.
+Dono ke baad server chalta rehta hai. `GET /try` dikhata hai ki caller ne kya dekha; katne par `whole` `false` hota hai.
 
-**Dheeme callers.** Catalogue memory se bhi lambi ho sakti hai. Jab caller lena band kar de, to kitabein padhna bhi rok do, jab tak wo phir se na le. `GET /slow` aisa hi caller hai: lambi catalogue ke liye `allTaken` `false` hona chahiye.
+**Dheeme callers.** Catalogue memory se bhi lambi ho sakti hai. Jab caller lena band kare, to padhna bhi rok do, jab tak wo phir se na le. `GET /slow` aisa hi caller hai: lambi catalogue ke liye `allTaken` `false` hona chahiye.
 
 Server `process.env.PORT` par sunta hai. Aap `express` aur jo Node me pehle se hai, wo import kar sakte ho.

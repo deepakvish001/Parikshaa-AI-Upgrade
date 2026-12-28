@@ -1,6 +1,6 @@
-Farida ka book stall program band hote hi sab bhool jaata hai: kitabein sirf memory me hain. Sunday ko unhe file me rehna hai; practice ke liye memory kaafi hai. **`file-store.js` me `fileStore(path)` likho, aur `server.js` ko store chunne do.**
+Farida ka book stall program band hote hi kitabein bhool jaata hai. Sunday ko unhe file me rehna hai; practice ke liye memory kaafi hai. **`file-store.js` me `fileStore(path)` likho, aur `server.js` ko store chunne do.**
 
-Environment ka `BOOK_FILE` tay karta hai: usme koi naam ho, jaise `notebook.json`, to `server.js` us path ke saath `fileStore` use karta hai. Wo gayab ya khaali ho to `memoryStore()` use hota hai aur koi file nahi banti.
+Environment ka `BOOK_FILE` tay karta hai: usme path ho, jaise `notebook.json`, to `server.js` `fileStore` use karta hai. Gayab ya khaali: `memoryStore()`, aur koi file nahi banti.
 
 `fileStore(path)` ek object return karta hai jisme wahi chaar methods hain jo `memoryStore()` me hain. Har ek promise deta hai, iska:
 
@@ -15,6 +15,6 @@ Environment ka `BOOK_FILE` tay karta hai: usme koi naam ho, jaise `notebook.json
 - Pehle start par koi file nahi hoti. Tab stall khaali hai, aur koi request fail nahi hoti.
 - Id 1, 2, 3… chalte hain. Koi id dobara use nahi hoti, chahe uski kitab ja chuki ho aur program restart hua ho.
 - Kai requests ek hi pal me aa sakti hain. Koi kitab khoti nahi, aur do ko ek hi id nahi milti.
-- Method jo deta hai wo lene wale ka hai. Wo use badle to store nahi badalta.
+- Method ne jo diya, use caller badle to store nahi badalta.
 
-`disk.js` files padhta aur likhta hai, dheere; use hi use karo. File andar se kaisi dikhe, ye aap par hai. `books.js` (routes), `memory-store.js` aur `disk.js` diye hue hain aur read-only hain. Server `process.env.PORT` par sunta hai. Aap `express` import kar sakte hain. Har body sahi hai, har id poora number hai.
+`disk.js` files padhta aur likhta hai, dheere; use hi use karo. File andar se kaisi dikhe, ye aap par hai. `books.js` (routes), `memory-store.js` aur `disk.js` read-only hain. Server `process.env.PORT` par sunta hai. Aap `express` import kar sakte hain. Har body sahi hai, har id poora number hai.
