@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-scores-to-shares-any-shift",
+  "version": 1,
+  "title": "From scores to shares that add up to one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1340,
+  "tags": {
+    "topics": [
+      "numpy",
+      "softmax",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "softmax",
+      "log-sum-exp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is softmax, the fact that a common shift does not change it, and the log of a sum of exponentials.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Logistic and softmax regression",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `k`; then come `n` lines with `k` scores each.",
+  "output_format": "For every case `n` lines, one for each buyer: the `k` shares and then the shift, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `1 ≤ k ≤ 200`\n- `the sum of n · k over all cases ≤ 40000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000000 ≤ score ≤ 1000000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "scores",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one buyer and one kind.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative. Infinity and nan are never right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-powers-of-raw-scores.py"
+      },
+      "expect": "WA",
+      "why": "Takes the powers of the scores as they are, so large scores overflow and very small ones all become 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-top-for-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest score of the whole table off every row, so a buyer with much lower scores gets only zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-down-the-columns.py"
+      },
+      "expect": "WA",
+      "why": "Adds the powers down the columns, so each kind is shared out among the buyers and the rows do not add up to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shift-is-only-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Uses minus the largest score as the shift; that makes the largest power 1, not the sum of the powers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n1.000 2.000 3.000\n0.000 0.000 0.000\n",
+          "expected": "0.090031 0.244728 0.665241 -3.407606\n0.333333 0.333333 0.333333 -1.098612\n",
+          "explanation": "In row 1 the powers are 2.718282, 7.389056 and 20.085537, together 30.192875; the shift is minus the logarithm of that sum. In row 2 all kinds are equal, and the sum of the powers is 3."
+        },
+        {
+          "input": "2\n3 2\n5.000 5.000\n4.000 5.000\n-1.000 0.500\n1 1\n2.500\n",
+          "expected": "0.500000 0.500000 -5.693147\n0.268941 0.731059 -5.313262\n0.182426 0.817574 -0.701413\n1.000000 -2.500000\n",
+          "explanation": "Two equal scores share one half each. In the last case there is only one kind: its share is 1 and the shift takes the score back to 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.000\n",
+          "note": "one buyer, one kind"
+        },
+        {
+          "input": "1\n1 2\n0.000 1.000\n",
+          "note": "one buyer, two kinds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n1000000.000 -1000000.000 1000000.000\n",
+          "note": "the largest and the smallest scores in one row"
+        },
+        {
+          "input": "1\n2 3\n1000000.000 999999.000 999998.000\n-1000000.000 -999999.000 -999998.000\n",
+          "note": "rows at both ends of the range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n800.000\n-800.000\n0.000\n12.345\n",
+          "note": "one kind, many buyers"
+        },
+        {
+          "input": "1\n1 7\n0.100 0.200 0.300 0.400 0.500 0.600 0.700\n",
+          "note": "one buyer, many kinds"
+        },
+        {
+          "input": "1\n3 4\n0.500 -0.500 1.500 0.000\n1000.500 999.500 1001.500 1000.000\n-999.500 -1000.500 -998.500 -1000.000\n",
+          "note": "the same row with three different shifts"
+        },
+        {
+          "input": "1\n2 3\n709.000 708.000 707.000\n711.000 710.000 709.000\n",
+          "note": "powers just below and above the largest float"
+        },
+        {
+          "input": "1\n2 2\n-746.000 -747.000\n-800.000 -800.000\n",
+          "note": "all powers of the raw scores round to 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          "near"
+        ],
+        [
+          12,
+          30,
+          6,
+          4,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          4,
+          7,
+          "same"
+        ],
+        [
+          14,
+          30,
+          5,
+          5,
+          "far"
+        ],
+        [
+          15,
+          40,
+          6,
+          5,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          8,
+          3,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          9,
+          "far"
+        ],
+        [
+          32,
+          50,
+          200,
+          4,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the row 1000, 1001 by hand. The powers are far too big for a computer, but the shares are not. What may you do to the scores without changing the shares?",
+    "Take a number off every score of the row so that the powers cannot become too big. Which number of the row itself does this best?",
+    "Take off the row's largest score $m$: the powers are then at most 1 and their sum $S$ is at least 1. The shares are the powers over $S$, and the shift is $-(m + \\log(S))$. Keep the sums as a column, so that each row is divided by its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k^2)",
+      "space": "O(k)",
+      "summary": "Work out each share alone as one over a sum of powers of score differences; the shift is the log of any share minus its score."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k)",
+      "space": "O(n k)",
+      "summary": "Take each row's largest score off the row, so every power is at most 1; divide by the row's sum, and build the shift from the largest score and the log of that sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with four scores of one buyer, the same scores after adding a common number, and their powers. The slider changes the common number: the powers grow or shrink a lot, but the bars with the shares do not move.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"c","kind":"slider","label":{"en":"Added to every score","hi-Latn":"Har score mein joda"},"values":["-5","-4","-3","-2.25","-1.5","-1","0","1","2","3","4","5"],"start":6}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"c = -5.00: every power is 0.007 times what it was, and so is the sum, now 0.064. Dasheri still has 0.521.","hi-Latn":"c = -5.00: har power pehle ki 0.007 guna hai, aur sum bhi, ab 0.064. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["-4.00","-4.80","-5.50","-3.40"],["0.018","0.008","0.004","0.033"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"-5.00","tone":"second"},{"label":"Sum of powers","value":"0.064","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = -4.00: every power is 0.018 times what it was, and so is the sum, now 0.174. Dasheri still has 0.521.","hi-Latn":"c = -4.00: har power pehle ki 0.018 guna hai, aur sum bhi, ab 0.174. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["-3.00","-3.80","-4.50","-2.40"],["0.050","0.022","0.011","0.091"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"-4.00","tone":"second"},{"label":"Sum of powers","value":"0.174","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = -3.00: every power is 0.050 times what it was, and so is the sum, now 0.473. Dasheri still has 0.521.","hi-Latn":"c = -3.00: har power pehle ki 0.050 guna hai, aur sum bhi, ab 0.473. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["-2.00","-2.80","-3.50","-1.40"],["0.135","0.061","0.030","0.247"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"-3.00","tone":"second"},{"label":"Sum of powers","value":"0.473","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = -2.25: the powers add up to 1.001, almost exactly 1, so here the powers are the shares themselves.","hi-Latn":"c = -2.25: powers ka sum 1.001 hai, lagbhag theek 1, isliye yahan powers khud hi shares hain."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["-1.25","-2.05","-2.75","-0.65"],["0.287","0.129","0.064","0.522"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"-2.25","tone":"second"},{"label":"Sum of powers","value":"1.001","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = -1.50: every power is 0.223 times what it was, and so is the sum, now 2.120. Dasheri still has 0.521.","hi-Latn":"c = -1.50: har power pehle ki 0.223 guna hai, aur sum bhi, ab 2.120. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["-0.50","-1.30","-2.00","0.10"],["0.607","0.273","0.135","1.105"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"-1.50","tone":"second"},{"label":"Sum of powers","value":"2.120","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = -1.00: every power is 0.368 times what it was, and so is the sum, now 3.495. Dasheri still has 0.521.","hi-Latn":"c = -1.00: har power pehle ki 0.368 guna hai, aur sum bhi, ab 3.495. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["0.00","-0.80","-1.50","0.60"],["1.000","0.449","0.223","1.822"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"-1.00","tone":"second"},{"label":"Sum of powers","value":"3.495","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = 0: the powers of the plain scores add up to 9.499. Dasheri has 0.521 of it.","hi-Latn":"c = 0: seedhe scores ki powers ka sum 9.499 hai. Dasheri ka hissa 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["1.00","0.20","-0.50","1.60"],["2.718","1.221","0.607","4.953"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"0.00","tone":"second"},{"label":"Sum of powers","value":"9.499","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = 1.00: every power is 2.718 times what it was, and so is the sum, now 25.822. Dasheri still has 0.521.","hi-Latn":"c = 1.00: har power pehle ki 2.718 guna hai, aur sum bhi, ab 25.822. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["2.00","1.20","0.50","2.60"],["7.389","3.320","1.649","13.464"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"1.00","tone":"second"},{"label":"Sum of powers","value":"25.822","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = 2.00: every power is 7.389 times what it was, and so is the sum, now 70.190. Dasheri still has 0.521.","hi-Latn":"c = 2.00: har power pehle ki 7.389 guna hai, aur sum bhi, ab 70.190. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["3.00","2.20","1.50","3.60"],["20.086","9.025","4.482","36.598"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"2.00","tone":"second"},{"label":"Sum of powers","value":"70.190","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = 3.00: every power is 20.086 times what it was, and so is the sum, now 190.797. Dasheri still has 0.521.","hi-Latn":"c = 3.00: har power pehle ki 20.086 guna hai, aur sum bhi, ab 190.797. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["4.00","3.20","2.50","4.60"],["54.598","24.533","12.182","99.484"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"3.00","tone":"second"},{"label":"Sum of powers","value":"190.797","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = 4.00: every power is 54.598 times what it was, and so is the sum, now 518.641. Dasheri still has 0.521.","hi-Latn":"c = 4.00: har power pehle ki 54.598 guna hai, aur sum bhi, ab 518.641. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["5.00","4.20","3.50","5.60"],["148.413","66.686","33.115","270.426"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"4.00","tone":"second"},{"label":"Sum of powers","value":"518.641","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"c = 5.00: every power is 148.413 times what it was, and so is the sum, now 1409.813. Dasheri still has 0.521.","hi-Latn":"c = 5.00: har power pehle ki 148.413 guna hai, aur sum bhi, ab 1409.813. Dasheri ka share ab bhi 0.521 hai."},"panels":[{"type":"cells","rows":[["1.00","0.20","-0.50","1.60"],["6.00","5.20","4.50","6.60"],["403.429","181.272","90.017","735.095"]],"tones":[[null,null,null,null],["second","second","second","second"],["main","main","main","main"]],"rowNames":["score","score + c","power"],"colNames":["Kesar","Langra","Totapuri","Dasheri"],"title":{"en":"One buyer, four kinds","hi-Latn":"Ek buyer, chaar tarah ke aam"}},{"type":"bars","names":["Kesar","Langra","Totapuri","Dasheri"],"values":[0.2862,0.1286,0.06385,0.5214],"range":[0,0.6],"tones":["good","good","good","good"],"title":{"en":"Shares: power over the sum","hi-Latn":"Shares: power bhaag sum"}}],"readouts":[{"label":"c","value":"5.00","tone":"second"},{"label":"Sum of powers","value":"1409.813","tone":"main"},{"label":"Sum of shares","value":"1.000","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does adding the same number to all scores of a row do to softmax, and how do you use it?",
+    "back": "Nothing changes, since top and bottom grow by the same factor. So subtract the row's largest score first: no power passes 1 and the sum is at least 1."
+  },
+  "related": [
+    "ml-germination-score-to-chance",
+    "ml-guess-the-mango-kind",
+    "ml-each-mango-against-the-rest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scores se aise shares jinka sum ek ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `k` wali line se shuru hota hai; phir `n` lines aati hain jinmein `k` scores hain.",
+      "output_format": "Har case ke liye `n` lines, har buyer ki ek: `k` shares aur phir shift, sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `1 ≤ k ≤ 200`\n- `the sum of n · k over all cases ≤ 40000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000000 ≤ score ≤ 1000000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek buyer aur ek tarah hamesha hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative. Infinity aur nan kabhi sahi nahi."
+      },
+      "hints": [
+        "Row 1000, 1001 haath se karke dekho. Powers computer ke liye bahut badi hain, par shares nahi. Shares ko badle bina scores ke saath kya kar sakte ho?",
+        "Row ke har score se ek number ghatao taaki powers bahut badi na ho sakein. Row ka hi kaunsa number iske liye sabse achha hai?",
+        "Row ka sabse bada score $m$ ghatao: tab powers zyada se zyada 1 hain aur unka sum $S$ kam se kam 1. Shares hain powers bhaag $S$, aur shift hai $-(m + \\log(S))$. Sums ko column ki tarah rakho, taaki har row apne hi sum se bhaag ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har share alag nikaalo, ek bhaag score ke farq ki powers ka sum; shift kisi bhi share ka log minus uska score hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row se uska sabse bada score ghatao, taaki har power zyada se zyada 1 ho; row ke sum se bhaag karo, aur shift ko sabse bade score aur us sum ke log se banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 mein powers 2.718282, 7.389056 aur 20.085537 hain, milakar 30.192875; shift us sum ke logarithm ka minus hai. Row 2 mein sab barabar hain, aur powers ka sum 3 hai."
+            },
+            {
+              "explanation": "Do barabar scores aadha aadha baantte hain. Aakhri case mein ek hi tarah ka aam hai: uska share 1 hai aur shift score ko wapas 0 par le aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table mein ek buyer ke chaar scores, unmein ek hi number jodne ke baad ke scores, aur unki powers hain. Slider wo number badalta hai: powers bahut badhti ya ghatti hain, par shares ke bars nahi hilte."
+        }
+      ],
+      "revision_card": {
+        "front": "Row ke saare scores mein wahi number jodne se softmax ka kya hota hai, aur ye kaam kaise aata hai?",
+        "back": "Kuch nahi badalta, kyunki upar aur neeche ek hi factor se badhte hain. Isliye pehle row ka sabse bada score ghatao: koi power 1 se upar nahi jaati aur sum kam se kam 1 hai."
+      }
+    }
+  }
+}
