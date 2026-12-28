@@ -1,0 +1,1139 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-six-digit-code",
+  "version": 1,
+  "title": "Six digits at the waiting room tablet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "one-time-code",
+      "try-limit",
+      "race"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own clinic, API, files, checks and editorial; the common idea of a sign-in code by SMS is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Reset links and codes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A code is a text of six characters, not a number. And there are only a million of them: what keeps somebody from going through them all?",
+    "If you read the tries, compare, and write the tries back, then ten requests at once all read the same number. Look in `store.js` for one step that adds a try and tells you how many there are now.",
+    "In `/sign-in`: count the try first. Then the code is good only if there is one, the tries are not over 5, its end has not come and the text is the same. Last, remove it, and let in only the request whose removal really removed something."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "codes.js",
+        "content": {
+          "$file": "start/codes.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "dice.js",
+        "content": {
+          "$file": "start/dice.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "codes.js",
+      "content": {
+        "$file": "reference/codes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "loses-the-zeros",
+      "why": "Sends the number as it is, so 42 becomes the code \"42\" and not \"000042\".",
+      "files": [
+        {
+          "path": "codes.js",
+          "content": {
+            "$file": "wrong/loses-the-zeros/codes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-too-late",
+      "why": "Reads the tries, compares, then writes them back: many tries at the same moment count as one.",
+      "files": [
+        {
+          "path": "codes.js",
+          "content": {
+            "$file": "wrong/counts-too-late/codes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-try-too-many",
+      "why": "Compares the tries before this one with 5, so the right code still works after five wrong ones.",
+      "files": [
+        {
+          "path": "codes.js",
+          "content": {
+            "$file": "wrong/one-try-too-many/codes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "code-stays-good",
+      "why": "Never removes the code, so whoever sees it on the tablet can use it again.",
+      "files": [
+        {
+          "path": "codes.js",
+          "content": {
+            "$file": "wrong/code-stays-good/codes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-end",
+      "why": "Keeps the end of the code but never looks at it.",
+      "files": [
+        {
+          "path": "codes.js",
+          "content": {
+            "$file": "wrong/no-end/codes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sign-in",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "The code from the SMS signs the patient in",
+        "hg": "SMS ka code patient ko sign in karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00012"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "code": "$[-1].code"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].to",
+          "is": "+91 90000 00012"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "{{code}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Kavita Rao"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Kavita Rao",
+            "phone": "+91 90000 00012"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-six",
+      "hidden": false,
+      "files": {
+        "dice.js": "const rolls = [42, 700000];\nlet turn = 0;\nexport const randomBelow = (n) => rolls[turn++ % rolls.length] % n;\n"
+      },
+      "title": {
+        "en": "42 is sent as 000042",
+        "hg": "42 ka code 000042 hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00012"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].code",
+          "is": "000042"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "42"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "000042"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00056"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].code",
+          "is": "700000"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00056",
+            "code": "700000"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Lata Pawar"
+        }
+      ]
+    },
+    {
+      "id": "same-answer",
+      "hidden": false,
+      "title": {
+        "en": "The same answer for an unknown phone",
+        "hg": "Anjaan phone ke liye wahi jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00099"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "message": "If this phone is with us, a code is on its way."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00099",
+            "code": "123456"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00034"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "message": "If this phone is with us, a code is on its way."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "five-tries",
+      "hidden": false,
+      "files": {
+        "dice.js": "const rolls = [417090, 6300];\nlet turn = 0;\nexport const randomBelow = (n) => rolls[turn++ % rolls.length] % n;\n"
+      },
+      "title": {
+        "en": "Five wrong tries, then the code is dead",
+        "hg": "Paanch galat tries, phir code khatam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00012"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].code",
+          "is": "417090"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111110"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111111"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111112"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111113"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111114"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "417090"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The right code still works after five wrong tries.",
+            "hg": "Paanch galat tries ke baad bhi sahi code chal raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00012"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].code",
+          "is": "006300"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111110"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111111"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111112"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "111113"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "006300"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The new code should work: it has had only four wrong tries of its own.",
+            "hg": "Naya code chalna chahiye: uski apni sirf chaar galat tries hui hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ten-minutes",
+      "hidden": true,
+      "files": {
+        "dice.js": "const rolls = [808080, 9];\nlet turn = 0;\nexport const randomBelow = (n) => rolls[turn++ % rolls.length] % n;\n"
+      },
+      "title": {
+        "en": "Good for ten minutes, and once",
+        "hg": "Das minute tak, aur ek baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00012"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 599
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "808080"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "808080"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The code has worked a second time.",
+            "hg": "Code doosri baar bhi chal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00056"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 600
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00056",
+            "code": "000009"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "own-phone",
+      "hidden": true,
+      "files": {
+        "dice.js": "const rolls = [300100, 300200, 300300];\nlet turn = 0;\nexport const randomBelow = (n) => rolls[turn++ % rolls.length] % n;\n"
+      },
+      "title": {
+        "en": "A code belongs to one phone, and the newest is the one",
+        "hg": "Code ek phone ka hai, aur sabse naya hi chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00012"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00034"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].to",
+          "is": [
+            "+91 90000 00012",
+            "+91 90000 00034"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00034",
+            "code": "300100"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "300200"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00012"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].code",
+          "is": "300300"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "300100"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The older code still works after a new one was sent.",
+            "hg": "Naya code bhejne ke baad bhi purana chal raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00012",
+            "code": "300300"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Kavita Rao"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00034",
+            "code": "300200"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Salim Shaikh"
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "hidden": true,
+      "files": {
+        "dice.js": "const rolls = [515151, 626262];\nlet turn = 0;\nexport const randomBelow = (n) => rolls[turn++ % rolls.length] % n;\n"
+      },
+      "title": {
+        "en": "Tries at the same moment count too",
+        "hg": "Ek hi pal ki tries bhi ginti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00056"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "222220"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "222221"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "222222"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "222223"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "222224"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "222225"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "222226"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "222227"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00056",
+            "code": "515151"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Eight wrong tries came at the same moment, and the right code still works after them. They were not all counted.",
+            "hg": "Aath galat tries ek hi pal me aayi, aur unke baad bhi sahi code chal gaya. Sab gini nahi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00056"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].code",
+          "is": "626262"
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "626262"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "626262"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sign-in",
+              "json": {
+                "phone": "+91 90000 00056",
+                "code": "626262"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1,
+          "say": {
+            "en": "The right code sent three times at once must sign in once.",
+            "hg": "Sahi code ek saath teen baar aaye to sign in ek hi baar ho."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "shapes",
+      "hidden": true,
+      "files": {
+        "dice.js": "const rolls = [123456];\nlet turn = 0;\nexport const randomBelow = (n) => rolls[turn++ % rolls.length] % n;\n"
+      },
+      "title": {
+        "en": "A code that is not a text",
+        "hg": "Jo code text nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "phone": "+91 90000 00034"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00034",
+            "code": 123456
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00034"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "code": "123456"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "phone": "+91 90000 00034",
+            "code": "123456"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Waiting room ke tablet par chhe digit",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Code chhe characters ka text hai, number nahi. Aur wo sirf das lakh hain: kisi ko sab ek-ek karke try karne se kya rokta hai?",
+        "Agar aap tries padhte ho, compare karte ho, aur phir tries wapas likhte ho, to ek saath aayi das requests sab wahi number padhti hain. `store.js` me wo ek kadam dhoondho jo try jodta hai aur batata hai ki ab kitni hain.",
+        "`/sign-in` me: pehle try gino. Phir code tabhi sahi hai jab wo ho, tries 5 se upar na hon, uska ant na aaya ho aur text wahi ho. Aakhir me use hatao, aur sirf usi request ko andar aane do jiske hatane se sach me kuch hata."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  },
+  "related": [
+    "web-clinic-forgotten-password",
+    "web-clinic-late-night-login"
+  ]
+}

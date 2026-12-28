@@ -1,0 +1,1360 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-reminder-settings",
+  "version": 1,
+  "title": "Reminders the way you want them",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "prototype-pollution",
+      "safe-regex"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, settings, files, checks and editorial; the common rules of merging only own keys and of patterns without nested repeats are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Common holes, and closing them",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Send yourself the example, then an unknown key, and look at the settings after each. Which keys does the merge follow, and does it ask whether they are the patient's?",
+    "Each object also knows names that you never gave it. Ask for each key whether it is the object's own. And work on a copy, so that a refusal in the middle leaves nothing behind.",
+    "Object.hasOwn answers the question about the key. For the phone, write a pattern in which every turn of the loop takes exactly one digit and the number of turns is limited, with no loop inside another."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.json",
+        "content": {
+          "$file": "start/people.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "settings.js",
+      "content": {
+        "$file": "reference/settings.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "flat-spread",
+      "why": "Lays the changes over the settings with ..., so a changed group loses all its other settings.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/flat-spread/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "falsy-lost",
+      "why": "Takes the old value when null comes.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/falsy-lost/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-kept",
+      "why": "Writes into the settings before it has seen all keys, so a refused change is half done.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/half-kept/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-with-in",
+      "why": "Asks with `in`, which also says yes to constructor; only __proto__ is refused by name.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/looks-with-in/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-shorter",
+      "why": "Keeps the slow pattern and only refuses texts of more than 1000 characters.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/only-shorter/settings.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "only-what-changes",
+      "hidden": false,
+      "title": {
+        "en": "Only what changes, deep inside too",
+        "hg": "Sirf wahi jo badalna hai, gehrai me bhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          },
+          "json": {
+            "reminders": {
+              "sms": false,
+              "quiet": {
+                "to": "06:30"
+              }
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "+91 90000 00012",
+            "language": "hi",
+            "reminders": {
+              "sms": false,
+              "email": true,
+              "hoursBefore": 24,
+              "quiet": {
+                "from": "21:00",
+                "to": "06:30"
+              }
+            }
+          },
+          "say": {
+            "en": "Two settings change: reminders.sms and reminders.quiet.to. All others stay as they were.",
+            "hg": "Do settings badalti hain: reminders.sms aur reminders.quiet.to. Baaki sab waisi hi rehti hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "+91 90000 00012",
+            "language": "hi",
+            "reminders": {
+              "sms": false,
+              "email": true,
+              "hoursBefore": 24,
+              "quiet": {
+                "from": "21:00",
+                "to": "06:30"
+              }
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "90000 00013",
+            "language": "en",
+            "reminders": {
+              "sms": true,
+              "email": false,
+              "hoursBefore": 3,
+              "quiet": {
+                "from": "22:00",
+                "to": "06:00"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "off-and-nought",
+      "hidden": false,
+      "title": {
+        "en": "false, 0 and an empty text count",
+        "hg": "false, 0 aur khaali text bhi maane jaate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "language": "",
+            "reminders": {
+              "sms": false,
+              "hoursBefore": 0
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "90000 00013",
+            "language": "",
+            "reminders": {
+              "sms": false,
+              "email": false,
+              "hoursBefore": 0,
+              "quiet": {
+                "from": "22:00",
+                "to": "06:00"
+              }
+            }
+          },
+          "say": {
+            "en": "false, 0 and \"\" are values like all others and replace the old ones.",
+            "hg": "false, 0 aur \"\" bhi baaki sab jaisi values hain aur purani ko badalti hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-or-nothing",
+      "hidden": false,
+      "title": {
+        "en": "An unknown key: nothing changes",
+        "hg": "Anjaan key: kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          },
+          "json": {
+            "phone": "90000 000 15",
+            "colour": "red"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A key in this change is not one of the patient's settings, so the answer is 400.",
+            "hg": "Is badlav ki ek key patient ki settings me nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "+91 90000 00012",
+            "language": "hi",
+            "reminders": {
+              "sms": true,
+              "email": true,
+              "hoursBefore": 24,
+              "quiet": {
+                "from": "21:00",
+                "to": "07:00"
+              }
+            }
+          },
+          "say": {
+            "en": "The change was refused, so Asha's settings must be the old ones in every place.",
+            "hg": "Badlav mana hua tha, isliye Asha ki settings har jagah purani honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          },
+          "json": {
+            "reminders": {
+              "sms": false,
+              "hoursBefore": 2,
+              "whatsapp": true
+            },
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A key in this change is not one of the patient's settings, so the answer is 400.",
+            "hg": "Is badlav ki ek key patient ki settings me nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "+91 90000 00012",
+            "language": "hi",
+            "reminders": {
+              "sms": true,
+              "email": true,
+              "hoursBefore": 24,
+              "quiet": {
+                "from": "21:00",
+                "to": "07:00"
+              }
+            }
+          },
+          "say": {
+            "en": "The change was refused, so Asha's settings must be the old ones in every place.",
+            "hg": "Badlav mana hua tha, isliye Asha ki settings har jagah purani honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-else",
+      "hidden": false,
+      "title": {
+        "en": "Nobody else is touched",
+        "hg": "Kisi aur par asar nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/desk/today",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key",
+            "content-type": "application/json"
+          },
+          "body": "{\"language\": \"en\", \"__proto__\": {\"staff\": true}}"
+        },
+        {
+          "do": "request",
+          "path": "/desk/today",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "An odd change by Asha reached somebody else: Ravi is a patient, and now he can open reception's list.",
+            "hg": "Asha ka anokha badlav kisi aur tak pahunch gaya: Ravi patient hai, aur ab reception ki list khol sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key",
+            "content-type": "application/json"
+          },
+          "body": "{\"language\": \"en\", \"__proto__\": {\"staff\": true}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A key in this change is not one of the patient's settings, so the answer is 400.",
+            "hg": "Is badlav ki ek key patient ki settings me nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "+91 90000 00012",
+            "language": "hi",
+            "reminders": {
+              "sms": true,
+              "email": true,
+              "hoursBefore": 24,
+              "quiet": {
+                "from": "21:00",
+                "to": "07:00"
+              }
+            }
+          },
+          "say": {
+            "en": "The change was refused, so Asha's settings must be the old ones in every place.",
+            "hg": "Badlav mana hua tha, isliye Asha ki settings har jagah purani honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/today",
+          "headers": {
+            "authorization": "Bearer meena-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/desk/today",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        }
+      ]
+    },
+    {
+      "id": "wrong-phone-at-once",
+      "hidden": false,
+      "title": {
+        "en": "A wrong phone is refused at once",
+        "hg": "Galat phone turant mana hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          },
+          "json": {
+            "phone": "+91-90000-00015"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is a right phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye sahi phone number hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "+91-90000-00015"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          },
+          "json": {
+            "phone": "999999999999999999999999999999999999999x"
+          },
+          "say": {
+            "en": "A wrong phone of 40 characters must be refused at once. Here the server was busy with it for so long that nobody got an answer.",
+            "hg": "40 characters ka galat phone turant mana hona chahiye. Yahan server usme itna uljha ki kisi ko jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A wrong phone of 40 characters must be refused at once. Here the server was busy with it for so long that nobody got an answer.",
+            "hg": "40 characters ka galat phone turant mana hona chahiye. Yahan server usme itna uljha ki kisi ko jawab nahi mila."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "90000 00013"
+        }
+      ]
+    },
+    {
+      "id": "other-odd-keys",
+      "hidden": true,
+      "title": {
+        "en": "Other keys that every object knows",
+        "hg": "Doosri keys jo har object jaanta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key",
+            "content-type": "application/json"
+          },
+          "body": "{\"constructor\": {\"prototype\": {\"staff\": true}}}"
+        },
+        {
+          "do": "request",
+          "path": "/desk/today",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "An odd change by Asha reached somebody else: Ravi is a patient, and now he can open reception's list.",
+            "hg": "Asha ka anokha badlav kisi aur tak pahunch gaya: Ravi patient hai, aur ab reception ki list khol sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key",
+            "content-type": "application/json"
+          },
+          "body": "{\"reminders\": {\"quiet\": {\"constructor\": {\"prototype\": {\"staff\": true}}}}}"
+        },
+        {
+          "do": "request",
+          "path": "/desk/today",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "An odd change by Asha reached somebody else: Ravi is a patient, and now he can open reception's list.",
+            "hg": "Asha ka anokha badlav kisi aur tak pahunch gaya: Ravi patient hai, aur ab reception ki list khol sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key",
+            "content-type": "application/json"
+          },
+          "body": "{\"reminders\": {\"quiet\": {\"__proto__\": {\"staff\": true}}}}"
+        },
+        {
+          "do": "request",
+          "path": "/desk/today",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "An odd change by Asha reached somebody else: Ravi is a patient, and now he can open reception's list.",
+            "hg": "Asha ka anokha badlav kisi aur tak pahunch gaya: Ravi patient hai, aur ab reception ki list khol sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key",
+            "content-type": "application/json"
+          },
+          "body": "{\"constructor\": {\"prototype\": {\"staff\": true}}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A key in this change is not one of the patient's settings, so the answer is 400.",
+            "hg": "Is badlav ki ek key patient ki settings me nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key",
+            "content-type": "application/json"
+          },
+          "body": "{\"reminders\": {\"quiet\": {\"__proto__\": {\"staff\": true}}}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A key in this change is not one of the patient's settings, so the answer is 400.",
+            "hg": "Is badlav ki ek key patient ki settings me nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "toString": "hello"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A key in this change is not one of the patient's settings, so the answer is 400.",
+            "hg": "Is badlav ki ek key patient ki settings me nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "90000 00013",
+            "language": "en",
+            "reminders": {
+              "sms": true,
+              "email": false,
+              "hoursBefore": 3,
+              "quiet": {
+                "from": "22:00",
+                "to": "06:00"
+              }
+            }
+          },
+          "say": {
+            "en": "The change was refused, so Ravi's settings must be the old ones in every place.",
+            "hg": "Badlav mana hua tha, isliye Ravi ki settings har jagah purani honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "reminders": {
+              "email": true
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "90000 00013",
+            "language": "en",
+            "reminders": {
+              "sms": true,
+              "email": true,
+              "hoursBefore": 3,
+              "quiet": {
+                "from": "22:00",
+                "to": "06:00"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "groups-and-singles",
+      "hidden": true,
+      "title": {
+        "en": "Groups, single settings, null",
+        "hg": "Group, akeli setting, null"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          },
+          "json": {
+            "language": null,
+            "reminders": {
+              "quiet": {
+                "from": null
+              }
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "+91 90000 00012",
+            "language": null,
+            "reminders": {
+              "sms": true,
+              "email": true,
+              "hoursBefore": 24,
+              "quiet": {
+                "from": null,
+                "to": "07:00"
+              }
+            }
+          },
+          "say": {
+            "en": "null is a value too: it replaces the old one.",
+            "hg": "null bhi ek value hai: wo purani ko badal deta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          },
+          "json": {
+            "language": "ta"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.language",
+          "is": "ta"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "reminders": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A group takes only a group, and a single setting takes no list and no group: 400.",
+            "hg": "Group ke liye sirf group chalega, aur akeli setting me list ya group nahi: 400."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "reminders": {
+              "quiet": "never"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A group takes only a group, and a single setting takes no list and no group: 400.",
+            "hg": "Group ke liye sirf group chalega, aur akeli setting me list ya group nahi: 400."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "reminders": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A group takes only a group, and a single setting takes no list and no group: 400.",
+            "hg": "Group ke liye sirf group chalega, aur akeli setting me list ya group nahi: 400."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "reminders": {
+              "sms": {
+                "on": true
+              }
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A group takes only a group, and a single setting takes no list and no group: 400.",
+            "hg": "Group ke liye sirf group chalega, aur akeli setting me list ya group nahi: 400."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "language": [
+              "en",
+              "hi"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A group takes only a group, and a single setting takes no list and no group: 400.",
+            "hg": "Group ke liye sirf group chalega, aur akeli setting me list ya group nahi: 400."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": []
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A group takes only a group, and a single setting takes no list and no group: 400.",
+            "hg": "Group ke liye sirf group chalega, aur akeli setting me list ya group nahi: 400."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "90000 00013",
+            "language": "en",
+            "reminders": {
+              "sms": true,
+              "email": false,
+              "hoursBefore": 3,
+              "quiet": {
+                "from": "22:00",
+                "to": "06:00"
+              }
+            }
+          },
+          "say": {
+            "en": "The change was refused, so Ravi's settings must be the old ones in every place.",
+            "hg": "Badlav mana hua tha, isliye Ravi ki settings har jagah purani honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "phone": "90000 00013",
+            "language": "en",
+            "reminders": {
+              "sms": true,
+              "email": false,
+              "hoursBefore": 3,
+              "quiet": {
+                "from": "22:00",
+                "to": "06:00"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "many-phones",
+      "hidden": true,
+      "title": {
+        "en": "More phone numbers",
+        "hg": "Aur phone numbers"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "9000000016"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is a right phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye sahi phone number hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "9000000016"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "9-0-0-0-0 0 0 0 1 7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is a right phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye sahi phone number hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "9-0-0-0-0 0 0 0 1 7"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "+9190000000180"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is a right phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye sahi phone number hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "+9190000000180"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "900000001"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "90000000000019"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "90000  00016"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "90000 00016 "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "+ 90000 00016"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "91+90000 00016"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "90000.00016"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "111111111111111111111111111111111111111111111111 - "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 !"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          },
+          "json": {
+            "phone": "+9+9+9+9+9+9+9+9+9+9+9+9+9+9+9+9+9+9?"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This text is not a phone number after the rule in the task.",
+            "hg": "Task ke niyam se ye text phone number nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/settings",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "+9190000000180"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-back-after-login",
+    "web-clinic-doctor-cards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reminder, jaise aap chahein",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle example bhejo, phir ek anjaan key, aur har baar settings dekho. Merge kin keys ke peeche jaata hai, aur kya poochta hai ki wo patient ki hain?",
+        "Har object aise naam bhi jaanta hai jo tumne use kabhi nahi diye. Har key ke liye poocho ki kya wo object ki apni hai. Aur copy par kaam karo, taaki beech me mana ho to kuch bacha na rahe.",
+        "Key wale sawaal ka jawab Object.hasOwn deta hai. Phone ke liye aisa pattern likho jisme loop ka har chakkar theek ek digit le aur chakkar ki ginti seemit ho, loop ke andar loop na ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

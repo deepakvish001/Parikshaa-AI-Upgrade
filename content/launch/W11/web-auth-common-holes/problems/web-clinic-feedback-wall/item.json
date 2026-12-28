@@ -1,0 +1,611 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-feedback-wall",
+  "version": 1,
+  "title": "The wall of kind words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "html"
+    ],
+    "patterns": [
+      "output-escaping",
+      "url-allow-list"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, files, checks and editorial; the common rule of escaping text on the way into HTML is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Common holes, and closing them",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Find every ${…} in the page that holds something a person typed. The search box is one too.",
+    "Write one small function that turns a text into safe HTML, and use it at each of those places. Look at each character once, so that nothing is coded twice.",
+    "For the link, do not look for bad beginnings. Let the URL class read the address, and make a link only for the two protocols you want."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "wall.js",
+        "content": {
+          "$file": "start/wall.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "entries.json",
+        "content": {
+          "$file": "start/entries.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "wall.js",
+      "content": {
+        "$file": "reference/wall.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "script-tag-only",
+      "why": "Takes out script tags and leaves every other character as it is.",
+      "files": [
+        {
+          "path": "wall.js",
+          "content": {
+            "$file": "wrong/script-tag-only/wall.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ampersand-last",
+      "why": "Codes the & last, so the & of the other codes is coded a second time.",
+      "files": [
+        {
+          "path": "wall.js",
+          "content": {
+            "$file": "wrong/ampersand-last/wall.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quotes-left",
+      "why": "Codes & < > but not the quotes, so a quote in a name ends the attribute.",
+      "files": [
+        {
+          "path": "wall.js",
+          "content": {
+            "$file": "wrong/quotes-left/wall.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-javascript",
+      "why": "Refuses only an address that starts with exactly javascript: in small letters.",
+      "files": [
+        {
+          "path": "wall.js",
+          "content": {
+            "$file": "wrong/not-javascript/wall.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "search-box-forgotten",
+      "why": "Codes all that is on the wall, but not the text of the search that goes back into the box.",
+      "files": [
+        {
+          "path": "wall.js",
+          "content": {
+            "$file": "wrong/search-box-forgotten/wall.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "honest-words",
+      "hidden": false,
+      "title": {
+        "en": "Honest words appear as written",
+        "hg": "Seedhe words waise hi dikhte hain, jaise likhe gaye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Arjun Rao",
+            "words": "Tom & Jerry <3 \"good\"",
+            "site": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "<p>Tom &amp; Jerry &lt;3 &quot;good&quot;</p>",
+          "say": {
+            "en": "The page should hold Tom &amp; Jerry &lt;3 &quot;good&quot; inside the <p>: each of the five characters coded once.",
+            "hg": "Page ke <p> me Tom &amp; Jerry &lt;3 &quot;good&quot; hona chahiye: paanchon characters ek-ek baar code hue."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Dr Nair listened to the end."
+        },
+        {
+          "expect": "body",
+          "has": "aria-label=\"Words of Arjun Rao\""
+        }
+      ]
+    },
+    {
+      "id": "tags-are-text",
+      "hidden": false,
+      "title": {
+        "en": "Tags in the words are only text",
+        "hg": "Words me likhe tags sirf text hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Neha Patil",
+            "words": "<b>Very</b> kind <script>console.log(\"hi\")</script>",
+            "site": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "lacks": "<b>",
+          "say": {
+            "en": "A <b> that a patient typed became a real tag of the page.",
+            "hg": "Patient ka likha <b> page ka asli tag ban gaya."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "<script",
+          "say": {
+            "en": "A <script> that a patient typed became a real script of the page.",
+            "hg": "Patient ka likha <script> page ki asli script ban gaya."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "&lt;b&gt;Very&lt;/b&gt; kind &lt;script&gt;"
+        }
+      ]
+    },
+    {
+      "id": "web-address",
+      "hidden": false,
+      "title": {
+        "en": "A web address is a link",
+        "hg": "Web address link ban jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Asha Kulkarni",
+            "words": "The garden is lovely.",
+            "site": "https://asha.example/garden?day=1&plant=2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "href=\"https://asha.example/garden?day=1&amp;plant=2\"",
+          "say": {
+            "en": "Asha's address is a whole https address, so it should be a link; its & is written &amp;.",
+            "hg": "Asha ka address poora https address hai, isliye link banna chahiye; uska & &amp; likha jaata hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "href=\"https://ramesh-cycles.example/shop\""
+        }
+      ]
+    },
+    {
+      "id": "other-text-no-link",
+      "hidden": false,
+      "title": {
+        "en": "Anything else is text without a link",
+        "hg": "Baaki sab bina link ka text"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Imran Khan",
+            "words": "Short wait today.",
+            "site": "javascript:void(0)"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/?q=short%20wait"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Short wait today."
+        },
+        {
+          "expect": "body",
+          "lacks": "<a ",
+          "say": {
+            "en": "javascript:void(0) is no web address, but the page made a link of it.",
+            "hg": "javascript:void(0) koi web address nahi hai, par page ne uska link bana diya."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "javascript:void(0)"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Leela Das",
+            "words": "Clean rooms.",
+            "site": "leela-sweets.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/?q=clean%20rooms"
+        },
+        {
+          "expect": "body",
+          "lacks": "<a "
+        },
+        {
+          "expect": "body",
+          "has": "leela-sweets.example"
+        }
+      ]
+    },
+    {
+      "id": "search-box",
+      "hidden": true,
+      "title": {
+        "en": "The search box shows what was typed",
+        "hg": "Search box wahi dikhata hai jo likha gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Joseph D'Souza",
+            "words": "They said \"drink water\" & it helped.",
+            "site": ""
+          }
+        },
+        {
+          "do": "request",
+          "path": "/?q=%22drink%20water%22%20%26"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "value=\"&quot;drink water&quot; &amp;\"",
+          "say": {
+            "en": "Somebody searched for a text with quotes. The search box should hold all of it, with the characters coded.",
+            "hg": "Kisi ne quotes wala text dhoondha. Search box me wo poora hona chahiye, characters code hue."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "&quot;drink water&quot; &amp; it helped."
+        },
+        {
+          "do": "request",
+          "path": "/?q=KNEE"
+        },
+        {
+          "expect": "body",
+          "has": "value=\"KNEE\""
+        },
+        {
+          "expect": "body",
+          "has": "My knee is better."
+        },
+        {
+          "expect": "body",
+          "lacks": "drink water"
+        }
+      ]
+    },
+    {
+      "id": "name-with-quotes",
+      "hidden": true,
+      "title": {
+        "en": "A name with quotes",
+        "hg": "Quotes wala naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Ravi \"Doc\" O'Neil",
+            "words": "Good tea in the waiting room.",
+            "site": ""
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "aria-label=\"Words of Ravi &quot;Doc&quot; O&#39;Neil\"",
+          "say": {
+            "en": "The name also stands inside aria-label=\"…\". A quote in it must not end the attribute.",
+            "hg": "Naam aria-label=\"…\" ke andar bhi hai. Uska quote attribute ko khatam nahi karna chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<h2>Ravi &quot;Doc&quot; O&#39;Neil</h2>"
+        }
+      ]
+    },
+    {
+      "id": "other-schemes",
+      "hidden": true,
+      "title": {
+        "en": "Other spellings and other kinds of address",
+        "hg": "Alag tarah se likhe aur alag kism ke address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Asif Ali",
+            "words": "Words of thanks from Asif Ali.",
+            "site": "JavaScript:void(0)"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Bina Roy",
+            "words": "Words of thanks from Bina Roy.",
+            "site": " javascript:void(0)"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Chetan Shah",
+            "words": "Words of thanks from Chetan Shah.",
+            "site": "data:text/html,hello"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/?q=words%20of%20thanks"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Chetan Shah"
+        },
+        {
+          "expect": "body",
+          "lacks": "<a ",
+          "say": {
+            "en": "An address that is neither http nor https became a link. Its beginning may be in capitals or after a space.",
+            "hg": "Jo address na http hai na https, uska link ban gaya. Uski shuruaat capital me ya space ke baad bhi ho sakti hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "JavaScript:void(0)"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/words",
+          "form": {
+            "name": "Divya Nair",
+            "words": "A link from me.",
+            "site": "http://divya.example/songs"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/?q=a%20link%20from"
+        },
+        {
+          "expect": "body",
+          "has": "href=\"http://divya.example/songs\""
+        }
+      ]
+    },
+    {
+      "id": "another-wall",
+      "hidden": true,
+      "title": {
+        "en": "Another wall, kept from before",
+        "hg": "Doosri wall, pehle se rakhi hui"
+      },
+      "files": {
+        "entries.json": "[{\"name\": \"Tara <Teacher>\", \"words\": \"Write &lt; for \\\"less than\\\"\", \"site\": \"https://tara.example/our \\\"spring\\\" play\"}, {\"name\": \"Omkar\", \"words\": \"2 > 1, 3 > 2, 4 > 3\", \"site\": \"\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "<p>Write &amp;lt; for &quot;less than&quot;</p>",
+          "say": {
+            "en": "A patient typed &lt; as four characters. The page must show those four characters.",
+            "hg": "Patient ne &lt; chaar characters me likha tha. Page par wahi chaar characters dikhne chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<h2>Tara &lt;Teacher&gt;</h2>"
+        },
+        {
+          "expect": "body",
+          "lacks": "\"spring\""
+        },
+        {
+          "expect": "body",
+          "has": "href=\"https://tara.example/"
+        },
+        {
+          "expect": "body",
+          "has": "<p>2 &gt; 1, 3 &gt; 2, 4 &gt; 3</p>"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-links-that-cancel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Achhe words ki wall",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page me har wo ${…} dhoondho jisme kisi insaan ka likha hua hai. Search box bhi unme se ek hai.",
+        "Ek chhota function likho jo text ko safe HTML bana de, aur use un sab jagahon par lagao. Har character ko ek hi baar dekho, taaki kuch do baar code na ho.",
+        "Link ke liye buri shuruaaton ko mat dhoondho. Address ko URL class se padhwao, aur link sirf un do protocols ke liye banao jo aap chahte hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

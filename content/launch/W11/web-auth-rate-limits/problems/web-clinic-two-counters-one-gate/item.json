@@ -1,0 +1,1619 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-two-counters-one-gate",
+  "version": 1,
+  "title": "Two counters, one gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "rate-limit",
+      "x-forwarded-for",
+      "shared-counter"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of a shared counter and of trusted proxies are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Rate limits",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three questions for each request: which rule, which caller, which minute? The answers to the first two belong into the key under which you count, and the third says when the count ends.",
+    "Each proxy writes the address it sees at the right end of the header. So your own proxies wrote the last ones, as many as there are of them. Everything further left may be made up by the caller.",
+    "If you read a count and write it back a moment later, others read the same number in between, on this server or on the other. The database has one call that adds and answers in a single step. Add first, then compare the new number with the limit."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PROXIES": "1"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "gate.js",
+        "content": {
+          "$file": "start/gate.js"
+        }
+      },
+      {
+        "path": "rules.js",
+        "content": {
+          "$file": "start/rules.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "gate.js",
+      "content": {
+        "$file": "reference/gate.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-address",
+      "why": "Believes the first address in X-Forwarded-For, which the caller can write as he likes.",
+      "files": [
+        {
+          "path": "gate.js",
+          "content": {
+            "$file": "wrong/first-address/gate.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-memory",
+      "why": "Counts in a variable, so each server allows the whole limit once more.",
+      "files": [
+        {
+          "path": "gate.js",
+          "content": {
+            "$file": "wrong/own-memory/gate.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "read-then-write",
+      "why": "Reads the count, then writes it: requests at one moment all read the same number.",
+      "files": [
+        {
+          "path": "gate.js",
+          "content": {
+            "$file": "wrong/read-then-write/gate.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-count-for-all-routes",
+      "why": "Leaves the rule out of the key, so searching uses up the logins.",
+      "files": [
+        {
+          "path": "gate.js",
+          "content": {
+            "$file": "wrong/one-count-for-all-routes/gate.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "logins-by-address",
+      "hidden": false,
+      "title": {
+        "en": "Five logins a minute from one address",
+        "hg": "Ek address se ek minute me paanch logins"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 20
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "40"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.90"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 40
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "both-servers-count-together",
+      "hidden": false,
+      "title": {
+        "en": "Both servers count together",
+        "hg": "Dono server milkar ginte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7",
+            "x-bench-server": "two"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7",
+            "x-bench-server": "two"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7",
+            "x-bench-server": "two"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "The sixth login of this minute came to the other server, and it let it pass.",
+            "hg": "Is minute ka chhatha login doosre server par aaya, aur usne jaane diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.90",
+            "x-bench-server": "two"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "people-and-addresses",
+      "hidden": false,
+      "title": {
+        "en": "Bookings by person, from any address",
+        "hg": "Booking vyakti ke hisaab se, address koi bhi ho"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7"
+          },
+          "json": {
+            "time": "11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7",
+            "authorization": "Key asha-of-shivaji-nagar"
+          },
+          "json": {
+            "time": "11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "headers": {
+            "x-forwarded-for": "203.0.113.90",
+            "authorization": "Key asha-of-shivaji-nagar"
+          },
+          "json": {
+            "time": "11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "headers": {
+            "x-forwarded-for": "198.51.100.23",
+            "authorization": "Key asha-of-shivaji-nagar"
+          },
+          "json": {
+            "time": "11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7",
+            "authorization": "Key asha-of-shivaji-nagar"
+          },
+          "json": {
+            "time": "11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7",
+            "authorization": "Key bilal-of-canal-road"
+          },
+          "json": {
+            "time": "11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.person",
+          "is": "bilal"
+        }
+      ]
+    },
+    {
+      "id": "made-up-addresses",
+      "hidden": false,
+      "title": {
+        "en": "An address that the caller made up changes nothing",
+        "hg": "Caller ka banaya hua address kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.1, 203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.2, 203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.3, 203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.4, 203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.5, 203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.200, 203.0.113.7"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "Our proxy added only the last address. The one before it was written by the caller, a new one each time.",
+            "hg": "Hamare proxy ne sirf aakhiri address joda. Usse pehle wala caller ne likha, har baar naya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7, 203.0.113.90"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This caller is 203.0.113.90. It only claims to be somebody else.",
+            "hg": "Ye caller 203.0.113.90 hai. Wo bas kisi aur ka naam le raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-proxies-of-ours",
+      "hidden": true,
+      "title": {
+        "en": "With two proxies the second address from the right counts",
+        "hg": "Do proxies ho to daayein se doosra address gina jaata hai"
+      },
+      "env": {
+        "PROXIES": "2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.1,198.51.100.23, 10.0.0.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.2,198.51.100.23, 10.0.0.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.3,198.51.100.23, 10.0.0.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.4,198.51.100.23, 10.0.0.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.5,198.51.100.23, 10.0.0.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.77, 198.51.100.23,10.0.0.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "198.51.100.23, 203.0.113.7, 10.0.0.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.7, 10.0.0.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "no-proxy-at-all",
+      "hidden": true,
+      "title": {
+        "en": "Without a proxy the header is not believed",
+        "hg": "Proxy na ho to header par bharosa nahi"
+      },
+      "env": {
+        "PROXIES": "0"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.1"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.2"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.3"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.4"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.5"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "192.0.2.99"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {},
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {}
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "each-route-its-own-count",
+      "hidden": true,
+      "title": {
+        "en": "Each route has a count of its own, and old rows go",
+        "hg": "Har route ki apni ginti, aur purani rows hat jaati hain"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "x-forwarded-for": "203.0.113.90"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            },
+            {
+              "path": "/slots",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "x-forwarded-for": "198.51.100.23",
+            "authorization": "Key asha-of-shivaji-nagar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              },
+              "json": {
+                "time": "11:00"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              },
+              "json": {
+                "time": "11:00"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "headers": {
+                "x-forwarded-for": "203.0.113.90",
+                "authorization": "Key asha-of-shivaji-nagar"
+              },
+              "json": {
+                "time": "11:00"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "203.0.113.90"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {
+            "x-forwarded-for": "203.0.113.90",
+            "authorization": "Key bilal-of-canal-road"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 61
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots",
+          "headers": {}
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/bench/rows"
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "is": 1,
+          "say": {
+            "en": "A new minute has begun. Only the row of the last request may be left: is endsAt the end of the minute, in milliseconds?",
+            "hg": "Naya minute shuru ho gaya. Sirf aakhiri request ki row bachni chahiye: endsAt minute ka ant hai, milliseconds me?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-crowd-at-one-moment",
+      "hidden": true,
+      "title": {
+        "en": "Twelve at one moment on two servers: five pass",
+        "hg": "Ek hi pal me do servers par baarah: paanch nikalte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 30
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23",
+                "x-bench-server": "two"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23",
+                "x-bench-server": "two"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23",
+                "x-bench-server": "two"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23",
+                "x-bench-server": "two"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23",
+                "x-bench-server": "two"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/login",
+              "headers": {
+                "x-forwarded-for": "198.51.100.23",
+                "x-bench-server": "two"
+              },
+              "json": {
+                "email": "asha@mail.example",
+                "password": "tulsi by the window"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 5
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "times": 7
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "headers": {
+                "x-forwarded-for": "203.0.113.7",
+                "authorization": "Key bilal-of-canal-road"
+              },
+              "json": {
+                "time": "11:00"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "headers": {
+                "x-forwarded-for": "203.0.113.7",
+                "authorization": "Key bilal-of-canal-road",
+                "x-bench-server": "two"
+              },
+              "json": {
+                "time": "11:00"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "headers": {
+                "x-forwarded-for": "203.0.113.7",
+                "authorization": "Key bilal-of-canal-road"
+              },
+              "json": {
+                "time": "11:00"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "headers": {
+                "x-forwarded-for": "203.0.113.7",
+                "authorization": "Key bilal-of-canal-road",
+                "x-bench-server": "two"
+              },
+              "json": {
+                "time": "11:00"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "headers": {
+                "x-forwarded-for": "203.0.113.7",
+                "authorization": "Key bilal-of-canal-road"
+              },
+              "json": {
+                "time": "11:00"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "times": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 30
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "x-forwarded-for": "198.51.100.23",
+            "x-bench-server": "two"
+          },
+          "json": {
+            "email": "asha@mail.example",
+            "password": "tulsi by the window"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-slot-search-rush",
+    "web-clinic-late-night-login"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do counter, ek gate",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har request ke liye teen sawaal: kaun sa rule, kaun sa caller, kaun sa minute? Pehle do ke jawab us key me jaate hain jiske neeche ginte ho, aur teesra batata hai ki ginti kab khatam hogi.",
+        "Har proxy jo address dekhta hai use header ke daayein kinare par likhta hai. To aakhiri wale aapke apne proxies ne likhe hain, jitne proxies utne addresses. Usse baayein jo bhi hai wo caller ka banaya hua ho sakta hai.",
+        "Ginti padhkar ek pal baad wapas likhoge, to beech me doosre bhi wahi number padh lenge, is server par ya us par. Database me ek call hai jo ek hi kadam me jodti aur jawab deti hai. Pehle jodo, phir naye number ko limit se milao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

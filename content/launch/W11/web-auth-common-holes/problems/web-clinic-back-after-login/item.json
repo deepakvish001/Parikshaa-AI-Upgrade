@@ -1,0 +1,905 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-back-after-login",
+  "version": 1,
+  "title": "Back to the page you wanted",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "login"
+    ],
+    "patterns": [
+      "open-redirect",
+      "input-shape"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; two common rules are used, a redirect only inside the own site and the shape of the input before the query.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Common holes, and closing them",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print what arrives in req.body when the phone app sends an object as the password, and read in store.js what a filter makes of it.",
+    "Decide the shape first: an email or a password that is not a text ends with 400 before the store is asked. Then write one function that gives back a good next, or / for all others.",
+    "A path of our own begins with one slash. Look at the character after it, for / and for the backslash, and look for control characters. Use the function at both places that redirect."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser",
+      "zod"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pages.js",
+        "content": {
+          "$file": "start/pages.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "login.js",
+      "content": {
+        "$file": "reference/login.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "any-slash",
+      "why": "Takes everything that starts with a slash, so // and /\\ still lead to another site.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/any-slash/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-double-slash",
+      "why": "Refuses // anywhere: /\\ still leads away, and an honest path with an address in its query is lost.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/no-double-slash/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-password",
+      "why": "Looks at the shape of the password, not at that of the email.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/only-the-password/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-page-forgotten",
+      "why": "Guards next after the POST, not when somebody who is logged in opens /login.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/open-page-forgotten/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "turned-into-text",
+      "why": "Turns lists and objects into texts, so a list with the right email logs in.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/turned-into-text/login.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "back-to-the-page",
+      "hidden": false,
+      "title": {
+        "en": "Back to the page that was asked for",
+        "hg": "Wapas usi page par jo maanga gaya tha"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/appointments?day=2027-01-12"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/login?next=%2Fappointments%3Fday%3D2027-01-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "value=\"/appointments?day=2027-01-12\""
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "kavita@post.example",
+            "password": "tulsi-and-ginger",
+            "next": "/appointments?day=2027-01-12#7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/appointments?day=2027-01-12#7"
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Kavita Joshi"
+        }
+      ]
+    },
+    {
+      "id": "another-site",
+      "hidden": false,
+      "title": {
+        "en": "Never to another site",
+        "hg": "Kabhi doosri site par nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "kavita@post.example",
+            "password": "tulsi-and-ginger",
+            "next": "https://pharmacy.example/login"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "kavita@post.example",
+            "password": "tulsi-and-ginger",
+            "next": "//pharmacy.example/login"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "kavita@post.example",
+            "password": "tulsi-and-ginger",
+            "next": "/\\pharmacy.example/login"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "kavita@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/"
+        }
+      ]
+    },
+    {
+      "id": "password-object",
+      "hidden": false,
+      "title": {
+        "en": "A password that is not a text",
+        "hg": "Password jo text nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "kavita@post.example",
+            "password": {
+              "$ne": "x"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The email or the password is missing or not a text: the answer is 400, and the store is not even asked.",
+            "hg": "Email ya password gayab hai ya text nahi hai: jawab 400 hai, aur store se poochha hi nahi jaata."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true,
+          "say": {
+            "en": "Such a body must not log anybody in, but the answer has a cookie.",
+            "hg": "Aisi body se koi login nahi hona chahiye, par jawab me cookie hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "kavita@post.example",
+            "password": "tulsi-and-ginger",
+            "next": "/appointments"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/appointments"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "sid="
+        }
+      ]
+    },
+    {
+      "id": "wrong-password",
+      "hidden": false,
+      "title": {
+        "en": "A wrong password",
+        "hg": "Galat password"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "kavita@post.example",
+            "password": "monsoon-cricket",
+            "next": "/appointments"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nobody@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "logged-in-already",
+      "hidden": true,
+      "title": {
+        "en": "The login page, when already logged in",
+        "hg": "Login page, jab login ho chuka hai"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/login?next=/appointments?day=2027-02-03"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/appointments?day=2027-02-03"
+        },
+        {
+          "do": "request",
+          "path": "/login?next=https://pharmacy.example/"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/login?next=//pharmacy.example"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/login?next=/%5Cpharmacy.example"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/login?next=/%09/pharmacy.example"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/login?next=/appointments&next=//pharmacy.example"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/login"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/"
+        }
+      ]
+    },
+    {
+      "id": "email-object",
+      "hidden": true,
+      "title": {
+        "en": "An email that is not a text",
+        "hg": "Email jo text nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": {
+              "$ne": "x"
+            },
+            "password": "monsoon-cricket"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The email or the password is missing or not a text: the answer is 400, and the store is not even asked.",
+            "hg": "Email ya password gayab hai ya text nahi hai: jawab 400 hai, aur store se poochha hi nahi jaata."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true,
+          "say": {
+            "en": "Such a body must not log anybody in, but the answer has a cookie.",
+            "hg": "Aisi body se koi login nahi hona chahiye, par jawab me cookie hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": [
+              "kavita@post.example"
+            ],
+            "password": [
+              "tulsi-and-ginger"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The email or the password is missing or not a text: the answer is 400, and the store is not even asked.",
+            "hg": "Email ya password gayab hai ya text nahi hai: jawab 400 hai, aur store se poochha hi nahi jaata."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true,
+          "say": {
+            "en": "Such a body must not log anybody in, but the answer has a cookie.",
+            "hg": "Aisi body se koi login nahi hona chahiye, par jawab me cookie hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The email or the password is missing or not a text: the answer is 400, and the store is not even asked.",
+            "hg": "Email ya password gayab hai ya text nahi hai: jawab 400 hai, aur store se poochha hi nahi jaata."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The email or the password is missing or not a text: the answer is 400, and the store is not even asked.",
+            "hg": "Email ya password gayab hai ya text nahi hai: jawab 400 hai, aur store se poochha hi nahi jaata."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": "/"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "sid="
+        }
+      ]
+    },
+    {
+      "id": "honest-paths",
+      "hidden": true,
+      "title": {
+        "en": "Unusual but honest paths",
+        "hg": "Alag dikhne wale, par sahi paths"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": "/appointments?back=https://pharmacy.example/bill"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/appointments?back=https://pharmacy.example/bill",
+          "say": {
+            "en": "This is a path of our own site; the other address is only a value in its query.",
+            "hg": "Ye hamari hi site ka path hai; doosra address uski query me sirf ek value hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": "/doctors/2/slots?q=a:b@c"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/doctors/2/slots?q=a:b@c"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": "appointments"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/"
+        }
+      ]
+    },
+    {
+      "id": "next-of-a-strange-shape",
+      "hidden": true,
+      "title": {
+        "en": "A next that is not a text",
+        "hg": "next jo text nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": [
+              "//pharmacy.example"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": {
+              "$ne": "x"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "ramesh@post.example",
+            "password": "monsoon-cricket",
+            "next": "/\t/pharmacy.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/",
+          "say": {
+            "en": "This next is not a path of our own site, so the patient should land on /.",
+            "hg": "Ye next hamari apni site ka path nahi hai, isliye patient ko / par pahunchna chahiye."
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-links-that-cancel",
+    "web-clinic-doctor-cards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wapas usi page par",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Phone app password ki jagah object bheje, to req.body me kya aata hai, ye print karo, aur store.js me padho ki filter uska kya matlab nikalta hai.",
+        "Pehle shape tay karo: email ya password text na ho, to store se poochhne se pehle hi 400. Phir ek function likho jo sahi next wapas de, aur baaki sab ke liye /.",
+        "Hamara apna path ek slash se shuru hota hai. Uske baad wala character dekho, / aur backslash ke liye, aur control characters dhoondho. Dono redirect wali jagahon par yahi function lagao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

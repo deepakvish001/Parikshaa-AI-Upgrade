@@ -1,0 +1,1298 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-reminder-bucket",
+  "version": 1,
+  "title": "Reminders by the bucket",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "rate-limit",
+      "token-bucket"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a token bucket is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Rate limits",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Nobody has to pour while nobody looks. If you know what was in the bucket at some moment, you can reckon what is in it now. Which two values must you keep for each branch?",
+    "How many whole steps of 6 seconds have gone since then? Add so many, but never above 10. Then move the remembered moment on by exactly those steps, not to the present: else the seconds left over are lost.",
+    "The batch needs some that are missing. Each missing one takes 6 seconds, less the time already gone in the present step. And take from the bucket before you wait for the SMS company, or two batches see the same bucket."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reminders.js",
+        "content": {
+          "$file": "start/reminders.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "who.js",
+        "content": {
+          "$file": "start/who.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sms.js",
+        "content": {
+          "$file": "start/sms.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reminders.js",
+      "content": {
+        "$file": "reference/reminders.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "part-time-lost",
+      "why": "Sets the remembered time to now at every look, so half a step is lost each time somebody asks.",
+      "files": [
+        {
+          "path": "reminders.js",
+          "content": {
+            "$file": "wrong/part-time-lost/reminders.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-top",
+      "why": "Lets the bucket grow above 10, so after a quiet hour a flood goes out.",
+      "files": [
+        {
+          "path": "reminders.js",
+          "content": {
+            "$file": "wrong/no-top/reminders.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takes-then-refuses",
+      "why": "Empties the bucket for a batch that it then refuses.",
+      "files": [
+        {
+          "path": "reminders.js",
+          "content": {
+            "$file": "wrong/takes-then-refuses/reminders.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pays-after-sending",
+      "why": "Takes from the bucket only after the sending, so two batches at one moment both pass.",
+      "files": [
+        {
+          "path": "reminders.js",
+          "content": {
+            "$file": "wrong/pays-after-sending/reminders.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "ten-and-then-wait",
+      "hidden": false,
+      "title": {
+        "en": "Ten go out, the eleventh waits 6 seconds",
+        "hg": "Das jaate hain, gyaarahva 6 seconds rukta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              101,
+              102,
+              103,
+              104
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 4,
+            "left": 6
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              105,
+              106,
+              107,
+              108,
+              109,
+              110
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 6,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              111
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "6"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 10,
+          "say": {
+            "en": "10 reminders should have gone out by now, no more and no fewer.",
+            "hg": "Ab tak 10 reminders jaane chahiye the, na zyada na kam."
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-or-nothing",
+      "hidden": false,
+      "title": {
+        "en": "A refused batch takes nothing",
+        "hg": "Mana hua batch kuch nahi leta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 8,
+            "left": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              120,
+              121,
+              122
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "6"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 8,
+          "say": {
+            "en": "8 reminders should have gone out by now, no more and no fewer.",
+            "hg": "Ab tak 8 reminders jaane chahiye the, na zyada na kam."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              123,
+              124
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 2,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 10,
+          "say": {
+            "en": "10 reminders should have gone out by now, no more and no fewer.",
+            "hg": "Ab tak 10 reminders jaane chahiye the, na zyada na kam."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-every-six-seconds",
+      "hidden": false,
+      "title": {
+        "en": "Two are back after 12 seconds",
+        "hg": "12 seconds baad do wapas"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133,
+              134
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 10,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              135,
+              136,
+              137
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "6"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              138,
+              139,
+              140,
+              141,
+              142,
+              143
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "24"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 6
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              144,
+              145,
+              146
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 3,
+            "left": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-big-for-the-bucket",
+      "hidden": false,
+      "title": {
+        "en": "Eleven can never pass: 400",
+        "hg": "Gyaarah kabhi nahi nikal sakte: 400"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              147,
+              148,
+              149,
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "Waiting does not help a batch of 11, so 429 would be a false promise.",
+            "hg": "11 ke batch ko rukne se kuch nahi milega, isliye 429 jhootha vaada hoga."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 0,
+          "say": {
+            "en": "0 reminders should have gone out by now, no more and no fewer.",
+            "hg": "Ab tak 0 reminders jaane chahiye the, na zyada na kam."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              158,
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 10,
+            "left": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-steps-add-up",
+      "hidden": true,
+      "title": {
+        "en": "3 seconds and 3 seconds make one reminder",
+        "hg": "3 seconds aur 3 seconds milkar ek reminder"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              168,
+              169,
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 10,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              178
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "3"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              179
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 1,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 9
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              180,
+              181,
+              182,
+              183
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "15"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 1.5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              184,
+              185
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "2"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 1.5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              186,
+              187
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 2,
+            "left": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-a-long-rest",
+      "hidden": true,
+      "title": {
+        "en": "After a quiet hour the bucket holds 10, not 600",
+        "hg": "Ek shaant ghante baad balti me 10 hain, 600 nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              188,
+              189,
+              190
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 3,
+            "left": 7
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3600
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              191,
+              192,
+              193,
+              194,
+              195,
+              196,
+              197,
+              198,
+              199
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 9,
+            "left": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              200,
+              201
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "6"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3600
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 10,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 64
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              301,
+              302,
+              303,
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              311
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "3",
+          "say": {
+            "en": "A full bucket gains nothing: the seconds that passed while it was full must not count for the next reminder.",
+            "hg": "Bhare bucket me kuch nahi judta: jo seconds bhare rehte hue guzre, wo agle reminder me nahi gine jaane chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-batches-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two batches at one moment, and the other branch",
+        "hg": "Ek hi pal me do batches, aur doosri branch"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/reminders",
+              "headers": {
+                "authorization": "Key old-market"
+              },
+              "json": {
+                "appointments": [
+                  222,
+                  223,
+                  224,
+                  225,
+                  226,
+                  227
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/reminders",
+              "headers": {
+                "authorization": "Key old-market"
+              },
+              "json": {
+                "appointments": [
+                  228,
+                  229,
+                  230,
+                  231,
+                  232,
+                  233
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key station-road"
+          },
+          "json": {
+            "appointments": [
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sent": 10,
+            "left": 0
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/reminders",
+              "headers": {
+                "authorization": "Key old-market"
+              },
+              "json": {
+                "appointments": [
+                  244,
+                  245,
+                  246
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/reminders",
+              "headers": {
+                "authorization": "Key old-market"
+              },
+              "json": {
+                "appointments": [
+                  247,
+                  248,
+                  249
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/reminders",
+              "headers": {
+                "authorization": "Key old-market"
+              },
+              "json": {
+                "appointments": [
+                  250,
+                  251,
+                  252
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders",
+          "headers": {
+            "authorization": "Key old-market"
+          },
+          "json": {
+            "appointments": [
+              253,
+              254
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "6"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-report-copies"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Balti bhar reminders",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jab koi dekh nahi raha, tab kisi ko balti bharne ki zaroorat nahi. Kisi ek pal par balti me kitna tha, ye pata ho to abhi ka hisaab lag jaata hai. Har branch ke liye kaun si do values rakhni hain?",
+        "Tab se 6 seconds ke kitne poore kadam ho gaye? Utne jodo, par 10 se upar kabhi nahi. Phir yaad rakhe hue pal ko theek utne hi kadam aage badhao, abhi tak nahi: warna bache hue seconds kho jaate hain.",
+        "Batch ke liye kuch kam pad rahe hain. Har kam wale me 6 seconds lagte hain, usme se chalte hue kadam ka beeta time ghatao. Aur SMS company ka intezaar karne se pehle balti se nikaal lo, warna do batches ek hi balti dekhte hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -12,10 +12,10 @@ The duty desk keeps the list of the meet's officials. The routes in `server.js` 
 | `GET /officials` | `?role=`, `?active=` | as for `POST` | no filter |
 
 - Only `phone` may be `null`.
-- Other fields in a body are left out, never saved.
+- Other fields in a body are dropped.
 - No body at all is a fault of the whole `body`. So is a `PATCH` with none of the four fields.
 - In `req.valid`, `id` is a number, and `active` and `preview` are true or false, not texts.
-- The routes do the rest: `404` for an official who is not there, and with `?preview=true` the answer shows the change but nothing is saved.
+- The routes do the rest: `404` for an unknown official, and `?preview=true` shows the change but saves nothing.
 
 **A fault anywhere:** `400`, nothing changes, and one answer tells **all** the wrong places in address, query and body, each once, in any order, in your own words. `PATCH /officials/abc?preview=maybe` with `{"role": "boss"}`:
 

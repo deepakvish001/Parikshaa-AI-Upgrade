@@ -1,0 +1,1377 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-page-with-a-policy",
+  "version": 1,
+  "title": "A second wall around every page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "html"
+    ],
+    "patterns": [
+      "content-security-policy",
+      "security-headers"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, files, checks and editorial; the common rules of a nonce-based Content-Security-Policy are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Common holes, and closing them",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "In Express the order counts. Which line of server.js answers first, and which one last? Your headers must be there before any of them.",
+    "Make the word in one place for each answer, and keep it where the routes can find it. Then hand it to the function that writes a page, and let only the tag that you write yourself use it.",
+    "One middleware before express.static sets everything; res.locals keeps the word, and req.path tells you whether it is the widget. Each button gets an id, and the script with the nonce listens for its click."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "CHEMIST": "https://chemist.example"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "pages.js",
+        "content": {
+          "$file": "start/pages.js"
+        }
+      },
+      {
+        "path": "nonce.js",
+        "content": {
+          "$file": "start/nonce.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clinic.js",
+        "content": {
+          "$file": "start/clinic.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "visits.json",
+        "content": {
+          "$file": "start/visits.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/clinic.css",
+        "content": {
+          "$file": "start/public/clinic.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "pages.js",
+      "content": {
+        "$file": "reference/pages.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "unsafe-inline",
+      "why": "Allows all inline code, so the old onclick works, and a foreign script too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/unsafe-inline/server.js"
+          }
+        },
+        {
+          "path": "pages.js",
+          "content": {
+            "$file": "wrong/unsafe-inline/pages.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-nonce-at-start",
+      "why": "Makes the nonce once when the server starts.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-nonce-at-start/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stamped-on-everything",
+      "why": "Puts the nonce into every script tag of the finished page, also into the one in the advice.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/stamped-on-everything/server.js"
+          }
+        },
+        {
+          "path": "pages.js",
+          "content": {
+            "$file": "wrong/stamped-on-everything/pages.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-the-files",
+      "why": "Sets the headers after express.static, so clinic.css leaves without them.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/after-the-files/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "by-whole-url",
+      "why": "Compares the whole req.url with /widget, so /widget?day=… is refused to the chemist.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/by-whole-url/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-first-page",
+      "hidden": false,
+      "title": {
+        "en": "The first page and its rules",
+        "hg": "Pehla page aur uske niyam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        },
+        {
+          "expect": "body",
+          "has": "Monday to Saturday"
+        },
+        {
+          "expect": "body",
+          "has": "Print</button>"
+        },
+        {
+          "expect": "body",
+          "lacks": "onclick=",
+          "say": {
+            "en": "The policy stops onclick=\"…\", so this button is dead.",
+            "hg": "Policy onclick=\"…\" ko rok deti hai, isliye ye button bekaar hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "addEventListener",
+          "say": {
+            "en": "The button needs its work back: from the page's script, with addEventListener.",
+            "hg": "Button ko uska kaam wapas chahiye: page ki script se, addEventListener ke saath."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "<script>",
+          "say": {
+            "en": "A script of ours has no nonce, so the browser will not run it.",
+            "hg": "Hamari ek script me nonce nahi hai, isliye browser use nahi chalayega."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-word",
+      "hidden": false,
+      "title": {
+        "en": "A new word for each answer",
+        "hg": "Har jawab me naya word"
+      },
+      "files": {
+        "nonce.js": "// This check knows the words before: word-1, word-2, …\nlet n = 0;\nexport const newNonce = () => `word-${++n}`;\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-word-1'",
+          "say": {
+            "en": "This is answer number 1, and newNonce() should be called once for each answer. In the header we expect 'nonce-word-1'.",
+            "hg": "Ye jawab number 1 hai, aur newNonce() har jawab me ek baar chalna chahiye. Header me 'nonce-word-1' hona chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "nonce=\"word-1\"",
+          "say": {
+            "en": "The script tag should bring the same word as the header.",
+            "hg": "Script tag me wahi word hona chahiye jo header me hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visit?ticket=visit-of-asha"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-word-2'",
+          "say": {
+            "en": "This is answer number 2, and newNonce() should be called once for each answer. In the header we expect 'nonce-word-2'.",
+            "hg": "Ye jawab number 2 hai, aur newNonce() har jawab me ek baar chalna chahiye. Header me 'nonce-word-2' hona chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "nonce=\"word-2\"",
+          "say": {
+            "en": "The script tag should bring the same word as the header.",
+            "hg": "Script tag me wahi word hona chahiye jo header me hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<b>two weeks</b>"
+        },
+        {
+          "expect": "body",
+          "has": "Bigger letters</button>"
+        },
+        {
+          "expect": "body",
+          "lacks": "onclick=",
+          "say": {
+            "en": "The policy stops onclick=\"…\", so this button is dead.",
+            "hg": "Policy onclick=\"…\" ko rok deti hai, isliye ye button bekaar hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "addEventListener",
+          "say": {
+            "en": "The button needs its work back: from the page's script, with addEventListener.",
+            "hg": "Button ko uska kaam wapas chahiye: page ki script se, addEventListener ke saath."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "<script>",
+          "say": {
+            "en": "A script of ours has no nonce, so the browser will not run it.",
+            "hg": "Hamari ek script me nonce nahi hai, isliye browser use nahi chalayega."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-word-3'",
+          "say": {
+            "en": "This is answer number 3, and newNonce() should be called once for each answer. In the header we expect 'nonce-word-3'.",
+            "hg": "Ye jawab number 3 hai, aur newNonce() har jawab me ek baar chalna chahiye. Header me 'nonce-word-3' hona chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "nonce=\"word-3\"",
+          "say": {
+            "en": "The script tag should bring the same word as the header.",
+            "hg": "Script tag me wahi word hona chahiye jo header me hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-chemist-may",
+      "hidden": false,
+      "title": {
+        "en": "The chemist may show the widget",
+        "hg": "Chemist widget dikha sakta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/widget"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors https://chemist.example",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors https://chemist.example.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors https://chemist.example"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "absent": true,
+          "say": {
+            "en": "The chemist may frame /widget. An old browser that reads X-Frame-Options would refuse him.",
+            "hg": "Chemist /widget ko frame kar sakta hai. X-Frame-Options padhne wala purana browser use mana kar deta."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<li>11:40</li>"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        }
+      ]
+    },
+    {
+      "id": "answers-that-fail",
+      "hidden": false,
+      "title": {
+        "en": "404 and 500 have the rules too",
+        "hg": "404 aur 500 me bhi niyam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/no-such-page"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        },
+        {
+          "expect": "body",
+          "has": "There is no such page"
+        },
+        {
+          "do": "request",
+          "path": "/visit?ticket=visit-of-nobody"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        },
+        {
+          "expect": "body",
+          "has": "We do not know this ticket"
+        },
+        {
+          "do": "request",
+          "path": "/visit?ticket=visit-of-1999"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        },
+        {
+          "expect": "body",
+          "has": "Something went wrong"
+        },
+        {
+          "expect": "body",
+          "lacks": "archive"
+        }
+      ]
+    },
+    {
+      "id": "script-in-the-advice",
+      "hidden": true,
+      "title": {
+        "en": "The script in the advice",
+        "hg": "Salah ke andar ki script"
+      },
+      "files": {
+        "nonce.js": "// This check knows the words before: word-1, word-2, …\nlet n = 0;\nexport const newNonce = () => `word-${++n}`;\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visit?ticket=visit-of-ravi"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-word-1'",
+          "say": {
+            "en": "This is answer number 1, and newNonce() should be called once for each answer. In the header we expect 'nonce-word-1'.",
+            "hg": "Ye jawab number 1 hai, aur newNonce() har jawab me ek baar chalna chahiye. Header me 'nonce-word-1' hona chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "nonce=\"word-1\"",
+          "say": {
+            "en": "The script tag should bring the same word as the header.",
+            "hg": "Script tag me wahi word hona chahiye jo header me hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<p>Drink more water.</p><script>document.title = \"Not ours\";</script>",
+          "say": {
+            "en": "The advice must stand on the page unchanged, and its script must not get our word.",
+            "hg": "Salah page par bina badle honi chahiye, aur uski script ko hamara word nahi milna chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "onclick=",
+          "say": {
+            "en": "The policy stops onclick=\"…\", so this button is dead.",
+            "hg": "Policy onclick=\"…\" ko rok deti hai, isliye ye button bekaar hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "addEventListener",
+          "say": {
+            "en": "The button needs its work back: from the page's script, with addEventListener.",
+            "hg": "Button ko uska kaam wapas chahiye: page ki script se, addEventListener ke saath."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-advice",
+      "hidden": true,
+      "title": {
+        "en": "Another advice with two scripts",
+        "hg": "Doosri salah, do scripts ke saath"
+      },
+      "files": {
+        "visits.json": "{\"visit-of-imran\": {\"patient\": \"Imran\", \"advice\": \"<h2>Eyes</h2><script >document.title = 1;</script><script>document.title = 2;</script><p>Drops at 9.</p>\"}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visit?ticket=visit-of-imran"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        },
+        {
+          "expect": "body",
+          "has": "<h2>Eyes</h2><script >document.title = 1;</script><script>document.title = 2;</script><p>Drops at 9.</p>",
+          "say": {
+            "en": "The advice must stand on the page unchanged, and its script must not get our word.",
+            "hg": "Salah page par bina badle honi chahiye, aur uski script ko hamara word nahi milna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/",
+          "save": {
+            "first": "header:content-security-policy"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "{{first}}",
+          "say": {
+            "en": "Two answers had the same nonce.",
+            "hg": "Do jawabon me ek hi nonce tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-style-file",
+      "hidden": true,
+      "title": {
+        "en": "The style file",
+        "hg": "Style file"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/clinic.css"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/css"
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        },
+        {
+          "expect": "body",
+          "has": "main.big"
+        }
+      ]
+    },
+    {
+      "id": "only-the-widget",
+      "hidden": true,
+      "title": {
+        "en": "Only the widget, for another chemist",
+        "hg": "Sirf widget, doosre chemist ke liye"
+      },
+      "env": {
+        "CHEMIST": "https://dawai-ghar.example"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/widget?day=2027-01-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "default-src 'self'",
+          "say": {
+            "en": "The policy should hold the rule default-src 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: default-src 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "script-src 'nonce-",
+          "say": {
+            "en": "The policy should hold the rule script-src 'nonce-.",
+            "hg": "Policy me ye niyam hona chahiye: script-src 'nonce-"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "object-src 'none'",
+          "say": {
+            "en": "The policy should hold the rule object-src 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: object-src 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "base-uri 'none'",
+          "say": {
+            "en": "The policy should hold the rule base-uri 'none'.",
+            "hg": "Policy me ye niyam hona chahiye: base-uri 'none'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "form-action 'self'",
+          "say": {
+            "en": "The policy should hold the rule form-action 'self'.",
+            "hg": "Policy me ye niyam hona chahiye: form-action 'self'"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors https://dawai-ghar.example",
+          "say": {
+            "en": "The policy should hold the rule frame-ancestors https://dawai-ghar.example.",
+            "hg": "Policy me ye niyam hona chahiye: frame-ancestors https://dawai-ghar.example"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "lacks": "unsafe-",
+          "say": {
+            "en": "With 'unsafe-inline' every script runs again, a foreign one too.",
+            "hg": "'unsafe-inline' se har script phir chal jaati hai, paraayi bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "expect": "header",
+          "name": "referrer-policy",
+          "is": "same-origin"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "absent": true,
+          "say": {
+            "en": "The chemist may frame /widget. An old browser that reads X-Frame-Options would refuse him.",
+            "hg": "Chemist /widget ko frame kar sakta hai. X-Frame-Options padhne wala purana browser use mana kar deta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/widgets"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        },
+        {
+          "do": "request",
+          "path": "/visit?ticket=/widget"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        },
+        {
+          "do": "request",
+          "path": "/visit?ticket=visit-of-asha"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-security-policy",
+          "has": "frame-ancestors 'none'"
+        },
+        {
+          "expect": "header",
+          "name": "x-frame-options",
+          "is": "DENY"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-feedback-wall",
+    "web-clinic-post-from-elsewhere"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har page ke aas-paas doosri deewar",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Express me order maayne rakhta hai. server.js ki kaunsi line sabse pehle jawab deti hai, aur kaunsi sabse baad me? Tumhare headers un sabse pehle lage hone chahiye.",
+        "Word har jawab ke liye ek hi jagah banao, aur wahan rakho jahan routes use paa sakein. Phir use page likhne wale function ko do, aur sirf wahi tag use kare jo tum khud likhte ho.",
+        "express.static se pehle ek middleware sab kuch lagata hai; res.locals word rakhta hai, aur req.path batata hai ki ye widget hai ya nahi. Har button ko id milta hai, aur nonce wali script uske click ko sunti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
