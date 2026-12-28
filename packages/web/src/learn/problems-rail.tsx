@@ -33,6 +33,7 @@ export const PR = {
   failed: "Your progress could not load; the list is all here.",
   retry: "Try again",
   first: "Solve your first problem to start.",
+  none: "No code problems here yet.",
   signedOut: "You are not signed in, so the list shows without what you solved.",
   signIn: "Sign in",
   lately: "Solved lately",
@@ -184,7 +185,7 @@ function Solved({ levels, subject }: { readonly levels: LevelNames; readonly sub
     );
   }
   const own = progress.data.bySubject?.[subject];
-  if (own === undefined || own.available.total === 0) return null;
+  if (own === undefined || own.available.total === 0) return <p className="vk-bb lp-quiet">{PR.none}</p>;
   const { solved, available } = own;
   const by = (l: "easy" | "medium" | "hard") => ({ solved: solved[l], of: available[l] });
   return (

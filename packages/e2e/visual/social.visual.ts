@@ -9,7 +9,7 @@ import { expectWhole, expectWindow } from "./whole.js";
  * at 1440 and 390 px in both themes, on a site of this file's own.
  */
 
-const dates = (page: Page) => [page.locator(".ln-dated"), page.locator("time")];
+const dates = (page: Page) => [page.locator(".ln-dated"), page.locator("time"), page.locator(".lb-foot > span")];
 
 let s: Omit<Seeded, "another">;
 test.beforeAll(async ({ request }, info) => {

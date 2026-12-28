@@ -95,7 +95,8 @@ async function onFixedDay(page: Page, site: string) {
     await route.fulfill({ response, json: moved });
   });
 }
-const masks = (page: Page) => [page.locator(DATED)];
+/** Every date, and what stands by the weekday or the date: Today's week, with its day marked, and the days under Revision's bars. */
+const masks = (page: Page) => [page.locator(DATED), page.locator(".td-week"), page.locator(".lr-bars > span > span")];
 /** A set of questions runs on the page's own clock: how long it took so far is never the same twice. */
 const timed = (page: Page) => [page.getByRole("timer"), page.locator(".qz-sum p")];
 
