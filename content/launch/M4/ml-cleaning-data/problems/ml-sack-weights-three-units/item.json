@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sack-weights-three-units",
+  "version": 1,
+  "title": "Sacks weighed in three units",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "units",
+      "cleaning"
+    ],
+    "patterns": [
+      "unit-conversion",
+      "lookup-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of bringing mixed units to one unit, with a rule for rows without a unit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Cleaning data",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has six lines: `n`, `u` and `m` (entries, units, items); the `u` values of `factor`; the `m` values of `usual`; the `n` weights; the `n` units; the `n` items.",
+  "output_format": "For every case two lines: the `n` weights in kilograms with 6 decimals; then the `n` units that were used. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ u ≤ 6`\n- `1 ≤ m ≤ 50`\n- `0.001 ≤ factor, usual ≤ 1000, at most 3 decimals`\n- `0.001 ≤ weight ≤ 100000, at most 3 decimals`\n- `-1 ≤ unit < u, 0 ≤ item < m`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "factor",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "usual",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": 0,
+      "max": 100000,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "unit",
+      "type": "int",
+      "min": -1,
+      "max": 5
+    },
+    {
+      "name": "item",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one entry, one unit and one item.",
+    "ties": "Units whose `far` is at most 1 + 0.000000001 times the smallest tie; the smallest unit number wins.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minus-one-reads-the-last-unit.py"
+      },
+      "expect": "WA",
+      "why": "Uses -1 as a place in the table, and NumPy quietly gives the last unit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-by-difference.py"
+      },
+      "expect": "WA",
+      "why": "Measures the distance by subtracting kilograms, so a much too small weight looks nearer than one that is a little too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-unit-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest unit number when several units are equally far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-item-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Compares every sack with the usual weight of the first item and not of its own."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 3 2\n1.000 0.001 40.000\n50.000 1.000\n2.000 500.000 48.000 1.500\n2 -1 -1 -1\n0 1 0 0\n1 2 1\n1.000 0.001\n2.000\n700.000\n-1\n0\n",
+          "expected": "80.000000 0.500000 48.000000 60.000000\n2 1 0 2\n0.700000\n1\n",
+          "explanation": "Entry 1 is 2 maunds, 80 kg. Entry 2 has no unit and the item is usually 1 kg: 500 g is 0.5 kg, only 2 times away. Then 48 fits as kilograms, and 1.5 fits as maunds: 60 kg is 1.2 times 50 kg. In case 2, 700 g is nearer to 2 kg than 700 kg is."
+        },
+        {
+          "input": "1\n3 2 1\n1.000 100.000\n10.000\n1.000 0.500 0.500\n-1 -1 0\n0 0 0\n",
+          "expected": "1.000000 50.000000 0.500000\n0 1 0\n",
+          "explanation": "The number 1 is 1 kg or 100 kg, both 10 times away from 10 kg: a tie, so unit 0. The number 0.5 is 0.5 kg (20 times away) or 50 kg (5 times), so unit 1. The last entry has its unit written, so nothing is guessed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.500\n7.000\n3.000\n-1\n0\n",
+          "note": "one unit, not written"
+        },
+        {
+          "input": "1\n1 1 1\n40.000\n7.000\n0.250\n0\n0\n",
+          "note": "one unit, written"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n1000.000 0.001\n1000.000 0.001\n100000.000 100000.000 0.001 0.001\n0 -1 -1 1\n0 0 1 1\n",
+          "note": "the largest and smallest numbers"
+        },
+        {
+          "input": "1\n2 6 1\n2.000 2.000 2.000 2.000 2.000 2.000\n9.000\n4.500 1.000\n-1 5\n0 0\n",
+          "note": "six units with the same factor"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 1\n1.000 0.001 40.000\n50.000\n50.000 50.000 50.000 1.000\n0 1 2 2\n0 0 0 0\n",
+          "note": "every unit is written, also a silly one"
+        },
+        {
+          "input": "1\n3 3 1\n1.000 0.001 40.000\n50.000\n3.000 2.000 4.000\n-1 -1 -1\n0 0 0\n",
+          "note": "a little too heavy beats much too light"
+        },
+        {
+          "input": "1\n4 3 2\n1.000 0.001 40.000\n0.250 60.000\n250.000 250.000 1.200 0.200\n-1 -1 -1 -1\n0 1 1 0\n",
+          "note": "the same number for two items gives two units"
+        },
+        {
+          "input": "2\n2 2 1\n100.000 1.000\n30.000\n3.000 0.300\n-1 -1\n0 0\n2 3 1\n0.010 100.000 1.000\n7.000\n0.700 7.000\n-1 -1\n0 0\n",
+          "note": "ties in both orders of the table"
+        },
+        {
+          "input": "1\n3 3 3\n0.001 1.000 40.000\n5.000 20.000 1.000\n5.000 21.000 0.900\n-1 -1 -1\n0 1 2\n",
+          "note": "all units missing, the best one in the middle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "three"
+        ],
+        [
+          12,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "tie"
+        ],
+        [
+          14,
+          30,
+          10,
+          "blank"
+        ],
+        [
+          15,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          8,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          330,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          330,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `factor[unit]` give at a place where the unit is `-1`? No error comes, so look closely.",
+    "For the entries without a unit, make a small table: one row for each entry, one column for each unit, the weight in kilograms inside.",
+    "Turn that table into the `far` values, find the smallest in each row, mark the places that tie with it, and take the first marked place. Put these units in the empty places, then multiply everything once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · u)",
+      "space": "O(n)",
+      "summary": "Go through the entries one by one; where the unit is missing, try each unit, note how far its weight is, and take the first one that ties with the best."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · u)",
+      "space": "O(n · u)",
+      "summary": "Build a table of entries by units with the far values, take in each row the first unit that ties with the smallest, and multiply by the factor of the unit used."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One number read as kilograms, grams and maunds, each reading a dot on a scale where every step is ten times more. The usual 50 kg is a line; the slider changes the number and the nearest dot wins.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"weight","kind":"slider","label":{"en":"Number in the register","hi-Latn":"Register ka number"},"values":["0.9","3","45","700","3e+04"],"start":1}],"marks":[{"type":"segments","pairs":[[1.699,0.3,1.699,3.7]],"tone":"second","dashed":true},{"type":"words","at":[1.699,3.95],"text":{"en":"usual 50 kg","hi-Latn":"aam 50 kg"},"tone":"second"},{"type":"words","at":[-3,0.05],"text":{"en":"1 g"},"tone":"mute"},{"type":"words","at":[0,0.05],"text":{"en":"1 kg"},"tone":"mute"},{"type":"words","at":[3,0.05],"text":{"en":"1000 kg"},"tone":"mute"},{"type":"words","at":[6,0.05],"text":{"en":"10^6 kg"},"tone":"mute"},{"type":"segments","pairs":[[-3,0.22,-3,0.34],[0,0.22,0,0.34],[3,0.22,3,0.34],[6,0.22,6,0.34]],"tone":"mute"},{"type":"words","at":[-4.6,3],"text":{"en":"kg"},"tone":"mute"},{"type":"words","at":[-4.6,2],"text":{"en":"gram"},"tone":"mute"},{"type":"words","at":[-4.6,1],"text":{"en":"maund"},"tone":"mute"},{"type":"segments","pairs":[[-0.04576,3,1.699,3]],"tone":"main"},{"type":"dots","points":[[-0.04576,3]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.04576,3,1.699,3]],"tone":"mute"},{"type":"dots","points":[[-0.04576,3]],"tone":"mute","big":true},{"type":"segments","pairs":[[-3.046,2,1.699,2]],"tone":"main"},{"type":"dots","points":[[-3.046,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-3.046,2,1.699,2]],"tone":"mute"},{"type":"dots","points":[[-3.046,2]],"tone":"mute","big":true},{"type":"segments","pairs":[[1.556,1,1.699,1]],"tone":"main"},{"type":"dots","points":[[1.556,1]],"tone":"main","big":true},{"type":"segments","pairs":[[1.556,1,1.699,1]],"tone":"good"},{"type":"dots","points":[[1.556,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.4771,3,1.699,3]],"tone":"main"},{"type":"dots","points":[[0.4771,3]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4771,3,1.699,3]],"tone":"mute"},{"type":"dots","points":[[0.4771,3]],"tone":"mute","big":true},{"type":"segments","pairs":[[-2.523,2,1.699,2]],"tone":"main"},{"type":"dots","points":[[-2.523,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.523,2,1.699,2]],"tone":"mute"},{"type":"dots","points":[[-2.523,2]],"tone":"mute","big":true},{"type":"segments","pairs":[[2.079,1,1.699,1]],"tone":"main"},{"type":"dots","points":[[2.079,1]],"tone":"main","big":true},{"type":"segments","pairs":[[2.079,1,1.699,1]],"tone":"good"},{"type":"dots","points":[[2.079,1]],"tone":"good","big":true},{"type":"segments","pairs":[[1.653,3,1.699,3]],"tone":"main"},{"type":"dots","points":[[1.653,3]],"tone":"main","big":true},{"type":"segments","pairs":[[1.653,3,1.699,3]],"tone":"mute"},{"type":"dots","points":[[1.653,3]],"tone":"mute","big":true},{"type":"segments","pairs":[[-1.347,2,1.699,2]],"tone":"main"},{"type":"dots","points":[[-1.347,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.347,2,1.699,2]],"tone":"mute"},{"type":"dots","points":[[-1.347,2]],"tone":"mute","big":true},{"type":"segments","pairs":[[3.255,1,1.699,1]],"tone":"main"},{"type":"dots","points":[[3.255,1]],"tone":"main","big":true},{"type":"segments","pairs":[[1.653,3,1.699,3]],"tone":"good"},{"type":"dots","points":[[1.653,3]],"tone":"good","big":true},{"type":"segments","pairs":[[3.255,1,1.699,1]],"tone":"mute"},{"type":"dots","points":[[3.255,1]],"tone":"mute","big":true},{"type":"segments","pairs":[[2.845,3,1.699,3]],"tone":"main"},{"type":"dots","points":[[2.845,3]],"tone":"main","big":true},{"type":"segments","pairs":[[2.845,3,1.699,3]],"tone":"mute"},{"type":"dots","points":[[2.845,3]],"tone":"mute","big":true},{"type":"segments","pairs":[[-0.1549,2,1.699,2]],"tone":"main"},{"type":"dots","points":[[-0.1549,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.1549,2,1.699,2]],"tone":"mute"},{"type":"dots","points":[[-0.1549,2]],"tone":"mute","big":true},{"type":"segments","pairs":[[4.447,1,1.699,1]],"tone":"main"},{"type":"dots","points":[[4.447,1]],"tone":"main","big":true},{"type":"segments","pairs":[[2.845,3,1.699,3]],"tone":"good"},{"type":"dots","points":[[2.845,3]],"tone":"good","big":true},{"type":"segments","pairs":[[4.447,1,1.699,1]],"tone":"mute"},{"type":"dots","points":[[4.447,1]],"tone":"mute","big":true},{"type":"segments","pairs":[[4.477,3,1.699,3]],"tone":"main"},{"type":"dots","points":[[4.477,3]],"tone":"main","big":true},{"type":"segments","pairs":[[4.477,3,1.699,3]],"tone":"mute"},{"type":"dots","points":[[4.477,3]],"tone":"mute","big":true},{"type":"segments","pairs":[[1.477,2,1.699,2]],"tone":"main"},{"type":"dots","points":[[1.477,2]],"tone":"main","big":true},{"type":"segments","pairs":[[1.477,2,1.699,2]],"tone":"mute"},{"type":"dots","points":[[1.477,2]],"tone":"mute","big":true},{"type":"segments","pairs":[[6.079,1,1.699,1]],"tone":"main"},{"type":"dots","points":[[6.079,1]],"tone":"main","big":true},{"type":"segments","pairs":[[1.477,2,1.699,2]],"tone":"good"},{"type":"dots","points":[[1.477,2]],"tone":"good","big":true},{"type":"segments","pairs":[[6.079,1,1.699,1]],"tone":"mute"},{"type":"dots","points":[[6.079,1]],"tone":"mute","big":true}],"scenes":[{"frames":[{"caption":{"en":"Read 0.9 as kg: 0.9 kg. That is 55.6 times under the usual 50 kg.","hi-Latn":"0.9 ko kg maano: 0.9 kg. Ye aam 50 kg se 55.6 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11],"xLabel":"each step is ten times more","title":{"en":"The number 0.9 in three units","hi-Latn":"Number 0.9 teen units mein"}}],"readouts":[{"label":"Weight","value":"0.9 kg","tone":"main"},{"label":"Far","value":"55.6","tone":"main"}]},{"caption":{"en":"Read 0.9 as gram: 0.0009 kg. That is 55,556 times under the usual 50 kg.","hi-Latn":"0.9 ko gram maano: 0.0009 kg. Ye aam 50 kg se 55,556 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,12,13,14,15],"xLabel":"each step is ten times more","title":{"en":"The number 0.9 in three units","hi-Latn":"Number 0.9 teen units mein"}}],"readouts":[{"label":"Weight","value":"0.0009 kg","tone":"main"},{"label":"Far","value":"55,556","tone":"main"}]},{"caption":{"en":"Read 0.9 as maund: 36 kg. That is 1.39 times under the usual 50 kg.","hi-Latn":"0.9 ko maund maano: 36 kg. Ye aam 50 kg se 1.39 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,12,13,16,17,18,19],"xLabel":"each step is ten times more","title":{"en":"The number 0.9 in three units","hi-Latn":"Number 0.9 teen units mein"}}],"readouts":[{"label":"Weight","value":"36 kg","tone":"main"},{"label":"Far","value":"1.39","tone":"main"}]},{"caption":{"en":"The shortest way to the line is maund: only 1.39 times away. So 0.9 was maund, or 36 kg.","hi-Latn":"Line tak sabse chhota raasta maund ka hai: sirf 1.39 guna door. Yaani 0.9 maund tha, matlab 36 kg."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,12,13,16,17,20,21],"xLabel":"each step is ten times more","title":{"en":"The number 0.9 in three units","hi-Latn":"Number 0.9 teen units mein"}}],"readouts":[{"label":"Unit","value":"maund","tone":"good"},{"label":"Weight","value":"36 kg","tone":"good"}]}]},{"frames":[{"caption":{"en":"Read 3 as kg: 3 kg. That is 16.7 times under the usual 50 kg.","hi-Latn":"3 ko kg maano: 3 kg. Ye aam 50 kg se 16.7 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,22,23],"xLabel":"each step is ten times more","title":{"en":"The number 3 in three units","hi-Latn":"Number 3 teen units mein"}}],"readouts":[{"label":"Weight","value":"3 kg","tone":"main"},{"label":"Far","value":"16.7","tone":"main"}]},{"caption":{"en":"Read 3 as gram: 0.003 kg. That is 16,667 times under the usual 50 kg.","hi-Latn":"3 ko gram maano: 0.003 kg. Ye aam 50 kg se 16,667 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,24,25,26,27],"xLabel":"each step is ten times more","title":{"en":"The number 3 in three units","hi-Latn":"Number 3 teen units mein"}}],"readouts":[{"label":"Weight","value":"0.003 kg","tone":"main"},{"label":"Far","value":"16,667","tone":"main"}]},{"caption":{"en":"Read 3 as maund: 120 kg. That is 2.4 times over the usual 50 kg.","hi-Latn":"3 ko maund maano: 120 kg. Ye aam 50 kg se 2.4 guna zyada hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,24,25,28,29,30,31],"xLabel":"each step is ten times more","title":{"en":"The number 3 in three units","hi-Latn":"Number 3 teen units mein"}}],"readouts":[{"label":"Weight","value":"120 kg","tone":"main"},{"label":"Far","value":"2.4","tone":"main"}]},{"caption":{"en":"The shortest way to the line is maund: only 2.4 times away. So 3 was maund, or 120 kg.","hi-Latn":"Line tak sabse chhota raasta maund ka hai: sirf 2.4 guna door. Yaani 3 maund tha, matlab 120 kg."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,24,25,28,29,32,33],"xLabel":"each step is ten times more","title":{"en":"The number 3 in three units","hi-Latn":"Number 3 teen units mein"}}],"readouts":[{"label":"Unit","value":"maund","tone":"good"},{"label":"Weight","value":"120 kg","tone":"good"}]}]},{"frames":[{"caption":{"en":"Read 45 as kg: 45 kg. That is 1.11 times under the usual 50 kg.","hi-Latn":"45 ko kg maano: 45 kg. Ye aam 50 kg se 1.11 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,34,35],"xLabel":"each step is ten times more","title":{"en":"The number 45 in three units","hi-Latn":"Number 45 teen units mein"}}],"readouts":[{"label":"Weight","value":"45 kg","tone":"main"},{"label":"Far","value":"1.11","tone":"main"}]},{"caption":{"en":"Read 45 as gram: 0.045 kg. That is 1,111 times under the usual 50 kg.","hi-Latn":"45 ko gram maano: 0.045 kg. Ye aam 50 kg se 1,111 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,36,37,38,39],"xLabel":"each step is ten times more","title":{"en":"The number 45 in three units","hi-Latn":"Number 45 teen units mein"}}],"readouts":[{"label":"Weight","value":"0.045 kg","tone":"main"},{"label":"Far","value":"1,111","tone":"main"}]},{"caption":{"en":"Read 45 as maund: 1,800 kg. That is 36 times over the usual 50 kg.","hi-Latn":"45 ko maund maano: 1,800 kg. Ye aam 50 kg se 36 guna zyada hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,36,37,40,41,42,43],"xLabel":"each step is ten times more","title":{"en":"The number 45 in three units","hi-Latn":"Number 45 teen units mein"}}],"readouts":[{"label":"Weight","value":"1,800 kg","tone":"main"},{"label":"Far","value":"36","tone":"main"}]},{"caption":{"en":"The shortest way to the line is kg: only 1.11 times away. So 45 was kg, or 45 kg.","hi-Latn":"Line tak sabse chhota raasta kg ka hai: sirf 1.11 guna door. Yaani 45 kg tha, matlab 45 kg."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,44,45,40,41,46,47],"xLabel":"each step is ten times more","title":{"en":"The number 45 in three units","hi-Latn":"Number 45 teen units mein"}}],"readouts":[{"label":"Unit","value":"kg","tone":"good"},{"label":"Weight","value":"45 kg","tone":"good"}]}]},{"frames":[{"caption":{"en":"Read 700 as kg: 700 kg. That is 14 times over the usual 50 kg.","hi-Latn":"700 ko kg maano: 700 kg. Ye aam 50 kg se 14 guna zyada hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,48,49],"xLabel":"each step is ten times more","title":{"en":"The number 700 in three units","hi-Latn":"Number 700 teen units mein"}}],"readouts":[{"label":"Weight","value":"700 kg","tone":"main"},{"label":"Far","value":"14","tone":"main"}]},{"caption":{"en":"Read 700 as gram: 0.7 kg. That is 71.4 times under the usual 50 kg.","hi-Latn":"700 ko gram maano: 0.7 kg. Ye aam 50 kg se 71.4 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,50,51,52,53],"xLabel":"each step is ten times more","title":{"en":"The number 700 in three units","hi-Latn":"Number 700 teen units mein"}}],"readouts":[{"label":"Weight","value":"0.7 kg","tone":"main"},{"label":"Far","value":"71.4","tone":"main"}]},{"caption":{"en":"Read 700 as maund: 28,000 kg. That is 560 times over the usual 50 kg.","hi-Latn":"700 ko maund maano: 28,000 kg. Ye aam 50 kg se 560 guna zyada hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,50,51,54,55,56,57],"xLabel":"each step is ten times more","title":{"en":"The number 700 in three units","hi-Latn":"Number 700 teen units mein"}}],"readouts":[{"label":"Weight","value":"28,000 kg","tone":"main"},{"label":"Far","value":"560","tone":"main"}]},{"caption":{"en":"The shortest way to the line is kg: only 14 times away. So 700 was kg, or 700 kg.","hi-Latn":"Line tak sabse chhota raasta kg ka hai: sirf 14 guna door. Yaani 700 kg tha, matlab 700 kg."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,58,59,54,55,60,61],"xLabel":"each step is ten times more","title":{"en":"The number 700 in three units","hi-Latn":"Number 700 teen units mein"}}],"readouts":[{"label":"Unit","value":"kg","tone":"good"},{"label":"Weight","value":"700 kg","tone":"good"}]}]},{"frames":[{"caption":{"en":"Read 30000 as kg: 30,000 kg. That is 600 times over the usual 50 kg.","hi-Latn":"30000 ko kg maano: 30,000 kg. Ye aam 50 kg se 600 guna zyada hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,62,63],"xLabel":"each step is ten times more","title":{"en":"The number 30000 in three units","hi-Latn":"Number 30000 teen units mein"}}],"readouts":[{"label":"Weight","value":"30,000 kg","tone":"main"},{"label":"Far","value":"600","tone":"main"}]},{"caption":{"en":"Read 30000 as gram: 30 kg. That is 1.67 times under the usual 50 kg.","hi-Latn":"30000 ko gram maano: 30 kg. Ye aam 50 kg se 1.67 guna kam hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,64,65,66,67],"xLabel":"each step is ten times more","title":{"en":"The number 30000 in three units","hi-Latn":"Number 30000 teen units mein"}}],"readouts":[{"label":"Weight","value":"30 kg","tone":"main"},{"label":"Far","value":"1.67","tone":"main"}]},{"caption":{"en":"Read 30000 as maund: 1,200,000 kg. That is 24,000 times over the usual 50 kg.","hi-Latn":"30000 ko maund maano: 1,200,000 kg. Ye aam 50 kg se 24,000 guna zyada hai."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,64,65,68,69,70,71],"xLabel":"each step is ten times more","title":{"en":"The number 30000 in three units","hi-Latn":"Number 30000 teen units mein"}}],"readouts":[{"label":"Weight","value":"1,200,000 kg","tone":"main"},{"label":"Far","value":"24,000","tone":"main"}]},{"caption":{"en":"The shortest way to the line is gram: only 1.67 times away. So 30000 was gram, or 30 kg.","hi-Latn":"Line tak sabse chhota raasta gram ka hai: sirf 1.67 guna door. Yaani 30000 gram tha, matlab 30 kg."},"panels":[{"type":"plot","x":[-5.4,7],"y":[-0.2,4.3],"marks":[0,1,2,3,4,5,6,7,8,9,64,65,72,73,74,75],"xLabel":"each step is ten times more","title":{"en":"The number 30000 in three units","hi-Latn":"Number 30000 teen units mein"}}],"readouts":[{"label":"Unit","value":"gram","tone":"good"},{"label":"Weight","value":"30 kg","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A column has weights in several units, and some rows have no unit. How do you bring them all to kilograms?",
+    "back": "Keep a table of factors and pick each row's factor by its unit number. Where the unit is missing, try every unit and take the one nearest to a usual value as a ratio. Never let -1 pick from the table."
+  },
+  "related": [
+    "ml-counter-text-to-numbers",
+    "ml-price-outside-middle-half"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen units mein tule bore",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chhe lines hain: `n`, `u` aur `m` (entries, units, items); `factor` ki `u` values; `usual` ki `m` values; `n` weights; `n` units; `n` items.",
+      "output_format": "Har case ke liye do lines: `n` weights kilogram mein, 6 decimals ke saath; phir `n` units jo lage. `0.000001` tak ka farq, seedha ya ratio mein, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ u ≤ 6`\n- `1 ≤ m ≤ 50`\n- `0.001 ≤ factor, usual ≤ 1000, at most 3 decimals`\n- `0.001 ≤ weight ≤ 100000, at most 3 decimals`\n- `-1 ≤ unit < u, 0 ≤ item < m`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek entry, ek unit aur ek item hamesha hota hai.",
+        "ties": "Jin units ka `far` sabse chhote ke 1 + 0.000000001 guna tak ho wo tie mein hain; sabse chhota unit number jeetta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jahan unit `-1` hai wahan `factor[unit]` kya deta hai? Koi error nahi aata, isliye dhyaan se dekho.",
+        "Jin entries mein unit nahi hai, unke liye ek chhoti table banao: har entry ki ek row, har unit ka ek column, andar kilogram mein weight.",
+        "Us table ko `far` values mein badlo, har row ka sabse chhota nikalo, jo jagahein us se tie mein hain unhe mark karo, aur pehli mark ki hui jagah lo. In units ko khaali jagahon mein rakho, phir sab ko ek baar guna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entries ko ek ek karke dekho; jahan unit nahi hai wahan har unit aazmao, uska weight kitna door hai likho, aur sabse achhe se tie karne wala pehla unit lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Entries aur units ki table mein far values rakho, har row mein sabse chhote se tie karne wala pehla unit lo, aur lage hue unit ke factor se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Entry 1 mein 2 maund hain, 80 kg. Entry 2 mein unit nahi hai aur item aam taur par 1 kg ka hai: 500 g yaani 0.5 kg, sirf 2 guna door. Phir 48 kilogram mein theek baithta hai, aur 1.5 maund mein: 60 kg, 50 kg ka 1.2 guna hai. Case 2 mein 700 g, 2 kg ke zyada paas hai, 700 kg nahi."
+            },
+            {
+              "explanation": "Number 1 ya to 1 kg hai ya 100 kg, dono 10 kg se 10 guna door: tie, isliye unit 0. Number 0.5 ya to 0.5 kg hai (20 guna door) ya 50 kg (5 guna), isliye unit 1. Aakhri entry mein unit likha hai, isliye kuch andaaza nahi lagana."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek hi number kilogram, gram aur maund mein padha gaya, har reading ek dot hai us scale par jahan har kadam das guna hai. Aam 50 kg ek line hai; slider number badalta hai aur sabse paas wala dot jeetta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek column mein kai units ke weights hain, aur kuch rows mein unit nahi hai. Sab ko kilogram mein kaise laoge?",
+        "back": "Factors ki table rakho aur har row ka factor uske unit number se chuno. Jahan unit nahi hai, har unit aazmao aur jo ratio mein aam value ke sabse paas ho wo lo. -1 se table mein kabhi mat chuno."
+      }
+    }
+  }
+}

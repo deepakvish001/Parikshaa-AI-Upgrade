@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hostel-columns-four-repairs",
+  "version": 1,
+  "title": "One hostel table, four ways to repair it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "missing-values",
+      "cleaning"
+    ],
+    "patterns": [
+      "missing-values",
+      "column-policy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ways to treat missing values (drop, mean, median, flag), joined in one table with a fixed order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Cleaning data",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `c`; then a line with the `c` words; then `n` lines of `c` numbers, where `nan` is a gap.",
+  "output_format": "For every case: a line with the number of rows and columns of the returned array; then its rows, one a line, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `1 ≤ c ≤ 8`\n- `the sum of n · c over all cases ≤ 40000`\n- `-10000 ≤ value ≤ 10000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10000,
+      "max": 10000,
+      "note": "or nan"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no row is left, print only the line with 0 and the number of columns. A mean or median column with no present value is filled with 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-before-dropping.py"
+      },
+      "expect": "WA",
+      "why": "Works out the fill values from the full table, so students who were taken out still pull the averages."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flag-after-filling.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the gaps after they were filled, so every flag is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-upper-middle-as-median.py"
+      },
+      "expect": "WA",
+      "why": "Takes the upper of the two middle values when the count is even."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-on-any-gap.py"
+      },
+      "expect": "WA",
+      "why": "Takes out every row that has a gap anywhere, so nothing is left to fill."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 4\ndrop mean median flag\n1 10 100 nan\nnan 90 500 3\n2 nan 260 4\n3 20 nan 0\n4 30 600 nan\n2 2\ndrop flag\nnan 1\nnan 2\n",
+          "expected": "4 5\n1.000000 10.000000 100.000000 0.000000 1.000000\n2.000000 20.000000 260.000000 4.000000 0.000000\n3.000000 20.000000 260.000000 0.000000 0.000000\n4.000000 30.000000 600.000000 0.000000 1.000000\n0 3\n",
+          "explanation": "In case 1 row 2 has a gap in the `drop` column and goes. From the rest, the average of 10, 20, 30 is 20 and the median of 100, 260, 600 is 260. The new column marks rows 1 and 5; the real 0 of row 4 gets no mark. In case 2 no row is left, but there are 2 + 1 columns."
+        },
+        {
+          "input": "1\n3 2\nmedian mean\n1 nan\nnan nan\n4 nan\n",
+          "expected": "3 2\n1.000000 0.000000\n2.500000 0.000000\n4.000000 0.000000\n",
+          "explanation": "No word is `drop`, so all rows stay. The median of 1 and 4 is 2.5. The second column has no present value at all, so its gaps become 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nflag\nnan\n",
+          "note": "one cell, a gap to flag"
+        },
+        {
+          "input": "1\n1 1\ndrop\nnan\n",
+          "note": "one cell, a gap to drop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\nmean median flag\n10000.00 -10000.00 -10000.00\nnan nan nan\n-10000.00 -9999.99 10000.00\n",
+          "note": "the largest and smallest values"
+        },
+        {
+          "input": "1\n1 8\ndrop mean median flag flag median mean drop\n5 nan nan nan 7 2 3 1\n",
+          "note": "one row, eight columns"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\nmean drop median\n50 nan 8\nnan 1 nan\nnan 2 nan\n",
+          "note": "the only values of the mean column leave with their row"
+        },
+        {
+          "input": "1\n5 3\ndrop mean median\nnan 1000 1000\n1 2 10\n2 4 20\n3 nan nan\nnan 900 700\n",
+          "note": "a dropped row would move both fill values"
+        },
+        {
+          "input": "1\n3 3\nflag mean flag\nnan 1 5\n0 nan nan\n2 4 nan\n",
+          "note": "two flag columns around a mean column"
+        },
+        {
+          "input": "1\n4 3\ndrop drop flag\n1 nan 1\nnan 2 1\n3 3 nan\n4 4 0\n",
+          "note": "two drop columns, each with its own gap"
+        },
+        {
+          "input": "1\n2 4\ndrop mean median flag\n1 2 3 4\n5 6 7 8\n",
+          "note": "no gaps at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          4,
+          "holes"
+        ],
+        [
+          14,
+          30,
+          7,
+          4,
+          "nodrop"
+        ],
+        [
+          15,
+          40,
+          6,
+          4,
+          "flags"
+        ],
+        [
+          16,
+          60,
+          7,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          8,
+          "full"
+        ],
+        [
+          22,
+          1,
+          10000,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          1000,
+          8,
+          "skew"
+        ],
+        [
+          32,
+          2,
+          5000,
+          4,
+          "skew"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the four words changes the numbers that the others see? That one has to be done first, for all its columns together.",
+    "After the rows are gone, treat the columns one by one: find the gaps of the column, find its fill value, write it. For a `flag` column save the gaps before you fill them.",
+    "Look at the count of present values before you take a mean or a median: it can be 0, even when the full table had values in that column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · c · log n)",
+      "space": "O(n · c)",
+      "summary": "Work on lists: copy the rows without a gap in a drop column, then for each column collect the present values, sort them and fill the gaps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · c · log n)",
+      "space": "O(n · c)",
+      "summary": "One mask over the drop columns removes the rows; then each column gets its fill value from what is present, and the gap marks of flag columns are joined at the right end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small hostel table before and after the repair. Rows without a room leave first, then the age column and then the bill column are repaired. The choice changes the word written above the bill column.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"word","kind":"choice","label":{"en":"Word above bill","hi-Latn":"Bill ke upar shabd"},"values":["drop","mean","median","flag"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Six students, four gaps. The words are: room drop, age mean, bill drop.","hi-Latn":"Chhe students, chaar gaps. Shabd hain: room drop, age mean, bill drop."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}}],"readouts":[{"label":"Gaps","value":"4","tone":"bad"}]},{"caption":{"en":"First the needed columns. Without a needed fact, these rows leave: Bilal, Divya. Rows left: 4.","hi-Latn":"Pehle zaroori columns. Zaroori baat na hone se ye rows jaati hain: Bilal, Divya. Bachi rows: 4."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"gap",420],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],[null,"bad",null],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Chetan","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"4","tone":"second"}]},{"caption":{"en":"Age, mean of the rows left: (17 + 18) / 2 = 17.5. Bilal's 25 is no longer in the table.","hi-Latn":"Age, bachi hui rows ka mean: (17 + 18) / 2 = 17.5. Bilal ka 25 ab table mein nahi hai."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"17.5",420],[16,18,1200],[17,"17.5",360]],"tones":[[null,"second",null],[null,"good",null],[null,"second",null],[null,"good",null]],"rowNames":["Asha","Chetan","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"4","tone":"second"},{"label":"Age fill","value":"17.5","tone":"good"}]},{"caption":{"en":"Bill: Divya left with her gap in the first step, so nothing is left to fill.","hi-Latn":"Bill: Divya apne gap ke saath pehle kadam mein hi chali gayi, isliye bharne ko kuch nahi bacha."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"17.5",420],[16,18,1200],[17,"17.5",360]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Asha","Chetan","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"4","tone":"second"},{"label":"Columns","value":"3","tone":"second"}]}]},{"frames":[{"caption":{"en":"Six students, four gaps. The words are: room drop, age mean, bill mean.","hi-Latn":"Chhe students, chaar gaps. Shabd hain: room drop, age mean, bill mean."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}}],"readouts":[{"label":"Gaps","value":"4","tone":"bad"}]},{"caption":{"en":"First the needed columns. Without a needed fact, these rows leave: Bilal. Rows left: 5.","hi-Latn":"Pehle zaroori columns. Zaroori baat na hone se ye rows jaati hain: Bilal. Bachi rows: 5."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"}]},{"caption":{"en":"Age, mean of the rows left: (17 + 19 + 18) / 3 = 18. Bilal's 25 is no longer in the table.","hi-Latn":"Age, bachi hui rows ka mean: (17 + 19 + 18) / 3 = 18. Bilal ka 25 ab table mein nahi hai."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"18",420],[15,19,"gap"],[16,18,1200],[17,"18",360]],"tones":[[null,"second",null],[null,"good",null],[null,"second","bad"],[null,"second",null],[null,"good",null]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"},{"label":"Age fill","value":"18","tone":"good"}]},{"caption":{"en":"Bill, mean of 4 values: 2280 / 4 = 570. The one big bill of 1200 pulls it up.","hi-Latn":"Bill, 4 values ka mean: 2280 / 4 = 570. 1200 ka ek bada bill use upar kheenchta hai."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"18",420],[15,19,"570"],[16,18,1200],[17,"18",360]],"tones":[[null,null,null],[null,null,null],[null,null,"good"],[null,null,null],[null,null,null]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"},{"label":"Columns","value":"3","tone":"second"},{"label":"Bill fill","value":"570","tone":"good"}]}]},{"frames":[{"caption":{"en":"Six students, four gaps. The words are: room drop, age mean, bill median.","hi-Latn":"Chhe students, chaar gaps. Shabd hain: room drop, age mean, bill median."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}}],"readouts":[{"label":"Gaps","value":"4","tone":"bad"}]},{"caption":{"en":"First the needed columns. Without a needed fact, these rows leave: Bilal. Rows left: 5.","hi-Latn":"Pehle zaroori columns. Zaroori baat na hone se ye rows jaati hain: Bilal. Bachi rows: 5."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"}]},{"caption":{"en":"Age, mean of the rows left: (17 + 19 + 18) / 3 = 18. Bilal's 25 is no longer in the table.","hi-Latn":"Age, bachi hui rows ka mean: (17 + 19 + 18) / 3 = 18. Bilal ka 25 ab table mein nahi hai."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"18",420],[15,19,"gap"],[16,18,1200],[17,"18",360]],"tones":[[null,"second",null],[null,"good",null],[null,"second","bad"],[null,"second",null],[null,"good",null]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"},{"label":"Age fill","value":"18","tone":"good"}]},{"caption":{"en":"Bill, median of 300, 360, 420, 1200: halfway between 360 and 420 is 390. The bill of 1200 hardly matters.","hi-Latn":"Bill, 300, 360, 420, 1200 ka median: 360 aur 420 ke beech 390. 1200 wale bill ka khaas asar nahi."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"18",420],[15,19,"390"],[16,18,1200],[17,"18",360]],"tones":[[null,null,null],[null,null,null],[null,null,"good"],[null,null,null],[null,null,null]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"},{"label":"Columns","value":"3","tone":"second"},{"label":"Bill fill","value":"390","tone":"good"}]}]},{"frames":[{"caption":{"en":"Six students, four gaps. The words are: room drop, age mean, bill flag.","hi-Latn":"Chhe students, chaar gaps. Shabd hain: room drop, age mean, bill flag."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}}],"readouts":[{"label":"Gaps","value":"4","tone":"bad"}]},{"caption":{"en":"First the needed columns. Without a needed fact, these rows leave: Bilal. Rows left: 5.","hi-Latn":"Pehle zaroori columns. Zaroori baat na hone se ye rows jaati hain: Bilal. Bachi rows: 5."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"}]},{"caption":{"en":"Age, mean of the rows left: (17 + 19 + 18) / 3 = 18. Bilal's 25 is no longer in the table.","hi-Latn":"Age, bachi hui rows ka mean: (17 + 19 + 18) / 3 = 18. Bilal ka 25 ab table mein nahi hai."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300],[14,"18",420],[15,19,"gap"],[16,18,1200],[17,"18",360]],"tones":[[null,"second",null],[null,"good",null],[null,"second","bad"],[null,"second",null],[null,"good",null]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"},{"label":"Age fill","value":"18","tone":"good"}]},{"caption":{"en":"Bill, flag: the gap becomes 0 and a new column says 1 for Divya: this 0 is not a real bill.","hi-Latn":"Bill, flag: gap 0 ban jaata hai aur naya column Divya ke liye 1 kehta hai: ye 0 asli bill nahi hai."},"panels":[{"type":"cells","rows":[[12,17,300],["gap",25,900],[14,"gap",420],[15,19,"gap"],[16,18,1200],[17,"gap",360]],"tones":[[null,null,null],["bad",null,null],[null,"bad",null],[null,null,"bad"],[null,null,null],[null,"bad",null]],"rowNames":["Asha","Bilal","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[12,17,300,0],[14,"18",420,0],[15,19,"0",1],[16,18,1200,0],[17,"18",360,0]],"tones":[[null,null,null,"second"],[null,null,null,"second"],[null,null,"good","good"],[null,null,null,"second"],[null,null,null,"second"]],"rowNames":["Asha","Chetan","Divya","Eshan","Farah"],"colNames":["room","age","bill","no bill"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Rows","value":"5","tone":"second"},{"label":"Columns","value":"4","tone":"second"},{"label":"Bill fill","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Name four repairs for missing values in a table. Which one comes first, and why?",
+    "back": "Drop the row, fill with the mean, fill with the median, fill with 0 and add a flag column. Dropping comes first, because the mean and the median must see only the rows that stay."
+  },
+  "related": [
+    "ml-meter-gaps-filled-by-average",
+    "ml-morning-data-check-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hostel table, theek karne ke chaar tareeke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` aur `c` hain; phir ek line mein `c` shabd; phir `n` lines, har ek mein `c` numbers, jisme `nan` gap hai.",
+      "output_format": "Har case ke liye: ek line mein return kiye array ki rows aur columns ki ginti; phir uski rows, har line mein ek, 6 decimals ke saath. `0.000001` tak ka farq, seedha ya ratio mein, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `1 ≤ c ≤ 8`\n- `the sum of n · c over all cases ≤ 40000`\n- `-10000 ≤ value ≤ 10000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi row na bache, to sirf 0 aur columns ki ginti wali line print hoti hai. Jis mean ya median column mein koi maujood value nahi, usme 0 bharta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Chaar shabdon mein se kaunsa un numbers ko badal deta hai jo baaki dekhte hain? Wahi sabse pehle karna hai, apne saare columns ke liye ek saath.",
+        "Rows hatne ke baad columns ko ek ek karke lo: column ke gaps dhoondho, bharne wali value nikalo, likh do. `flag` column mein bharne se pehle gaps ko bacha kar rakho.",
+        "Mean ya median lene se pehle maujood values ki ginti dekho: wo 0 ho sakti hai, chahe poori table mein us column mein values thin."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lists par kaam karo: jin rows ke drop column mein gap nahi unhe copy karo, phir har column ki maujood values jamaa karke sort karo aur gaps bharo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Drop columns par ek mask rows hata deta hai; phir har column ko maujood values se bharne wali value milti hai, aur flag columns ke gap marks daayein sire par jud jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein row 2 ke `drop` column mein gap hai, isliye wo jaati hai. Baaki se 10, 20, 30 ka average 20 hai aur 100, 260, 600 ka median 260. Naya column rows 1 aur 5 ko mark karta hai; row 4 ke asli 0 ko mark nahi milta. Case 2 mein koi row nahi bachi, par 2 + 1 columns hain."
+            },
+            {
+              "explanation": "Koi shabd `drop` nahi hai, isliye saari rows rehti hain. 1 aur 4 ka median 2.5 hai. Doosre column mein koi maujood value hi nahi, isliye uske gaps 0 ban jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhoti hostel table, marammat se pehle aur baad. Bina room wali rows pehle jaati hain, phir age column aur phir bill column theek hota hai. Choice se bill column ke upar likha shabd badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Table mein missing values ke chaar ilaaj batao. Kaunsa pehle aata hai, aur kyun?",
+        "back": "Row hatao, mean se bharo, median se bharo, 0 bhar kar flag column jodo. Row hatana pehle aata hai, kyunki mean aur median ko sirf bachi hui rows dikhni chahiye."
+      }
+    }
+  }
+}

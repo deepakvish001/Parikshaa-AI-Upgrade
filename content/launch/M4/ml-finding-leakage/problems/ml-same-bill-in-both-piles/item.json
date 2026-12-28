@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-bill-in-both-piles",
+  "version": 1,
+  "title": "Bills that sit in both piles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "leakage",
+      "duplicates"
+    ],
+    "patterns": [
+      "row-matching",
+      "rounding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic check for near-duplicate rows across a train and test split.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Finding leakage",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m d`: train rows, test rows and columns. The next line holds the `d` grids. Then come `n` lines with the train rows and `m` lines with the test rows.",
+  "output_format": "For every case two lines. The first holds the number of train rows thrown out and `seen`. The second holds the numbers in `kept`, or `-1` if no train row is left.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 20000`\n- `1 ≤ d ≤ 8`\n- `the sum of (n + m) · d over all cases ≤ 100000`\n- `-1000000 ≤ value ≤ 1000000`\n- `1 ≤ grid ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "grid",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every train row is thrown out, the second line is -1.",
+    "ties": "A value exactly half way between two boxes goes to the upper box."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-goes-to-the-even-box.py"
+      },
+      "expect": "WA",
+      "why": "Uses the library's rounding, which sends an exact half to the even box, so 25 with grid 10 lands in box 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-columns-checked-alone.py"
+      },
+      "expect": "WA",
+      "why": "Looks up each column on its own, so a row is thrown out although its boxes come from different test rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-test-rows-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Counts the different twin rows, so two equal test bills with a copy in train count as one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 2\n10 1\n248 3\n251 3\n400 2\n245 4\n250 3\n255 3\n90 1\n",
+          "expected": "2 1\n2 3\n",
+          "explanation": "Train rows 0 and 1 have boxes (25, 3), like test row 0. Row 3 has (25, 4), which no test row has. Test row 1 is in box 26. So 2 rows go, 1 test row was seen, rows 2 and 3 stay."
+        },
+        {
+          "input": "2\n1 2 1\n5\n7\n8\n12\n2 1 1\n10\n-14\n-6\n-12\n",
+          "expected": "0 0\n0\n2 1\n-1\n",
+          "explanation": "Case 1: 7 is in box 1, while 8 and 12 are in box 2, so nothing matches. Case 2: all three values are in box -1, so both train rows go and none is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n0\n0\n",
+          "note": "one row on each side, equal"
+        },
+        {
+          "input": "1\n1 1 2\n1 1\n3 4\n4 3\n",
+          "note": "one row on each side, different"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n1000 1\n1000000 -1000000\n-1000000 1000000\n999500 -1000000\n-1000000 999999\n",
+          "note": "values at both limits"
+        },
+        {
+          "input": "1\n3 2 1\n1000\n499\n500\n-500\n0\n1499\n",
+          "note": "the largest grid just at a half"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 1\n10\n25\n24\n34\n2 1 1\n10\n-25\n-26\n-15\n",
+          "note": "an exact half goes up, also below zero"
+        },
+        {
+          "input": "1\n2 2 2\n10 1\n100 1\n200 2\n100 2\n200 1\n",
+          "note": "every column matches, but in different test rows"
+        },
+        {
+          "input": "1\n4 4 1\n1\n5\n5\n9\n9\n9\n9\n9\n1\n",
+          "note": "equal test rows count each, equal train rows without a twin stay"
+        },
+        {
+          "input": "1\n3 1 3\n100 100 100\n1 2 3\n-3 -2 -1\n49 -50 0\n0 0 0\n",
+          "note": "nothing is left in train"
+        },
+        {
+          "input": "1\n3 3 2\n1 1\n7 8\n8 7\n-7 8\n8 8\n7 7\n-7 8\n",
+          "note": "grid 1 asks for full equality"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          6,
+          2,
+          "half"
+        ],
+        [
+          13,
+          40,
+          10,
+          10,
+          3,
+          "one"
+        ],
+        [
+          14,
+          50,
+          5,
+          12,
+          1,
+          "half"
+        ],
+        [
+          15,
+          50,
+          12,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          6,
+          4,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          5000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          7000,
+          5500,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          150,
+          50,
+          2,
+          "half"
+        ],
+        [
+          32,
+          60,
+          100,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First turn both tables into tables of boxes. After that the question is only about equal rows.",
+    "A row is one thing: its boxes must match together, in the same row of the other table. Checking the columns one by one is not enough.",
+    "Put the two box tables one below the other and give each different row a number of its own. A train row stays when its number is not among the numbers of the test rows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m · d)",
+      "space": "O((n + m) · d)",
+      "summary": "Compare every train row with every test row, box by box."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · d · log(n + m))",
+      "space": "O((n + m) · d)",
+      "summary": "Turn all values into boxes, number the different rows of both tables together and look up the numbers of one side among those of the other."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A train table and a test table of bills side by side. The steps go down the train rows; a row lights up with its twin in the test table. A second control makes the grid for the amount finer or coarser.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"grid","kind":"choice","label":{"en":"Grid of the amount","hi-Latn":"Amount ka grid"},"values":["1","10","100"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"T0 (box 1204, items 3) has the twin E0 in test. It is thrown out of train.","hi-Latn":"T0 (box 1204, items 3) ka judwa test mein E0 hai. Ise train se bahar nikala."},"panels":[{"type":"cells","rows":[["1204","3","1204"],["883","2","883"],["560","5","560"],["1290","3","1290"],["847","2","847"],["318","1","318"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","1204"],["881","2","881"],["562","4","562"],["322","1","322"]],"tones":[["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"1","tone":"bad"},{"label":"Kept","value":"0","tone":"good"}]},{"caption":{"en":"T1 (box 883, items 2): no test row has both the same. It stays in train.","hi-Latn":"T1 (box 883, items 2): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","1204"],["883","2","883"],["560","5","560"],["1290","3","1290"],["847","2","847"],["318","1","318"]],"tones":[["bad","bad","bad"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","1204"],["881","2","881"],["562","4","562"],["322","1","322"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"1","tone":"bad"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"T2 (box 560, items 5): no test row has both the same. It stays in train.","hi-Latn":"T2 (box 560, items 5): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","1204"],["883","2","883"],["560","5","560"],["1290","3","1290"],["847","2","847"],["318","1","318"]],"tones":[["bad","bad","bad"],["good","good","good"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","1204"],["881","2","881"],["562","4","562"],["322","1","322"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"1","tone":"bad"},{"label":"Kept","value":"2","tone":"good"}]},{"caption":{"en":"T3 (box 1290, items 3): no test row has both the same. It stays in train.","hi-Latn":"T3 (box 1290, items 3): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","1204"],["883","2","883"],["560","5","560"],["1290","3","1290"],["847","2","847"],["318","1","318"]],"tones":[["bad","bad","bad"],["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","1204"],["881","2","881"],["562","4","562"],["322","1","322"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"1","tone":"bad"},{"label":"Kept","value":"3","tone":"good"}]},{"caption":{"en":"T4 (box 847, items 2): no test row has both the same. It stays in train.","hi-Latn":"T4 (box 847, items 2): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","1204"],["883","2","883"],["560","5","560"],["1290","3","1290"],["847","2","847"],["318","1","318"]],"tones":[["bad","bad","bad"],["good","good","good"],["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","1204"],["881","2","881"],["562","4","562"],["322","1","322"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"1","tone":"bad"},{"label":"Kept","value":"4","tone":"good"}]},{"caption":{"en":"T5 (box 318, items 1): no test row has both the same. It stays in train.","hi-Latn":"T5 (box 318, items 1): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","1204"],["883","2","883"],["560","5","560"],["1290","3","1290"],["847","2","847"],["318","1","318"]],"tones":[["bad","bad","bad"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","1204"],["881","2","881"],["562","4","562"],["322","1","322"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"1","tone":"bad"},{"label":"Kept","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"T0 (box 120, items 3) has the twin E0 in test. It is thrown out of train.","hi-Latn":"T0 (box 120, items 3) ka judwa test mein E0 hai. Ise train se bahar nikala."},"panels":[{"type":"cells","rows":[["1204","3","120"],["883","2","88"],["560","5","56"],["1290","3","129"],["847","2","85"],["318","1","32"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","120"],["881","2","88"],["562","4","56"],["322","1","32"]],"tones":[["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"1","tone":"bad"},{"label":"Kept","value":"0","tone":"good"}]},{"caption":{"en":"T1 (box 88, items 2) has the twin E1 in test. It is thrown out of train.","hi-Latn":"T1 (box 88, items 2) ka judwa test mein E1 hai. Ise train se bahar nikala."},"panels":[{"type":"cells","rows":[["1204","3","120"],["883","2","88"],["560","5","56"],["1290","3","129"],["847","2","85"],["318","1","32"]],"tones":[["bad","bad","bad"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","120"],["881","2","88"],["562","4","56"],["322","1","32"]],"tones":[[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"2","tone":"bad"},{"label":"Kept","value":"0","tone":"good"}]},{"caption":{"en":"T2 (box 56, items 5): no test row has both the same. It stays in train.","hi-Latn":"T2 (box 56, items 5): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","120"],["883","2","88"],["560","5","56"],["1290","3","129"],["847","2","85"],["318","1","32"]],"tones":[["bad","bad","bad"],["bad","bad","bad"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","120"],["881","2","88"],["562","4","56"],["322","1","32"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"2","tone":"bad"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"T3 (box 129, items 3): no test row has both the same. It stays in train.","hi-Latn":"T3 (box 129, items 3): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","120"],["883","2","88"],["560","5","56"],["1290","3","129"],["847","2","85"],["318","1","32"]],"tones":[["bad","bad","bad"],["bad","bad","bad"],["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","120"],["881","2","88"],["562","4","56"],["322","1","32"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"2","tone":"bad"},{"label":"Kept","value":"2","tone":"good"}]},{"caption":{"en":"T4 (box 85, items 2): no test row has both the same. It stays in train.","hi-Latn":"T4 (box 85, items 2): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","120"],["883","2","88"],["560","5","56"],["1290","3","129"],["847","2","85"],["318","1","32"]],"tones":[["bad","bad","bad"],["bad","bad","bad"],["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","120"],["881","2","88"],["562","4","56"],["322","1","32"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"2","tone":"bad"},{"label":"Kept","value":"3","tone":"good"}]},{"caption":{"en":"T5 (box 32, items 1) has the twin E3 in test. It is thrown out of train.","hi-Latn":"T5 (box 32, items 1) ka judwa test mein E3 hai. Ise train se bahar nikala."},"panels":[{"type":"cells","rows":[["1204","3","120"],["883","2","88"],["560","5","56"],["1290","3","129"],["847","2","85"],["318","1","32"]],"tones":[["bad","bad","bad"],["bad","bad","bad"],["good","good","good"],["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","120"],["881","2","88"],["562","4","56"],["322","1","32"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"3","tone":"bad"},{"label":"Kept","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"T0 (box 12, items 3) has the twin E0 in test. It is thrown out of train.","hi-Latn":"T0 (box 12, items 3) ka judwa test mein E0 hai. Ise train se bahar nikala."},"panels":[{"type":"cells","rows":[["1204","3","12"],["883","2","9"],["560","5","6"],["1290","3","13"],["847","2","8"],["318","1","3"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","12"],["881","2","9"],["562","4","6"],["322","1","3"]],"tones":[["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"1","tone":"bad"},{"label":"Kept","value":"0","tone":"good"}]},{"caption":{"en":"T1 (box 9, items 2) has the twin E1 in test. It is thrown out of train.","hi-Latn":"T1 (box 9, items 2) ka judwa test mein E1 hai. Ise train se bahar nikala."},"panels":[{"type":"cells","rows":[["1204","3","12"],["883","2","9"],["560","5","6"],["1290","3","13"],["847","2","8"],["318","1","3"]],"tones":[["bad","bad","bad"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","12"],["881","2","9"],["562","4","6"],["322","1","3"]],"tones":[[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"2","tone":"bad"},{"label":"Kept","value":"0","tone":"good"}]},{"caption":{"en":"T2 (box 6, items 5): no test row has both the same. It stays in train.","hi-Latn":"T2 (box 6, items 5): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","12"],["883","2","9"],["560","5","6"],["1290","3","13"],["847","2","8"],["318","1","3"]],"tones":[["bad","bad","bad"],["bad","bad","bad"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","12"],["881","2","9"],["562","4","6"],["322","1","3"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"2","tone":"bad"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"T3 (box 13, items 3): no test row has both the same. It stays in train.","hi-Latn":"T3 (box 13, items 3): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","12"],["883","2","9"],["560","5","6"],["1290","3","13"],["847","2","8"],["318","1","3"]],"tones":[["bad","bad","bad"],["bad","bad","bad"],["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","12"],["881","2","9"],["562","4","6"],["322","1","3"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"2","tone":"bad"},{"label":"Kept","value":"2","tone":"good"}]},{"caption":{"en":"T4 (box 8, items 2): no test row has both the same. It stays in train.","hi-Latn":"T4 (box 8, items 2): kisi test row mein dono same nahi. Ye train mein rehti hai."},"panels":[{"type":"cells","rows":[["1204","3","12"],["883","2","9"],["560","5","6"],["1290","3","13"],["847","2","8"],["318","1","3"]],"tones":[["bad","bad","bad"],["bad","bad","bad"],["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","12"],["881","2","9"],["562","4","6"],["322","1","3"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"2","tone":"bad"},{"label":"Kept","value":"3","tone":"good"}]},{"caption":{"en":"T5 (box 3, items 1) has the twin E3 in test. It is thrown out of train.","hi-Latn":"T5 (box 3, items 1) ka judwa test mein E3 hai. Ise train se bahar nikala."},"panels":[{"type":"cells","rows":[["1204","3","12"],["883","2","9"],["560","5","6"],["1290","3","13"],["847","2","8"],["318","1","3"]],"tones":[["bad","bad","bad"],["bad","bad","bad"],["good","good","good"],["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["T0","T1","T2","T3","T4","T5"],"colNames":["amount","items","box"],"title":{"en":"Train bills","hi-Latn":"Train ke bill"}},{"type":"cells","rows":[["1204","3","12"],["881","2","9"],["562","4","6"],["322","1","3"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["E0","E1","E2","E3"],"colNames":["amount","items","box"],"title":{"en":"Test bills","hi-Latn":"Test ke bill"}}],"readouts":[{"label":"Thrown out","value":"3","tone":"bad"},{"label":"Kept","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find train rows that are nearly the same as a test row?",
+    "back": "Round every column to its own grid, stack both tables, give each different row one number, and look up the numbers of one side in the other. Throw the copies out of train, not out of test."
+  },
+  "related": [
+    "ml-bill-rows-entered-twice",
+    "ml-scaler-that-saw-exam-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo bill dono dher mein baithe hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m d` wali line se shuru hota hai: train rows, test rows aur columns. Agli line mein `d` grids hain. Phir train rows ki `n` lines aur test rows ki `m` lines aati hain.",
+      "output_format": "Har case ke liye do lines. Pehli mein bahar nikali gayi train rows ki ginti aur `seen`. Doosri mein `kept` ke numbers, ya `-1` agar koi train row nahi bachi.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 20000`\n- `1 ≤ d ≤ 8`\n- `the sum of (n + m) · d over all cases ≤ 100000`\n- `-1000000 ≤ value ≤ 1000000`\n- `1 ≤ grid ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Jab har train row bahar nikal jaaye, doosri line -1 hoti hai.",
+        "ties": "Do boxes ke theek beech ki value upar wale box mein jaati hai."
+      },
+      "hints": [
+        "Pehle dono tables ko box ki tables mein badlo. Uske baad sawaal sirf barabar rows ka hai.",
+        "Row ek poori cheez hai: uske saare box doosri table ki ek hi row se saath mein milne chahiye. Columns ko ek ek karke dekhna kaafi nahi hai.",
+        "Dono box tables ko upar-neeche rakho aur har alag row ko uska apna number do. Train row tab bachti hai jab uska number test rows ke numbers mein na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har train row ko har test row se milao, ek ek box karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari values ko box mein badlo, dono tables ki alag alag rows ko saath mein number do aur ek taraf ke numbers doosri taraf ke numbers mein dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Train rows 0 aur 1 ke box (25, 3) hain, test row 0 jaise. Row 3 ke box (25, 4) hain, jo kisi test row ke nahi. Test row 1 box 26 mein hai. To 2 rows gayin, 1 test row dekhi hui thi, rows 2 aur 3 bachin."
+            },
+            {
+              "explanation": "Case 1: 7 box 1 mein hai, jabki 8 aur 12 box 2 mein, isliye kuch nahi milta. Case 2: teeno values box -1 mein hain, isliye dono train rows gayin aur koi nahi bachi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bills ki train table aur test table aamne-saamne. Steps train rows par neeche jaate hain; row apne test wale judwa ke saath chamakti hai. Doosra control amount ke grid ko baareek ya mota karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Aisi train rows kaise milti hain jo kisi test row ke lagbhag barabar hain?",
+        "back": "Har column ko uske apne grid par round karo, dono tables upar-neeche rakho, har alag row ko ek number do aur ek taraf ke numbers doosri taraf dhoondo. Copies ko train se nikalo, test se nahi."
+      }
+    }
+  }
+}

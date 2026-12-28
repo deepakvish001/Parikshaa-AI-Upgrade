@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-meter-spike-hides-itself",
+  "version": 1,
+  "title": "The spike that hides itself",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "outliers",
+      "statistics"
+    ],
+    "patterns": [
+      "z-score",
+      "median-absolute-deviation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic comparison of the z-score with the median absolute deviation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Cleaning data",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `limit`; then the `n` readings.",
+  "output_format": "For every case two lines of `n` marks each: alarm A, then alarm B. A mark is `1` where the alarm rings and `0` where it does not.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 100000`\n- `0 ≤ reading ≤ 100000, whole numbers`\n- `0.5 ≤ limit ≤ 10, at most 2 decimals`\n- `no score lies closer than 0.000001 to limit`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "from 0.5"
+    },
+    {
+      "name": "reading",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reading.",
+    "ties": "No score is equal to the limit; the input makes sure of it.",
+    "floating": "Only the marks are printed, and every score is at least 0.000001 away from the limit, so rounding cannot change a mark."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-with-one-less.py"
+      },
+      "expect": "WA",
+      "why": "Uses the sample spread (ddof 1), which is larger, so alarm A misses readings just over the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-looks-upwards.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the absolute value in the marks, so a reading that is far too low never rings an alarm."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-median-distance.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the factor 0.6745, so the scores of alarm B are about one and a half times too large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3.00\n4 5 5 6 5 95\n",
+          "expected": "0 0 0 0 0 0\n0 0 0 0 0 1\n",
+          "explanation": "The mean is 20 and the standard deviation about 33.55, so 95 scores only 2.24 on alarm A. The median is 5 and d is 0.5, so on alarm B it scores 121.41; the 4 and the 6 score 1.349."
+        },
+        {
+          "input": "2\n5 1.50\n7 7 7 7 9\n3 2.00\n30 30 30\n",
+          "expected": "0 0 0 0 1\n0 0 0 0 1\n0 0 0\n0 0 0\n",
+          "explanation": "In case 1 the 9 scores 1.6 / 0.8 = 2 on alarm A; d is 0, so alarm B rings for the reading that is not 7. In case 2 all readings are equal and nothing rings."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.50\n0\n",
+          "note": "one reading"
+        },
+        {
+          "input": "2\n2 0.60\n3 9\n2 0.70\n3 9\n",
+          "note": "two readings: the median lies between them"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 2.40\n100000 100000 99999 0 100000 99998 99999\n",
+          "note": "the largest readings and one zero"
+        },
+        {
+          "input": "1\n5 0.50\n1 2 3 4 5\n",
+          "note": "the smallest limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 2.50\n50 52 49 51 50 48 0 51\n",
+          "note": "readings far too low, not too high"
+        },
+        {
+          "input": "1\n7 3.00\n20 20 20 21 20 19 60\n",
+          "note": "more than half the readings are equal: d is 0"
+        },
+        {
+          "input": "1\n4 1.00\n0 0 0 0\n",
+          "note": "all readings are zero"
+        },
+        {
+          "input": "1\n5 1.95\n10 10 11 10 30\n",
+          "note": "alarm A sits between the two kinds of spread"
+        },
+        {
+          "input": "1\n9 2.00\n12 14 13 200 12 13 15 210 14\n",
+          "note": "two spikes pull the mean between them and the rest"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          "spike"
+        ],
+        [
+          12,
+          40,
+          9,
+          "low"
+        ],
+        [
+          13,
+          40,
+          9,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          5,
+          "calm"
+        ],
+        [
+          15,
+          40,
+          12,
+          "two"
+        ],
+        [
+          16,
+          30,
+          6,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "many"
+        ],
+        [
+          32,
+          60,
+          600,
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both alarms have the same shape: distance from a centre, divided by a usual distance. Write down the centre and the usual distance of each.",
+    "For alarm B you need a median twice: first of the readings, then of the distances from it. Keep the distances positive, because a reading can be too low as well.",
+    "Look at the two divisors before you divide. When one is 0, leave the formula and give the marks of its special case."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Work out the mean, the spread and both medians with plain loops and sorted lists, then score the readings one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Subtract each centre from the whole array, take absolute values and divide by the usual distance; check both divisors for 0 first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Meter readings as dots with one spike that the slider pulls upwards. One dashed line shows how high alarm A allows, another how high alarm B allows. Bars compare the two scores of the spike with the limit 3.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"spike","kind":"slider","label":{"en":"The spike","hi-Latn":"Spike"},"values":["18","22","26","30","35","40","46","55"],"start":2},{"id":"others","kind":"choice","label":{"en":"Calm readings beside it","hi-Latn":"Saath ki aam readings"},"values":["9","19"],"start":0}],"marks":[{"type":"line","points":[[0,22.62],[11,22.62]],"tone":"main","dashed":true},{"type":"line","points":[[0,24.62],[11,24.62]],"tone":"second","dashed":true},{"type":"dots","points":[[1,10],[2,13],[3,16],[4,9],[5,12],[6,18],[7,14],[8,11],[9,15]],"tone":"mute","big":true},{"type":"dots","points":[[10,18]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,21.29],[21,21.29]],"tone":"main","dashed":true},{"type":"line","points":[[0,22.4],[21,22.4]],"tone":"second","dashed":true},{"type":"dots","points":[[1,10],[2,13],[3,16],[4,9],[5,12],[6,18],[7,14],[8,11],[9,15],[10,12],[11,17],[12,10],[13,14],[14,13],[15,16],[16,11],[17,15],[18,12],[19,14]],"tone":"mute","big":true},{"type":"dots","points":[[20,18]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,25.22],[11,25.22]],"tone":"main","dashed":true},{"type":"dots","points":[[10,22]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,22.85],[21,22.85]],"tone":"main","dashed":true},{"type":"dots","points":[[20,22]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,28.42],[11,28.42]],"tone":"main","dashed":true},{"type":"dots","points":[[10,26]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,24.88],[21,24.88]],"tone":"main","dashed":true},{"type":"dots","points":[[20,26]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,31.92],[11,31.92]],"tone":"main","dashed":true},{"type":"dots","points":[[10,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,27.17],[21,27.17]],"tone":"main","dashed":true},{"type":"dots","points":[[20,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,36.52],[11,36.52]],"tone":"main","dashed":true},{"type":"dots","points":[[10,35]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,30.26],[21,30.26]],"tone":"main","dashed":true},{"type":"dots","points":[[20,35]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,41.25],[11,41.25]],"tone":"main","dashed":true},{"type":"dots","points":[[10,40]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,33.49],[21,33.49]],"tone":"main","dashed":true},{"type":"dots","points":[[20,40]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,47.03],[11,47.03]],"tone":"main","dashed":true},{"type":"dots","points":[[10,46]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,37.47],[21,37.47]],"tone":"main","dashed":true},{"type":"dots","points":[[20,46]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,55.81],[11,55.81]],"tone":"main","dashed":true},{"type":"dots","points":[[10,55]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,43.56],[21,43.56]],"tone":"main","dashed":true},{"type":"dots","points":[[20,55]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Spike at 18: A allows up to 22.6 and stays silent; B allows up to 24.6 and stays silent.","hi-Latn":"Spike 18 par: A 22.6 tak chhodta hai aur chup rehta hai; B 24.6 tak chhodta hai aur chup rehta hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,60],"marks":[0,1,2,3],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[1.463,1.214,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"13.6","tone":"main"},{"label":"Std","value":"3.01","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2.5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 18: A allows up to 21.3 and stays silent; B allows up to 22.4 and stays silent.","hi-Latn":"Spike 18 par: A 21.3 tak chhodta hai aur chup rehta hai; B 22.4 tak chhodta hai aur chup rehta hai."},"panels":[{"type":"plot","x":[0,21],"y":[0,60],"marks":[4,5,6,7],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[1.732,1.518,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"13.5","tone":"main"},{"label":"Std","value":"2.60","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 22: A allows up to 25.2 and stays silent; B allows up to 24.6 and stays silent.","hi-Latn":"Spike 22 par: A 25.2 tak chhodta hai aur chup rehta hai; B 24.6 tak chhodta hai aur chup rehta hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,60],"marks":[8,1,2,9],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[2.138,2.293,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"14","tone":"main"},{"label":"Std","value":"3.74","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2.5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 22: A allows up to 22.9 and stays silent; B allows up to 22.4 and stays silent.","hi-Latn":"Spike 22 par: A 22.9 tak chhodta hai aur chup rehta hai; B 22.4 tak chhodta hai aur chup rehta hai."},"panels":[{"type":"plot","x":[0,21],"y":[0,60],"marks":[10,5,6,11],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[2.72,2.867,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"13.7","tone":"main"},{"label":"Std","value":"3.05","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 26: A allows up to 28.4 and stays silent; B allows up to 24.6 and rings.","hi-Latn":"Spike 26 par: A 28.4 tak chhodta hai aur chup rehta hai; B 24.6 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,60],"marks":[12,1,2,13],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[2.482,3.373,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"14.4","tone":"main"},{"label":"Std","value":"4.67","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2.5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 26: A allows up to 24.9 and rings; B allows up to 22.4 and rings.","hi-Latn":"Spike 26 par: A 24.9 tak chhodta hai aur bajta hai; B 22.4 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,21],"y":[0,60],"marks":[14,5,6,15],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[3.307,4.216,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"13.9","tone":"main"},{"label":"Std","value":"3.66","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 30: A allows up to 31.9 and stays silent; B allows up to 24.6 and rings.","hi-Latn":"Spike 30 par: A 31.9 tak chhodta hai aur chup rehta hai; B 24.6 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,60],"marks":[16,1,2,17],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[2.664,4.452,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"14.8","tone":"main"},{"label":"Std","value":"5.71","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2.5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 30: A allows up to 27.2 and rings; B allows up to 22.4 and rings.","hi-Latn":"Spike 30 par: A 27.2 tak chhodta hai aur bajta hai; B 22.4 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,21],"y":[0,60],"marks":[18,5,6,19],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[3.649,5.565,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"14.1","tone":"main"},{"label":"Std","value":"4.36","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 35: A allows up to 36.5 and stays silent; B allows up to 24.6 and rings.","hi-Latn":"Spike 35 par: A 36.5 tak chhodta hai aur chup rehta hai; B 24.6 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,60],"marks":[20,1,2,21],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[2.786,5.801,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"15.3","tone":"main"},{"label":"Std","value":"7.07","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2.5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 35: A allows up to 30.3 and rings; B allows up to 22.4 and rings.","hi-Latn":"Spike 35 par: A 30.3 tak chhodta hai aur bajta hai; B 22.4 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,21],"y":[0,60],"marks":[22,5,6,23],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[3.894,7.251,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"14.35","tone":"main"},{"label":"Std","value":"5.30","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 40: A allows up to 41.2 and stays silent; B allows up to 24.6 and rings.","hi-Latn":"Spike 40 par: A 41.2 tak chhodta hai aur chup rehta hai; B 24.6 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,60],"marks":[24,1,2,25],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[2.853,7.15,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"15.8","tone":"main"},{"label":"Std","value":"8.48","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2.5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 40: A allows up to 33.5 and rings; B allows up to 22.4 and rings.","hi-Latn":"Spike 40 par: A 33.5 tak chhodta hai aur bajta hai; B 22.4 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,21],"y":[0,60],"marks":[26,5,6,27],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[4.034,8.937,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"14.6","tone":"main"},{"label":"Std","value":"6.30","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 46: A allows up to 47.0 and stays silent; B allows up to 24.6 and rings.","hi-Latn":"Spike 46 par: A 47.0 tak chhodta hai aur chup rehta hai; B 24.6 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,60],"marks":[28,1,2,29],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[2.899,8.768,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"16.4","tone":"main"},{"label":"Std","value":"10.21","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2.5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 46: A allows up to 37.5 and rings; B allows up to 22.4 and rings.","hi-Latn":"Spike 46 par: A 37.5 tak chhodta hai aur bajta hai; B 22.4 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,21],"y":[0,60],"marks":[30,5,6,31],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[4.134,10.96,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"14.9","tone":"main"},{"label":"Std","value":"7.52","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 55: A allows up to 55.8 and stays silent; B allows up to 24.6 and rings.","hi-Latn":"Spike 55 par: A 55.8 tak chhodta hai aur chup rehta hai; B 24.6 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,60],"marks":[32,1,2,33],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[2.937,11.2,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"17.3","tone":"main"},{"label":"Std","value":"12.84","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2.5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Spike at 55: A allows up to 43.6 and rings; B allows up to 22.4 and rings.","hi-Latn":"Spike 55 par: A 43.6 tak chhodta hai aur bajta hai; B 22.4 tak chhodta hai aur bajta hai."},"panels":[{"type":"plot","x":[0,21],"y":[0,60],"marks":[34,5,6,35],"xLabel":"reading number","yLabel":"units","title":{"en":"Dashed: how high each alarm allows","hi-Latn":"Dashed: har alarm kitna upar chhodta hai"}},{"type":"bars","names":["alarm A","alarm B","limit"],"values":[4.216,14,3],"range":[0,12],"tones":["main","second","mute"],"title":{"en":"Scores of the spike","hi-Latn":"Spike ke scores"}}],"readouts":[{"label":"Mean","value":"15.35","tone":"main"},{"label":"Std","value":"9.40","tone":"main"},{"label":"Median","value":"13.5","tone":"second"},{"label":"d","value":"2","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can a z-score miss a huge spike, and what is steadier?",
+    "back": "The spike pulls the mean and inflates the standard deviation it is measured with. The median and the median distance hardly move, so 0.6745 · |x − median| / d stays honest. Handle d = 0 on its own."
+  },
+  "related": [
+    "ml-price-outside-middle-half",
+    "ml-meter-gaps-filled-by-average",
+    "ml-morning-data-check-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khud ko chhupane wala spike",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `limit`; phir `n` readings.",
+      "output_format": "Har case ke liye do lines, har ek mein `n` nishaan: pehle alarm A, phir alarm B. Jahan alarm bajta hai wahan `1`, jahan nahi bajta wahan `0`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 100000`\n- `0 ≤ reading ≤ 100000, whole numbers`\n- `0.5 ≤ limit ≤ 10, at most 2 decimals`\n- `no score lies closer than 0.000001 to limit`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading hamesha hoti hai.",
+        "ties": "Koi score limit ke barabar nahi hai; input iska dhyan rakhta hai.",
+        "floating": "Sirf nishaan print hote hain, aur har score limit se kam se kam 0.000001 door hai, isliye rounding nishaan ko nahi badal sakti."
+      },
+      "hints": [
+        "Dono alarm ek jaise bane hain: ek centre se doori, kisi aam doori se divide. Dono ka centre aur aam doori likh lo.",
+        "Alarm B mein median do baar chahiye: pehle readings ka, phir usse dooriyon ka. Doori ko positive rakho, kyunki reading bahut neeche bhi ho sakti hai.",
+        "Divide karne se pehle dono divisors ko dekho. Koi 0 ho to formula chhodo aur uske khaas case ke nishaan do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Mean, failav aur dono median simple loops aur sorted lists se nikalo, phir readings ko ek ek karke score do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore array se har centre ghatao, absolute value lo aur aam doori se divide karo; pehle dono divisors dekho ki 0 to nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mean 20 hai aur standard deviation lagbhag 33.55, isliye alarm A par 95 ka score sirf 2.24 hai. Median 5 hai aur d 0.5, isliye alarm B par uska score 121.41 hai; 4 aur 6 ka score 1.349 hai."
+            },
+            {
+              "explanation": "Case 1 mein alarm A par 9 ka score 1.6 / 0.8 = 2 hai; d 0 hai, isliye alarm B us reading par bajta hai jo 7 nahi hai. Case 2 mein saari readings barabar hain aur kuch nahi bajta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Meter readings dots hain aur ek spike hai jise slider upar kheenchta hai. Ek dashed line dikhati hai ki alarm A kitna upar tak chhodta hai, doosri alarm B ki. Bars spike ke dono scores ko limit 3 se milate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "z-score bada spike kaise chhod deta hai, aur zyada pakka kya hai?",
+        "back": "Spike mean ko kheenchta hai aur usi standard deviation ko phula deta hai jisse wo naapa jaata hai. Median aur median doori mushkil se hilte hain, isliye 0.6745 · |x − median| / d sach bolta hai. d = 0 ko alag sambhalo."
+      }
+    }
+  }
+}
