@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-weights-that-add-wrong",
+  "version": 1,
+  "title": "The weights that add up wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "softmax"
+    ],
+    "patterns": [
+      "softmax-axis",
+      "debugging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken program, story and tests; the classic slip of a softmax taken over the wrong axis.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m n d p`. Then come `m` lines with the rows of `Q`, `n` lines with the rows of `K`, and `n` lines with the rows of `V`.",
+  "output_format": "For every case `m` lines with the rows of `W`, then `m` lines with the rows of `O`, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 400`\n- `1 ≤ d, p ≤ 8`\n- `the sum of m · n over all cases ≤ 60000`\n- `-100 ≤ every number of Q, K and V ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "Q",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "K",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "V",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one listener and one speaker.",
+    "ties": "Equal scores of one listener get equal weights.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-sum.py"
+      },
+      "expect": "WA",
+      "why": "Sums over the right axis but still takes away the largest score of each column, which changes the gaps inside a row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-a-second-time.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the softmax over the listeners and then divides each row by its sum; the rows add to 1, but the weights are not the right ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-largest-score-step.py"
+      },
+      "expect": "WA",
+      "why": "Removes the line with the largest score as if it were the fault, so large scores overflow to infinity and give nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1\n1 0\n0 2\n1 0\n0 1\n1 1\n10\n20\n30\n",
+          "expected": "0.422319 0.155362 0.422319\n0.063379 0.468311 0.468311\n20.000000\n24.049316\n",
+          "explanation": "Listener 1 has the scores 1, 0 and 1, so her weights are 0.422319, 0.155362 and 0.422319, which add to 1. Listener 2 has 0, 2 and 2. The last two lines are the mixes."
+        },
+        {
+          "input": "1\n3 2 1 2\n0\n1\n-1\n2\n1\n4 0\n0 8\n",
+          "expected": "0.500000 0.500000\n0.731059 0.268941\n0.268941 0.731059\n2.000000 4.000000\n2.924234 2.151531\n1.075766 5.848469\n",
+          "explanation": "Three listeners, two speakers. A zero query gives 0.5 and 0.5. The query 1 has the scores 2 and 1, the query -1 the scores -2 and -1, so their weights are swapped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n3\n-2\n7\n",
+          "note": "one listener, one speaker"
+        },
+        {
+          "input": "1\n1 2 1 1\n1\n1\n0\n10\n20\n",
+          "note": "one listener, two speakers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1\n100 100\n-100 -100\n100 100\n100 99.99\n-100 -100\n1\n10\n100\n",
+          "note": "the largest scores"
+        },
+        {
+          "input": "1\n5 1 2 2\n1 2\n3 4\n-5 6\n0 0\n9 -9\n2 -3\n4 8\n",
+          "note": "many listeners, one speaker: every weight is 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1 1\n1\n2\n3\n1\n0\n-1\n5\n50\n100\n",
+          "note": "as many listeners as speakers"
+        },
+        {
+          "input": "1\n3 2 2 2\n1 -1\n1 -1\n1 -1\n0.5 0.5\n2 0\n3 6\n9 12\n",
+          "note": "all listeners ask the same"
+        },
+        {
+          "input": "1\n2 2 1 1\n90\n0.01\n10\n9\n-40\n40\n",
+          "note": "one listener much louder than the other"
+        },
+        {
+          "input": "1\n2 4 3 1\n0 0 0\n1 1 1\n1 2 3\n3 2 1\n2 2 2\n0 6 0\n4\n8\n16\n32\n",
+          "note": "all scores equal"
+        },
+        {
+          "input": "1\n3 2 1 1\n-100\n1\n0\n100\n99.9\n20\n60\n",
+          "note": "scores far below zero for one listener only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          7,
+          "square"
+        ],
+        [
+          13,
+          30,
+          5,
+          "ties"
+        ],
+        [
+          14,
+          30,
+          5,
+          "loud"
+        ],
+        [
+          15,
+          20,
+          10,
+          "wide"
+        ],
+        [
+          16,
+          20,
+          10,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          400,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          20,
+          "loud"
+        ],
+        [
+          32,
+          50,
+          20,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print the sums of the rows of `W` and the sums of its columns for a map of 2 listeners and 3 speakers. Which of the two are all 1?",
+    "The program lets the listeners compete for a speaker. In the formula, over which letter does the sum below the line run?",
+    "In a table of shape `(m, n)` the speakers lie along the last axis. Every step that belongs to one listener's softmax must work along that axis: there is more than one such step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * n * (d + p))",
+      "space": "O(m * n)",
+      "summary": "Treat each listener alone: list her scores, turn that list into weights, and add up the values number by number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m * n * (d + p))",
+      "space": "O(m * n)",
+      "summary": "Take the largest score and the sum along the last axis, the axis of the speakers, and keep that axis so the division lines up row by row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A right attention map of four listeners and three speakers as a heat map. Play lights up one row or one column after another, and bars beside it show its parts and what they add to.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Read the map for","hi-Latn":"Map kiske liye padhein"},"values":["one listener","one speaker"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Farah listens: 0.68 + 0.23 + 0.09 add to 1.00. All of the attention is shared out among the speakers.","hi-Latn":"Farah ki row: 0.68 + 0.23 + 0.09 ka jod 1.00. Poora dhyaan bolne walon mein bant gaya."},"panels":[{"type":"cells","rows":[["0.68","0.23","0.09"],["0.71","0.13","0.16"],["0.14","0.25","0.61"],["0.44","0.49","0.07"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Farah","Gopal","Hina","Irfan"],"colNames":["Asha","Bilal","Dev"],"title":{"en":"Map: a row listens, a column speaks","hi-Latn":"Map: row sunti hai, column bolta hai"}},{"type":"bars","names":["Asha","Bilal","Dev"],"values":[0.6811,0.2267,0.09218],"range":[0,1],"tones":["main","main","main"],"title":{"en":"The lit cells","hi-Latn":"Chamakte cells"}}],"readouts":[{"label":"This sum","value":"1.00","tone":"main"},{"label":"Sums so far","value":"1.00","tone":"second"}]},{"caption":{"en":"Gopal listens: 0.71 + 0.13 + 0.16 add to 1.00. All of the attention is shared out among the speakers.","hi-Latn":"Gopal ki row: 0.71 + 0.13 + 0.16 ka jod 1.00. Poora dhyaan bolne walon mein bant gaya."},"panels":[{"type":"cells","rows":[["0.68","0.23","0.09"],["0.71","0.13","0.16"],["0.14","0.25","0.61"],["0.44","0.49","0.07"]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["Farah","Gopal","Hina","Irfan"],"colNames":["Asha","Bilal","Dev"],"title":{"en":"Map: a row listens, a column speaks","hi-Latn":"Map: row sunti hai, column bolta hai"}},{"type":"bars","names":["Asha","Bilal","Dev"],"values":[0.7113,0.1299,0.1587],"range":[0,1],"tones":["main","main","main"],"title":{"en":"The lit cells","hi-Latn":"Chamakte cells"}}],"readouts":[{"label":"This sum","value":"1.00","tone":"main"},{"label":"Sums so far","value":"1.00, 1.00","tone":"second"}]},{"caption":{"en":"Hina listens: 0.14 + 0.25 + 0.61 add to 1.00. All of the attention is shared out among the speakers.","hi-Latn":"Hina ki row: 0.14 + 0.25 + 0.61 ka jod 1.00. Poora dhyaan bolne walon mein bant gaya."},"panels":[{"type":"cells","rows":[["0.68","0.23","0.09"],["0.71","0.13","0.16"],["0.14","0.25","0.61"],["0.44","0.49","0.07"]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null]],"rowNames":["Farah","Gopal","Hina","Irfan"],"colNames":["Asha","Bilal","Dev"],"title":{"en":"Map: a row listens, a column speaks","hi-Latn":"Map: row sunti hai, column bolta hai"}},{"type":"bars","names":["Asha","Bilal","Dev"],"values":[0.1369,0.2495,0.6136],"range":[0,1],"tones":["main","main","main"],"title":{"en":"The lit cells","hi-Latn":"Chamakte cells"}}],"readouts":[{"label":"This sum","value":"1.00","tone":"main"},{"label":"Sums so far","value":"1.00, 1.00, 1.00","tone":"second"}]},{"caption":{"en":"Irfan listens: 0.44 + 0.49 + 0.07 add to 1.00. All of the attention is shared out among the speakers.","hi-Latn":"Irfan ki row: 0.44 + 0.49 + 0.07 ka jod 1.00. Poora dhyaan bolne walon mein bant gaya."},"panels":[{"type":"cells","rows":[["0.68","0.23","0.09"],["0.71","0.13","0.16"],["0.14","0.25","0.61"],["0.44","0.49","0.07"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"rowNames":["Farah","Gopal","Hina","Irfan"],"colNames":["Asha","Bilal","Dev"],"title":{"en":"Map: a row listens, a column speaks","hi-Latn":"Map: row sunti hai, column bolta hai"}},{"type":"bars","names":["Asha","Bilal","Dev"],"values":[0.4435,0.4902,0.06634],"range":[0,1],"tones":["main","main","main"],"title":{"en":"The lit cells","hi-Latn":"Chamakte cells"}}],"readouts":[{"label":"This sum","value":"1.00","tone":"main"},{"label":"Sums so far","value":"1.00, 1.00, 1.00, 1.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Asha speaks: 0.68 + 0.71 + 0.14 + 0.44 add to 1.97. That says how much this speaker is heard; it need not be 1.","hi-Latn":"Asha ka column: 0.68 + 0.71 + 0.14 + 0.44 ka jod 1.97. Ye batata hai ki use kitna suna gaya; ye 1 hona zaroori nahi."},"panels":[{"type":"cells","rows":[["0.68","0.23","0.09"],["0.71","0.13","0.16"],["0.14","0.25","0.61"],["0.44","0.49","0.07"]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null]],"rowNames":["Farah","Gopal","Hina","Irfan"],"colNames":["Asha","Bilal","Dev"],"title":{"en":"Map: a row listens, a column speaks","hi-Latn":"Map: row sunti hai, column bolta hai"}},{"type":"bars","names":["Farah","Gopal","Hina","Irfan"],"values":[0.6811,0.7113,0.1369,0.4435],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"The lit cells","hi-Latn":"Chamakte cells"}}],"readouts":[{"label":"This sum","value":"1.97","tone":"main"},{"label":"Sums so far","value":"1.97","tone":"second"}]},{"caption":{"en":"Bilal speaks: 0.23 + 0.13 + 0.25 + 0.49 add to 1.10. That says how much this speaker is heard; it need not be 1.","hi-Latn":"Bilal ka column: 0.23 + 0.13 + 0.25 + 0.49 ka jod 1.10. Ye batata hai ki use kitna suna gaya; ye 1 hona zaroori nahi."},"panels":[{"type":"cells","rows":[["0.68","0.23","0.09"],["0.71","0.13","0.16"],["0.14","0.25","0.61"],["0.44","0.49","0.07"]],"tones":[[null,"main",null],[null,"main",null],[null,"main",null],[null,"main",null]],"rowNames":["Farah","Gopal","Hina","Irfan"],"colNames":["Asha","Bilal","Dev"],"title":{"en":"Map: a row listens, a column speaks","hi-Latn":"Map: row sunti hai, column bolta hai"}},{"type":"bars","names":["Farah","Gopal","Hina","Irfan"],"values":[0.2267,0.1299,0.2495,0.4902],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"The lit cells","hi-Latn":"Chamakte cells"}}],"readouts":[{"label":"This sum","value":"1.10","tone":"main"},{"label":"Sums so far","value":"1.97, 1.10","tone":"second"}]},{"caption":{"en":"Dev speaks: 0.09 + 0.16 + 0.61 + 0.07 add to 0.93. That says how much this speaker is heard; it need not be 1.","hi-Latn":"Dev ka column: 0.09 + 0.16 + 0.61 + 0.07 ka jod 0.93. Ye batata hai ki use kitna suna gaya; ye 1 hona zaroori nahi."},"panels":[{"type":"cells","rows":[["0.68","0.23","0.09"],["0.71","0.13","0.16"],["0.14","0.25","0.61"],["0.44","0.49","0.07"]],"tones":[[null,null,"main"],[null,null,"main"],[null,null,"main"],[null,null,"main"]],"rowNames":["Farah","Gopal","Hina","Irfan"],"colNames":["Asha","Bilal","Dev"],"title":{"en":"Map: a row listens, a column speaks","hi-Latn":"Map: row sunti hai, column bolta hai"}},{"type":"bars","names":["Farah","Gopal","Hina","Irfan"],"values":[0.09218,0.1587,0.6136,0.06634],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"The lit cells","hi-Latn":"Chamakte cells"}}],"readouts":[{"label":"This sum","value":"0.93","tone":"main"},{"label":"Sums so far","value":"1.97, 1.10, 0.93","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The attention map has shape (listeners, speakers). Over which axis does softmax go, and how do you check it?",
+    "back": "Over the speakers, the last axis: every listener's row adds to 1. Test with a map that is not square, and take both the largest score and the sum along the same axis."
+  },
+  "related": [
+    "ml-one-question-many-answers",
+    "ml-loud-scores-calm-down",
+    "ml-no-peeking-no-blanks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Weights jinka jod galat aata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `m n d p` hai. Phir `m` lines mein `Q` ki rows, `n` lines mein `K` ki rows, aur `n` lines mein `V` ki rows.",
+      "output_format": "Har case ke liye `m` lines mein `W` ki rows, phir `m` lines mein `O` ki rows, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 400`\n- `1 ≤ d, p ≤ 8`\n- `the sum of m · n over all cases ≤ 60000`\n- `-100 ≤ every number of Q, K and V ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sunne wala aur ek bolne wala hamesha hota hai.",
+        "ties": "Ek sunne wale ke barabar scores ko barabar weights milte hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "2 sunne walon aur 3 bolne walon ka map lo. `W` ki rows ke jod aur columns ke jod print karo. Dono mein se kaunse sab 1 hain?",
+        "Ye program sunne walon ko ek bolne wale ke liye aapas mein ladata hai. Formula mein line ke neeche wala jod kis letter par chalta hai?",
+        "Shape `(m, n)` ki table mein bolne wale aakhri axis par hain. Ek sunne wale ke softmax ka har step usi axis par chalna chahiye, aur aisa step ek se zyada hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sunne wale ko alag lo: uske scores ki list banao, us list ko weights mein badlo, aur values ko number number karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bada score aur jod dono aakhri axis par lo, jo bolne walon ka axis hai, aur us axis ko bacha kar rakho taaki division row by row baithe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sunne wale 1 ke scores 1, 0 aur 1 hain, isliye weights 0.422319, 0.155362 aur 0.422319 hain, jod 1. Sunne wale 2 ke scores 0, 2 aur 2 hain. Aakhri do lines mixes hain."
+            },
+            {
+              "explanation": "Teen sunne wale, do bolne wale. Zero query 0.5 aur 0.5 deti hai. Query 1 ke scores 2 aur 1 hain, query -1 ke -2 aur -1, isliye unke weights ulte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar sunne walon aur teen bolne walon ka sahi attention map, heat map ki tarah. Play karne par ek ek row ya column chamakta hai, aur bagal ke bars uske hisse aur unka jod dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Attention map ka shape (sunne wale, bolne wale) hai. Softmax kis axis par chalta hai, aur jaanch kaise karein?",
+        "back": "Bolne walon par, yaani aakhri axis par: har sunne wale ki row ka jod 1 hai. Aise map se test karo jo square na ho, aur sabse bada score aur jod dono ek hi axis par lo."
+      }
+    }
+  }
+}
