@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-bulk-orders-log-then-middle",
+  "version": 1,
+  "title": "One giant order should not flatten the rest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "feature-scaling",
+      "skewed-data"
+    ],
+    "patterns": [
+      "log-transform",
+      "robust-scaling",
+      "fit-on-train"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a log step followed by scaling with the median and the middle half.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m d`. Then come the `n` rows of `old` and the `m` rows of `new`, with `d` whole numbers each.",
+  "output_format": "For every case `m` lines with `d` numbers each, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 20000`\n- `1 ≤ d ≤ 20`\n- `the sum of (n + m) · d over all cases ≤ 80000`\n- `-10^9 ≤ sacks ≤ 10^9, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "sacks",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old order and one new order.",
+    "no_answer": "A column whose width is 0 is divided by 1, so only its middle is taken away.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-sign.py"
+      },
+      "expect": "WA",
+      "why": "Takes the log of the size only, so sacks that came back look like sacks that were sold."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quantiles-before-the-squeeze.py"
+      },
+      "expect": "WA",
+      "why": "Finds the quantiles of the raw sacks and squeezes them afterwards, which differs whenever a quantile falls between two numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-orders-join-the-measure.py"
+      },
+      "expect": "WA",
+      "why": "Finds the middle and the width on old and new orders together, so the new orders move their own scale."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 2\n3 5\n0 5\n1023 5\n7 5\n1 5\n15 5\n-1 11\n",
+          "expected": "1.000000 0.000000\n-1.500000 0.693147\n",
+          "explanation": "Column 1 squeezed is 0, 1, 2, 3 and 10 times log 2: the middle is 2 and the width 3 - 1 = 2. So 15, which is 4, gives 1, and -1, which is -1, gives -1.5. Column 2 has width 0, so 11 gives log 12 - log 6."
+        },
+        {
+          "input": "1\n4 3 1\n0\n1\n7\n31\n3\n63\n-3\n",
+          "expected": "0.000000\n1.454545\n-1.454545\n",
+          "explanation": "Squeezed, the old column is 0, 1, 3 and 5 times log 2. The middle is 2, the quarters are 0.75 and 3.5, so the width is 2.75. The new values are 2, 6 and -2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\n5\n",
+          "note": "one old order, one new order"
+        },
+        {
+          "input": "1\n1 1 2\n-4 9\n-4 -9\n",
+          "note": "one old order that came back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2\n1000000000 -1000000000\n-1000000000 -1000000000\n0 0\n1000000000 1000000000\n1000000000 1000000000\n-1000000000 0\n0 -1\n",
+          "note": "the largest numbers on both sides"
+        },
+        {
+          "input": "1\n1 1 20\n0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19\n19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0\n",
+          "note": "one row against twenty columns"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3 1\n4\n4\n4\n4\n900\n4\n4\n900\n-900\n",
+          "note": "width 0 although the column is not constant"
+        },
+        {
+          "input": "1\n3 2 3\n0 0 0\n0 0 0\n0 0 0\n0 1 -1\n100 0 0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "1\n2 3 2\n0 -100\n100 100\n50 0\n0 100\n100 -100\n",
+          "note": "two old orders: every quantile falls between them"
+        },
+        {
+          "input": "1\n5 2 1\n-1\n-10\n-100\n-1000\n-10000\n-5\n5\n",
+          "note": "only sacks that came back"
+        },
+        {
+          "input": "1\n2 8 1\n1\n2\n1000\n1000\n1000\n1000\n1000\n1000\n1000\n0\n",
+          "note": "far more new orders than old ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          4,
+          3,
+          "flat"
+        ],
+        [
+          13,
+          30,
+          7,
+          4,
+          4,
+          "back"
+        ],
+        [
+          14,
+          30,
+          4,
+          9,
+          2,
+          "tail"
+        ],
+        [
+          15,
+          40,
+          5,
+          5,
+          3,
+          "few"
+        ],
+        [
+          16,
+          30,
+          9,
+          3,
+          3,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          8000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          20,
+          150,
+          50,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          30,
+          5,
+          "back"
+        ],
+        [
+          32,
+          60,
+          40,
+          25,
+          6,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which table decides the middle and the width? Work on that one first, and only then look at the other.",
+    "Squeeze the whole old table, then find three quantiles for each column. The order of the two steps matters.",
+    "`np.quantile` takes a list of three values and an `axis`. Replace a width of 0 before you divide, then use the same three rows on the squeezed new table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · (n log n + m))",
+      "space": "O(n)",
+      "summary": "Take one column at a time, squeeze its old numbers, sort them, read the three quantiles by hand and then treat the new numbers one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d · (n log n + m))",
+      "space": "O((n + m) · d)",
+      "summary": "Squeeze both tables at once, read the three quantiles of every column of the old table in one call, and let broadcasting shift and divide the new table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine orders as dots on a line, the last one a giant that the slider makes bigger. Three steps show them raw, squeezed, and measured from the middle order.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"giant","kind":"slider","label":{"en":"Biggest order","hi-Latn":"Sabse bada order"},"values":["20","60","200","600","2000","6000"],"start":2}],"marks":[{"type":"rects","boxes":[[5,-0.7,12,0.7]],"tone":"mute"},{"type":"segments","pairs":[[8,-0.7,8,0.7]],"tone":"good"},{"type":"dots","points":[[2,0],[3,0],[5,0],[6,0],[8,0],[10,0],[12,0],[15,0]],"tone":"second","big":true},{"type":"dots","points":[[20,0]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[1.792,-0.7,2.565,0.7]],"tone":"mute"},{"type":"segments","pairs":[[2.197,-0.7,2.197,0.7]],"tone":"good"},{"type":"dots","points":[[1.099,0],[1.386,0],[1.792,0],[1.946,0],[2.197,0],[2.398,0],[2.565,0],[2.773,0]],"tone":"main","big":true},{"type":"dots","points":[[3.045,0]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[-0.5244,-0.7,0.4756,0.7]],"tone":"mute"},{"type":"segments","pairs":[[0,-0.7,0,0.7]],"tone":"good"},{"type":"dots","points":[[-1.421,0],[-1.049,0],[-0.5244,0],[-0.325,0],[0,0],[0.2595,0],[0.4756,0],[0.7441,0]],"tone":"main","big":true},{"type":"dots","points":[[1.096,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[60,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4.111,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2.475,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[200,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5.303,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4.017,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[600,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6.399,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5.434,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2000,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[7.601,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6.989,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6000,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[8.7,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[8.41,0]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"The giant order is 20 sacks. The other eight share 65.0% of the line.","hi-Latn":"Bada order 20 boriyon ka hai. Baaki aath line ke 65.0% mein sime hain."},"panels":[{"type":"plot","x":[0,21],"y":[-1,1],"marks":[0,1,2,3],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}}],"readouts":[{"label":"Giant","value":"20","tone":"bad"},{"label":"Middle","value":"8","tone":"good"}]},{"caption":{"en":"Squeezed, the giant sits at 3.04. The other eight now share 55% of the way to it.","hi-Latn":"Dabane par bada order 3.04 par hai. Baaki aath ab us tak ke raaste ka 55% lete hain."},"panels":[{"type":"plot","x":[0,21],"y":[-1,1],"marks":[0,1,2,3],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}},{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,7],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}}],"readouts":[{"label":"Giant","value":"3.04","tone":"bad"},{"label":"Middle","value":"2.20","tone":"good"}]},{"caption":{"en":"The middle order is 0 and the grey box is 1 wide. The giant is at 1.10.","hi-Latn":"Beech ka order 0 hai aur grey dabba 1 chauda hai. Bada order 1.10 par hai."},"panels":[{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,7],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}},{"type":"plot","x":[-2,9],"y":[-1,1],"marks":[8,9,10,11],"xLabel":"z","title":{"en":"Measured from the middle","hi-Latn":"Beech se naapa hua"}}],"readouts":[{"label":"Giant","value":"1.10","tone":"bad"},{"label":"Middle","value":"0","tone":"good"},{"label":"Box width","value":"0.77","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The giant order is 60 sacks. The other eight share 21.7% of the line.","hi-Latn":"Bada order 60 boriyon ka hai. Baaki aath line ke 21.7% mein sime hain."},"panels":[{"type":"plot","x":[0,63],"y":[-1,1],"marks":[0,1,2,12],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}}],"readouts":[{"label":"Giant","value":"60","tone":"bad"},{"label":"Middle","value":"8","tone":"good"}]},{"caption":{"en":"Squeezed, the giant sits at 4.11. The other eight now share 41% of the way to it.","hi-Latn":"Dabane par bada order 4.11 par hai. Baaki aath ab us tak ke raaste ka 41% lete hain."},"panels":[{"type":"plot","x":[0,63],"y":[-1,1],"marks":[0,1,2,12],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}},{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,13],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}}],"readouts":[{"label":"Giant","value":"4.11","tone":"bad"},{"label":"Middle","value":"2.20","tone":"good"}]},{"caption":{"en":"The middle order is 0 and the grey box is 1 wide. The giant is at 2.48.","hi-Latn":"Beech ka order 0 hai aur grey dabba 1 chauda hai. Bada order 2.48 par hai."},"panels":[{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,13],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}},{"type":"plot","x":[-2,9],"y":[-1,1],"marks":[8,9,10,14],"xLabel":"z","title":{"en":"Measured from the middle","hi-Latn":"Beech se naapa hua"}}],"readouts":[{"label":"Giant","value":"2.48","tone":"bad"},{"label":"Middle","value":"0","tone":"good"},{"label":"Box width","value":"0.77","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The giant order is 200 sacks. The other eight share 6.5% of the line.","hi-Latn":"Bada order 200 boriyon ka hai. Baaki aath line ke 6.5% mein sime hain."},"panels":[{"type":"plot","x":[0,210],"y":[-1,1],"marks":[0,1,2,15],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}}],"readouts":[{"label":"Giant","value":"200","tone":"bad"},{"label":"Middle","value":"8","tone":"good"}]},{"caption":{"en":"Squeezed, the giant sits at 5.30. The other eight now share 32% of the way to it.","hi-Latn":"Dabane par bada order 5.30 par hai. Baaki aath ab us tak ke raaste ka 32% lete hain."},"panels":[{"type":"plot","x":[0,210],"y":[-1,1],"marks":[0,1,2,15],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}},{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,16],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}}],"readouts":[{"label":"Giant","value":"5.30","tone":"bad"},{"label":"Middle","value":"2.20","tone":"good"}]},{"caption":{"en":"The middle order is 0 and the grey box is 1 wide. The giant is at 4.02.","hi-Latn":"Beech ka order 0 hai aur grey dabba 1 chauda hai. Bada order 4.02 par hai."},"panels":[{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,16],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}},{"type":"plot","x":[-2,9],"y":[-1,1],"marks":[8,9,10,17],"xLabel":"z","title":{"en":"Measured from the middle","hi-Latn":"Beech se naapa hua"}}],"readouts":[{"label":"Giant","value":"4.02","tone":"bad"},{"label":"Middle","value":"0","tone":"good"},{"label":"Box width","value":"0.77","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The giant order is 600 sacks. The other eight share 2.2% of the line.","hi-Latn":"Bada order 600 boriyon ka hai. Baaki aath line ke 2.2% mein sime hain."},"panels":[{"type":"plot","x":[0,630],"y":[-1,1],"marks":[0,1,2,18],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}}],"readouts":[{"label":"Giant","value":"600","tone":"bad"},{"label":"Middle","value":"8","tone":"good"}]},{"caption":{"en":"Squeezed, the giant sits at 6.40. The other eight now share 26% of the way to it.","hi-Latn":"Dabane par bada order 6.40 par hai. Baaki aath ab us tak ke raaste ka 26% lete hain."},"panels":[{"type":"plot","x":[0,630],"y":[-1,1],"marks":[0,1,2,18],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}},{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,19],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}}],"readouts":[{"label":"Giant","value":"6.40","tone":"bad"},{"label":"Middle","value":"2.20","tone":"good"}]},{"caption":{"en":"The middle order is 0 and the grey box is 1 wide. The giant is at 5.43.","hi-Latn":"Beech ka order 0 hai aur grey dabba 1 chauda hai. Bada order 5.43 par hai."},"panels":[{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,19],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}},{"type":"plot","x":[-2,9],"y":[-1,1],"marks":[8,9,10,20],"xLabel":"z","title":{"en":"Measured from the middle","hi-Latn":"Beech se naapa hua"}}],"readouts":[{"label":"Giant","value":"5.43","tone":"bad"},{"label":"Middle","value":"0","tone":"good"},{"label":"Box width","value":"0.77","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The giant order is 2000 sacks. The other eight share 0.7% of the line.","hi-Latn":"Bada order 2000 boriyon ka hai. Baaki aath line ke 0.7% mein sime hain."},"panels":[{"type":"plot","x":[0,2100],"y":[-1,1],"marks":[0,1,2,21],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}}],"readouts":[{"label":"Giant","value":"2000","tone":"bad"},{"label":"Middle","value":"8","tone":"good"}]},{"caption":{"en":"Squeezed, the giant sits at 7.60. The other eight now share 22% of the way to it.","hi-Latn":"Dabane par bada order 7.60 par hai. Baaki aath ab us tak ke raaste ka 22% lete hain."},"panels":[{"type":"plot","x":[0,2100],"y":[-1,1],"marks":[0,1,2,21],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}},{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,22],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}}],"readouts":[{"label":"Giant","value":"7.60","tone":"bad"},{"label":"Middle","value":"2.20","tone":"good"}]},{"caption":{"en":"The middle order is 0 and the grey box is 1 wide. The giant is at 6.99.","hi-Latn":"Beech ka order 0 hai aur grey dabba 1 chauda hai. Bada order 6.99 par hai."},"panels":[{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,22],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}},{"type":"plot","x":[-2,9],"y":[-1,1],"marks":[8,9,10,23],"xLabel":"z","title":{"en":"Measured from the middle","hi-Latn":"Beech se naapa hua"}}],"readouts":[{"label":"Giant","value":"6.99","tone":"bad"},{"label":"Middle","value":"0","tone":"good"},{"label":"Box width","value":"0.77","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The giant order is 6000 sacks. The other eight share 0.2% of the line.","hi-Latn":"Bada order 6000 boriyon ka hai. Baaki aath line ke 0.2% mein sime hain."},"panels":[{"type":"plot","x":[0,6300],"y":[-1,1],"marks":[0,1,2,24],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}}],"readouts":[{"label":"Giant","value":"6000","tone":"bad"},{"label":"Middle","value":"8","tone":"good"}]},{"caption":{"en":"Squeezed, the giant sits at 8.70. The other eight now share 19% of the way to it.","hi-Latn":"Dabane par bada order 8.70 par hai. Baaki aath ab us tak ke raaste ka 19% lete hain."},"panels":[{"type":"plot","x":[0,6300],"y":[-1,1],"marks":[0,1,2,24],"xLabel":"sacks","title":{"en":"Sacks as written","hi-Latn":"Boriyan jaisi likhi hain"}},{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,25],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}}],"readouts":[{"label":"Giant","value":"8.70","tone":"bad"},{"label":"Middle","value":"2.20","tone":"good"}]},{"caption":{"en":"The middle order is 0 and the grey box is 1 wide. The giant is at 8.41.","hi-Latn":"Beech ka order 0 hai aur grey dabba 1 chauda hai. Bada order 8.41 par hai."},"panels":[{"type":"plot","x":[0,9],"y":[-1,1],"marks":[4,5,6,25],"xLabel":"squeezed","title":{"en":"After the squeeze","hi-Latn":"Dabane ke baad"}},{"type":"plot","x":[-2,9],"y":[-1,1],"marks":[8,9,10,26],"xLabel":"z","title":{"en":"Measured from the middle","hi-Latn":"Beech se naapa hua"}}],"readouts":[{"label":"Giant","value":"8.41","tone":"bad"},{"label":"Middle","value":"0","tone":"good"},{"label":"Box width","value":"0.77","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A column has a few giant values. How do you scale it for a model, and from which rows?",
+    "back": "Take sign(x) · log(1 + |x|), then subtract the median and divide by the width of the middle half. Learn both from the training rows only, after the log."
+  },
+  "related": [
+    "ml-store-scaler-learnt-on-old-rows",
+    "ml-shelf-prices-zero-to-one",
+    "ml-rank-seat-for-new-shops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bada order baaki sab ko chapta na kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m d` wali line se shuru hota hai. Phir `old` ki `n` rows aur `new` ki `m` rows aati hain, har ek mein `d` whole numbers.",
+      "output_format": "Har case ke liye `m` lines, har ek mein `d` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 20000`\n- `1 ≤ d ≤ 20`\n- `the sum of (n + m) · d over all cases ≤ 80000`\n- `-10^9 ≤ sacks ≤ 10^9, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purana aur ek naya order hamesha hota hai.",
+        "no_answer": "Jis column ki chaudai 0 ho use 1 se divide karte hain, yaani sirf uska beech ghatta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Beech aur chaudai kaunsi table tay karti hai? Pehle usi par kaam karo, doosri ko baad mein dekho.",
+        "Poori purani table ko dabao, phir har column ke teen quantile nikalo. Dono steps ka kram matter karta hai.",
+        "`np.quantile` teen values ki list aur ek `axis` leta hai. Divide karne se pehle 0 chaudai ko badlo, phir wahi teen rows dabi hui nayi table par lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek column lo, uske purane numbers dabao, sort karo, teen quantile haath se nikalo aur phir naye numbers ko ek ek karke badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono tables ko ek saath dabao, purani table ke har column ke teen quantile ek call mein nikalo, aur broadcasting se nayi table ko khiskao aur divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Column 1 dabkar log 2 ka 0, 1, 2, 3 aur 10 guna hai: beech 2 aur chaudai 3 - 1 = 2. Isliye 15, jo 4 hai, 1 deta hai, aur -1, jo -1 hai, -1.5 deta hai. Column 2 ki chaudai 0 hai, isliye 11 se log 12 - log 6 milta hai."
+            },
+            {
+              "explanation": "Dabkar purana column log 2 ka 0, 1, 3 aur 5 guna hai. Beech 2 hai, chauthai par 0.75 aur 3.5 hain, to chaudai 2.75. Nayi values 2, 6 aur -2 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau orders ek line par dots hain, aakhri bahut bada hai aur slider use aur bada karta hai. Teen steps mein wo pehle kachche, phir dabe hue, phir beech wale order se naape hue dikhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek column mein kuch bahut badi values hain. Model ke liye use kaise scale karte hain, aur kin rows se?",
+        "back": "sign(x) · log(1 + |x|) lo, phir median ghatao aur beech ke aadhe hisse ki chaudai se divide karo. Dono sirf training rows se seekho, log ke baad."
+      }
+    }
+  }
+}

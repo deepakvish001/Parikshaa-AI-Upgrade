@@ -1,0 +1,23 @@
+import sys
+import numpy as np
+
+
+def switch_rows(old_modes, modes, order, sizes):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        m, n, r = int(data[at]), int(data[at + 1]), int(data[at + 2])
+        at += 3
+        parts = []
+        for size in (m, n, r, n):
+            parts.append(np.array(data[at:at + size]))
+            at += size
+        for row in switch_rows(*parts):
+            print(" ".join("%d" % v for v in row))
+
+
+main()

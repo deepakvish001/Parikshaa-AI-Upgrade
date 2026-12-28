@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-item-names-in-few-boxes",
+  "version": 1,
+  "title": "Many item names, few boxes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "categorical-encoding",
+      "text-features"
+    ],
+    "patterns": [
+      "feature-hashing",
+      "frequency-encoding",
+      "scatter-add"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, number rule and tests; the classic ideas of hashing names into a fixed number of columns and of counting how common a name is.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `T N n k`; the `T` names of `seen`; the `N` names of the sale lines; the `N` basket numbers, counted from 0; the `N` quantities.",
+  "output_format": "For every case `n` lines with `k + 1` numbers each, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T, N, n ≤ 20000`\n- `1 ≤ k ≤ 1000`\n- `the sum of T + N over all cases ≤ 30000`\n- `the sum of n · (k + 1) over all cases ≤ 40000`\n- `1 ≤ qty ≤ 1000, whole numbers`\n- `each name has 1 to 10 letters a to z`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A basket without lines is a row of zeros.",
+    "no_answer": "A name that is not in seen adds 0 to the last column, but it still goes into its box.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-once-to-a-cell.py"
+      },
+      "expect": "WA",
+      "why": "Uses += with a list of positions, which keeps only one of the lines that meet in the same cell."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-places-are-letters.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with the zeros after the end of a name, so every short name gets another number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-names-by-their-number.py"
+      },
+      "expect": "WA",
+      "why": "Counts how common a name is by its small number h, so two different names with the same h are taken for one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 5 2 3\ndal dal atta tel\ndal dal oil atta tel\n0 0 0 1 1\n2 3 1 4 1\n",
+          "expected": "0.000000 0.000000 -4.000000 1.000000\n-1.000000 4.000000 0.000000 0.500000\n",
+          "explanation": "The numbers of dal, oil, atta and tel are 5525, 866, 8725 and 7563. dal goes to box 2 with a minus and oil to box 2 with a plus: -2 - 3 + 1 = -4. dal is half of the old names and counts on both lines, oil is new and counts 0."
+        },
+        {
+          "input": "1\n3 3 3 1\ntil rai til\ntil rai rai\n2 0 2\n1 5 6\n",
+          "expected": "5.000000 0.333333\n0.000000 0.000000\n5.000000 1.000000\n",
+          "explanation": "With one box the sign depends on whether the number is even: rai is 4674 and til is 7711. Basket 1 has no line. In basket 2 the box gets -1 + 6 and the last column 2/3 + 1/3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\na\na\n0\n1\n",
+          "note": "one letter, one box"
+        },
+        {
+          "input": "1\n1 1 1 2\nb\nc\n0\n7\n",
+          "note": "one line, name never seen"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1000\nzzzzzzzzzz aaaaaaaaaa\nzzzzzzzzzz aaaaaaaaaa zzzzzzzzza\n1 0 1\n1000 1 1000\n",
+          "note": "names of ten letters and the most boxes"
+        },
+        {
+          "input": "1\n1 2 5 3\ndal\ndal ghee\n4 4\n1000 1000\n",
+          "note": "lines only in the last basket"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 1 4\nchai dal\nchai chai chai chai chai\n0 0 0 0 0\n1 2 3 4 5\n",
+          "note": "the same item five times in one basket"
+        },
+        {
+          "input": "1\n3 4 2 5\na aa aaa\na aa aaa aaaa\n0 0 1 1\n1 1 1 1\n",
+          "note": "one name is the start of another"
+        },
+        {
+          "input": "1\n2 3 1 3\ngur gur\noil rai til\n0 0 0\n4 5 6\n",
+          "note": "every line of the basket is a new name"
+        },
+        {
+          "input": "1\n5 2 2 2\npoha suji poha besan suji\nhaldi jeera\n1 0\n3 3\n",
+          "note": "old names that are never sold now"
+        },
+        {
+          "input": "1\n2 1 6 2\nnamak sabun\nsabun\n3\n9\n",
+          "note": "more baskets than lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          8,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          9,
+          3,
+          6,
+          "short"
+        ],
+        [
+          13,
+          40,
+          6,
+          8,
+          3,
+          7,
+          "long"
+        ],
+        [
+          14,
+          30,
+          9,
+          9,
+          4,
+          6,
+          "twins"
+        ],
+        [
+          15,
+          30,
+          5,
+          9,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          3,
+          3,
+          8,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          15000,
+          15000,
+          3000,
+          12,
+          "full"
+        ],
+        [
+          22,
+          1,
+          15000,
+          15000,
+          39,
+          1000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          250,
+          20,
+          30,
+          "twins"
+        ],
+        [
+          32,
+          1,
+          15000,
+          15000,
+          20000,
+          1,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the number of every name first. All names can move one letter forward together, so ten steps are enough.",
+    "Two lines may want to add to the very same cell. Check what your way of adding does then. For the last column two names must be the same letter by letter, not just in $h$.",
+    "`np.add.at` adds once for every line. A second number without mod, written in base 27, is different for every name and fits in 64 bits; `np.unique` and `np.searchsorted` do the counting with it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · N + N · T)",
+      "space": "O(n · k)",
+      "summary": "For each basket go through all sale lines, work out the number of the name letter by letter, and count the name in the old list again each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O((N + T) log T + n · k)",
+      "space": "O(N + T + n · k)",
+      "summary": "Move all names forward one letter at a time, add every line into its cell with an addition that counts repeats, and look the exact names up in the sorted old names."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six sale lines on the left, boxes on the right. Line by line an item goes to its box with a plus or minus, and boxes that get two different items are marked. The control changes the number of boxes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Number of boxes","hi-Latn":"Dabbon ki ginti"},"values":["3","5","8"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"gur has number 371, so it goes to box 2 with -2.","hi-Latn":"gur ka number 371 hai, isliye wo dabba 2 mein -2 ke saath jaata hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"main"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"mute"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"mute"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.5,"text":"box 1: 0","tone":"mute"},{"id":"b2","x":0.85,"y":0.94,"text":"box 2: -2","tone":"good"}],"edges":[{"from":"i0","to":"b2","text":"-2","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"0","tone":"good"},{"label":"Empty boxes","value":"2","tone":"mute"}]},{"caption":{"en":"atta has number 8725, so it goes to box 1 with +3.","hi-Latn":"atta ka number 8725 hai, isliye wo dabba 1 mein +3 ke saath jaata hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"main"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"mute"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.5,"text":"box 1: 3","tone":"good"},{"id":"b2","x":0.85,"y":0.94,"text":"box 2: -2","tone":"good"}],"edges":[{"from":"i0","to":"b2"},{"from":"i1","to":"b1","text":"+3","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"0","tone":"good"},{"label":"Empty boxes","value":"1","tone":"mute"}]},{"caption":{"en":"oil has number 866, so it goes to box 2 with +1. It meets gur there.","hi-Latn":"oil ka number 866 hai, isliye wo dabba 2 mein +1 ke saath jaata hai. Wahan use gur milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"main"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.5,"text":"box 1: 3","tone":"good"},{"id":"b2","x":0.85,"y":0.94,"text":"box 2: -1","tone":"bad"}],"edges":[{"from":"i0","to":"b2"},{"from":"i1","to":"b1"},{"from":"i2","to":"b2","text":"+1","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"1","tone":"bad"},{"label":"Empty boxes","value":"1","tone":"mute"}]},{"caption":{"en":"chai has number 2845, so it goes to box 1 with +4. It meets atta there.","hi-Latn":"chai ka number 2845 hai, isliye wo dabba 1 mein +4 ke saath jaata hai. Wahan use atta milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"main"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.5,"text":"box 1: 7","tone":"bad"},{"id":"b2","x":0.85,"y":0.94,"text":"box 2: -1","tone":"bad"}],"edges":[{"from":"i0","to":"b2"},{"from":"i1","to":"b1"},{"from":"i2","to":"b2"},{"from":"i3","to":"b1","text":"+4","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"2","tone":"bad"},{"label":"Empty boxes","value":"1","tone":"mute"}]},{"caption":{"en":"suji has number 842, so it goes to box 2 with +2. It meets gur and oil there.","hi-Latn":"suji ka number 842 hai, isliye wo dabba 2 mein +2 ke saath jaata hai. Wahan use gur aur oil milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"second"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"main"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.5,"text":"box 1: 7","tone":"bad"},{"id":"b2","x":0.85,"y":0.94,"text":"box 2: 1","tone":"bad"}],"edges":[{"from":"i0","to":"b2"},{"from":"i1","to":"b1"},{"from":"i2","to":"b2"},{"from":"i3","to":"b1"},{"from":"i4","to":"b2","text":"+2","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"2","tone":"bad"},{"label":"Empty boxes","value":"1","tone":"mute"}]},{"caption":{"en":"rice has number 3547, so it goes to box 1 with +1. It meets atta and chai there.","hi-Latn":"rice ka number 3547 hai, isliye wo dabba 1 mein +1 ke saath jaata hai. Wahan use atta aur chai milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"second"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"second"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"main"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.5,"text":"box 1: 8","tone":"bad"},{"id":"b2","x":0.85,"y":0.94,"text":"box 2: 1","tone":"bad"}],"edges":[{"from":"i0","to":"b2"},{"from":"i1","to":"b1"},{"from":"i2","to":"b2"},{"from":"i3","to":"b1"},{"from":"i4","to":"b2"},{"from":"i5","to":"b1","text":"+1","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"2","tone":"bad"},{"label":"Empty boxes","value":"1","tone":"mute"}]}]},{"frames":[{"caption":{"en":"gur has number 371, so it goes to box 1 with +2.","hi-Latn":"gur ka number 371 hai, isliye wo dabba 1 mein +2 ke saath jaata hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"main"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"mute"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"mute"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.28,"text":"box 1: 2","tone":"good"},{"id":"b2","x":0.85,"y":0.5,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.72,"text":"box 3: 0","tone":"mute"},{"id":"b4","x":0.85,"y":0.94,"text":"box 4: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b1","text":"+2","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"0","tone":"good"},{"label":"Empty boxes","value":"4","tone":"mute"}]},{"caption":{"en":"atta has number 8725, so it goes to box 0 with -3.","hi-Latn":"atta ka number 8725 hai, isliye wo dabba 0 mein -3 ke saath jaata hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"main"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"mute"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: -3","tone":"good"},{"id":"b1","x":0.85,"y":0.28,"text":"box 1: 2","tone":"good"},{"id":"b2","x":0.85,"y":0.5,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.72,"text":"box 3: 0","tone":"mute"},{"id":"b4","x":0.85,"y":0.94,"text":"box 4: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b1"},{"from":"i1","to":"b0","text":"-3","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"0","tone":"good"},{"label":"Empty boxes","value":"3","tone":"mute"}]},{"caption":{"en":"oil has number 866, so it goes to box 1 with -1. It meets gur there.","hi-Latn":"oil ka number 866 hai, isliye wo dabba 1 mein -1 ke saath jaata hai. Wahan use gur milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"main"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: -3","tone":"good"},{"id":"b1","x":0.85,"y":0.28,"text":"box 1: 1","tone":"bad"},{"id":"b2","x":0.85,"y":0.5,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.72,"text":"box 3: 0","tone":"mute"},{"id":"b4","x":0.85,"y":0.94,"text":"box 4: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b1"},{"from":"i1","to":"b0"},{"from":"i2","to":"b1","text":"-1","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"1","tone":"bad"},{"label":"Empty boxes","value":"3","tone":"mute"}]},{"caption":{"en":"chai has number 2845, so it goes to box 0 with -4. It meets atta there.","hi-Latn":"chai ka number 2845 hai, isliye wo dabba 0 mein -4 ke saath jaata hai. Wahan use atta milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"main"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: -7","tone":"bad"},{"id":"b1","x":0.85,"y":0.28,"text":"box 1: 1","tone":"bad"},{"id":"b2","x":0.85,"y":0.5,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.72,"text":"box 3: 0","tone":"mute"},{"id":"b4","x":0.85,"y":0.94,"text":"box 4: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b1"},{"from":"i1","to":"b0"},{"from":"i2","to":"b1"},{"from":"i3","to":"b0","text":"-4","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"2","tone":"bad"},{"label":"Empty boxes","value":"3","tone":"mute"}]},{"caption":{"en":"suji has number 842, so it goes to box 2 with +2.","hi-Latn":"suji ka number 842 hai, isliye wo dabba 2 mein +2 ke saath jaata hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"second"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"main"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: -7","tone":"bad"},{"id":"b1","x":0.85,"y":0.28,"text":"box 1: 1","tone":"bad"},{"id":"b2","x":0.85,"y":0.5,"text":"box 2: 2","tone":"good"},{"id":"b3","x":0.85,"y":0.72,"text":"box 3: 0","tone":"mute"},{"id":"b4","x":0.85,"y":0.94,"text":"box 4: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b1"},{"from":"i1","to":"b0"},{"from":"i2","to":"b1"},{"from":"i3","to":"b0"},{"from":"i4","to":"b2","text":"+2","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"2","tone":"bad"},{"label":"Empty boxes","value":"2","tone":"mute"}]},{"caption":{"en":"rice has number 3547, so it goes to box 2 with -1. It meets suji there.","hi-Latn":"rice ka number 3547 hai, isliye wo dabba 2 mein -1 ke saath jaata hai. Wahan use suji milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"second"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"second"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"main"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: -7","tone":"bad"},{"id":"b1","x":0.85,"y":0.28,"text":"box 1: 1","tone":"bad"},{"id":"b2","x":0.85,"y":0.5,"text":"box 2: 1","tone":"bad"},{"id":"b3","x":0.85,"y":0.72,"text":"box 3: 0","tone":"mute"},{"id":"b4","x":0.85,"y":0.94,"text":"box 4: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b1"},{"from":"i1","to":"b0"},{"from":"i2","to":"b1"},{"from":"i3","to":"b0"},{"from":"i4","to":"b2"},{"from":"i5","to":"b2","text":"-1","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"3","tone":"bad"},{"label":"Empty boxes","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"gur has number 371, so it goes to box 3 with +2.","hi-Latn":"gur ka number 371 hai, isliye wo dabba 3 mein +2 ke saath jaata hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"main"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"mute"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"mute"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.1857,"text":"box 1: 0","tone":"mute"},{"id":"b2","x":0.85,"y":0.3114,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.4371,"text":"box 3: 2","tone":"good"},{"id":"b4","x":0.85,"y":0.5629,"text":"box 4: 0","tone":"mute"},{"id":"b5","x":0.85,"y":0.6886,"text":"box 5: 0","tone":"mute"},{"id":"b6","x":0.85,"y":0.8143,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.94,"text":"box 7: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b3","text":"+2","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"0","tone":"good"},{"label":"Empty boxes","value":"7","tone":"mute"}]},{"caption":{"en":"atta has number 8725, so it goes to box 5 with +3.","hi-Latn":"atta ka number 8725 hai, isliye wo dabba 5 mein +3 ke saath jaata hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"main"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"mute"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.1857,"text":"box 1: 0","tone":"mute"},{"id":"b2","x":0.85,"y":0.3114,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.4371,"text":"box 3: 2","tone":"good"},{"id":"b4","x":0.85,"y":0.5629,"text":"box 4: 0","tone":"mute"},{"id":"b5","x":0.85,"y":0.6886,"text":"box 5: 3","tone":"good"},{"id":"b6","x":0.85,"y":0.8143,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.94,"text":"box 7: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b3"},{"from":"i1","to":"b5","text":"+3","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"0","tone":"good"},{"label":"Empty boxes","value":"6","tone":"mute"}]},{"caption":{"en":"oil has number 866, so it goes to box 2 with +1.","hi-Latn":"oil ka number 866 hai, isliye wo dabba 2 mein +1 ke saath jaata hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"main"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"mute"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.1857,"text":"box 1: 0","tone":"mute"},{"id":"b2","x":0.85,"y":0.3114,"text":"box 2: 1","tone":"good"},{"id":"b3","x":0.85,"y":0.4371,"text":"box 3: 2","tone":"good"},{"id":"b4","x":0.85,"y":0.5629,"text":"box 4: 0","tone":"mute"},{"id":"b5","x":0.85,"y":0.6886,"text":"box 5: 3","tone":"good"},{"id":"b6","x":0.85,"y":0.8143,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.94,"text":"box 7: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b3"},{"from":"i1","to":"b5"},{"from":"i2","to":"b2","text":"+1","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"0","tone":"good"},{"label":"Empty boxes","value":"5","tone":"mute"}]},{"caption":{"en":"chai has number 2845, so it goes to box 5 with -4. It meets atta there.","hi-Latn":"chai ka number 2845 hai, isliye wo dabba 5 mein -4 ke saath jaata hai. Wahan use atta milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"main"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"mute"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.1857,"text":"box 1: 0","tone":"mute"},{"id":"b2","x":0.85,"y":0.3114,"text":"box 2: 1","tone":"good"},{"id":"b3","x":0.85,"y":0.4371,"text":"box 3: 2","tone":"good"},{"id":"b4","x":0.85,"y":0.5629,"text":"box 4: 0","tone":"mute"},{"id":"b5","x":0.85,"y":0.6886,"text":"box 5: -1","tone":"bad"},{"id":"b6","x":0.85,"y":0.8143,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.94,"text":"box 7: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b3"},{"from":"i1","to":"b5"},{"from":"i2","to":"b2"},{"from":"i3","to":"b5","text":"-4","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"1","tone":"bad"},{"label":"Empty boxes","value":"5","tone":"mute"}]},{"caption":{"en":"suji has number 842, so it goes to box 2 with -2. It meets oil there.","hi-Latn":"suji ka number 842 hai, isliye wo dabba 2 mein -2 ke saath jaata hai. Wahan use oil milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"second"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"main"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"mute"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.1857,"text":"box 1: 0","tone":"mute"},{"id":"b2","x":0.85,"y":0.3114,"text":"box 2: -1","tone":"bad"},{"id":"b3","x":0.85,"y":0.4371,"text":"box 3: 2","tone":"good"},{"id":"b4","x":0.85,"y":0.5629,"text":"box 4: 0","tone":"mute"},{"id":"b5","x":0.85,"y":0.6886,"text":"box 5: -1","tone":"bad"},{"id":"b6","x":0.85,"y":0.8143,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.94,"text":"box 7: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b3"},{"from":"i1","to":"b5"},{"from":"i2","to":"b2"},{"from":"i3","to":"b5"},{"from":"i4","to":"b2","text":"-2","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"2","tone":"bad"},{"label":"Empty boxes","value":"5","tone":"mute"}]},{"caption":{"en":"rice has number 3547, so it goes to box 3 with -1. It meets gur there.","hi-Latn":"rice ka number 3547 hai, isliye wo dabba 3 mein -1 ke saath jaata hai. Wahan use gur milta hai."},"panels":[{"type":"net","nodes":[{"id":"i0","x":0.12,"y":0.08,"text":"gur 2","tone":"second"},{"id":"i1","x":0.12,"y":0.248,"text":"atta 3","tone":"second"},{"id":"i2","x":0.12,"y":0.416,"text":"oil 1","tone":"second"},{"id":"i3","x":0.12,"y":0.584,"text":"chai 4","tone":"second"},{"id":"i4","x":0.12,"y":0.752,"text":"suji 2","tone":"second"},{"id":"i5","x":0.12,"y":0.92,"text":"rice 1","tone":"main"},{"id":"b0","x":0.85,"y":0.06,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.1857,"text":"box 1: 0","tone":"mute"},{"id":"b2","x":0.85,"y":0.3114,"text":"box 2: -1","tone":"bad"},{"id":"b3","x":0.85,"y":0.4371,"text":"box 3: 1","tone":"bad"},{"id":"b4","x":0.85,"y":0.5629,"text":"box 4: 0","tone":"mute"},{"id":"b5","x":0.85,"y":0.6886,"text":"box 5: -1","tone":"bad"},{"id":"b6","x":0.85,"y":0.8143,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.94,"text":"box 7: 0","tone":"mute"}],"edges":[{"from":"i0","to":"b3"},{"from":"i1","to":"b5"},{"from":"i2","to":"b2"},{"from":"i3","to":"b5"},{"from":"i4","to":"b2"},{"from":"i5","to":"b3","text":"-1","tone":"main"}]}],"readouts":[{"label":"Shared boxes","value":"3","tone":"bad"},{"label":"Empty boxes","value":"5","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you give a model any number of names in a fixed number of columns?",
+    "back": "Turn each name into a number, use the number mod k as the column and another part of it as a sign, and add. Different names can meet in a box; the signs help them cancel on average. Add with np.add.at, as += loses repeats."
+  },
+  "related": [
+    "ml-payment-mode-switches",
+    "ml-lane-average-pulled-to-town",
+    "ml-counter-text-to-numbers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Items ke naam bahut, dabbe kam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `T N n k`; `seen` ke `T` naam; sale lines ke `N` naam; `N` basket numbers, ginti 0 se; `N` quantities.",
+      "output_format": "Har case ke liye `n` lines, har ek mein `k + 1` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T, N, n ≤ 20000`\n- `1 ≤ k ≤ 1000`\n- `the sum of T + N over all cases ≤ 30000`\n- `the sum of n · (k + 1) over all cases ≤ 40000`\n- `1 ≤ qty ≤ 1000, whole numbers`\n- `each name has 1 to 10 letters a to z`",
+      "statement_rules": {
+        "output_when_empty": "Bina line wali basket zeros ki row hai.",
+        "no_answer": "Jo naam seen mein nahi hai wo aakhri column mein 0 jodta hai, par apne dabbe mein phir bhi jaata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle har naam ka number nikalo. Saare naam ek saath ek letter aage badh sakte hain, isliye das steps kaafi hain.",
+        "Do lines bilkul ek hi cell mein jodna chaah sakti hain. Dekho ki tab tumhara jodne ka tareeka kya karta hai. Aakhri column ke liye do naam har letter mein same hone chahiye, sirf $h$ mein nahi.",
+        "`np.add.at` har line ke liye ek baar jodta hai. Bina mod ka doosra number, base 27 mein likha hua, har naam ka alag hota hai aur 64 bits mein aa jaata hai; `np.unique` aur `np.searchsorted` usse ginti kar dete hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har basket ke liye saari sale lines dekho, naam ka number ek ek letter se nikalo, aur har baar purani list mein naam ko phir se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare naam ek saath ek ek letter aage badhao, har line ko uske cell mein aise jodo ki dohraav bhi gine jaayein, aur asli naam ko sorted purane naamon mein dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "dal, oil, atta aur tel ke numbers 5525, 866, 8725 aur 7563 hain. dal dabba 2 mein minus ke saath jaata hai aur oil dabba 2 mein plus ke saath: -2 - 3 + 1 = -4. dal purane naamon ka aadha hai aur dono lines par ginta hai, oil naya hai aur 0 ginta hai."
+            },
+            {
+              "explanation": "Ek hi dabba ho to sign is par hai ki number even hai ya nahi: rai 4674 hai aur til 7711. Basket 1 mein koi line nahi. Basket 2 mein dabbe ko -1 + 6 milta hai aur aakhri column ko 2/3 + 1/3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein chhah sale lines, daayein dabbe. Ek ek karke har item plus ya minus ke saath apne dabbe mein jaata hai, aur jis dabbe mein do alag items aayein us par nishaan lagta hai. Control dabbon ki ginti badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Model ko kitne bhi naam tay ginti ke columns mein kaise dete hain?",
+        "back": "Har naam ko number banao, number mod k ko column aur uske doosre hisse ko sign maano, aur jodo. Alag naam ek dabbe mein mil sakte hain; sign se wo average mein katte hain. np.add.at se jodo, += dohraav kho deta hai."
+      }
+    }
+  }
+}
