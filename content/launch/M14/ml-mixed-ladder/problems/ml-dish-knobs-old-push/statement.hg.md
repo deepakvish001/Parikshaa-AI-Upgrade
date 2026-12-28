@@ -12,4 +12,4 @@ Knobs set karte waqt hum bas itna jaante hain ki har stiffness `flat` se `steep`
 2. **promise**: sabse chhota poora $k \ge 1$ jiske liye $r^k \cdot \text{shrink} \le 1.000001$;
 3. **real count**: inhi knobs se, misses `start` aur stiffnesses `stiff` ke saath steps chalao, aur pehla $k \ge 1$ return karo jahan $\|e^{(k)}\| \cdot \text{shrink} \le 1.000001 \cdot \|e^{(0)}\|$. Yahan $\|e\|$ squares ke sum ka square root hai.
 
-Sabse achhi jodi ek hi hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Sabse achhi jodi ek hi hai. Use exact nikalo aur round mat karo: knobs mein 0.0000001 ka farq bhi counts badal sakta hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.

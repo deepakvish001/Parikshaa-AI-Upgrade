@@ -12,4 +12,4 @@ When the knobs are set we know only that every stiffness lies from `flat` to `st
 2. the **promise**: the smallest whole $k \ge 1$ with $r^k \cdot \text{shrink} \le 1.000001$;
 3. the **real count**: run the steps with these knobs from the misses `start`, with the stiffnesses `stiff`, and return the first $k \ge 1$ at which $\|e^{(k)}\| \cdot \text{shrink} \le 1.000001 \cdot \|e^{(0)}\|$. Here $\|e\|$ is the square root of the sum of squares.
 
-There is exactly one best pair. Do not change the inputs. The program around your function reads the cases and prints the results.
+There is exactly one best pair. Work it out exactly and do not round it: knobs that are off by 0.0000001 can already change the counts. Do not change the inputs. The program around your function reads the cases and prints the results.

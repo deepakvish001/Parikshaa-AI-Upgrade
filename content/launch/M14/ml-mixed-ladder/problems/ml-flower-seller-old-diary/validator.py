@@ -43,12 +43,12 @@ def table(rows, cols, lo, hi):
 
 
 for _ in range(t):
-    n, d, c, h = ints(4, 1, 1500)
+    n, d, c, h = ints(4, 1, 1200)
     need(d <= 8 and c <= 4 and h <= 8, "d, c and h are small")
     total += n
     table(1, h, 0, 100)
     table(n, d, -20, 20)
     table(n, c, 0, 1000)
-need(total <= 1500, "the sum of n is at most 1500")
+need(total <= 9600, "the sum of n is at most 9600")
 
 need(AT == len(DATA), "extra lines at the end")

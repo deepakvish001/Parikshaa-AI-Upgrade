@@ -7,13 +7,13 @@ rng = random.Random(A[0])
 seed, t, n, kind = A[0], A[1], A[2], A[3]
 out = [str(t)]
 for _ in range(t):
-    full = kind in ("full", "deep")
+    full = kind in ("full", "deep", "many")
     m = n if full else rng.randint(1, n)
-    d, c, h = (8, 4, 8) if full else (rng.randint(1, 4), rng.randint(1, 3), rng.randint(1, 3))
-    size = {"mix": 1.5, "huge": 20.0, "full": 1.0, "deep": 20.0, "flat": 0.0, "far": 20.0}[kind]
+    d, c, h = (8, 1 if kind == "many" else 4, 8) if full else (rng.randint(1, 4), rng.randint(1, 3), rng.randint(1, 3))
+    size = {"mix": 1.5, "huge": 20.0, "full": 1.0, "deep": 20.0, "many": 1.0, "flat": 0.0, "far": 20.0}[kind]
     if kind == "flat":
         prices = [rng.choice([0, 0.05, 0.5, 100]) for _ in range(h)]
-    elif kind == "full":
+    elif kind in ("full", "many"):
         prices = [round(2.0 ** -k, 2) for k in range(h)]
     else:
         prices = [rng.choice([0, 0.1, 0.5, 1, 2.25, 100]) for _ in range(h)]

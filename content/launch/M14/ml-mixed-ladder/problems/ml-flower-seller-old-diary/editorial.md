@@ -35,7 +35,7 @@ Day 3 has likeness 3 with day 1 and 1 with day 2. The points are 3 - 2 = 1 and 1
 
 ### Brute force
 
-Go through all pairs for each price in plain loops: with 1500 days and 8 prices about 9 million pairs, each with a dot product.
+Go through all pairs for each price in plain loops: eight diaries of 1200 days with 8 prices make about 46 million pairs, each with a dot product.
 
 ### Optimal
 

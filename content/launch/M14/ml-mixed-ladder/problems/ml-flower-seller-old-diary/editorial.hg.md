@@ -35,7 +35,7 @@ Din 3 ka likeness din 1 se 3 aur din 2 se 1 hai. Points 3 - 2 = 1 aur 1 - 1 = 0 
 
 ### Brute force
 
-Har price ke liye saari jodiyan seedhe loops mein: 1500 din aur 8 prices par lagbhag 9 million jodiyan, har ek mein dot product.
+Har price ke liye saari jodiyan seedhe loops mein: 1200 din ki aath diaries aur 8 prices par lagbhag 46 million jodiyan, har ek mein dot product.
 
 ### Optimal
 
