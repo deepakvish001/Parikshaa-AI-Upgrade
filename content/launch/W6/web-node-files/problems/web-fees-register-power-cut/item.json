@@ -1,0 +1,690 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-fees-register-power-cut",
+  "version": 1,
+  "title": "The fees register and the power cut",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "files",
+      "json"
+    ],
+    "patterns": [
+      "write-beside-then-rename"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own fees register, a disk that can lose its power at any step, checks and editorial; only the common way of saving through a second file is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Paths and files",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the starter's steps one by one and ask at each: if the light goes out now, what is in fees.json?",
+    "As long as nobody touches fees.json, it cannot break. So where can the long work, the writing, be done? And which of the steps puts a finished file in its place at once?",
+    "Read fees.json and nothing else. Write the whole new register to a second name in the same folder, always the same one, and as the very last step rename it to fees.json."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "fees.js",
+    "start": "node fees.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        }
+      },
+      {
+        "path": "fees.js",
+        "content": {
+          "$file": "start/fees.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "disk.js",
+        "content": {
+          "$file": "start/disk.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office/fees.json",
+        "content": {
+          "$file": "start/office/fees.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "register.js",
+      "content": {
+        "$file": "reference/register.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "copy-then-in-place",
+      "why": "Puts a copy beside it first, but then writes over fees.json itself, and a cut in that second write breaks it.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/copy-then-in-place/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-name-each-time",
+      "why": "Gives the new file a name with the time in it, so what a cut leaves behind is never written over and stays for ever.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/another-name-each-time/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "removes-the-old-first",
+      "why": "Removes fees.json to make room for the new file, so a cut between the two steps leaves no register at all.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/removes-the-old-first/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trusts-the-left-over",
+      "why": "Goes on from the left-over file if it can be read, so a payment that was cut off slips into the register.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/trusts-the-left-over/register.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-day",
+      "hidden": false,
+      "title": {
+        "en": "A day with power",
+        "hg": "Bijli wala din"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "c03",
+            "1800"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Saved: c03 ₹1800\nPayments: 3, together ₹10800\nIn the folder: fees.json",
+          "say": {
+            "en": "The run after a cut must work, count only what was truly saved, and leave no file but fees.json in the folder.",
+            "hg": "Bijli jaane ke baad wala run chalna chahiye, sirf wahi gine jo sach me save hua, aur folder me fees.json ke siwa koi file na chhode."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "a12",
+            "1650"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Saved: a12 ₹1650\nPayments: 4, together ₹12450\nIn the folder: fees.json",
+          "say": {
+            "en": "The run after a cut must work, count only what was truly saved, and leave no file but fees.json in the folder.",
+            "hg": "Bijli jaane ke baad wala run chalna chahiye, sirf wahi gine jo sach me save hua, aur folder me fees.json ke siwa koi file na chhode."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "is": [
+            {
+              "room": "a12",
+              "rupees": 4500
+            },
+            {
+              "room": "b07",
+              "rupees": 4500
+            },
+            {
+              "room": "c03",
+              "rupees": 1800
+            },
+            {
+              "room": "a12",
+              "rupees": 1650
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cut-in-step-one",
+      "hidden": false,
+      "title": {
+        "en": "The power goes in step 1, then a good run",
+        "hg": "Step 1 me bijli jaati hai, phir ek achha run"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "c03",
+            "1800",
+            "cut",
+            "1"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "is": [
+            {
+              "room": "a12",
+              "rupees": 4500
+            },
+            {
+              "room": "b07",
+              "rupees": 4500
+            }
+          ],
+          "say": {
+            "en": "The power was cut. fees.json must still be a whole register with exactly the payments from before this run.",
+            "hg": "Bijli chali gayi thi. fees.json ab bhi poora register hona chahiye, bilkul un payments ke saath jo is run se pehle the."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "This run should have been cut at this step. Saving safely takes at least two steps on the disk, all of them through disk.js.",
+            "hg": "Ye run is step par ruk jaana chahiye tha. Surakshit tarike se save karne me disk par kam se kam do steps lagte hain, sab disk.js se."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Power cut"
+        },
+        {
+          "do": "run",
+          "args": [
+            "c03",
+            "1800"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Saved: c03 ₹1800\nPayments: 3, together ₹10800\nIn the folder: fees.json",
+          "say": {
+            "en": "The run after a cut must work, count only what was truly saved, and leave no file but fees.json in the folder.",
+            "hg": "Bijli jaane ke baad wala run chalna chahiye, sirf wahi gine jo sach me save hua, aur folder me fees.json ke siwa koi file na chhode."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "cut-in-step-two",
+      "hidden": false,
+      "title": {
+        "en": "The power goes in step 2",
+        "hg": "Step 2 me bijli jaati hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "c03",
+            "1800",
+            "cut",
+            "2"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "is": [
+            {
+              "room": "a12",
+              "rupees": 4500
+            },
+            {
+              "room": "b07",
+              "rupees": 4500
+            }
+          ],
+          "say": {
+            "en": "The power was cut. fees.json must still be a whole register with exactly the payments from before this run.",
+            "hg": "Bijli chali gayi thi. fees.json ab bhi poora register hona chahiye, bilkul un payments ke saath jo is run se pehle the."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "This run should have been cut at this step. Saving safely takes at least two steps on the disk, all of them through disk.js.",
+            "hg": "Ye run is step par ruk jaana chahiye tha. Surakshit tarike se save karne me disk par kam se kam do steps lagte hain, sab disk.js se."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Power cut"
+        }
+      ]
+    },
+    {
+      "id": "cut-in-step-three",
+      "hidden": true,
+      "title": {
+        "en": "The power may go in step 3",
+        "hg": "Step 3 me bijli ja sakti hai"
+      },
+      "files": {
+        "office/fees.json": "[\n  {\n    \"room\": \"d11\",\n    \"rupees\": 900\n  },\n  {\n    \"room\": \"a02\",\n    \"rupees\": 2400\n  },\n  {\n    \"room\": \"c15\",\n    \"rupees\": 4200\n  }\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "b20",
+            "3100",
+            "cut",
+            "3"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "has": [
+            {
+              "room": "d11",
+              "rupees": 900
+            },
+            {
+              "room": "a02",
+              "rupees": 2400
+            },
+            {
+              "room": "c15",
+              "rupees": 4200
+            }
+          ],
+          "say": {
+            "en": "At every step fees.json must be there and hold all payments from before this run.",
+            "hg": "Har step par fees.json wahan honi chahiye aur usme is run se pehle ke saare payments hone chahiye."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "d04",
+            "750"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "has": [
+            {
+              "room": "d11",
+              "rupees": 900
+            },
+            {
+              "room": "a02",
+              "rupees": 2400
+            },
+            {
+              "room": "c15",
+              "rupees": 4200
+            },
+            {
+              "room": "d04",
+              "rupees": 750
+            }
+          ],
+          "say": {
+            "en": "The run after a cut must work, count only what was truly saved, and leave no file but fees.json in the folder.",
+            "hg": "Bijli jaane ke baad wala run chalna chahiye, sirf wahi gine jo sach me save hua, aur folder me fees.json ke siwa koi file na chhode."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "after-the-cut",
+      "hidden": true,
+      "title": {
+        "en": "Another payment after a cut",
+        "hg": "Bijli jaane ke baad doosra payment"
+      },
+      "files": {
+        "office/fees.json": "[\n  {\n    \"room\": \"d11\",\n    \"rupees\": 900\n  },\n  {\n    \"room\": \"a02\",\n    \"rupees\": 2400\n  },\n  {\n    \"room\": \"c15\",\n    \"rupees\": 4200\n  }\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "b20",
+            "3100",
+            "cut",
+            "2"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "is": [
+            {
+              "room": "d11",
+              "rupees": 900
+            },
+            {
+              "room": "a02",
+              "rupees": 2400
+            },
+            {
+              "room": "c15",
+              "rupees": 4200
+            }
+          ],
+          "say": {
+            "en": "The power was cut. fees.json must still be a whole register with exactly the payments from before this run.",
+            "hg": "Bijli chali gayi thi. fees.json ab bhi poora register hona chahiye, bilkul un payments ke saath jo is run se pehle the."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "This run should have been cut at this step. Saving safely takes at least two steps on the disk, all of them through disk.js.",
+            "hg": "Ye run is step par ruk jaana chahiye tha. Surakshit tarike se save karne me disk par kam se kam do steps lagte hain, sab disk.js se."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Power cut"
+        },
+        {
+          "do": "run",
+          "args": [
+            "d04",
+            "750"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Saved: d04 ₹750\nPayments: 4, together ₹8250\nIn the folder: fees.json",
+          "say": {
+            "en": "The run after a cut must work, count only what was truly saved, and leave no file but fees.json in the folder.",
+            "hg": "Bijli jaane ke baad wala run chalna chahiye, sirf wahi gine jo sach me save hua, aur folder me fees.json ke siwa koi file na chhode."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "is": [
+            {
+              "room": "d11",
+              "rupees": 900
+            },
+            {
+              "room": "a02",
+              "rupees": 2400
+            },
+            {
+              "room": "c15",
+              "rupees": 4200
+            },
+            {
+              "room": "d04",
+              "rupees": 750
+            }
+          ],
+          "say": {
+            "en": "The payment that was cut off does not count. Only the next one may be new in the register.",
+            "hg": "Jo payment beech me ruk gaya wo nahi ginta. Register me naya sirf uske baad wala hona chahiye."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "bad-evening",
+      "hidden": true,
+      "title": {
+        "en": "An evening with many cuts",
+        "hg": "Shaam jab bijli baar baar jaati hai"
+      },
+      "files": {
+        "office/fees.json": "[]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "a01",
+            "300",
+            "cut",
+            "1"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "is": [],
+          "say": {
+            "en": "The power was cut. fees.json must still be a whole register with exactly the payments from before this run.",
+            "hg": "Bijli chali gayi thi. fees.json ab bhi poora register hona chahiye, bilkul un payments ke saath jo is run se pehle the."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "This run should have been cut at this step. Saving safely takes at least two steps on the disk, all of them through disk.js.",
+            "hg": "Ye run is step par ruk jaana chahiye tha. Surakshit tarike se save karne me disk par kam se kam do steps lagte hain, sab disk.js se."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Power cut"
+        },
+        {
+          "do": "run",
+          "args": [
+            "a01",
+            "300",
+            "cut",
+            "2"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "is": [],
+          "say": {
+            "en": "The power was cut. fees.json must still be a whole register with exactly the payments from before this run.",
+            "hg": "Bijli chali gayi thi. fees.json ab bhi poora register hona chahiye, bilkul un payments ke saath jo is run se pehle the."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "This run should have been cut at this step. Saving safely takes at least two steps on the disk, all of them through disk.js.",
+            "hg": "Ye run is step par ruk jaana chahiye tha. Surakshit tarike se save karne me disk par kam se kam do steps lagte hain, sab disk.js se."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Power cut"
+        },
+        {
+          "do": "run",
+          "args": [
+            "b02",
+            "40",
+            "cut",
+            "1"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "office/fees.json",
+          "at": "$",
+          "is": [],
+          "say": {
+            "en": "The power was cut. fees.json must still be a whole register with exactly the payments from before this run.",
+            "hg": "Bijli chali gayi thi. fees.json ab bhi poora register hona chahiye, bilkul un payments ke saath jo is run se pehle the."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "This run should have been cut at this step. Saving safely takes at least two steps on the disk, all of them through disk.js.",
+            "hg": "Ye run is step par ruk jaana chahiye tha. Surakshit tarike se save karne me disk par kam se kam do steps lagte hain, sab disk.js se."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Power cut"
+        },
+        {
+          "do": "run",
+          "args": [
+            "c03",
+            "7"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Saved: c03 ₹7\nPayments: 1, together ₹7\nIn the folder: fees.json",
+          "say": {
+            "en": "The run after a cut must work, count only what was truly saved, and leave no file but fees.json in the folder.",
+            "hg": "Bijli jaane ke baad wala run chalna chahiye, sirf wahi gine jo sach me save hua, aur folder me fees.json ke siwa koi file na chhode."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-water-can-register",
+    "web-monthly-slip-drawer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fees ka register aur bijli ka jaana",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter ke steps ek-ek karke lo aur har ek par poochho: abhi bijli chali jaaye to fees.json me kya hoga?",
+        "Jab tak fees.json ko koi chhuta nahi, wo toot nahi sakti. To lamba kaam, yaani likhna, kahan ho sakta hai? Aur kaun sa step taiyaar file ko ek hi baar me uski jagah rakh deta hai?",
+        "Sirf fees.json padho, aur kuch nahi. Poora naya register usi folder me ek doosre naam se likho, hamesha usi ek naam se, aur sabse aakhri step me rename karke use fees.json bana do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

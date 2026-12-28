@@ -1,0 +1,308 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-monthly-slip-drawer",
+  "version": 1,
+  "title": "The drawer of monthly slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "files"
+    ],
+    "patterns": [
+      "folders-move-and-remove"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own drawer of fee slips, names, rules, checks and editorial; only Node's own file functions are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Paths and files",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at one name from the drawer. There are three things that can happen to it: it moves, it goes away, or it stays. What in the name decides?",
+    "readdir gives names, not paths. And think of the second evening: which folders are already there when a slip of the same month comes?",
+    "Go through the names one after another and wait for each step. For a slip make its month's folder with recursive, then rename the file into it; remove a name that ends in .tmp; count the slips."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "drawer.js",
+    "start": "node drawer.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "tidy.js",
+        "content": {
+          "$file": "start/tidy.js"
+        }
+      },
+      {
+        "path": "drawer.js",
+        "content": {
+          "$file": "start/drawer.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "slips.json",
+        "content": {
+          "$file": "start/slips.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tidy.js",
+      "content": {
+        "$file": "reference/tidy.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "copied-not-moved",
+      "why": "Writes each slip into its month but never takes the old one out of the drawer.",
+      "files": [
+        {
+          "path": "tidy.js",
+          "content": {
+            "$file": "wrong/copied-not-moved/tidy.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-waits",
+      "why": "Uses forEach with an async function, so putAway is over before the first slip has moved.",
+      "files": [
+        {
+          "path": "tidy.js",
+          "content": {
+            "$file": "wrong/nobody-waits/tidy.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "month-made-twice",
+      "why": "Makes each month's folder without looking whether an earlier evening made it, so a later slip of that month stops the program.",
+      "files": [
+        {
+          "path": "tidy.js",
+          "content": {
+            "$file": "wrong/month-made-twice/tidy.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tmp-anywhere",
+      "why": "Looks for tmp anywhere in the name, so a paper that only mentions it is thrown away.",
+      "files": [
+        {
+          "path": "tidy.js",
+          "content": {
+            "$file": "wrong/tmp-anywhere/tidy.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-evening",
+      "hidden": false,
+      "title": {
+        "en": "The first evening",
+        "hg": "Pehli shaam"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Put away: 3\nkept/2026-11/03-a12.txt: Rent ₹4500\nkept/2026-11/17-a12.txt: Mess ₹1800\nkept/2026-12/01-b07.txt: Rent ₹4500\nrules.txt: Keep every slip",
+          "say": {
+            "en": "Compare the lines. Each file left in the drawer has one line: its path, then its text.",
+            "hg": "Lines milao. Drawer me bachi har file ki ek line hai: uska path, phir uska text."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "nothing-new",
+      "hidden": false,
+      "title": {
+        "en": "The next evening, nothing new",
+        "hg": "Agli shaam, kuch naya nahi"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Put away: 0\nkept/2026-11/03-a12.txt: Rent ₹4500\nkept/2026-11/17-a12.txt: Mess ₹1800\nkept/2026-12/01-b07.txt: Rent ₹4500\nrules.txt: Keep every slip",
+          "say": {
+            "en": "On the second evening no slip has come. The count is 0 and all stays where it was.",
+            "hg": "Doosri shaam koi slip nahi aayi. Count 0 hai aur sab wahin rehta hai jahan tha."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "no-slip-at-all",
+      "hidden": false,
+      "title": {
+        "en": "A drawer without a slip",
+        "hg": "Drawer jisme ek bhi slip nahi"
+      },
+      "files": {
+        "slips.json": "{\n  \"rules.txt\": \"Keep every slip\",\n  \"2026-10-30-d01.txt.tmp\": \"Mes\",\n  \"scan.tmp\": \"\",\n  \"keys.txt\": \"Cupboard: left hook\"\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Put away: 0\nkeys.txt: Cupboard: left hook\nrules.txt: Keep every slip",
+          "say": {
+            "en": "Compare the lines. Each file left in the drawer has one line: its path, then its text.",
+            "hg": "Lines milao. Drawer me bachi har file ki ek line hai: uska path, phir uska text."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "late-slips",
+      "hidden": true,
+      "title": {
+        "en": "Slips that come later",
+        "hg": "Baad me aane wali slips"
+      },
+      "files": {
+        "slips.json": "{\n  \"2026-01-04-b11.txt\": \"Rent ₹4200\",\n  \"2025-12-30-d02.txt\": \"Mess ₹1650\"\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Put away: 2\nkept/2025-12/30-d02.txt: Mess ₹1650\nkept/2026-01/04-b11.txt: Rent ₹4200",
+          "say": {
+            "en": "Compare the lines. Each file left in the drawer has one line: its path, then its text.",
+            "hg": "Lines milao. Drawer me bachi har file ki ek line hai: uska path, phir uska text."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "2026-01-19-c08.txt",
+            "2025-12-31-a01.txt",
+            "2026-02-02-b11.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Put away: 3\nkept/2025-12/30-d02.txt: Mess ₹1650\nkept/2025-12/31-a01.txt: Came later\nkept/2026-01/04-b11.txt: Rent ₹4200\nkept/2026-01/19-c08.txt: Came later\nkept/2026-02/02-b11.txt: Came later",
+          "say": {
+            "en": "On the second evening three more slips came. Each belongs with its month, and the slips kept before must still be there.",
+            "hg": "Doosri shaam teen aur slips aayin. Har ek apne month me jaati hai, aur pehle rakhi slips wahin honi chahiye."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "other-papers",
+      "hidden": true,
+      "title": {
+        "en": "A drawer full of other papers",
+        "hg": "Doosre kaagazon se bhara drawer"
+      },
+      "files": {
+        "slips.json": "{\n  \"tmp-beds.txt\": \"Two beds in the hall\",\n  \"2026-09-08-c21.txt\": \"Laundry ₹240\",\n  \"2026-menu.txt\": \"Poha on Sunday\",\n  \"forms/2026-09-01-a03.txt\": \"Leave form\",\n  \"2026-09-08-c22.txt.tmp\": \"Laun\"\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Put away: 1\n2026-menu.txt: Poha on Sunday\nforms/2026-09-01-a03.txt: Leave form\nkept/2026-09/08-c21.txt: Laundry ₹240\ntmp-beds.txt: Two beds in the hall",
+          "say": {
+            "en": "Only slips move and only names that end in .tmp are removed. Everything else stays where it lay.",
+            "hg": "Sirf slips jagah badalti hain aur sirf .tmp par khatam hone wale naam hataye jaate hain. Baaki sab wahin rehta hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-water-can-register",
+    "web-office-disk-space"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Monthly slips ka drawer",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Drawer ka ek naam dekho. Uske saath teen me se ek baat hogi: wo jagah badlega, hat jaayega, ya wahin rahega. Naam me kya hai jo ye tay karta hai?",
+        "readdir naam deta hai, path nahi. Aur doosri shaam socho: jab usi month ki slip aati hai tab kaun se folder pehle se wahan hain?",
+        "Naamon par ek ke baad ek chalo aur har kadam ka wait karo. Slip ke liye recursive ke saath uske month ka folder banao, phir file ko rename se usme le jao; jo naam .tmp par khatam ho use hatao; slips gino."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
