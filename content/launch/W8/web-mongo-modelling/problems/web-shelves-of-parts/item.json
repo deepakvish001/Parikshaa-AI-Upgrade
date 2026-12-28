@@ -1,0 +1,1839 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-shelves-of-parts",
+  "version": 1,
+  "title": "Shelves inside shelves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "tree",
+      "materialized-path"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own shop, API, files, checks and editorial; the well-known ways of keeping a tree in documents (parent, list of ancestors, path) are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Modelling: embed or refer",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A parent answers only one question: what is one step up? Which extra field would let a shelf say all of its steps at once?",
+    "If each shelf knows everything above it, then what is under a shelf are the shelves that know it. The names are better fetched fresh, and the list you get back may come in another order than you asked for.",
+    "In a move, the shelf and all under it change the same way: the first part of what they know is replaced, the rest stays. One update can do that if it can read each document's own old value. Try it with `tv` next to `tv-remote`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "shelves": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "fail.js",
+        "content": {
+          "$file": "start/fail.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "store.js",
+      "content": {
+        "$file": "reference/store.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "path-without-an-end",
+      "why": "Writes the path without a slash at its end, so `/tv` is also the beginning of `/tv-remote`, and the neighbour's shelves come along.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/path-without-an-end/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dot-means-anything",
+      "why": "Puts the path into a regular expression as it is, where a dot stands for any sign: `fuse-1.5` also finds `fuse-125`.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/dot-means-anything/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "way-as-it-was-found",
+      "why": "Takes the shelves above in the order in which `$in` gives them, which is not the order from the top down.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/way-as-it-was-found/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-one-step-down",
+      "why": "Refuses a move into the shelf itself and into its children, but not into a grandchild, and makes a ring that hangs in the air.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/looks-one-step-down/store.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-way",
+      "hidden": false,
+      "title": {
+        "en": "The way from the top, however deep",
+        "hg": "Sabse upar se raasta, kitna bhi gehra"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "phones",
+            "name": "Phones",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "redmi",
+            "name": "Redmi",
+            "parent": "phones"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "note-13",
+            "name": "Note 13",
+            "parent": "redmi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "screens",
+            "name": "Screens",
+            "parent": "note-13"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "glue",
+            "name": "Screen glue",
+            "parent": "screens"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "mixers",
+            "name": "Mixers",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "attic",
+            "name": "Attic",
+            "parent": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "attic",
+            "name": "Attic"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glue"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "glue",
+            "name": "Screen glue",
+            "way": [
+              {
+                "id": "phones",
+                "name": "Phones"
+              },
+              {
+                "id": "redmi",
+                "name": "Redmi"
+              },
+              {
+                "id": "note-13",
+                "name": "Note 13"
+              },
+              {
+                "id": "screens",
+                "name": "Screens"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 2,
+          "say": {
+            "en": "Reading took more than 2 trips. A deep shelf must cost as much as a shallow one.",
+            "hg": "Padhne me 2 se zyada chakkar lage. Gehra shelf utna hi mehnga hona chahiye jitna upar wala."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/phones"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "phones",
+            "name": "Phones",
+            "way": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/nokia"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "all-under",
+      "hidden": false,
+      "title": {
+        "en": "Everything under a shelf",
+        "hg": "Shelf ke andar ka sab kuch"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "phones",
+            "name": "Phones",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "redmi",
+            "name": "Redmi",
+            "parent": "phones"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "note-13",
+            "name": "Note 13",
+            "parent": "redmi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "screens",
+            "name": "Screens",
+            "parent": "note-13"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "glue",
+            "name": "Screen glue",
+            "parent": "screens"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "mixers",
+            "name": "Mixers",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "attic",
+            "name": "Attic",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/phones/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "glue",
+              "name": "Screen glue"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "redmi",
+              "name": "Redmi"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 2,
+          "say": {
+            "en": "Reading took more than 2 trips. A deep shelf must cost as much as a shallow one.",
+            "hg": "Padhne me 2 se zyada chakkar lage. Gehra shelf utna hi mehnga hona chahiye jitna upar wala."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/note-13/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "glue",
+              "name": "Screen glue"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glue/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/shelves/nokia/under"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "move-a-branch",
+      "hidden": false,
+      "title": {
+        "en": "A moved shelf takes along all that is in it",
+        "hg": "Move hua shelf apna sab kuch saath le jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "phones",
+            "name": "Phones",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "redmi",
+            "name": "Redmi",
+            "parent": "phones"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "note-13",
+            "name": "Note 13",
+            "parent": "redmi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "screens",
+            "name": "Screens",
+            "parent": "note-13"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "glue",
+            "name": "Screen glue",
+            "parent": "screens"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "mixers",
+            "name": "Mixers",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "attic",
+            "name": "Attic",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/note-13/move",
+          "json": {
+            "to": "mixers"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "note-13",
+            "parent": "mixers"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 4,
+          "say": {
+            "en": "The move took more than 4 trips.",
+            "hg": "Move me 4 se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glue"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "mixers",
+              "name": "Mixers"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/mixers/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "glue",
+              "name": "Screen glue"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/phones/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "redmi",
+              "name": "Redmi"
+            }
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "shelves",
+          "find": {
+            "_id": "note-13",
+            "parent": "mixers"
+          },
+          "count": 1
+        },
+        {
+          "expect": "db",
+          "in": "shelves",
+          "find": {
+            "_id": "screens",
+            "parent": "note-13"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "no-parent-taken-id",
+      "hidden": false,
+      "title": {
+        "en": "An unknown parent, an id that is taken",
+        "hg": "Anjaan parent, pehle se li hui id"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "phones",
+            "name": "Phones",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "cases",
+            "name": "Cases",
+            "parent": "covers"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "phones",
+            "name": "Old phones",
+            "parent": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/shelves/phones"
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Phones"
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/shelves",
+              "json": {
+                "id": "glass",
+                "name": "Glass",
+                "parent": "phones"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/shelves",
+              "json": {
+                "id": "glass",
+                "name": "Lens",
+                "parent": "phones"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/shelves",
+              "json": {
+                "id": "glass",
+                "name": "Film",
+                "parent": "phones"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 2
+        },
+        {
+          "expect": "db",
+          "in": "shelves",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "never-into-itself",
+      "hidden": true,
+      "title": {
+        "en": "Never into itself, at any depth",
+        "hg": "Apne andar kabhi nahi, kisi bhi gehraai par"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "phones",
+            "name": "Phones",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "redmi",
+            "name": "Redmi",
+            "parent": "phones"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "note-13",
+            "name": "Note 13",
+            "parent": "redmi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "screens",
+            "name": "Screens",
+            "parent": "note-13"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "glue",
+            "name": "Screen glue",
+            "parent": "screens"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "mixers",
+            "name": "Mixers",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "attic",
+            "name": "Attic",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/redmi/move",
+          "json": {
+            "to": "redmi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/redmi/move",
+          "json": {
+            "to": "note-13"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/redmi/move",
+          "json": {
+            "to": "glue"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/phones/move",
+          "json": {
+            "to": "screens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/redmi/move",
+          "json": {
+            "to": "nokia"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/nokia/move",
+          "json": {
+            "to": "redmi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/nokia/move",
+          "json": {
+            "to": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glue"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "phones",
+              "name": "Phones"
+            },
+            {
+              "id": "redmi",
+              "name": "Redmi"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/phones/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "glue",
+              "name": "Screen glue"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "redmi",
+              "name": "Redmi"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/glue/move",
+          "json": {
+            "to": "redmi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glue"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "phones",
+              "name": "Phones"
+            },
+            {
+              "id": "redmi",
+              "name": "Redmi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "names-that-look-alike",
+      "hidden": true,
+      "title": {
+        "en": "Shelves whose ids look alike",
+        "hg": "Milti-julti id wale shelves"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "tv",
+            "name": "TV",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "tv-remote",
+            "name": "TV remotes",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "cells",
+            "name": "Cells",
+            "parent": "tv-remote"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "panels",
+            "name": "Panels",
+            "parent": "tv"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "fuse-125",
+            "name": "Fuse 125 mA",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "fuse-1.5",
+            "name": "Fuse 1.5 A",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "glass",
+            "name": "Glass",
+            "parent": "fuse-125"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "clay",
+            "name": "Clay",
+            "parent": "fuse-1.5"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/tv/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "panels",
+              "name": "Panels"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/fuse-1.5/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "clay",
+              "name": "Clay"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/fuse-1.5/move",
+          "json": {
+            "to": "panels"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glass"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "fuse-125",
+              "name": "Fuse 125 mA"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/clay"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "tv",
+              "name": "TV"
+            },
+            {
+              "id": "panels",
+              "name": "Panels"
+            },
+            {
+              "id": "fuse-1.5",
+              "name": "Fuse 1.5 A"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/tv/move",
+          "json": {
+            "to": "tv-remote"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/shelves/cells"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "tv-remote",
+              "name": "TV remotes"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/panels"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "tv-remote",
+              "name": "TV remotes"
+            },
+            {
+              "id": "tv",
+              "name": "TV"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "up-down-and-again",
+      "hidden": true,
+      "title": {
+        "en": "To the top, down again, and to where it is already",
+        "hg": "Sabse upar, phir neeche, aur wahin jahan pehle se hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "phones",
+            "name": "Phones",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "redmi",
+            "name": "Redmi",
+            "parent": "phones"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "note-13",
+            "name": "Note 13",
+            "parent": "redmi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "screens",
+            "name": "Screens",
+            "parent": "note-13"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "glue",
+            "name": "Screen glue",
+            "parent": "screens"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "mixers",
+            "name": "Mixers",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "attic",
+            "name": "Attic",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/note-13/move",
+          "json": {
+            "to": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.parent",
+          "is": null
+        },
+        {
+          "do": "request",
+          "path": "/shelves/note-13"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glue"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/note-13/move",
+          "json": {
+            "to": "attic"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/attic/move",
+          "json": {
+            "to": "mixers"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glue"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "mixers",
+              "name": "Mixers"
+            },
+            {
+              "id": "attic",
+              "name": "Attic"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 2,
+          "say": {
+            "en": "Reading took more than 2 trips. A deep shelf must cost as much as a shallow one.",
+            "hg": "Padhne me 2 se zyada chakkar lage. Gehra shelf utna hi mehnga hona chahiye jitna upar wala."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/redmi/move",
+          "json": {
+            "to": "glue"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 4,
+          "say": {
+            "en": "The move took more than 4 trips.",
+            "hg": "Move me 4 se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/redmi"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "mixers",
+              "name": "Mixers"
+            },
+            {
+              "id": "attic",
+              "name": "Attic"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            },
+            {
+              "id": "glue",
+              "name": "Screen glue"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/attic/move",
+          "json": {
+            "to": "mixers"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/shelves/redmi"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "mixers",
+              "name": "Mixers"
+            },
+            {
+              "id": "attic",
+              "name": "Attic"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            },
+            {
+              "id": "glue",
+              "name": "Screen glue"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/mixers/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "attic",
+              "name": "Attic"
+            },
+            {
+              "id": "glue",
+              "name": "Screen glue"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "redmi",
+              "name": "Redmi"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/phones/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "a-new-name",
+      "hidden": true,
+      "title": {
+        "en": "A new name shows everywhere",
+        "hg": "Naya naam har jagah dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "phones",
+            "name": "Phones",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "redmi",
+            "name": "Redmi",
+            "parent": "phones"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "note-13",
+            "name": "Note 13",
+            "parent": "redmi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "screens",
+            "name": "Screens",
+            "parent": "note-13"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "glue",
+            "name": "Screen glue",
+            "parent": "screens"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "mixers",
+            "name": "Mixers",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves",
+          "json": {
+            "id": "attic",
+            "name": "Attic",
+            "parent": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/shelves/redmi",
+          "json": {
+            "name": "Xiaomi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "redmi",
+            "name": "Xiaomi"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 2,
+          "say": {
+            "en": "The new name took more than 2 trips.",
+            "hg": "Naye naam me 2 se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/glue"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "phones",
+              "name": "Phones"
+            },
+            {
+              "id": "redmi",
+              "name": "Xiaomi"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shelves/phones/under"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "glue",
+              "name": "Screen glue"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            },
+            {
+              "id": "redmi",
+              "name": "Xiaomi"
+            },
+            {
+              "id": "screens",
+              "name": "Screens"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shelves/redmi/move",
+          "json": {
+            "to": "attic"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shelves/screens"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.way",
+          "is": [
+            {
+              "id": "attic",
+              "name": "Attic"
+            },
+            {
+              "id": "redmi",
+              "name": "Xiaomi"
+            },
+            {
+              "id": "note-13",
+              "name": "Note 13"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/shelves/nokia",
+          "json": {
+            "name": "Nokia"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "shelves",
+          "count": 7
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf ke andar shelf",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Parent bas ek sawaal ka jawab deta hai: ek kadam upar kya hai? Kaun-si extra field se shelf apne saare kadam ek saath bata sakta hai?",
+        "Agar har shelf ko apne upar ka sab kuch pata hai, to kisi shelf ke andar wahi hain jinhe uska pata hai. Naam taaza lana behtar hai, aur jo list wapas aati hai uska order tumhare maange order se alag ho sakta hai.",
+        "Move me shelf aur uske andar ka sab ek hi tarah badalta hai: jo unhe pata hai uska pehla hissa badalta hai, baaki wahi rehta hai. Ek hi update ye kar sakta hai, agar wo har document ki apni purani value padh sake. `tv` ko `tv-remote` ke paas rakhkar dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
