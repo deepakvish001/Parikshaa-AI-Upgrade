@@ -30,7 +30,7 @@ One weight and penalty 1, rows (1, 2) and (2, 2). The fit is 6 / 6 = 1. Row 1 ha
 
 ### Brute force
 
-Fit again for each of 4,000 rows. Each fit reads the whole table, so the work grows with the square of the rows.
+Fit again for each of 20,000 rows. Each fit reads the whole table, so the work grows with the square of the rows.
 
 ### Optimal
 

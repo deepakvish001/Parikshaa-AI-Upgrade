@@ -12,7 +12,7 @@ Yahan $x_i$ features ki ek row hai, $y_i$ uske kilo aur $\lambda > 0$ penalty `l
 - `worst`: wo row number, 0 se ginte hue, jise hataane par $E_{-i}$ **sabse kam** ho, chahe wo $E$ se upar ho. Jin rows ka $E_{-i}$ sabse kam wale se zyada se zyada `0.000001` upar hai, wo sab barabar maani jaati hain; unmein sabse chhota row number jeetta hai;
 - `effects`: saare $n$ numbers $E_{-i} - E$, row ke order mein.
 
-`X` ka shape `(n, d)` hai aur `Xv` ka `(m, d)`. Effects wo **exact** badlaav hain jo naya fit dikhata, andaaza nahi. Rows itni zyada hain ki har ek ke liye model dobara fit nahi kar sakte. Inputs ko mat badalna.
+`X` ka shape `(n, d)` hai aur `Xv` ka `(m, d)`. Effects wo **exact** badlaav hain jo naya fit dikhata, andaaza nahi. Rows itni zyada hain ki har ek ke liye poori table dobara padh kar naya fit nahi kar sakte. Inputs ko mat badalna.
 
 **Logon ko kya dikhta hai.** `loss` sahi hai. Badi table ke ek aam dinner ka effect naye fit ke kareeb hota hai. Jo dinner baaki sab se alag ho, jaise 600 plates ki daawat, uske liye tool bahut kam batata hai, aur kabhi kabhi sign bhi galat. Chhoti tables mein zyada tar effects galat hote hain, aur kabhi kabhi galat row par ilzaam aata hai.
 

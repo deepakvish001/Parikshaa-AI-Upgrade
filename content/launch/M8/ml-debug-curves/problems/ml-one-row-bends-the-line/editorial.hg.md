@@ -30,7 +30,7 @@ Ek weight aur penalty 1, rows (1, 2) aur (2, 2). Fit 6 / 6 = 1 hai. Row 1 ka mis
 
 ### Brute force
 
-4,000 rows mein se har ek ke liye dobara fit karo. Har fit poori table padhta hai, isliye kaam rows ke square jaisa badhta hai.
+20,000 rows mein se har ek ke liye dobara fit karo. Har fit poori table padhta hai, isliye kaam rows ke square jaisa badhta hai.
 
 ### Optimal
 
