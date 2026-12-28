@@ -16,12 +16,14 @@ const B: Slot = { uid: 61_502, gid: 61_502 };
 const TOKEN = "a-mark-of-ours";
 
 let workRoot: string;
-/** Every directory of this machine that anyone may write in, the temporary ones first. */
+/** The places for what is temporary, where a run may leave anything at any depth. */
+const TEMPORARY = ["/tmp", "/var/tmp", "/dev/shm", "/dev/mqueue", "/run/lock"];
+/** Every directory of this machine that anyone may write in, the temporary ones first: thousands on CI's. */
 let places: string[];
 beforeAll(async () => {
   workRoot = await mkdtemp(join(tmpdir(), "parikshaa-private-"));
   const found = spawnSync("find", ["/", "(", "-path", "/proc", "-o", "-path", "/sys", "-o", "-path", "/home", ")", "-prune", "-o", "-type", "d", "-perm", "-0002", "-print"], { encoding: "utf8" }).stdout;
-  places = [...new Set(["/tmp", "/var/tmp", "/dev/shm", "/dev/mqueue", "/run/lock", ...found.split("\n").filter((p) => p !== "" && !p.startsWith(tmpdir() + "/"))])];
+  places = [...new Set([...TEMPORARY, ...found.split("\n").filter((p) => p !== "" && !p.startsWith(tmpdir() + "/"))])];
 }, 60_000);
 
 const python = (source: string, input = ""): RunRequest => ({ language: "python", source, tests: [{ id: "t", input, expected: "" }], limits: { timeMs: 8000, memoryMb: 512 } });
@@ -68,7 +70,7 @@ print(took, flush=True)
 time.sleep(hold)
 `;
 
-/** Says each place that has the mark. */
+/** Says each place that has the mark: all through the temporary places and what is around the run's folder, and by its name in each other place it was put in. */
 const LOOK = `
 import ctypes, glob, os, socket, sys, time
 places, wait = eval(sys.stdin.readline()), float(sys.stdin.readline())
@@ -84,7 +86,9 @@ def look(place, deep):
             if os.path.isfile(path) and os.path.getsize(path) < 1000 and '${TOKEN}' in open(path, errors='replace').read(): found.add(path)
             elif deep and os.path.isdir(path) and not os.path.islink(path): look(path, deep - 1)
         except OSError: pass
-for place in places + ['..', '../..']: look(place, 2)
+for place in places[:${TEMPORARY.length}] + ['..', '../..']: look(place, 2)
+for place in places[${TEMPORARY.length}:]:
+    if os.path.lexists(os.path.join(place, '${TOKEN}')): found.add(place)
 for path in glob.glob('/proc/[0-9]*/cmdline'):
     try:
         if '${TOKEN}' in open(path).read(): found.add('/proc/*/cmdline')
