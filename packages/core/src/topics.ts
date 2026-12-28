@@ -9,10 +9,10 @@ import { sqlTopicsOf } from "./sql-topics.js";
 export { sqlTopicOf } from "./sql-topics.js";
 
 /** What ML and web writers shorten: written in capitals in a topic's name. */
-const CAPITALS = /\b(?:ab|ai|api|auc|bfs|bleu|bpe|cnn|css|ctc|dom|dqn|elo|em|gan|gmm|gpt|gpu|gru|html|http|iou|iqr|js|kl|knn|kv|llm|lora|lstm|mae|map|mcmc|mdp|ml|mlp|moe|mse|ndcg|nlp|nms|pca|ppo|rag|rl|rlhf|rnn|roc|rmse|sgd|svd|svm|ui|url|vae)\b/g;
+const CAPITALS = /\b(?:ab|ai|api|auc|bfs|bleu|bpe|cnn|css|ctc|dom|dqn|elo|em|gan|gmm|gpt|gpu|gru|html|http|iou|iqr|js|jwt|kl|knn|kv|llm|lora|lstm|mae|map|mcmc|mdp|ml|mlp|moe|mse|ndcg|nlp|nms|pca|ppo|rag|rl|rlhf|rnn|roc|rmse|sgd|svd|svm|ui|url|vae)\b/g;
 /** A tag of an ML or a web problem as a name: `linear-algebra` is "Linear algebra", `pca` "PCA". */
 const topicWords = (tag: string): string => {
-  const words = tag.trim().toLowerCase().replace(/[-_\s]+/g, " ").replace(CAPITALS, (w) => w.toUpperCase());
+  const words = tag.trim().toLowerCase().replace(/[-_\s]+/g, " ").replace(CAPITALS, (w) => w.toUpperCase()).replace(/^typescript/, "TypeScript").replace(/^mongodb/, "MongoDB").replace(/^(next|node)(js)?$/, "$1.js");
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 

@@ -12,7 +12,7 @@ export const filesMost = (runs?: WebRuns): number => (runs === undefined ? WEB_L
 
 /** Why `name` cannot be a file here; null when it can. `was`: the file being renamed. */
 export function nameProblem(name: string, files: WebFiles, was?: string, runs?: WebRuns): Tri | null {
-  if (!isProjectPath(name, runs)) return runs === undefined ? SW.badName : SW.badNameRuns;
+  if (!isProjectPath(name, runs)) return runs === undefined ? SW.badName : runs === "next" ? SW.badNameNext : SW.badNameRuns;
   if (name !== was && Object.hasOwn(files, name)) return SW.taken;
   return was === undefined && Object.keys(files).length >= filesMost(runs) ? SW.tooMany : null;
 }
@@ -32,6 +32,17 @@ export function KindMark({ path }: { readonly path: string }) {
 
 /** The folder a file is in, with its slash; "" for none. */
 const folderOf = (path: string): string => path.slice(0, path.lastIndexOf("/") + 1);
+/** The files in their own order, but each folder's together, and a new folder beside the others under the same top one. */
+export function inFolders(paths: readonly string[]): readonly string[] {
+  const top = (folder: string): string => folder.slice(0, folder.indexOf("/") + 1);
+  const folders: string[] = [];
+  for (const folder of paths.map(folderOf)) {
+    if (folders.includes(folder)) continue;
+    const beside = folder === "" ? -1 : folders.map(top).lastIndexOf(top(folder));
+    folders.splice(beside === -1 ? folders.length : beside + 1, 0, folder);
+  }
+  return folders.flatMap((folder) => paths.filter((p) => folderOf(p) === folder));
+}
 
 export function FileList({
   setup,
@@ -69,7 +80,21 @@ export function FileList({
         ) : null}
       </div>
       <ul ref={list} data-content>
-        {Object.keys(files).flatMap((path, at, all) => {
+        {/* First, beside its button: at the end of a long list its words and buttons would be out of sight. */}
+        {naming === "" ? (
+          <li>
+            <NameForm
+              start=""
+              files={files}
+              runs={setup.runs}
+              onDone={(name) => {
+                if (name !== null) onAdd(name);
+                done(name);
+              }}
+            />
+          </li>
+        ) : null}
+        {inFolders(Object.keys(files)).flatMap((path, at, all) => {
           const folder = folderOf(path);
           // Said to a screen reader in each file's own name.
           const heads = folder !== "" && (at === 0 || folderOf(all[at - 1]!) !== folder) ? [<li key={`${folder}${at}`} className="sto-folder" aria-hidden="true">{folder}</li>] : [];
@@ -135,19 +160,6 @@ export function FileList({
             </li>,
           ];
         })}
-        {naming === "" ? (
-          <li>
-            <NameForm
-              start=""
-              files={files}
-              runs={setup.runs}
-              onDone={(name) => {
-                if (name !== null) onAdd(name);
-                done(name);
-              }}
-            />
-          </li>
-        ) : null}
       </ul>
     </nav>
   );
@@ -166,7 +178,8 @@ function NameForm({ start, files, runs, onDone }: { readonly start: string; read
   }, [start]);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const to = name.trim();
+    // As an import or an address has it: `./lib/a.js`, `/lib/a.js`.
+    const to = name.trim().replace(/^\.?\//, "");
     const why = nameProblem(to, files, start === "" ? undefined : start, runs);
     setWrong(why);
     if (why === null) onDone(to);
@@ -184,20 +197,26 @@ function NameForm({ start, files, runs, onDone }: { readonly start: string; read
         ref={field}
         className="ln-input"
         aria-label={start === "" ? t(SW.fileName) : fill(t(SW.renameFile), { file: start })}
-        placeholder={runs === undefined ? "about.html" : "routes/orders.js"}
+        placeholder={runs === undefined ? "about.html" : runs === "next" ? "app/about/page.tsx" : "routes/orders.js"}
         value={name}
-        maxLength={80}
+        maxLength={120}
         spellCheck={false}
         autoCapitalize="none"
         autoComplete="off"
         aria-invalid={wrong !== null}
-        aria-describedby={wrong === null ? undefined : `${id}-why`}
+        aria-describedby={wrong !== null ? `${id}-why` : runs === undefined ? undefined : `${id}-how`}
         onChange={(event) => {
           setName(event.target.value);
           setWrong(null);
         }}
       />
-      {wrong === null ? null : (
+      {wrong === null ? (
+        runs === undefined ? null : (
+          <p id={`${id}-how`} className="ln-faint">
+            {t(SW.folderNote)}
+          </p>
+        )
+      ) : (
         <p id={`${id}-why`} role="alert">
           {fill(t(wrong), { n: filesMost(runs) })}
         </p>

@@ -109,6 +109,22 @@ test("the files are with the account: another device opens them", async ({ brows
   await context.close();
 });
 
+test("no name turns the pen's blue under the pointer: a file's, or a tab's of the problem", async ({ page }) => {
+  await open(page);
+  await expect(editor(page).first()).toBeVisible();
+  const blue = await page.evaluate(() => {
+    const at = document.createElement("i");
+    at.style.color = "var(--pen)";
+    document.body.append(at);
+    return getComputedStyle(at).color;
+  });
+  for (const one of [...(await page.locator(".sto-file-open").all()), ...(await page.locator(".lw-tab").all())]) {
+    await one.hover();
+    await page.waitForTimeout(250);
+    expect(await one.evaluate((e) => getComputedStyle(e).backgroundColor), await one.innerText()).not.toBe(blue);
+  }
+});
+
 test("a loop that never ends does not take Studio with it, and the page cannot reach ours", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page);

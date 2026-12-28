@@ -84,7 +84,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "plan", group: "main", icon: CalendarCheck, title: ["My Prep"], desc: ["Your preps, day by day"] }),
   s({ id: "practice", group: "main", icon: CodeXml, tone: "sky", title: ["DSA Problems"], desc: ["Data structures and algorithms: tracks, sheets, today's problem"] }),
   s({ id: "ml", group: "main", icon: BrainCircuit, tone: "violet", title: ["ML Problems"], desc: ["Machine learning and AI, from arrays to research"] }),
-  s({ id: "web", group: "main", icon: AppWindow, tone: "teal", title: ["Web Problems"], desc: ["Pages to build and test: HTML, CSS and JavaScript"] }),
+  s({ id: "web", group: "main", icon: AppWindow, tone: "teal", title: ["Web Problems"], desc: ["Pages, servers and whole sites to build: HTML to Next.js"] }),
   s({ id: "courses", group: "main", icon: GraduationCap, tone: "green", title: ["Courses"], desc: ["Every course by goal and subject"] }),
   s({ id: "study-plans", group: "main", icon: Layers, tone: "violet", title: ["Study Plans"], desc: ["Short lists to follow, and company-style mocks"] }),
   s({ id: "aptitude", group: "main", icon: Sigma, tone: "pink", title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
