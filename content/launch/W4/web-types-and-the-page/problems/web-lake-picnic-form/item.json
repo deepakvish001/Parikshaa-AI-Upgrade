@@ -1,0 +1,801 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-lake-picnic-form",
+  "version": 1,
+  "title": "The lake picnic form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "formdata",
+      "null-check",
+      "typeof-check"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of the DOM and its types are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types and the page",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Put the pointer on `data.get` and read its type. Three sorts of answer are possible: which one do you get for an unticked box, and which for an empty text field?",
+    "`Slip` in `slip.ts` tells you what to hand over. A box that is not ticked is not in the form's data at all, while an empty text field is there with an empty text.",
+    "Ask for all entries of `bring`, not for one. For the bus, ask whether there is an entry. For the guest, trim the text and turn an empty one into `null`."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "slip.ts",
+        "content": {
+          "$file": "start/slip.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "form.ts",
+        "content": {
+          "$file": "start/form.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "form.ts",
+      "content": {
+        "$file": "reference/form.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-box-is-enough",
+      "why": "Reads the boxes of one name with `get`, which gives only the first one ticked.",
+      "files": [
+        {
+          "path": "form.ts",
+          "content": {
+            "$file": "wrong/one-box-is-enough/form.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-is-left-behind",
+      "why": "Compares the missing box with `undefined`. It is `null`, so everyone gets a seat on the bus.",
+      "files": [
+        {
+          "path": "form.ts",
+          "content": {
+            "$file": "wrong/nobody-is-left-behind/form.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spaces-are-a-guest",
+      "why": "Asks whether the field is empty before the spaces are cut off, so a field with only spaces gives a guest with no name.",
+      "files": [
+        {
+          "path": "form.ts",
+          "content": {
+            "$file": "wrong/spaces-are-a-guest/form.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "swears-it-is-text",
+      "why": "Silences the errors with `as string`. A field that is renamed in the form would now crash the page, and no error would point here.",
+      "files": [
+        {
+          "path": "form.ts",
+          "content": {
+            "$file": "wrong/swears-it-is-text/form.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "full",
+      "hidden": false,
+      "title": {
+        "en": "Everything filled in",
+        "hg": "Sab kuch bhara hua"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Zoya Ansari",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Guest if you bring one"
+          },
+          "text": "Pooja",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Fruit"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Frisbee"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "I need a seat on the bus"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put me on the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Zoya Ansari",
+            "Guest: Pooja",
+            "Brings 2: Fruit, Frisbee",
+            "Seat on the bus"
+          ]
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "only-a-name",
+      "hidden": false,
+      "title": {
+        "en": "Only a name",
+        "hg": "Sirf naam"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Kiran Toppo",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put me on the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Kiran Toppo",
+            "Comes alone",
+            "Brings nothing",
+            "Finds their own way"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "with-enter",
+      "hidden": false,
+      "title": {
+        "en": "Enter in the name field sends too",
+        "hg": "Naam ke field me Enter se bhi jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Water can"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Kiran Toppo",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Kiran Toppo",
+            "Comes alone",
+            "Brings 1: Water can",
+            "Finds their own way"
+          ]
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "all-four",
+      "hidden": true,
+      "title": {
+        "en": "All four boxes, in the order of the form",
+        "hg": "Chaaron boxes, form ke order me"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "First aid"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Frisbee"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Fruit"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Water can"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Dev Rathod",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put me on the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Dev Rathod",
+            "Comes alone",
+            "Brings 4: Water can, Fruit, Frisbee, First aid",
+            "Finds their own way"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spaces",
+      "hidden": true,
+      "title": {
+        "en": "Spaces are not a guest",
+        "hg": "Khaali spaces guest nahi hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "  Leela Menon ",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Guest if you bring one"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "I need a seat on the bus"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put me on the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Leela Menon",
+            "Comes alone",
+            "Brings nothing",
+            "Seat on the bus"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Guest if you bring one"
+          },
+          "text": " Arun ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put me on the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Leela Menon",
+            "Guest: Arun",
+            "Brings nothing",
+            "Seat on the bus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second-time",
+      "hidden": true,
+      "title": {
+        "en": "Sent again after a change",
+        "hg": "Badal kar dobara bheja"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Zoya Ansari",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Guest if you bring one"
+          },
+          "text": "Pooja",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Fruit"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "First aid"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "I need a seat on the bus"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put me on the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Zoya Ansari",
+            "Guest: Pooja",
+            "Brings 2: Fruit, First aid",
+            "Seat on the bus"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Fruit"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "I need a seat on the bus"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Guest if you bring one"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Zoya Ansari",
+            "Comes alone",
+            "Brings 1: First aid",
+            "Finds their own way"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "First aid"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put me on the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "Zoya Ansari",
+            "Comes alone",
+            "Brings nothing",
+            "Finds their own way"
+          ]
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No type error is silenced",
+        "hg": "Koi type error chup nahi karaya gaya"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "= <HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "(<HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": ")!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": ")!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "]!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "]!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": ")!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "form.ts",
+          "lacks": "]!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in form.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "form.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `FormData` give for an empty text field, for an unticked box, and for three boxes of one name?",
+    "back": "`\"\"` for the empty field, `null` for the unticked box. For several boxes ask `getAll`: an array, empty when none is ticked. `get` gives only the first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lake picnic ka form",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pointer `data.get` par rakho aur uska type padho. Teen tarah ke jawab ho sakte hain: bina tick wale box ka kaunsa hai, aur khaali text field ka kaunsa?",
+        "`slip.ts` ka `Slip` batata hai ki kya dena hai. Jo box tick nahi hua wo form ke data me hota hi nahi, jabki khaali text field khaali text ke saath hota hai.",
+        "`bring` ki saari entries maango, ek nahi. Bus ke liye poochho ki entry hai ya nahi. Guest ka text trim karo aur khaali ho to use `null` banao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`FormData` khaali text field, bina tick wale box, aur ek name ke teen boxes ke liye kya deta hai?",
+        "back": "Khaali field ke liye `\"\"`, bina tick wale box ke liye `null`. Kai boxes ke liye `getAll` poochho: ek array, kuch tick na ho to khaali. `get` sirf pehla deta hai."
+      }
+    }
+  }
+}

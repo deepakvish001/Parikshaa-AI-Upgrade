@@ -1,0 +1,1039 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-quiz-buzzer-keys",
+  "version": 1,
+  "title": "The quiz buzzer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "remove-event-listener",
+      "keyboard-event",
+      "possibly-undefined"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of the DOM and its types are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types and the page",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Follow one press after two clicks on Start. How many functions listen by then, and does Stop have a hold on any of them?",
+    "To take a listener off, you must hand over the very same function that you added. So it needs a name that Start, Stop and the function itself can all see.",
+    "Write the function once, above both clicks, with an event of the type that has a `key`. It leaves when the key belongs to no team; else it takes itself off, adds the point and speaks."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "board.ts",
+        "content": {
+          "$file": "start/board.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "buzzer.ts",
+        "content": {
+          "$file": "start/buzzer.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "buzzer.ts",
+      "content": {
+        "$file": "reference/buzzer.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "another-arrow-to-stop",
+      "why": "Hands a new arrow function to `removeEventListener`. It was never added, so nothing is taken away and the buzzers stay open after Stop.",
+      "files": [
+        {
+          "path": "buzzer.ts",
+          "content": {
+            "$file": "wrong/another-arrow-to-stop/buzzer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-function-each-start",
+      "why": "Makes the function anew inside Start, so Start pressed twice adds two of them and one press gives two points.",
+      "files": [
+        {
+          "path": "buzzer.ts",
+          "content": {
+            "$file": "wrong/new-function-each-start/buzzer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "small-letters-only",
+      "why": "Uses `event.key` as it comes, which is `A` with Caps Lock on, and no team has that key.",
+      "files": [
+        {
+          "path": "buzzer.ts",
+          "content": {
+            "$file": "wrong/small-letters-only/buzzer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-it-is-a-key-event",
+      "why": "Types the event as a plain `Event` and claims the rest with `as`. The compiler would now let this function listen to `click` too, where `key` is missing.",
+      "files": [
+        {
+          "path": "buzzer.ts",
+          "content": {
+            "$file": "wrong/says-it-is-a-key-event/buzzer.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first",
+      "hidden": false,
+      "title": {
+        "en": "The first team key wins the point",
+        "hg": "Pehli team key ko point milta hai"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "a"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Kaveri should have 0 now.",
+            "hg": "Kaveri ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Narmada should have 0 now.",
+            "hg": "Narmada ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Buzzers open"
+        },
+        {
+          "do": "press",
+          "key": "l"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Narmada was first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Kaveri should have 0 now.",
+            "hg": "Kaveri ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Narmada should have 1 now.",
+            "hg": "Narmada ke ab 1 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-late",
+      "hidden": false,
+      "title": {
+        "en": "After the first press the buzzers are closed",
+        "hg": "Pehle press ke baad buzzers band hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "press",
+          "key": "s"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Kaveri was first"
+        },
+        {
+          "do": "press",
+          "key": "k"
+        },
+        {
+          "do": "press",
+          "key": "s"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Kaveri was first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Kaveri should have 1 now.",
+            "hg": "Kaveri ke ab 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Narmada should have 0 now.",
+            "hg": "Narmada ke ab 0 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stopped",
+      "hidden": false,
+      "title": {
+        "en": "After Stop no key counts",
+        "hg": "Stop ke baad koi key nahi ginti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Stop"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Buzzers closed"
+        },
+        {
+          "do": "press",
+          "key": "a"
+        },
+        {
+          "do": "press",
+          "key": "k"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Buzzers closed"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Kaveri should have 0 now.",
+            "hg": "Kaveri ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Narmada should have 0 now.",
+            "hg": "Narmada ke ab 0 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "start-twice",
+      "hidden": true,
+      "title": {
+        "en": "Start pressed twice, one point",
+        "hg": "Start do baar, point ek"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Buzzers open"
+        },
+        {
+          "do": "press",
+          "key": "k"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Narmada was first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Kaveri should have 0 now.",
+            "hg": "Kaveri ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Narmada should have 1 now.",
+            "hg": "Narmada ke ab 1 hone chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "a"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Kaveri should have 0 now.",
+            "hg": "Kaveri ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Narmada should have 1 now.",
+            "hg": "Narmada ke ab 1 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-keys",
+      "hidden": true,
+      "title": {
+        "en": "Other keys leave the buzzers open",
+        "hg": "Doosri keys se buzzers khule rehte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "press",
+          "key": "d"
+        },
+        {
+          "do": "press",
+          "key": "Shift+Tab"
+        },
+        {
+          "do": "press",
+          "key": "7"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Buzzers open"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Kaveri should have 0 now.",
+            "hg": "Kaveri ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Narmada should have 0 now.",
+            "hg": "Narmada ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "a"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Kaveri was first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Kaveri should have 1 now.",
+            "hg": "Kaveri ke ab 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Narmada should have 0 now.",
+            "hg": "Narmada ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "capitals",
+      "hidden": true,
+      "title": {
+        "en": "Capital letters count too",
+        "hg": "Bade letters bhi ginte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "press",
+          "key": "A"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Kaveri was first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Kaveri should have 1 now.",
+            "hg": "Kaveri ke ab 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Narmada should have 0 now.",
+            "hg": "Narmada ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "press",
+          "key": "L"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Narmada was first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Kaveri should have 1 now.",
+            "hg": "Kaveri ke ab 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Narmada should have 1 now.",
+            "hg": "Narmada ke ab 1 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "many-rounds",
+      "hidden": true,
+      "title": {
+        "en": "Start, Stop and Start again",
+        "hg": "Start, Stop aur phir Start"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "press",
+          "key": "a"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Stop"
+          }
+        },
+        {
+          "do": "press",
+          "key": "l"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Kaveri should have 1 now.",
+            "hg": "Kaveri ke ab 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Narmada should have 0 now.",
+            "hg": "Narmada ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Buzzers open"
+        },
+        {
+          "do": "press",
+          "key": "s"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Kaveri was first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "2",
+          "say": {
+            "en": "Kaveri should have 2 now.",
+            "hg": "Kaveri ke ab 2 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "0",
+          "say": {
+            "en": "Narmada should have 0 now.",
+            "hg": "Narmada ke ab 0 hone chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "k"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Stop"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Buzzers closed"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start"
+          }
+        },
+        {
+          "do": "press",
+          "key": "k"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Narmada was first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kaveri .points"
+          },
+          "is": "2",
+          "say": {
+            "en": "Kaveri should have 2 now.",
+            "hg": "Kaveri ke ab 2 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#narmada .points"
+          },
+          "is": "1",
+          "say": {
+            "en": "Narmada should have 1 now.",
+            "hg": "Narmada ke ab 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No type error is silenced",
+        "hg": "Koi type error chup nahi karaya gaya"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "= <HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "(<HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": ")!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": ")!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "]!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "]!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": ")!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "buzzer.ts",
+          "lacks": "]!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in buzzer.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "buzzer.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why does `removeEventListener(\"keydown\", (event) => press(event.key))` remove nothing?",
+    "back": "The arrow is a new function that was never added. Keep the listener in a variable, typed `(event: KeyboardEvent): void`, and give the same one to add and to remove."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Quiz ka buzzer",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Start par do click ke baad ek press ka peecha karo. Tab tak kitne functions sun rahe hain, aur kya Stop ke haath me unme se koi hai?",
+        "Listener hataane ke liye wahi function dena padta hai jo joda tha. Isliye uska ek naam chahiye jo Start, Stop aur wo function khud, teeno dekh sakein.",
+        "Function ek baar likho, dono clicks ke upar, aur event ka wo type do jisme `key` hai. Key kisi team ki na ho to wo nikal jaata hai; warna khud ko hataata hai, point jodta hai aur bolta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`removeEventListener(\"keydown\", (event) => press(event.key))` kuch kyun nahi hataata?",
+        "back": "Ye arrow ek naya function hai jo kabhi joda hi nahi gaya. Listener ko variable me rakho, type `(event: KeyboardEvent): void`, aur add aur remove dono ko wahi do."
+      }
+    }
+  }
+}
