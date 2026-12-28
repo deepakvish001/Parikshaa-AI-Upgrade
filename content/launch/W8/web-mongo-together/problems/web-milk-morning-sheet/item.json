@@ -146,8 +146,8 @@
       "id": "first-sheet",
       "hidden": false,
       "title": {
-        "en": "The sheet of the example",
-        "hg": "Example wali sheet"
+        "en": "The sheet of the example, and the same sheet again",
+        "hg": "Example wali sheet, aur wahi sheet dobara"
       },
       "steps": [
         {
@@ -188,72 +188,6 @@
               "K-102"
             ]
           }
-        },
-        {
-          "do": "request",
-          "path": "/pours"
-        },
-        {
-          "expect": "json",
-          "is": [
-            {
-              "_id": "K-090",
-              "centre": "Kagal",
-              "member": 33,
-              "litres": 8
-            },
-            {
-              "_id": "K-101",
-              "centre": "Kagal",
-              "member": 14,
-              "litres": 6.5
-            },
-            {
-              "_id": "K-103",
-              "centre": "Kagal",
-              "member": 27,
-              "litres": 4
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "sent-again",
-      "hidden": false,
-      "title": {
-        "en": "The same sheet again",
-        "hg": "Wahi sheet dobara"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/sheets",
-          "json": {
-            "centre": "Kagal",
-            "lines": [
-              {
-                "slip": "K-101",
-                "member": 14,
-                "litres": 6.5
-              },
-              {
-                "slip": "K-102",
-                "member": 21,
-                "litres": 0
-              },
-              {
-                "slip": "K-103",
-                "member": 27,
-                "litres": 4
-              }
-            ]
-          }
-        },
-        {
-          "expect": "status",
-          "is": 200
         },
         {
           "do": "request",
@@ -456,8 +390,8 @@
       "id": "both-at-once",
       "hidden": false,
       "title": {
-        "en": "The same sheet twice at the same moment",
-        "hg": "Wahi sheet ek hi pal me do baar"
+        "en": "The same sheet twice at the same moment, then twenty lines: at most 3 calls for a sheet",
+        "hg": "Wahi sheet ek hi pal me do baar, phir bees lines: har sheet ki zyada se zyada 3 calls"
       },
       "steps": [
         {
@@ -524,57 +458,6 @@
             "K-102"
           ]
         },
-        {
-          "do": "request",
-          "path": "/today"
-        },
-        {
-          "expect": "json",
-          "at": "$.added",
-          "is": 2
-        },
-        {
-          "expect": "json",
-          "at": "$.already",
-          "is": 2
-        },
-        {
-          "do": "request",
-          "path": "/pours"
-        },
-        {
-          "expect": "json",
-          "is": [
-            {
-              "_id": "K-090",
-              "centre": "Kagal",
-              "member": 33,
-              "litres": 8
-            },
-            {
-              "_id": "K-101",
-              "centre": "Kagal",
-              "member": 14,
-              "litres": 6.5
-            },
-            {
-              "_id": "K-103",
-              "centre": "Kagal",
-              "member": 27,
-              "litres": 4
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "few-calls",
-      "hidden": false,
-      "title": {
-        "en": "Twenty lines, at most 3 calls",
-        "hg": "Bees lines, zyada se zyada 3 calls"
-      },
-      "steps": [
         {
           "do": "request",
           "method": "POST",
@@ -703,50 +586,23 @@
         },
         {
           "expect": "json",
-          "at": "$.calls",
-          "max": 3
-        }
-      ]
-    },
-    {
-      "id": "first-writing-stays",
-      "hidden": true,
-      "title": {
-        "en": "A known slip with other litres, another member, another centre",
-        "hg": "Pehle wali slip, par litres, member aur centre alag"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/sheets",
-          "json": {
-            "centre": "Murgud",
-            "lines": [
-              {
-                "slip": "K-090",
-                "member": 9,
-                "litres": 80
-              },
-              {
-                "slip": "K-200",
-                "member": 9,
-                "litres": 3
-              }
-            ]
-          }
-        },
-        {
-          "expect": "status",
-          "is": 200
+          "at": "$.sheets",
+          "is": 3
         },
         {
           "expect": "json",
-          "is": {
-            "added": 1,
-            "already": 1,
-            "refused": []
-          }
+          "at": "$.added",
+          "is": 22
+        },
+        {
+          "expect": "json",
+          "at": "$.already",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "max": 9
         },
         {
           "do": "request",
@@ -754,29 +610,34 @@
         },
         {
           "expect": "json",
-          "is": [
+          "count": 23
+        },
+        {
+          "expect": "json",
+          "has": [
             {
-              "_id": "K-090",
-              "centre": "Kagal",
-              "member": 33,
-              "litres": 8
+              "_id": "K-101",
+              "litres": 6.5
             },
             {
-              "_id": "K-200",
-              "centre": "Murgud",
-              "member": 9,
-              "litres": 3
+              "_id": "K-103",
+              "litres": 4
             }
           ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "lacks": "K-102"
         }
       ]
     },
     {
-      "id": "nothing-to-store",
+      "id": "first-writing-stays",
       "hidden": true,
       "title": {
-        "en": "An empty sheet, and one with only refused lines",
-        "hg": "Khaali sheet, aur sirf refused lines wali sheet"
+        "en": "Sheets with nothing to store, and a known slip with other litres",
+        "hg": "Sheets jinme store karne ko kuch nahi, aur jaani hui slip naye litres ke saath"
       },
       "steps": [
         {
@@ -855,6 +716,38 @@
           "method": "POST",
           "path": "/sheets",
           "json": {
+            "centre": "Murgud",
+            "lines": [
+              {
+                "slip": "K-090",
+                "member": 9,
+                "litres": 80
+              },
+              {
+                "slip": "K-200",
+                "member": 9,
+                "litres": 3
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "already": 1,
+            "refused": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sheets",
+          "json": {
             "centre": "Bidri",
             "lines": [
               {
@@ -876,6 +769,33 @@
             "already": 0,
             "refused": []
           }
+        },
+        {
+          "do": "request",
+          "path": "/pours"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "B-1",
+              "centre": "Bidri",
+              "member": 2,
+              "litres": 0.5
+            },
+            {
+              "_id": "K-090",
+              "centre": "Kagal",
+              "member": 33,
+              "litres": 8
+            },
+            {
+              "_id": "K-200",
+              "centre": "Murgud",
+              "member": 9,
+              "litres": 3
+            }
+          ]
         }
       ]
     },

@@ -195,8 +195,8 @@
       "id": "one-face",
       "hidden": false,
       "title": {
-        "en": "Old or new, a job is shown in the new shape",
-        "hg": "Purana ho ya naya, job naye shape me dikhta hai"
+        "en": "Old or new, a job is shown and found in the new shape",
+        "hg": "Purana ho ya naya, job naye shape me dikhta aur milta hai"
       },
       "steps": [
         {
@@ -277,17 +277,7 @@
         {
           "expect": "status",
           "is": 404
-        }
-      ]
-    },
-    {
-      "id": "both-in-a-list",
-      "hidden": false,
-      "title": {
-        "en": "The list finds both shapes",
-        "hg": "List me dono shapes milte hain"
-      },
-      "steps": [
+        },
         {
           "do": "request",
           "path": "/jobs?kind=mixer"
@@ -929,19 +919,61 @@
       ]
     },
     {
-      "id": "a-new-phone",
+      "id": "while-people-work",
       "hidden": true,
       "title": {
-        "en": "A new phone number on an old job and on a new one",
-        "hg": "Purane aur naye job par naya phone number"
+        "en": "New phone numbers, before a move and in the middle of two",
+        "hg": "Naye phone number, move se pehle aur do moves ke beech"
+      },
+      "seed": {
+        "jobs": [
+          {
+            "no": "J-301",
+            "customer": "Bhavna Solanki, 9876500001",
+            "item": "mixer 500W"
+          },
+          {
+            "no": "J-302",
+            "customer": "Dorje, Tenzin, 9876500002",
+            "item": "phone 860123456789011"
+          },
+          {
+            "no": "J-303",
+            "customer": "Rukmini Naidu, 9876500003",
+            "item": "mixer 600W"
+          },
+          {
+            "no": "J-304",
+            "customer": "Arup Ghosh, 9876500004",
+            "item": "phone 860123456789013"
+          },
+          {
+            "no": "J-305",
+            "customer": "Kavita Munda, 9876500005",
+            "item": "mixer 700W"
+          },
+          {
+            "no": "J-103",
+            "customer": {
+              "name": "Lalthanmawia Sailo",
+              "phone": "9862012345"
+            },
+            "gadget": {
+              "kind": "mixer",
+              "watts": 500
+            },
+            "v": 2,
+            "note": "Jar is chipped"
+          }
+        ]
       },
       "steps": [
         {
           "do": "request",
           "method": "PUT",
-          "path": "/jobs/J-104/phone",
+          "path": "/jobs/J-302/phone",
           "json": {
-            "phone": "9000000004"
+            "phone": "9000000002"
           }
         },
         {
@@ -951,14 +983,14 @@
         {
           "expect": "json",
           "is": {
-            "no": "J-104",
+            "no": "J-302",
             "customer": {
-              "name": "Iyer, Meenakshi",
-              "phone": "9000000004"
+              "name": "Dorje, Tenzin",
+              "phone": "9000000002"
             },
             "gadget": {
-              "kind": "mixer",
-              "watts": 1000
+              "kind": "phone",
+              "imei": "860123456789011"
             }
           }
         },
@@ -966,9 +998,9 @@
           "expect": "db",
           "in": "jobs",
           "find": {
-            "no": "J-104",
+            "no": "J-302",
             "v": 2,
-            "customer.phone": "9000000004",
+            "customer.phone": "9000000002",
             "item": {
               "$exists": false
             }
@@ -1015,68 +1047,8 @@
         {
           "expect": "db",
           "in": "jobs",
-          "count": 5
+          "count": 6
         },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/move?limit=10"
-        },
-        {
-          "expect": "json",
-          "is": {
-            "moved": 2,
-            "left": 0
-          }
-        },
-        {
-          "do": "request",
-          "path": "/jobs/J-104"
-        },
-        {
-          "expect": "json",
-          "at": "$.customer.phone",
-          "is": "9000000004"
-        }
-      ]
-    },
-    {
-      "id": "while-people-work",
-      "hidden": true,
-      "title": {
-        "en": "Two moves while people change phones",
-        "hg": "Do moves, aur beech me log phone badal rahe hain"
-      },
-      "seed": {
-        "jobs": [
-          {
-            "no": "J-301",
-            "customer": "Bhavna Solanki, 9876500001",
-            "item": "mixer 500W"
-          },
-          {
-            "no": "J-302",
-            "customer": "Tenzin Dorje, 9876500002",
-            "item": "phone 860123456789011"
-          },
-          {
-            "no": "J-303",
-            "customer": "Rukmini Naidu, 9876500003",
-            "item": "mixer 600W"
-          },
-          {
-            "no": "J-304",
-            "customer": "Arup Ghosh, 9876500004",
-            "item": "phone 860123456789013"
-          },
-          {
-            "no": "J-305",
-            "customer": "Kavita Munda, 9876500005",
-            "item": "mixer 700W"
-          }
-        ]
-      },
-      "steps": [
         {
           "do": "together",
           "requests": [
@@ -1159,8 +1131,20 @@
           "expect": "json",
           "at": "$.customer",
           "is": {
-            "name": "Tenzin Dorje",
-            "phone": "9876500002"
+            "name": "Dorje, Tenzin",
+            "phone": "9000000002"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/J-303"
+        },
+        {
+          "expect": "json",
+          "at": "$.customer",
+          "is": {
+            "name": "Rukmini Naidu",
+            "phone": "9876500003"
           }
         },
         {
@@ -1201,7 +1185,7 @@
           "find": {
             "v": 2
           },
-          "count": 5
+          "count": 6
         }
       ]
     }

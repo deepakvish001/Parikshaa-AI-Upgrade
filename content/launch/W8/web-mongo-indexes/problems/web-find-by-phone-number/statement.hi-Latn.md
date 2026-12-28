@@ -17,4 +17,4 @@ Collection `jobs` ka ek job:
 | `GET /jobs/K-0118` | ek job, `_id` se | 1 (pehle se aisa hi hai) |
 
 - **Zyada se zyada do** indexes banao. `GET /indexes` unhe dikhata hai, `_id` wale ke bina, jise MongoDB khud banata hai.
-- `prepare` server ke har start par chalta hai, tab bhi jab indexes pehle se bane hon.
+- `prepare` server ke har start par chalta hai.

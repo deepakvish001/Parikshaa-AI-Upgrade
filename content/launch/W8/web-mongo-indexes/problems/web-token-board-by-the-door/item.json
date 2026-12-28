@@ -393,8 +393,12 @@
       "id": "on-and-off",
       "hidden": true,
       "title": {
-        "en": "One job comes to a shelf, one is given back",
-        "hg": "Ek job shelf par aaya, ek wapas diya"
+        "en": "A bigger shop: one job comes to a shelf, one is given back",
+        "hg": "Badi shop: ek job shelf par aaya, ek wapas diya"
+      },
+      "env": {
+        "JOBS": "1100",
+        "READY": "60"
       },
       "steps": [
         {
@@ -460,8 +464,39 @@
         },
         {
           "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 0,
+          "say": {
+            "en": "The database fetched whole jobs. What did the board ask for that does not stand in the index?",
+            "hg": "Database ne poore jobs nikaale. Board ne aisa kya maanga jo index me nahi hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database had to sort the jobs by itself: the index does not give the ready ones in the order of their tokens.",
+            "hg": "Database ko jobs khud sort karne pade: index ready jobs ko token ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "The database walked over more than 20 entries of the index for a board of 12 rows.",
+            "hg": "12 rows ke board ke liye database index ki 20 se zyada entries par chala."
+          }
+        },
+        {
+          "do": "request",
           "method": "POST",
-          "path": "/jobs/K-0837/shelf",
+          "path": "/jobs/K-1037/shelf",
           "json": {
             "shelf": "D-9"
           }
@@ -473,7 +508,7 @@
         {
           "do": "request",
           "method": "POST",
-          "path": "/jobs/K-0900/given"
+          "path": "/jobs/K-1100/given"
         },
         {
           "expect": "status",
@@ -574,15 +609,14 @@
       ]
     },
     {
-      "id": "bigger-shop",
+      "id": "one-then-none",
       "hidden": true,
       "title": {
-        "en": "A bigger shop with more ready jobs",
-        "hg": "Badi shop, zyada ready jobs"
+        "en": "One is ready, then none",
+        "hg": "Ek ready hai, phir ek bhi nahi"
       },
       "env": {
-        "JOBS": "1100",
-        "READY": "95"
+        "READY": "1"
       },
       "steps": [
         {
@@ -599,50 +633,6 @@
             {
               "token": 100,
               "shelf": "A-1"
-            },
-            {
-              "token": 101,
-              "shelf": "B-5"
-            },
-            {
-              "token": 102,
-              "shelf": "D-8"
-            },
-            {
-              "token": 103,
-              "shelf": "B-2"
-            },
-            {
-              "token": 104,
-              "shelf": "C-6"
-            },
-            {
-              "token": 105,
-              "shelf": "A-9"
-            },
-            {
-              "token": 106,
-              "shelf": "C-3"
-            },
-            {
-              "token": 107,
-              "shelf": "D-7"
-            },
-            {
-              "token": 108,
-              "shelf": "B-1"
-            },
-            {
-              "token": 109,
-              "shelf": "D-4"
-            },
-            {
-              "token": 110,
-              "shelf": "B-7"
-            },
-            {
-              "token": 111,
-              "shelf": "C-2"
             }
           ]
         },
@@ -676,97 +666,16 @@
             "en": "The database walked over more than 20 entries of the index for a board of 12 rows.",
             "hg": "12 rows ke board ke liye database index ki 20 se zyada entries par chala."
           }
-        }
-      ]
-    },
-    {
-      "id": "five-ready",
-      "hidden": true,
-      "title": {
-        "en": "Only five are ready",
-        "hg": "Sirf paanch ready hain"
-      },
-      "env": {
-        "READY": "5"
-      },
-      "steps": [
+        },
         {
           "do": "request",
-          "path": "/board"
+          "method": "POST",
+          "path": "/jobs/K-0900/given"
         },
         {
           "expect": "status",
-          "is": 200
+          "is": 204
         },
-        {
-          "expect": "json",
-          "is": [
-            {
-              "token": 100,
-              "shelf": "A-1"
-            },
-            {
-              "token": 110,
-              "shelf": "B-7"
-            },
-            {
-              "token": 137,
-              "shelf": "D-6"
-            },
-            {
-              "token": 147,
-              "shelf": "A-3"
-            },
-            {
-              "token": 174,
-              "shelf": "C-2"
-            }
-          ]
-        },
-        {
-          "do": "request",
-          "path": "/meter"
-        },
-        {
-          "expect": "json",
-          "at": "$.looked",
-          "is": 0,
-          "say": {
-            "en": "The database fetched whole jobs. What did the board ask for that does not stand in the index?",
-            "hg": "Database ne poore jobs nikaale. Board ne aisa kya maanga jo index me nahi hai?"
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.sortInMemory",
-          "is": false,
-          "say": {
-            "en": "The database had to sort the jobs by itself: the index does not give the ready ones in the order of their tokens.",
-            "hg": "Database ko jobs khud sort karne pade: index ready jobs ko token ke order me nahi deta."
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.keys",
-          "max": 20,
-          "say": {
-            "en": "The database walked over more than 20 entries of the index for a board of 12 rows.",
-            "hg": "12 rows ke board ke liye database index ki 20 se zyada entries par chala."
-          }
-        }
-      ]
-    },
-    {
-      "id": "none-ready",
-      "hidden": true,
-      "title": {
-        "en": "Nothing is ready",
-        "hg": "Kuch bhi ready nahi"
-      },
-      "env": {
-        "READY": "0"
-      },
-      "steps": [
         {
           "do": "request",
           "path": "/board"

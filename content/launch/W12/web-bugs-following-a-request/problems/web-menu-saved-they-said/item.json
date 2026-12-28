@@ -377,8 +377,8 @@
       "id": "tablet-goes-by-status",
       "hidden": false,
       "title": {
-        "en": "A dish for ₹0 is refused with 400",
-        "hg": "₹0 wali dish ko 400 milta hai"
+        "en": "For the tablet: ₹0 is 400, a dish that is there is 409, a good one 201",
+        "hg": "Tablet ke liye: ₹0 par 400, jo dish pehle se hai us par 409, sahi dish par 201"
       },
       "steps": [
         {
@@ -412,63 +412,7 @@
         {
           "expect": "json",
           "count": 5
-        }
-      ]
-    },
-    {
-      "id": "good-dish",
-      "hidden": false,
-      "title": {
-        "en": "A dish with a rate is saved",
-        "hg": "Rate wali dish save hoti hai"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/menu",
-          "json": {
-            "dish": " Kesar Phirni ",
-            "kind": "Sweet",
-            "rate": 55
-          }
         },
-        {
-          "expect": "status",
-          "is": 201
-        },
-        {
-          "expect": "json",
-          "is": {
-            "id": 6,
-            "dish": "Kesar Phirni",
-            "kind": "Sweet",
-            "rate": 55
-          }
-        },
-        {
-          "do": "request",
-          "path": "/api/menu"
-        },
-        {
-          "expect": "json",
-          "count": 6
-        },
-        {
-          "expect": "json",
-          "at": "$[-1].dish",
-          "is": "Kesar Phirni"
-        }
-      ]
-    },
-    {
-      "id": "twice-on-the-menu",
-      "hidden": false,
-      "title": {
-        "en": "A dish that is there already: 409",
-        "hg": "Jo dish pehle se hai: 409"
-      },
-      "steps": [
         {
           "do": "request",
           "method": "POST",
@@ -515,6 +459,42 @@
           "expect": "json",
           "at": "$[0].rate",
           "is": 95
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": " Kesar Phirni ",
+            "kind": "Sweet",
+            "rate": 55
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 6,
+            "dish": "Kesar Phirni",
+            "kind": "Sweet",
+            "rate": 55
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "count": 6
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].dish",
+          "is": "Kesar Phirni"
         }
       ]
     },
@@ -522,8 +502,8 @@
       "id": "a-changed-rate",
       "hidden": true,
       "title": {
-        "en": "On the page, a rate that is refused, then a good one",
-        "hg": "Page par pehle galat rate, phir sahi"
+        "en": "On the page: refused, repaired and saved, for a rate and for a new dish",
+        "hg": "Page par: mana hua, theek kiya, save hua, rate ke liye bhi aur nayi dish ke liye bhi"
       },
       "steps": [
         {
@@ -603,20 +583,6 @@
           "expect": "json",
           "at": "$[1].rate",
           "is": 75
-        }
-      ]
-    },
-    {
-      "id": "refused-then-repaired",
-      "hidden": true,
-      "title": {
-        "en": "Refused, only the name is changed, saved",
-        "hg": "Mana hua, sirf naam badla, save hua"
-      },
-      "steps": [
-        {
-          "do": "open",
-          "path": "/"
         },
         {
           "do": "type",
@@ -704,10 +670,76 @@
       "id": "other-refusals",
       "hidden": true,
       "title": {
-        "en": "No name, no such kind, a rate of 2001 or 49.5: 400",
-        "hg": "Naam nahi, aisa kind nahi, rate 2001 ya 49.5: 400"
+        "en": "Rates that change or do not, and dishes that cannot be",
+        "hg": "Rate jo badalte hain ya nahi, aur dishes jo ho nahi sakti"
       },
       "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/menu/4",
+          "json": {
+            "rate": 90
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "dish": "Veg Biryani",
+            "kind": "Main course",
+            "rate": 90
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/menu/4",
+          "json": {
+            "rate": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The rate is a whole number from 1 to 2000"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/menu/40",
+          "json": {
+            "rate": 90
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].rate",
+          "is": [
+            95,
+            70,
+            40,
+            90,
+            80
+          ]
+        },
         {
           "do": "request",
           "method": "POST",
@@ -803,82 +835,6 @@
         {
           "expect": "json",
           "count": 6
-        }
-      ]
-    },
-    {
-      "id": "rates-change",
-      "hidden": true,
-      "title": {
-        "en": "A rate changes, and a wrong one does not",
-        "hg": "Rate badalta hai, galat rate nahi"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "PATCH",
-          "path": "/api/menu/4",
-          "json": {
-            "rate": 90
-          }
-        },
-        {
-          "expect": "status",
-          "is": 200
-        },
-        {
-          "expect": "json",
-          "is": {
-            "id": 4,
-            "dish": "Veg Biryani",
-            "kind": "Main course",
-            "rate": 90
-          }
-        },
-        {
-          "do": "request",
-          "method": "PATCH",
-          "path": "/api/menu/4",
-          "json": {
-            "rate": 0
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "expect": "json",
-          "is": {
-            "error": "The rate is a whole number from 1 to 2000"
-          }
-        },
-        {
-          "do": "request",
-          "method": "PATCH",
-          "path": "/api/menu/40",
-          "json": {
-            "rate": 90
-          }
-        },
-        {
-          "expect": "status",
-          "is": 404
-        },
-        {
-          "do": "request",
-          "path": "/api/menu"
-        },
-        {
-          "expect": "json",
-          "at": "$[*].rate",
-          "is": [
-            95,
-            70,
-            40,
-            90,
-            80
-          ]
         }
       ]
     }

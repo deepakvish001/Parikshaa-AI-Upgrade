@@ -4,10 +4,10 @@ let queue = Promise.resolve();
 
 /**
  * Reads the text of the old program: {customer: {name, phone}, gadget}.
- * gadget is null when the item cannot be read. The old reader is slow: one job at a time, 30 ms each.
+ * gadget is null when the item cannot be read. The old reader is slow: one job at a time, 15 ms each.
  */
 export async function readOld({ customer, item }) {
-  await (queue = queue.then(() => sleep(30)));
+  await (queue = queue.then(() => sleep(15)));
   const cut = customer.lastIndexOf(", ");
   return { customer: { name: customer.slice(0, cut), phone: customer.slice(cut + 2) }, gadget: readItem(item) };
 }

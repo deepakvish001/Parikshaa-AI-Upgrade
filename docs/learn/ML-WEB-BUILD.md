@@ -135,7 +135,7 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
    Saare 1,163: `4` par 3 ghante se kam, ab 2 ghante se kam. Ye andaza hai: 26 Dec ke NUMPY import (50 items, 6.5 minute, `4` par) se, har item ke program
    runs ke hisaab se badhaya; tezi gVisor me yahan naapi gayi (NumPy 1.7 guna, seedha Python 2.4 guna), VM par nahi. Isliye **raat me `concurrency` `4`**, jab
    koi learner submit nahi kar raha (`4` runner ke dono slot le leta hai). Tezi tabhi milti hai jab nayi API aur runner deploy ho chuke hon (kadam 2).
-5. **ML ka switch.** Console → Site settings → Learn settings → Screens: **ML Problems** → On, Save. Learner ko kareeb 30 second me dikhta hai.
+5. **ML ka switch.** Actions → *Staging admin* → `ml-page-on` (pehle dry run, phir bina tick); band: `ml-page-off`. Ya Console → Site settings → Learn settings → Screens: **ML Problems** → On, Save. Learner ko kareeb 30 second me dikhta hai.
    *Staging admin → open-for-review* `ml` aur `web` screens ko **nahi** chhoota.
 6. **Web, alag se, ML ke baad** ([WEB-STUDIO.md](WEB-STUDIO.md)). Judge ke bina Submit nahi hota. Import chalte waqt judge on/off mat karo.
    1. Actions → *Staging admin* (branch `main`), `site` `demo`: `web-judge-status`; phir `web-judge-on` **dry_run ticked** (jagah hai ya nahi); phir **bina
@@ -144,7 +144,7 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
    3. **Server wale (W6, W7, W8, W11, W12: 350):** pehle *Staging admin* → `web-judge-servers-on`, dry run phir asli. Hara tabhi jab judge ne apna ek server aur
       ek database chala kar dekha ho. Phir import `W6 W7`, phir `W8 W11 W12`.
    4. **Next.js (W9: 80) abhi nahi:** iska judge alag machine par chalega (owner ka faisla, "Ruka hua kaam"). Uske bina import mat karo: har item `FAIL` hoga.
-   5. Learn settings → Features → **Web problems (Code Studio)** On, aur Screens → **Web Problems** On, dono ek Save me. Feature band ho to web problem kahin
+   5. Actions → *Staging admin* → `web-page-on` (dono switch ek saath; band: `web-page-off`). Ya Learn settings → Features → **Web problems (Code Studio)** On, aur Screens → **Web Problems** On, dono ek Save me. Feature band ho to web problem kahin
       nahi dikhta (list, search, seedha link: 404). Jis stage ka import nahi hua, uske aage "Coming" dikhta hai.
    6. **Bojh:** staging par ek waqt me ek hi web submission judge hota hai. Aam server sawaal 4 s; ek saath 6 me aakhri 32 s; 45 s se zyada intezaar par "judge busy".
 7. **Dekhna** (light, dark, phone): side bar me teen page; ML Problems me har import hui stage par ginti, baaki par "Coming"; ek chapter ka filter;

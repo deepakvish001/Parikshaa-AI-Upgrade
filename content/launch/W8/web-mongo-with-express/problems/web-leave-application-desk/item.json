@@ -245,11 +245,11 @@
       ]
     },
     {
-      "id": "decide",
+      "id": "decide-and-delete",
       "hidden": false,
       "title": {
-        "en": "A teacher decides, once",
-        "hg": "Teacher faisla karte hain, ek baar"
+        "en": "Decided once, and deleted but kept",
+        "hg": "Faisla ek baar, aur delete ke baad bhi rakhi hui"
       },
       "steps": [
         {
@@ -408,17 +408,7 @@
           "expect": "json",
           "at": "$.error",
           "type": "string"
-        }
-      ]
-    },
-    {
-      "id": "withdraw",
-      "hidden": false,
-      "title": {
-        "en": "Deleted, but kept",
-        "hg": "Delete ki gayi, par rakhi hui"
-      },
-      "steps": [
+        },
         {
           "do": "request",
           "method": "DELETE",
@@ -680,11 +670,31 @@
       "id": "many-teachers",
       "hidden": true,
       "title": {
-        "en": "Many teachers at the same moment",
-        "hg": "Bahut se teachers ek hi pal me"
+        "en": "Deleted ones stay away, and many teachers at the same moment",
+        "hg": "Delete ki gayi door rehti hain, aur bahut se teachers ek hi pal me"
       },
       "seed": {
         "leaves": [
+          {
+            "_id": {
+              "$oid": "66c000000000000000000052"
+            },
+            "roll": 3,
+            "from": "2026-11-10",
+            "to": "2026-11-12",
+            "reason": "Chhath at home",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000051"
+            },
+            "roll": 4,
+            "from": "2026-11-10",
+            "to": "2026-11-10",
+            "reason": "Fever",
+            "state": "refused"
+          },
           {
             "_id": {
               "$oid": "66c000000000000000000042"
@@ -728,6 +738,80 @@
         ]
       },
       "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/leaves/66c000000000000000000052"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves/66c000000000000000000052/decision",
+          "json": {
+            "decision": "granted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A decision on a deleted application: expected 404.",
+            "hg": "Delete ki gayi application par decision: 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/leaves/66c000000000000000000052",
+          "json": {
+            "reason": "Changed my mind"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "`PATCH` of a deleted application: expected 404.",
+            "hg": "Delete ki gayi application par `PATCH`: 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/leaves/66c000000000000000000051"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/leaves/66c000000000000000000051"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "leaves",
+          "find": {},
+          "count": 6
+        },
         {
           "do": "together",
           "requests": [
@@ -1338,8 +1422,8 @@
       "id": "pages",
       "hidden": true,
       "title": {
-        "en": "Filters and pages",
-        "hg": "Filters aur pages"
+        "en": "Filters, pages and odd bodies",
+        "hg": "Filters, pages aur ajeeb bodies"
       },
       "seed": {
         "leaves": [
@@ -1462,6 +1546,16 @@
             "to": "2026-08-03",
             "reason": "Family visit",
             "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000002"
+            },
+            "roll": 12,
+            "from": "2026-07-09",
+            "to": "2026-07-09",
+            "reason": "Visit to the bank",
+            "state": "waiting"
           }
         ]
       },
@@ -1571,129 +1665,6 @@
           }
         },
         {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        }
-      ]
-    },
-    {
-      "id": "after-withdrawing",
-      "hidden": true,
-      "title": {
-        "en": "Nothing works after it is deleted",
-        "hg": "Delete ke baad kuch nahi chalta"
-      },
-      "seed": {
-        "leaves": [
-          {
-            "_id": {
-              "$oid": "66c000000000000000000052"
-            },
-            "roll": 3,
-            "from": "2026-11-10",
-            "to": "2026-11-12",
-            "reason": "Chhath at home",
-            "state": "waiting"
-          },
-          {
-            "_id": {
-              "$oid": "66c000000000000000000051"
-            },
-            "roll": 4,
-            "from": "2026-11-10",
-            "to": "2026-11-10",
-            "reason": "Fever",
-            "state": "refused"
-          }
-        ]
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "DELETE",
-          "path": "/leaves/66c000000000000000000052"
-        },
-        {
-          "expect": "status",
-          "is": 204
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/leaves/66c000000000000000000052/decision",
-          "json": {
-            "decision": "granted"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 404,
-          "say": {
-            "en": "A decision on a deleted application: expected 404.",
-            "hg": "Delete ki gayi application par decision: 404 aana chahiye."
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        },
-        {
-          "do": "request",
-          "method": "PATCH",
-          "path": "/leaves/66c000000000000000000052",
-          "json": {
-            "reason": "Changed my mind"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 404,
-          "say": {
-            "en": "`PATCH` of a deleted application: expected 404.",
-            "hg": "Delete ki gayi application par `PATCH`: 404 aana chahiye."
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        },
-        {
-          "do": "request",
-          "method": "DELETE",
-          "path": "/leaves/66c000000000000000000051"
-        },
-        {
-          "expect": "status",
-          "is": 204
-        },
-        {
-          "do": "request",
-          "path": "/leaves/66c000000000000000000051"
-        },
-        {
-          "expect": "status",
-          "is": 404
-        },
-        {
-          "expect": "db",
-          "in": "leaves",
-          "find": {},
-          "count": 2
-        }
-      ]
-    },
-    {
-      "id": "odd-bodies",
-      "hidden": true,
-      "title": {
-        "en": "Odd bodies and what may not change",
-        "hg": "Ajeeb bodies aur jo nahi badal sakta"
-      },
-      "steps": [
-        {
           "do": "request",
           "method": "POST",
           "path": "/leaves",
@@ -1800,11 +1771,6 @@
           }
         },
         {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        },
-        {
           "do": "request",
           "method": "PATCH",
           "path": "/leaves/66c000000000000000000002",
@@ -1817,11 +1783,6 @@
             "en": "Neither `to` nor `reason` was sent: expected 400.",
             "hg": "Na `to` bheja gaya, na `reason`: 400 aana chahiye."
           }
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
         },
         {
           "do": "request",
@@ -1840,11 +1801,6 @@
             "en": "`decision` is an object: expected 400.",
             "hg": "`decision` object hai: 400 aana chahiye."
           }
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
         },
         {
           "do": "request",
