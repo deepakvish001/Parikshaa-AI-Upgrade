@@ -26,7 +26,7 @@ for _ in range(t):
     elif kind == "wide":
         s = [rng.randint(-100000, 100000) / 100 for _ in range(m)]
     else:
-        s = [round(rng.gauss(0, 1.5), 2) for _ in range(m)]
+        s = [round(rng.gauss(0, 0.3 if kind == "full" else 1.5), 2) for _ in range(m)]
     k = m if rng.random() < 0.15 else rng.randint(1, m)
     if kind == "full":
         k = max(1, m * 4 // 5)

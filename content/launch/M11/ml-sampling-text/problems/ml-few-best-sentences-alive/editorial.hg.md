@@ -31,11 +31,11 @@ Pehle words: a -1, b -1.25. a ke baad sabse achha word b hai, -2; b ke baad end 
 
 ### Brute force
 
-Har candidate ke liye poora sentence copy karo. 300 words, width 50 aur 200 steps par ye 3 million candidates hain, har ek 200 words tak ki list.
+Har candidate ke liye poora sentence copy karo. 300 words, width 50 aur 1200 steps par ye 18 million candidates hain, har ek 1200 words tak ki list.
 
 ### Optimal
 
-Zinda sentences ke totals aur aakhri words arrays mein rakho. `total[:, None] + table[last]` mein saare candidates hain, har zinda sentence ki ek row. Flat table ka stable ghatta sort rank aur ties muft mein deta hai; jagah ko `V` se bhaag do to parent aur word milte hain. Ek step mein sabki length barabar hai, isliye sirf pehla finished candidate jeet sakta hai. Words aur parents rakho, aur ant mein peeche chalo.
+Zinda sentences ke totals aur aakhri words arrays mein rakho. `total[:, None] + table[last]` mein saare candidates hain, har zinda sentence ki ek row. Flat table ka stable ghatta sort rank aur ties muft mein deta hai; time bachane ke liye `np.partition` pehle sabse chhota rehne wala total dhoondhta hai, aur sirf utne ya usse achhe candidates sort hote hain; jagah ko `V` se bhaag do to parent aur word milte hain. Ek step mein sabki length barabar hai, isliye sirf pehla finished candidate jeet sakta hai. Words aur parents rakho, aur ant mein peeche chalo.
 
 ## Code likho
 

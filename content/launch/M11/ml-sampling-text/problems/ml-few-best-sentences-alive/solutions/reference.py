@@ -11,7 +11,10 @@ def best_sentence(table, width, longest, alpha):
     best, where = -np.inf, None
     for step in range(1, longest + 1):
         candidates = (total[:, None] + table[last]).ravel()
-        order = np.argsort(-candidates, kind="stable")[:width]
+        room = min(width, len(candidates))
+        least = np.partition(candidates, len(candidates) - room)[len(candidates) - room]
+        able = np.flatnonzero(candidates >= least)
+        order = able[np.argsort(-candidates[able], kind="stable")[:width]]
         parent, word = np.divmod(order, V)
         kept = candidates[order]
         history.append((place[parent], word))

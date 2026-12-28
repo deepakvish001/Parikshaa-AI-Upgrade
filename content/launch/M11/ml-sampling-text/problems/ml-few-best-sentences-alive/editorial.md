@@ -31,11 +31,11 @@ First words: a -1, b -1.25. After a the best word is b with -2; after b the end 
 
 ### Brute force
 
-Copy whole sentences for each candidate. With 300 words, width 50 and 200 steps that is 3 million candidates, each a list of up to 200 words.
+Copy whole sentences for each candidate. With 300 words, width 50 and 1200 steps that is 18 million candidates, each a list of up to 1200 words.
 
 ### Optimal
 
-Keep the totals and last words of the live sentences as arrays. `total[:, None] + table[last]` holds all candidates, one row for each live sentence. A stable falling sort of the flat table gives rank and ties for free; the place divided by `V` gives parent and word. Within a step all lengths are equal, so only the first finished candidate can win. Store words and parents, and walk back at the end.
+Keep the totals and last words of the live sentences as arrays. `total[:, None] + table[last]` holds all candidates, one row for each live sentence. A stable falling sort of the flat table gives rank and ties for free; to save time, `np.partition` first finds the lowest total that stays, and only candidates at least that good are sorted; the place divided by `V` gives parent and word. Within a step all lengths are equal, so only the first finished candidate can win. Store words and parents, and walk back at the end.
 
 ## Writing The Solution
 
