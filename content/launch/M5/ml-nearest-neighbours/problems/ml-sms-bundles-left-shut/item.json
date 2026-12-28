@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sms-bundles-left-shut",
+  "version": 1,
+  "title": "Which bundles can stay shut?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "nearest-neighbours",
+      "pruning"
+    ],
+    "patterns": [
+      "ball-pruning",
+      "triangle-inequality",
+      "branch-and-bound"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own SMS story, rules, numbers and tests; the classic idea of skipping balls of points by the triangle inequality.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Nearest neighbours",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m d B`. Then come `n` lines, each with the `d` counts of a message and its bundle; `B` lines, each with the `d` numbers of a centre and its radius; and `m` lines with the new messages.",
+  "output_format": "For every new message one line: the index of the nearest message, its distance with 6 decimals, and the number of distances worked out. A difference up to `0.000001` is accepted in the distance.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ d ≤ 8`\n- `1 ≤ B ≤ 200`\n- `the sum of n over all cases ≤ 20000, the sum of m ≤ 1000`\n- `0 ≤ count ≤ 1000, whole numbers, also in the centres`\n- `0 ≤ radius ≤ 3000, whole numbers; bundles are numbered from 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "radius",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "bundle",
+      "type": "int",
+      "min": 0,
+      "max": 199
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old message; a bundle may be empty.",
+    "ties": "Equal distance: the smallest message index. Equal floor: the smaller bundle number. A floor equal to the best distance is opened.",
+    "floating": "The distance is compared with a tolerance of 0.000001. Counts and radii are whole numbers, so a floor and a distance that are equal are equal in floating point too."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-floor-stays-shut.py"
+      },
+      "expect": "WA",
+      "why": "Stops when the floor equals the best distance, so an equally near message with a smaller index in that bundle is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-against-a-square.py"
+      },
+      "expect": "WA",
+      "why": "Compares the floor, a plain distance, with the squared best distance, so bundles are opened that could have stayed shut."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centres-are-free.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the distances to the centres cost something too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-by-centre.py"
+      },
+      "expect": "WA",
+      "why": "Goes through the bundles by the distance to the centre and stops at the first one that is too far, although a later bundle with a large radius may still reach nearer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2 2 3\n3 4 0\n1 0 0\n10 0 1\n12 1 1\n20 20 2\n10 3 1\n0 0 5\n11 0 4\n20 20 0\n8 0\n5 0\n",
+          "expected": "2 2.000000 6\n1 4.000000 8\n",
+          "explanation": "For (8, 0) the floors are 3, 0 and 23.32. Bundle 1 gives message 2 at distance 2; the next floor 3 is larger, so stop: 3 centres + 3 messages. For (5, 0) the floors are 0, 2 and 25. Bundle 0 gives distance 4, so bundle 1 must be opened too: 3 + 2 + 3 = 8."
+        },
+        {
+          "input": "1\n3 1 1 2\n3 0\n1 0\n9 1\n2 1\n8 1\n6\n",
+          "expected": "0 3.000000 5\n",
+          "explanation": "The floors are 3 and 1. Bundle 1 gives message 2 at distance 3. The floor of bundle 0 is also 3, not larger, so it is opened and holds message 0, equally near with a smaller index. Paid: 2 + 1 + 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n4 0\n4 0\n7\n",
+          "note": "one message in one bundle"
+        },
+        {
+          "input": "1\n1 1 2 1\n3 3 0\n0 0 5\n3 3\n",
+          "note": "the new message equals the only old one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 8 2\n0 0 0 0 0 0 0 0 0\n1000 1000 1000 1000 1000 1000 1000 1000 1\n0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 3000\n1000 1000 1000 1000 1000 1000 1000 999\n",
+          "note": "far corners in 8 counts, largest radius"
+        },
+        {
+          "input": "1\n3 2 1 3\n0 0\n500 1\n1000 2\n0 0\n500 0\n1000 0\n250\n1000\n",
+          "note": "radius 0 everywhere: the floor is the distance itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 4\n10 2\n20 3\n5 1\n6 0\n11 1\n19 1\n5\n",
+          "note": "empty bundles are passed for free, also as the first one"
+        },
+        {
+          "input": "1\n5 1 1 3\n10 0\n14 1\n11 1\n19 2\n12 2\n14 8\n13 4\n12 7\n12\n",
+          "note": "inside several bundles at once: all of them are opened"
+        },
+        {
+          "input": "1\n4 1 2 2\n0 0 0\n1 0 0\n50 50 1\n51 50 1\n0 0 1\n50 50 70\n3 0\n",
+          "note": "a loose radius forces a bundle open for nothing"
+        },
+        {
+          "input": "1\n4 1 1 3\n100 0\n140 1\n90 0\n102 2\n95 5\n140 2\n200 98\n110\n",
+          "note": "a far centre with a large radius holds the nearest message"
+        },
+        {
+          "input": "1\n4 2 2 2\n5 5 1\n5 5 0\n6 5 0\n5 5 1\n5 5 1\n5 5 0\n5 5\n9 5\n",
+          "note": "equal messages in different bundles"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          4,
+          5,
+          "line"
+        ],
+        [
+          13,
+          30,
+          12,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          20,
+          4,
+          5,
+          "real"
+        ],
+        [
+          15,
+          40,
+          8,
+          5,
+          8,
+          "line"
+        ],
+        [
+          16,
+          20,
+          30,
+          6,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          1000,
+          200,
+          "full8"
+        ],
+        [
+          22,
+          1,
+          20000,
+          1000,
+          150,
+          "full3"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          15,
+          12,
+          "line"
+        ],
+        [
+          32,
+          60,
+          60,
+          15,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Before any search, bring the messages of each bundle next to each other, so that one slice is one bundle. What order inside a bundle helps with the tie rule?",
+    "All floors for all new messages come from one table of `m` by `B` distances. A stable sort of each row gives the order of the bundles.",
+    "For each new message walk along its order. Compare the floor with the root of the best squared distance, work out a whole slice at once, and add its length to the count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n (d + B))",
+      "space": "O(n + B)",
+      "summary": "Compare the new message with every old one for the answer; for the count, look at each bundle in floor order and find the best of all earlier bundles again from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m B (d + log B)) plus the messages of the opened bundles",
+      "space": "O(n d + m B d)",
+      "summary": "Group the messages by bundle, work out the table of floors, and for each new message open bundles in floor order until a floor passes the best distance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five round bundles of messages on a plane and one new message. Bars show the floor of each bundle. Step by step the bundle with the lowest floor is opened, a dashed circle shows the best distance so far, and the bundles outside it stay shut.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"message","kind":"choice","label":{"en":"New message","hi-Latn":"Naya message"},"values":["A","B","C"],"start":0}],"marks":[{"type":"line","points":[[35,24],[34.71,26.93],[33.86,29.74],[32.47,32.33],[30.61,34.61],[28.33,36.47],[25.74,37.86],[22.93,38.71],[20,39],[17.07,38.71],[14.26,37.86],[11.67,36.47],[9.393,34.61],[7.528,32.33],[6.142,29.74],[5.288,26.93],[5,24],[5.288,21.07],[6.142,18.26],[7.528,15.67],[9.393,13.39],[11.67,11.53],[14.26,10.14],[17.07,9.288],[20,9],[22.93,9.288],[25.74,10.14],[28.33,11.53],[30.61,13.39],[32.47,15.67],[33.86,18.26],[34.71,21.07],[35,24]],"tone":"mute"},{"type":"words","at":[20,43],"text":{"en":"b0"},"tone":"mute"},{"type":"dots","points":[[14,24.8],[24,30.3],[18.7,11.4],[28.1,31],[15.3,27.9],[10.8,23]],"tone":"mute"},{"type":"line","points":[[64,16],[63.77,18.34],[63.09,20.59],[61.98,22.67],[60.49,24.49],[58.67,25.98],[56.59,27.09],[54.34,27.77],[52,28],[49.66,27.77],[47.41,27.09],[45.33,25.98],[43.51,24.49],[42.02,22.67],[40.91,20.59],[40.23,18.34],[40,16],[40.23,13.66],[40.91,11.41],[42.02,9.333],[43.51,7.515],[45.33,6.022],[47.41,4.913],[49.66,4.231],[52,4],[54.34,4.231],[56.59,4.913],[58.67,6.022],[60.49,7.515],[61.98,9.333],[63.09,11.41],[63.77,13.66],[64,16]],"tone":"mute"},{"type":"words","at":[52,32],"text":{"en":"b1"},"tone":"mute"},{"type":"dots","points":[[49.5,9],[49.7,24.3],[61.7,16.1],[63.2,14.1],[50.1,22],[48.5,24.3]],"tone":"mute"},{"type":"line","points":[[98,30],[97.73,32.73],[96.93,35.36],[95.64,37.78],[93.9,39.9],[91.78,41.64],[89.36,42.93],[86.73,43.73],[84,44],[81.27,43.73],[78.64,42.93],[76.22,41.64],[74.1,39.9],[72.36,37.78],[71.07,35.36],[70.27,32.73],[70,30],[70.27,27.27],[71.07,24.64],[72.36,22.22],[74.1,20.1],[76.22,18.36],[78.64,17.07],[81.27,16.27],[84,16],[86.73,16.27],[89.36,17.07],[91.78,18.36],[93.9,20.1],[95.64,22.22],[96.93,24.64],[97.73,27.27],[98,30]],"tone":"mute"},{"type":"words","at":[84,48],"text":{"en":"b2"},"tone":"mute"},{"type":"dots","points":[[75.1,39],[92.4,35.4],[79.2,22.4],[94.5,25.1],[85.4,35],[76.4,22]],"tone":"mute"},{"type":"line","points":[[47,66],[46.67,69.32],[45.71,72.51],[44.13,75.44],[42.02,78.02],[39.44,80.13],[36.51,81.71],[33.32,82.67],[30,83],[26.68,82.67],[23.49,81.71],[20.56,80.13],[17.98,78.02],[15.87,75.44],[14.29,72.51],[13.33,69.32],[13,66],[13.33,62.68],[14.29,59.49],[15.87,56.56],[17.98,53.98],[20.56,51.87],[23.49,50.29],[26.68,49.33],[30,49],[33.32,49.33],[36.51,50.29],[39.44,51.87],[42.02,53.98],[44.13,56.56],[45.71,59.49],[46.67,62.68],[47,66]],"tone":"mute"},{"type":"words","at":[30,87],"text":{"en":"b3"},"tone":"mute"},{"type":"dots","points":[[26.3,57.7],[35.8,53.5],[17.8,71.9],[30.4,57.8],[40.6,55.8],[40.3,73.7]],"tone":"mute"},{"type":"line","points":[[92,72],[91.65,75.51],[90.63,78.89],[88.97,82],[86.73,84.73],[84,86.97],[80.89,88.63],[77.51,89.65],[74,90],[70.49,89.65],[67.11,88.63],[64,86.97],[61.27,84.73],[59.03,82],[57.37,78.89],[56.35,75.51],[56,72],[56.35,68.49],[57.37,65.11],[59.03,62],[61.27,59.27],[64,57.03],[67.11,55.37],[70.49,54.35],[74,54],[77.51,54.35],[80.89,55.37],[84,57.03],[86.73,59.27],[88.97,62],[90.63,65.11],[91.65,68.49],[92,72]],"tone":"mute"},{"type":"words","at":[74,94],"text":{"en":"b4"},"tone":"mute"},{"type":"dots","points":[[84.9,60.5],[72.3,82.6],[63.2,67.6],[67.6,76.7],[63.3,62.8],[77.2,81]],"tone":"mute"},{"type":"dots","points":[[38,28]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[35,24],[34.71,26.93],[33.86,29.74],[32.47,32.33],[30.61,34.61],[28.33,36.47],[25.74,37.86],[22.93,38.71],[20,39],[17.07,38.71],[14.26,37.86],[11.67,36.47],[9.393,34.61],[7.528,32.33],[6.142,29.74],[5.288,26.93],[5,24],[5.288,21.07],[6.142,18.26],[7.528,15.67],[9.393,13.39],[11.67,11.53],[14.26,10.14],[17.07,9.288],[20,9],[22.93,9.288],[25.74,10.14],[28.33,11.53],[30.61,13.39],[32.47,15.67],[33.86,18.26],[34.71,21.07],[35,24]],"tone":"second"},{"type":"words","at":[20,43],"text":{"en":"b0"},"tone":"second"},{"type":"dots","points":[[14,24.8],[24,30.3],[18.7,11.4],[28.1,31],[15.3,27.9],[10.8,23]],"tone":"second"},{"type":"line","points":[[48.34,28],[48.15,30.02],[47.56,31.96],[46.6,33.75],[45.31,35.31],[43.75,36.6],[41.96,37.56],[40.02,38.15],[38,38.34],[35.98,38.15],[34.04,37.56],[32.25,36.6],[30.69,35.31],[29.4,33.75],[28.44,31.96],[27.85,30.02],[27.66,28],[27.85,25.98],[28.44,24.04],[29.4,22.25],[30.69,20.69],[32.25,19.4],[34.04,18.44],[35.98,17.85],[38,17.66],[40.02,17.85],[41.96,18.44],[43.75,19.4],[45.31,20.69],[46.6,22.25],[47.56,24.04],[48.15,25.98],[48.34,28]],"tone":"main","dashed":true},{"type":"dots","points":[[28.1,31]],"tone":"good","big":true},{"type":"line","points":[[64,16],[63.77,18.34],[63.09,20.59],[61.98,22.67],[60.49,24.49],[58.67,25.98],[56.59,27.09],[54.34,27.77],[52,28],[49.66,27.77],[47.41,27.09],[45.33,25.98],[43.51,24.49],[42.02,22.67],[40.91,20.59],[40.23,18.34],[40,16],[40.23,13.66],[40.91,11.41],[42.02,9.333],[43.51,7.515],[45.33,6.022],[47.41,4.913],[49.66,4.231],[52,4],[54.34,4.231],[56.59,4.913],[58.67,6.022],[60.49,7.515],[61.98,9.333],[63.09,11.41],[63.77,13.66],[64,16]],"tone":"second"},{"type":"words","at":[52,32],"text":{"en":"b1"},"tone":"second"},{"type":"dots","points":[[49.5,9],[49.7,24.3],[61.7,16.1],[63.2,14.1],[50.1,22],[48.5,24.3]],"tone":"second"},{"type":"line","points":[[98,30],[97.73,32.73],[96.93,35.36],[95.64,37.78],[93.9,39.9],[91.78,41.64],[89.36,42.93],[86.73,43.73],[84,44],[81.27,43.73],[78.64,42.93],[76.22,41.64],[74.1,39.9],[72.36,37.78],[71.07,35.36],[70.27,32.73],[70,30],[70.27,27.27],[71.07,24.64],[72.36,22.22],[74.1,20.1],[76.22,18.36],[78.64,17.07],[81.27,16.27],[84,16],[86.73,16.27],[89.36,17.07],[91.78,18.36],[93.9,20.1],[95.64,22.22],[96.93,24.64],[97.73,27.27],[98,30]],"tone":"bad"},{"type":"words","at":[84,48],"text":{"en":"b2"},"tone":"bad"},{"type":"dots","points":[[75.1,39],[92.4,35.4],[79.2,22.4],[94.5,25.1],[85.4,35],[76.4,22]],"tone":"bad"},{"type":"line","points":[[47,66],[46.67,69.32],[45.71,72.51],[44.13,75.44],[42.02,78.02],[39.44,80.13],[36.51,81.71],[33.32,82.67],[30,83],[26.68,82.67],[23.49,81.71],[20.56,80.13],[17.98,78.02],[15.87,75.44],[14.29,72.51],[13.33,69.32],[13,66],[13.33,62.68],[14.29,59.49],[15.87,56.56],[17.98,53.98],[20.56,51.87],[23.49,50.29],[26.68,49.33],[30,49],[33.32,49.33],[36.51,50.29],[39.44,51.87],[42.02,53.98],[44.13,56.56],[45.71,59.49],[46.67,62.68],[47,66]],"tone":"bad"},{"type":"words","at":[30,87],"text":{"en":"b3"},"tone":"bad"},{"type":"dots","points":[[26.3,57.7],[35.8,53.5],[17.8,71.9],[30.4,57.8],[40.6,55.8],[40.3,73.7]],"tone":"bad"},{"type":"line","points":[[92,72],[91.65,75.51],[90.63,78.89],[88.97,82],[86.73,84.73],[84,86.97],[80.89,88.63],[77.51,89.65],[74,90],[70.49,89.65],[67.11,88.63],[64,86.97],[61.27,84.73],[59.03,82],[57.37,78.89],[56.35,75.51],[56,72],[56.35,68.49],[57.37,65.11],[59.03,62],[61.27,59.27],[64,57.03],[67.11,55.37],[70.49,54.35],[74,54],[77.51,54.35],[80.89,55.37],[84,57.03],[86.73,59.27],[88.97,62],[90.63,65.11],[91.65,68.49],[92,72]],"tone":"bad"},{"type":"words","at":[74,94],"text":{"en":"b4"},"tone":"bad"},{"type":"dots","points":[[84.9,60.5],[72.3,82.6],[63.2,67.6],[67.6,76.7],[63.3,62.8],[77.2,81]],"tone":"bad"},{"type":"dots","points":[[52,48]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[47,66],[46.67,69.32],[45.71,72.51],[44.13,75.44],[42.02,78.02],[39.44,80.13],[36.51,81.71],[33.32,82.67],[30,83],[26.68,82.67],[23.49,81.71],[20.56,80.13],[17.98,78.02],[15.87,75.44],[14.29,72.51],[13.33,69.32],[13,66],[13.33,62.68],[14.29,59.49],[15.87,56.56],[17.98,53.98],[20.56,51.87],[23.49,50.29],[26.68,49.33],[30,49],[33.32,49.33],[36.51,50.29],[39.44,51.87],[42.02,53.98],[44.13,56.56],[45.71,59.49],[46.67,62.68],[47,66]],"tone":"second"},{"type":"words","at":[30,87],"text":{"en":"b3"},"tone":"second"},{"type":"dots","points":[[26.3,57.7],[35.8,53.5],[17.8,71.9],[30.4,57.8],[40.6,55.8],[40.3,73.7]],"tone":"second"},{"type":"line","points":[[65.81,48],[65.55,50.69],[64.76,53.29],[63.49,55.67],[61.77,57.77],[59.67,59.49],[57.29,60.76],[54.69,61.55],[52,61.81],[49.31,61.55],[46.71,60.76],[44.33,59.49],[42.23,57.77],[40.51,55.67],[39.24,53.29],[38.45,50.69],[38.19,48],[38.45,45.31],[39.24,42.71],[40.51,40.33],[42.23,38.23],[44.33,36.51],[46.71,35.24],[49.31,34.45],[52,34.19],[54.69,34.45],[57.29,35.24],[59.67,36.51],[61.77,38.23],[63.49,40.33],[64.76,42.71],[65.55,45.31],[65.81,48]],"tone":"main","dashed":true},{"type":"dots","points":[[40.6,55.8]],"tone":"good","big":true},{"type":"line","points":[[35,24],[34.71,26.93],[33.86,29.74],[32.47,32.33],[30.61,34.61],[28.33,36.47],[25.74,37.86],[22.93,38.71],[20,39],[17.07,38.71],[14.26,37.86],[11.67,36.47],[9.393,34.61],[7.528,32.33],[6.142,29.74],[5.288,26.93],[5,24],[5.288,21.07],[6.142,18.26],[7.528,15.67],[9.393,13.39],[11.67,11.53],[14.26,10.14],[17.07,9.288],[20,9],[22.93,9.288],[25.74,10.14],[28.33,11.53],[30.61,13.39],[32.47,15.67],[33.86,18.26],[34.71,21.07],[35,24]],"tone":"bad"},{"type":"words","at":[20,43],"text":{"en":"b0"},"tone":"bad"},{"type":"dots","points":[[14,24.8],[24,30.3],[18.7,11.4],[28.1,31],[15.3,27.9],[10.8,23]],"tone":"bad"},{"type":"line","points":[[64,16],[63.77,18.34],[63.09,20.59],[61.98,22.67],[60.49,24.49],[58.67,25.98],[56.59,27.09],[54.34,27.77],[52,28],[49.66,27.77],[47.41,27.09],[45.33,25.98],[43.51,24.49],[42.02,22.67],[40.91,20.59],[40.23,18.34],[40,16],[40.23,13.66],[40.91,11.41],[42.02,9.333],[43.51,7.515],[45.33,6.022],[47.41,4.913],[49.66,4.231],[52,4],[54.34,4.231],[56.59,4.913],[58.67,6.022],[60.49,7.515],[61.98,9.333],[63.09,11.41],[63.77,13.66],[64,16]],"tone":"bad"},{"type":"words","at":[52,32],"text":{"en":"b1"},"tone":"bad"},{"type":"dots","points":[[49.5,9],[49.7,24.3],[61.7,16.1],[63.2,14.1],[50.1,22],[48.5,24.3]],"tone":"bad"},{"type":"dots","points":[[80,58]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[92,72],[91.65,75.51],[90.63,78.89],[88.97,82],[86.73,84.73],[84,86.97],[80.89,88.63],[77.51,89.65],[74,90],[70.49,89.65],[67.11,88.63],[64,86.97],[61.27,84.73],[59.03,82],[57.37,78.89],[56.35,75.51],[56,72],[56.35,68.49],[57.37,65.11],[59.03,62],[61.27,59.27],[64,57.03],[67.11,55.37],[70.49,54.35],[74,54],[77.51,54.35],[80.89,55.37],[84,57.03],[86.73,59.27],[88.97,62],[90.63,65.11],[91.65,68.49],[92,72]],"tone":"second"},{"type":"words","at":[74,94],"text":{"en":"b4"},"tone":"second"},{"type":"dots","points":[[84.9,60.5],[72.3,82.6],[63.2,67.6],[67.6,76.7],[63.3,62.8],[77.2,81]],"tone":"second"},{"type":"line","points":[[85.5,58],[85.4,59.07],[85.08,60.11],[84.57,61.06],[83.89,61.89],[83.06,62.57],[82.11,63.08],[81.07,63.4],[80,63.5],[78.93,63.4],[77.89,63.08],[76.94,62.57],[76.11,61.89],[75.43,61.06],[74.92,60.11],[74.6,59.07],[74.5,58],[74.6,56.93],[74.92,55.89],[75.43,54.94],[76.11,54.11],[76.94,53.43],[77.89,52.92],[78.93,52.6],[80,52.5],[81.07,52.6],[82.11,52.92],[83.06,53.43],[83.89,54.11],[84.57,54.94],[85.08,55.89],[85.4,56.93],[85.5,58]],"tone":"main","dashed":true},{"type":"dots","points":[[84.9,60.5]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Five distances to the centres give the floor of each bundle. Lowest: b0 with 3.4.","hi-Latn":"Centres tak ki paanch distances se har bundle ka floor mila. Sabse kam: b0, 3.4."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[3.439,6.439,32.04,21.83,38.85],"range":[0,70],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"-","tone":"good"},{"label":"Distances paid","value":"5","tone":"main"}]},{"caption":{"en":"Open b0 (floor 3.4) and pay 6 distances. Its nearest message is 10.3 away: the best so far.","hi-Latn":"b0 kholo (floor 3.4), kharch 6 distances. Uska sabse paas ka message 10.3 door hai: ab tak ka best."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[16,17,18,3,4,5,6,7,8,9,10,11,12,13,14,19,20,15],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[3.439,6.439,32.04,21.83,38.85],"range":[0,70],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"10.3","tone":"good"},{"label":"Distances paid","value":"11","tone":"main"}]},{"caption":{"en":"Open b1 (floor 6.4) and pay 6 distances. Its nearest message is 11.1 away, no better.","hi-Latn":"b1 kholo (floor 6.4), kharch 6 distances. Uska sabse paas ka message 11.1 door hai, behtar nahi."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[16,17,18,21,22,23,6,7,8,9,10,11,12,13,14,19,20,15],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[3.439,6.439,32.04,21.83,38.85],"range":[0,70],"tones":["second","second","mute","mute","mute"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"10.3","tone":"good"},{"label":"Distances paid","value":"17","tone":"main"}]},{"caption":{"en":"The floor of b3 is 21.8, above the best 10.3. It and all later ones stay shut: 3 bundles.","hi-Latn":"b3 ka floor 21.8 hai, best 10.3 se upar. Ye aur baad ke sab band: 3 bundle."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[16,17,18,21,22,23,24,25,26,27,28,29,30,31,32,19,20,15],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[3.439,6.439,32.04,21.83,38.85],"range":[0,70],"tones":["second","second","bad","bad","bad"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"10.3","tone":"good"},{"label":"Distances paid","value":"17","tone":"main"}]}]},{"frames":[{"caption":{"en":"Five distances to the centres give the floor of each bundle. Lowest: b3 with 11.4.","hi-Latn":"Centres tak ki paanch distances se har bundle ka floor mila. Sabse kam: b3, 11.4."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,33],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[25,20,22.72,11.43,14.56],"range":[0,70],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"-","tone":"good"},{"label":"Distances paid","value":"5","tone":"main"}]},{"caption":{"en":"Open b3 (floor 11.4) and pay 6 distances. Its nearest message is 13.8 away: the best so far.","hi-Latn":"b3 kholo (floor 11.4), kharch 6 distances. Uska sabse paas ka message 13.8 door hai: ab tak ka best."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[0,1,2,3,4,5,6,7,8,34,35,36,12,13,14,37,38,33],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[25,20,22.72,11.43,14.56],"range":[0,70],"tones":["mute","mute","mute","second","mute"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"13.8","tone":"good"},{"label":"Distances paid","value":"11","tone":"main"}]},{"caption":{"en":"The floor of b4 is 14.6, above the best 13.8. It and all later ones stay shut: 4 bundles.","hi-Latn":"b4 ka floor 14.6 hai, best 13.8 se upar. Ye aur baad ke sab band: 4 bundle."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[39,40,41,42,43,44,24,25,26,34,35,36,30,31,32,37,38,33],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[25,20,22.72,11.43,14.56],"range":[0,70],"tones":["bad","bad","bad","second","bad"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"13.8","tone":"good"},{"label":"Distances paid","value":"11","tone":"main"}]}]},{"frames":[{"caption":{"en":"Five distances to the centres give the floor of each bundle. Lowest: b4 with 0.0.","hi-Latn":"Centres tak ki paanch distances se har bundle ka floor mila. Sabse kam: b4, 0.0."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,45],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[53.96,38.48,14.28,33.64,0],"range":[0,70],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"-","tone":"good"},{"label":"Distances paid","value":"5","tone":"main"}]},{"caption":{"en":"Open b4 (floor 0.0) and pay 6 distances. Its nearest message is 5.5 away: the best so far.","hi-Latn":"b4 kholo (floor 0.0), kharch 6 distances. Uska sabse paas ka message 5.5 door hai: ab tak ka best."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,46,47,48,49,50,45],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[53.96,38.48,14.28,33.64,0],"range":[0,70],"tones":["mute","mute","mute","mute","second"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"5.5","tone":"good"},{"label":"Distances paid","value":"11","tone":"main"}]},{"caption":{"en":"The floor of b2 is 14.3, above the best 5.5. It and all later ones stay shut: 4 bundles.","hi-Latn":"b2 ka floor 14.3 hai, best 5.5 se upar. Ye aur baad ke sab band: 4 bundle."},"panels":[{"type":"plot","x":[-5,110],"y":[-5,105],"marks":[39,40,41,42,43,44,24,25,26,27,28,29,46,47,48,49,50,45],"xLabel":"digits","yLabel":"capital letters","equal":true},{"type":"bars","names":["b0","b1","b2","b3","b4"],"values":[53.96,38.48,14.28,33.64,0],"range":[0,70],"tones":["bad","bad","bad","bad","second"],"title":{"en":"Floor of each bundle","hi-Latn":"Har bundle ka floor"}}],"readouts":[{"label":"Best distance","value":"5.5","tone":"good"},{"label":"Distances paid","value":"11","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can a whole ball of points be left out of a nearest-neighbour search?",
+    "back": "By the triangle inequality no point of a ball is nearer to q than the distance to its centre minus its radius. If that floor is above the best distance so far, the ball holds nothing better. Take balls by rising floor and stop at the first such one."
+  },
+  "related": [
+    "ml-stations-behind-the-fence",
+    "ml-sms-like-nothing-seen"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse bundle band reh sakte hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m d B` wali line se shuru hota hai. Phir `n` lines, har ek mein ek message ki `d` ginti aur uska bundle; `B` lines, har ek mein ek centre ke `d` numbers aur uska radius; aur `m` lines naye messages ki.",
+      "output_format": "Har naye message ke liye ek line: sabse paas ke message ka index, uski distance 6 decimals ke saath, aur nikaali gayi distances ki ginti. Distance mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ d ≤ 8`\n- `1 ≤ B ≤ 200`\n- `the sum of n over all cases ≤ 20000, the sum of m ≤ 1000`\n- `0 ≤ count ≤ 1000, whole numbers, also in the centres`\n- `0 ≤ radius ≤ 3000, whole numbers; bundles are numbered from 0`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purana message hamesha hota hai; bundle khaali ho sakta hai.",
+        "ties": "Barabar distance: sabse chhota message index. Barabar floor: chhota bundle number. Floor best distance ke barabar ho to bundle khulta hai.",
+        "floating": "Distance 0.000001 ki chhoot ke saath dekhi jaati hai. Ginti aur radius poore numbers hain, isliye jo floor aur distance barabar hain wo floating point mein bhi barabar hain."
+      },
+      "hints": [
+        "Search se pehle har bundle ke messages ko paas paas le aao, taaki ek slice ek bundle ho. Bundle ke andar kaunsa kram tie rule mein madad karta hai?",
+        "Saare naye messages ke saare floors ek `m` by `B` distance table se aate hain. Har row ka stable sort bundles ka kram deta hai.",
+        "Har naye message ke liye uske kram par chalo. Floor ko best squared distance ke root se compare karo, poori slice ek saath nikaalo, aur uski length ginti mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jawab ke liye naye message ko har purane se milao; ginti ke liye har bundle ko floor ke kram mein dekho aur usse pehle ke saare bundles ka best shuru se dobara nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Messages ko bundle ke hisaab se saath rakho, floors ki table nikaalo, aur har naye message ke liye floor ke kram mein bundles kholo jab tak koi floor best distance ke paar na jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(8, 0) ke floors 3, 0 aur 23.32 hain. Bundle 1 se message 2 distance 2 par milta hai; agla floor 3 bada hai, isliye ruko: 3 centres + 3 messages. (5, 0) ke floors 0, 2 aur 25 hain. Bundle 0 se distance 4 milti hai, isliye bundle 1 bhi kholna padta hai: 3 + 2 + 3 = 8."
+            },
+            {
+              "explanation": "Floors 3 aur 1 hain. Bundle 1 se message 2 distance 3 par milta hai. Bundle 0 ka floor bhi 3 hai, bada nahi, isliye wo khulta hai aur usme message 0 hai, utna hi paas aur chhote index wala. Kharch: 2 + 1 + 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek plane par messages ke paanch gol bundle aur ek naya message. Bars har bundle ka floor dikhate hain. Step by step sabse kam floor wala bundle khulta hai, dashed circle ab tak ki best distance dikhata hai, aur uske bahar wale bundle band rehte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Nearest neighbour search mein points ka poora ball kaise chhoda ja sakta hai?",
+        "back": "Triangle inequality se ball ka koi point q se \"centre ki distance minus radius\" se zyada paas nahi. Ye floor ab tak ki best distance se upar ho to ball mein kuch behtar nahi. Balls badhte floor ke kram mein lo aur aise pehle ball par ruk jaao."
+      }
+    }
+  }
+}
