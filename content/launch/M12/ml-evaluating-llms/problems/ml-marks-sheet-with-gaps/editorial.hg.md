@@ -36,7 +36,7 @@ Das replies par har marker nau baar 2 aur ek baar 0 deta hai, alag alag replies 
 
 ### Brute force
 
-Exact fractions ke saath replies aur lines par loop. Is par bharosa karna aasan hai, par 100,000 khaanon ke liye dheema hai.
+Exact fractions ke saath replies aur lines par loop. Is par bharosa karna aasan hai, par Python 100,000 khaanon mein se har ek ko alag se karta hai.
 
 ### Optimal
 

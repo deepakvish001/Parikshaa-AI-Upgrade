@@ -10,6 +10,6 @@ Saara text word numbers mein diya hai, ek lambi row mein:
 
 $$\text{share} = \frac{\text{covered words}}{\text{all words of the question}}$$
 
-Jis sawaal mein `n` se kam words hain, usmein koi run nahi, isliye uska share 0 hai. Sawaal **dirty** hai jab uska share kam se kam `line` percent ho, warna clean hai.
+Jis sawaal mein `n` se kam words hain, usmein koi run nahi, isliye uska share 0 hai. Sawaal **dirty** hai jab uska share kam se kam `line` percent ho, warna clean hai. Ise poore numbers mein jaancho, `100 · covered ≥ line · all words`, taaki line ke barabar share hamesha gina jaaye.
 
 **`seen_before(text, page, asks, owner, right, n, line)` likho.** Shares ka array return karo, phir **clean** sawaalon ka wo hissa jiska jawab achha tha, phir wahi **dirty** sawaalon ke liye. Jis group mein koi sawaal nahi, uske liye `-1` return karo. Inputs ko mat badalna.
