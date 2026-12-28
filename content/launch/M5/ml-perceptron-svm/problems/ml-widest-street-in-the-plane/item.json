@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-widest-street-in-the-plane",
+  "version": 1,
+  "title": "The widest straight lane at the fair",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "margin",
+      "geometry"
+    ],
+    "patterns": [
+      "convex-hull",
+      "maximum-margin",
+      "exact-integer-geometry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the exact hard-margin separating line of two point sets as the shortest link of their convex hulls.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Perceptron and SVM",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m k`. Then come `m` lines with the coordinates `x y` of the tea stalls, and then `k` lines with those of the toy stalls.",
+  "output_format": "For every case one line: the width, `a`, `b` and `c` with 9 decimals, and the number of stalls that touch an edge. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, k ≤ 20000`\n- `the sum of m + k over all cases ≤ 40000`\n- `-10000 ≤ x, y ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of m + k over all cases is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stall of each kind.",
+    "no_answer": "If no lane with a width above 0 exists, print five zeros.",
+    "floating": "Numbers are compared with a tolerance of 0.000001. The count is exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-two-stalls.py"
+      },
+      "expect": "WA",
+      "why": "Uses the nearest tea and toy stall only; a lane can also lie along a side between two stalls."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sides-without-ends.py"
+      },
+      "expect": "WA",
+      "why": "Measures to the endless line through a side, although the side stops at its two stalls."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-corners.py"
+      },
+      "expect": "WA",
+      "why": "Counts the touching corners of the hull, so stalls between two corners and stalls at the same point are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-checks-the-crowds.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the shortest link without looking whether the two crowds really lie on different sides."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3\n0 0\n0 4\n-1 2\n3 1\n5 5\n6 0\n",
+          "expected": "3.000000000 -1.000000000 0.000000000 -1.500000000 3\n",
+          "explanation": "The tea stalls (0, 0) and (0, 4) form a side at x = 0, and the toy stall (3, 1) faces it. The lane from x = 0 to x = 3 is 3 wide; the tea side is to the left, so a = -1 and c = -1.5. Three stalls touch."
+        },
+        {
+          "input": "2\n2 2\n0 0\n-2 0\n3 4\n3 6\n2 1\n0 0\n4 0\n2 0\n",
+          "expected": "5.000000000 -0.600000000 -0.800000000 -2.500000000 2\n0.000000000 0.000000000 0.000000000 0.000000000 0\n",
+          "explanation": "In case 1 the corners (0, 0) and (3, 4) are nearest: the lane stands across their link, 5 wide. In case 2 the toy stall is between the two tea stalls, so there is no lane."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0 0\n1 0\n",
+          "note": "one stall of each kind"
+        },
+        {
+          "input": "1\n1 1\n5 5\n5 5\n",
+          "note": "both at the same point"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n-10000 -10000\n-10000 10000\n10000 10000\n10000 -10000\n",
+          "note": "the far corners of the field"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          901,
+          60,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          911,
+          60,
+          6,
+          "touch"
+        ],
+        [
+          912,
+          60,
+          6,
+          "facing"
+        ],
+        [
+          913,
+          60,
+          5,
+          "row"
+        ],
+        [
+          914,
+          60,
+          6,
+          "cross"
+        ],
+        [
+          915,
+          60,
+          6,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          8,
+          "facing"
+        ],
+        [
+          14,
+          60,
+          8,
+          "wide"
+        ],
+        [
+          15,
+          60,
+          10,
+          "far"
+        ],
+        [
+          16,
+          60,
+          3,
+          "touch"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20000,
+          "ring"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          9,
+          "facing"
+        ],
+        [
+          32,
+          60,
+          9,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix a direction for the lane. Which one tea stall and which one toy stall limit its width? Can a stall deep inside its own crowd ever be one of them?",
+    "Put a tight rope around each crowd. The widest lane stands across the shortest link between the two ropes, and its width is the length of that link.",
+    "The shortest link goes from a corner to a corner or from a corner to a side. Take its direction as whole numbers, then project all stalls on it: the smallest tea value minus the largest toy value decides if a lane exists, and equal values give the count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((m + k)³)",
+      "space": "O((m + k)²)",
+      "summary": "Try every direction that joins a tea and a toy stall and every direction square to two stalls of one kind; project all stalls and keep the widest gap with exact whole numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + h₁ · h₂)",
+      "space": "O(n + h₁ · h₂)",
+      "summary": "Reduce each crowd to the corners of its hull, find the closest corner and side with arrays, and check the lane by projecting all stalls on that whole-number direction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Tea stalls as circles and toy stalls as squares on a field. The slider turns the lane: two lines show the widest lane in that direction, and a second plot shows its width for every angle, with the best one marked when it is reached.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"deg","kind":"slider","label":{"en":"Direction","hi-Latn":"Disha"},"values":["0","10","20","30","40","50","60","70","80","90","100","110","120","130","140","150","160","170"],"start":0}],"marks":[{"type":"dots","points":[[1,5.4],[2,7],[4,8],[3,9],[1,8],[5,6.5]],"tone":"second","big":true},{"type":"dots","points":[[4,2],[7,4],[8,2],[9,5],[6,1],[9,1]],"tone":"third","shape":"square","big":true},{"type":"line","points":[[-5,0],[175,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-1],[5,-1.388],[10,-1.766],[15,-2.131],[20,-2.479],[25,-2.808],[30,-3.116],[35,-3.441],[40,-3.857],[45,-4.243],[50,-4.72],[55,-4.261],[60,-3.654],[65,-3.018],[70,-2.36],[75,-1.684],[80,-0.9953],[85,-0.2988],[90,0.4],[95,1.096],[100,1.783],[105,2.457],[110,2.778],[115,3.05],[120,3.165],[125,3.113],[130,2.804],[135,2.475],[140,2.126],[145,1.762],[150,1.384],[155,0.9955],[160,0.5994],[165,0.1988],[170,-0.2034]],"tone":"second"},{"type":"dots","points":[[0,-1]],"tone":"bad","big":true},{"type":"dots","points":[[10,-1.766]],"tone":"bad","big":true},{"type":"dots","points":[[20,-2.479]],"tone":"bad","big":true},{"type":"dots","points":[[30,-3.116]],"tone":"bad","big":true},{"type":"dots","points":[[40,-3.857]],"tone":"bad","big":true},{"type":"dots","points":[[50,-4.72]],"tone":"bad","big":true},{"type":"dots","points":[[60,-3.654]],"tone":"bad","big":true},{"type":"dots","points":[[70,-2.36]],"tone":"bad","big":true},{"type":"dots","points":[[80,-0.9953]],"tone":"bad","big":true},{"type":"line","points":[[15,5],[-15,5]],"tone":"main"},{"type":"line","points":[[15,5.4],[-15,5.4]],"tone":"main"},{"type":"dots","points":[[90,0.4]],"tone":"main","big":true},{"type":"line","points":[[14.19,5.915],[-15.36,0.7054]],"tone":"main"},{"type":"line","points":[[13.88,7.671],[-15.67,2.461]],"tone":"main"},{"type":"dots","points":[[100,1.783]],"tone":"main","big":true},{"type":"line","points":[[13.54,6.653],[-14.65,-3.608]],"tone":"main"},{"type":"line","points":[[12.59,9.263],[-15.6,-0.9976]],"tone":"main"},{"type":"dots","points":[[110,2.778]],"tone":"main","big":true},{"type":"line","points":[[13.01,7.469],[-12.97,-7.531]],"tone":"good"},{"type":"line","points":[[11.43,10.21],[-14.55,-4.79]],"tone":"good"},{"type":"dots","points":[[120,3.165]],"tone":"good","big":true},{"type":"line","points":[[12.16,8.846],[-10.82,-10.44]],"tone":"main"},{"type":"line","points":[[10.36,10.99],[-12.63,-8.289]],"tone":"main"},{"type":"dots","points":[[130,2.804]],"tone":"main","big":true},{"type":"line","points":[[11,10.35],[-8.279,-12.63]],"tone":"main"},{"type":"line","points":[[9.375,11.71],[-9.908,-11.27]],"tone":"main"},{"type":"dots","points":[[140,2.126]],"tone":"main","big":true},{"type":"line","points":[[9.634,11.76],[-5.366,-14.22]],"tone":"main"},{"type":"line","points":[[8.435,12.45],[-6.565,-13.53]],"tone":"main"},{"type":"dots","points":[[150,1.384]],"tone":"main","big":true},{"type":"line","points":[[8.02,13.04],[-2.241,-15.15]],"tone":"main"},{"type":"line","points":[[7.456,13.25],[-2.804,-14.94]],"tone":"main"},{"type":"dots","points":[[160,0.5994]],"tone":"main","big":true},{"type":"dots","points":[[170,-0.2034]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Direction 0 degrees: no lane fits. The two kinds overlap by 1.00 when seen from here.","hi-Latn":"Disha 0 degree: koi gali nahi banti. Yahan se dekho to dono kism 1.00 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,4],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-1.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 10 degrees: no lane fits. The two kinds overlap by 1.77 when seen from here.","hi-Latn":"Disha 10 degree: koi gali nahi banti. Yahan se dekho to dono kism 1.77 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,5],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-1.77","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 20 degrees: no lane fits. The two kinds overlap by 2.48 when seen from here.","hi-Latn":"Disha 20 degree: koi gali nahi banti. Yahan se dekho to dono kism 2.48 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,6],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-2.48","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 30 degrees: no lane fits. The two kinds overlap by 3.12 when seen from here.","hi-Latn":"Disha 30 degree: koi gali nahi banti. Yahan se dekho to dono kism 3.12 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,7],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-3.12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 40 degrees: no lane fits. The two kinds overlap by 3.86 when seen from here.","hi-Latn":"Disha 40 degree: koi gali nahi banti. Yahan se dekho to dono kism 3.86 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,8],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-3.86","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 50 degrees: no lane fits. The two kinds overlap by 4.72 when seen from here.","hi-Latn":"Disha 50 degree: koi gali nahi banti. Yahan se dekho to dono kism 4.72 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,9],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-4.72","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 60 degrees: no lane fits. The two kinds overlap by 3.65 when seen from here.","hi-Latn":"Disha 60 degree: koi gali nahi banti. Yahan se dekho to dono kism 3.65 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,10],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-3.65","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 70 degrees: no lane fits. The two kinds overlap by 2.36 when seen from here.","hi-Latn":"Disha 70 degree: koi gali nahi banti. Yahan se dekho to dono kism 2.36 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,11],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-2.36","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 80 degrees: no lane fits. The two kinds overlap by 1.00 when seen from here.","hi-Latn":"Disha 80 degree: koi gali nahi banti. Yahan se dekho to dono kism 1.00 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,12],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-1.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Direction 90 degrees: the lane can be 0.40 wide. One tea and one toy stall stop it.","hi-Latn":"Disha 90 degree: gali 0.40 chaudi ho sakti hai. Ek chai aur ek khilone stall use rokte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,13,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,15],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"0.40","tone":"main"}]}]},{"frames":[{"caption":{"en":"Direction 100 degrees: the lane can be 1.78 wide. One tea and one toy stall stop it.","hi-Latn":"Disha 100 degree: gali 1.78 chaudi ho sakti hai. Ek chai aur ek khilone stall use rokte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,16,17],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,18],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"1.78","tone":"main"}]}]},{"frames":[{"caption":{"en":"Direction 110 degrees: the lane can be 2.78 wide. One tea and one toy stall stop it.","hi-Latn":"Disha 110 degree: gali 2.78 chaudi ho sakti hai. Ek chai aur ek khilone stall use rokte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,19,20],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,21],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"2.78","tone":"main"}]}]},{"frames":[{"caption":{"en":"Direction 120 degrees: 3.17 wide, the best of these 18 directions.","hi-Latn":"Disha 120 degree: 3.17 chaudi, in 18 dishaon mein sabse achhi."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,22,23],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,24],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"3.17","tone":"good"}]}]},{"frames":[{"caption":{"en":"Direction 130 degrees: the lane can be 2.80 wide. One tea and one toy stall stop it.","hi-Latn":"Disha 130 degree: gali 2.80 chaudi ho sakti hai. Ek chai aur ek khilone stall use rokte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,25,26],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,27],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"2.80","tone":"main"}]}]},{"frames":[{"caption":{"en":"Direction 140 degrees: the lane can be 2.13 wide. One tea and one toy stall stop it.","hi-Latn":"Disha 140 degree: gali 2.13 chaudi ho sakti hai. Ek chai aur ek khilone stall use rokte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,28,29],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,30],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"2.13","tone":"main"}]}]},{"frames":[{"caption":{"en":"Direction 150 degrees: the lane can be 1.38 wide. One tea and one toy stall stop it.","hi-Latn":"Disha 150 degree: gali 1.38 chaudi ho sakti hai. Ek chai aur ek khilone stall use rokte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,31,32],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,33],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"1.38","tone":"main"}]}]},{"frames":[{"caption":{"en":"Direction 160 degrees: the lane can be 0.60 wide. One tea and one toy stall stop it.","hi-Latn":"Disha 160 degree: gali 0.60 chaudi ho sakti hai. Ek chai aur ek khilone stall use rokte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,34,35],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,36],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"0.60","tone":"main"}]}]},{"frames":[{"caption":{"en":"Direction 170 degrees: no lane fits. The two kinds overlap by 0.20 when seen from here.","hi-Latn":"Disha 170 degree: koi gali nahi banti. Yahan se dekho to dono kism 0.20 tak ek doosre par chadhte hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Circles: tea. Squares: toys.","hi-Latn":"Gol: chai. Chaukor: khilone."}},{"type":"plot","x":[-5,175],"y":[-5.22,4],"marks":[2,3,37],"xLabel":"direction in degrees","yLabel":"width"}],"readouts":[{"label":"Width","value":"-0.20","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the widest separating street of two point sets have to do with their convex hulls?",
+    "back": "It stands square to the shortest link between the two hulls, and its width is that link's length. The link joins two corners or a corner and a side; if the hulls meet, there is no street."
+  },
+  "related": [
+    "ml-gap-between-pass-and-fail",
+    "ml-rows-that-hold-the-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ki sabse chaudi seedhi gali",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m k` wali line se shuru hota hai. Phir `m` lines mein chai stalls ke coordinates `x y` aate hain, aur phir `k` lines mein khilone stalls ke.",
+      "output_format": "Har case ke liye ek line: width, `a`, `b` aur `c` 9 decimals ke saath, aur kinaare ko chhoone wale stalls ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, k ≤ 20000`\n- `the sum of m + k over all cases ≤ 40000`\n- `-10000 ≤ x, y ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Har kism ka kam se kam ek stall hamesha hota hai.",
+        "no_answer": "Agar 0 se zyada width wali gali nahi hai, to paanch zero print karo.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain. Ginti exact hai."
+      },
+      "hints": [
+        "Gali ki ek disha tay karo. Kaunsa ek chai stall aur kaunsa ek khilone stall uski width rokta hai? Kya apni bheed ke bahut andar khada stall kabhi unmein se ek ho sakta hai?",
+        "Har bheed ke charon taraf ek kasi hui rassi lagao. Sabse chaudi gali dono rassiyon ke beech ke sabse chhote jod ke aar paar hoti hai, aur uski width us jod ki length hai.",
+        "Sabse chhota jod kone se kone tak ya kone se side tak jaata hai. Uski disha poore numbers mein lo, phir saare stalls ko uspar project karo: sabse chhoti chai value minus sabse badi khilone value batati hai ki gali hai ya nahi, aur barabar values ginti deti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo disha dekho jo ek chai aur ek khilone stall ko jodti hai, aur har wo jo ek kism ke do stalls ke jod se 90 degree par hai; saare stalls ko project karo aur poore numbers se sabse chauda gap rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har bheed ko uske hull ke konon tak ghatao, arrays se sabse paas ka kona aur side dhoondho, aur saare stalls ko us poore-number disha par project karke gali jaancho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chai stalls (0, 0) aur (0, 4) x = 0 par ek side banate hain, aur khilone stall (3, 1) uske saamne hai. x = 0 se x = 3 tak ki gali 3 chaudi hai; chai baayein hai, isliye a = -1 aur c = -1.5. Teen stall chhoote hain."
+            },
+            {
+              "explanation": "Case 1 mein kone (0, 0) aur (3, 4) sabse paas hain: gali unke jod ke aar paar hai, 5 chaudi. Case 2 mein khilone stall do chai stalls ke beech hai, isliye koi gali nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Maidan par chai stall gol aur khilone stall chaukor hain. Slider gali ko ghumata hai: do lines us disha ki sabse chaudi gali dikhati hain, aur doosra plot har angle ki width dikhata hai, jisme sabse achha angle pahunchne par nishaan lagta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do point sets ke beech ki sabse chaudi street ka unke convex hulls se kya rishta hai?",
+        "back": "Wo dono hulls ke sabse chhote jod se 90 degree par hoti hai, aur uski width us jod ki length hai. Jod do konon ko ya ek kone aur ek side ko milata hai; hulls mil jaayein to street nahi hoti."
+      }
+    }
+  }
+}
