@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-parcel-text-comes-back",
+  "version": 1,
+  "title": "The label that came back changed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "debugging"
+    ],
+    "patterns": [
+      "byte-fallback",
+      "round-trip"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program and tests; the classic idea is that a tokenizer must give back exactly the text it was given.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `v`. Then come `v` lines, one a word, and one last line with the text. Every word and the text are written as a count followed by that many code points.",
+  "output_format": "For every case two lines. First the number of ids and then the ids. Second the number of letters that came back and then their code points.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ v ≤ 1000`\n- a word has 1 to 20 letters; the words of a case are different and each could be a chunk\n- a text has 0 to 30000 letters, and all texts together at most `30000`\n- `1 ≤ code point ≤ 1114111`, never from 55296 to 57343",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 30000,
+      "note": "letters of a text, the sum over all cases is at most 30000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1114111
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text prints 0 on both lines.",
+    "case": "Letters are compared as they are; capital and small letters differ."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trims-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Strips the label before cutting it, so blanks at the start and at the end never come back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-kind-of-blank.py"
+      },
+      "expect": "WA",
+      "why": "Uses the pattern for any blank sign, so a no-break space also cuts a chunk and a listed word is found where none stands alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-only-at-spaces.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at the space only, so a word next to a tab or a new line is not found in the list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n3 82 97 109\n1 32\n2 106 105\n7 82 97 109 32 32 2330 2366\n",
+          "expected": "9 0 1 1 227 167 157 227 167 193\n7 82 97 109 32 32 2330 2366\n",
+          "explanation": "`Ram` is id 0 and each of the two blanks is id 1. The last chunk is not in the list, so its two Hindi letters give 6 bytes, each written as 3 plus the byte. All 7 letters come back."
+        },
+        {
+          "input": "2\n1\n3 82 97 109\n8 82 97 109 32 82 97 109 117\n0\n3 8377 53 48\n",
+          "expected": "6 0 33 83 98 110 118\n8 82 97 109 32 82 97 109 117\n5 226 130 185 53 48\n3 8377 53 48\n",
+          "explanation": "In case 1 `Ram` alone is id 0, but `Ramu` is another chunk, so it goes as bytes. In case 2 the list is empty: the rupee sign takes 3 bytes and each digit takes 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1 97\n0\n",
+          "note": "an empty text"
+        },
+        {
+          "input": "1\n1\n1 97\n1 97\n",
+          "note": "one listed letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n8 1 127 128 2047 2048 65535 65536 1114111\n",
+          "note": "the first and last code points of every byte length"
+        },
+        {
+          "input": "1\n0\n6 32 32 9 9 10 32\n",
+          "note": "no word in the list and only blanks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1 97\n6 32 32 97 32 10 32\n",
+          "note": "blanks at both ends"
+        },
+        {
+          "input": "1\n2\n1 97\n1 98\n5 97 9 98 10 97\n",
+          "note": "a tab and a new line beside listed words"
+        },
+        {
+          "input": "1\n2\n1 97\n1 98\n5 97 160 98 32 97\n",
+          "note": "a no-break space does not cut"
+        },
+        {
+          "input": "1\n4\n1 9\n2 2330 2366\n1 32\n1 10\n8 2330 2366 9 9 32 2330 10 2366\n",
+          "note": "listed blanks and listed Hindi words"
+        },
+        {
+          "input": "1\n2\n2 97 98\n3 97 98 97\n14 97 98 97 98 32 97 98 97 32 97 98 10 98 97\n",
+          "note": "a listed word that begins and ends longer chunks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          12,
+          "hindi"
+        ],
+        [
+          13,
+          30,
+          12,
+          "wide"
+        ],
+        [
+          14,
+          40,
+          12,
+          "odd"
+        ],
+        [
+          15,
+          40,
+          14,
+          "blank"
+        ],
+        [
+          16,
+          60,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          500,
+          "odd"
+        ],
+        [
+          32,
+          60,
+          500,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a label with two blanks side by side and one Hindi letter. Print the ids first, then the text. Is something already lost in the ids, or only on the way back?",
+    "Two steps throw things away on the way in: the way the text is cut, and the way a letter outside plain English is turned into numbers. The way back has a fault of its own.",
+    "One byte of a Hindi letter means nothing alone. Collect the bytes of the whole label first, those of listed words too, and turn them into text once at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · v)",
+      "space": "O(n)",
+      "summary": "Walk over the letters one by one, compare every finished chunk with every word, and work out the UTF-8 bytes and letters by arithmetic."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + letters in the words)",
+      "space": "O(n)",
+      "summary": "Cut the text at the three blanks and keep every blank, look each chunk up in a dictionary or write its UTF-8 bytes, and on the way back join all bytes before turning them into letters."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A parcel label is cut into chunks. Each chunk goes to the store as one id or as several byte ids, then the chunks come back one by one until the label is whole again. The control picks the label.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"label","kind":"choice","label":{"en":"Label","hi-Latn":"Label"},"values":["Pune","Chai","Two lines"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The label has 10 letters in 6 chunks. A blank is a chunk too.","hi-Latn":"Label mein 10 letters aur 6 chunks hain. Blank bhi ek chunk hai."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,0,0],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 1 (To) is in the list: one id, 0.","hi-Latn":"Chunk 1 (To) list mein hai: ek id, 0."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id",null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null],["second",null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,1,0],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 2 (space) is in the list: one id, 4.","hi-Latn":"Chunk 2 (space) list mein hai: ek id, 4."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id",null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null],["second","second",null,null,null,null],[null,null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,2,0],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 3 (Pune) is in the list: one id, 1.","hi-Latn":"Chunk 3 (Pune) list mein hai: ek id, 1."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id",null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null],["second","second","second",null,null,null],[null,null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,3,0],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 4 (space) is in the list: one id, 4.","hi-Latn":"Chunk 4 (space) list mein hai: ek id, 4."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id",null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,"main",null,null],["second","second","second","second",null,null],[null,null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,4,0],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 5 (space) is in the list: one id, 4.","hi-Latn":"Chunk 5 (space) list mein hai: ek id, 4."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id","1 id",null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,"main",null],["second","second","second","second","second",null],[null,null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,5,0],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 6 (4) is not in the list. Letters: 1, bytes: 1, so ids 57.","hi-Latn":"Chunk 6 (4) list mein nahi hai. Letters: 1, bytes: 1, ids 57."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id","1 id","1 id"],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,"main"],["second","second","second","second","second","third"],[null,null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,6,0],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 1 (To) comes back from its ids. 2 of 10 letters are home.","hi-Latn":"Chunk 1 (To) apni ids se wapas aaya. 10 mein se 2 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id","1 id","1 id"],["To",null,null,null,null,null]],"tones":[["main",null,null,null,null,null],["second","second","second","second","second","third"],["good",null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,6,2],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"2","tone":"bad"}]},{"caption":{"en":"Chunk 2 (space) comes back from its ids. 3 of 10 letters are home.","hi-Latn":"Chunk 2 (space) apni ids se wapas aaya. 10 mein se 3 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id","1 id","1 id"],["To","space",null,null,null,null]],"tones":[[null,"main",null,null,null,null],["second","second","second","second","second","third"],["good","good",null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,6,3],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"3","tone":"bad"}]},{"caption":{"en":"Chunk 3 (Pune) comes back from its ids. 7 of 10 letters are home.","hi-Latn":"Chunk 3 (Pune) apni ids se wapas aaya. 10 mein se 7 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id","1 id","1 id"],["To","space","Pune",null,null,null]],"tones":[[null,null,"main",null,null,null],["second","second","second","second","second","third"],["good","good","good",null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,6,7],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"7","tone":"bad"}]},{"caption":{"en":"Chunk 4 (space) comes back from its ids. 8 of 10 letters are home.","hi-Latn":"Chunk 4 (space) apni ids se wapas aaya. 10 mein se 8 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id","1 id","1 id"],["To","space","Pune","space",null,null]],"tones":[[null,null,null,"main",null,null],["second","second","second","second","second","third"],["good","good","good","good",null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,6,8],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"8","tone":"bad"}]},{"caption":{"en":"Chunk 5 (space) comes back from its ids. 9 of 10 letters are home.","hi-Latn":"Chunk 5 (space) apni ids se wapas aaya. 10 mein se 9 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id","1 id","1 id"],["To","space","Pune","space","space",null]],"tones":[[null,null,null,null,"main",null],["second","second","second","second","second","third"],["good","good","good","good","good",null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,6,9],"range":[0,10],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"9","tone":"bad"}]},{"caption":{"en":"Chunk 6 (4) comes back from its ids. 10 of 10 letters are home.","hi-Latn":"Chunk 6 (4) apni ids se wapas aaya. 10 mein se 10 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["To","space","Pune","space","space","4"],["1 id","1 id","1 id","1 id","1 id","1 id"],["To","space","Pune","space","space","4"]],"tones":[[null,null,null,null,null,"main"],["second","second","second","second","second","third"],["good","good","good","good","good","good"]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[10,6,10],"range":[0,10],"tones":["main","second","good"]}],"readouts":[{"label":"Letters sent","value":"10","tone":"main"},{"label":"Letters back","value":"10","tone":"good"}]}]},{"frames":[{"caption":{"en":"The label has 11 letters in 5 chunks. A blank is a chunk too.","hi-Latn":"Label mein 11 letters aur 5 chunks hain. Blank bhi ek chunk hai."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,0,0],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 1 is not in the list. Letters: 3, bytes: 9, so ids 229, 169, 159, 229 and more.","hi-Latn":"Chunk 1 list mein nahi hai. Letters: 3, bytes: 9, ids 229, 169, 159, 229 aur aage."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids",null,null,null,null],[null,null,null,null,null]],"tones":[["main",null,null,null,null],["third",null,null,null,null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,9,0],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 2 (space) is in the list: one id, 4.","hi-Latn":"Chunk 2 (space) list mein hai: ek id, 4."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id",null,null,null],[null,null,null,null,null]],"tones":[[null,"main",null,null,null],["third","second",null,null,null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,10,0],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 3 (box) is in the list: one id, 2.","hi-Latn":"Chunk 3 (box) list mein hai: ek id, 2."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id","1 id",null,null],[null,null,null,null,null]],"tones":[[null,null,"main",null,null],["third","second","second",null,null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,11,0],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 4 (space) is in the list: one id, 4.","hi-Latn":"Chunk 4 (space) list mein hai: ek id, 4."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id","1 id","1 id",null],[null,null,null,null,null]],"tones":[[null,null,null,"main",null],["third","second","second","second",null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,12,0],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 5 is not in the list. Letters: 3, bytes: 5, so ids 231, 135, 190, 57 and more.","hi-Latn":"Chunk 5 list mein nahi hai. Letters: 3, bytes: 5, ids 231, 135, 190, 57 aur aage."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id","1 id","1 id","5 ids"],[null,null,null,null,null]],"tones":[[null,null,null,null,"main"],["third","second","second","second","third"],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,17,0],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 1 comes back from its ids. 3 of 11 letters are home.","hi-Latn":"Chunk 1 apni ids se wapas aaya. 11 mein se 3 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id","1 id","1 id","5 ids"],["चाय",null,null,null,null]],"tones":[["main",null,null,null,null],["third","second","second","second","third"],["good",null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,17,3],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"3","tone":"bad"}]},{"caption":{"en":"Chunk 2 (space) comes back from its ids. 4 of 11 letters are home.","hi-Latn":"Chunk 2 (space) apni ids se wapas aaya. 11 mein se 4 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id","1 id","1 id","5 ids"],["चाय","space",null,null,null]],"tones":[[null,"main",null,null,null],["third","second","second","second","third"],["good","good",null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,17,4],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"4","tone":"bad"}]},{"caption":{"en":"Chunk 3 (box) comes back from its ids. 7 of 11 letters are home.","hi-Latn":"Chunk 3 (box) apni ids se wapas aaya. 11 mein se 7 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id","1 id","1 id","5 ids"],["चाय","space","box",null,null]],"tones":[[null,null,"main",null,null],["third","second","second","second","third"],["good","good","good",null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,17,7],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"7","tone":"bad"}]},{"caption":{"en":"Chunk 4 (space) comes back from its ids. 8 of 11 letters are home.","hi-Latn":"Chunk 4 (space) apni ids se wapas aaya. 11 mein se 8 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id","1 id","1 id","5 ids"],["चाय","space","box","space",null]],"tones":[[null,null,null,"main",null],["third","second","second","second","third"],["good","good","good","good",null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,17,8],"range":[0,17],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"8","tone":"bad"}]},{"caption":{"en":"Chunk 5 comes back from its ids. 11 of 11 letters are home.","hi-Latn":"Chunk 5 apni ids se wapas aaya. 11 mein se 11 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["चाय","space","box","space","₹40"],["9 ids","1 id","1 id","1 id","5 ids"],["चाय","space","box","space","₹40"]],"tones":[[null,null,null,null,"main"],["third","second","second","second","third"],["good","good","good","good","good"]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,17,11],"range":[0,17],"tones":["main","second","good"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"11","tone":"good"}]}]},{"frames":[{"caption":{"en":"The label has 11 letters in 5 chunks. A blank is a chunk too.","hi-Latn":"Label mein 11 letters aur 5 chunks hain. Blank bhi ek chunk hai."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,0,0],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 1 (Asha) is not in the list. Letters: 4, bytes: 4, so ids 70, 120, 109, 102.","hi-Latn":"Chunk 1 (Asha) list mein nahi hai. Letters: 4, bytes: 4, ids 70, 120, 109, 102."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids",null,null,null,null],[null,null,null,null,null]],"tones":[["main",null,null,null,null],["third",null,null,null,null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,4,0],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 2 (line) is not in the list. Letters: 1, bytes: 1, so ids 15.","hi-Latn":"Chunk 2 (line) list mein nahi hai. Letters: 1, bytes: 1, ids 15."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id",null,null,null],[null,null,null,null,null]],"tones":[[null,"main",null,null,null],["third","third",null,null,null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,5,0],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 3 (Room) is in the list: one id, 3.","hi-Latn":"Chunk 3 (Room) list mein hai: ek id, 3."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id","1 id",null,null],[null,null,null,null,null]],"tones":[[null,null,"main",null,null],["third","third","second",null,null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,6,0],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 4 (space) is in the list: one id, 4.","hi-Latn":"Chunk 4 (space) list mein hai: ek id, 4."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id","1 id","1 id",null],[null,null,null,null,null]],"tones":[[null,null,null,"main",null],["third","third","second","second",null],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,7,0],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 5 is not in the list. Letters: 1, bytes: 3, so ids 229, 170, 178.","hi-Latn":"Chunk 5 list mein nahi hai. Letters: 1, bytes: 3, ids 229, 170, 178."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id","1 id","1 id","3 ids"],[null,null,null,null,null]],"tones":[[null,null,null,null,"main"],["third","third","second","second","third"],[null,null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,10,0],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"0","tone":"bad"}]},{"caption":{"en":"Chunk 1 (Asha) comes back from its ids. 4 of 11 letters are home.","hi-Latn":"Chunk 1 (Asha) apni ids se wapas aaya. 11 mein se 4 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id","1 id","1 id","3 ids"],["Asha",null,null,null,null]],"tones":[["main",null,null,null,null],["third","third","second","second","third"],["good",null,null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,10,4],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"4","tone":"bad"}]},{"caption":{"en":"Chunk 2 (line) comes back from its ids. 5 of 11 letters are home.","hi-Latn":"Chunk 2 (line) apni ids se wapas aaya. 11 mein se 5 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id","1 id","1 id","3 ids"],["Asha","line",null,null,null]],"tones":[[null,"main",null,null,null],["third","third","second","second","third"],["good","good",null,null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,10,5],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"5","tone":"bad"}]},{"caption":{"en":"Chunk 3 (Room) comes back from its ids. 9 of 11 letters are home.","hi-Latn":"Chunk 3 (Room) apni ids se wapas aaya. 11 mein se 9 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id","1 id","1 id","3 ids"],["Asha","line","Room",null,null]],"tones":[[null,null,"main",null,null],["third","third","second","second","third"],["good","good","good",null,null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,10,9],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"9","tone":"bad"}]},{"caption":{"en":"Chunk 4 (space) comes back from its ids. 10 of 11 letters are home.","hi-Latn":"Chunk 4 (space) apni ids se wapas aaya. 11 mein se 10 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id","1 id","1 id","3 ids"],["Asha","line","Room","space",null]],"tones":[[null,null,null,"main",null],["third","third","second","second","third"],["good","good","good","good",null]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,10,10],"range":[0,11],"tones":["main","second","bad"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"10","tone":"bad"}]},{"caption":{"en":"Chunk 5 comes back from its ids. 11 of 11 letters are home.","hi-Latn":"Chunk 5 apni ids se wapas aaya. 11 mein se 11 letters ghar pahunche."},"panels":[{"type":"cells","rows":[["Asha","line","Room","space","७"],["4 ids","1 id","1 id","1 id","3 ids"],["Asha","line","Room","space","७"]],"tones":[[null,null,null,null,"main"],["third","third","second","second","third"],["good","good","good","good","good"]],"rowNames":["label","store","back"],"title":{"en":"Out as ids, back as text","hi-Latn":"Ids bankar gaya, text bankar aaya"}},{"type":"bars","names":["letters sent","ids stored","letters back"],"values":[11,10,11],"range":[0,11],"tones":["main","second","good"]}],"readouts":[{"label":"Letters sent","value":"11","tone":"main"},{"label":"Letters back","value":"11","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A tokenizer loses blanks and Hindi letters. Where do you look?",
+    "back": "At the cut (every blank must stay), at the fallback (UTF-8 bytes, not a cut-down code point) and at the way back (join all bytes, then decode once)."
+  },
+  "related": [
+    "ml-text-letters-and-bytes",
+    "ml-sealed-marks-in-text",
+    "ml-half-letters-in-stream"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Label jo badal kar wapas aaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `v` hai. Phir `v` lines aati hain, har line mein ek word, aur aakhir mein ek line text ki. Har word aur text aise likha hai: pehle ginti, phir utne code points.",
+      "output_format": "Har case ke liye do lines. Pehli mein ids ki ginti aur phir ids. Doosri mein wapas aaye letters ki ginti aur phir unke code points.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ v ≤ 1000`\n- ek word mein 1 se 20 letters; ek case ke words alag-alag hain aur har word ek chunk ho sakta hai\n- ek text mein 0 se 30000 letters, aur saare texts milakar zyada se zyada `30000`\n- `1 ≤ code point ≤ 1114111`, 55296 se 57343 tak ka kabhi nahi",
+      "statement_rules": {
+        "output_when_empty": "Khaali text ke liye dono lines mein 0 print hota hai.",
+        "case": "Letters jaise hain waise hi compare hote hain; capital aur small alag hain."
+      },
+      "hints": [
+        "Ek label lo jisme do blanks saath hon aur ek Hindi letter ho. Pehle ids print karo, phir text. Kuch ids mein hi kho gaya, ya sirf wapsi mein?",
+        "Jaate waqt do jagah cheezein khoti hain: text kaatne ke tareeke mein, aur English se bahar ke letter ko number banane mein. Wapsi mein ek alag galti hai.",
+        "Hindi letter ka ek byte akela kuch nahi batata. Pehle poore label ke bytes jama karo, list wale words ke bhi, aur aakhir mein ek hi baar text banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Letters par ek-ek karke chalo, har poore chunk ko har word se milao, aur UTF-8 bytes aur letters khud hisaab se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text ko teen blanks par kaato par har blank rakho, har chunk ko dictionary mein dekho ya uske UTF-8 bytes likho, aur wapsi mein saare bytes jodkar hi letters banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Ram` ki id 0 hai aur dono blanks mein har ek ki id 1. Aakhri chunk list mein nahi hai, isliye uske do Hindi letters ke 6 bytes bante hain, har ek 3 plus byte. Saare 7 letters wapas aate hain."
+            },
+            {
+              "explanation": "Case 1 mein akela `Ram` id 0 hai, par `Ramu` alag chunk hai, isliye bytes mein jaata hai. Case 2 mein list khaali hai: rupee sign 3 bytes leta hai aur har digit 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek parcel label chunks mein kat-ta hai. Har chunk ek id ya kai byte ids bankar store mein jaata hai, phir ek-ek chunk wapas aata hai jab tak label poora na ho jaaye. Control se label chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Tokenizer blanks aur Hindi letters kho deta hai. Kahan dekhoge?",
+        "back": "Kaatne mein (har blank bachna chahiye), fallback mein (UTF-8 bytes, kata hua code point nahi) aur wapsi mein (saare bytes jodo, phir ek baar decode karo)."
+      }
+    }
+  }
+}

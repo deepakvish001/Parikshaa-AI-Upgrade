@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-word-tiles-longest-first",
+  "version": 1,
+  "title": "Rubber stamps for every address word",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "strings"
+    ],
+    "patterns": [
+      "greedy",
+      "longest-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the greedy longest-match rule of the WordPiece tokenizer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `v`, `m` and `limit`; then the `v` stamps; then the `m` words.",
+  "output_format": "For every word one line: the number of its ids and then the ids.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ v ≤ 5000`\n- `1 ≤ m ≤ 20000`\n- `1 ≤ limit ≤ 5000`\n- a stamp has 1 to 20 letters, the mark `##` not counted\n- a word has 1 to 5000 letters, and the words of all cases together at most `100000`\n- letters are `a` to `z` and `0` to `9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stamp and one word.",
+    "no_answer": "A word that gets stuck, or is longer than the limit, prints 1 and the unknown id v."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-used-stamps.py"
+      },
+      "expect": "WA",
+      "why": "Adds the unknown id after the stamps already used, although a stuck word is given up as a whole."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-word-refused.py"
+      },
+      "expect": "WA",
+      "why": "Gives up a word with exactly limit letters, but only longer words are refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-stamp-inside.py"
+      },
+      "expect": "WA",
+      "why": "Falls back to a stamp without the mark inside a word, where only marked stamps are allowed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 4 10\ndak ##ghar ##gh dakgh ##ar ##i\ndakghar dak ghar dakiar\n",
+          "expected": "2 3 4\n1 0\n1 6\n3 0 5 4\n",
+          "explanation": "In `dakghar` the longest start stamp is `dakgh` (3), so `##ar` (4) must follow, even though `dak` and `##ghar` would fit too. `ghar` has no start stamp: it is unknown, id 6."
+        },
+        {
+          "input": "2\n3 3 4\npin ##1 ##11\npin1 pin11 pin\n2 2 3\na ##a\naa aaaa\n",
+          "expected": "2 0 1\n1 3\n1 0\n2 0 1\n1 2\n",
+          "explanation": "`pin11` has 5 letters and the limit is 4, so it is not tried and gets id 3. In case 2 `aaaa` is longer than 3 letters and gets id 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\na\na\n",
+          "note": "one stamp that fits"
+        },
+        {
+          "input": "1\n1 1 5\n##a\na\n",
+          "note": "one stamp of the wrong kind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 4\nab ##ab ##a ##b\nabab ababa aba\n",
+          "note": "words of exactly limit letters and one more"
+        },
+        {
+          "input": "1\n2 3 1\na ##a\na aa b\n",
+          "note": "a limit of 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 20\npost ##er ##e po\nposters poster\n",
+          "note": "stuck at the last letter after good stamps"
+        },
+        {
+          "input": "1\n4 3 20\nab a ##bc ##c\nabc abbc abcc\n",
+          "note": "another way would fit, but the clerk never goes back"
+        },
+        {
+          "input": "1\n3 3 20\nin ##on on\ninon onin inin\n",
+          "note": "start stamps do not fit inside"
+        },
+        {
+          "input": "1\n3 6 20\nx ##y ##yy\nxyy xyy xyyy xyy xy xyyyy\n",
+          "note": "the same word many times"
+        },
+        {
+          "input": "1\n3 3 40\nabcdefghij0123456789 ##abcdefghij0123456789 ##9\nabcdefghij0123456789abcdefghij0123456789 abcdefghij01234567899 abcdefghij012345678\n",
+          "note": "digits and a stamp of 20 letters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "easy"
+        ],
+        [
+          13,
+          40,
+          8,
+          "limit"
+        ],
+        [
+          14,
+          50,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          6,
+          "easy"
+        ],
+        [
+          16,
+          60,
+          10,
+          "limit"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          19000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100000,
+          "long"
+        ],
+        [
+          32,
+          4,
+          25000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do `poster` by hand with the four stamps of the statement. At place 4, which strings do you look for in the box, and in which order?",
+    "Put the stamps in a dictionary from string to id. At each place try the longest cut first and make it shorter; after the first stamp, add `##` in front before looking.",
+    "No stamp is longer than 20 letters, so never start with a longer cut. When even one letter fails, throw the collected ids away and return only the unknown id."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(letters · v)",
+      "space": "O(ids)",
+      "summary": "At each place walk through the whole box, check every stamp of the right kind against the next letters and remember the longest that fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(letters · 20)",
+      "space": "O(v + ids)",
+      "summary": "Look cuts up in a dictionary, from the longest stamp size down to one letter, with the mark in front of every cut that does not start the word."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The letters of one word stand in a row. A cut of the word shrinks from the right until a stamp in the box fits, then that stamp is laid down and the next cut begins. The control picks the word.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"word","kind":"choice","label":{"en":"Word","hi-Latn":"Word"},"values":["packing","repacks","repaint"],"start":0}],"marks":[{"type":"rects","boxes":[[0,2.1,1,2.9],[1,2.1,2,2.9],[2,2.1,3,2.9],[3,2.1,4,2.9],[4,2.1,5,2.9],[5,2.1,6,2.9],[6,2.1,7,2.9]],"tone":"mute","labels":["p","a","c","k","i","n","g"]},{"type":"rects","boxes":[[0,0.1,4,0.9]],"tone":"good","labels":["pack"]},{"type":"rects","boxes":[[0,1.1,4,1.9]],"tone":"good","labels":["pack"]},{"type":"rects","boxes":[[0,0.1,4,0.9],[4,0.1,7,0.9]],"tone":"good","labels":["pack","##ing"]},{"type":"rects","boxes":[[4,1.1,7,1.9]],"tone":"good","labels":["ing"]},{"type":"rects","boxes":[[0,2.1,1,2.9],[1,2.1,2,2.9],[2,2.1,3,2.9],[3,2.1,4,2.9],[4,2.1,5,2.9],[5,2.1,6,2.9],[6,2.1,7,2.9]],"tone":"mute","labels":["r","e","p","a","c","k","s"]},{"type":"rects","boxes":[[0,1.1,4,1.9]],"tone":"bad","labels":["repa"]},{"type":"rects","boxes":[[0,1.1,3,1.9]],"tone":"bad","labels":["rep"]},{"type":"rects","boxes":[[0,0.1,2,0.9]],"tone":"good","labels":["re"]},{"type":"rects","boxes":[[0,1.1,2,1.9]],"tone":"good","labels":["re"]},{"type":"rects","boxes":[[2,1.1,6,1.9]],"tone":"bad","labels":["pack"]},{"type":"rects","boxes":[[2,1.1,5,1.9]],"tone":"bad","labels":["pac"]},{"type":"rects","boxes":[[0,0.1,2,0.9],[2,0.1,4,0.9]],"tone":"good","labels":["re","##pa"]},{"type":"rects","boxes":[[2,1.1,4,1.9]],"tone":"good","labels":["pa"]},{"type":"rects","boxes":[[4,1.1,7,1.9]],"tone":"bad","labels":["cks"]},{"type":"rects","boxes":[[0,0.1,2,0.9],[2,0.1,4,0.9],[4,0.1,6,0.9]],"tone":"good","labels":["re","##pa","##ck"]},{"type":"rects","boxes":[[4,1.1,6,1.9]],"tone":"good","labels":["ck"]},{"type":"rects","boxes":[[0,0.1,2,0.9],[2,0.1,4,0.9],[4,0.1,6,0.9],[6,0.1,7,0.9]],"tone":"good","labels":["re","##pa","##ck","##s"]},{"type":"rects","boxes":[[6,1.1,7,1.9]],"tone":"good","labels":["s"]},{"type":"rects","boxes":[[0,2.1,1,2.9],[1,2.1,2,2.9],[2,2.1,3,2.9],[3,2.1,4,2.9],[4,2.1,5,2.9],[5,2.1,6,2.9],[6,2.1,7,2.9]],"tone":"mute","labels":["r","e","p","a","i","n","t"]},{"type":"rects","boxes":[[2,1.1,6,1.9]],"tone":"bad","labels":["pain"]},{"type":"rects","boxes":[[2,1.1,5,1.9]],"tone":"bad","labels":["pai"]},{"type":"rects","boxes":[[4,1.1,7,1.9]],"tone":"bad","labels":["int"]},{"type":"rects","boxes":[[0,0.1,2,0.9],[2,0.1,4,0.9],[4,0.1,6,0.9]],"tone":"good","labels":["re","##pa","##in"]},{"type":"rects","boxes":[[4,1.1,6,1.9]],"tone":"good","labels":["in"]},{"type":"rects","boxes":[[6,1.1,7,1.9]],"tone":"bad","labels":["t"]}],"scenes":[{"frames":[{"caption":{"en":"The word 'packing' has 7 letters. The box has 8 stamps.","hi-Latn":"Word 'packing' mein 7 letters hain. Dabbe mein 8 stamps hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"0","tone":"main"},{"label":"Stamps used","value":"0","tone":"good"}]},{"caption":{"en":"'pack' is in the box. It covers 4 of the 7 letters, from place 0.","hi-Latn":"'pack' dabbe mein hai. Jagah 0 se 7 mein se 4 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,"good",null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"1","tone":"main"},{"label":"Stamps used","value":"1","tone":"good"}]},{"caption":{"en":"'##ing' is in the box. It covers 3 of the 7 letters, from place 4.","hi-Latn":"'##ing' dabbe mein hai. Jagah 4 se 7 mein se 3 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,3,4],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,"good"],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"2","tone":"main"},{"label":"Stamps used","value":"2","tone":"good"}]},{"caption":{"en":"The whole word is covered with 2 stamps after 2 looks.","hi-Latn":"2 baar dekhne ke baad poora word 2 stamps se dhak gaya."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,3],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"2","tone":"main"},{"label":"Stamps used","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The word 'repacks' has 7 letters. The box has 8 stamps.","hi-Latn":"Word 'repacks' mein 7 letters hain. Dabbe mein 8 stamps hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"0","tone":"main"},{"label":"Stamps used","value":"0","tone":"good"}]},{"caption":{"en":"'repa' is not in the box. Letters in the cut: 4.","hi-Latn":"'repa' dabbe mein nahi hai. Tukde ke letters: 4."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,6],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"1","tone":"main"},{"label":"Stamps used","value":"0","tone":"good"}]},{"caption":{"en":"'rep' is not in the box. Letters in the cut: 3.","hi-Latn":"'rep' dabbe mein nahi hai. Tukde ke letters: 3."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,7],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"2","tone":"main"},{"label":"Stamps used","value":"0","tone":"good"}]},{"caption":{"en":"'re' is in the box. It covers 2 of the 7 letters, from place 0.","hi-Latn":"'re' dabbe mein hai. Jagah 0 se 7 mein se 2 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,8,9],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,"good",null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"3","tone":"main"},{"label":"Stamps used","value":"1","tone":"good"}]},{"caption":{"en":"'##pack' is not in the box. Letters in the cut: 4.","hi-Latn":"'##pack' dabbe mein nahi hai. Tukde ke letters: 4."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,8,10],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"4","tone":"main"},{"label":"Stamps used","value":"1","tone":"good"}]},{"caption":{"en":"'##pac' is not in the box. Letters in the cut: 3.","hi-Latn":"'##pac' dabbe mein nahi hai. Tukde ke letters: 3."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,8,11],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"5","tone":"main"},{"label":"Stamps used","value":"1","tone":"good"}]},{"caption":{"en":"'##pa' is in the box. It covers 2 of the 7 letters, from place 2.","hi-Latn":"'##pa' dabbe mein hai. Jagah 2 se 7 mein se 2 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,12,13],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,"good",null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"6","tone":"main"},{"label":"Stamps used","value":"2","tone":"good"}]},{"caption":{"en":"'##cks' is not in the box. Letters in the cut: 3.","hi-Latn":"'##cks' dabbe mein nahi hai. Tukde ke letters: 3."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,12,14],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"7","tone":"main"},{"label":"Stamps used","value":"2","tone":"good"}]},{"caption":{"en":"'##ck' is in the box. It covers 2 of the 7 letters, from place 4.","hi-Latn":"'##ck' dabbe mein hai. Jagah 4 se 7 mein se 2 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,15,16],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,"good",null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"8","tone":"main"},{"label":"Stamps used","value":"3","tone":"good"}]},{"caption":{"en":"'##s' is in the box. It covers 1 of the 7 letters, from place 6.","hi-Latn":"'##s' dabbe mein hai. Jagah 6 se 7 mein se 1 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,17,18],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,"good"]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"9","tone":"main"},{"label":"Stamps used","value":"4","tone":"good"}]},{"caption":{"en":"The whole word is covered with 4 stamps after 9 looks.","hi-Latn":"9 baar dekhne ke baad poora word 4 stamps se dhak gaya."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[5,17],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"9","tone":"main"},{"label":"Stamps used","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"The word 'repaint' has 7 letters. The box has 8 stamps.","hi-Latn":"Word 'repaint' mein 7 letters hain. Dabbe mein 8 stamps hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"0","tone":"main"},{"label":"Stamps used","value":"0","tone":"good"}]},{"caption":{"en":"'repa' is not in the box. Letters in the cut: 4.","hi-Latn":"'repa' dabbe mein nahi hai. Tukde ke letters: 4."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,6],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"1","tone":"main"},{"label":"Stamps used","value":"0","tone":"good"}]},{"caption":{"en":"'rep' is not in the box. Letters in the cut: 3.","hi-Latn":"'rep' dabbe mein nahi hai. Tukde ke letters: 3."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,7],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"2","tone":"main"},{"label":"Stamps used","value":"0","tone":"good"}]},{"caption":{"en":"'re' is in the box. It covers 2 of the 7 letters, from place 0.","hi-Latn":"'re' dabbe mein hai. Jagah 0 se 7 mein se 2 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,8,9],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,"good",null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"3","tone":"main"},{"label":"Stamps used","value":"1","tone":"good"}]},{"caption":{"en":"'##pain' is not in the box. Letters in the cut: 4.","hi-Latn":"'##pain' dabbe mein nahi hai. Tukde ke letters: 4."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,8,20],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"4","tone":"main"},{"label":"Stamps used","value":"1","tone":"good"}]},{"caption":{"en":"'##pai' is not in the box. Letters in the cut: 3.","hi-Latn":"'##pai' dabbe mein nahi hai. Tukde ke letters: 3."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,8,21],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"5","tone":"main"},{"label":"Stamps used","value":"1","tone":"good"}]},{"caption":{"en":"'##pa' is in the box. It covers 2 of the 7 letters, from place 2.","hi-Latn":"'##pa' dabbe mein hai. Jagah 2 se 7 mein se 2 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,12,13],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,"good",null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"6","tone":"main"},{"label":"Stamps used","value":"2","tone":"good"}]},{"caption":{"en":"'##int' is not in the box. Letters in the cut: 3.","hi-Latn":"'##int' dabbe mein nahi hai. Tukde ke letters: 3."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,12,22],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"7","tone":"main"},{"label":"Stamps used","value":"2","tone":"good"}]},{"caption":{"en":"'##in' is in the box. It covers 2 of the 7 letters, from place 4.","hi-Latn":"'##in' dabbe mein hai. Jagah 4 se 7 mein se 2 letters dhakta hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,23,24],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],["good",null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"8","tone":"main"},{"label":"Stamps used","value":"3","tone":"good"}]},{"caption":{"en":"'##t' is not in the box. Letters in the cut: 1.","hi-Latn":"'##t' dabbe mein nahi hai. Tukde ke letters: 1."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,23,25],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"9","tone":"main"},{"label":"Stamps used","value":"3","tone":"good"}]},{"caption":{"en":"No stamp fits at place 6. The 3 stamps used are dropped: the word is unknown.","hi-Latn":"Jagah 6 par koi stamp fit nahi. Lage hue 3 stamps hate: word unknown hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[19,25],"xLabel":"place in the word","title":{"en":"Word, cut, stamps used","hi-Latn":"Word, tukda, lage hue stamps"}},{"type":"cells","rows":[["pa","pack","re","##ing"],["##in","##pa","##ck","##s"]],"tones":[[null,null,null,null],[null,null,null,null]],"title":{"en":"The box","hi-Latn":"Dabba"}}],"readouts":[{"label":"Looks","value":"9","tone":"main"},{"label":"Stamps used","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does WordPiece cut a word, and what happens when it gets stuck?",
+    "back": "At each place it takes the longest piece in the list, with `##` in front of all but the first. It never goes back. If nothing fits, the whole word becomes one unknown id."
+  },
+  "related": [
+    "ml-merge-table-lowest-first",
+    "ml-likeliest-cut-of-word",
+    "ml-parcel-text-comes-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har address word ke liye rubber stamps",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `v`, `m` aur `limit`; phir `v` stamps; phir `m` words.",
+      "output_format": "Har word ke liye ek line: uski ids ki ginti aur phir ids.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ v ≤ 5000`\n- `1 ≤ m ≤ 20000`\n- `1 ≤ limit ≤ 5000`\n- ek stamp mein 1 se 20 letters, mark `##` ko gine bina\n- ek word mein 1 se 5000 letters, aur saare cases ke words milakar zyada se zyada `100000`\n- letters `a` se `z` aur `0` se `9` hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stamp aur ek word hamesha hota hai.",
+        "no_answer": "Jo word atak jaaye, ya limit se lamba ho, uske liye 1 aur unknown id v print hota hai."
+      },
+      "hints": [
+        "Statement ke chaar stamps se `poster` haath se karo. Jagah 4 par tum dabbe mein kaunsi strings dhoondte ho, aur kis order mein?",
+        "Stamps ko string se id wali dictionary mein rakho. Har jagah pehle sabse lamba tukda try karo aur use chhota karte jao; pehle stamp ke baad dhoondne se pehle aage `##` lagao.",
+        "Koi stamp 20 letters se lamba nahi hai, isliye usse lambe tukde se kabhi shuru mat karo. Ek letter bhi na mile to jama ids phenk do aur sirf unknown id do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah poora dabba dekho, sahi tarah ke har stamp ko aage ke letters se milao aur fit hone wala sabse lamba yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tukdon ko dictionary mein dekho, sabse lambe stamp ke size se ek letter tak, aur jo tukda word ke shuru mein nahi hai uske aage mark lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`dakghar` mein sabse lamba shuru wala stamp `dakgh` (3) hai, isliye uske baad `##ar` (4) aata hai, chahe `dak` aur `##ghar` bhi fit hote. `ghar` ka koi shuru wala stamp nahi: wo unknown hai, id 6."
+            },
+            {
+              "explanation": "`pin11` mein 5 letters hain aur limit 4 hai, isliye use try nahi karte aur id 3 milti hai. Case 2 mein `aaaa` 3 letters se lamba hai aur use id 2 milti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek word ke letters ek line mein khade hain. Word ka tukda daayein se chhota hota jaata hai jab tak dabbe ka koi stamp fit na ho, phir wo stamp lag jaata hai aur agla tukda shuru hota hai. Control se word chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "WordPiece word ko kaise kaatta hai, aur atak jaaye to kya hota hai?",
+        "back": "Har jagah list ka sabse lamba tukda leta hai, pehle ko chhodkar sabke aage `##` hota hai. Peeche kabhi nahi jaata. Kuch fit na ho to poora word ek unknown id ban jaata hai."
+      }
+    }
+  }
+}
