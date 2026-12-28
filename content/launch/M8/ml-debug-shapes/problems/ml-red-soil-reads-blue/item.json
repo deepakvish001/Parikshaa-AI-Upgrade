@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-red-soil-reads-blue",
+  "version": 1,
+  "title": "Red soil that the model calls clay",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "images"
+    ],
+    "patterns": [
+      "axis-order",
+      "per-channel-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of preparing camera photos for an image model.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `b`, `h` and `w`, then a line with the 3 means (red, green, blue), then a line with the 3 spreads (red, green, blue). Then come `b · h` lines, one for each row of each photo: `w` pixels of 3 values, blue, green, red.",
+  "output_format": "For every case first the shape of the result, 4 whole numbers. Then `3 · b` lines: for each photo its red, green and blue plane, one line each, the `h · w` numbers row by row with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b, h, w ≤ 100`\n- `the sum of b · h · w over all cases ≤ 15000`\n- `0 ≤ pixel value ≤ 255`\n- `0 ≤ mean ≤ 1, 0.05 ≤ std ≤ 1, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "pixel",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "mean",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "std",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "never below 0.05"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo with one pixel.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-planes-left-in-camera-order.py"
+      },
+      "expect": "WA",
+      "why": "Lines up the mean and the spread with the camera's order but then hands the planes over as blue, green, red."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reshaped-into-planes.py"
+      },
+      "expect": "WA",
+      "why": "Reaches the right shape with a reshape, which cuts the list of pixels into three pieces instead of three colours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-only-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the mean but forgets that the spread is also a list of three colours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "Takes the red mean off the blue values and the blue mean off the red ones, and puts the colours in order only afterwards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n0.5 0.4 0.2\n0.5 0.2 0.1\n51 102 204 0 51 255\n",
+          "expected": "1 3 1 2\n0.600000 1.000000\n0.000000 -1.000000\n0.000000 -2.000000\n",
+          "explanation": "The first pixel has red 204, so 204/255 = 0.8 and (0.8 - 0.5) / 0.5 = 0.6. The broken program prints 6 there. Its green plane, 0 and -1, is right."
+        },
+        {
+          "input": "2\n1 2 1\n0.5 0.5 0.5\n0.5 0.5 0.5\n0 255 255\n255 0 0\n2 1 1\n0 0.2 1\n1 0.2 0.5\n0 51 255\n255 0 0\n",
+          "expected": "1 3 2 1\n1.000000 -1.000000\n1.000000 -1.000000\n-1.000000 1.000000\n2 3 1 1\n1.000000\n0.000000\n-2.000000\n0.000000\n-1.000000\n0.000000\n",
+          "explanation": "In case 1 all colours share one mean and one spread, and the broken program is right. In case 2 the red 255 of the first photo becomes (1 - 0) / 1 = 1, where the broken one prints 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.1 0.5 0.9\n0.5 0.5 0.5\n10 20 30\n",
+          "note": "one pixel, three different means"
+        },
+        {
+          "input": "1\n1 1 1\n0.5 0.5 0.5\n0.1 0.2 0.8\n0 128 255\n",
+          "note": "one pixel, three different spreads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n0 0.5 1\n0.05 0.05 1\n0 0 0 255 255 255\n",
+          "note": "means at 0 and 1, the smallest spread, the darkest and the brightest pixel"
+        },
+        {
+          "input": "1\n5 1 1\n0.9 0.1 0.3\n0.3 0.05 1\n0 0 255\n0 255 0\n255 0 0\n255 255 0\n1 2 3\n",
+          "note": "many photos of one pixel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 3\n0.485 0.456 0.406\n0.229 0.224 0.225\n1 2 3 4 5 6 7 8 9\n11 12 13 14 15 16 17 18 19\n21 22 23 24 25 26 27 28 29\n101 102 103 104 105 106 107 108 109\n111 112 113 114 115 116 117 118 119\n121 122 123 124 125 126 127 128 129\n201 202 203 204 205 206 207 208 209\n211 212 213 214 215 216 217 218 219\n221 222 223 224 225 226 227 228 229\n",
+          "note": "three photos of three by three, so every axis has size 3"
+        },
+        {
+          "input": "1\n1 2 2\n0.7 0.5 0.2\n0.2 0.2 0.2\n100 100 100 200 200 200\n50 50 50 0 0 0\n",
+          "note": "a grey card: blue, green and red are equal in every pixel"
+        },
+        {
+          "input": "1\n2 1 2\n0.4 0.4 0.4\n0.1 0.3 0.6\n10 200 90 40 0 255\n250 3 8 77 66 55\n",
+          "note": "only the spreads differ"
+        },
+        {
+          "input": "2\n1 1 4\n0.6 0.4 0.1\n0.3 0.2 0.1\n0 0 200 0 0 210 0 0 220 0 0 230\n1 4 1\n0.6 0.4 0.1\n0.3 0.2 0.1\n0 0 200\n0 0 210\n0 0 220\n0 0 230\n",
+          "note": "one wide row and one tall column"
+        },
+        {
+          "input": "2\n1 1 2\n0.3 0.6 0.3\n0.2 0.1 0.2\n9 8 7 6 5 4\n1 1 2\n0.3 0.6 0.4\n0.2 0.1 0.2\n9 8 7 6 5 4\n",
+          "note": "red and blue share their settings, green does not; then all differ"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          4,
+          3,
+          "soil"
+        ],
+        [
+          13,
+          40,
+          2,
+          3,
+          3,
+          "same"
+        ],
+        [
+          14,
+          40,
+          2,
+          3,
+          3,
+          "mean"
+        ],
+        [
+          15,
+          40,
+          3,
+          2,
+          3,
+          "std"
+        ],
+        [
+          16,
+          40,
+          2,
+          3,
+          3,
+          "grey"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          6,
+          50,
+          50,
+          "full"
+        ],
+        [
+          22,
+          3,
+          50,
+          20,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5,
+          5,
+          5,
+          "soil"
+        ],
+        [
+          32,
+          60,
+          3,
+          6,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a single pixel and follow its three numbers by hand, line by line. Write next to each number which colour it is.",
+    "Two lists meet in the subtraction and in the division. In which order does each of them hold the colours at that moment?",
+    "The colours must be in the same order on both sides before the mean is taken off. Putting them in order afterwards is too late, because the wrong mean and spread are already inside the numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b · h · w)",
+      "space": "O(b · h · w)",
+      "summary": "For each photo and each wanted colour, walk over all pixels, pick that colour's value and scale it with that colour's own two numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b · h · w)",
+      "space": "O(b · h · w)",
+      "summary": "Turn the last axis round first so that it reads red, green, blue like the two lists, then scale, then move the colour axis to second place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One pixel of a photo as three bars, once as the app prepares it and once as the lab does. Choose the photo and move the mean of blue: the green bars always agree, the red and blue bars drift apart.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"photo","kind":"choice","label":{"en":"Photo","hi-Latn":"Photo"},"values":["red soil","green leaf","evening sky"],"start":0},{"id":"blue","kind":"slider","label":{"en":"Mean of blue","hi-Latn":"Blue ka mean"},"values":["0.1","0.2","0.3","0.4","0.5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The red value 178 becomes 2.39 in the app and 0.79 in the lab: off by 1.60.","hi-Latn":"red value 178 app mein 2.39 banti hai aur lab mein 0.79: 1.60 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[2.392,-0.1569,-1.2],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,0.4],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"178"},{"label":"App","value":"2.39","tone":"bad"},{"label":"Lab","value":"0.79","tone":"main"}]},{"caption":{"en":"The green value 92 becomes -0.16 in the app and -0.16 in the lab: they agree.","hi-Latn":"green value 92 app mein -0.16 banti hai aur lab mein -0.16: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[2.392,-0.1569,-1.2],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,0.4],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"92"},{"label":"App","value":"-0.16","tone":"good"},{"label":"Lab","value":"-0.16","tone":"main"}]},{"caption":{"en":"The blue value 51 becomes -1.20 in the app and 0.40 in the lab: off by -1.60.","hi-Latn":"blue value 51 app mein -1.20 banti hai aur lab mein 0.40: -1.60 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[2.392,-0.1569,-1.2],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,0.4],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"51"},{"label":"App","value":"-1.20","tone":"bad"},{"label":"Lab","value":"0.40","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 178 becomes 1.99 in the app and 0.79 in the lab: off by 1.20.","hi-Latn":"red value 178 app mein 1.99 banti hai aur lab mein 0.79: 1.20 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.992,-0.1569,-1.2],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,0],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"178"},{"label":"App","value":"1.99","tone":"bad"},{"label":"Lab","value":"0.79","tone":"main"}]},{"caption":{"en":"The green value 92 becomes -0.16 in the app and -0.16 in the lab: they agree.","hi-Latn":"green value 92 app mein -0.16 banti hai aur lab mein -0.16: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.992,-0.1569,-1.2],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,0],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"92"},{"label":"App","value":"-0.16","tone":"good"},{"label":"Lab","value":"-0.16","tone":"main"}]},{"caption":{"en":"The blue value 51 becomes -1.20 in the app and 0.00 in the lab: off by -1.20.","hi-Latn":"blue value 51 app mein -1.20 banti hai aur lab mein 0.00: -1.20 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.992,-0.1569,-1.2],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,0],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"51"},{"label":"App","value":"-1.20","tone":"bad"},{"label":"Lab","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 178 becomes 1.59 in the app and 0.79 in the lab: off by 0.80.","hi-Latn":"red value 178 app mein 1.59 banti hai aur lab mein 0.79: 0.80 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.592,-0.1569,-1.2],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-0.4],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"178"},{"label":"App","value":"1.59","tone":"bad"},{"label":"Lab","value":"0.79","tone":"main"}]},{"caption":{"en":"The green value 92 becomes -0.16 in the app and -0.16 in the lab: they agree.","hi-Latn":"green value 92 app mein -0.16 banti hai aur lab mein -0.16: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.592,-0.1569,-1.2],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-0.4],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"92"},{"label":"App","value":"-0.16","tone":"good"},{"label":"Lab","value":"-0.16","tone":"main"}]},{"caption":{"en":"The blue value 51 becomes -1.20 in the app and -0.40 in the lab: off by -0.80.","hi-Latn":"blue value 51 app mein -1.20 banti hai aur lab mein -0.40: -0.80 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.592,-0.1569,-1.2],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-0.4],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"51"},{"label":"App","value":"-1.20","tone":"bad"},{"label":"Lab","value":"-0.40","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 178 becomes 1.19 in the app and 0.79 in the lab: off by 0.40.","hi-Latn":"red value 178 app mein 1.19 banti hai aur lab mein 0.79: 0.40 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.192,-0.1569,-1.2],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-0.8],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"178"},{"label":"App","value":"1.19","tone":"bad"},{"label":"Lab","value":"0.79","tone":"main"}]},{"caption":{"en":"The green value 92 becomes -0.16 in the app and -0.16 in the lab: they agree.","hi-Latn":"green value 92 app mein -0.16 banti hai aur lab mein -0.16: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.192,-0.1569,-1.2],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-0.8],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"92"},{"label":"App","value":"-0.16","tone":"good"},{"label":"Lab","value":"-0.16","tone":"main"}]},{"caption":{"en":"The blue value 51 becomes -1.20 in the app and -0.80 in the lab: off by -0.40.","hi-Latn":"blue value 51 app mein -1.20 banti hai aur lab mein -0.80: -0.40 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.192,-0.1569,-1.2],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-0.8],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"51"},{"label":"App","value":"-1.20","tone":"bad"},{"label":"Lab","value":"-0.80","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 178 becomes 0.79 in the app and 0.79 in the lab: they agree.","hi-Latn":"red value 178 app mein 0.79 banti hai aur lab mein 0.79: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-1.2],"range":[-3,3],"tones":["good","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-1.2],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"178"},{"label":"App","value":"0.79","tone":"good"},{"label":"Lab","value":"0.79","tone":"main"}]},{"caption":{"en":"The green value 92 becomes -0.16 in the app and -0.16 in the lab: they agree.","hi-Latn":"green value 92 app mein -0.16 banti hai aur lab mein -0.16: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-1.2],"range":[-3,3],"tones":["good","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-1.2],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"92"},{"label":"App","value":"-0.16","tone":"good"},{"label":"Lab","value":"-0.16","tone":"main"}]},{"caption":{"en":"The blue value 51 becomes -1.20 in the app and -1.20 in the lab: they agree.","hi-Latn":"blue value 51 app mein -1.20 banti hai aur lab mein -1.20: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-1.2],"range":[-3,3],"tones":["good","good","good"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[0.7922,-0.1569,-1.2],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"51"},{"label":"App","value":"-1.20","tone":"good"},{"label":"Lab","value":"-1.20","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 77 becomes 0.81 in the app and -0.79 in the lab: off by 1.60.","hi-Latn":"red value 77 app mein 0.81 banti hai aur lab mein -0.79: 1.60 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.8078,1.004,-0.9961],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,0.6039],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"77"},{"label":"App","value":"0.81","tone":"bad"},{"label":"Lab","value":"-0.79","tone":"main"}]},{"caption":{"en":"The green value 166 becomes 1.00 in the app and 1.00 in the lab: they agree.","hi-Latn":"green value 166 app mein 1.00 banti hai aur lab mein 1.00: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.8078,1.004,-0.9961],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,0.6039],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"166"},{"label":"App","value":"1.00","tone":"good"},{"label":"Lab","value":"1.00","tone":"main"}]},{"caption":{"en":"The blue value 64 becomes -1.00 in the app and 0.60 in the lab: off by -1.60.","hi-Latn":"blue value 64 app mein -1.00 banti hai aur lab mein 0.60: -1.60 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.8078,1.004,-0.9961],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,0.6039],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"64"},{"label":"App","value":"-1.00","tone":"bad"},{"label":"Lab","value":"0.60","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 77 becomes 0.41 in the app and -0.79 in the lab: off by 1.20.","hi-Latn":"red value 77 app mein 0.41 banti hai aur lab mein -0.79: 1.20 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.4078,1.004,-0.9961],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,0.2039],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"77"},{"label":"App","value":"0.41","tone":"bad"},{"label":"Lab","value":"-0.79","tone":"main"}]},{"caption":{"en":"The green value 166 becomes 1.00 in the app and 1.00 in the lab: they agree.","hi-Latn":"green value 166 app mein 1.00 banti hai aur lab mein 1.00: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.4078,1.004,-0.9961],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,0.2039],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"166"},{"label":"App","value":"1.00","tone":"good"},{"label":"Lab","value":"1.00","tone":"main"}]},{"caption":{"en":"The blue value 64 becomes -1.00 in the app and 0.20 in the lab: off by -1.20.","hi-Latn":"blue value 64 app mein -1.00 banti hai aur lab mein 0.20: -1.20 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.4078,1.004,-0.9961],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,0.2039],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"64"},{"label":"App","value":"-1.00","tone":"bad"},{"label":"Lab","value":"0.20","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 77 becomes 0.01 in the app and -0.79 in the lab: off by 0.80.","hi-Latn":"red value 77 app mein 0.01 banti hai aur lab mein -0.79: 0.80 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.007843,1.004,-0.9961],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.1961],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"77"},{"label":"App","value":"0.01","tone":"bad"},{"label":"Lab","value":"-0.79","tone":"main"}]},{"caption":{"en":"The green value 166 becomes 1.00 in the app and 1.00 in the lab: they agree.","hi-Latn":"green value 166 app mein 1.00 banti hai aur lab mein 1.00: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.007843,1.004,-0.9961],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.1961],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"166"},{"label":"App","value":"1.00","tone":"good"},{"label":"Lab","value":"1.00","tone":"main"}]},{"caption":{"en":"The blue value 64 becomes -1.00 in the app and -0.20 in the lab: off by -0.80.","hi-Latn":"blue value 64 app mein -1.00 banti hai aur lab mein -0.20: -0.80 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.007843,1.004,-0.9961],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.1961],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"64"},{"label":"App","value":"-1.00","tone":"bad"},{"label":"Lab","value":"-0.20","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 77 becomes -0.39 in the app and -0.79 in the lab: off by 0.40.","hi-Latn":"red value 77 app mein -0.39 banti hai aur lab mein -0.79: 0.40 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.3922,1.004,-0.9961],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.5961],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"77"},{"label":"App","value":"-0.39","tone":"bad"},{"label":"Lab","value":"-0.79","tone":"main"}]},{"caption":{"en":"The green value 166 becomes 1.00 in the app and 1.00 in the lab: they agree.","hi-Latn":"green value 166 app mein 1.00 banti hai aur lab mein 1.00: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.3922,1.004,-0.9961],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.5961],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"166"},{"label":"App","value":"1.00","tone":"good"},{"label":"Lab","value":"1.00","tone":"main"}]},{"caption":{"en":"The blue value 64 becomes -1.00 in the app and -0.60 in the lab: off by -0.40.","hi-Latn":"blue value 64 app mein -1.00 banti hai aur lab mein -0.60: -0.40 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.3922,1.004,-0.9961],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.5961],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"64"},{"label":"App","value":"-1.00","tone":"bad"},{"label":"Lab","value":"-0.60","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 77 becomes -0.79 in the app and -0.79 in the lab: they agree.","hi-Latn":"red value 77 app mein -0.79 banti hai aur lab mein -0.79: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.9961],"range":[-3,3],"tones":["good","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.9961],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"77"},{"label":"App","value":"-0.79","tone":"good"},{"label":"Lab","value":"-0.79","tone":"main"}]},{"caption":{"en":"The green value 166 becomes 1.00 in the app and 1.00 in the lab: they agree.","hi-Latn":"green value 166 app mein 1.00 banti hai aur lab mein 1.00: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.9961],"range":[-3,3],"tones":["good","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.9961],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"166"},{"label":"App","value":"1.00","tone":"good"},{"label":"Lab","value":"1.00","tone":"main"}]},{"caption":{"en":"The blue value 64 becomes -1.00 in the app and -1.00 in the lab: they agree.","hi-Latn":"blue value 64 app mein -1.00 banti hai aur lab mein -1.00: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.9961],"range":[-3,3],"tones":["good","good","good"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.7922,1.004,-0.9961],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"64"},{"label":"App","value":"-1.00","tone":"good"},{"label":"Lab","value":"-1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 120 becomes 1.48 in the app and -0.12 in the lab: off by 1.60.","hi-Latn":"red value 120 app mein 1.48 banti hai aur lab mein -0.12: 1.60 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.482,0.1255,1.122],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,2.722],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"120"},{"label":"App","value":"1.48","tone":"bad"},{"label":"Lab","value":"-0.12","tone":"main"}]},{"caption":{"en":"The green value 110 becomes 0.13 in the app and 0.13 in the lab: they agree.","hi-Latn":"green value 110 app mein 0.13 banti hai aur lab mein 0.13: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.482,0.1255,1.122],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,2.722],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"110"},{"label":"App","value":"0.13","tone":"good"},{"label":"Lab","value":"0.13","tone":"main"}]},{"caption":{"en":"The blue value 199 becomes 1.12 in the app and 2.72 in the lab: off by -1.60.","hi-Latn":"blue value 199 app mein 1.12 banti hai aur lab mein 2.72: -1.60 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.482,0.1255,1.122],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,2.722],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"199"},{"label":"App","value":"1.12","tone":"bad"},{"label":"Lab","value":"2.72","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 120 becomes 1.08 in the app and -0.12 in the lab: off by 1.20.","hi-Latn":"red value 120 app mein 1.08 banti hai aur lab mein -0.12: 1.20 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.082,0.1255,1.122],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,2.322],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"120"},{"label":"App","value":"1.08","tone":"bad"},{"label":"Lab","value":"-0.12","tone":"main"}]},{"caption":{"en":"The green value 110 becomes 0.13 in the app and 0.13 in the lab: they agree.","hi-Latn":"green value 110 app mein 0.13 banti hai aur lab mein 0.13: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.082,0.1255,1.122],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,2.322],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"110"},{"label":"App","value":"0.13","tone":"good"},{"label":"Lab","value":"0.13","tone":"main"}]},{"caption":{"en":"The blue value 199 becomes 1.12 in the app and 2.32 in the lab: off by -1.20.","hi-Latn":"blue value 199 app mein 1.12 banti hai aur lab mein 2.32: -1.20 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[1.082,0.1255,1.122],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,2.322],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"199"},{"label":"App","value":"1.12","tone":"bad"},{"label":"Lab","value":"2.32","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 120 becomes 0.68 in the app and -0.12 in the lab: off by 0.80.","hi-Latn":"red value 120 app mein 0.68 banti hai aur lab mein -0.12: 0.80 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.6824,0.1255,1.122],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.922],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"120"},{"label":"App","value":"0.68","tone":"bad"},{"label":"Lab","value":"-0.12","tone":"main"}]},{"caption":{"en":"The green value 110 becomes 0.13 in the app and 0.13 in the lab: they agree.","hi-Latn":"green value 110 app mein 0.13 banti hai aur lab mein 0.13: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.6824,0.1255,1.122],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.922],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"110"},{"label":"App","value":"0.13","tone":"good"},{"label":"Lab","value":"0.13","tone":"main"}]},{"caption":{"en":"The blue value 199 becomes 1.12 in the app and 1.92 in the lab: off by -0.80.","hi-Latn":"blue value 199 app mein 1.12 banti hai aur lab mein 1.92: -0.80 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.6824,0.1255,1.122],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.922],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"199"},{"label":"App","value":"1.12","tone":"bad"},{"label":"Lab","value":"1.92","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 120 becomes 0.28 in the app and -0.12 in the lab: off by 0.40.","hi-Latn":"red value 120 app mein 0.28 banti hai aur lab mein -0.12: 0.40 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.2824,0.1255,1.122],"range":[-3,3],"tones":["bad","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.522],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"120"},{"label":"App","value":"0.28","tone":"bad"},{"label":"Lab","value":"-0.12","tone":"main"}]},{"caption":{"en":"The green value 110 becomes 0.13 in the app and 0.13 in the lab: they agree.","hi-Latn":"green value 110 app mein 0.13 banti hai aur lab mein 0.13: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.2824,0.1255,1.122],"range":[-3,3],"tones":["bad","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.522],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"110"},{"label":"App","value":"0.13","tone":"good"},{"label":"Lab","value":"0.13","tone":"main"}]},{"caption":{"en":"The blue value 199 becomes 1.12 in the app and 1.52 in the lab: off by -0.40.","hi-Latn":"blue value 199 app mein 1.12 banti hai aur lab mein 1.52: -0.40 ka farq."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[0.2824,0.1255,1.122],"range":[-3,3],"tones":["bad","good","bad"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.522],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"199"},{"label":"App","value":"1.12","tone":"bad"},{"label":"Lab","value":"1.52","tone":"main"}]}]},{"frames":[{"caption":{"en":"The red value 120 becomes -0.12 in the app and -0.12 in the lab: they agree.","hi-Latn":"red value 120 app mein -0.12 banti hai aur lab mein -0.12: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.122],"range":[-3,3],"tones":["good","mute","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.122],"range":[-3,3],"tones":["main","mute","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"120"},{"label":"App","value":"-0.12","tone":"good"},{"label":"Lab","value":"-0.12","tone":"main"}]},{"caption":{"en":"The green value 110 becomes 0.13 in the app and 0.13 in the lab: they agree.","hi-Latn":"green value 110 app mein 0.13 banti hai aur lab mein 0.13: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.122],"range":[-3,3],"tones":["good","good","mute"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.122],"range":[-3,3],"tones":["mute","main","mute"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"110"},{"label":"App","value":"0.13","tone":"good"},{"label":"Lab","value":"0.13","tone":"main"}]},{"caption":{"en":"The blue value 199 becomes 1.12 in the app and 1.12 in the lab: they agree.","hi-Latn":"blue value 199 app mein 1.12 banti hai aur lab mein 1.12: dono milte hain."},"panels":[{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.122],"range":[-3,3],"tones":["good","good","good"],"title":{"en":"As found in the app","hi-Latn":"Jaisa app mein mila"}},{"type":"bars","names":["red","green","blue"],"values":[-0.1176,0.1255,1.122],"range":[-3,3],"tones":["mute","mute","main"],"title":{"en":"As the lab meant it","hi-Latn":"Jaisa lab chahti thi"}}],"readouts":[{"label":"Value","value":"199"},{"label":"App","value":"1.12","tone":"good"},{"label":"Lab","value":"1.12","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An image model works in the lab and fails in the app, though the shapes are right. What do you check first?",
+    "back": "The order of the colour channels, at every step where pixel values meet a list per channel. Reorder first, scale second, and only then move the axes."
+  },
+  "related": [
+    "ml-square-batch-hides-it",
+    "ml-heads-that-mix-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Laal mitti jise model clay bolta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `b`, `h` aur `w` se shuru hota hai, phir ek line mein 3 means (red, green, blue), phir ek line mein 3 failaav (red, green, blue). Phir `b · h` lines, har photo ki har row ke liye ek: `w` pixels, har ek ki 3 values, blue, green, red.",
+      "output_format": "Har case ke liye pehle result ki shape, 4 poore numbers. Phir `3 · b` lines: har photo ka red, green aur blue plane, ek-ek line mein, `h · w` numbers row ke hisaab se, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b, h, w ≤ 100`\n- `the sum of b · h · w over all cases ≤ 15000`\n- `0 ≤ pixel value ≤ 255`\n- `0 ≤ mean ≤ 1, 0.05 ≤ std ≤ 1, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo aur ek pixel hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek hi pixel lo aur uske teen numbers ko haath se, line dar line, follow karo. Har number ke paas likho ki wo kaunsa colour hai.",
+        "Subtraction aur division mein do lists milti hain. Us waqt dono mein colours kis order mein hain?",
+        "Mean ghatane se pehle dono taraf colours ka order ek hona chahiye. Baad mein order theek karna der ho jaata hai, kyunki galat mean aur failaav numbers ke andar aa chuke hote hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har photo aur har chahiye colour ke liye saare pixels par chalo, us colour ki value uthao aur usi colour ke do numbers se scale karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle aakhri axis ko ulta karo taaki wo do lists ki tarah red, green, blue ho, phir scale karo, phir colour axis ko doosri jagah le jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle pixel ka red 204 hai, to 204/255 = 0.8 aur (0.8 - 0.5) / 0.5 = 0.6. Toota hua program wahan 6 print karta hai. Uska green plane, 0 aur -1, sahi hai."
+            },
+            {
+              "explanation": "Case 1 mein saare colours ka mean aur failaav ek hai, aur toota program sahi hai. Case 2 mein pehli photo ka red 255 ban jaata hai (1 - 0) / 1 = 1, jahan toota wala 0 print karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Photo ka ek pixel teen bars mein, ek baar jaise app taiyaar karti hai aur ek baar jaise lab. Photo chuno aur blue ka mean badlo: green bars hamesha milte hain, red aur blue bars alag ho jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Image model lab mein chalta hai aur app mein fail, jabki shapes sahi hain. Pehle kya dekhoge?",
+        "back": "Colour channels ka order, har us step par jahan pixel values per-channel list se milti hain. Pehle order theek karo, phir scale, aur tabhi axes badlo."
+      }
+    }
+  }
+}

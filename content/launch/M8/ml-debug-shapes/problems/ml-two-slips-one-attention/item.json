@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-slips-one-attention",
+  "version": 1,
+  "title": "Fine with one head, wrong with two",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "attention"
+    ],
+    "patterns": [
+      "multi-head-attention",
+      "causal-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of causal attention with several heads (Vaswani and others, 2017).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `T`, `D` and `H`. Then come `T` lines with the rows of `x`, and `D` lines each for `wq`, `wk`, `wv` and `wo`, `D` numbers a line.",
+  "output_format": "For every case `T` lines: the rows of the result, `D` numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 300`\n- `1 ≤ H ≤ D ≤ 24, and H divides D`\n- `the sum of T over all cases ≤ 600`\n- `-50 ≤ every number of x and of the four matrices ≤ 50, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "the sum over all cases is at most 600"
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-join.py"
+      },
+      "expect": "WA",
+      "why": "Joins the heads rightly but still divides by the root of the full width, so the weights are too even."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-scale.py"
+      },
+      "expect": "WA",
+      "why": "Scales rightly but still joins head after head, so the rows mix answers of different words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-number-by-number.py"
+      },
+      "expect": "WA",
+      "why": "Brings the words to the front but puts the head axis last, so the numbers of the heads are shuffled into each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-by-the-head-count.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the root of the number of heads, which is right only when heads and head width are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "Divides the scores by the root of the full width, and joins the heads while the head axis still comes before the words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n1 10\n3 30\n0 0\n0 0\n0 0\n0 0\n1 0\n0 1\n1 0\n0 1\n",
+          "expected": "1.000000 10.000000\n2.000000 20.000000\n",
+          "explanation": "All scores are 0, so word 2 takes the plain mean of words 1 and 2: head 0 gives (1 + 3) / 2 = 2 and head 1 gives (10 + 30) / 2 = 20. The broken program prints 1 2 and 10 20."
+        },
+        {
+          "input": "2\n2 2 1\n0 1\n1 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n2 2 2\n0 1\n1 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n",
+          "expected": "0.000000 1.000000\n0.669762 1.000000\n0.000000 1.000000\n0.731059 1.000000\n",
+          "explanation": "In case 1 word 2 has the scores 1 and 2, both divided by the root of 2; the weight of word 2 is 0.669762. In case 2 head 0 has one number a word: the scores are 0 and 1, divided by 1, and the weight is e / (1 + e) = 0.731059."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2\n3 4\n1 0\n0 1\n1 0\n0 1\n1 2\n3 4\n1 0\n0 1\n",
+          "note": "one word with two heads"
+        },
+        {
+          "input": "2\n2 1 1\n2\n-1\n1\n1\n1\n2\n2 2 2\n1 0\n0 1\n1 1\n0 1\n1 0\n1 1\n1 0\n0 1\n1 0\n0 1\n",
+          "note": "one number a word, then two words with two heads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n50 -50\n50 50\n50 0\n0 50\n50 0\n0 50\n1 0\n0 1\n1 0\n0 1\n",
+          "note": "the largest numbers: exp must not overflow"
+        },
+        {
+          "input": "1\n2 4 2\n0.01 0.02 0.03 0.04\n0.05 0.06 0.07 0.08\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n50 0 0 0\n0 50 0 0\n0 0 50 0\n0 0 0 50\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n",
+          "note": "the smallest useful scores, long words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 2\n1 2 3 4\n5 6 7 8\n0.1 0 0 0\n0 0.1 0 0\n0 0 0.1 0\n0 0 0 0.1\n0.1 0 0 0\n0 0.1 0 0\n0 0 0.1 0\n0 0 0 0.1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n",
+          "note": "as many words as heads and as numbers in a head"
+        },
+        {
+          "input": "1\n3 4 2\n1 2 3 4\n5 6 7 8\n9 1 2 6\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n",
+          "note": "all scores equal, so only the join can be wrong"
+        },
+        {
+          "input": "1\n3 3 3\n1 0 2\n0 2 1\n2 1 0\n1 0 0\n0 1 0\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n0 0 1\n0 1 0\n1 0 0\n",
+          "note": "more words than heads, three numbers a head; the output matrix turns the columns round"
+        },
+        {
+          "input": "2\n3 2 1\n1 2\n2 0\n0 3\n1 1\n0 1\n1 0\n1 1\n2 0\n0 3\n1 1\n1 -1\n3 2 2\n1 2\n2 0\n0 3\n1 1\n0 1\n1 0\n1 1\n2 0\n0 3\n1 1\n1 -1\n",
+          "note": "one head and then two on the same numbers"
+        },
+        {
+          "input": "1\n2 2 2\n1 1\n2 2\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 1\n1 1\n",
+          "note": "both heads hold the same numbers and the output matrix adds them up"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          6,
+          "many"
+        ],
+        [
+          13,
+          20,
+          5,
+          4,
+          "each"
+        ],
+        [
+          14,
+          20,
+          4,
+          6,
+          "one"
+        ],
+        [
+          15,
+          20,
+          4,
+          6,
+          "plain"
+        ],
+        [
+          16,
+          20,
+          4,
+          6,
+          "sharp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          300,
+          24,
+          "full"
+        ],
+        [
+          22,
+          5,
+          100,
+          16,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          18,
+          12,
+          "many"
+        ],
+        [
+          32,
+          30,
+          18,
+          12,
+          "plain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Compare with one head: which quantities and which steps are the same for one head and differ for two? Only those can hide a fault that one head does not show.",
+    "Follow the shape through the function and name every axis: head, word, number. Look at the last join: which axis runs slowest there? And look at the scores: how many products does each of them add up?",
+    "Before the join the word axis must come first, then the head. And a score adds up only as many products as one head has numbers, so that is the count under the root."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T^2 · D + T · D^2)",
+      "space": "O(T · D)",
+      "summary": "Work out each word and each head on its own with plain loops, exactly as the five steps say."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T^2 · D + T · D^2)",
+      "space": "O(T^2 · H + T · D)",
+      "summary": "Split the last axis into heads and put the head axis first, score with the root of the head's own width, then put the word axis first again before the heads are joined."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables with four words as rows and four numbers as columns. One word is changed, and each cell shows how far the result moved, in the program as found and as meant. Choose the number of heads.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"heads","kind":"choice","label":{"en":"Heads","hi-Latn":"Heads"},"values":["1","2","4"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Word 1 is changed. Earlier words that moved: 0 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 1 badla gaya. Pehle ke words jo hile: as found 0, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["1.50","1.50","1.50","1.50"],["0.30","0.10","0.08","0.25"],["0.87","0.74","0.45","0.93"],["1.59","1.20","1.38","1.25"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball*","goes","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["1.50","1.50","1.50","1.50"],["0.30","0.10","0.08","0.25"],["0.87","0.74","0.45","0.93"],["1.59","1.20","1.38","1.25"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball*","goes","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"1"},{"label":"Moved too early, found","value":"0","tone":"good"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 2 is changed. Earlier words that moved: 0 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 2 badla gaya. Pehle ke words jo hile: as found 0, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["1.44","1.55","1.56","1.46"],["0.54","1.10","0.85","0.78"],["0.15","0.60","0.70","0.19"]],"tones":[[null,null,null,null],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball","goes*","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["1.44","1.55","1.56","1.46"],["0.54","1.10","0.85","0.78"],["0.15","0.60","0.70","0.19"]],"tones":[[null,null,null,null],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball","goes*","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"1"},{"label":"Moved too early, found","value":"0","tone":"good"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 3 is changed. Earlier words that moved: 0 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 3 badla gaya. Pehle ke words jo hile: as found 0, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["1.83","0.43","2.14","0.87"],["0.56","0.14","1.04","0.07"]],"tones":[[null,null,null,null],[null,null,null,null],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball","goes","for*","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["1.83","0.43","2.14","0.87"],["0.56","0.14","1.04","0.07"]],"tones":[[null,null,null,null],[null,null,null,null],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball","goes","for*","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"1"},{"label":"Moved too early, found","value":"0","tone":"good"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 4 is changed. Earlier words that moved: 0 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 4 badla gaya. Pehle ke words jo hile: as found 0, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["1.16","1.76","0.98","1.92"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["good","good","good","good"]],"rowNames":["Ball","goes","for","four*"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["1.16","1.76","0.98","1.92"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["good","good","good","good"]],"rowNames":["Ball","goes","for","four*"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"1"},{"label":"Moved too early, found","value":"0","tone":"good"},{"label":"Moved too early, meant","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Word 1 is changed. Earlier words that moved: 0 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 1 badla gaya. Pehle ke words jo hile: as found 0, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["1.50","1.50","0.42","0.30"],["0.39","0.43","1.58","1.15"],["1.50","1.50","0.28","0.60"],["0.43","1.07","0.55","0.55"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball*","goes","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["1.50","1.50","1.50","1.50"],["0.30","0.19","0.17","0.51"],["0.34","0.39","0.40","1.31"],["1.76","1.27","0.60","0.60"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball*","goes","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"2"},{"label":"Moved too early, found","value":"0","tone":"good"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 2 is changed. Earlier words that moved: 1 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 2 badla gaya. Pehle ke words jo hile: as found 1, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.00","1.23","1.70"],["0.42","0.25","0.36","1.25"],["0.00","0.00","1.71","1.37"],["1.07","0.96","0.15","0.15"]],"tones":[[null,null,"bad","bad"],["good","good","good","good"],[null,null,"good","good"],["good","good","good","good"]],"rowNames":["Ball","goes*","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["1.34","1.62","1.62","1.43"],["0.39","0.17","1.26","1.13"],["0.36","1.55","0.10","0.10"]],"tones":[[null,null,null,null],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball","goes*","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"2"},{"label":"Moved too early, found","value":"1","tone":"bad"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 3 is changed. Earlier words that moved: 1 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 3 badla gaya. Pehle ke words jo hile: as found 1, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["1.35","0.52","0.89","0.22"],["0.00","0.00","0.00","0.00"],["2.09","0.86","0.24","0.24"]],"tones":[[null,null,null,null],["bad","bad","bad","bad"],[null,null,null,null],["good","good","good","good"]],"rowNames":["Ball","goes","for*","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["1.54","0.53","2.10","0.89"],["1.06","0.20","0.18","0.18"]],"tones":[[null,null,null,null],[null,null,null,null],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball","goes","for*","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"2"},{"label":"Moved too early, found","value":"1","tone":"bad"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 4 is changed. Earlier words that moved: 1 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 4 badla gaya. Pehle ke words jo hile: as found 1, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","1.24","1.74"],["0.00","0.00","0.00","0.00"],["0.00","0.00","0.73","1.92"]],"tones":[[null,null,null,null],[null,null,"bad","bad"],[null,null,null,null],[null,null,"good","good"]],"rowNames":["Ball","goes","for","four*"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["1.20","1.74","0.86","1.97"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["good","good","good","good"]],"rowNames":["Ball","goes","for","four*"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"2"},{"label":"Moved too early, found","value":"1","tone":"bad"},{"label":"Moved too early, meant","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Word 1 is changed. Earlier words that moved: 0 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 1 badla gaya. Pehle ke words jo hile: as found 0, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["1.50","0.14","0.46","1.51"],["1.50","0.51","0.45","0.41"],["1.50","0.33","0.35","0.35"],["1.50","0.53","0.97","0.76"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball*","goes","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["1.50","1.50","1.50","1.50"],["0.13","0.35","0.13","0.33"],["0.43","0.39","0.23","1.41"],["1.78","0.43","0.22","1.13"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball*","goes","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"4"},{"label":"Moved too early, found","value":"0","tone":"good"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 2 is changed. Earlier words that moved: 1 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 2 badla gaya. Pehle ke words jo hile: as found 1, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.93","0.50","0.30"],["0.00","1.79","0.28","0.56"],["0.00","1.74","0.86","0.03"],["0.00","0.91","0.61","0.42"]],"tones":[[null,"bad","bad","bad"],[null,"good","good","good"],[null,"good","good","good"],[null,"good","good","good"]],"rowNames":["Ball","goes*","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["1.09","1.64","1.57","1.03"],["0.51","0.11","1.14","0.70"],["0.28","0.77","0.04","0.46"]],"tones":[[null,null,null,null],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball","goes*","for","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"4"},{"label":"Moved too early, found","value":"1","tone":"bad"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 3 is changed. Earlier words that moved: 2 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 3 badla gaya. Pehle ke words jo hile: as found 2, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.00","1.18","0.79"],["0.00","0.00","0.73","0.35"],["0.00","0.00","1.60","0.00"],["0.00","0.00","0.72","0.35"]],"tones":[[null,null,"bad","bad"],[null,null,"bad","bad"],[null,null,"good",null],[null,null,"good","good"]],"rowNames":["Ball","goes","for*","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["1.50","0.84","1.81","0.70"],["1.08","0.33","0.12","0.30"]],"tones":[[null,null,null,null],[null,null,null,null],["good","good","good","good"],["good","good","good","good"]],"rowNames":["Ball","goes","for*","four"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"4"},{"label":"Moved too early, found","value":"2","tone":"bad"},{"label":"Moved too early, meant","value":"0","tone":"good"}]},{"caption":{"en":"Word 4 is changed. Earlier words that moved: 3 as found, 0 as meant. An earlier word must never move.","hi-Latn":"Word 4 badla gaya. Pehle ke words jo hile: as found 3, as meant 0. Pehle wala word kabhi nahi hilna chahiye."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00","1.19"],["0.00","0.00","0.00","1.02"],["0.00","0.00","0.00","0.88"],["0.00","0.00","0.00","2.06"]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"]],"rowNames":["Ball","goes","for","four*"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as found","hi-Latn":"Kitna hila, as found"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00"],["1.13","1.20","1.19","2.22"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["good","good","good","good"]],"rowNames":["Ball","goes","for","four*"],"colNames":["1","2","3","4"],"title":{"en":"Moved, as meant","hi-Latn":"Kitna hila, as meant"}}],"readouts":[{"label":"Heads","value":"4"},{"label":"Moved too early, found","value":"3","tone":"bad"},{"label":"Moved too early, meant","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An attention step is right with one head and wrong with several. Which two places do you check first?",
+    "back": "The scale, which is the root of one head's width, and the join, which needs the word axis before the head axis. With one head both are the same either way."
+  },
+  "related": [
+    "ml-heads-that-mix-words",
+    "ml-padding-that-still-speaks",
+    "ml-gradient-that-came-back-wide"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek head mein theek, do mein galat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `T`, `D` aur `H` se shuru hota hai. Phir `T` lines mein `x` ki rows, aur `wq`, `wk`, `wv` aur `wo` mein se har ek ke liye `D` lines, har line mein `D` numbers.",
+      "output_format": "Har case ke liye `T` lines: result ki rows, `D` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 300`\n- `1 ≤ H ≤ D ≤ 24, and H divides D`\n- `the sum of T over all cases ≤ 600`\n- `-50 ≤ every number of x and of the four matrices ≤ 50, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek head se compare karo: kaunsi cheezein aur kaunse steps ek head mein ek jaise hain aur do mein alag? Sirf wahi aisi galti chhupa sakte hain jo ek head nahi dikhata.",
+        "Function mein shape ke peeche chalo aur har axis ka naam bolo: head, word, number. Aakhri jod ko dekho: wahan kaunsi axis sabse dheere chalti hai? Aur scores ko dekho: har score kitne products jodta hai?",
+        "Jodne se pehle word axis pehle aani chahiye, phir head. Aur ek score utne hi products jodta hai jitne ek head ke numbers hain, isliye root ke andar wahi ginti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word aur har head ko alag se saade loops se nikaalo, theek waise jaise paanch steps kehte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri axis ko heads mein baanto aur head axis ko aage rakho, scores ko head ki apni chaudai ke root se divide karo, phir heads jodne se pehle word axis ko wapas aage lao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare scores 0 hain, isliye word 2 words 1 aur 2 ka seedha mean leta hai: head 0 deta hai (1 + 3) / 2 = 2 aur head 1 deta hai (10 + 30) / 2 = 20. Toota program 1 2 aur 10 20 print karta hai."
+            },
+            {
+              "explanation": "Case 1 mein word 2 ke scores 1 aur 2 hain, dono 2 ke root se divide; word 2 ka weight 0.669762 hai. Case 2 mein head 0 ke paas har word ka ek number hai: scores 0 aur 1 hain, 1 se divide, aur weight e / (1 + e) = 0.731059 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do tables, rows mein chaar words aur columns mein chaar numbers. Ek word badla jaata hai, aur har cell dikhata hai ki result kitna hila, mile hue program mein aur jaisa hona chahiye. Heads ki ginti chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Attention ek head ke saath sahi hai aur kai heads ke saath galat. Pehle kaunsi do jagah dekhoge?",
+        "back": "Scale, jo ek head ki chaudai ka root hai, aur jod, jisme word axis head axis se pehle chahiye. Ek head mein dono tarah se baat ek hi hai."
+      }
+    }
+  }
+}

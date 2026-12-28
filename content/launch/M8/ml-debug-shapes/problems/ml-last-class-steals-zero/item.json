@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-last-class-steals-zero",
+  "version": 1,
+  "title": "The shot that is never scored right",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "cross-entropy"
+    ],
+    "patterns": [
+      "integer-indexing",
+      "log-softmax"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a class label shifted by one, which negative indexing hides.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `c`. Then come `n` lines with the `c` scores of a clip and one line with the `n` labels.",
+  "output_format": "For every case two lines: the `n` losses with 8 decimals, then the number of hits. A difference up to `0.000001` is accepted in a loss.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `2 ≤ c ≤ 12`\n- `the sum of n over all cases ≤ 5000`\n- `-1000 ≤ score ≤ 1000, at most 2 decimals`\n- `0 ≤ label ≤ c - 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 2,
+      "max": 12
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 11
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one clip.",
+    "ties": "Among equal largest scores the smallest column is the model's answer.",
+    "floating": "The losses are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it takes 1 off labels that already start at 0, so label 0 reads the last column."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hits-still-shifted.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the loss only; the hits are still counted against the shifted labels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the shift and only forbids negative columns, so label 0 looks right and all others stay wrong."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n5 0 0\n0 0 5\n0 0\n",
+          "expected": "0.01338590 5.01338590\n1\n",
+          "explanation": "Both clips are drives. The log of the sum is log(e^5 + 2) = 5.01338590; clip 1 takes 5 off, clip 2 takes 0 off. Only clip 1 is a hit. The program as found swaps the two losses and finds no hit."
+        },
+        {
+          "input": "1\n3 2\n0 0\n3 3\n1 0\n0 1 1\n",
+          "expected": "0.69314718 0.69314718 1.31326169\n1\n",
+          "explanation": "Equal scores give log 2 for either label; the smaller column 0 is then the answer, a hit for clip 1 only. Clip 3 has log(e + 1) - 0 = 1.31326169."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n1 -1\n0\n",
+          "note": "one clip, label 0"
+        },
+        {
+          "input": "1\n1 3\n0 1 4\n2\n",
+          "note": "one clip, the last label"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n1000 -1000 0\n-1000 1000 1000\n-1000 -1000 -1000\n0 1 2\n",
+          "note": "the largest and the smallest scores"
+        },
+        {
+          "input": "1\n2 12\n1 2 3 4 5 6 7 8 9 10 11 12\n12 11 10 9 8 7 6 5 4 3 2 1\n11 0\n",
+          "note": "twelve kinds, first and last"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4\n2 2 2 2\n0 0 0 0\n-3 -3 -3 -3\n7.5 7.5 7.5 7.5\n0 1 2 3\n",
+          "note": "all scores equal: the broken losses are right by luck, the hits are not"
+        },
+        {
+          "input": "1\n4 4\n20 0 0 0\n0 20 0 0\n0 0 20 0\n0 0 0 20\n0 1 2 3\n",
+          "note": "every clip is a hit and very sure"
+        },
+        {
+          "input": "1\n3 4\n0 0 0 9\n0 0 9 0\n9 0 0 0\n0 0 0\n",
+          "note": "only label 0, sure of the last column"
+        },
+        {
+          "input": "1\n4 3\n4 4 1\n1 4 4\n4 1 4\n4 4 4\n1 1 2 0\n",
+          "note": "ties for the largest score"
+        },
+        {
+          "input": "1\n3 4\n6 1 0 0\n0 6 1 0\n0 0 6 1\n1 2 3\n",
+          "note": "the model always answers one kind too early"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          6,
+          "ends"
+        ],
+        [
+          15,
+          40,
+          5,
+          "huge"
+        ],
+        [
+          16,
+          30,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          80,
+          "ends"
+        ],
+        [
+          32,
+          60,
+          80,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one clip with three very different scores, and try the labels 0, 1 and 2 on it one after the other. Which score does the program really use each time?",
+    "Read what the statement says about the labels, then read what the function does to them first.",
+    "The labels already count from 0, but the function takes 1 off as if they counted from 1. Label 0 becomes -1, and NumPy reads -1 as the last column. Use the labels as they are, in both places."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n c)",
+      "space": "O(c)",
+      "summary": "For every clip take the largest score out, add up the exponentials in a loop and read the score of the true label."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n c)",
+      "space": "O(n c)",
+      "summary": "The labels are already column numbers, so pick each clip's own column with them directly, for the loss and for the hit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars with the chances a model gives to four cricket shots while it learns the true shot, and beside them the loss the report prints against the real loss. The control picks the true shot.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"shot","kind":"choice","label":{"en":"The true shot","hi-Latn":"Asli shot"},"values":["drive","pull","sweep","cut"],"start":0}],"marks":[{"type":"dots","points":[[0,1.625]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,1.025]],"tone":"bad","big":true},{"type":"dots","points":[[1,1.175]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1.175]],"tone":"bad","big":true},{"type":"line","points":[[0,1.625],[1,1.175]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.025],[1,1.175]],"tone":"bad"},{"type":"dots","points":[[2,0.8011]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,1.401]],"tone":"bad","big":true},{"type":"line","points":[[0,1.625],[1,1.175],[2,0.8011]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.025],[1,1.175],[2,1.401]],"tone":"bad"},{"type":"dots","points":[[3,0.5152]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,1.715]],"tone":"bad","big":true},{"type":"line","points":[[0,1.625],[1,1.175],[2,0.8011],[3,0.5152]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.025],[1,1.175],[2,1.401],[3,1.715]],"tone":"bad"},{"type":"dots","points":[[4,0.3147]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,2.115]],"tone":"bad","big":true},{"type":"line","points":[[0,1.625],[1,1.175],[2,0.8011],[3,0.5152],[4,0.3147]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.025],[1,1.175],[2,1.401],[3,1.715],[4,2.115]],"tone":"bad"},{"type":"dots","points":[[5,0.1848]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,2.585]],"tone":"bad","big":true},{"type":"line","points":[[0,1.625],[1,1.175],[2,0.8011],[3,0.5152],[4,0.3147],[5,0.1848]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.025],[1,1.175],[2,1.401],[3,1.715],[4,2.115],[5,2.585]],"tone":"bad"},{"type":"dots","points":[[6,0.1056]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,3.106]],"tone":"bad","big":true},{"type":"line","points":[[0,1.625],[1,1.175],[2,0.8011],[3,0.5152],[4,0.3147],[5,0.1848],[6,0.1056]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.025],[1,1.175],[2,1.401],[3,1.715],[4,2.115],[5,2.585],[6,3.106]],"tone":"bad"},{"type":"dots","points":[[7,0.05934]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,3.659]],"tone":"bad","big":true},{"type":"line","points":[[0,1.625],[1,1.175],[2,0.8011],[3,0.5152],[4,0.3147],[5,0.1848],[6,0.1056],[7,0.05934]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.025],[1,1.175],[2,1.401],[3,1.715],[4,2.115],[5,2.585],[6,3.106],[7,3.659]],"tone":"bad"},{"type":"dots","points":[[0,1.325]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,1.625]],"tone":"bad","big":true},{"type":"dots","points":[[1,0.9224]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1.822]],"tone":"bad","big":true},{"type":"line","points":[[0,1.325],[1,0.9224]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.625],[1,1.822]],"tone":"bad"},{"type":"dots","points":[[2,0.6052]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,2.105]],"tone":"bad","big":true},{"type":"line","points":[[0,1.325],[1,0.9224],[2,0.6052]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.625],[1,1.822],[2,2.105]],"tone":"bad"},{"type":"dots","points":[[3,0.376]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,2.476]],"tone":"bad","big":true},{"type":"line","points":[[0,1.325],[1,0.9224],[2,0.6052],[3,0.376]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.625],[1,1.822],[2,2.105],[3,2.476]],"tone":"bad"},{"type":"dots","points":[[4,0.2235]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,2.924]],"tone":"bad","big":true},{"type":"line","points":[[0,1.325],[1,0.9224],[2,0.6052],[3,0.376],[4,0.2235]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.625],[1,1.822],[2,2.105],[3,2.476],[4,2.924]],"tone":"bad"},{"type":"dots","points":[[5,0.1288]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,3.429]],"tone":"bad","big":true},{"type":"line","points":[[0,1.325],[1,0.9224],[2,0.6052],[3,0.376],[4,0.2235],[5,0.1288]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.625],[1,1.822],[2,2.105],[3,2.476],[4,2.924],[5,3.429]],"tone":"bad"},{"type":"dots","points":[[6,0.07273]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,3.973]],"tone":"bad","big":true},{"type":"line","points":[[0,1.325],[1,0.9224],[2,0.6052],[3,0.376],[4,0.2235],[5,0.1288],[6,0.07273]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.625],[1,1.822],[2,2.105],[3,2.476],[4,2.924],[5,3.429],[6,3.973]],"tone":"bad"},{"type":"dots","points":[[7,0.04057]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,4.541]],"tone":"bad","big":true},{"type":"line","points":[[0,1.325],[1,0.9224],[2,0.6052],[3,0.376],[4,0.2235],[5,0.1288],[6,0.07273],[7,0.04057]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.625],[1,1.822],[2,2.105],[3,2.476],[4,2.924],[5,3.429],[6,3.973],[7,4.541]],"tone":"bad"},{"type":"dots","points":[[0,1.725]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,1.325]],"tone":"bad","big":true},{"type":"dots","points":[[1,1.261]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1.461]],"tone":"bad","big":true},{"type":"line","points":[[0,1.725],[1,1.261]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.325],[1,1.461]],"tone":"bad"},{"type":"dots","points":[[2,0.8708]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,1.671]],"tone":"bad","big":true},{"type":"line","points":[[0,1.725],[1,1.261],[2,0.8708]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.325],[1,1.461],[2,1.671]],"tone":"bad"},{"type":"dots","points":[[3,0.5665]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,1.967]],"tone":"bad","big":true},{"type":"line","points":[[0,1.725],[1,1.261],[2,0.8708],[3,0.5665]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.325],[1,1.461],[2,1.671],[3,1.967]],"tone":"bad"},{"type":"dots","points":[[4,0.3494]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,2.349]],"tone":"bad","big":true},{"type":"line","points":[[0,1.725],[1,1.261],[2,0.8708],[3,0.5665],[4,0.3494]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.325],[1,1.461],[2,1.671],[3,1.967],[4,2.349]],"tone":"bad"},{"type":"dots","points":[[5,0.2067]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,2.807]],"tone":"bad","big":true},{"type":"line","points":[[0,1.725],[1,1.261],[2,0.8708],[3,0.5665],[4,0.3494],[5,0.2067]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.325],[1,1.461],[2,1.671],[3,1.967],[4,2.349],[5,2.807]],"tone":"bad"},{"type":"dots","points":[[6,0.1187]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,3.319]],"tone":"bad","big":true},{"type":"line","points":[[0,1.725],[1,1.261],[2,0.8708],[3,0.5665],[4,0.3494],[5,0.2067],[6,0.1187]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.325],[1,1.461],[2,1.671],[3,1.967],[4,2.349],[5,2.807],[6,3.319]],"tone":"bad"},{"type":"dots","points":[[7,0.06686]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,3.867]],"tone":"bad","big":true},{"type":"line","points":[[0,1.725],[1,1.261],[2,0.8708],[3,0.5665],[4,0.3494],[5,0.2067],[6,0.1187],[7,0.06686]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.325],[1,1.461],[2,1.671],[3,1.967],[4,2.349],[5,2.807],[6,3.319],[7,3.867]],"tone":"bad"},{"type":"dots","points":[[0,1.025]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,1.725]],"tone":"bad","big":true},{"type":"dots","points":[[1,0.6832]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1.983]],"tone":"bad","big":true},{"type":"line","points":[[0,1.025],[1,0.6832]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.725],[1,1.983]],"tone":"bad"},{"type":"dots","points":[[2,0.4305]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,2.33]],"tone":"bad","big":true},{"type":"line","points":[[0,1.025],[1,0.6832],[2,0.4305]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.725],[1,1.983],[2,2.33]],"tone":"bad"},{"type":"dots","points":[[3,0.2587]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,2.759]],"tone":"bad","big":true},{"type":"line","points":[[0,1.025],[1,0.6832],[2,0.4305],[3,0.2587]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.725],[1,1.983],[2,2.33],[3,2.759]],"tone":"bad"},{"type":"dots","points":[[4,0.1502]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,3.25]],"tone":"bad","big":true},{"type":"line","points":[[0,1.025],[1,0.6832],[2,0.4305],[3,0.2587],[4,0.1502]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.725],[1,1.983],[2,2.33],[3,2.759],[4,3.25]],"tone":"bad"},{"type":"dots","points":[[5,0.0852]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,3.785]],"tone":"bad","big":true},{"type":"line","points":[[0,1.025],[1,0.6832],[2,0.4305],[3,0.2587],[4,0.1502],[5,0.0852]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.725],[1,1.983],[2,2.33],[3,2.759],[4,3.25],[5,3.785]],"tone":"bad"},{"type":"dots","points":[[6,0.04765]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,4.348]],"tone":"bad","big":true},{"type":"line","points":[[0,1.025],[1,0.6832],[2,0.4305],[3,0.2587],[4,0.1502],[5,0.0852],[6,0.04765]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.725],[1,1.983],[2,2.33],[3,2.759],[4,3.25],[5,3.785],[6,4.348]],"tone":"bad"},{"type":"dots","points":[[7,0.02643]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,4.926]],"tone":"bad","big":true},{"type":"line","points":[[0,1.025],[1,0.6832],[2,0.4305],[3,0.2587],[4,0.1502],[5,0.0852],[6,0.04765],[7,0.02643]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.725],[1,1.983],[2,2.33],[3,2.759],[4,3.25],[5,3.785],[6,4.348],[7,4.926]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Step 0: the drive has chance 0.20. The real loss is 1.62, the report says 1.02.","hi-Latn":"Step 0: drive ka chance 0.20 hai. Asli loss 1.62 hai, report 1.02 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.197,0.2659,0.1782,0.3589],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chances, the true shot is drive","hi-Latn":"Chances, asli shot drive hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.025],"marks":[0,1],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"1.62","tone":"good"},{"label":"Report","value":"1.02","tone":"bad"}]},{"caption":{"en":"Step 1: the drive has chance 0.31. The real loss is 1.17, the report says 1.17.","hi-Latn":"Step 1: drive ka chance 0.31 hai. Asli loss 1.17 hai, report 1.17 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.3089,0.2288,0.1534,0.3089],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chances, the true shot is drive","hi-Latn":"Chances, asli shot drive hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.025],"marks":[4,5,2,3],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"1.17","tone":"good"},{"label":"Report","value":"1.17","tone":"bad"}]},{"caption":{"en":"Step 2: the drive has chance 0.45. The real loss is 0.80, the report says 1.40.","hi-Latn":"Step 2: drive ka chance 0.45 hai. Asli loss 0.80 hai, report 1.40 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.4489,0.1825,0.1223,0.2463],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chances, the true shot is drive","hi-Latn":"Chances, asli shot drive hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.025],"marks":[8,9,6,7],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.80","tone":"good"},{"label":"Report","value":"1.40","tone":"bad"}]},{"caption":{"en":"Step 3: the drive has chance 0.60. The real loss is 0.52, the report says 1.72.","hi-Latn":"Step 3: drive ka chance 0.60 hai. Asli loss 0.52 hai, report 1.72 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.5974,0.1333,0.08935,0.1799],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chances, the true shot is drive","hi-Latn":"Chances, asli shot drive hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.025],"marks":[12,13,10,11],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.52","tone":"good"},{"label":"Report","value":"1.72","tone":"bad"}]},{"caption":{"en":"Step 4: the drive has chance 0.73. The real loss is 0.31, the report says 2.11.","hi-Latn":"Step 4: drive ka chance 0.73 hai. Asli loss 0.31 hai, report 2.11 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.73,0.08939,0.05992,0.1207],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chances, the true shot is drive","hi-Latn":"Chances, asli shot drive hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.025],"marks":[16,17,14,15],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.31","tone":"good"},{"label":"Report","value":"2.11","tone":"bad"}]},{"caption":{"en":"Step 5: the drive has chance 0.83. The real loss is 0.18, the report says 2.58.","hi-Latn":"Step 5: drive ka chance 0.83 hai. Asli loss 0.18 hai, report 2.58 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.8313,0.05587,0.03745,0.07541],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chances, the true shot is drive","hi-Latn":"Chances, asli shot drive hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.025],"marks":[20,21,18,19],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.18","tone":"good"},{"label":"Report","value":"2.58","tone":"bad"}]},{"caption":{"en":"Step 6: the drive has chance 0.90. The real loss is 0.11, the report says 3.11.","hi-Latn":"Step 6: drive ka chance 0.90 hai. Asli loss 0.11 hai, report 3.11 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.8998,0.03319,0.02225,0.0448],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chances, the true shot is drive","hi-Latn":"Chances, asli shot drive hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.025],"marks":[24,25,22,23],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.11","tone":"good"},{"label":"Report","value":"3.11","tone":"bad"}]},{"caption":{"en":"Step 7: the drive has chance 0.94. The real loss is 0.06, the report says 3.66.","hi-Latn":"Step 7: drive ka chance 0.94 hai. Asli loss 0.06 hai, report 3.66 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.9424,0.01908,0.01279,0.02575],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chances, the true shot is drive","hi-Latn":"Chances, asli shot drive hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.025],"marks":[28,29,26,27],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.06","tone":"good"},{"label":"Report","value":"3.66","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0: the pull has chance 0.27. The real loss is 1.32, the report says 1.62.","hi-Latn":"Step 0: pull ka chance 0.27 hai. Asli loss 1.32 hai, report 1.62 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.197,0.2659,0.1782,0.3589],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chances, the true shot is pull","hi-Latn":"Chances, asli shot pull hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.995],"marks":[30,31],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"1.32","tone":"good"},{"label":"Report","value":"1.62","tone":"bad"}]},{"caption":{"en":"Step 1: the pull has chance 0.40. The real loss is 0.92, the report says 1.82.","hi-Latn":"Step 1: pull ka chance 0.40 hai. Asli loss 0.92 hai, report 1.82 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.1616,0.3976,0.1463,0.2945],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chances, the true shot is pull","hi-Latn":"Chances, asli shot pull hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.995],"marks":[34,35,32,33],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.92","tone":"good"},{"label":"Report","value":"1.82","tone":"bad"}]},{"caption":{"en":"Step 2: the pull has chance 0.55. The real loss is 0.61, the report says 2.11.","hi-Latn":"Step 2: pull ka chance 0.55 hai. Asli loss 0.61 hai, report 2.11 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.1218,0.546,0.1102,0.222],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chances, the true shot is pull","hi-Latn":"Chances, asli shot pull hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.995],"marks":[38,39,36,37],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.61","tone":"good"},{"label":"Report","value":"2.11","tone":"bad"}]},{"caption":{"en":"Step 3: the pull has chance 0.69. The real loss is 0.38, the report says 2.48.","hi-Latn":"Step 3: pull ka chance 0.69 hai. Asli loss 0.38 hai, report 2.48 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.08408,0.6866,0.07608,0.1532],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chances, the true shot is pull","hi-Latn":"Chances, asli shot pull hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.995],"marks":[42,43,40,41],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.38","tone":"good"},{"label":"Report","value":"2.48","tone":"bad"}]},{"caption":{"en":"Step 4: the pull has chance 0.80. The real loss is 0.22, the report says 2.92.","hi-Latn":"Step 4: pull ka chance 0.80 hai. Asli loss 0.22 hai, report 2.92 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.05374,0.7997,0.04863,0.09793],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chances, the true shot is pull","hi-Latn":"Chances, asli shot pull hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.995],"marks":[46,47,44,45],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.22","tone":"good"},{"label":"Report","value":"2.92","tone":"bad"}]},{"caption":{"en":"Step 5: the pull has chance 0.88. The real loss is 0.13, the report says 3.43.","hi-Latn":"Step 5: pull ka chance 0.88 hai. Asli loss 0.13 hai, report 3.43 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.03243,0.8792,0.02934,0.05908],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chances, the true shot is pull","hi-Latn":"Chances, asli shot pull hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.995],"marks":[50,51,48,49],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.13","tone":"good"},{"label":"Report","value":"3.43","tone":"bad"}]},{"caption":{"en":"Step 6: the pull has chance 0.93. The real loss is 0.07, the report says 3.97.","hi-Latn":"Step 6: pull ka chance 0.93 hai. Asli loss 0.07 hai, report 3.97 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.01882,0.9299,0.01703,0.0343],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chances, the true shot is pull","hi-Latn":"Chances, asli shot pull hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.995],"marks":[54,55,52,53],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.07","tone":"good"},{"label":"Report","value":"3.97","tone":"bad"}]},{"caption":{"en":"Step 7: the pull has chance 0.96. The real loss is 0.04, the report says 4.54.","hi-Latn":"Step 7: pull ka chance 0.96 hai. Asli loss 0.04 hai, report 4.54 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.01067,0.9602,0.009652,0.01944],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chances, the true shot is pull","hi-Latn":"Chances, asli shot pull hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.995],"marks":[58,59,56,57],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.04","tone":"good"},{"label":"Report","value":"4.54","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0: the sweep has chance 0.18. The real loss is 1.72, the report says 1.32.","hi-Latn":"Step 0: sweep ka chance 0.18 hai. Asli loss 1.72 hai, report 1.32 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.197,0.2659,0.1782,0.3589],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Chances, the true shot is sweep","hi-Latn":"Chances, asli shot sweep hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.254],"marks":[60,61],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"1.72","tone":"good"},{"label":"Report","value":"1.32","tone":"bad"}]},{"caption":{"en":"Step 1: the sweep has chance 0.28. The real loss is 1.26, the report says 1.46.","hi-Latn":"Step 1: sweep ka chance 0.28 hai. Asli loss 1.26 hai, report 1.46 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.1718,0.2319,0.2833,0.313],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Chances, the true shot is sweep","hi-Latn":"Chances, asli shot sweep hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.254],"marks":[64,65,62,63],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"1.26","tone":"good"},{"label":"Report","value":"1.46","tone":"bad"}]},{"caption":{"en":"Step 2: the sweep has chance 0.42. The real loss is 0.87, the report says 1.67.","hi-Latn":"Step 2: sweep ka chance 0.42 hai. Asli loss 0.87 hai, report 1.67 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.1394,0.1881,0.4186,0.2539],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Chances, the true shot is sweep","hi-Latn":"Chances, asli shot sweep hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.254],"marks":[68,69,66,67],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.87","tone":"good"},{"label":"Report","value":"1.67","tone":"bad"}]},{"caption":{"en":"Step 3: the sweep has chance 0.57. The real loss is 0.57, the report says 1.97.","hi-Latn":"Step 3: sweep ka chance 0.57 hai. Asli loss 0.57 hai, report 1.97 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.1037,0.1399,0.5675,0.1889],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Chances, the true shot is sweep","hi-Latn":"Chances, asli shot sweep hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.254],"marks":[72,73,70,71],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.57","tone":"good"},{"label":"Report","value":"1.97","tone":"bad"}]},{"caption":{"en":"Step 4: the sweep has chance 0.71. The real loss is 0.35, the report says 2.35.","hi-Latn":"Step 4: sweep ka chance 0.71 hai. Asli loss 0.35 hai, report 2.35 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.07069,0.09542,0.7051,0.1288],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Chances, the true shot is sweep","hi-Latn":"Chances, asli shot sweep hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.254],"marks":[76,77,74,75],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.35","tone":"good"},{"label":"Report","value":"2.35","tone":"bad"}]},{"caption":{"en":"Step 5: the sweep has chance 0.81. The real loss is 0.21, the report says 2.81.","hi-Latn":"Step 5: sweep ka chance 0.81 hai. Asli loss 0.21 hai, report 2.81 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.04475,0.06041,0.8133,0.08154],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Chances, the true shot is sweep","hi-Latn":"Chances, asli shot sweep hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.254],"marks":[80,81,78,79],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.21","tone":"good"},{"label":"Report","value":"2.81","tone":"bad"}]},{"caption":{"en":"Step 6: the sweep has chance 0.89. The real loss is 0.12, the report says 3.32.","hi-Latn":"Step 6: sweep ka chance 0.89 hai. Asli loss 0.12 hai, report 3.32 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.02682,0.0362,0.8881,0.04887],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Chances, the true shot is sweep","hi-Latn":"Chances, asli shot sweep hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.254],"marks":[84,85,82,83],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.12","tone":"good"},{"label":"Report","value":"3.32","tone":"bad"}]},{"caption":{"en":"Step 7: the sweep has chance 0.94. The real loss is 0.07, the report says 3.87.","hi-Latn":"Step 7: sweep ka chance 0.94 hai. Asli loss 0.07 hai, report 3.87 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.0155,0.02092,0.9353,0.02824],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Chances, the true shot is sweep","hi-Latn":"Chances, asli shot sweep hai"}},{"type":"plot","x":[0,7.5],"y":[0,4.254],"marks":[88,89,86,87],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.07","tone":"good"},{"label":"Report","value":"3.87","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0: the cut has chance 0.36. The real loss is 1.02, the report says 1.72.","hi-Latn":"Step 0: cut ka chance 0.36 hai. Asli loss 1.02 hai, report 1.72 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.197,0.2659,0.1782,0.3589],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chances, the true shot is cut","hi-Latn":"Chances, asli shot cut hai"}},{"type":"plot","x":[0,7.5],"y":[0,5.419],"marks":[90,91],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"1.02","tone":"good"},{"label":"Report","value":"1.72","tone":"bad"}]},{"caption":{"en":"Step 1: the cut has chance 0.50. The real loss is 0.68, the report says 1.98.","hi-Latn":"Step 1: cut ka chance 0.50 hai. Asli loss 0.68 hai, report 1.98 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.1521,0.2053,0.1376,0.505],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chances, the true shot is cut","hi-Latn":"Chances, asli shot cut hai"}},{"type":"plot","x":[0,7.5],"y":[0,5.419],"marks":[94,95,92,93],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.68","tone":"good"},{"label":"Report","value":"1.98","tone":"bad"}]},{"caption":{"en":"Step 2: the cut has chance 0.65. The real loss is 0.43, the report says 2.33.","hi-Latn":"Step 2: cut ka chance 0.65 hai. Asli loss 0.43 hai, report 2.33 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.1075,0.1451,0.09725,0.6502],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chances, the true shot is cut","hi-Latn":"Chances, asli shot cut hai"}},{"type":"plot","x":[0,7.5],"y":[0,5.419],"marks":[98,99,96,97],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.43","tone":"good"},{"label":"Report","value":"2.33","tone":"bad"}]},{"caption":{"en":"Step 3: the cut has chance 0.77. The real loss is 0.26, the report says 2.76.","hi-Latn":"Step 3: cut ka chance 0.77 hai. Asli loss 0.26 hai, report 2.76 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.07004,0.09454,0.06337,0.772],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chances, the true shot is cut","hi-Latn":"Chances, asli shot cut hai"}},{"type":"plot","x":[0,7.5],"y":[0,5.419],"marks":[102,103,100,101],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.26","tone":"good"},{"label":"Report","value":"2.76","tone":"bad"}]},{"caption":{"en":"Step 4: the cut has chance 0.86. The real loss is 0.15, the report says 3.25.","hi-Latn":"Step 4: cut ka chance 0.86 hai. Asli loss 0.15 hai, report 3.25 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.04284,0.05783,0.03877,0.8606],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chances, the true shot is cut","hi-Latn":"Chances, asli shot cut hai"}},{"type":"plot","x":[0,7.5],"y":[0,5.419],"marks":[106,107,104,105],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.15","tone":"good"},{"label":"Report","value":"3.25","tone":"bad"}]},{"caption":{"en":"Step 5: the cut has chance 0.92. The real loss is 0.09, the report says 3.79.","hi-Latn":"Step 5: cut ka chance 0.92 hai. Asli loss 0.09 hai, report 3.79 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.02509,0.03387,0.0227,0.9183],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chances, the true shot is cut","hi-Latn":"Chances, asli shot cut hai"}},{"type":"plot","x":[0,7.5],"y":[0,5.419],"marks":[110,111,108,109],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.09","tone":"good"},{"label":"Report","value":"3.79","tone":"bad"}]},{"caption":{"en":"Step 6: the cut has chance 0.95. The real loss is 0.05, the report says 4.35.","hi-Latn":"Step 6: cut ka chance 0.95 hai. Asli loss 0.05 hai, report 4.35 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.0143,0.0193,0.01294,0.9535],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chances, the true shot is cut","hi-Latn":"Chances, asli shot cut hai"}},{"type":"plot","x":[0,7.5],"y":[0,5.419],"marks":[114,115,112,113],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.05","tone":"good"},{"label":"Report","value":"4.35","tone":"bad"}]},{"caption":{"en":"Step 7: the cut has chance 0.97. The real loss is 0.03, the report says 4.93.","hi-Latn":"Step 7: cut ka chance 0.97 hai. Asli loss 0.03 hai, report 4.93 kehti hai."},"panels":[{"type":"bars","names":["drive","pull","sweep","cut"],"values":[0.008015,0.01082,0.007252,0.9739],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chances, the true shot is cut","hi-Latn":"Chances, asli shot cut hai"}},{"type":"plot","x":[0,7.5],"y":[0,5.419],"marks":[118,119,116,117],"xLabel":"training step","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Real loss","value":"0.03","tone":"good"},{"label":"Report","value":"4.93","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Class 0 gets a tiny loss when the model is sure of the last class. What happened to the labels?",
+    "back": "1 was taken off labels that already start at 0. Index -1 is legal in NumPy and means the last column, so no error tells you."
+  },
+  "related": [
+    "ml-loss-of-a-perfect-model",
+    "ml-chances-add-up-sideways"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo shot jise kabhi sahi number nahi milta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n` aur `c`. Phir `n` lines, har ek mein ek clip ke `c` scores, aur ek line mein `n` labels.",
+      "output_format": "Har case ke liye do lines: `n` losses 8 decimals ke saath, phir hits ki ginti. Loss mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `2 ≤ c ≤ 12`\n- `the sum of n over all cases ≤ 5000`\n- `-1000 ≤ score ≤ 1000, at most 2 decimals`\n- `0 ≤ label ≤ c - 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek clip hamesha hoti hai.",
+        "ties": "Barabar sabse bade scores mein sabse chhota column model ka jawab hai.",
+        "floating": "Losses 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teen bahut alag scores wali ek clip lo aur us par labels 0, 1 aur 2 baari baari lagao. Har baar program sach mein kaunsa score use karta hai?",
+        "Statement mein labels ke baare mein kya likha hai wo padho, phir dekho function unke saath sabse pehle kya karta hai.",
+        "Labels pehle se 0 se ginte hain, par function 1 ghata deta hai jaise wo 1 se ginte hon. Label 0 ka -1 ban jaata hai, aur NumPy -1 ko aakhri column maanta hai. Dono jagah labels ko jaisa hai waisa use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har clip ke liye sabse bada score bahar nikaalo, loop se exponentials jodo aur asli label ka score padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Labels pehle se column number hain, isliye loss aur hit dono ke liye unhi se seedha har clip ka apna column chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono clips drive hain. Sum ka log log(e^5 + 2) = 5.01338590 hai; clip 1 mein 5 ghatta hai, clip 2 mein 0. Sirf clip 1 hit hai. Abhi ka program dono loss ulat deta hai aur koi hit nahi paata."
+            },
+            {
+              "explanation": "Barabar scores par har label ke liye log 2 milta hai; tab chhota column 0 jawab hai, jo sirf clip 1 ke liye hit hai. Clip 3 ka loss log(e + 1) - 0 = 1.31326169 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar cricket shots ke chances ke bars, jab model asli shot seekh raha hai, aur saath mein report ka loss aur asli loss. Control se asli shot chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Class 0 ka loss chhota aata hai jab model aakhri class par sure hai. Labels ke saath kya hua?",
+        "back": "Jo labels pehle se 0 se shuru hain unmein se 1 ghata diya gaya. NumPy mein index -1 chalta hai aur aakhri column hai, isliye koi error nahi aata."
+      }
+    }
+  }
+}
