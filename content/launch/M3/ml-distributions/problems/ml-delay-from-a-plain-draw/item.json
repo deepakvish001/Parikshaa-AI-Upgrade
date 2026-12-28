@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-delay-from-a-plain-draw",
+  "version": 1,
+  "title": "A train's delay from a plain draw",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1130,
+  "tags": {
+    "topics": [
+      "numpy",
+      "distributions",
+      "sampling"
+    ],
+    "patterns": [
+      "inverse-cdf",
+      "exponential-distribution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of turning uniform draws into exponential ones through the cdf.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Distributions",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `k` and `mean`; then the `n` draws; then the `k` marks.",
+  "output_format": "For every case two lines: the `n` delays, then the `k` chances, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k ≤ 40000`\n- `the sum of n and the sum of k over all cases ≤ 40000 each`\n- `0 ≤ draw ≤ 0.999999, at most 6 decimals`\n- `-10000 ≤ mark ≤ 10000, at most 2 decimals`\n- `0.5 ≤ mean ≤ 1000, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "mean",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.5"
+    },
+    {
+      "name": "draw",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.999999"
+    },
+    {
+      "name": "mark",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one draw and one mark.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-early-train-below-zero.py"
+      },
+      "expect": "WA",
+      "why": "Puts negative marks into the formula too, which gives a chance below 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-large-draws.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the draws at 0.999 to keep away from the log of 0, so the longest delays are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-the-draw.py"
+      },
+      "expect": "WA",
+      "why": "Takes the log of the draw and not of one minus the draw, so small draws give long delays."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 10.0\n0.500000 0.900000\n10.00 0.00\n1 3 4.0\n0.000000\n2.00 4.00 8.00\n",
+          "expected": "6.931471806 23.025850930\n0.632120559 0.000000000\n0.000000000\n0.393469340 0.632120559 0.864664717\n",
+          "explanation": "With mean 10, half of the delays are at most 6.931472 minutes, so the draw 0.5 stands for that delay. A draw of 0 stands for no delay. The chance of at most 10 minutes is 1 - 1/e = 0.632121."
+        },
+        {
+          "input": "1\n3 1 2.5\n0.250000 0.750000 0.990000\n5.00\n",
+          "expected": "0.719205181 3.465735903 11.512925465\n0.864664717\n",
+          "explanation": "The largest draw gives the longest delay. The mark 5 is two times the mean, so its chance is 1 - e^(-2) = 0.864665."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1.0\n0.000000\n0.00\n",
+          "note": "one draw of 0 and one mark at 0"
+        },
+        {
+          "input": "1\n1 1 7.5\n0.300000\n3.00\n",
+          "note": "one draw and one mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1000.0\n0.999999 0.000001\n-10000.00 10000.00 0.01\n",
+          "note": "largest mean, largest draw, marks at both ends"
+        },
+        {
+          "input": "1\n2 3 0.5\n0.999999 0.500000\n10000.00 0.50 -0.01\n",
+          "note": "smallest mean with marks far beyond it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 12.0\n0.400000\n-1.00 -12.00 -0.01 -300.00\n",
+          "note": "only early trains"
+        },
+        {
+          "input": "1\n5 1 20.0\n0.600000 0.600000 0.100000 0.600000 0.000000\n20.00\n",
+          "note": "more draws than marks, equal draws"
+        },
+        {
+          "input": "1\n1 5 30.0\n0.950000\n90.00 -5.00 15.00 0.00 90.00\n",
+          "note": "more marks than draws, not in order"
+        },
+        {
+          "input": "1\n4 1 40.0\n0.999000 0.999900 0.999990 0.999999\n100.00\n",
+          "note": "draws close to 1"
+        },
+        {
+          "input": "1\n3 1 900.0\n0.000001 0.000010 0.000100\n1.00\n",
+          "note": "very small draws with a large mean"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "early"
+        ],
+        [
+          13,
+          30,
+          6,
+          "top"
+        ],
+        [
+          14,
+          30,
+          6,
+          "low"
+        ],
+        [
+          15,
+          40,
+          5,
+          "ends"
+        ],
+        [
+          16,
+          40,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "top"
+        ],
+        [
+          32,
+          60,
+          600,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The second array is the formula itself. For the first one the formula is known on the other side: you have the chance and want the minutes. What does a draw of 0 stand for?",
+    "Write $u = 1 - e^{-x/\\text{mean}}$ and leave the power of $e$ alone on one side. The natural log undoes a power of $e$.",
+    "The delay is $-\\text{mean} \\cdot \\log(1 - u)$, with the log of base $e$. For the chances, choose 0 wherever the mark is below 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + k)",
+      "space": "O(n + k)",
+      "summary": "Search for each delay: halve a range of minutes 100 times, keeping the half where the chance passes the draw. It costs 100 steps a draw."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k)",
+      "space": "O(n + k)",
+      "summary": "Solve the formula for the minutes once, by hand, and use the result on the whole array of draws; put the marks into the formula and set the negative ones to 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve plain draws come one by one on the upright axis. Each goes across to the curve of chances and down to a delay in minutes, and bars below count the delays. A choice changes the average delay.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mean","kind":"choice","label":{"en":"Average delay (min)","hi-Latn":"Average deri (min)"},"values":["6","10"],"start":1}],"marks":[{"type":"line","points":[[0,0],[0.6667,0.1052],[1.333,0.1993],[2,0.2835],[2.667,0.3588],[3.333,0.4262],[4,0.4866],[4.667,0.5406],[5.333,0.5889],[6,0.6321],[6.667,0.6708],[7.333,0.7054],[8,0.7364],[8.667,0.7641],[9.333,0.7889],[10,0.8111],[10.67,0.831],[11.33,0.8488],[12,0.8647],[12.67,0.8789],[13.33,0.8916],[14,0.903],[14.67,0.9132],[15.33,0.9224],[16,0.9305],[16.67,0.9378],[17.33,0.9444],[18,0.9502],[18.67,0.9554],[19.33,0.9601],[20,0.9643],[20.67,0.9681],[21.33,0.9714],[22,0.9744],[22.67,0.9771],[23.33,0.9795],[24,0.9817],[24.67,0.9836],[25.33,0.9853],[26,0.9869],[26.67,0.9883],[27.33,0.9895],[28,0.9906],[28.67,0.9916],[29.33,0.9925],[30,0.9933],[30.67,0.994],[31.33,0.9946],[32,0.9952],[32.67,0.9957],[33.33,0.9961],[34,0.9965],[34.67,0.9969],[35.33,0.9972],[36,0.9975],[36.67,0.9978],[37.33,0.998],[38,0.9982],[38.67,0.9984],[39.33,0.9986],[40,0.9987]],"tone":"second"},{"type":"dots","points":[[0,0.35]],"tone":"mute"},{"type":"dots","points":[[2.585,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.35,2.585,0.35],[2.585,0.35,2.585,0]],"tone":"main"},{"type":"dots","points":[[2.585,0.35]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.97,21.04,0.97],[21.04,0.97,21.04,0]],"tone":"main"},{"type":"dots","points":[[21.04,0.97]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.59,5.35,0.59],[5.35,0.59,5.35,0]],"tone":"main"},{"type":"dots","points":[[5.35,0.59]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.2,1.339,0.2],[1.339,0.2,1.339,0]],"tone":"main"},{"type":"dots","points":[[1.339,0.2]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2],[0,0.82]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0],[10.29,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.82,10.29,0.82],[10.29,0.82,10.29,0]],"tone":"main"},{"type":"dots","points":[[10.29,0.82]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2],[0,0.82],[0,0.44]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0],[10.29,0],[3.479,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.44,3.479,0.44],[3.479,0.44,3.479,0]],"tone":"main"},{"type":"dots","points":[[3.479,0.44]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2],[0,0.82],[0,0.44],[0,0.06]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0],[10.29,0],[3.479,0],[0.3713,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.06,0.3713,0.06],[0.3713,0.06,0.3713,0]],"tone":"main"},{"type":"dots","points":[[0.3713,0.06]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2],[0,0.82],[0,0.44],[0,0.06],[0,0.68]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0],[10.29,0],[3.479,0],[0.3713,0],[6.837,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.68,6.837,0.68],[6.837,0.68,6.837,0]],"tone":"main"},{"type":"dots","points":[[6.837,0.68]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2],[0,0.82],[0,0.44],[0,0.06],[0,0.68],[0,0.29]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0],[10.29,0],[3.479,0],[0.3713,0],[6.837,0],[2.055,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.29,2.055,0.29],[2.055,0.29,2.055,0]],"tone":"main"},{"type":"dots","points":[[2.055,0.29]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2],[0,0.82],[0,0.44],[0,0.06],[0,0.68],[0,0.29],[0,0.91]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0],[10.29,0],[3.479,0],[0.3713,0],[6.837,0],[2.055,0],[14.45,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.91,14.45,0.91],[14.45,0.91,14.45,0]],"tone":"main"},{"type":"dots","points":[[14.45,0.91]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2],[0,0.82],[0,0.44],[0,0.06],[0,0.68],[0,0.29],[0,0.91],[0,0.53]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0],[10.29,0],[3.479,0],[0.3713,0],[6.837,0],[2.055,0],[14.45,0],[4.53,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.53,4.53,0.53],[4.53,0.53,4.53,0]],"tone":"main"},{"type":"dots","points":[[4.53,0.53]],"tone":"main","big":true},{"type":"dots","points":[[0,0.35],[0,0.97],[0,0.59],[0,0.2],[0,0.82],[0,0.44],[0,0.06],[0,0.68],[0,0.29],[0,0.91],[0,0.53],[0,0.15]],"tone":"mute"},{"type":"dots","points":[[2.585,0],[21.04,0],[5.35,0],[1.339,0],[10.29,0],[3.479,0],[0.3713,0],[6.837,0],[2.055,0],[14.45,0],[4.53,0],[0.9751,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.15,0.9751,0.15],[0.9751,0.15,0.9751,0]],"tone":"main"},{"type":"dots","points":[[0.9751,0.15]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0.6667,0.06449],[1.333,0.1248],[2,0.1813],[2.667,0.2341],[3.333,0.2835],[4,0.3297],[4.667,0.3729],[5.333,0.4134],[6,0.4512],[6.667,0.4866],[7.333,0.5197],[8,0.5507],[8.667,0.5796],[9.333,0.6068],[10,0.6321],[10.67,0.6558],[11.33,0.678],[12,0.6988],[12.67,0.7182],[13.33,0.7364],[14,0.7534],[14.67,0.7693],[15.33,0.7842],[16,0.7981],[16.67,0.8111],[17.33,0.8233],[18,0.8347],[18.67,0.8454],[19.33,0.8553],[20,0.8647],[20.67,0.8734],[21.33,0.8816],[22,0.8892],[22.67,0.8963],[23.33,0.903],[24,0.9093],[24.67,0.9151],[25.33,0.9206],[26,0.9257],[26.67,0.9305],[27.33,0.935],[28,0.9392],[28.67,0.9431],[29.33,0.9468],[30,0.9502],[30.67,0.9534],[31.33,0.9564],[32,0.9592],[32.67,0.9619],[33.33,0.9643],[34,0.9666],[34.67,0.9688],[35.33,0.9708],[36,0.9727],[36.67,0.9744],[37.33,0.9761],[38,0.9776],[38.67,0.9791],[39.33,0.9804],[40,0.9817]],"tone":"second"},{"type":"dots","points":[[4.308,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.35,4.308,0.35],[4.308,0.35,4.308,0]],"tone":"main"},{"type":"dots","points":[[4.308,0.35]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.97,35.07,0.97],[35.07,0.97,35.07,0]],"tone":"main"},{"type":"dots","points":[[35.07,0.97]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.59,8.916,0.59],[8.916,0.59,8.916,0]],"tone":"main"},{"type":"dots","points":[[8.916,0.59]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.2,2.231,0.2],[2.231,0.2,2.231,0]],"tone":"main"},{"type":"dots","points":[[2.231,0.2]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0],[17.15,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.82,17.15,0.82],[17.15,0.82,17.15,0]],"tone":"main"},{"type":"dots","points":[[17.15,0.82]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0],[17.15,0],[5.798,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.44,5.798,0.44],[5.798,0.44,5.798,0]],"tone":"main"},{"type":"dots","points":[[5.798,0.44]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0],[17.15,0],[5.798,0],[0.6188,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.06,0.6188,0.06],[0.6188,0.06,0.6188,0]],"tone":"main"},{"type":"dots","points":[[0.6188,0.06]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0],[17.15,0],[5.798,0],[0.6188,0],[11.39,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.68,11.39,0.68],[11.39,0.68,11.39,0]],"tone":"main"},{"type":"dots","points":[[11.39,0.68]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0],[17.15,0],[5.798,0],[0.6188,0],[11.39,0],[3.425,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.29,3.425,0.29],[3.425,0.29,3.425,0]],"tone":"main"},{"type":"dots","points":[[3.425,0.29]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0],[17.15,0],[5.798,0],[0.6188,0],[11.39,0],[3.425,0],[24.08,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.91,24.08,0.91],[24.08,0.91,24.08,0]],"tone":"main"},{"type":"dots","points":[[24.08,0.91]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0],[17.15,0],[5.798,0],[0.6188,0],[11.39,0],[3.425,0],[24.08,0],[7.55,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.53,7.55,0.53],[7.55,0.53,7.55,0]],"tone":"main"},{"type":"dots","points":[[7.55,0.53]],"tone":"main","big":true},{"type":"dots","points":[[4.308,0],[35.07,0],[8.916,0],[2.231,0],[17.15,0],[5.798,0],[0.6188,0],[11.39,0],[3.425,0],[24.08,0],[7.55,0],[1.625,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0.15,1.625,0.15],[1.625,0.15,1.625,0]],"tone":"main"},{"type":"dots","points":[[1.625,0.15]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Draw 1 is 0.35. The curve reaches that height at 2.6 minutes, so this day's train is 2.6 minutes late.","hi-Latn":"Draw 1 hai 0.35. Curve us oonchai par 2.6 minute par pahunchta hai, isliye is din train 2.6 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,1,2,3,4],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[1,0,0,0,0,0],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.35","tone":"second"},{"label":"Delay","value":"2.6 min","tone":"main"},{"label":"Average so far","value":"2.6 min"}]},{"caption":{"en":"Draw 2 is 0.97. The curve reaches that height at 21.0 minutes, so this day's train is 21.0 minutes late.","hi-Latn":"Draw 2 hai 0.97. Curve us oonchai par 21.0 minute par pahunchta hai, isliye is din train 21.0 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,5,6,7,8],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[1,0,0,0,1,0],"range":[0,9],"tones":["mute","mute","mute","mute","main","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.97","tone":"second"},{"label":"Delay","value":"21.0 min","tone":"main"},{"label":"Average so far","value":"11.8 min"}]},{"caption":{"en":"Draw 3 is 0.59. The curve reaches that height at 5.3 minutes, so this day's train is 5.3 minutes late.","hi-Latn":"Draw 3 hai 0.59. Curve us oonchai par 5.3 minute par pahunchta hai, isliye is din train 5.3 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,9,10,11,12],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[1,1,0,0,1,0],"range":[0,9],"tones":["mute","main","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.59","tone":"second"},{"label":"Delay","value":"5.3 min","tone":"main"},{"label":"Average so far","value":"9.7 min"}]},{"caption":{"en":"Draw 4 is 0.20. The curve reaches that height at 1.3 minutes, so this day's train is 1.3 minutes late.","hi-Latn":"Draw 4 hai 0.20. Curve us oonchai par 1.3 minute par pahunchta hai, isliye is din train 1.3 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,13,14,15,16],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[2,1,0,0,1,0],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.20","tone":"second"},{"label":"Delay","value":"1.3 min","tone":"main"},{"label":"Average so far","value":"7.6 min"}]},{"caption":{"en":"Draw 5 is 0.82. The curve reaches that height at 10.3 minutes, so this day's train is 10.3 minutes late.","hi-Latn":"Draw 5 hai 0.82. Curve us oonchai par 10.3 minute par pahunchta hai, isliye is din train 10.3 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,17,18,19,20],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[2,1,1,0,1,0],"range":[0,9],"tones":["mute","mute","main","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.82","tone":"second"},{"label":"Delay","value":"10.3 min","tone":"main"},{"label":"Average so far","value":"8.1 min"}]},{"caption":{"en":"Draw 6 is 0.44. The curve reaches that height at 3.5 minutes, so this day's train is 3.5 minutes late.","hi-Latn":"Draw 6 hai 0.44. Curve us oonchai par 3.5 minute par pahunchta hai, isliye is din train 3.5 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,21,22,23,24],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[3,1,1,0,1,0],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.44","tone":"second"},{"label":"Delay","value":"3.5 min","tone":"main"},{"label":"Average so far","value":"7.3 min"}]},{"caption":{"en":"Draw 7 is 0.06. The curve reaches that height at 0.4 minutes, so this day's train is 0.4 minutes late.","hi-Latn":"Draw 7 hai 0.06. Curve us oonchai par 0.4 minute par pahunchta hai, isliye is din train 0.4 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,25,26,27,28],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[4,1,1,0,1,0],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.06","tone":"second"},{"label":"Delay","value":"0.4 min","tone":"main"},{"label":"Average so far","value":"6.4 min"}]},{"caption":{"en":"Draw 8 is 0.68. The curve reaches that height at 6.8 minutes, so this day's train is 6.8 minutes late.","hi-Latn":"Draw 8 hai 0.68. Curve us oonchai par 6.8 minute par pahunchta hai, isliye is din train 6.8 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,29,30,31,32],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[4,2,1,0,1,0],"range":[0,9],"tones":["mute","main","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.68","tone":"second"},{"label":"Delay","value":"6.8 min","tone":"main"},{"label":"Average so far","value":"6.4 min"}]},{"caption":{"en":"Draw 9 is 0.29. The curve reaches that height at 2.1 minutes, so this day's train is 2.1 minutes late.","hi-Latn":"Draw 9 hai 0.29. Curve us oonchai par 2.1 minute par pahunchta hai, isliye is din train 2.1 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,33,34,35,36],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[5,2,1,0,1,0],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.29","tone":"second"},{"label":"Delay","value":"2.1 min","tone":"main"},{"label":"Average so far","value":"5.9 min"}]},{"caption":{"en":"Draw 10 is 0.91. The curve reaches that height at 14.4 minutes, so this day's train is 14.4 minutes late.","hi-Latn":"Draw 10 hai 0.91. Curve us oonchai par 14.4 minute par pahunchta hai, isliye is din train 14.4 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,37,38,39,40],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[5,2,2,0,1,0],"range":[0,9],"tones":["mute","mute","main","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.91","tone":"second"},{"label":"Delay","value":"14.4 min","tone":"main"},{"label":"Average so far","value":"6.8 min"}]},{"caption":{"en":"Draw 11 is 0.53. The curve reaches that height at 4.5 minutes, so this day's train is 4.5 minutes late.","hi-Latn":"Draw 11 hai 0.53. Curve us oonchai par 4.5 minute par pahunchta hai, isliye is din train 4.5 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,41,42,43,44],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[6,2,2,0,1,0],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.53","tone":"second"},{"label":"Delay","value":"4.5 min","tone":"main"},{"label":"Average so far","value":"6.6 min"}]},{"caption":{"en":"Draw 12 is 0.15. The curve reaches that height at 1.0 minutes, so this day's train is 1.0 minutes late.","hi-Latn":"Draw 12 hai 0.15. Curve us oonchai par 1.0 minute par pahunchta hai, isliye is din train 1.0 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[0,45,46,47,48],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[7,2,2,0,1,0],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.15","tone":"second"},{"label":"Delay","value":"1.0 min","tone":"main"},{"label":"Average so far","value":"6.1 min"}]}]},{"frames":[{"caption":{"en":"Draw 1 is 0.35. The curve reaches that height at 4.3 minutes, so this day's train is 4.3 minutes late.","hi-Latn":"Draw 1 hai 0.35. Curve us oonchai par 4.3 minute par pahunchta hai, isliye is din train 4.3 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,1,50,51,52],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[1,0,0,0,0,0],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.35","tone":"second"},{"label":"Delay","value":"4.3 min","tone":"main"},{"label":"Average so far","value":"4.3 min"}]},{"caption":{"en":"Draw 2 is 0.97. The curve reaches that height at 35.1 minutes, so this day's train is 35.1 minutes late.","hi-Latn":"Draw 2 hai 0.97. Curve us oonchai par 35.1 minute par pahunchta hai, isliye is din train 35.1 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,5,53,54,55],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[1,0,0,0,0,1],"range":[0,9],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.97","tone":"second"},{"label":"Delay","value":"35.1 min","tone":"main"},{"label":"Average so far","value":"19.7 min"}]},{"caption":{"en":"Draw 3 is 0.59. The curve reaches that height at 8.9 minutes, so this day's train is 8.9 minutes late.","hi-Latn":"Draw 3 hai 0.59. Curve us oonchai par 8.9 minute par pahunchta hai, isliye is din train 8.9 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,9,56,57,58],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[1,1,0,0,0,1],"range":[0,9],"tones":["mute","main","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.59","tone":"second"},{"label":"Delay","value":"8.9 min","tone":"main"},{"label":"Average so far","value":"16.1 min"}]},{"caption":{"en":"Draw 4 is 0.20. The curve reaches that height at 2.2 minutes, so this day's train is 2.2 minutes late.","hi-Latn":"Draw 4 hai 0.20. Curve us oonchai par 2.2 minute par pahunchta hai, isliye is din train 2.2 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,13,59,60,61],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[2,1,0,0,0,1],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.20","tone":"second"},{"label":"Delay","value":"2.2 min","tone":"main"},{"label":"Average so far","value":"12.6 min"}]},{"caption":{"en":"Draw 5 is 0.82. The curve reaches that height at 17.1 minutes, so this day's train is 17.1 minutes late.","hi-Latn":"Draw 5 hai 0.82. Curve us oonchai par 17.1 minute par pahunchta hai, isliye is din train 17.1 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,17,62,63,64],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[2,1,0,1,0,1],"range":[0,9],"tones":["mute","mute","mute","main","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.82","tone":"second"},{"label":"Delay","value":"17.1 min","tone":"main"},{"label":"Average so far","value":"13.5 min"}]},{"caption":{"en":"Draw 6 is 0.44. The curve reaches that height at 5.8 minutes, so this day's train is 5.8 minutes late.","hi-Latn":"Draw 6 hai 0.44. Curve us oonchai par 5.8 minute par pahunchta hai, isliye is din train 5.8 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,21,65,66,67],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[2,2,0,1,0,1],"range":[0,9],"tones":["mute","main","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.44","tone":"second"},{"label":"Delay","value":"5.8 min","tone":"main"},{"label":"Average so far","value":"12.2 min"}]},{"caption":{"en":"Draw 7 is 0.06. The curve reaches that height at 0.6 minutes, so this day's train is 0.6 minutes late.","hi-Latn":"Draw 7 hai 0.06. Curve us oonchai par 0.6 minute par pahunchta hai, isliye is din train 0.6 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,25,68,69,70],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[3,2,0,1,0,1],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.06","tone":"second"},{"label":"Delay","value":"0.6 min","tone":"main"},{"label":"Average so far","value":"10.6 min"}]},{"caption":{"en":"Draw 8 is 0.68. The curve reaches that height at 11.4 minutes, so this day's train is 11.4 minutes late.","hi-Latn":"Draw 8 hai 0.68. Curve us oonchai par 11.4 minute par pahunchta hai, isliye is din train 11.4 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,29,71,72,73],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[3,2,1,1,0,1],"range":[0,9],"tones":["mute","mute","main","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.68","tone":"second"},{"label":"Delay","value":"11.4 min","tone":"main"},{"label":"Average so far","value":"10.7 min"}]},{"caption":{"en":"Draw 9 is 0.29. The curve reaches that height at 3.4 minutes, so this day's train is 3.4 minutes late.","hi-Latn":"Draw 9 hai 0.29. Curve us oonchai par 3.4 minute par pahunchta hai, isliye is din train 3.4 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,33,74,75,76],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[4,2,1,1,0,1],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.29","tone":"second"},{"label":"Delay","value":"3.4 min","tone":"main"},{"label":"Average so far","value":"9.9 min"}]},{"caption":{"en":"Draw 10 is 0.91. The curve reaches that height at 24.1 minutes, so this day's train is 24.1 minutes late.","hi-Latn":"Draw 10 hai 0.91. Curve us oonchai par 24.1 minute par pahunchta hai, isliye is din train 24.1 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,37,77,78,79],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[4,2,1,1,1,1],"range":[0,9],"tones":["mute","mute","mute","mute","main","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.91","tone":"second"},{"label":"Delay","value":"24.1 min","tone":"main"},{"label":"Average so far","value":"11.3 min"}]},{"caption":{"en":"Draw 11 is 0.53. The curve reaches that height at 7.6 minutes, so this day's train is 7.6 minutes late.","hi-Latn":"Draw 11 hai 0.53. Curve us oonchai par 7.6 minute par pahunchta hai, isliye is din train 7.6 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,41,80,81,82],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[4,3,1,1,1,1],"range":[0,9],"tones":["mute","main","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.53","tone":"second"},{"label":"Delay","value":"7.6 min","tone":"main"},{"label":"Average so far","value":"11.0 min"}]},{"caption":{"en":"Draw 12 is 0.15. The curve reaches that height at 1.6 minutes, so this day's train is 1.6 minutes late.","hi-Latn":"Draw 12 hai 0.15. Curve us oonchai par 1.6 minute par pahunchta hai, isliye is din train 1.6 minute late hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,1.05],"marks":[49,45,83,84,85],"xLabel":"delay in minutes","yLabel":"chance of at most x","title":{"en":"Across to the curve, then down","hi-Latn":"Curve tak seedha, phir neeche"}},{"type":"bars","names":["0-5","5-10","10-15","15-20","20-25","25-40"],"values":[5,3,1,1,1,1],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Delays so far, by minutes","hi-Latn":"Ab tak ki deri, minutes ke hisaab se"}}],"readouts":[{"label":"Draw","value":"0.15","tone":"second"},{"label":"Delay","value":"1.6 min","tone":"main"},{"label":"Average so far","value":"10.2 min"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn a plain draw from 0 to 1 into a draw from another distribution?",
+    "back": "Read the cdf backwards: find x with F(x) = u. For the exponential with a given mean this is x = -mean · log(1 - u)."
+  },
+  "related": [
+    "ml-train-inside-the-window",
+    "ml-two-draws-two-rain-errors",
+    "ml-rain-mark-three-monsoons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek saade draw se train ki deri",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `k` aur `mean`; phir `n` draws; phir `k` marks.",
+      "output_format": "Har case ke liye do lines: `n` deri, phir `k` chances, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k ≤ 40000`\n- `the sum of n and the sum of k over all cases ≤ 40000 each`\n- `0 ≤ draw ≤ 0.999999, at most 6 decimals`\n- `-10000 ≤ mark ≤ 10000, at most 2 decimals`\n- `0.5 ≤ mean ≤ 1000, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek draw aur ek mark hamesha hota hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Doosra array to seedha formula hi hai. Pehle array mein formula doosri taraf se pata hai: chance haath mein hai aur minutes chahiye. Draw 0 kis deri ke liye khada hai?",
+        "$u = 1 - e^{-x/\\text{mean}}$ likho aur $e$ ki power ko ek taraf akela chhodo. Natural log $e$ ki power ko khol deta hai.",
+        "Deri $-\\text{mean} \\cdot \\log(1 - u)$ hai, log ka base $e$. Chances mein, jahan mark 0 se kam ho wahan 0 chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har deri ko dhoondho: minutes ki range ko 100 baar aadha karo, aur wo aadha rakho jahan chance draw ko paar karta hai. Har draw par 100 steps lagte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Formula ko minutes ke liye ek baar haath se solve karo aur result poore draws array par lagao; marks ko formula mein daalo aur negative walon ko 0 rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mean 10 ho to aadhi deri zyada se zyada 6.931472 minute ki hoti hain, isliye draw 0.5 us deri ke liye khada hai. Draw 0 matlab koi deri nahi. Zyada se zyada 10 minute ka chance 1 - 1/e = 0.632121 hai."
+            },
+            {
+              "explanation": "Sabse bada draw sabse lambi deri deta hai. Mark 5 mean ka do guna hai, isliye uska chance 1 - e^(-2) = 0.864665 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Barah saade draws ek ek karke khadi axis par aate hain. Har draw curve tak seedha jaata hai aur phir neeche deri ke minutes par utarta hai, aur neeche bars deri ginte hain. Average deri badli ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "0 se 1 tak ke saade draw ko doosri distribution ke draw mein kaise badalte hain?",
+        "back": "Cdf ko ulta padho: wo x dhoondho jiske liye F(x) = u ho. Diye gaye mean wali exponential ke liye x = -mean · log(1 - u)."
+      }
+    }
+  }
+}
