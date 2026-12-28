@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-wider-net-same-step",
+  "version": 1,
+  "title": "A wider net that takes the same step",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1980,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scaling-laws",
+      "initialisation",
+      "gradient-descent"
+    ],
+    "patterns": [
+      "per-layer-scaling",
+      "backpropagation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea is the maximal update parametrisation (muP) of Yang and Hu (2021) for SGD.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Scaling laws",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d n0 eta y`, then a line with the `d` numbers of `x`, then `n` lines of `d` numbers (`ZW`), then `n` lines of `n` numbers (`ZU`), then one line of `n` numbers (`zv`).",
+  "output_format": "For every case one line: `f` and the change with plain weights, then `f` and the change with muP, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 256`, `1 ≤ d ≤ 16`, `1 ≤ n0 ≤ 256`\n- the sum of n·n + n·d over all cases `≤ 70000`\n- `0 < eta ≤ 0.1`, `-5 ≤ y ≤ 5`\n- every number of `x`, `ZW`, `ZU`, `zv` lies in `[-5, 5]`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "n0",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "eta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one unit in each layer.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-output-start-not-shrunk.py"
+      },
+      "expect": "WA",
+      "why": "Gives muP the plain start of the output layer, 1 over the root of n, and changes only the rates."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-input-rate-divided.py"
+      },
+      "expect": "WA",
+      "why": "Divides the input layer's rate by m as for the output layer, where it should be multiplied."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-output-first.py"
+      },
+      "expect": "WA",
+      "why": "Moves the output layer first and then takes the hidden and input gradients with the new output weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-error.py"
+      },
+      "expect": "WA",
+      "why": "Steps along the gradient of f itself and forgets to multiply by the error g = f - y."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 0.1 0\n1\n1\n1\n1 0\n0 1\n1 1\n",
+          "expected": "1.000000 -0.316000 0.707107 -0.132759\n",
+          "explanation": "Plain: W = (1, 1), U = I/√2, v = (0.707, 0.707), so f = 1 and g = 1. After the step v = 0.636 each, U has 0.636 on the diagonal and −0.071 off it, W = 0.95 each, and f = 0.684. muP starts v at (0.5, 0.5), so f = 0.707, with rates 0.2, 0.1 and 0.05."
+        },
+        {
+          "input": "2\n1 2 1 0.05 1\n1 -1\n2 1\n3\n-1\n2 2 2 0.01 -1\n0.5 2\n1 0\n0 1\n1 -1\n2 0.5\n1 1\n",
+          "expected": "-2.121320 2.564532 -2.121320 2.564532\n0.176777 -0.158243 0.176777 -0.158243\n",
+          "explanation": "In both cases the width equals the base width, so m = 1 and the two ways give the same numbers. In case 1 the output −2.12 is far below y = 1, so the step pushes it up by 2.56 and overshoots."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1 0\n1\n1\n1\n1\n",
+          "note": "one unit, one input, base width"
+        },
+        {
+          "input": "1\n1 1 1 0.1 1\n1\n1\n1\n1\n",
+          "note": "the output is already right: no change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 0.1 5\n5 -5\n5 -5\n-5 5\n5 5\n5 -5 5\n-5 5 -5\n5 5 -5\n-5 -5 5\n",
+          "note": "largest rate, numbers at both ends, base width 1"
+        },
+        {
+          "input": "1\n2 2 8 0.05 -5\n1 2\n1 0\n0 1\n2 1\n1 3\n1 -1\n",
+          "note": "base width larger than the width"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 0.1 2\n1 1\n0 0\n0 0\n0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "all raw numbers zero apart from x: f is 0 and nothing moves"
+        },
+        {
+          "input": "1\n2 3 1 0.05 1\n0 0 0\n1 2 3\n-1 0 2\n1 1\n1 1\n1 -1\n",
+          "note": "x is zero"
+        },
+        {
+          "input": "1\n3 5 1 0.02 -2\n1 0 -1 2 0.5\n1 0 0 1 1\n0 1 0 -1 2\n1 1 1 0 0\n1 0 2\n0 1 1\n-1 0 1\n1 2 -1\n",
+          "note": "a width that is not square with d: n = 3, d = 5"
+        },
+        {
+          "input": "1\n2 1 1 0.1 0\n1\n1\n2\n1 3\n0 1\n1 1\n",
+          "note": "the hidden matrix is not symmetric, so U and its transpose differ"
+        },
+        {
+          "input": "1\n2 2 1 0.1 -5\n2 2\n2 2\n2 2\n2 2\n2 2\n2 2\n",
+          "note": "a large error makes the step overshoot"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "base"
+        ],
+        [
+          13,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          8,
+          "base"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          256,
+          "full"
+        ],
+        [
+          22,
+          4,
+          128,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          30,
+          "base"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First build the three weights and the three rates from the table; only the output weight and two rates differ between the ways.",
+    "Run the net forward once, keep $h_1$, $h_2$ and $g$, and form the three gradients before you move anything.",
+    "Each gradient is an outer product; after the step run the net forward again and subtract."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 + nd)",
+      "space": "O(n^2 + nd)",
+      "summary": "Build the lists of weights, run the forward pass with loops, form each gradient entry by entry, update and run the forward pass again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 + nd)",
+      "space": "O(n^2 + nd)",
+      "summary": "Build the weights and rates from the table, one forward pass with matrix products, three outer products for the gradients, update all at once and one more forward pass."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The same small net is made wider and wider, from 8 to 256 units, and takes one step. The top plot marks the size of the output's change at each width for both ways; the bars split the change of the chosen way into its three layers.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Way of scaling","hi-Latn":"Scaling ka tareeka"},"values":["plain","muP"],"start":0}],"marks":[{"type":"dots","points":[[3,0.02209]],"tone":"bad"},{"type":"dots","points":[[3,0.02209]],"tone":"good"},{"type":"dots","points":[[3,0.02209]],"tone":"main","big":true},{"type":"words","at":[3,31.02],"text":{"en":"red: plain, green: muP","hi-Latn":"laal: plain, hara: muP"},"tone":"mute"},{"type":"line","points":[[3,0.02209],[4,0.184]],"tone":"bad"},{"type":"line","points":[[3,0.02209],[4,0.07642]],"tone":"good"},{"type":"dots","points":[[4,0.184]],"tone":"main","big":true},{"type":"line","points":[[3,0.02209],[4,0.184],[5,0.8464]],"tone":"bad"},{"type":"line","points":[[3,0.02209],[4,0.07642],[5,0.1336]],"tone":"good"},{"type":"dots","points":[[5,0.8464]],"tone":"main","big":true},{"type":"line","points":[[3,0.02209],[4,0.184],[5,0.8464],[6,5.128]],"tone":"bad"},{"type":"line","points":[[3,0.02209],[4,0.07642],[5,0.1336],[6,0.2964]],"tone":"good"},{"type":"dots","points":[[6,5.128]],"tone":"main","big":true},{"type":"line","points":[[3,0.02209],[4,0.184],[5,0.8464],[6,5.128],[7,10.48]],"tone":"bad"},{"type":"line","points":[[3,0.02209],[4,0.07642],[5,0.1336],[6,0.2964],[7,0.2228]],"tone":"good"},{"type":"dots","points":[[7,10.48]],"tone":"main","big":true},{"type":"line","points":[[3,0.02209],[4,0.184],[5,0.8464],[6,5.128],[7,10.48],[8,30.65]],"tone":"bad"},{"type":"line","points":[[3,0.02209],[4,0.07642],[5,0.1336],[6,0.2964],[7,0.2228],[8,0.2261]],"tone":"good"},{"type":"dots","points":[[8,30.65]],"tone":"main","big":true},{"type":"dots","points":[[4,0.07642]],"tone":"main","big":true},{"type":"dots","points":[[5,0.1336]],"tone":"main","big":true},{"type":"dots","points":[[6,0.2964]],"tone":"main","big":true},{"type":"dots","points":[[7,0.2228]],"tone":"main","big":true},{"type":"dots","points":[[8,0.2261]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Width 8, plain: the step moves the output by about 0.022 (plain 0.022, muP 0.022).","hi-Latn":"Width 8, plain: step output ko lagbhag 0.022 hilata hai (plain 0.022, muP 0.022)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[0,1,2,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.008056,0.007427,0.006611],"range":[0,0.009667],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"8"},{"label":"Change","value":"0.022","tone":"main"}]},{"caption":{"en":"Width 16, plain: the step moves the output by about 0.184 (plain 0.184, muP 0.076).","hi-Latn":"Width 16, plain: step output ko lagbhag 0.184 hilata hai (plain 0.184, muP 0.076)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[4,5,6,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.08646,0.06542,0.03213],"range":[0,0.1038],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"16"},{"label":"Change","value":"0.184","tone":"main"}]},{"caption":{"en":"Width 32, plain: the step moves the output by about 0.846 (plain 0.846, muP 0.134).","hi-Latn":"Width 32, plain: step output ko lagbhag 0.846 hilata hai (plain 0.846, muP 0.134)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[7,8,9,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.3846,0.3878,0.07402],"range":[0,0.4654],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"32"},{"label":"Change","value":"0.846","tone":"main"}]},{"caption":{"en":"Width 64, plain: the step moves the output by about 5.128 (plain 5.128, muP 0.296).","hi-Latn":"Width 64, plain: step output ko lagbhag 5.128 hilata hai (plain 5.128, muP 0.296)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[10,11,12,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[2.202,2.701,0.2255],"range":[0,3.241],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"64"},{"label":"Change","value":"5.128","tone":"main"}]},{"caption":{"en":"Width 128, plain: the step moves the output by about 10.478 (plain 10.478, muP 0.223).","hi-Latn":"Width 128, plain: step output ko lagbhag 10.478 hilata hai (plain 10.478, muP 0.223)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[13,14,15,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[4.058,6.168,0.252],"range":[0,7.402],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"128"},{"label":"Change","value":"10.478","tone":"main"}]},{"caption":{"en":"Width 256, plain: the step moves the output by about 30.655 (plain 30.655, muP 0.226).","hi-Latn":"Width 256, plain: step output ko lagbhag 30.655 hilata hai (plain 30.655, muP 0.226)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[16,17,18,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[13.7,16.63,0.3316],"range":[0,19.95],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"256"},{"label":"Change","value":"30.655","tone":"main"}]}]},{"frames":[{"caption":{"en":"Width 8, muP: the step moves the output by about 0.022 (plain 0.022, muP 0.022).","hi-Latn":"Width 8, muP: step output ko lagbhag 0.022 hilata hai (plain 0.022, muP 0.022)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[0,1,2,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.008056,0.007427,0.006611],"range":[0,0.009667],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"8"},{"label":"Change","value":"0.022","tone":"main"}]},{"caption":{"en":"Width 16, muP: the step moves the output by about 0.076 (plain 0.184, muP 0.076).","hi-Latn":"Width 16, muP: step output ko lagbhag 0.076 hilata hai (plain 0.184, muP 0.076)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[4,5,19,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.03057,0.02313,0.02272],"range":[0,0.03668],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"16"},{"label":"Change","value":"0.076","tone":"main"}]},{"caption":{"en":"Width 32, muP: the step moves the output by about 0.134 (plain 0.846, muP 0.134).","hi-Latn":"Width 32, muP: step output ko lagbhag 0.134 hilata hai (plain 0.846, muP 0.134)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[7,8,20,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.04807,0.04848,0.03701],"range":[0,0.05817],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"32"},{"label":"Change","value":"0.134","tone":"main"}]},{"caption":{"en":"Width 64, muP: the step moves the output by about 0.296 (plain 5.128, muP 0.296).","hi-Latn":"Width 64, muP: step output ko lagbhag 0.296 hilata hai (plain 5.128, muP 0.296)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[10,11,21,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.0973,0.1194,0.07972],"range":[0,0.1433],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"64"},{"label":"Change","value":"0.296","tone":"main"}]},{"caption":{"en":"Width 128, muP: the step moves the output by about 0.223 (plain 10.478, muP 0.223).","hi-Latn":"Width 128, muP: step output ko lagbhag 0.223 hilata hai (plain 10.478, muP 0.223)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[13,14,22,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.06341,0.09637,0.06301],"range":[0,0.1156],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"128"},{"label":"Change","value":"0.223","tone":"main"}]},{"caption":{"en":"Width 256, muP: the step moves the output by about 0.226 (plain 30.655, muP 0.226).","hi-Latn":"Width 256, muP: step output ko lagbhag 0.226 hilata hai (plain 30.655, muP 0.226)."},"panels":[{"type":"plot","x":[2.5,8.5],"y":[0,33.72],"marks":[16,17,23,3],"xLabel":"log2 of width","yLabel":"size of the change"},{"type":"bars","names":["output","hidden","input"],"values":[0.07567,0.09185,0.05861],"range":[0,0.1102],"tones":["main","second","third"],"title":{"en":"First-order change by layer","hi-Latn":"Layer ke hisaab se pehla badlaav"}}],"readouts":[{"label":"Width","value":"256"},{"label":"Change","value":"0.226","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Under muP for SGD, how do the start scale and the rate of each layer kind change when the width grows m times?",
+    "back": "Input layer: same start, rate times m. Hidden layer: start 1 over the root of n, same rate. Output layer: start shrunk by an extra m (1 over n), rate divided by m. Then one step moves the output by about the same amount at every width."
+  },
+  "related": [
+    "ml-size-and-data-for-one-budget",
+    "ml-plan-budget-from-small-runs",
+    "ml-weigh-model-before-buying"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chauda net, phir bhi wahi kadam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d n0 eta y` se shuru hota hai, phir `x` ke `d` numbers ki ek line, phir `d` numbers ki `n` lines (`ZW`), phir `n` numbers ki `n` lines (`ZU`), phir `n` numbers ki ek line (`zv`).",
+      "output_format": "Har case ke liye ek line: plain weights ke saath `f` aur badlaav, phir muP ke saath `f` aur badlaav, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 256`, `1 ≤ d ≤ 16`, `1 ≤ n0 ≤ 256`\n- saare cases ka n·n + n·d ka jod `≤ 70000`\n- `0 < eta ≤ 0.1`, `-5 ≤ y ≤ 5`\n- `x`, `ZW`, `ZU`, `zv` ka har number `[-5, 5]` mein hai",
+      "statement_rules": {
+        "output_when_empty": "Har case mein har layer mein kam se kam ek unit hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle table se teeno weights aur teeno rates banao; dono tareekon mein sirf output weight aur do rates alag hain.",
+        "Net ko ek baar aage chalao, $h_1$, $h_2$ aur $g$ rakh lo, aur kuch bhi hilane se pehle teeno gradients bana lo.",
+        "Har gradient ek outer product hai; step ke baad net ko dobara aage chalao aur ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Weights ki lists banao, loops se forward pass chalao, har gradient ek ek entry karke banao, update karo aur forward pass dobara chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table se weights aur rates banao, matrix products se ek forward pass, gradients ke liye teen outer products, sab ek saath update aur ek aur forward pass."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plain: W = (1, 1), U = I/√2, v = (0.707, 0.707), isliye f = 1 aur g = 1. Step ke baad v har jagah 0.636, U ke diagonal par 0.636 aur baaki −0.071, W har jagah 0.95, aur f = 0.684. muP v ko (0.5, 0.5) se shuru karta hai, isliye f = 0.707, rates 0.2, 0.1 aur 0.05."
+            },
+            {
+              "explanation": "Dono cases mein width base width ke barabar hai, isliye m = 1 aur dono tareeke same numbers dete hain. Case 1 mein output −2.12, y = 1 se bahut neeche hai, isliye step use 2.56 upar dhakelta hai aur aage nikal jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Wahi chhota net 8 se 256 units tak chauda hota jaata hai aur ek step leta hai. Upar ka plot har width par dono tareekon ke output badlaav ka size dikhata hai; bars chune hue tareeke ke badlaav ko teen layers mein baantti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "SGD ke liye muP mein width m guna hone par har layer ka shuruaati scale aur rate kaise badalta hai?",
+        "back": "Input layer: wahi shuruaat, rate m guna. Hidden layer: shuruaat n ke root se bhaag, wahi rate. Output layer: shuruaat ek aur m se chhoti (1 bata n), rate m se bhaag. Tab ek step har width par output ko lagbhag utna hi hilata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-plan-budget-from-small-runs",
+  "version": 1,
+  "title": "Pick the plan the small runs point to",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scaling-laws",
+      "least-squares"
+    ],
+    "patterns": [
+      "linear-least-squares",
+      "filter-and-argmin"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of fitting a loss law to pilot runs and planning a large run under compute, data and memory limits.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Scaling laws",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `k p alpha beta` and a line `C U R M`. Then `k` lines `N D L`, one a pilot, and `p` lines `N D`, one a plan.",
+  "output_format": "For every case one line: the plan's number, its predicted loss and the root mean square error, the last two with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ k ≤ 50`, the sum of k over all cases `≤ 3000`\n- `1 ≤ p`, the sum of p over all cases `≤ 100000`\n- `0.1 ≤ alpha, beta ≤ 0.8`\n- `1e3 ≤ N ≤ 1e13`, `1e3 ≤ D ≤ 1e14`\n- `0 < L ≤ 20`\n- `1e12 ≤ C ≤ 1e28`, `1e6 ≤ U ≤ 1e14`, `1 ≤ R ≤ 100` (whole), `1e6 ≤ M ≤ 1e16`\n- the three columns of the fit are independent, so the fit is unique",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 3,
+      "max": 50,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "N",
+      "type": "float",
+      "min": 1000,
+      "max": 10000000000000
+    },
+    {
+      "name": "D",
+      "type": "float",
+      "min": 1000,
+      "max": 100000000000000
+    },
+    {
+      "name": "L",
+      "type": "float",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "C",
+      "type": "float",
+      "min": 1000000000000,
+      "max": 1e+28
+    },
+    {
+      "name": "U",
+      "type": "float",
+      "min": 1000000,
+      "max": 100000000000000
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "M",
+      "type": "float",
+      "min": 1000000,
+      "max": 10000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no plan is allowed print `0`, then `0.000000` and the error of the fit.",
+    "ties": "Equal predicted losses: the smaller plan number.",
+    "floating": "The two real numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-floor.py"
+      },
+      "expect": "WA",
+      "why": "Fits only A and B and leaves out the floor E, as if a big enough model could reach zero loss."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-each-token-once.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that each token may be read R times and asks for D at most U."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-only-memory.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the 2 bytes of each weight and forgets gradients and Adam states."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forward-pass-flops.py"
+      },
+      "expect": "WA",
+      "why": "Counts 2ND flops, the forward pass only, and forgets the backward pass that costs twice as much."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 4 0.5 0.5\n6e12 1e6 1 1.6e8\n1e4 1e4 5\n1e6 1e4 4.1\n1e4 1e6 3.2\n1e6 1e6 2.3\n5e5 2e6\n1e6 1e6\n4e6 2.5e5\n1e7 1e7\n3 2 0.5 0.5\n6e12 1e6 1 1.6e8\n1e4 1e4 5\n1e6 1e4 4.1\n1e4 1e6 3.2\n1e8 1e4\n2e7 1e5\n",
+          "expected": "2 2.300000 0.000000\n0 0.000000 0.000000\n",
+          "explanation": "The pilots lie exactly on E = 2, A = 100, B = 200, so the error is 0. Plan 1 needs 2e6 tokens but only 1e6 may be read; plan 2 gives 2 + 0.1 + 0.2 = 2.3; plan 3 gives 2.45; plan 4 needs 6e14 flops. In case 2 plan 1 needs 1.6e9 bytes and plan 2 needs 3.2e8, both above 1.6e8."
+        },
+        {
+          "input": "1\n5 3 0.4 0.3\n1.2e20 5e9 2 3.2e11\n1e5 1e8 4.95\n1e6 1e8 4.42\n1e7 1e9 3.71\n1e5 1e10 4.38\n1e8 1e10 3.17\n1e9 2e10\n2e10 1e9\n1e9 1e10\n",
+          "expected": "3 3.239795 0.081250\n",
+          "explanation": "The pilots are noisy, so the best fit misses them by 0.08 on average. Plan 1 wants `2e10` tokens but only `2 · 5e9` may be read. Plans 2 and 3 meet every limit (plan 2 uses exactly all the memory), and plan 3 predicts the lower loss."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 0.5 0.5\n1e14 1e8 1 1e12\n1e4 1e6 3\n1e6 1e6 2.5\n1e4 1e8 2.2\n1e6 1e7\n",
+          "note": "three pilots and one plan that fits"
+        },
+        {
+          "input": "1\n3 1 0.3 0.3\n1e20 1e12 1 1.5e7\n1e4 1e6 4\n1e6 1e6 3.5\n1e4 1e8 3.2\n1e6 1e7\n",
+          "note": "one plan that breaks the memory limit only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 0.25 0.5\n1.2e20 2e10 1 1.6e10\n1e5 1e8 3.1\n1e7 1e8 2.9\n1e5 1e10 2.6\n1e7 1e10 2.4\n1e9 2e10\n1e9 1e10\n",
+          "note": "every limit met with equality"
+        },
+        {
+          "input": "1\n3 2 0.8 0.8\n1e28 1e14 100 1e16\n1e3 1e3 19\n1e13 1e3 12\n1e3 1e14 7\n1e12 1e14\n1e13 1e14\n",
+          "note": "largest powers and sizes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 0.3 0.4\n1e22 1e11 2 1e12\n1e5 1e8 3.6\n1e7 1e8 3.2\n1e5 1e10 3.1\n1e8 1e10 2.7\n1e9 1e11\n1e9 1e11\n1e8 1e11\n",
+          "note": "two equal plans: the smaller number"
+        },
+        {
+          "input": "1\n4 2 0.5 0.5\n6e12 1e6 2 1.6e8\n1e4 1e4 5\n1e6 1e4 4.1\n1e4 1e6 3.2\n1e6 1e6 2.3\n5e5 2e6\n1e6 1e6\n",
+          "note": "the plan that needs more reads than allowed is the best one"
+        },
+        {
+          "input": "1\n4 2 0.3 0.3\n1e24 1e12 4 1e14\n1e6 1e8 3.0\n1e7 1e9 3.01\n1e8 1e8 2.4\n1e6 1e10 3.05\n1e9 1e11\n1e10 1e10\n",
+          "note": "noisy pilots that would fit a negative B"
+        },
+        {
+          "input": "1\n3 2 0.5 0.5\n6e18 1e12 1 1e14\n1e4 1e4 5\n1e6 1e4 4.1\n1e4 1e6 3.2\n1e9 2e9\n1e8 1e9\n",
+          "note": "a large model that needs 2ND within the budget but 6ND outside"
+        },
+        {
+          "input": "1\n3 2 0.5 0.5\n1e28 1e14 1 1.6e9\n1e4 1e4 5\n1e6 1e4 4.1\n1e4 1e6 3.2\n5e8 1e12\n1e8 1e12\n",
+          "note": "memory with weights alone would let the bigger plan in"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          5,
+          4,
+          "exact"
+        ],
+        [
+          13,
+          20,
+          6,
+          6,
+          "dup"
+        ],
+        [
+          14,
+          20,
+          6,
+          3,
+          "edge"
+        ],
+        [
+          15,
+          20,
+          5,
+          4,
+          "none"
+        ],
+        [
+          16,
+          30,
+          8,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          40,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          1600,
+          "dup"
+        ],
+        [
+          32,
+          60,
+          50,
+          1600,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With $\\alpha$ and $\\beta$ fixed, the law is a straight sum of three columns: a column of ones, $N^{-\\alpha}$ and $D^{-\\beta}$.",
+    "That is ordinary linear least squares on a `(k, 3)` matrix; the fitted values give the error at once.",
+    "Build the same three columns for all plans, predict them in one product, set the predictions of plans that break a limit to infinity, and take the first smallest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k + p)",
+      "space": "O(1)",
+      "summary": "Scale the three columns, solve the 3 by 3 normal equations by elimination, then walk through the plans one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k + p)",
+      "space": "O(k + p)",
+      "summary": "One least squares call on the three columns of the pilots, then one vector product for all plans and a mask of the three limits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Plans as dots on a map of log size and log tokens. The flops limit is a falling line, the data limit a flat line and the memory limit a standing line. Each step checks one plan; the control changes how often a token may be read.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"reads","kind":"choice","label":{"en":"Reads of a token","hi-Latn":"Token kitni baar padhein"},"values":["1","4","16"],"start":0}],"marks":[{"type":"segments","pairs":[[7.5,12.32,10.5,9.322]],"tone":"third"},{"type":"segments","pairs":[[7.5,10.4,10.5,10.4]],"tone":"second","dashed":true},{"type":"segments","pairs":[[9.95,8.5,9.95,12]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,11.6]],"tone":"bad","big":true},{"type":"dots","points":[[8.6,11.2]],"tone":"bad","big":true},{"type":"dots","points":[[8,11.6]],"tone":"mute"},{"type":"dots","points":[[9,10.9]],"tone":"bad","big":true},{"type":"dots","points":[[8,11.6],[8.6,11.2]],"tone":"mute"},{"type":"dots","points":[[9.3,10.5]],"tone":"bad","big":true},{"type":"dots","points":[[8,11.6],[8.6,11.2],[9,10.9]],"tone":"mute"},{"type":"dots","points":[[9.6,10.1]],"tone":"main","big":true},{"type":"dots","points":[[8,11.6],[8.6,11.2],[9,10.9],[9.3,10.5]],"tone":"mute"},{"type":"dots","points":[[9.6,10.1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8.3,10.2]],"tone":"main","big":true},{"type":"dots","points":[[8,11.6],[8.6,11.2],[9,10.9],[9.3,10.5],[9.6,10.1]],"tone":"mute"},{"type":"dots","points":[[9.9,9.8]],"tone":"main","big":true},{"type":"dots","points":[[8,11.6],[8.6,11.2],[9,10.9],[9.3,10.5],[9.6,10.1],[8.3,10.2]],"tone":"mute"},{"type":"dots","points":[[10.2,9.3]],"tone":"bad","big":true},{"type":"dots","points":[[8,11.6],[8.6,11.2],[9,10.9],[9.3,10.5],[9.6,10.1],[8.3,10.2],[9.9,9.8]],"tone":"mute"},{"type":"dots","points":[[8.8,11.6]],"tone":"bad","big":true},{"type":"dots","points":[[8,11.6],[8.6,11.2],[9,10.9],[9.3,10.5],[9.6,10.1],[8.3,10.2],[9.9,9.8],[10.2,9.3]],"tone":"mute"},{"type":"segments","pairs":[[7.5,11,10.5,11]],"tone":"second","dashed":true},{"type":"dots","points":[[9.3,10.5]],"tone":"main","big":true},{"type":"dots","points":[[9.3,10.5]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[7.5,11.6,10.5,11.6]],"tone":"second","dashed":true},{"type":"dots","points":[[8,11.6]],"tone":"main","big":true},{"type":"dots","points":[[8,11.6]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8.6,11.2]],"tone":"main","big":true},{"type":"dots","points":[[8.6,11.2]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Plan 1 breaks the data limit; it is not allowed.","hi-Latn":"Plan 1 data ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,3],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.271","tone":"bad"},{"label":"Best so far","value":"-","tone":"good"}]},{"caption":{"en":"Plan 2 breaks the data limit; it is not allowed.","hi-Latn":"Plan 2 data ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,4,5],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.232","tone":"bad"},{"label":"Best so far","value":"-","tone":"good"}]},{"caption":{"en":"Plan 3 breaks the flops and data limits; it is not allowed.","hi-Latn":"Plan 3 flops aur data ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,6,7],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.235","tone":"bad"},{"label":"Best so far","value":"-","tone":"good"}]},{"caption":{"en":"Plan 4 breaks the data limit; it is not allowed.","hi-Latn":"Plan 4 data ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,8,9],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.280","tone":"bad"},{"label":"Best so far","value":"-","tone":"good"}]},{"caption":{"en":"Plan 5 fits every limit, predicted loss 2.352.","hi-Latn":"Plan 5 har limit mein hai, predicted loss 2.352."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,10,11,12],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.352","tone":"main"},{"label":"Best so far","value":"plan 5","tone":"good"}]},{"caption":{"en":"Plan 6 fits every limit, predicted loss 2.443.","hi-Latn":"Plan 6 har limit mein hai, predicted loss 2.443."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,13,14,12],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.443","tone":"main"},{"label":"Best so far","value":"plan 5","tone":"good"}]},{"caption":{"en":"Plan 7 fits every limit, predicted loss 2.424.","hi-Latn":"Plan 7 har limit mein hai, predicted loss 2.424."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,15,16,12],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.424","tone":"main"},{"label":"Best so far","value":"plan 5","tone":"good"}]},{"caption":{"en":"Plan 8 breaks the memory limit; it is not allowed.","hi-Latn":"Plan 8 memory ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,17,18,12],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.601","tone":"bad"},{"label":"Best so far","value":"plan 5","tone":"good"}]},{"caption":{"en":"Plan 9 breaks the flops and data limits; it is not allowed.","hi-Latn":"Plan 9 flops aur data ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,1,2,19,20,12],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.170","tone":"bad"},{"label":"Best so far","value":"plan 5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Plan 1 breaks the data limit; it is not allowed.","hi-Latn":"Plan 1 data ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,3],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.271","tone":"bad"},{"label":"Best so far","value":"-","tone":"good"}]},{"caption":{"en":"Plan 2 breaks the data limit; it is not allowed.","hi-Latn":"Plan 2 data ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,4,5],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.232","tone":"bad"},{"label":"Best so far","value":"-","tone":"good"}]},{"caption":{"en":"Plan 3 breaks the flops limit; it is not allowed.","hi-Latn":"Plan 3 flops ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,6,7],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.235","tone":"bad"},{"label":"Best so far","value":"-","tone":"good"}]},{"caption":{"en":"Plan 4 fits every limit, predicted loss 2.280.","hi-Latn":"Plan 4 har limit mein hai, predicted loss 2.280."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,22,9,23],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.280","tone":"main"},{"label":"Best so far","value":"plan 4","tone":"good"}]},{"caption":{"en":"Plan 5 fits every limit, predicted loss 2.352.","hi-Latn":"Plan 5 har limit mein hai, predicted loss 2.352."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,10,11,23],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.352","tone":"main"},{"label":"Best so far","value":"plan 4","tone":"good"}]},{"caption":{"en":"Plan 6 fits every limit, predicted loss 2.443.","hi-Latn":"Plan 6 har limit mein hai, predicted loss 2.443."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,13,14,23],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.443","tone":"main"},{"label":"Best so far","value":"plan 4","tone":"good"}]},{"caption":{"en":"Plan 7 fits every limit, predicted loss 2.424.","hi-Latn":"Plan 7 har limit mein hai, predicted loss 2.424."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,15,16,23],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.424","tone":"main"},{"label":"Best so far","value":"plan 4","tone":"good"}]},{"caption":{"en":"Plan 8 breaks the memory limit; it is not allowed.","hi-Latn":"Plan 8 memory ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,17,18,23],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.601","tone":"bad"},{"label":"Best so far","value":"plan 4","tone":"good"}]},{"caption":{"en":"Plan 9 breaks the flops and data limits; it is not allowed.","hi-Latn":"Plan 9 flops aur data ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,21,2,19,20,23],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.170","tone":"bad"},{"label":"Best so far","value":"plan 4","tone":"good"}]}]},{"frames":[{"caption":{"en":"Plan 1 fits every limit, predicted loss 2.271.","hi-Latn":"Plan 1 har limit mein hai, predicted loss 2.271."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,25,26],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.271","tone":"main"},{"label":"Best so far","value":"plan 1","tone":"good"}]},{"caption":{"en":"Plan 2 fits every limit, predicted loss 2.232.","hi-Latn":"Plan 2 har limit mein hai, predicted loss 2.232."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,27,5,28],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.232","tone":"main"},{"label":"Best so far","value":"plan 2","tone":"good"}]},{"caption":{"en":"Plan 3 breaks the flops limit; it is not allowed.","hi-Latn":"Plan 3 flops ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,6,7,28],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.235","tone":"bad"},{"label":"Best so far","value":"plan 2","tone":"good"}]},{"caption":{"en":"Plan 4 fits every limit, predicted loss 2.280.","hi-Latn":"Plan 4 har limit mein hai, predicted loss 2.280."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,22,9,28],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.280","tone":"main"},{"label":"Best so far","value":"plan 2","tone":"good"}]},{"caption":{"en":"Plan 5 fits every limit, predicted loss 2.352.","hi-Latn":"Plan 5 har limit mein hai, predicted loss 2.352."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,10,11,28],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.352","tone":"main"},{"label":"Best so far","value":"plan 2","tone":"good"}]},{"caption":{"en":"Plan 6 fits every limit, predicted loss 2.443.","hi-Latn":"Plan 6 har limit mein hai, predicted loss 2.443."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,13,14,28],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.443","tone":"main"},{"label":"Best so far","value":"plan 2","tone":"good"}]},{"caption":{"en":"Plan 7 fits every limit, predicted loss 2.424.","hi-Latn":"Plan 7 har limit mein hai, predicted loss 2.424."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,15,16,28],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.424","tone":"main"},{"label":"Best so far","value":"plan 2","tone":"good"}]},{"caption":{"en":"Plan 8 breaks the memory limit; it is not allowed.","hi-Latn":"Plan 8 memory ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,17,18,28],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.601","tone":"bad"},{"label":"Best so far","value":"plan 2","tone":"good"}]},{"caption":{"en":"Plan 9 breaks the flops limit; it is not allowed.","hi-Latn":"Plan 9 flops ki limit todta hai; ye allowed nahi."},"panels":[{"type":"plot","x":[7.5,10.5],"y":[8.5,12],"marks":[0,24,2,19,20,28],"xLabel":"log10 size N","yLabel":"log10 tokens D"}],"readouts":[{"label":"Predicted loss","value":"2.170","tone":"bad"},{"label":"Best so far","value":"plan 2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fit E + A·N^-α + B·D^-β when α and β are known?",
+    "back": "It is linear in E, A and B: least squares on the columns 1, N^-α and D^-β. Then predict every plan with the same columns and choose only among plans that meet the flops (6ND), data (R·U) and memory (16 bytes a parameter) limits."
+  },
+  "related": [
+    "ml-straight-line-on-log-paper",
+    "ml-size-and-data-for-one-budget",
+    "ml-weigh-model-before-buying"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote runs jis plan ki taraf ishaara karein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `k p alpha beta` aur ek line `C U R M` se shuru hota hai. Phir `k` lines `N D L`, har pilot ki ek, aur `p` lines `N D`, har plan ki ek.",
+      "output_format": "Har case ke liye ek line: plan ka number, uska predicted loss aur root mean square error, aakhri do 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ k ≤ 50`, saare cases ke k ka jod `≤ 3000`\n- `1 ≤ p`, saare cases ke p ka jod `≤ 100000`\n- `0.1 ≤ alpha, beta ≤ 0.8`\n- `1e3 ≤ N ≤ 1e13`, `1e3 ≤ D ≤ 1e14`\n- `0 < L ≤ 20`\n- `1e12 ≤ C ≤ 1e28`, `1e6 ≤ U ≤ 1e14`, `1 ≤ R ≤ 100` (poora number), `1e6 ≤ M ≤ 1e16`\n- fit ke teeno columns independent hain, isliye fit ek hi hai",
+      "statement_rules": {
+        "output_when_empty": "Koi plan allowed na ho to `0`, phir `0.000000` aur fit ki galti print karo.",
+        "ties": "Predicted loss barabar ho to chhota plan number.",
+        "floating": "Dono real numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "$\\alpha$ aur $\\beta$ tay hon to niyam teen columns ka seedha jod hai: ek ka column, $N^{-\\alpha}$ aur $D^{-\\beta}$.",
+        "Ye ek `(k, 3)` matrix par aam linear least squares hai; fit ki values se galti turant milti hai.",
+        "Saare plans ke liye wahi teen columns banao, ek product se predict karo, limit todne wale plans ki prediction infinity kar do, aur pehla sabse chhota lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno columns ko scale karo, 3 by 3 normal equations elimination se hal karo, phir plans ko ek ek karke dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pilots ke teen columns par ek least squares call, phir saare plans ke liye ek vector product aur teeno limits ka mask."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pilots theek E = 2, A = 100, B = 200 par hain, isliye galti 0 hai. Plan 1 ko 2e6 tokens chahiye par sirf 1e6 padhe ja sakte hain; plan 2 deta hai 2 + 0.1 + 0.2 = 2.3; plan 3 deta hai 2.45; plan 4 ko 6e14 flops chahiye. Case 2 mein plan 1 ko 1.6e9 bytes aur plan 2 ko 3.2e8 chahiye, dono 1.6e8 se upar."
+            },
+            {
+              "explanation": "Pilots mein noise hai, isliye sabse achha fit bhi unse ausatan 0.08 door hai. Plan 1 ko `2e10` tokens chahiye par sirf `2 · 5e9` padhe ja sakte hain. Plan 2 aur 3 har limit mein hain (plan 2 poori memory leta hai), aur plan 3 kam loss predict karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Plans ek naqshe par dots hain: log size aur log tokens. Flops ki limit girti line hai, data ki limit seedhi leti line aur memory ki limit khadi line. Har step ek plan dekhta hai; control badalta hai ki ek token kitni baar padha ja sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "α aur β pata hon to E + A·N^-α + B·D^-β kaise fit karte hain?",
+        "back": "Ye E, A aur B mein linear hai: columns 1, N^-α aur D^-β par least squares. Phir har plan ko unhi columns se predict karo aur sirf un plans mein chuno jo flops (6ND), data (R·U) aur memory (16 bytes har parameter) ki limit mein hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-size-and-data-for-one-budget",
+  "version": 1,
+  "title": "One budget, two ways to spend it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scaling-laws",
+      "calculus"
+    ],
+    "patterns": [
+      "closed-form",
+      "constrained-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea is the compute-optimal model size of Hoffmann et al. (2022).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Scaling laws",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `E`, `A`, `alpha`, `B`, `beta`, `C` and `m`; then the `m` values of `sizes`. Large numbers may be written like `6e20`.",
+  "output_format": "For every case two lines. First: the base-10 logarithm of `best_n`, the base-10 logarithm of `best_d`, `loss` and `grow`. Second: the `m` values of `extra`. All with 6 decimals; the driver takes the logarithms. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000, the sum of m over all cases ≤ 20000`\n- `0 ≤ E ≤ 10`\n- `0.01 ≤ A, B ≤ 1000000`\n- `0.05 ≤ alpha, beta ≤ 1`\n- `1e12 ≤ C ≤ 1e30`\n- `100 ≤ size ≤ 1e16`\n- `best_n and best_d both lie between 100 and 1e24`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "E",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "B",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "C",
+      "type": "float",
+      "min": 1000000000000,
+      "max": 1e+30
+    },
+    {
+      "name": "size",
+      "type": "float",
+      "min": 100,
+      "max": 10000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one size to check.",
+    "ties": "The smallest loss is reached at exactly one size.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-both-parts-equal.py"
+      },
+      "expect": "WA",
+      "why": "Makes the size part and the data part of the loss equal; at the minimum their slopes balance, not the parts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-six.py"
+      },
+      "expect": "WA",
+      "why": "Uses C = N * D while solving, so the best size is wrong by a power of 6."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grows-with-the-wrong-power.py"
+      },
+      "expect": "WA",
+      "why": "Puts alpha on top in the power of the budget; that is how the tokens grow, not the size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-best-tokens.py"
+      },
+      "expect": "WA",
+      "why": "Gives a wrong size the tokens of the best size, so it spends another budget."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 100000 0.5 100000 0.5 6e20 3\n1e10 4e10 1e8\n",
+          "expected": "10.000000 10.000000 4.000000 3.162278\n0.000000 0.500000 8.100000\n",
+          "explanation": "By symmetry `N = D = 10^10`, both parts are 1 and the loss is 4. Size `4e10` leaves `2.5e9` tokens: parts 0.5 and 2, so 0.5 more. Size `1e8` gives parts 10 and 0.1, so 8.1 more. Ten times the budget makes the best size `10^0.5` times larger."
+        },
+        {
+          "input": "1\n1.5 400 0.25 40000 0.5 6e20 2\n1e8 1e12\n",
+          "expected": "10.265293 9.734707 3.128651 4.641589\n2.411349 2.771349\n",
+          "explanation": "The best size is near `1.84e10`: parts 1.086 and 0.543, not equal because the powers differ. Size `1e8` has parts 4 and 0.04, size `1e12` has parts 0.4 and 4. The best size grows like the budget to the power `0.5 / 0.75`, so `10^(2/3) = 4.641589`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1000 0.5 1000 0.5 6e16 1\n1e8\n",
+          "note": "one size, equal powers"
+        },
+        {
+          "input": "1\n1 1000000 1 1000000 1 6e14 1\n1000000\n",
+          "note": "powers of 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10 5 0.05 5 0.05 1e30 2\n100 1e16\n",
+          "note": "smallest powers and a large budget"
+        },
+        {
+          "input": "2\n2 3 0.05 1000000 1 1e24 2\n1e9 1e13\n2 1000000 1 3 0.05 1e24 2\n1e6 1e9\n",
+          "note": "powers at both ends of their range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 500 0.3 500 0.4 6e21 4\n1e8 1e9 1e10 1e11\n",
+          "note": "the factor before each part is the same, the powers are not"
+        },
+        {
+          "input": "1\n1 2000 0.4 3000 0.35 3e20 5\n1e9 1e9 1e9 1e9 1e9\n",
+          "note": "the same size many times"
+        },
+        {
+          "input": "1\n0 90 0.25 900 0.32 1e22 3\n1e9 1e10 1e11\n",
+          "note": "no floor"
+        },
+        {
+          "input": "1\n1.2 5000 0.4 1 0.4 1e22 3\n1e10 1e12 1e14\n",
+          "note": "the data part hardly matters"
+        },
+        {
+          "input": "1\n1.2 1 0.4 5000 0.4 1e22 3\n1e6 1e7 1e9\n",
+          "note": "the size part hardly matters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "low"
+        ],
+        [
+          13,
+          30,
+          5,
+          "skew"
+        ],
+        [
+          14,
+          30,
+          5,
+          "same"
+        ],
+        [
+          15,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          8,
+          "skew"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "skew"
+        ],
+        [
+          32,
+          60,
+          300,
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The budget ties the two unknowns together. Use it to write $D$ with $N$, so that the loss has one unknown left.",
+    "One part of the loss now falls with $N$ and the other rises with $N$. Set the derivative to zero and bring all powers of $N$ to one side.",
+    "You get $N$ to the power $\\alpha + \\beta$ equal to a number that holds $C$ to the power $\\beta$. That power of $C$ also answers the `grow` question."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(200 + m)",
+      "space": "O(m)",
+      "summary": "Halve an interval of log N again and again by the sign of the slope of the loss; do it once more for ten times the budget."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Put D = C / (6N) into the loss, set the slope to zero and solve for N in one line; every other answer follows from that formula."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss against the model size for one fixed budget. The size part falls, the data part rises, and their sum has one lowest point. A dot walks from small to large models, and the control changes the budget.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"budget","kind":"choice","label":{"en":"Budget: 10 to the power","hi-Latn":"Budget: 10 ki power"},"values":["20","21","22","23"],"start":1}],"marks":[{"type":"line","points":[[7,1.8],[12,1.8]],"tone":"mute","dashed":true},{"type":"line","points":[[7,3.4],[7.167,3.254],[7.333,3.121],[7.5,3],[7.667,2.89],[7.833,2.791],[8,2.7],[8.167,2.618],[8.333,2.543],[8.5,2.475],[8.667,2.413],[8.833,2.357],[9,2.306],[9.167,2.26],[9.333,2.218],[9.5,2.18],[9.667,2.145],[9.833,2.113],[10,2.085],[10.17,2.059],[10.33,2.035],[10.5,2.013],[10.67,1.994],[10.83,1.976],[11,1.96],[11.17,1.945],[11.33,1.932],[11.5,1.92],[11.67,1.909],[11.83,1.899],[12,1.89]],"tone":"second"},{"type":"line","points":[[7,1.91],[7.167,1.925],[7.333,1.941],[7.5,1.96],[7.667,1.981],[7.833,2.004],[8,2.031],[8.167,2.061],[8.333,2.095],[8.5,2.134],[8.667,2.177],[8.833,2.226],[9,2.282],[9.167,2.345],[9.333,2.416],[9.5,2.497],[9.667,2.588],[9.833,2.691],[10,2.808],[10.17,2.939],[10.33,3.088],[10.5,3.256],[10.67,3.447],[10.83,3.662],[11,3.905],[11.17,4.18],[11.33,4.491],[11.5,4.843],[11.67,5.24],[11.83,5.69]],"tone":"third"},{"type":"line","points":[[7,3.511],[7.167,3.379],[7.333,3.262],[7.5,3.16],[7.667,3.071],[7.833,2.995],[8,2.931],[8.167,2.879],[8.333,2.838],[8.5,2.809],[8.667,2.79],[8.833,2.784],[9,2.788],[9.167,2.805],[9.333,2.834],[9.5,2.877],[9.667,2.933],[9.833,3.004],[10,3.092],[10.17,3.198],[10.33,3.323],[10.5,3.47],[10.67,3.64],[10.83,3.838],[11,4.065],[11.17,4.325],[11.33,4.623],[11.5,4.963],[11.67,5.349],[11.83,5.789]],"tone":"main"},{"type":"segments","pairs":[[7.5,1.5,7.5,3.16]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.5,3.16]],"tone":"bad","big":true},{"type":"segments","pairs":[[7.833,1.5,7.833,2.995]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.833,2.995]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.167,1.5,8.167,2.879]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.167,2.879]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.5,1.5,8.5,2.809]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.5,2.809]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.833,1.5,8.833,2.784]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.833,2.784]],"tone":"good","big":true},{"type":"segments","pairs":[[9.167,1.5,9.167,2.805]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.167,2.805]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.5,1.5,9.5,2.877]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.5,2.877]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.833,1.5,9.833,3.004]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.833,3.004]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.17,1.5,10.17,3.198]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.17,3.198]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.5,1.5,10.5,3.47]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.5,3.47]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.83,1.5,10.83,3.838]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.83,3.838]],"tone":"bad","big":true},{"type":"segments","pairs":[[11.17,1.5,11.17,4.325]],"tone":"mute","dashed":true},{"type":"dots","points":[[11.17,4.325]],"tone":"bad","big":true},{"type":"segments","pairs":[[11.5,1.5,11.5,4.963]],"tone":"mute","dashed":true},{"type":"dots","points":[[11.5,4.963]],"tone":"bad","big":true},{"type":"line","points":[[7,1.853],[7.167,1.86],[7.333,1.868],[7.5,1.876],[7.667,1.886],[7.833,1.898],[8,1.91],[8.167,1.925],[8.333,1.941],[8.5,1.96],[8.667,1.981],[8.833,2.004],[9,2.031],[9.167,2.061],[9.333,2.095],[9.5,2.134],[9.667,2.177],[9.833,2.226],[10,2.282],[10.17,2.345],[10.33,2.416],[10.5,2.497],[10.67,2.588],[10.83,2.691],[11,2.808],[11.17,2.939],[11.33,3.088],[11.5,3.256],[11.67,3.447],[11.83,3.662],[12,3.905]],"tone":"third"},{"type":"line","points":[[7,3.453],[7.167,3.314],[7.333,3.189],[7.5,3.077],[7.667,2.977],[7.833,2.888],[8,2.81],[8.167,2.743],[8.333,2.684],[8.5,2.635],[8.667,2.594],[8.833,2.561],[9,2.537],[9.167,2.521],[9.333,2.513],[9.5,2.513],[9.667,2.522],[9.833,2.54],[10,2.567],[10.17,2.604],[10.33,2.651],[10.5,2.71],[10.67,2.782],[10.83,2.867],[11,2.968],[11.17,3.085],[11.33,3.22],[11.5,3.376],[11.67,3.556],[11.83,3.761],[12,3.995]],"tone":"main"},{"type":"segments","pairs":[[7.5,1.5,7.5,3.077]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.5,3.077]],"tone":"bad","big":true},{"type":"segments","pairs":[[7.833,1.5,7.833,2.888]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.833,2.888]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.167,1.5,8.167,2.743]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.167,2.743]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.5,1.5,8.5,2.635]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.5,2.635]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.833,1.5,8.833,2.561]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.833,2.561]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.167,1.5,9.167,2.521]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.167,2.521]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.5,1.5,9.5,2.513]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.5,2.513]],"tone":"good","big":true},{"type":"segments","pairs":[[9.833,1.5,9.833,2.54]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.833,2.54]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.17,1.5,10.17,2.604]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.17,2.604]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.5,1.5,10.5,2.71]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.5,2.71]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.83,1.5,10.83,2.867]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.83,2.867]],"tone":"bad","big":true},{"type":"segments","pairs":[[11.17,1.5,11.17,3.085]],"tone":"mute","dashed":true},{"type":"dots","points":[[11.17,3.085]],"tone":"bad","big":true},{"type":"segments","pairs":[[11.5,1.5,11.5,3.376]],"tone":"mute","dashed":true},{"type":"dots","points":[[11.5,3.376]],"tone":"bad","big":true},{"type":"line","points":[[7,1.825],[7.167,1.829],[7.333,1.832],[7.5,1.837],[7.667,1.841],[7.833,1.847],[8,1.853],[8.167,1.86],[8.333,1.868],[8.5,1.876],[8.667,1.886],[8.833,1.898],[9,1.91],[9.167,1.925],[9.333,1.941],[9.5,1.96],[9.667,1.981],[9.833,2.004],[10,2.031],[10.17,2.061],[10.33,2.095],[10.5,2.134],[10.67,2.177],[10.83,2.226],[11,2.282],[11.17,2.345],[11.33,2.416],[11.5,2.497],[11.67,2.588],[11.83,2.691],[12,2.808]],"tone":"third"},{"type":"line","points":[[7,3.426],[7.167,3.283],[7.333,3.153],[7.5,3.037],[7.667,2.932],[7.833,2.837],[8,2.753],[8.167,2.677],[8.333,2.61],[8.5,2.551],[8.667,2.5],[8.833,2.455],[9,2.417],[9.167,2.385],[9.333,2.359],[9.5,2.339],[9.667,2.325],[9.833,2.317],[10,2.315],[10.17,2.32],[10.33,2.33],[10.5,2.347],[10.67,2.371],[10.83,2.403],[11,2.442],[11.17,2.491],[11.33,2.549],[11.5,2.617],[11.67,2.697],[11.83,2.79],[12,2.898]],"tone":"main"},{"type":"segments","pairs":[[7.5,1.5,7.5,3.037]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.5,3.037]],"tone":"bad","big":true},{"type":"segments","pairs":[[7.833,1.5,7.833,2.837]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.833,2.837]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.167,1.5,8.167,2.677]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.167,2.677]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.5,1.5,8.5,2.551]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.5,2.551]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.833,1.5,8.833,2.455]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.833,2.455]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.167,1.5,9.167,2.385]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.167,2.385]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.5,1.5,9.5,2.339]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.5,2.339]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.833,1.5,9.833,2.317]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.833,2.317]],"tone":"good","big":true},{"type":"segments","pairs":[[10.17,1.5,10.17,2.32]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.17,2.32]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.5,1.5,10.5,2.347]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.5,2.347]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.83,1.5,10.83,2.403]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.83,2.403]],"tone":"bad","big":true},{"type":"segments","pairs":[[11.17,1.5,11.17,2.491]],"tone":"mute","dashed":true},{"type":"dots","points":[[11.17,2.491]],"tone":"bad","big":true},{"type":"segments","pairs":[[11.5,1.5,11.5,2.617]],"tone":"mute","dashed":true},{"type":"dots","points":[[11.5,2.617]],"tone":"bad","big":true},{"type":"line","points":[[7,1.812],[7.167,1.814],[7.333,1.815],[7.5,1.818],[7.667,1.82],[7.833,1.822],[8,1.825],[8.167,1.829],[8.333,1.832],[8.5,1.837],[8.667,1.841],[8.833,1.847],[9,1.853],[9.167,1.86],[9.333,1.868],[9.5,1.876],[9.667,1.886],[9.833,1.898],[10,1.91],[10.17,1.925],[10.33,1.941],[10.5,1.96],[10.67,1.981],[10.83,2.004],[11,2.031],[11.17,2.061],[11.33,2.095],[11.5,2.134],[11.67,2.177],[11.83,2.226],[12,2.282]],"tone":"third"},{"type":"line","points":[[7,3.413],[7.167,3.268],[7.333,3.137],[7.5,3.018],[7.667,2.91],[7.833,2.813],[8,2.725],[8.167,2.646],[8.333,2.575],[8.5,2.511],[8.667,2.455],[8.833,2.404],[9,2.359],[9.167,2.32],[9.333,2.285],[9.5,2.256],[9.667,2.231],[9.833,2.211],[10,2.195],[10.17,2.183],[10.33,2.176],[10.5,2.173],[10.67,2.174],[10.83,2.18],[11,2.191],[11.17,2.206],[11.33,2.227],[11.5,2.254],[11.67,2.286],[11.83,2.326],[12,2.372]],"tone":"main"},{"type":"segments","pairs":[[7.5,1.5,7.5,3.018]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.5,3.018]],"tone":"bad","big":true},{"type":"segments","pairs":[[7.833,1.5,7.833,2.813]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.833,2.813]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.167,1.5,8.167,2.646]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.167,2.646]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.5,1.5,8.5,2.511]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.5,2.511]],"tone":"bad","big":true},{"type":"segments","pairs":[[8.833,1.5,8.833,2.404]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.833,2.404]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.167,1.5,9.167,2.32]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.167,2.32]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.5,1.5,9.5,2.256]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.5,2.256]],"tone":"bad","big":true},{"type":"segments","pairs":[[9.833,1.5,9.833,2.211]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.833,2.211]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.17,1.5,10.17,2.183]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.17,2.183]],"tone":"bad","big":true},{"type":"segments","pairs":[[10.5,1.5,10.5,2.173]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.5,2.173]],"tone":"good","big":true},{"type":"segments","pairs":[[10.83,1.5,10.83,2.18]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.83,2.18]],"tone":"bad","big":true},{"type":"segments","pairs":[[11.17,1.5,11.17,2.206]],"tone":"mute","dashed":true},{"type":"dots","points":[[11.17,2.206]],"tone":"bad","big":true},{"type":"segments","pairs":[[11.5,1.5,11.5,2.254]],"tone":"mute","dashed":true},{"type":"dots","points":[[11.5,2.254]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Size 10^7.50, tokens 10^11.72, loss 3.160. Too small: the model part is the larger waste.","hi-Latn":"Size 10^7.50, tokens 10^11.72, loss 3.160. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,4,5],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.160","tone":"bad"},{"label":"Size part","value":"1.200","tone":"second"},{"label":"Data part","value":"0.160","tone":"third"}]},{"caption":{"en":"Size 10^7.83, tokens 10^11.39, loss 2.995. Too small: the model part is the larger waste.","hi-Latn":"Size 10^7.83, tokens 10^11.39, loss 2.995. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,6,7],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.995","tone":"bad"},{"label":"Size part","value":"0.991","tone":"second"},{"label":"Data part","value":"0.204","tone":"third"}]},{"caption":{"en":"Size 10^8.17, tokens 10^11.06, loss 2.879. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.17, tokens 10^11.06, loss 2.879. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,8,9],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.879","tone":"bad"},{"label":"Size part","value":"0.818","tone":"second"},{"label":"Data part","value":"0.261","tone":"third"}]},{"caption":{"en":"Size 10^8.50, tokens 10^10.72, loss 2.809. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.50, tokens 10^10.72, loss 2.809. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,10,11],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.809","tone":"bad"},{"label":"Size part","value":"0.675","tone":"second"},{"label":"Data part","value":"0.334","tone":"third"}]},{"caption":{"en":"Size 10^8.83, tokens 10^10.39, loss 2.784. The lowest of these steps: neither side is starved.","hi-Latn":"Size 10^8.83, tokens 10^10.39, loss 2.784. In steps mein sabse neeche: koi taraf bhookhi nahi."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,12,13],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.784","tone":"good"},{"label":"Size part","value":"0.557","tone":"second"},{"label":"Data part","value":"0.426","tone":"third"}]},{"caption":{"en":"Size 10^9.17, tokens 10^10.06, loss 2.805. Too large: too few tokens are left for it.","hi-Latn":"Size 10^9.17, tokens 10^10.06, loss 2.805. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,14,15],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.805","tone":"bad"},{"label":"Size part","value":"0.460","tone":"second"},{"label":"Data part","value":"0.545","tone":"third"}]},{"caption":{"en":"Size 10^9.50, tokens 10^9.72, loss 2.877. Too large: too few tokens are left for it.","hi-Latn":"Size 10^9.50, tokens 10^9.72, loss 2.877. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,16,17],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.877","tone":"bad"},{"label":"Size part","value":"0.380","tone":"second"},{"label":"Data part","value":"0.697","tone":"third"}]},{"caption":{"en":"Size 10^9.83, tokens 10^9.39, loss 3.004. Too large: too few tokens are left for it.","hi-Latn":"Size 10^9.83, tokens 10^9.39, loss 3.004. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,18,19],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.004","tone":"bad"},{"label":"Size part","value":"0.313","tone":"second"},{"label":"Data part","value":"0.891","tone":"third"}]},{"caption":{"en":"Size 10^10.17, tokens 10^9.06, loss 3.198. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.17, tokens 10^9.06, loss 3.198. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,20,21],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.198","tone":"bad"},{"label":"Size part","value":"0.259","tone":"second"},{"label":"Data part","value":"1.139","tone":"third"}]},{"caption":{"en":"Size 10^10.50, tokens 10^8.72, loss 3.470. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.50, tokens 10^8.72, loss 3.470. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,22,23],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.470","tone":"bad"},{"label":"Size part","value":"0.213","tone":"second"},{"label":"Data part","value":"1.456","tone":"third"}]},{"caption":{"en":"Size 10^10.83, tokens 10^8.39, loss 3.838. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.83, tokens 10^8.39, loss 3.838. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,24,25],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.838","tone":"bad"},{"label":"Size part","value":"0.176","tone":"second"},{"label":"Data part","value":"1.862","tone":"third"}]},{"caption":{"en":"Size 10^11.17, tokens 10^8.06, loss 4.325. Too large: too few tokens are left for it.","hi-Latn":"Size 10^11.17, tokens 10^8.06, loss 4.325. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,26,27],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"4.325","tone":"bad"},{"label":"Size part","value":"0.145","tone":"second"},{"label":"Data part","value":"2.380","tone":"third"}]},{"caption":{"en":"Size 10^11.50, tokens 10^7.72, loss 4.963. Too large: too few tokens are left for it.","hi-Latn":"Size 10^11.50, tokens 10^7.72, loss 4.963. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,2,3,28,29],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"4.963","tone":"bad"},{"label":"Size part","value":"0.120","tone":"second"},{"label":"Data part","value":"3.043","tone":"third"}]}]},{"frames":[{"caption":{"en":"Size 10^7.50, tokens 10^12.72, loss 3.077. Too small: the model part is the larger waste.","hi-Latn":"Size 10^7.50, tokens 10^12.72, loss 3.077. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,32,33],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.077","tone":"bad"},{"label":"Size part","value":"1.200","tone":"second"},{"label":"Data part","value":"0.076","tone":"third"}]},{"caption":{"en":"Size 10^7.83, tokens 10^12.39, loss 2.888. Too small: the model part is the larger waste.","hi-Latn":"Size 10^7.83, tokens 10^12.39, loss 2.888. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,34,35],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.888","tone":"bad"},{"label":"Size part","value":"0.991","tone":"second"},{"label":"Data part","value":"0.098","tone":"third"}]},{"caption":{"en":"Size 10^8.17, tokens 10^12.06, loss 2.743. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.17, tokens 10^12.06, loss 2.743. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,36,37],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.743","tone":"bad"},{"label":"Size part","value":"0.818","tone":"second"},{"label":"Data part","value":"0.125","tone":"third"}]},{"caption":{"en":"Size 10^8.50, tokens 10^11.72, loss 2.635. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.50, tokens 10^11.72, loss 2.635. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,38,39],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.635","tone":"bad"},{"label":"Size part","value":"0.675","tone":"second"},{"label":"Data part","value":"0.160","tone":"third"}]},{"caption":{"en":"Size 10^8.83, tokens 10^11.39, loss 2.561. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.83, tokens 10^11.39, loss 2.561. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,40,41],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.561","tone":"bad"},{"label":"Size part","value":"0.557","tone":"second"},{"label":"Data part","value":"0.204","tone":"third"}]},{"caption":{"en":"Size 10^9.17, tokens 10^11.06, loss 2.521. Too small: the model part is the larger waste.","hi-Latn":"Size 10^9.17, tokens 10^11.06, loss 2.521. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,42,43],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.521","tone":"bad"},{"label":"Size part","value":"0.460","tone":"second"},{"label":"Data part","value":"0.261","tone":"third"}]},{"caption":{"en":"Size 10^9.50, tokens 10^10.72, loss 2.513. The lowest of these steps: neither side is starved.","hi-Latn":"Size 10^9.50, tokens 10^10.72, loss 2.513. In steps mein sabse neeche: koi taraf bhookhi nahi."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,44,45],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.513","tone":"good"},{"label":"Size part","value":"0.380","tone":"second"},{"label":"Data part","value":"0.334","tone":"third"}]},{"caption":{"en":"Size 10^9.83, tokens 10^10.39, loss 2.540. Too large: too few tokens are left for it.","hi-Latn":"Size 10^9.83, tokens 10^10.39, loss 2.540. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,46,47],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.540","tone":"bad"},{"label":"Size part","value":"0.313","tone":"second"},{"label":"Data part","value":"0.426","tone":"third"}]},{"caption":{"en":"Size 10^10.17, tokens 10^10.06, loss 2.604. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.17, tokens 10^10.06, loss 2.604. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,48,49],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.604","tone":"bad"},{"label":"Size part","value":"0.259","tone":"second"},{"label":"Data part","value":"0.545","tone":"third"}]},{"caption":{"en":"Size 10^10.50, tokens 10^9.72, loss 2.710. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.50, tokens 10^9.72, loss 2.710. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,50,51],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.710","tone":"bad"},{"label":"Size part","value":"0.213","tone":"second"},{"label":"Data part","value":"0.697","tone":"third"}]},{"caption":{"en":"Size 10^10.83, tokens 10^9.39, loss 2.867. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.83, tokens 10^9.39, loss 2.867. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,52,53],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.867","tone":"bad"},{"label":"Size part","value":"0.176","tone":"second"},{"label":"Data part","value":"0.891","tone":"third"}]},{"caption":{"en":"Size 10^11.17, tokens 10^9.06, loss 3.085. Too large: too few tokens are left for it.","hi-Latn":"Size 10^11.17, tokens 10^9.06, loss 3.085. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,54,55],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.085","tone":"bad"},{"label":"Size part","value":"0.145","tone":"second"},{"label":"Data part","value":"1.139","tone":"third"}]},{"caption":{"en":"Size 10^11.50, tokens 10^8.72, loss 3.376. Too large: too few tokens are left for it.","hi-Latn":"Size 10^11.50, tokens 10^8.72, loss 3.376. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,30,31,56,57],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.376","tone":"bad"},{"label":"Size part","value":"0.120","tone":"second"},{"label":"Data part","value":"1.456","tone":"third"}]}]},{"frames":[{"caption":{"en":"Size 10^7.50, tokens 10^13.72, loss 3.037. Too small: the model part is the larger waste.","hi-Latn":"Size 10^7.50, tokens 10^13.72, loss 3.037. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,60,61],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.037","tone":"bad"},{"label":"Size part","value":"1.200","tone":"second"},{"label":"Data part","value":"0.037","tone":"third"}]},{"caption":{"en":"Size 10^7.83, tokens 10^13.39, loss 2.837. Too small: the model part is the larger waste.","hi-Latn":"Size 10^7.83, tokens 10^13.39, loss 2.837. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,62,63],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.837","tone":"bad"},{"label":"Size part","value":"0.991","tone":"second"},{"label":"Data part","value":"0.047","tone":"third"}]},{"caption":{"en":"Size 10^8.17, tokens 10^13.06, loss 2.677. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.17, tokens 10^13.06, loss 2.677. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,64,65],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.677","tone":"bad"},{"label":"Size part","value":"0.818","tone":"second"},{"label":"Data part","value":"0.060","tone":"third"}]},{"caption":{"en":"Size 10^8.50, tokens 10^12.72, loss 2.551. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.50, tokens 10^12.72, loss 2.551. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,66,67],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.551","tone":"bad"},{"label":"Size part","value":"0.675","tone":"second"},{"label":"Data part","value":"0.076","tone":"third"}]},{"caption":{"en":"Size 10^8.83, tokens 10^12.39, loss 2.455. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.83, tokens 10^12.39, loss 2.455. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,68,69],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.455","tone":"bad"},{"label":"Size part","value":"0.557","tone":"second"},{"label":"Data part","value":"0.098","tone":"third"}]},{"caption":{"en":"Size 10^9.17, tokens 10^12.06, loss 2.385. Too small: the model part is the larger waste.","hi-Latn":"Size 10^9.17, tokens 10^12.06, loss 2.385. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,70,71],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.385","tone":"bad"},{"label":"Size part","value":"0.460","tone":"second"},{"label":"Data part","value":"0.125","tone":"third"}]},{"caption":{"en":"Size 10^9.50, tokens 10^11.72, loss 2.339. Too small: the model part is the larger waste.","hi-Latn":"Size 10^9.50, tokens 10^11.72, loss 2.339. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,72,73],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.339","tone":"bad"},{"label":"Size part","value":"0.380","tone":"second"},{"label":"Data part","value":"0.160","tone":"third"}]},{"caption":{"en":"Size 10^9.83, tokens 10^11.39, loss 2.317. The lowest of these steps: neither side is starved.","hi-Latn":"Size 10^9.83, tokens 10^11.39, loss 2.317. In steps mein sabse neeche: koi taraf bhookhi nahi."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,74,75],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.317","tone":"good"},{"label":"Size part","value":"0.313","tone":"second"},{"label":"Data part","value":"0.204","tone":"third"}]},{"caption":{"en":"Size 10^10.17, tokens 10^11.06, loss 2.320. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.17, tokens 10^11.06, loss 2.320. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,76,77],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.320","tone":"bad"},{"label":"Size part","value":"0.259","tone":"second"},{"label":"Data part","value":"0.261","tone":"third"}]},{"caption":{"en":"Size 10^10.50, tokens 10^10.72, loss 2.347. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.50, tokens 10^10.72, loss 2.347. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,78,79],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.347","tone":"bad"},{"label":"Size part","value":"0.213","tone":"second"},{"label":"Data part","value":"0.334","tone":"third"}]},{"caption":{"en":"Size 10^10.83, tokens 10^10.39, loss 2.403. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.83, tokens 10^10.39, loss 2.403. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,80,81],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.403","tone":"bad"},{"label":"Size part","value":"0.176","tone":"second"},{"label":"Data part","value":"0.426","tone":"third"}]},{"caption":{"en":"Size 10^11.17, tokens 10^10.06, loss 2.491. Too large: too few tokens are left for it.","hi-Latn":"Size 10^11.17, tokens 10^10.06, loss 2.491. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,82,83],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.491","tone":"bad"},{"label":"Size part","value":"0.145","tone":"second"},{"label":"Data part","value":"0.545","tone":"third"}]},{"caption":{"en":"Size 10^11.50, tokens 10^9.72, loss 2.617. Too large: too few tokens are left for it.","hi-Latn":"Size 10^11.50, tokens 10^9.72, loss 2.617. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,58,59,84,85],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.617","tone":"bad"},{"label":"Size part","value":"0.120","tone":"second"},{"label":"Data part","value":"0.697","tone":"third"}]}]},{"frames":[{"caption":{"en":"Size 10^7.50, tokens 10^14.72, loss 3.018. Too small: the model part is the larger waste.","hi-Latn":"Size 10^7.50, tokens 10^14.72, loss 3.018. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,88,89],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.018","tone":"bad"},{"label":"Size part","value":"1.200","tone":"second"},{"label":"Data part","value":"0.018","tone":"third"}]},{"caption":{"en":"Size 10^7.83, tokens 10^14.39, loss 2.813. Too small: the model part is the larger waste.","hi-Latn":"Size 10^7.83, tokens 10^14.39, loss 2.813. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,90,91],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.813","tone":"bad"},{"label":"Size part","value":"0.991","tone":"second"},{"label":"Data part","value":"0.022","tone":"third"}]},{"caption":{"en":"Size 10^8.17, tokens 10^14.06, loss 2.646. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.17, tokens 10^14.06, loss 2.646. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,92,93],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.646","tone":"bad"},{"label":"Size part","value":"0.818","tone":"second"},{"label":"Data part","value":"0.029","tone":"third"}]},{"caption":{"en":"Size 10^8.50, tokens 10^13.72, loss 2.511. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.50, tokens 10^13.72, loss 2.511. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,94,95],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.511","tone":"bad"},{"label":"Size part","value":"0.675","tone":"second"},{"label":"Data part","value":"0.037","tone":"third"}]},{"caption":{"en":"Size 10^8.83, tokens 10^13.39, loss 2.404. Too small: the model part is the larger waste.","hi-Latn":"Size 10^8.83, tokens 10^13.39, loss 2.404. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,96,97],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.404","tone":"bad"},{"label":"Size part","value":"0.557","tone":"second"},{"label":"Data part","value":"0.047","tone":"third"}]},{"caption":{"en":"Size 10^9.17, tokens 10^13.06, loss 2.320. Too small: the model part is the larger waste.","hi-Latn":"Size 10^9.17, tokens 10^13.06, loss 2.320. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,98,99],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.320","tone":"bad"},{"label":"Size part","value":"0.460","tone":"second"},{"label":"Data part","value":"0.060","tone":"third"}]},{"caption":{"en":"Size 10^9.50, tokens 10^12.72, loss 2.256. Too small: the model part is the larger waste.","hi-Latn":"Size 10^9.50, tokens 10^12.72, loss 2.256. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,100,101],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.256","tone":"bad"},{"label":"Size part","value":"0.380","tone":"second"},{"label":"Data part","value":"0.076","tone":"third"}]},{"caption":{"en":"Size 10^9.83, tokens 10^12.39, loss 2.211. Too small: the model part is the larger waste.","hi-Latn":"Size 10^9.83, tokens 10^12.39, loss 2.211. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,102,103],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.211","tone":"bad"},{"label":"Size part","value":"0.313","tone":"second"},{"label":"Data part","value":"0.098","tone":"third"}]},{"caption":{"en":"Size 10^10.17, tokens 10^12.06, loss 2.183. Too small: the model part is the larger waste.","hi-Latn":"Size 10^10.17, tokens 10^12.06, loss 2.183. Bahut chhota: nuksaan model ki taraf se zyada hai."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,104,105],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.183","tone":"bad"},{"label":"Size part","value":"0.259","tone":"second"},{"label":"Data part","value":"0.125","tone":"third"}]},{"caption":{"en":"Size 10^10.50, tokens 10^11.72, loss 2.173. The lowest of these steps: neither side is starved.","hi-Latn":"Size 10^10.50, tokens 10^11.72, loss 2.173. In steps mein sabse neeche: koi taraf bhookhi nahi."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,106,107],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.173","tone":"good"},{"label":"Size part","value":"0.213","tone":"second"},{"label":"Data part","value":"0.160","tone":"third"}]},{"caption":{"en":"Size 10^10.83, tokens 10^11.39, loss 2.180. Too large: too few tokens are left for it.","hi-Latn":"Size 10^10.83, tokens 10^11.39, loss 2.180. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,108,109],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.180","tone":"bad"},{"label":"Size part","value":"0.176","tone":"second"},{"label":"Data part","value":"0.204","tone":"third"}]},{"caption":{"en":"Size 10^11.17, tokens 10^11.06, loss 2.206. Too large: too few tokens are left for it.","hi-Latn":"Size 10^11.17, tokens 10^11.06, loss 2.206. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,110,111],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.206","tone":"bad"},{"label":"Size part","value":"0.145","tone":"second"},{"label":"Data part","value":"0.261","tone":"third"}]},{"caption":{"en":"Size 10^11.50, tokens 10^10.72, loss 2.254. Too large: too few tokens are left for it.","hi-Latn":"Size 10^11.50, tokens 10^10.72, loss 2.254. Bahut bada: iske liye tokens kam bache."},"panels":[{"type":"plot","x":[7,12],"y":[1.5,6],"marks":[0,1,86,87,112,113],"xLabel":"log10 of size N","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.254","tone":"bad"},{"label":"Size part","value":"0.120","tone":"second"},{"label":"Data part","value":"0.334","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "With C = 6ND and loss E + A/N^α + B/D^β, what is the best model size?",
+    "back": "Put D = C/(6N) in and set the slope to zero: N^(α+β) = (αA / βB) · (C/6)^β. So the best size grows like C^(β/(α+β)) and the tokens like C^(α/(α+β))."
+  },
+  "related": [
+    "ml-straight-line-on-log-paper",
+    "ml-floor-that-never-goes-away",
+    "ml-model-that-costs-least-for-life"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek budget, kharch karne ke do raaste",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `E`, `A`, `alpha`, `B`, `beta`, `C` aur `m`; phir `sizes` ki `m` values. Bade numbers `6e20` jaise likhe ho sakte hain.",
+      "output_format": "Har case ke liye do lines. Pehli: `best_n` ka base-10 logarithm, `best_d` ka base-10 logarithm, `loss` aur `grow`. Doosri: `extra` ki `m` values. Sab 6 decimals ke saath; logarithm driver leta hai. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000, the sum of m over all cases ≤ 20000`\n- `0 ≤ E ≤ 10`\n- `0.01 ≤ A, B ≤ 1000000`\n- `0.05 ≤ alpha, beta ≤ 1`\n- `1e12 ≤ C ≤ 1e30`\n- `100 ≤ size ≤ 1e16`\n- `best_n and best_d both lie between 100 and 1e24`",
+      "statement_rules": {
+        "output_when_empty": "Dekhne ke liye kam se kam ek size hamesha hota hai.",
+        "ties": "Sabse kam loss theek ek hi size par milta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Budget dono unknowns ko baandhta hai. Usse $D$ ko $N$ mein likho, taaki loss mein ek hi unknown bache.",
+        "Ab loss ka ek hissa $N$ ke saath girta hai aur doosra badhta hai. Derivative ko zero rakho aur $N$ ki saari powers ek taraf lao.",
+        "$N$ ki power $\\alpha + \\beta$ ek aise number ke barabar aati hai jisme $C$ ki power $\\beta$ hai. $C$ ki yahi power `grow` ka jawab bhi deti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "log N ke interval ko loss ki slope ke sign se baar baar aadha karo; das guna budget ke liye yahi dobara karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "D = C / (6N) ko loss mein rakho, slope ko zero karo aur N ek line mein nikaalo; baaki saare jawab usi formula se aate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Symmetry se `N = D = 10^10`, dono hisse 1 hain aur loss 4 hai. Size `4e10` par `2.5e9` tokens bachte hain: hisse 0.5 aur 2, yaani 0.5 zyada. Size `1e8` par hisse 10 aur 0.1 hain, yaani 8.1 zyada. Das guna budget par best size `10^0.5` guna hota hai."
+            },
+            {
+              "explanation": "Best size `1.84e10` ke paas hai: hisse 1.086 aur 0.543, barabar nahi kyunki powers alag hain. Size `1e8` ke hisse 4 aur 0.04 hain, size `1e12` ke 0.4 aur 4. Best size budget ki power `0.5 / 0.75` se badhta hai, yaani `10^(2/3) = 4.641589`."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek tay budget ke liye model size ke saamne loss. Size wala hissa girta hai, data wala hissa badhta hai, aur dono ke jod ka ek sabse neecha point hai. Ek dot chhote se bade model tak chalta hai, aur control budget badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "C = 6ND aur loss E + A/N^α + B/D^β ho, to best model size kya hai?",
+        "back": "D = C/(6N) rakho aur slope zero karo: N^(α+β) = (αA / βB) · (C/6)^β. Yaani best size C^(β/(α+β)) ki tarah badhta hai aur tokens C^(α/(α+β)) ki tarah."
+      }
+    }
+  }
+}
