@@ -68,7 +68,7 @@ Seam (commit `3e2006a15`): `language-tracks.json` me 15 track, `packages/core/sr
 ## Jodte waqt ki jaanch (lanes ke messages se)
 
 - `node scripts/content-tolerance.mjs --write content/launch/M*` (6 decimal ke saath 0.000001 sahi jawab ko fail kar deta tha), phir poora gate dobara.
-- Purane live problems me bhi 7 aise hain (CLASSICS 2, MATHS 2, S9 2, S12 1): naya version aur import chahiye.
+- Purane live problems me bhi 5 aise hain (CLASSICS 2, S9 2, S12 1): naya version aur import chahiye. (Script ka pehla niyam galat tha, exact jawab bhi chaude karta tha; 28 Dec 13:25 UTC ko theek.)
 - Pictures asli player me dekhni hain: M0 ke `ml-two-papers-tiny-boxes`, `ml-why-the-tables-refuse`, `ml-canteen-coins-three-sums`, `ml-tiny-daily-gain-kept`.
 - `patterns` hal se pehle na dikhe ("bug dhoondo" ka jawab khul jata hai, jaise `ml-error-that-grows-with-class`).
 - `ml-guess-unseen-film-stars`: `checker.py` aur `gen.py` learner tak na jaayein; asli judge par chalao. Teen M6c items ka `gen.py` NumPy maangta hai.
