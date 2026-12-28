@@ -58,6 +58,41 @@ describe("the server", () => {
     await expect(start({ seed: { a: { doc: [] } } })).rejects.toThrow(/unknown field "doc"/);
   });
 
+  it("takes away what is past its time (TTL), and nothing else", async () => {
+    const { s, c } = await connect();
+    const t = c.db().collection<{ _id: number; at?: unknown }>("t");
+    await t.createIndex({ at: 1 }, { expireAfterSeconds: 60 });
+    const now = Date.parse("2026-01-01T00:10:00Z");
+    await t.insertMany([{ _id: 1, at: new Date(now - 61_000) }, { _id: 2, at: new Date(now - 59_000) }, { _id: 3 }, { _id: 4, at: "long ago" }, { _id: 5, at: [new Date(now), new Date(0)] }]);
+    expect(s.engine.expire(new Date(now))).toBe(2);
+    expect((await t.find().toArray()).map((d) => d._id)).toEqual([2, 3, 4]);
+  });
+
+  it("makes a write outside wait for the transaction that holds the document", async () => {
+    const { c } = await connect({ t: [{ _id: 1, n: 0 }] });
+    const t = c.db().collection<{ _id: number; n: number }>("t");
+    const s = c.startSession();
+    s.startTransaction();
+    await t.updateOne({ _id: 1 }, { $inc: { n: 1 } }, { session: s });
+    let done = false;
+    const outside = t.updateMany({}, { $inc: { n: 10 } }).then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(done).toBe(false);
+    await s.commitTransaction();
+    await outside;
+    await s.endSession();
+    expect(await t.findOne()).toEqual({ _id: 1, n: 11 });
+  });
+
+  it("keeps a name like __proto__ or constructor as a field like any other", async () => {
+    const { c } = await connect({ t: [{ _id: 1 }] });
+    const t = c.db().collection("t");
+    await t.updateOne({}, { $set: { "__proto__.x": 1, constructor: 2 } });
+    expect(await t.countDocuments({ "__proto__.x": 1, constructor: 2 })).toBe(1);
+    expect(await t.countDocuments({ toString: { $exists: true } })).toBe(0);
+    expect(({} as Record<string, unknown>)["x"]).toBeUndefined();
+  });
+
   it("drops a client that talks nonsense and serves the next one", async () => {
     const { s, c } = await connect({ a: [{ _id: 1 }] });
     const { connect: dial } = await import("node:net");

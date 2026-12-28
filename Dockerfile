@@ -16,6 +16,7 @@ COPY packages/console/package.json  packages/console/
 COPY packages/runner/package.json   packages/runner/
 COPY packages/webjudge/package.json packages/webjudge/
 COPY packages/studio-kit/package.json packages/studio-kit/
+COPY packages/mongo-lite/package.json packages/mongo-lite/
 COPY packages/brand/package.json    packages/brand/
 RUN npm ci
 
