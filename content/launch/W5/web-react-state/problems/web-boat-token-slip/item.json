@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-boat-token-slip",
+  "version": 1,
+  "title": "The boat token slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "react",
+      "forms"
+    ],
+    "patterns": [
+      "use-state",
+      "state-snapshot"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own ghat, slip, board, checks and editorial; the public idea that a render sees its own copy of the state is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "State and what follows from it",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Ask which number is in your hand during a click: the token before it, or the new one?",
+    "Work out the new token once, give it a name, and use that name for the state, for the slip and for the call.",
+    "Build the whole text of the slip first, as a constant inside the click. Set it as the slip, and let the function in the timer hand over that same text."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "token-counter.jsx",
+        "content": {
+          "$file": "start/token-counter.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "token-counter.jsx",
+      "content": {
+        "$file": "reference/token-counter.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "old-token-on-slip",
+      "why": "Sets the new token and then reads the state in the same click, so the slip names the token before it.",
+      "files": [
+        {
+          "path": "token-counter.jsx",
+          "content": {
+            "$file": "wrong/old-token-on-slip/token-counter.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "timer-reads-old-state",
+      "why": "Expects the state to be new after 800 ms, but the function still sees the token of its own render.",
+      "files": [
+        {
+          "path": "token-counter.jsx",
+          "content": {
+            "$file": "wrong/timer-reads-old-state/token-counter.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-timer-for-all",
+      "why": "Stops the timer of the click before, so with two quick clicks the first token is never called.",
+      "files": [
+        {
+          "path": "token-counter.jsx",
+          "content": {
+            "$file": "wrong/one-timer-for-all/token-counter.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slip-follows-choice",
+      "why": "Writes the slip from what is chosen now, so an old slip changes when the next person chooses a place.",
+      "files": [
+        {
+          "path": "token-counter.jsx",
+          "content": {
+            "$file": "wrong/slip-follows-choice/token-counter.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "new-slip",
+      "hidden": false,
+      "title": {
+        "en": "The slip names the new token",
+        "hg": "Slip par naya token hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#slip"
+          },
+          "is": "No slip yet"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#slip"
+          },
+          "is": "Token 41 to Fort"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#slip"
+          },
+          "is": "Token 42 to Fort"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "boatman-hears",
+      "hidden": false,
+      "title": {
+        "en": "The boatman hears the same token, a little later",
+        "hg": "Boatman wahi token sunta hai, thodi der baad"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#board li"
+          },
+          "is": 0,
+          "say": {
+            "en": "The board should still be empty right after the click",
+            "hg": "Click ke turant baad board khaali hona chahiye"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#board li"
+          },
+          "are": [
+            "Token 41 to Fort"
+          ],
+          "say": {
+            "en": "The boatman's board should show: Token 41 to Fort",
+            "hg": "Boatman ke board par ye hona chahiye: Token 41 to Fort"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chosen-place",
+      "hidden": false,
+      "title": {
+        "en": "The slip has the chosen place",
+        "hg": "Slip par chuni hui jagah hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Where to"
+          },
+          "value": "Temple"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#slip"
+          },
+          "is": "No slip yet"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#slip"
+          },
+          "has": "to Temple"
+        }
+      ]
+    },
+    {
+      "id": "quick-clicks",
+      "hidden": true,
+      "title": {
+        "en": "Two people, one right after the other",
+        "hg": "Do log, ek ke turant baad doosra"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Where to"
+          },
+          "value": "Market"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#board li"
+          },
+          "are": [
+            "Token 41 to Fort",
+            "Token 42 to Market"
+          ],
+          "say": {
+            "en": "The boatman's board should show: Token 41 to Fort, then Token 42 to Market",
+            "hg": "Boatman ke board par ye hona chahiye: Token 41 to Fort, phir Token 42 to Market"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slip-stays",
+      "hidden": true,
+      "title": {
+        "en": "A slip keeps its place when the choice changes",
+        "hg": "Choice badalne par slip ki jagah nahi badalti"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Where to"
+          },
+          "value": "Temple"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Where to"
+          },
+          "value": "Market"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Where to"
+          },
+          "is": "Market"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#slip"
+          },
+          "has": "to Temple",
+          "say": {
+            "en": "The slip already given should still say Temple",
+            "hg": "Jo slip de di gayi us par Temple hi rehna chahiye"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1100
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#slip"
+          },
+          "has": "to Temple",
+          "say": {
+            "en": "The slip should still say Temple after the call",
+            "hg": "Call ke baad bhi slip par Temple hi rehna chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "goes-on",
+      "hidden": true,
+      "title": {
+        "en": "The tokens go on after a call",
+        "hg": "Call ke baad token aage badhte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1100
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give token"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#slip"
+          },
+          "is": "Token 43 to Fort"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#board li"
+          },
+          "are": [
+            "Token 41 to Fort",
+            "Token 42 to Fort",
+            "Token 43 to Fort"
+          ],
+          "say": {
+            "en": "The boatman's board should show: Token 41 to Fort, then Token 42 to Fort, then Token 43 to Fort",
+            "hg": "Boatman ke board par ye hona chahiye: Token 41 to Fort, phir Token 42 to Fort, phir Token 43 to Fort"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "You set a state and read it on the next line. What do you get?",
+    "back": "The old value. The set asks for a new run with a new copy. Name the new value first and use that name."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Naav ka token slip",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Socho ki click ke dauran tumhare haath me kaunsa number hai: pehle wala token, ya naya?",
+        "Naya token ek baar nikaalo, use naam do, aur state, slip aur call teeno me wahi naam use karo.",
+        "Pehle slip ka poora text banao, click ke andar ek constant ki tarah. Use slip me set karo, aur timer wala function wahi text aage de."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "State set ki aur agli line me padhi. Kya milega?",
+        "back": "Purani value. Set naye run aur nayi copy ki maang hai. Nayi value ko pehle naam do aur wahi naam use karo."
+      }
+    }
+  }
+}
