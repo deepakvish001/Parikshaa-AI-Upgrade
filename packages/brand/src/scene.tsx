@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { guardScene, type SceneControl, type SceneDoc, type SceneFrame, type SceneMark, type SceneTone } from "@parikshaa/core/scene";
 import { Seg, useMedia } from "./kit";
 import { between, drawn, langOfText, say, short, type DrawnPanel, type Lang } from "./scene-math";
-import { Panel, panelHeight, ToneSign } from "./scene-panels";
+import { Panel, slotOf, ToneSign } from "./scene-panels";
 
 /**
  * The interactive picture under an ML problem's statement (docs/learn/ML-WEB-BUILD.md; the doc is
@@ -160,6 +160,22 @@ function useWidth(first: number): readonly [(el: HTMLElement | null) => void, nu
   return [ref, width];
 }
 
+/**
+ * The readouts' columns: each as wide as its widest label or value in any frame, as many in a row as fit; so a value
+ * that gains a digit moves nothing, and a second row is there from the start.
+ */
+export function readoutRoom(all: readonly SceneFrame[], width: number): { readonly columns: string; readonly rows: number } | null {
+  const needs: number[] = [];
+  for (const f of all) f.readouts?.forEach((r, k) => (needs[k] = Math.max(needs[k] ?? 64, r.label.length * 7.8 + 20, r.value.length * 11.2)));
+  if (needs.length === 0) return null;
+  const GAP = 24;
+  for (let per = needs.length; per > 0; per--) {
+    const columns = Array.from({ length: per }, (_x, c) => Math.ceil(Math.max(...needs.filter((_n, k) => k % per === c))));
+    if (per === 1 || columns.reduce((a, b) => a + b + GAP, -GAP) <= width) return { columns: columns.map((c) => `${per === 1 ? Math.min(c, width) : c}px`).join(" "), rows: Math.ceil(needs.length / per) };
+  }
+  return null;
+}
+
 function Range({ id, label, count, at, onPick, says, disabled = false }: { readonly id?: string; readonly label: string; readonly count: number; readonly at: number; readonly onPick: (i: number) => void; readonly says: string; readonly disabled?: boolean }) {
   return (
     <input
@@ -209,6 +225,8 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
   const n = swept === -1 ? frames.length : doc.controls[swept]!.values.length;
   const at = swept === -1 ? i : safe[swept]!;
   const last = at >= n - 1;
+  /** Some value of the controls has steps: the row to play them stays, shut, for one that has none. */
+  const plays = n > 1 || doc.scenes.some((s) => s.frames.length > 1);
 
   const move = useCallback(
     (to: number) => {
@@ -282,13 +300,14 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
   const share = useMemo(() => Math.max(...all.map((f) => f.panels.length)), [all]);
   const beside = share > 1 && width >= SIDE_BY_SIDE;
   const each = Math.floor(beside ? (width - 20) / 2 : width);
-  const heights = useMemo(() => {
-    const out: number[] = [];
-    for (const f of all) drawn(f, doc.marks).forEach((p, k) => (out[k] = Math.max(out[k] ?? 0, panelHeight(p, each, beside ? 1 : share))));
-    return beside ? out.map(() => Math.max(...out)) : out;
-  }, [all, doc, each, beside, share]);
-  const longest = useMemo(() => all.map((f) => say(f.caption, lang)).reduce((a, b) => (b.length > a.length ? b : a), ""), [all, lang]);
-  const most = useMemo(() => Math.max(...all.map((f) => f.readouts?.length ?? 0)), [all]);
+  const slots = useMemo(
+    () => Array.from({ length: share }, (_x, k) => slotOf(all.flatMap((f) => drawn(f, doc.marks).slice(k, k + 1)), each, beside ? 1 : share, lang)),
+    [all, doc, each, beside, share, lang],
+  );
+  const tallest = Math.max(...slots.map((s) => s.height));
+  const outs = useMemo(() => readoutRoom(all, width), [all, width]);
+  /** The longest captions: which of them takes the most lines depends on where they break, so several keep the room. */
+  const rooms = useMemo(() => [...new Set(all.map((f) => say(f.caption, lang)))].sort((a, b) => b.length - a.length).slice(0, 20), [all, lang]);
 
   const caption = say(frame.caption, lang);
   const la = langOfText(frame.caption, lang);
@@ -317,11 +336,11 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
   const bar = controls.some((c) => c !== null) ? <div className="sc-controls">{controls}</div> : null;
   const sweptControl = swept === -1 ? undefined : doc.controls[swept]!;
   const stepWords = sweptControl === undefined ? words.of(at + 1, n) : sweptControl.values[at]!;
-  const playWord = playing ? words.pause : last ? words.again : words.play;
+  const playWord = playing ? words.pause : last && n > 1 ? words.again : words.play;
   const moved = at !== (swept === -1 ? 0 : first[swept]) || safe.some((v, k) => v !== first[k]);
 
   return (
-    <figure ref={root} className={`sc${beside ? " sc-beside" : ""}${className === undefined ? "" : ` ${className}`}`} tabIndex={n < 2 ? undefined : 0} aria-roledescription={words.figure} aria-label={words.figure} aria-describedby={`${uid}-alt`} onKeyDown={onKey}>
+    <figure ref={root} className={`sc${beside ? " sc-beside" : ""}${className === undefined ? "" : ` ${className}`}`} tabIndex={plays ? 0 : undefined} aria-roledescription={words.figure} aria-label={words.figure} aria-describedby={`${uid}-alt`} onKeyDown={onKey}>
       <p id={`${uid}-alt`} className="sc-sr" lang={lang === "hi-Latn" ? "en-IN" : "en"}>
         {alt}
       </p>
@@ -331,15 +350,15 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
           {table ? (
             <FrameTable panels={target} lang={lang} words={words} />
           ) : (
-            shown.map((p, k) => (
-              <div key={`${k}-${p.type}`} className="sc-panel">
-                <Panel p={p} w={each} h={heights[k] ?? 160} lang={lang} words={words} />
+            slots.map((slot, k) => (
+              <div key={k} className="sc-panel">
+                <Panel p={shown[k]} slot={slot} w={each} h={beside ? tallest : slot.height} lang={lang} words={words} />
               </div>
             ))
           )}
         </div>
-        {most === 0 ? null : (
-          <dl className="sc-outs" aria-label={words.now} data-content>
+        {outs === null ? null : (
+          <dl className="sc-outs" style={{ gridTemplateColumns: outs.columns, gridTemplateRows: `repeat(${outs.rows}, 46px)` }} aria-label={words.now} data-content>
             {(frame.readouts ?? []).map((r, k) => (
               <div key={k} className="sc-out" data-tone={r.tone ?? "mute"}>
                 <dt>
@@ -352,20 +371,22 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
           </dl>
         )}
         <div className="sc-cap" lang={la} data-content>
-          {/* The longest caption, unseen, keeps the room; the one on show stands in the same place. */}
-          <p className="sc-cap-room" aria-hidden="true">
-            {longest}
-          </p>
+          {/* The longest captions, unseen, keep the room; the one on show stands in the same place. */}
+          {rooms.map((text) => (
+            <p key={text} className="sc-room" aria-hidden="true">
+              {text}
+            </p>
+          ))}
           <p className="sc-cap-now" aria-live={playing || !loud ? "off" : "polite"}>
             {caption}
           </p>
         </div>
       </div>
       <div className="sc-foot">
-        {n < 2 ? null : (
+        {!plays ? null : (
           <div className="sc-steps">
-            <button type="button" className="sc-play" onClick={toggle}>
-              {playing ? <Icon d={I.pause} fill /> : last ? <Icon d={I.again} /> : <Icon d={I.play} fill />}
+            <button type="button" className="sc-play" onClick={toggle} disabled={n < 2}>
+              {playing ? <Icon d={I.pause} fill /> : last && n > 1 ? <Icon d={I.again} /> : <Icon d={I.play} fill />}
               <span>{playWord}</span>
             </button>
             <button type="button" className="quiet sc-btn" onClick={() => go(at - 1)} disabled={at === 0} aria-label={words.back} title={words.back}>
@@ -374,7 +395,7 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
             <button type="button" className="quiet sc-btn" onClick={() => go(at + 1)} disabled={last} aria-label={words.next} title={words.next}>
               <Icon d={I.next} />
             </button>
-            <Range label={sweptControl === undefined ? words.step : say(sweptControl.label, lang)} count={n} at={at} onPick={go} says={stepWords} />
+            <Range label={sweptControl === undefined ? words.step : say(sweptControl.label, lang)} count={n} at={at} onPick={go} says={stepWords} disabled={n < 2} />
             <span className="sc-count" aria-hidden="true">
               {sweptControl === undefined ? (
                 <>
@@ -382,14 +403,14 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
                 </>
               ) : (
                 <>
-                  {say(sweptControl.label, lang)} <b>{sweptControl.values[at]}</b>
+                  {say(sweptControl.label, lang)} <b style={{ minWidth: `${Math.max(...sweptControl.values.map((v) => v.length))}ch` }}>{sweptControl.values[at]}</b>
                 </>
               )}
             </span>
           </div>
         )}
         <div className="sc-more">
-          {n < 2 ? null : <span className="sc-hint">{words.hint}</span>}
+          {!plays ? null : <span className="sc-hint">{words.hint}</span>}
           <button type="button" className="quiet sc-link" onClick={reset} disabled={!moved}>
             <Icon d={I.again} />
             {words.reset}
