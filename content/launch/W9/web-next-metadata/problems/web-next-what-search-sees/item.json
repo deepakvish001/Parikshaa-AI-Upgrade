@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-what-search-sees",
+  "version": 1,
+  "title": "What a search engine may see",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http"
+    ],
+    "patterns": [
+      "sitemap",
+      "robots",
+      "noindex"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Titles, sharing and search",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/sitemap.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/sitemap.ts",
+        "content": {
+          "$file": "start/app/sitemap.ts"
+        }
+      },
+      {
+        "path": "app/robots.ts",
+        "content": {
+          "$file": "start/app/robots.ts"
+        }
+      },
+      {
+        "path": "app/thanks/page.tsx",
+        "content": {
+          "$file": "start/app/thanks/page.tsx"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/camps/[slug]/page.tsx",
+        "content": {
+          "$file": "start/app/camps/[slug]/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/page.tsx",
+        "content": {
+          "$file": "start/app/desk/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/camps.ts",
+        "content": {
+          "$file": "start/lib/camps.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/sitemap.ts",
+      "content": {
+        "$file": "reference/app/sitemap.ts"
+      }
+    },
+    {
+      "path": "app/robots.ts",
+      "content": {
+        "$file": "reference/app/robots.ts"
+      }
+    },
+    {
+      "path": "app/thanks/page.tsx",
+      "content": {
+        "$file": "reference/app/thanks/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "plans-in-the-map",
+      "why": "Lists every camp, also the one that is only planned, and search is sent to a 404.",
+      "files": [
+        {
+          "path": "app/sitemap.ts",
+          "content": {
+            "$file": "wrong/plans-in-the-map/app/sitemap.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-full-address",
+      "why": "Writes the paths alone. A sitemap needs whole addresses.",
+      "files": [
+        {
+          "path": "app/sitemap.ts",
+          "content": {
+            "$file": "wrong/no-full-address/app/sitemap.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thanks-shut-out",
+      "why": "Forbids /thanks in robots.txt. Search may then not open the page, so it never reads the noindex there.",
+      "files": [
+        {
+          "path": "app/robots.ts",
+          "content": {
+            "$file": "wrong/thanks-shut-out/app/robots.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "everything-forbidden",
+      "why": "Forbids the whole site instead of one folder.",
+      "files": [
+        {
+          "path": "app/robots.ts",
+          "content": {
+            "$file": "wrong/everything-forbidden/app/robots.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "map",
+      "hidden": false,
+      "title": {
+        "en": "The sitemap has the home page and the open camps",
+        "hg": "Sitemap me home page aur khule camps hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sitemap.xml"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "<loc>https://raktdaan.example/camps/nashik</loc>",
+          "say": {
+            "en": "The sitemap should have the address https://raktdaan.example/camps/nashik.",
+            "hg": "Sitemap me address https://raktdaan.example/camps/nashik hona chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<loc>https://raktdaan.example/camps/alibag</loc>",
+          "say": {
+            "en": "The sitemap should have the address https://raktdaan.example/camps/alibag.",
+            "hg": "Sitemap me address https://raktdaan.example/camps/alibag hona chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<loc>",
+          "times": 3,
+          "say": {
+            "en": "The sitemap should have three addresses: the home page and two camps.",
+            "hg": "Sitemap me teen addresses hone chahiye: home page aur do camps."
+          }
+        }
+      ]
+    },
+    {
+      "id": "robots",
+      "hidden": false,
+      "title": {
+        "en": "robots.txt keeps search out of the desk's pages",
+        "hg": "robots.txt search ko desk ke pages se bahar rakhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/robots.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "User-Agent: *",
+          "say": {
+            "en": "robots.txt should speak to everybody: User-Agent: *",
+            "hg": "robots.txt sabse baat kare: User-Agent: *"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Disallow: /desk/",
+          "say": {
+            "en": "robots.txt should have the line Disallow: /desk/",
+            "hg": "robots.txt me line Disallow: /desk/ honi chahiye"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Sitemap: https://raktdaan.example/sitemap.xml",
+          "say": {
+            "en": "robots.txt should name the whole address of the sitemap.",
+            "hg": "robots.txt me sitemap ka poora address hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "thanks",
+      "hidden": false,
+      "title": {
+        "en": "The thanks page asks not to be listed",
+        "hg": "Thanks page kehta hai ki use list me na rakha jaaye"
+      },
+      "path": "/thanks",
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "css": "meta[name=\"robots\"]"
+          },
+          "name": "content",
+          "has": "noindex",
+          "say": {
+            "en": "The page /thanks should carry noindex for robots.",
+            "hg": "Page /thanks par robots ke liye noindex hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "hidden": true,
+      "title": {
+        "en": "A camp that is only planned is not in the map",
+        "hg": "Jo camp abhi plan me hai wo map me nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/camps/satara"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/sitemap.xml"
+        },
+        {
+          "expect": "body",
+          "lacks": "satara"
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "hidden": true,
+      "title": {
+        "en": "Each camp has the day of its last change",
+        "hg": "Har camp ke saath uske aakhri badlav ka din hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/sitemap.xml"
+        },
+        {
+          "expect": "body",
+          "has": "<lastmod>2026-11-02",
+          "say": {
+            "en": "Nashik changed on 2026-11-02: give it as lastModified.",
+            "hg": "Nashik 2026-11-02 ko badla: ise lastModified me do."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<lastmod>2026-12-06",
+          "say": {
+            "en": "Alibag changed on 2026-12-06: give it as lastModified.",
+            "hg": "Alibag 2026-12-06 ko badla: ise lastModified me do."
+          }
+        }
+      ]
+    },
+    {
+      "id": "readable",
+      "hidden": true,
+      "title": {
+        "en": "Nothing else is forbidden, so the noindex on /thanks can be read",
+        "hg": "Aur kuch mana nahi hai, isliye /thanks ka noindex padha ja sakta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/robots.txt"
+        },
+        {
+          "expect": "body",
+          "has": "Disallow:",
+          "times": 1,
+          "say": {
+            "en": "Only /desk/ is forbidden. A page that search may not open cannot tell it noindex.",
+            "hg": "Sirf /desk/ mana hai. Jo page search khol hi nahi sakta, wo use noindex nahi bata sakta."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/camps/nashik"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "meta[name=\"robots\"]"
+          },
+          "is": 0
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "meta[name=\"robots\"]"
+          },
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Two of the files are functions that return plain data. Next.js writes the XML and the text from it.",
+    "For the map, keep only the open camps and make one object for each, with url and lastModified. Both need the site's address in front.",
+    "The thanks page exports metadata with robots in it. Do not forbid it in robots.txt as well: a page that is never opened cannot say anything."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Search engine kya dekh sakta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do files aise functions hain jo seedha data lautate hain. Usse XML aur text Next.js likhta hai.",
+        "Map ke liye sirf khule camps rakho aur har ek ka object banao, url aur lastModified ke saath. Address ke aage site ka address chahiye.",
+        "Thanks page aisa metadata export karta hai jisme robots ho. Use robots.txt me bhi mana mat karo: jo page kabhi khulta hi nahi wo kuch keh nahi sakta."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

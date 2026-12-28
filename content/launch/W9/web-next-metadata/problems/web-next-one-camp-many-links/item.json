@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-one-camp-many-links",
+  "version": 1,
+  "title": "One camp behind many links",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react"
+    ],
+    "patterns": [
+      "generate-metadata",
+      "request-memoisation",
+      "canonical-address"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Titles, sharing and search",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/camps/[slug]/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/camps/[slug]/page.tsx",
+        "content": {
+          "$file": "start/app/camps/[slug]/page.tsx"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/reads/route.ts",
+        "content": {
+          "$file": "start/app/api/reads/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/camps/[slug]/route.ts",
+        "content": {
+          "$file": "start/app/api/camps/[slug]/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/camps.ts",
+        "content": {
+          "$file": "start/lib/camps.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/camps/[slug]/page.tsx",
+      "content": {
+        "$file": "reference/app/camps/[slug]/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "reads-twice",
+      "why": "The title and the page each read the register, so every visit costs two reads.",
+      "files": [
+        {
+          "path": "app/camps/[slug]/page.tsx",
+          "content": {
+            "$file": "wrong/reads-twice/app/camps/[slug]/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remembers-for-ever",
+      "why": "Keeps the camps in a Map of the module. That lasts longer than a request, so a camp that was moved shows its old day.",
+      "files": [
+        {
+          "path": "app/camps/[slug]/page.tsx",
+          "content": {
+            "$file": "wrong/remembers-for-ever/app/camps/[slug]/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "link-with-its-tail",
+      "why": "Takes the canonical address from the visit, tail and all, so each way in counts as a page of its own.",
+      "files": [
+        {
+          "path": "app/camps/[slug]/page.tsx",
+          "content": {
+            "$file": "wrong/link-with-its-tail/app/camps/[slug]/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-object-each-time",
+      "why": "Hands cache an object that is made on the spot. Two objects are never the same, so nothing is remembered.",
+      "files": [
+        {
+          "path": "app/camps/[slug]/page.tsx",
+          "content": {
+            "$file": "wrong/new-object-each-time/app/camps/[slug]/page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "title",
+      "hidden": false,
+      "title": {
+        "en": "The title and the description come from the camp",
+        "hg": "Title aur description camp se aate hain"
+      },
+      "path": "/camps/nashik",
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "title"
+          },
+          "is": "Nashik, 10 January · Raktdaan Camp",
+          "say": {
+            "en": "The tab should say \"Nashik, 10 January · Raktdaan Camp\".",
+            "hg": "Tab par \"Nashik, 10 January · Raktdaan Camp\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "meta[name=\"description\"]"
+          },
+          "name": "content",
+          "is": "Give blood at Town Hall, Gangapur Road."
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Blood donation in Nashik"
+          }
+        }
+      ]
+    },
+    {
+      "id": "once",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "One visit reads the register once",
+        "hg": "Ek visit me register ek baar padha jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.reads",
+          "is": 0,
+          "say": {
+            "en": "The register should have been read 0 time(s) by now.",
+            "hg": "Register ab tak 0 baar padha jaana chahiye tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.reads",
+          "is": 1,
+          "say": {
+            "en": "The register should have been read 1 time(s) by now.",
+            "hg": "Register ab tak 1 baar padha jaana chahiye tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/camps/alibag"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.reads",
+          "is": 2,
+          "say": {
+            "en": "The register should have been read 2 time(s) by now.",
+            "hg": "Register ab tak 2 baar padha jaana chahiye tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "canonical",
+      "hidden": false,
+      "title": {
+        "en": "The link from the poster names the plain address as the true one",
+        "hg": "Poster ka link seedhe address ko asli batata hai"
+      },
+      "path": "/camps/nashik?from=poster",
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "css": "link[rel=\"canonical\"]"
+          },
+          "name": "href",
+          "is": "https://raktdaan.example/camps/nashik",
+          "say": {
+            "en": "The canonical address should be https://raktdaan.example/camps/nashik.",
+            "hg": "Canonical address https://raktdaan.example/camps/nashik hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "hidden": true,
+      "title": {
+        "en": "Another camp has its own title and address",
+        "hg": "Doosre camp ka apna title aur address hai"
+      },
+      "path": "/camps/alibag",
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "title"
+          },
+          "is": "Alibag, 17 January · Raktdaan Camp",
+          "say": {
+            "en": "The tab should say \"Alibag, 17 January · Raktdaan Camp\".",
+            "hg": "Tab par \"Alibag, 17 January · Raktdaan Camp\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "link[rel=\"canonical\"]"
+          },
+          "name": "href",
+          "is": "https://raktdaan.example/camps/alibag",
+          "say": {
+            "en": "The canonical address should be https://raktdaan.example/camps/alibag.",
+            "hg": "Canonical address https://raktdaan.example/camps/alibag hona chahiye."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/camps/alibag?from=whatsapp&day=2"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "link[rel=\"canonical\"]"
+          },
+          "name": "href",
+          "is": "https://raktdaan.example/camps/alibag",
+          "say": {
+            "en": "The canonical address should be https://raktdaan.example/camps/alibag.",
+            "hg": "Canonical address https://raktdaan.example/camps/alibag hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "moved",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "After a camp is moved, title and page show the new day",
+        "hg": "Camp ka din badalne par title aur page naya din dikhate hain"
+      },
+      "path": "/camps/nashik",
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "title"
+          },
+          "is": "Nashik, 10 January · Raktdaan Camp",
+          "say": {
+            "en": "The tab should say \"Nashik, 10 January · Raktdaan Camp\".",
+            "hg": "Tab par \"Nashik, 10 January · Raktdaan Camp\" hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/camps/nashik",
+          "json": {
+            "day": "24 January"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/camps/nashik"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "title"
+          },
+          "is": "Nashik, 24 January · Raktdaan Camp",
+          "say": {
+            "en": "The tab should say \"Nashik, 24 January · Raktdaan Camp\".",
+            "hg": "Tab par \"Nashik, 24 January · Raktdaan Camp\" hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "24 January"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.reads",
+          "is": 2,
+          "say": {
+            "en": "The register should have been read 2 time(s) by now.",
+            "hg": "Register ab tak 2 baar padha jaana chahiye tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "hidden": true,
+      "title": {
+        "en": "A camp that is not there is a 404",
+        "hg": "Jo camp hai hi nahi wo 404 hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/camps/goa"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "A fixed object cannot know the town. Next to the page's function there may be another one that gets the same params and gives the metadata.",
+    "Two functions, one camp, one visit. React has a wrapper that remembers a function's answer, and forgets it when the visit is over.",
+    "The canonical address is built from the camp's slug, never from the address of the visit. And the function for the metadata must be ready for a camp that is null."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek camp, bahut saare links",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Fixed object ko town nahi pata ho sakta. Page ke function ke saath ek aur function ho sakta hai, jise wahi params milte hain aur jo metadata deta hai.",
+        "Do functions, ek camp, ek visit. React me ek wrapper hai jo function ka jawab yaad rakhta hai, aur visit khatam hote hi bhool jaata hai.",
+        "Canonical address camp ke slug se banta hai, visit ke address se kabhi nahi. Aur metadata wale function ko null camp ke liye bhi taiyaar hona chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
