@@ -223,7 +223,7 @@ test("every page of the console", async ({ page, browser, request }) => {
 
   await page.getByRole("button", { name: TITLE, exact: true }).click();
   await page.getByRole("button", { name: "Results", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Candidates" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Candidates", exact: true })).toBeVisible();
   const similar = page.getByRole("region", { name: "Code similarity" });
   await expect(similar.getByRole("button", { name: "Compare" }).first()).toBeVisible();
   await shoot(page, "console-06-results");
@@ -231,7 +231,7 @@ test("every page of the console", async ({ page, browser, request }) => {
   await expect(similar.getByRole("group", { name: /side by side$/ })).toBeVisible();
   await shootPart(similar, "console-22-code-similarity");
 
-  await page.getByRole("region", { name: "Candidates" }).getByRole("row").filter({ hasText: "Aarav Sharma" }).getByRole("button", { name: "Scorecard" }).click();
+  await page.getByRole("region", { name: "Candidates", exact: true }).getByRole("row").filter({ hasText: "Aarav Sharma" }).getByRole("button", { name: "Scorecard" }).click();
   await page.waitForTimeout(800);
   await shoot(page, "console-07-candidate-report");
 

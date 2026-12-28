@@ -83,7 +83,7 @@ test("the candidate report: its PDF, AI use and a link for a hiring manager", as
   await nav(page, "Exams");
   await page.getByRole("button", { name: "Backend intern test", exact: true }).first().click();
   await page.getByRole("button", { name: "Results", exact: true }).click();
-  const table = page.getByRole("region", { name: "Candidates" });
+  const table = page.getByRole("region", { name: "Candidates", exact: true });
   await table.getByText("CS001").first().locator("xpath=ancestor::tr").getByRole("button", { name: "Scorecard" }).click();
   const share = page.getByRole("region", { name: "Share the report" });
   await share.getByRole("button", { name: "Make a link" }).click();

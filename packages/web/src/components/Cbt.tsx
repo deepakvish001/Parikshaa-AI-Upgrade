@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Clock3 } from "lucide-react";
+import { BrandName } from "@parikshaa/brand/react";
 import { usePreferences } from "../i18n.tsx";
 import type { CandidateState } from "../api.ts";
-import { Name } from "./Chrome.tsx";
 
 type CandidateQuestion = CandidateState["exam"]["questions"][number];
 
@@ -32,7 +32,7 @@ export function ExamBar({
     <header className="exambar">
       <div className="exambar-inner">
         <div className="exambar-start">
-          <Name />
+          <BrandName />
           <span className="divider" aria-hidden="true" />
           <h1 className="exam-name" title={title}>
             {title}

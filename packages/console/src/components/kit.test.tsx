@@ -655,7 +655,7 @@ describe("kit.css", () => {
     });
 
     it("loads the kit in the console only from the lazy Learn admin chunk", () => {
-      // The console's first CSS is budgeted at 20 KB gzipped; kit.css and learn.css stay out of it.
+      // The console's first CSS is budgeted (bundle-budget.json); kit.css and learn.css stay out of it.
       for (const eager of ["console/src/main.tsx", "console/src/App.tsx", "console/src/styles.css"]) {
         expect(file(eager), eager).not.toMatch(/brand\/(kit|learn)\.css|learn-kit\.css/);
       }

@@ -31,7 +31,19 @@ export function MarkP({ size }: { readonly size?: number }) {
   );
 }
 
-/** The mark and the name together, as it appears in a header. */
+/** The mark in the first letter's place and the name as it is written (look.css), for a page in the v7 look. */
+export function BrandName({ product, className }: { /** After the name, such as "Console". */ readonly product?: string; readonly className?: string }) {
+  return (
+    <span className={`brand-mark brand-name${className === undefined ? "" : ` ${className}`}`}>
+      <MarkP />
+      <span>
+        Parikshaa{product === undefined ? null : <span className="brand-product"> {product}</span>}
+      </span>
+    </span>
+  );
+}
+
+/** The mark on its tile and the name together, on the older practice pages. */
 export function Wordmark({
   size = 28,
   product,
