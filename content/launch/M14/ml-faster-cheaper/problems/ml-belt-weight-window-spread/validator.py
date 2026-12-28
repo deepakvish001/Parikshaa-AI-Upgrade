@@ -35,7 +35,7 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 60)[0]
 sn = sq = 0
 for _ in range(t):
-    n, q = ints(2, 1, 40000)
+    n, q = ints(2, 1, 150000)
     sn += n
     sq += q
     row = [float(v) for v in line().split()]
@@ -44,6 +44,6 @@ for _ in range(t):
     a = ints(q, 0, n - 1)
     b = ints(q, 0, n - 1)
     need(all(i <= j for i, j in zip(a, b)), "a is at most b")
-need(sn <= 40000 and sq <= 30000, "the sums of n and q are within their limits")
+need(sn <= 150000 and sq <= 30000, "the sums of n and q are within their limits")
 
 need(AT == len(DATA), "extra lines at the end")

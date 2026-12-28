@@ -32,7 +32,7 @@ Rows (6, 5, 4) and (0.2, 0.1, 0.3). Safe are 6 and 0.3. One place is free, and 5
 
 ### Brute force
 
-Look through all places for the next largest, again and again. With 60000 weights and 12000 to keep that is 720 million looks.
+Look through all places for the next largest, again and again. With 160000 weights and 32000 to keep that is over five billion looks.
 
 ### Optimal
 

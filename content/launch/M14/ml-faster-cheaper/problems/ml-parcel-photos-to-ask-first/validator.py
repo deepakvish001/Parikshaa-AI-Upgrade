@@ -37,7 +37,7 @@ total = 0
 for _ in range(t):
     n, c, k, b, d = ints(5, 0, 20000)
     need(n >= 1 and 2 <= c <= 6 and 1 <= k <= 6, "sizes")
-    need(1 <= b <= min(n, 300) and d <= 5000, "b and d")
+    need(1 <= b <= min(n, 700) and d <= 5000, "b and d")
     total += n
     for _ in range(n):
         row = ints(c + k, -1000, 1000)

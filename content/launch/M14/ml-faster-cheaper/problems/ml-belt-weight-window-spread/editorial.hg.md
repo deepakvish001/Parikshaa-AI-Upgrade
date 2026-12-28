@@ -31,7 +31,7 @@ Chaar readings 4, 6, 8, 2 ka mean 5 hai, aur unke squared distances ka sum 20 ha
 
 ### Brute force
 
-Har hisse ko shuru se jodo. 40000 tak lambe 30000 hisson ke saath ye ek billion se zyada steps hain.
+Har hisse ko shuru se jodo. 150000 tak lambe 30000 hisson ke saath ye chaar billion se zyada steps hain.
 
 ### Optimal
 

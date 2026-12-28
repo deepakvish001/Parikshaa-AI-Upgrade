@@ -38,7 +38,7 @@ Parcel (2, 1) and depots (3, 3) and (1, 0). The products are 9 and 2. The depots
 
 ### Brute force
 
-Loop over every pair and every number. The largest day has 160 million steps, far too slow in plain Python.
+Loop over every pair and every number. The largest day has 96 million steps, far too slow in plain Python.
 
 ### Optimal
 

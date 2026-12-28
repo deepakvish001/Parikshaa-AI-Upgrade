@@ -32,7 +32,7 @@ Rows (6, 5, 4) aur (0.2, 0.1, 0.3). Safe 6 aur 0.3 hain. Ek jagah khaali hai, au
 
 ### Brute force
 
-Agla sabse bada dhoondhne ke liye baar baar saari jagah dekho. 60000 weights mein se 12000 rakhne par ye 720 million baar dekhna hai.
+Agla sabse bada dhoondhne ke liye baar baar saari jagah dekho. 160000 weights mein se 32000 rakhne par ye paanch billion se zyada baar dekhna hai.
 
 ### Optimal
 

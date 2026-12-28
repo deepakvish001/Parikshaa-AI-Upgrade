@@ -8,6 +8,6 @@ Yahan $x_i$ position $i$ ki reading hai, aur positions `0` se gini jaati hain. D
 
 **`window_stats(x, a, b)` likho.** `x` `n` readings ka 1-D float array hai; `a` aur `b` length `q` ke 1-D integer arrays hain. Length `q` ke do float arrays return karo: har hisse ka mean aur variance. Inputs ko mat badalna.
 
-40000 readings aur 30000 hisse ho sakte hain, aur ek hissa lagbhag poori list jitna lamba ho sakta hai. Har hisse ko Python loop mein jodna bahut dheema hai.
+150000 readings aur 30000 hisse ho sakte hain, aur ek hissa lagbhag poori list jitna lamba ho sakta hai. Har hisse ko alag se jodna bahut dheema hai, NumPy ke saath bhi.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

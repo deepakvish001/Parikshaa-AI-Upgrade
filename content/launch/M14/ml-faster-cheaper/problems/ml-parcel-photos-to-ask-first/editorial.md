@@ -32,7 +32,7 @@ Places 0, 1 and 6 with margins 10, 20 and 30, `b` = 2, `d` = 4. Take the photo a
 
 ### Brute force
 
-For every photo in line, loop over the taken photos and their coordinates. With 20,000 photos, 300 taken and 4 coordinates that is 24 million steps in plain Python.
+For every photo in line, loop over the taken photos and their coordinates. With 20,000 photos, 700 taken and 6 coordinates that is 84 million steps in plain Python.
 
 ### Optimal
 

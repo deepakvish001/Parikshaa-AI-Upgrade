@@ -38,7 +38,7 @@ Parcel (2, 1) aur depots (3, 3) aur (1, 0). Products 9 aur 2 hain. Depots ki squ
 
 ### Brute force
 
-Har pair aur har number par loop chalao. Sabse bade din mein 160 million steps hain, plain Python mein bahut dheema.
+Har pair aur har number par loop chalao. Sabse bade din mein 96 million steps hain, plain Python mein bahut dheema.
 
 ### Optimal
 

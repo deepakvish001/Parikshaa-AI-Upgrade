@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 sn = sm = 0
 for _ in range(t):
     n, m, d = ints(3, 1, 20000)
-    need(m <= 1000 and d <= 8, "m is at most 1000 and d at most 8")
+    need(m <= 600 and d <= 8, "m is at most 600 and d at most 8")
     sn += n
     sm += m
     for _ in range(n + m):

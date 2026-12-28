@@ -33,16 +33,17 @@ def ints(count=None, lo=None, hi=None):
 
 
 t = ints(1, 1, 60)[0]
-total = 0
+total = given = 0
 for _ in range(t):
-    m, n, b, keep, r = ints(5, 0, 60000)
-    need(1 <= m <= 400 and 1 <= n <= 400 and 1 <= b <= 20, "the sizes are in range")
+    m, n, b, keep, r = ints(5, 0, 160000)
+    need(1 <= m <= 400 and 1 <= n <= 400 and 1 <= b <= 500, "the sizes are in range")
     need(r <= n and max(1, m * r) <= keep <= m * n, "keep leaves room for the safe weights")
     total += m * n
+    given += b * n
     for i in range(m + b):
         row = [float(v) for v in line().split()]
         need(len(row) == n, "n numbers in a row")
         need(all(-10 < v < 10 for v in row) if i < m else all(-5 <= v <= 5 for v in row), "the values are in range")
-need(total <= 60000, "the sum of m times n is at most 60000")
+need(total <= 160000 and given <= 200000, "the sums of m times n and of b times n are within their limits")
 
 need(AT == len(DATA), "extra lines at the end")

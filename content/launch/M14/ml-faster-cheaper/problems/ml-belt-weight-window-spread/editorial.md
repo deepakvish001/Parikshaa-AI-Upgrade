@@ -31,7 +31,7 @@ Take 101, 103, 108. Their mean is 104, so the small numbers are -3, -1, 4. The r
 
 ### Brute force
 
-Add each stretch from the start. With 30000 stretches of up to 40000 readings that is over a billion steps.
+Add each stretch from the start. With 30000 stretches of up to 150000 readings that is over four billion steps.
 
 ### Optimal
 
