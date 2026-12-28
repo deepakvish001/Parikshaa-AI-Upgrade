@@ -3,8 +3,8 @@
 430 problems: Node.js 60 (W6), Express 100 (W7), MongoDB 80 (W8), Next.js 80 (W9), login, testing and deploy 70 (W11), full-stack bugs 40 (W12). Your lane is in the table at the end; your branch is yours alone.
 **First read [SESSION-BRIEF-WEB.md](SESSION-BRIEF-WEB.md)**: "Ours only", "How to work: fast", "The problem" and "Before a problem is done" hold here word for word. This file says only what is different.
 
-**The form** is `docs/content/SERVER-PROBLEM.md` (it comes with branch `claude/web-node-judge`): the steps, what is installed, how to run the checks. Where it and this file differ, it wins. What the judge can run, and why:
-[WEB-STUDIO.md](../learn/WEB-STUDIO.md), part three. Do not write a check from this file's words: copy its form from there.
+**The form** is `docs/content/SERVER-PROBLEM.md` (it comes with branch `claude/web-node-judge`): read all of it, it lists every step, what is installed and how to run the checks. Where it and this file differ, it wins. What the judge can run, and why:
+[WEB-STUDIO.md](../learn/WEB-STUDIO.md), part three. Its two live examples count in the cards: `web-milk-ledger-bill` in "Command line programs" (lane 03), `web-lost-and-found-desk` in the "Interview rounds" of Express (lane 07).
 
 **The cards** (chapters, titles, counts, levels, `cover`) are in `docs/content/curriculum/language-tracks.json`. Each `cover` point is taught by at least one problem; small ones share a problem. A folder's manifest is there: never change it.
 
@@ -12,8 +12,9 @@
 
 | Folder | Needs |
 |---|---|
-| W6, W7, W11 | The Node and Express judge |
-| W8, W12 | The database too. Write and check nothing that our database refuses with an error: tell the coordinator, and go on with the next problem |
+| W6, W7, W11 | The Node and Express judge. "Dockerfile and CI" (W11) also needs files named `Dockerfile` and `.yml`, which it refuses today: do that chapter last |
+| W8 | The database too, for `seed` and `db` checks. Write and check nothing that our database refuses with an error: tell the coordinator, and go on with the next problem |
+| W12 | The database, **and a page opened in the browser on the running server**, with `.jsx`: today a server problem has requests only. Until then write only bugs that a request shows, with a plain page of `.html` and `.js` |
 | W9 | The Next.js builder, on a machine of its own. Until it is there no W9 item can say PASS, so none is pushed |
 
 ## The problem
@@ -22,7 +23,7 @@
   store has ready routes.
 - **The starter runs.** It starts, answers something, and fails for the right reason, never by a crash at the start, unless the crash is the lesson.
 - **The statement is a small contract**: a table of method, address, body, status and answer, one example with its exact JSON, and every case a check holds: not found, wrong input, empty list, twice. Say each error's status and its shape. 90 to 220 words.
-- **JavaScript in modules** (`import`) in W6 to W8 and W11; TypeScript where the card speaks of types, and in all of W9.
+- **JavaScript in modules** (`import`) everywhere; `require` only where the card is about it. The judge runs no TypeScript on the server yet; W9 is TypeScript.
 - **What there is:** `express` 5, `mongodb`, `zod`, `jsonwebtoken`, `cookie-parser`, and Node's own modules. Not there, so never in a statement or an editorial's code: `mongoose`, `cors`, `helmet`, `multer`, `bcrypt`, `express-session`,
   `dotenv`, `jest`, `supertest`, `nodemon`. An editorial may say in one line which package people use at work for what the learner has just built.
 - **Express is version 5:** an async route that throws reaches the error handler; `req.body` is `undefined` without a parser; `req.query` cannot be set; the rest of a path is `/files/*name`, an optional part `{/:id}`. Most answers on the net are for version 4.
@@ -37,8 +38,8 @@
 - **It asks as a caller does**: a request, then status, header and JSON. Never how the code is built, which function it calls or what the log says word for word (a log only for what the lesson is: no password in it, one line a request).
 - **5 to 8 checks**, 3 or more shown, 2 or more hidden. Each starts a new process and a new database, so put one story into one check: make, read, change, read again.
 - **A Submit takes 8 s or less** on a slow server, where a check costs about 1 s before it does anything. Over that: fewer checks with more steps.
-- **No real waits.** Nothing sleeps longer than 300 ms, in the learner's code or in ours. A session that ended, an old token or a minute that passed comes from the seed, or from a clock that is handed over (a read-only `clock.js`, `mock.timers`). A
-  slow service is a read-only file of the project that answers after 100 ms.
+- **No real waits.** Nothing sleeps longer than 300 ms, in the learner's code or in ours. A session that ended, an old token or a minute that passed comes from the seed, or from a read-only
+  `clock.js` that a check replaces through its `files`. **Another service** is a read-only file that starts a small server on a free port in the learner's own process and answers, fails or is 100 ms late as `env` says: there is no second program.
 - **Hidden checks use** other data, another order, the edge (0, empty, the limit and one past it), broken JSON, a wrong type, an id of nobody, the same request twice, two at once, a restart.
 - **Compare only what the statement fixes.** Not the order of fields, not an `ObjectId`, not a time of now, not the words of an error unless they are given. A list without a stated order is compared as a set.
 - **At once means at once**: a race is shown with `together`, and the reference must pass it 20 times of 20, the wrong solution fail it 20 times of 20. If it is a matter of luck, widen the gap in a read-only file (a store that answers after 20 ms).
@@ -62,7 +63,8 @@ route against one from the error handler. If it fails, the check is wrong or the
 
 ## Tests written by the learner (W11)
 
-The learner writes the test file; the code under test is given. Our checks run it against the **right** code (it must be green) and against 3 to 5 copies with **one planted bug each** (it must be red). Every planted bug breaks a rule that the statement says; shown checks
+The learner writes the test file; the code under test is given. It is a `program` whose entry is the test file (`node cart-test.js`): exit 0 is green, not 0 is red. One check
+runs it against the **right** code; 3 to 5 more each put a copy with **one planted bug** in its place through the check's `files`. Never read the words of the report. Every planted bug breaks a rule that the statement says; shown checks
 name one or two of them, the hidden ones say only "a bug that your tests did not see". Wrong solutions: no `await`, so always green; only the easy case; a test of how it is done, red on right code written differently.
 
 ## Full-stack bugs (W12)
