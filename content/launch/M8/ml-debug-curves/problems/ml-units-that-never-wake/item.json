@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-units-that-never-wake",
+  "version": 1,
+  "title": "Sleepers in the kite counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "relu",
+      "neural-networks"
+    ],
+    "patterns": [
+      "batched-statistics",
+      "boolean-reduction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic check for dead ReLU units over a data set.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `k` (layers), `d` (numbers per photo) and `c` (batches), then one line with the `k` layer sizes. For each layer come the rows of `W`, one line each, and a line with `b`. For each batch come a line with `m` and then `m` rows of `d` numbers.",
+  "output_format": "For every case one line: the `k` shares with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 4, 1 ≤ d ≤ 8, 1 ≤ layer size ≤ 32`\n- `1 ≤ c ≤ 5000, 1 ≤ m ≤ 5000`\n- `the sum of m over all batches and cases ≤ 5000`\n- `|x| ≤ 8, a multiple of 1/8`\n- `|W| ≤ 4 and |b| ≤ 60, multiples of 1/4, so every output is exact`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all batches and cases is at most 5000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -8,
+      "max": 8
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -4,
+      "max": 4
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -60,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one batch, and every batch has at least one row.",
+    "floating": "Every share is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: a unit counts as dead as soon as one batch shows only zeros for it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joined-right-started-wrong.py"
+      },
+      "expect": "WA",
+      "why": "Joins the batches the right way but starts with no unit marked, so no unit can ever be dead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-batches.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean of the shares of the batches, so a unit that sleeps in some batches is partly dead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-zero-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls a unit dead when it gives 0 for some row of every batch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n3\n1 -1 1\n0 0 -5\n1\n2\n1\n-3\n",
+          "expected": "0.33333333\n",
+          "explanation": "The photo 2 gives the outputs 2, 0, 0 and the photo -3 gives 0, 3, 0. Only the third unit is 0 both times: 1 of 3. The program as found prints 1.000000."
+        },
+        {
+          "input": "1\n2 2 2\n2 2\n1 0\n0 1\n0 0\n1 -1\n1 -1\n-1 0\n2\n1 -1\n-2 -1\n1\n-1 3\n",
+          "expected": "0.00000000 0.50000000\n",
+          "explanation": "Layer 1 gives (1, 0), (0, 0) and (0, 3), so both units wake up once. In layer 2 the first unit gives 0, 0 and 2, the second always 0. The program as found prints 1.000000 twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n1\n0\n1\n1\n",
+          "note": "one unit, one photo, awake"
+        },
+        {
+          "input": "1\n1 1 1\n1\n1\n-1\n1\n1\n",
+          "note": "one unit, one photo, a score of exactly 0 does not wake it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n2 1\n4 -4\n4 -4\n60 -60\n4\n4\n-60\n1\n8 8\n1\n-8 -8\n",
+          "note": "largest numbers in all places"
+        },
+        {
+          "input": "1\n1 1 3\n2\n0.25 0.25\n0 -2\n1\n0.125\n1\n-0.125\n1\n8\n",
+          "note": "smallest step above 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3\n2\n1 1\n0 -9\n1\n4\n2\n-1\n-2\n1\n-3\n",
+          "note": "the only waking photo is in the first batch"
+        },
+        {
+          "input": "1\n1 1 3\n2\n1 1\n0 -9\n2\n-1\n-2\n1\n-3\n1\n4\n",
+          "note": "the only waking photo is in the last batch"
+        },
+        {
+          "input": "1\n2 1 2\n1 2\n1\n-60\n1 1\n2 -1\n1\n8\n1\n-8\n",
+          "note": "a dead first layer still lets the next one wake through its bias"
+        },
+        {
+          "input": "1\n1 1 3\n3\n0 0 0\n1 2 3\n1\n1\n1\n0\n1\n-1\n",
+          "note": "every unit awake for every photo"
+        },
+        {
+          "input": "1\n1 2 2\n4\n1 -1 0 1\n0 0 1 -1\n0 0 -8 0\n3\n1 1\n2 1\n3 3\n1\n-1 -4\n",
+          "note": "batches of unlike sizes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          "ones"
+        ],
+        [
+          13,
+          30,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          10,
+          "whole"
+        ],
+        [
+          15,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          30,
+          "ones"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          "ones_full"
+        ],
+        [
+          32,
+          60,
+          80,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one unit and two batches. It wakes up in the first batch only. What does the tool remember about it at the end?",
+    "Say in words how \"zero in batch 1\" and \"zero in batch 2\" must be joined to give \"zero everywhere\".",
+    "One waking row anywhere is enough to clear a unit for good. What must the memory hold before the first batch is read?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rows · all weights)",
+      "space": "O(all units)",
+      "summary": "Send each row alone through the layers with plain loops and cross a unit off the list of dead ones the first time it gives more than 0."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows · all weights)",
+      "space": "O(all units)",
+      "summary": "Start with every unit marked dead and keep the mark only while each batch, read as a whole matrix, also shows nothing but zeros for it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of twelve photos and six units; a filled number means the unit woke up. The batches are read one after another, and bars below show the dead share by the program as found and by the rules. A choice sets the batch size.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Photos in a batch","hi-Latn":"Ek batch mein photos"},"values":["1","3","4","12"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Photo 1: 4 units stay at 0 here. Silent in every photo so far: 4 of 6.","hi-Latn":"Photo 1: yahan 4 units 0 par hain. Ab tak har photo mein chup: 6 mein se 4."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["good","mute","mute","mute","mute","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.6667,0.6667],"range":[0,1],"tones":["good","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.67","tone":"good"},{"label":"As meant","value":"0.67","tone":"good"}]},{"caption":{"en":"Photo 2: 5 units stay at 0 here. Silent in every photo so far: 3 of 6.","hi-Latn":"Photo 2: yahan 5 units 0 par hain. Ab tak har photo mein chup: 6 mein se 3."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],["mute","mute","good","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.5],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.50","tone":"good"}]},{"caption":{"en":"Photo 3: 5 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 3: yahan 5 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],["mute","good","mute","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 4: 5 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 4: yahan 5 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],["mute","mute","good","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 5: 4 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 5: yahan 4 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],["mute","good","mute","mute","mute","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 6: 4 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 6: yahan 4 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["good","mute","good","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 7: 3 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 7: yahan 3 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["good","good","mute","mute","mute","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 8: 4 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 8: yahan 4 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["third","third",null,null,null,"third"],["good","mute","mute","mute","mute","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 9: 5 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 9: yahan 5 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],["0.0","0.0","0.0","0.0","0.0","0.1"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["third","third",null,null,null,"third"],["third",null,null,null,null,"third"],["mute","mute","mute","mute","mute","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 10: 5 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 10: yahan 5 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],["0.0","0.0","0.0","0.0","0.0","0.1"],["0.0","0.0","2.0","0.0","0.0","0.0"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["third","third",null,null,null,"third"],["third",null,null,null,null,"third"],[null,null,null,null,null,"third"],["mute","mute","good","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 11: 5 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 11: yahan 5 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],["0.0","0.0","0.0","0.0","0.0","0.1"],["0.0","0.0","2.0","0.0","0.0","0.0"],["0.0","0.0","0.4","0.0","0.0","0.0"],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["third","third",null,null,null,"third"],["third",null,null,null,null,"third"],[null,null,null,null,null,"third"],[null,null,"third",null,null,null],["mute","mute","good","mute","mute","mute"],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photo 12: 3 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 12: yahan 3 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],["0.0","0.0","0.0","0.0","0.0","0.1"],["0.0","0.0","2.0","0.0","0.0","0.0"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.7","0.0","2.3","0.0","0.0","0.3"]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["third","third",null,null,null,"third"],["third",null,null,null,null,"third"],[null,null,null,null,null,"third"],[null,null,"third",null,null,null],[null,null,"third",null,null,null],["good","mute","good","mute","mute","good"]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[1,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"1.00","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]}]},{"frames":[{"caption":{"en":"Photos 1 to 3: 2 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 1 se 3: yahan 2 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["good","mute","mute","mute","mute","good"],["mute","mute","good","mute","mute","mute"],["mute","good","mute","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.3333,0.3333],"range":[0,1],"tones":["good","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.33","tone":"good"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photos 4 to 6: 2 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 4 se 6: yahan 2 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],["mute","mute","good","mute","mute","mute"],["mute","good","mute","mute","mute","good"],["good","mute","good","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.3333,0.3333],"range":[0,1],"tones":["good","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.33","tone":"good"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photos 7 to 9: 3 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 7 se 9: yahan 3 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],["0.0","0.0","0.0","0.0","0.0","0.1"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["good","good","mute","mute","mute","good"],["good","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.5,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.50","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photos 10 to 12: 3 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 10 se 12: yahan 3 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],["0.0","0.0","0.0","0.0","0.0","0.1"],["0.0","0.0","2.0","0.0","0.0","0.0"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.7","0.0","2.3","0.0","0.0","0.3"]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["third","third",null,null,null,"third"],["third",null,null,null,null,"third"],[null,null,null,null,null,"third"],["mute","mute","good","mute","mute","mute"],["mute","mute","good","mute","mute","mute"],["good","mute","good","mute","mute","good"]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.6667,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.67","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]}]},{"frames":[{"caption":{"en":"Photos 1 to 4: 2 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 1 se 4: yahan 2 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["good","mute","mute","mute","mute","good"],["mute","mute","good","mute","mute","mute"],["mute","good","mute","mute","mute","mute"],["mute","mute","good","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.3333,0.3333],"range":[0,1],"tones":["good","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.33","tone":"good"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photos 5 to 8: 2 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 5 se 8: yahan 2 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],["mute","good","mute","mute","mute","good"],["good","mute","good","mute","mute","mute"],["good","good","mute","mute","mute","good"],["good","mute","mute","mute","mute","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.3333,0.3333],"range":[0,1],"tones":["good","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.33","tone":"good"},{"label":"As meant","value":"0.33","tone":"good"}]},{"caption":{"en":"Photos 9 to 12: 3 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 9 se 12: yahan 3 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],["0.0","0.0","0.0","0.0","0.0","0.1"],["0.0","0.0","2.0","0.0","0.0","0.0"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.7","0.0","2.3","0.0","0.0","0.3"]],"tones":[["third",null,null,null,null,"third"],[null,null,"third",null,null,null],[null,"third",null,null,null,null],[null,null,"third",null,null,null],[null,"third",null,null,null,"third"],["third",null,"third",null,null,null],["third","third",null,null,null,"third"],["third",null,null,null,null,"third"],["mute","mute","mute","mute","mute","good"],["mute","mute","good","mute","mute","mute"],["mute","mute","good","mute","mute","mute"],["good","mute","good","mute","mute","good"]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.5,0.3333],"range":[0,1],"tones":["bad","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.50","tone":"bad"},{"label":"As meant","value":"0.33","tone":"good"}]}]},{"frames":[{"caption":{"en":"Photos 1 to 12: 2 units stay at 0 here. Silent in every photo so far: 2 of 6.","hi-Latn":"Photo 1 se 12: yahan 2 units 0 par hain. Ab tak har photo mein chup: 6 mein se 2."},"panels":[{"type":"cells","rows":[["1.8","0.0","0.0","0.0","0.0","2.9"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","1.5","0.0","0.0","0.0"],["0.0","3.3","0.0","0.0","0.0","0.7"],["0.0","0.0","1.0","0.0","0.0","0.0"],["0.6","1.7","0.0","0.0","0.0","2.1"],["2.3","0.0","0.0","0.0","0.0","3.5"],["0.0","0.0","0.0","0.0","0.0","0.1"],["0.0","0.0","2.0","0.0","0.0","0.0"],["0.0","0.0","0.4","0.0","0.0","0.0"],["0.7","0.0","2.3","0.0","0.0","0.3"]],"tones":[["good","mute","mute","mute","mute","good"],["mute","mute","good","mute","mute","mute"],["mute","good","mute","mute","mute","mute"],["mute","mute","good","mute","mute","mute"],["mute","good","mute","mute","mute","good"],["good","mute","good","mute","mute","mute"],["good","good","mute","mute","mute","good"],["good","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","good"],["mute","mute","good","mute","mute","mute"],["mute","mute","good","mute","mute","mute"],["good","mute","good","mute","mute","good"]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8","photo 9","photo 10","photo 11","photo 12"],"colNames":["u1","u2","u3","u4","u5","u6"]},{"type":"bars","names":["as found","as meant"],"values":[0.3333,0.3333],"range":[0,1],"tones":["good","good"],"title":{"en":"Dead share reported","hi-Latn":"Bataya gaya dead share"}}],"readouts":[{"label":"As found","value":"0.33","tone":"good"},{"label":"As meant","value":"0.33","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find dead ReLU units when the data comes in batches?",
+    "back": "Mark every unit dead at the start and keep the mark only if each batch is all zeros for it (join with \"and\"). One output above 0 in any batch clears the unit. The answer must not depend on the batch size."
+  },
+  "related": [
+    "ml-name-the-sick-curve",
+    "ml-answers-that-change-with-company",
+    "ml-coins-on-weights-and-blocks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patang ginne wale model ke sote units",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k` (layers), `d` (har photo ke numbers) aur `c` (batches) se shuru hota hai, phir ek line mein `k` layer sizes. Har layer ke liye `W` ki rows aati hain, har ek alag line mein, aur ek line mein `b`. Har batch ke liye ek line mein `m` aur phir `m` rows, har ek mein `d` numbers.",
+      "output_format": "Har case ke liye ek line: `k` shares 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 4, 1 ≤ d ≤ 8, 1 ≤ layer size ≤ 32`\n- `1 ≤ c ≤ 5000, 1 ≤ m ≤ 5000`\n- `the sum of m over all batches and cases ≤ 5000`\n- `|x| ≤ 8, a multiple of 1/8`\n- `|W| ≤ 4 and |b| ≤ 60, multiples of 1/4, so every output is exact`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek batch hamesha hota hai, aur har batch mein kam se kam ek row hoti hai.",
+        "floating": "Har share 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek unit aur do batches lo. Wo sirf pehle batch mein jaagta hai. Ant mein tool ko uske baare mein kya yaad rehta hai?",
+        "Shabdon mein bolo ki \"batch 1 mein zero\" aur \"batch 2 mein zero\" ko kaise jodna hai taaki \"har jagah zero\" bane.",
+        "Kahin bhi ek jaagti row unit ko hamesha ke liye bari kar deti hai. Pehla batch padhne se pehle memory mein kya hona chahiye?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ko akele seedhe loops se layers se guzaaro, aur jaise hi koi unit 0 se zyada de, use dead list se kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shuru mein har unit par dead ka nishaan lagao aur use tabhi tak rakho jab tak har batch, poori matrix ki tarah padha hua, us unit ke liye sirf zeros dikhaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photo 2 se outputs 2, 0, 0 aate hain aur photo -3 se 0, 3, 0. Sirf teesra unit dono baar 0 hai: 3 mein se 1. Mila hua program 1.000000 print karta hai."
+            },
+            {
+              "explanation": "Layer 1 se (1, 0), (0, 0) aur (0, 3) aate hain, isliye dono units ek baar jaagte hain. Layer 2 mein pehla unit 0, 0 aur 2 deta hai, doosra hamesha 0. Mila hua program do baar 1.000000 print karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Barah photos aur chhah units ka table; bhara hua number matlab unit jaaga. Batches ek ke baad ek padhe jaate hain, aur neeche bars mile hue program aur niyam ka dead share dikhate hain. Ek choice batch size badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Data batches mein aaye to dead ReLU units kaise dhoondte ho?",
+        "back": "Shuru mein har unit ko dead maano aur nishaan tabhi rakho jab har batch mein us par sirf zeros hon (\"and\" se jodo). Kisi bhi batch mein 0 se upar ek output unit ko bari karta hai. Jawab batch size par nahi tikna chahiye."
+      }
+    }
+  }
+}

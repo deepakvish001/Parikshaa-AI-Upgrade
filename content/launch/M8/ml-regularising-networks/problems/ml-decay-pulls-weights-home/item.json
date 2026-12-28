@@ -1,0 +1,452 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-decay-pulls-weights-home",
+  "version": 1,
+  "title": "A small pull back to zero",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1240,
+  "tags": {
+    "topics": [
+      "numpy",
+      "weight-decay",
+      "regularisation"
+    ],
+    "patterns": [
+      "parameter-groups",
+      "decoupled-decay"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is decoupled weight decay that spares biases and scales.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Regularising networks",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `p lr beta decay steps`, where `p` is the number of arrays. Each array has three lines. The first is `2 r c` for a matrix of `r` rows and `c` columns, or `1 c` for an array with one dimension and `c` numbers. The second holds its numbers, row after row. The third holds its gradient in the same order.",
+  "output_format": "For every case `p` lines: the numbers of each array after the last step, row after row, with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ p ≤ 8`\n- `1 ≤ r, c ≤ 20000`\n- `the numbers of all arrays of all cases together ≤ 20000`\n- `0.001 ≤ lr ≤ 1, 0 ≤ beta ≤ 0.95, 0 ≤ decay ≤ 1, at most 3 decimals`\n- `1 ≤ steps ≤ 50`\n- `-100 ≤ weight, gradient ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "all numbers of all cases together are at most 20000"
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.95"
+    },
+    {
+      "name": "decay",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "gradient",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one array with one number.",
+    "case": "The pull depends on the number of dimensions only, so a matrix with one row is still pulled.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pulls-everything.py"
+      },
+      "expect": "WA",
+      "why": "Pulls the biases and scales too, although only matrices may shrink."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pull-inside-the-velocity.py"
+      },
+      "expect": "WA",
+      "why": "Adds the pull to the gradient, so the velocity remembers it and pulls again in every later step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-rate.py"
+      },
+      "expect": "WA",
+      "why": "Shrinks the matrix by the decay alone and forgets that the pull is multiplied by the learning rate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-after-the-step.py"
+      },
+      "expect": "WA",
+      "why": "Moves the weight first and shrinks the moved weight, so the gradient's part of the step shrinks too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 0.500 0.500 0.200 2\n2 1 2\n10.00 -4.00\n2.00 0.00\n1 2\n10.00 -4.00\n2.00 0.00\n",
+          "expected": "5.70000000 -3.24000000\n7.50000000 -4.00000000\n",
+          "explanation": "The first array is a matrix with one row. Step 1: velocity 2, so 10 - 1 - 1 = 8. Step 2: velocity 3, so 8 - 1.5 - 0.8 = 5.7. The second array is a bias and is not pulled: 10 - 1 - 1.5 = 7.5."
+        },
+        {
+          "input": "2\n1 0.100 0.900 0.000 3\n2 2 1\n1.00 2.00\n1.00 -1.00\n1 1.000 0.000 1.000 1\n2 1 3\n5.00 -6.00 7.00\n1.00 2.00 0.00\n",
+          "expected": "0.43900000 2.56100000\n-1.00000000 -2.00000000 0.00000000\n",
+          "explanation": "In case 1 `decay` is 0. The velocities are 1, 1.9 and 2.71, together 5.61, so 1 loses 0.561 and 2 gains it. In case 2 the pull takes the whole old weight away and only minus the gradient is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 0.100 0.000 0.500 1\n2 1 1\n2.00\n1.00\n1 0.100 0.000 0.500 1\n1 1\n2.00\n1.00\n",
+          "note": "one matrix number, one bias number"
+        },
+        {
+          "input": "1\n1 0.500 0.900 1.000 5\n2 1 1\n0.00\n0.00\n",
+          "note": "a weight of 0 with a gradient of 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1.000 0.950 1.000 50\n2 2 2\n100.00 -100.00 50.00 0.00\n100.00 -100.00 -100.00 100.00\n1 2\n100.00 -100.00\n100.00 -100.00\n",
+          "note": "the largest settings: the pull takes the whole weight away"
+        },
+        {
+          "input": "1\n2 0.001 0.000 0.001 1\n2 2 1\n100.00 -100.00\n0.01 -0.01\n1 1\n100.00\n0.00\n",
+          "note": "the smallest rate and no momentum"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.500 0.900 0.100 10\n2 2 3\n8.00 -8.00 4.00 1.00 0.50 -2.00\n0.00 0.00 0.00 0.00 0.00 0.00\n1 3\n8.00 -8.00 4.00\n0.00 0.00 0.00\n",
+          "note": "no gradient at all: only the pull moves the matrix"
+        },
+        {
+          "input": "1\n2 0.200 0.800 0.000 4\n2 1 3\n1.00 2.00 3.00\n0.50 -0.50 1.00\n1 3\n1.00 2.00 3.00\n0.50 -0.50 1.00\n",
+          "note": "decay 0: matrix and bias move alike"
+        },
+        {
+          "input": "1\n2 0.300 0.500 0.400 3\n2 4 1\n5.00 6.00 -7.00 8.00\n1.00 0.00 1.00 -1.00\n2 1 4\n5.00 6.00 -7.00 8.00\n1.00 0.00 1.00 -1.00\n",
+          "note": "a matrix with one column and one with one row"
+        },
+        {
+          "input": "1\n3 0.250 0.900 0.900 6\n1 2\n3.00 -3.00\n0.40 0.40\n1 1\n9.00\n-1.00\n1 4\n1.00 1.00 1.00 1.00\n0.00 0.10 0.20 0.30\n",
+          "note": "only biases"
+        },
+        {
+          "input": "1\n2 0.100 0.950 0.800 40\n2 2 2\n20.00 -30.00 40.00 -50.00\n1.00 1.00 -1.00 -1.00\n1 2\n20.00 -30.00\n1.00 -1.00\n",
+          "note": "strong momentum and strong pull over many steps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "one"
+        ],
+        [
+          13,
+          30,
+          6,
+          "thin"
+        ],
+        [
+          14,
+          30,
+          3,
+          "still"
+        ],
+        [
+          15,
+          20,
+          4,
+          "long"
+        ],
+        [
+          16,
+          20,
+          4,
+          "nopull"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          85,
+          "full"
+        ],
+        [
+          22,
+          8,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          "thin"
+        ],
+        [
+          32,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through the three lists side by side. For each array decide first whether it is pulled at all.",
+    "`ndim` tells how many dimensions an array has. The new velocity is the same for both kinds of array.",
+    "Work out the new velocity from the old one and the gradient. Then take away `lr` times that velocity, and for a matrix also `lr` times `decay` times the old weight."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · numbers)",
+      "space": "O(numbers)",
+      "summary": "Take each number by itself and repeat the two formulas for it step by step, with the pull only when its array is a matrix."
+    },
+    {
+      "name": "optimal",
+      "time": "O(numbers)",
+      "space": "O(numbers)",
+      "summary": "For each array work out the new velocity, set the decay to 0 unless the array has two dimensions, and take both parts away from the old weight at once; this is the cost of one step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four weights of one array drawn over eight steps with no gradient at all. A matrix comes closer to zero by the same factor in every step, a bias stays where it is. The strength of the pull can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pull","kind":"slider","label":{"en":"Strength of the pull","hi-Latn":"Khinchaav ki taakat"},"values":["0.2","0.6"],"start":0},{"id":"kind","kind":"choice","label":{"en":"Kind of array","hi-Latn":"Array ki kism"},"values":["matrix","bias"],"start":0}],"marks":[{"type":"segments","pairs":[[0,0,8,0]],"tone":"good"},{"type":"dots","points":[[0,8],[0,4],[0,-3],[0,-7]],"tone":"main","big":true},{"type":"line","points":[[0,8],[1,7.2],[2,6.48],[3,5.832],[4,5.249],[5,4.724],[6,4.252],[7,3.826],[8,3.444]],"tone":"mute","dashed":true},{"type":"line","points":[[0,4],[1,3.6],[2,3.24],[3,2.916],[4,2.624],[5,2.362],[6,2.126],[7,1.913],[8,1.722]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-3],[1,-2.7],[2,-2.43],[3,-2.187],[4,-1.968],[5,-1.771],[6,-1.594],[7,-1.435],[8,-1.291]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-7],[1,-6.3],[2,-5.67],[3,-5.103],[4,-4.593],[5,-4.133],[6,-3.72],[7,-3.348],[8,-3.013]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,7.2],[1,3.6],[1,-2.7],[1,-6.3]],"tone":"main","big":true},{"type":"dots","points":[[2,6.48],[2,3.24],[2,-2.43],[2,-5.67]],"tone":"main","big":true},{"type":"dots","points":[[3,5.832],[3,2.916],[3,-2.187],[3,-5.103]],"tone":"main","big":true},{"type":"dots","points":[[4,5.249],[4,2.624],[4,-1.968],[4,-4.593]],"tone":"main","big":true},{"type":"dots","points":[[5,4.724],[5,2.362],[5,-1.771],[5,-4.133]],"tone":"main","big":true},{"type":"dots","points":[[6,4.252],[6,2.126],[6,-1.594],[6,-3.72]],"tone":"main","big":true},{"type":"dots","points":[[7,3.826],[7,1.913],[7,-1.435],[7,-3.348]],"tone":"main","big":true},{"type":"dots","points":[[8,3.444],[8,1.722],[8,-1.291],[8,-3.013]],"tone":"main","big":true},{"type":"line","points":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[8,8]],"tone":"mute","dashed":true},{"type":"line","points":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4],[8,4]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-3],[1,-3],[2,-3],[3,-3],[4,-3],[5,-3],[6,-3],[7,-3],[8,-3]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-7],[1,-7],[2,-7],[3,-7],[4,-7],[5,-7],[6,-7],[7,-7],[8,-7]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,8],[1,4],[1,-3],[1,-7]],"tone":"main","big":true},{"type":"dots","points":[[2,8],[2,4],[2,-3],[2,-7]],"tone":"main","big":true},{"type":"dots","points":[[3,8],[3,4],[3,-3],[3,-7]],"tone":"main","big":true},{"type":"dots","points":[[4,8],[4,4],[4,-3],[4,-7]],"tone":"main","big":true},{"type":"dots","points":[[5,8],[5,4],[5,-3],[5,-7]],"tone":"main","big":true},{"type":"dots","points":[[6,8],[6,4],[6,-3],[6,-7]],"tone":"main","big":true},{"type":"dots","points":[[7,8],[7,4],[7,-3],[7,-7]],"tone":"main","big":true},{"type":"dots","points":[[8,8],[8,4],[8,-3],[8,-7]],"tone":"main","big":true},{"type":"line","points":[[0,8],[1,5.6],[2,3.92],[3,2.744],[4,1.921],[5,1.345],[6,0.9412],[7,0.6588],[8,0.4612]],"tone":"mute","dashed":true},{"type":"line","points":[[0,4],[1,2.8],[2,1.96],[3,1.372],[4,0.9604],[5,0.6723],[6,0.4706],[7,0.3294],[8,0.2306]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-3],[1,-2.1],[2,-1.47],[3,-1.029],[4,-0.7203],[5,-0.5042],[6,-0.3529],[7,-0.2471],[8,-0.1729]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-7],[1,-4.9],[2,-3.43],[3,-2.401],[4,-1.681],[5,-1.176],[6,-0.8235],[7,-0.5765],[8,-0.4035]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,5.6],[1,2.8],[1,-2.1],[1,-4.9]],"tone":"main","big":true},{"type":"dots","points":[[2,3.92],[2,1.96],[2,-1.47],[2,-3.43]],"tone":"main","big":true},{"type":"dots","points":[[3,2.744],[3,1.372],[3,-1.029],[3,-2.401]],"tone":"main","big":true},{"type":"dots","points":[[4,1.921],[4,0.9604],[4,-0.7203],[4,-1.681]],"tone":"main","big":true},{"type":"dots","points":[[5,1.345],[5,0.6723],[5,-0.5042],[5,-1.176]],"tone":"main","big":true},{"type":"dots","points":[[6,0.9412],[6,0.4706],[6,-0.3529],[6,-0.8235]],"tone":"main","big":true},{"type":"dots","points":[[7,0.6588],[7,0.3294],[7,-0.2471],[7,-0.5765]],"tone":"main","big":true},{"type":"dots","points":[[8,0.4612],[8,0.2306],[8,-0.1729],[8,-0.4035]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 8.00.","hi-Latn":"Step 0: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 8.00 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,1,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 1: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 7.20.","hi-Latn":"Step 1: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 7.20 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,6,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[7.2,3.6,-2.7,-6.3],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"7.2","tone":"main"},{"label":"Sum of squares","value":"111.8"}]},{"caption":{"en":"Step 2: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 6.48.","hi-Latn":"Step 2: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 6.48 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,7,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[6.48,3.24,-2.43,-5.67],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"6.48","tone":"main"},{"label":"Sum of squares","value":"90.54"}]},{"caption":{"en":"Step 3: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 5.83.","hi-Latn":"Step 3: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 5.83 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,8,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[5.832,2.916,-2.187,-5.103],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"5.832","tone":"main"},{"label":"Sum of squares","value":"73.34"}]},{"caption":{"en":"Step 4: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 5.25.","hi-Latn":"Step 4: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 5.25 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,9,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[5.249,2.624,-1.968,-4.593],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"5.249","tone":"main"},{"label":"Sum of squares","value":"59.4"}]},{"caption":{"en":"Step 5: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 4.72.","hi-Latn":"Step 5: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 4.72 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,10,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[4.724,2.362,-1.771,-4.133],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"4.724","tone":"main"},{"label":"Sum of squares","value":"48.12"}]},{"caption":{"en":"Step 6: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 4.25.","hi-Latn":"Step 6: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 4.25 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,11,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[4.252,2.126,-1.594,-3.72],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"4.252","tone":"main"},{"label":"Sum of squares","value":"38.98"}]},{"caption":{"en":"Step 7: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 3.83.","hi-Latn":"Step 7: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 3.83 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,12,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[3.826,1.913,-1.435,-3.348],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"3.826","tone":"main"},{"label":"Sum of squares","value":"31.57"}]},{"caption":{"en":"Step 8: no gradient, only the pull. Each step keeps 0.90 of every weight; w1 is now 3.44.","hi-Latn":"Step 8: gradient nahi, sirf khinchaav. Har step har weight ka 0.90 hissa rakhta hai; w1 ab 3.44 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,13,2,3,4,5],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[3.444,1.722,-1.291,-3.013],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.9","tone":"second"},{"label":"Largest weight","value":"3.444","tone":"main"},{"label":"Sum of squares","value":"25.57"}]}]},{"frames":[{"caption":{"en":"Step 0: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 0: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,1,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 1: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 1: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,18,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 2: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 2: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,19,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 3: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 3: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,20,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 4: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 4: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,21,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 5: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 5: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,22,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 6: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 6: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,23,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 7: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 7: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,24,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 8: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 8: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,25,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]}]},{"frames":[{"caption":{"en":"Step 0: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 8.00.","hi-Latn":"Step 0: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 8.00 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,1,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 1: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 5.60.","hi-Latn":"Step 1: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 5.60 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,30,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[5.6,2.8,-2.1,-4.9],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"5.6","tone":"main"},{"label":"Sum of squares","value":"67.62"}]},{"caption":{"en":"Step 2: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 3.92.","hi-Latn":"Step 2: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 3.92 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,31,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[3.92,1.96,-1.47,-3.43],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"3.92","tone":"main"},{"label":"Sum of squares","value":"33.13"}]},{"caption":{"en":"Step 3: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 2.74.","hi-Latn":"Step 3: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 2.74 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,32,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[2.744,1.372,-1.029,-2.401],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"2.744","tone":"main"},{"label":"Sum of squares","value":"16.24"}]},{"caption":{"en":"Step 4: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 1.92.","hi-Latn":"Step 4: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 1.92 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,33,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[1.921,0.9604,-0.7203,-1.681],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"1.921","tone":"main"},{"label":"Sum of squares","value":"7.955"}]},{"caption":{"en":"Step 5: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 1.34.","hi-Latn":"Step 5: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 1.34 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,34,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[1.345,0.6723,-0.5042,-1.176],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"1.345","tone":"main"},{"label":"Sum of squares","value":"3.898"}]},{"caption":{"en":"Step 6: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 0.94.","hi-Latn":"Step 6: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 0.94 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,35,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[0.9412,0.4706,-0.3529,-0.8235],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"0.9412","tone":"main"},{"label":"Sum of squares","value":"1.91"}]},{"caption":{"en":"Step 7: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 0.66.","hi-Latn":"Step 7: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 0.66 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,36,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[0.6588,0.3294,-0.2471,-0.5765],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"0.6588","tone":"main"},{"label":"Sum of squares","value":"0.9359"}]},{"caption":{"en":"Step 8: no gradient, only the pull. Each step keeps 0.70 of every weight; w1 is now 0.46.","hi-Latn":"Step 8: gradient nahi, sirf khinchaav. Har step har weight ka 0.70 hissa rakhta hai; w1 ab 0.46 hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,37,26,27,28,29],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[0.4612,0.2306,-0.1729,-0.4035],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"0.7","tone":"second"},{"label":"Largest weight","value":"0.4612","tone":"main"},{"label":"Sum of squares","value":"0.4586"}]}]},{"frames":[{"caption":{"en":"Step 0: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 0: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,1,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 1: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 1: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,18,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 2: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 2: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,19,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 3: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 3: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,20,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 4: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 4: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,21,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 5: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 5: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,22,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 6: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 6: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,23,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 7: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 7: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,24,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]},{"caption":{"en":"Step 8: this array is a bias, so nothing pulls it. w1 stays at 8.00.","hi-Latn":"Step 8: ye array bias hai, isliye use kuch nahi kheenchta. w1 8.00 par hi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-9,9],"marks":[0,25,14,15,16,17],"xLabel":"step","yLabel":"weight","title":{"en":"Weights over the steps; green = zero","hi-Latn":"Steps ke saath weights; hari line = zero"}},{"type":"bars","names":["w1","w2","w3","w4"],"values":[8,4,-3,-7],"range":[-9,9],"tones":["main","main","main","main"],"title":{"en":"The array now","hi-Latn":"Array abhi"}}],"readouts":[{"label":"Kept per step","value":"1","tone":"second"},{"label":"Largest weight","value":"8","tone":"main"},{"label":"Sum of squares","value":"138"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is decoupled weight decay, and which arrays get it?",
+    "back": "Each step takes `lr` times `decay` times the old weight away, next to the gradient's step and outside the velocity. Matrices get it; biases and scales do not."
+  },
+  "related": [
+    "ml-dropout-that-keeps-scale",
+    "ml-shadow-weights-warm-start"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zero ki taraf halka sa khinchaav",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `p lr beta decay steps` hai, jahan `p` arrays ki ginti hai. Har array ki teen lines hain. Pehli `2 r c` hai, yaani `r` rows aur `c` columns ka matrix, ya `1 c`, yaani ek dimension ka `c` numbers wala array. Doosri mein uske numbers hain, row ke baad row. Teesri mein usi kram mein uska gradient hai.",
+      "output_format": "Har case ke liye `p` lines: aakhri step ke baad har array ke numbers, row ke baad row, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ p ≤ 8`\n- `1 ≤ r, c ≤ 20000`\n- `the numbers of all arrays of all cases together ≤ 20000`\n- `0.001 ≤ lr ≤ 1, 0 ≤ beta ≤ 0.95, 0 ≤ decay ≤ 1, at most 3 decimals`\n- `1 ≤ steps ≤ 50`\n- `-100 ≤ weight, gradient ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek array aur usmein ek number hamesha hota hai.",
+        "case": "Khinchaav sirf dimensions ki ginti par tika hai, isliye ek row wala matrix bhi kheencha jaata hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teeno lists par saath saath chalo. Har array ke liye pehle tay karo ki use kheenchna hai ya nahi.",
+        "`ndim` batata hai ki array ke kitne dimensions hain. Nayi velocity dono tarah ke arrays ke liye ek jaisi banti hai.",
+        "Purani velocity aur gradient se nayi velocity nikalo. Phir `lr` guna wo velocity ghatao, aur matrix ho to `lr` guna `decay` guna purana weight bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har number ko alag lo aur uske liye dono formulas step by step dohrao, khinchaav sirf tab jab uska array matrix ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har array ke liye nayi velocity nikalo, array ke do dimensions na hon to decay 0 rakho, aur dono hisse purane weight se ek saath ghatao; ye ek step ka kharch hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla array ek row ka matrix hai. Step 1: velocity 2, isliye 10 - 1 - 1 = 8. Step 2: velocity 3, isliye 8 - 1.5 - 0.8 = 5.7. Doosra array bias hai aur kheencha nahi jaata: 10 - 1 - 1.5 = 7.5."
+            },
+            {
+              "explanation": "Case 1 mein `decay` 0 hai. Velocities 1, 1.9 aur 2.71 hain, kul 5.61, isliye 1 se 0.561 ghatta hai aur 2 mein utna judta hai. Case 2 mein khinchaav poora purana weight le jaata hai aur sirf minus gradient bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek array ke chaar weights aath steps tak, bina kisi gradient ke. Matrix har step mein ek hi factor se zero ke paas aata hai, bias wahin rehta hai. Khinchaav ki taakat badli ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Decoupled weight decay kya hai, aur kin arrays par lagta hai?",
+        "back": "Har step purane weight ka `lr` guna `decay` hissa ghatata hai, gradient wale step ke saath par velocity ke bahar. Matrices par lagta hai; biases aur scales par nahi."
+      }
+    }
+  }
+}

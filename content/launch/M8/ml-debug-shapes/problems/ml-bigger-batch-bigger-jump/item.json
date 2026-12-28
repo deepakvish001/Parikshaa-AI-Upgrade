@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-bigger-batch-bigger-jump",
+  "version": 1,
+  "title": "The bigger the batch, the wilder the jump",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "gradient-descent"
+    ],
+    "patterns": [
+      "mini-batches",
+      "gradient-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a batch gradient that is added up where the average was meant.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `k`, `size` and `lr`. Then come `n` lines, each with the `k` numbers of a row and its real delay at the end.",
+  "output_format": "For every case one line: the `k` final weights and then the bias, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `1 ≤ k ≤ 10`\n- `1 ≤ size ≤ 10000; size may be larger than n`\n- `the sum of n over all cases ≤ 10000`\n- `0.0001 ≤ lr ≤ 0.5, at most 4 decimals`\n- `-60 ≤ every number of a row ≤ 60, at most 2 decimals`\n- `the right weights and bias stay between -1000 and 1000 all the way`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -60,
+      "max": 60
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -60,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: both gradients are totals over the batch, so the step grows with the batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-left-behind.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the weights and forgets that the bias has the same fault."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-asked-size.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the batch size that was asked for, so a shorter last batch takes too small a step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-average-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Averages over the rows and the columns together, so every weight gets the same gradient."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2 0.25\n1 2\n1 4\n",
+          "expected": "1.50000000 1.50000000\n",
+          "explanation": "Both guesses are 0, so the misses are -2 and -4. Each gradient is (2/2)·(-2 - 4) = -6, and a step of 0.25 gives 1.5 for both. The program as found gives 3 and 3."
+        },
+        {
+          "input": "1\n3 1 2 0.1\n1 2\n2 1\n2 3\n",
+          "expected": "1.16000000 0.68000000\n",
+          "explanation": "Batch 1 has gradients -4 and -3, so w = 0.4 and b = 0.3. The last batch has one row: guess 1.1, miss -1.9, gradients -7.6 and -3.8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1\n2 5\n",
+          "note": "one row: the broken program is right here"
+        },
+        {
+          "input": "1\n2 1 2 0.1\n1 1\n3 2\n",
+          "note": "two rows in one batch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 10000 0.5\n0.5 1\n-0.5 2\n1 3\n",
+          "note": "batch size far above the number of rows, largest rate"
+        },
+        {
+          "input": "1\n4 2 2 0.0001\n60 -60 60\n-60 60 -60\n60 60 60\n-60 -60 -60\n",
+          "note": "largest values, smallest rate"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 2 1 0.05\n1 2 3\n0 1 -2\n2 -1 4\n1 1 1\n4 2 4 0.05\n1 2 3\n0 1 -2\n2 -1 4\n1 1 1\n",
+          "note": "batches of one row, then the same rows in one batch"
+        },
+        {
+          "input": "2\n1 2 4 0.05\n1.5 -2 7\n4 2 4 0.05\n1.5 -2 7\n1.5 -2 7\n1.5 -2 7\n1.5 -2 7\n",
+          "note": "one row written once and four times: the same answer"
+        },
+        {
+          "input": "1\n7 1 3 0.1\n1 2\n2 3\n0 1\n-1 0\n1 3\n2 2\n2 9\n",
+          "note": "a last batch with a single row"
+        },
+        {
+          "input": "1\n5 3 2 0.2\n0 0 0 4\n0 0 0 6\n0 0 0 5\n0 0 0 -3\n0 0 0 10\n",
+          "note": "all inputs are zero: only the bias learns"
+        },
+        {
+          "input": "1\n3 3 3 0.05\n1 0 2 0\n0 2 1 0\n3 1 0 5\n",
+          "note": "as many rows as columns, nothing to learn at first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          10,
+          6,
+          "copies"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          "over"
+        ],
+        [
+          15,
+          50,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          40,
+          16,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          32,
+          "full"
+        ],
+        [
+          22,
+          5,
+          2000,
+          64,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          160,
+          48,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          160,
+          32,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one row and then the same row three times as one batch. Work out the loss and both gradients by hand and compare them with what the program uses.",
+    "Write the derivative of $L$ with everything that stands in front of the sum. Is all of it in the code?",
+    "Both gradients need the average over the batch, not the total. Divide by the number of rows this batch really has: the last one may be shorter than `size`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k)",
+      "space": "O(k)",
+      "summary": "Go through each batch row by row, add up every derivative in plain loops and divide by the rows counted."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k)",
+      "space": "O(n + k)",
+      "summary": "Keep the matrix product for the sum over the batch and divide both gradients by the number of rows in this batch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A loss bowl over one weight with a ball that takes steps towards the bottom. The slider sets how often the same rows are repeated in the batch, the choice switches between the program as found and as meant.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mode","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0},{"id":"copies","kind":"slider","label":{"en":"Copies of the same rows","hi-Latn":"Wahi rows kitni baar"},"values":["1","2","3","4"],"start":0}],"marks":[{"type":"line","points":[[-3,78.5],[-2.862,74.7],[-2.725,70.99],[-2.587,67.38],[-2.45,63.86],[-2.312,60.43],[-2.175,57.1],[-2.038,53.87],[-1.9,50.73],[-1.762,47.68],[-1.625,44.73],[-1.488,41.87],[-1.35,39.11],[-1.212,36.44],[-1.075,33.86],[-0.9375,31.38],[-0.8,29],[-0.6625,26.71],[-0.525,24.51],[-0.3875,22.41],[-0.25,20.41],[-0.1125,18.49],[0.025,16.68],[0.1625,14.95],[0.3,13.33],[0.4375,11.79],[0.575,10.35],[0.7125,9.007],[0.85,7.756],[0.9875,6.6],[1.125,5.539],[1.263,4.572],[1.4,3.7],[1.537,2.922],[1.675,2.239],[1.812,1.65],[1.95,1.156],[2.088,0.7566],[2.225,0.4516],[2.362,0.241],[2.5,0.125],[2.638,0.1035],[2.775,0.1766],[2.912,0.3441],[3.05,0.6062],[3.188,0.9629],[3.325,1.414],[3.463,1.96],[3.6,2.6],[3.737,3.335],[3.875,4.164],[4.013,5.088],[4.15,6.106],[4.287,7.219],[4.425,8.427],[4.562,9.729],[4.7,11.13],[4.838,12.62],[4.975,14.2],[5.113,15.88],[5.25,17.66],[5.387,19.53],[5.525,21.49],[5.662,23.55],[5.8,25.7],[5.938,27.95],[6.075,30.29],[6.213,32.73],[6.35,35.26],[6.488,37.88],[6.625,40.6],[6.762,43.42],[6.9,46.33],[7.037,49.33],[7.175,52.43],[7.312,55.62],[7.45,58.91],[7.588,62.29],[7.725,65.76],[7.863,69.33],[8,73]],"tone":"mute"},{"type":"dots","points":[[2.6,0.1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,17]],"tone":"main","big":true},{"type":"line","points":[[0,17],[1.3,4.325]],"tone":"second","dashed":true},{"type":"dots","points":[[1.3,4.325]],"tone":"main","big":true},{"type":"line","points":[[0,17],[1.3,4.325],[1.95,1.156]],"tone":"second","dashed":true},{"type":"dots","points":[[1.95,1.156]],"tone":"main","big":true},{"type":"line","points":[[0,17],[1.3,4.325],[1.95,1.156],[2.275,0.3641]],"tone":"second","dashed":true},{"type":"dots","points":[[2.275,0.3641]],"tone":"main","big":true},{"type":"line","points":[[0,17],[1.3,4.325],[1.95,1.156],[2.275,0.3641],[2.438,0.166]],"tone":"second","dashed":true},{"type":"dots","points":[[2.438,0.166]],"tone":"main","big":true},{"type":"line","points":[[0,17],[1.3,4.325],[1.95,1.156],[2.275,0.3641],[2.438,0.166],[2.519,0.1165]],"tone":"second","dashed":true},{"type":"dots","points":[[2.519,0.1165]],"tone":"main","big":true},{"type":"line","points":[[0,17],[1.3,4.325],[1.95,1.156],[2.275,0.3641],[2.438,0.166],[2.519,0.1165],[2.559,0.1041]],"tone":"second","dashed":true},{"type":"dots","points":[[2.559,0.1041]],"tone":"main","big":true},{"type":"line","points":[[0,17],[1.3,4.325],[1.95,1.156],[2.275,0.3641],[2.438,0.166],[2.519,0.1165],[2.559,0.1041],[2.58,0.101]],"tone":"second","dashed":true},{"type":"dots","points":[[2.58,0.101]],"tone":"main","big":true},{"type":"line","points":[[0,17],[2.6,0.1]],"tone":"second","dashed":true},{"type":"dots","points":[[2.6,0.1]],"tone":"main","big":true},{"type":"line","points":[[0,17],[2.6,0.1],[2.6,0.1]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[2.6,0.1],[2.6,0.1],[2.6,0.1]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1],[2.6,0.1]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[3.9,4.325]],"tone":"second","dashed":true},{"type":"dots","points":[[3.9,4.325]],"tone":"main","big":true},{"type":"line","points":[[0,17],[3.9,4.325],[1.95,1.156]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[3.9,4.325],[1.95,1.156],[2.925,0.3641]],"tone":"second","dashed":true},{"type":"dots","points":[[2.925,0.3641]],"tone":"main","big":true},{"type":"line","points":[[0,17],[3.9,4.325],[1.95,1.156],[2.925,0.3641],[2.438,0.166]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[3.9,4.325],[1.95,1.156],[2.925,0.3641],[2.438,0.166],[2.681,0.1165]],"tone":"second","dashed":true},{"type":"dots","points":[[2.681,0.1165]],"tone":"main","big":true},{"type":"line","points":[[0,17],[3.9,4.325],[1.95,1.156],[2.925,0.3641],[2.438,0.166],[2.681,0.1165],[2.559,0.1041]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[3.9,4.325],[1.95,1.156],[2.925,0.3641],[2.438,0.166],[2.681,0.1165],[2.559,0.1041],[2.62,0.101]],"tone":"second","dashed":true},{"type":"dots","points":[[2.62,0.101]],"tone":"main","big":true},{"type":"line","points":[[0,17],[5.2,17]],"tone":"second","dashed":true},{"type":"dots","points":[[5.2,17]],"tone":"main","big":true},{"type":"line","points":[[0,17],[5.2,17],[0,17]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[5.2,17],[0,17],[5.2,17]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[5.2,17],[0,17],[5.2,17],[0,17]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[5.2,17],[0,17],[5.2,17],[0,17],[5.2,17]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[5.2,17],[0,17],[5.2,17],[0,17],[5.2,17],[0,17]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[5.2,17],[0,17],[5.2,17],[0,17],[5.2,17],[0,17],[5.2,17]],"tone":"second","dashed":true},{"type":"line","points":[[0,17],[0.65,9.606]],"tone":"second","dashed":true},{"type":"dots","points":[[0.65,9.606]],"tone":"main","big":true},{"type":"line","points":[[0,17],[0.65,9.606],[1.138,5.447]],"tone":"second","dashed":true},{"type":"dots","points":[[1.138,5.447]],"tone":"main","big":true},{"type":"line","points":[[0,17],[0.65,9.606],[1.138,5.447],[1.503,3.108]],"tone":"second","dashed":true},{"type":"dots","points":[[1.503,3.108]],"tone":"main","big":true},{"type":"line","points":[[0,17],[0.65,9.606],[1.138,5.447],[1.503,3.108],[1.777,1.792]],"tone":"second","dashed":true},{"type":"dots","points":[[1.777,1.792]],"tone":"main","big":true},{"type":"line","points":[[0,17],[0.65,9.606],[1.138,5.447],[1.503,3.108],[1.777,1.792],[1.983,1.052]],"tone":"second","dashed":true},{"type":"dots","points":[[1.983,1.052]],"tone":"main","big":true},{"type":"line","points":[[0,17],[0.65,9.606],[1.138,5.447],[1.503,3.108],[1.777,1.792],[1.983,1.052],[2.137,0.6353]],"tone":"second","dashed":true},{"type":"dots","points":[[2.137,0.6353]],"tone":"main","big":true},{"type":"line","points":[[0,17],[0.65,9.606],[1.138,5.447],[1.503,3.108],[1.777,1.792],[1.983,1.052],[2.137,0.6353],[2.253,0.4011]],"tone":"second","dashed":true},{"type":"dots","points":[[2.253,0.4011]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The weight starts at 0 with loss 17.00. The batch has 2 rows: the same 2 rows, copies: 1.","hi-Latn":"Weight 0 se shuru, loss 17.00. Batch mein 2 rows hain: wahi 2 rows, copies: 1."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 1 moves the weight by 1.3 to 1.3; the loss is 4.32.","hi-Latn":"Step 1 weight ko 1.3 hila kar 1.3 par laata hai; loss 4.32 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,3,4],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.3","tone":"main"},{"label":"Jump","value":"1.3","tone":"second"},{"label":"Loss","value":"4.32","tone":"good"}]},{"caption":{"en":"Step 2 moves the weight by 0.65 to 1.95; the loss is 1.16.","hi-Latn":"Step 2 weight ko 0.65 hila kar 1.95 par laata hai; loss 1.16 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,5,6],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.95","tone":"main"},{"label":"Jump","value":"0.65","tone":"second"},{"label":"Loss","value":"1.16","tone":"good"}]},{"caption":{"en":"Step 3 moves the weight by 0.325 to 2.28; the loss is 0.364.","hi-Latn":"Step 3 weight ko 0.325 hila kar 2.28 par laata hai; loss 0.364 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,7,8],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.28","tone":"main"},{"label":"Jump","value":"0.325","tone":"second"},{"label":"Loss","value":"0.364","tone":"good"}]},{"caption":{"en":"Step 4 moves the weight by 0.162 to 2.44; the loss is 0.166.","hi-Latn":"Step 4 weight ko 0.162 hila kar 2.44 par laata hai; loss 0.166 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,9,10],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.44","tone":"main"},{"label":"Jump","value":"0.162","tone":"second"},{"label":"Loss","value":"0.166","tone":"good"}]},{"caption":{"en":"Step 5 moves the weight by 0.0812 to 2.52; the loss is 0.117.","hi-Latn":"Step 5 weight ko 0.0812 hila kar 2.52 par laata hai; loss 0.117 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,11,12],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.52","tone":"main"},{"label":"Jump","value":"0.0812","tone":"second"},{"label":"Loss","value":"0.117","tone":"good"}]},{"caption":{"en":"Step 6 moves the weight by 0.0406 to 2.56; the loss is 0.104.","hi-Latn":"Step 6 weight ko 0.0406 hila kar 2.56 par laata hai; loss 0.104 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,13,14],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.56","tone":"main"},{"label":"Jump","value":"0.0406","tone":"second"},{"label":"Loss","value":"0.104","tone":"good"}]},{"caption":{"en":"Step 7 moves the weight by 0.0203 to 2.58; the loss is 0.101.","hi-Latn":"Step 7 weight ko 0.0203 hila kar 2.58 par laata hai; loss 0.101 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,15,16],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.58","tone":"main"},{"label":"Jump","value":"0.0203","tone":"second"},{"label":"Loss","value":"0.101","tone":"good"}]}]},{"frames":[{"caption":{"en":"The weight starts at 0 with loss 17.00. The batch has 4 rows: the same 2 rows, copies: 2.","hi-Latn":"Weight 0 se shuru, loss 17.00. Batch mein 4 rows hain: wahi 2 rows, copies: 2."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 1 moves the weight by 2.6 to 2.6; the loss is 0.1.","hi-Latn":"Step 1 weight ko 2.6 hila kar 2.6 par laata hai; loss 0.1 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,17,18],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.6","tone":"main"},{"label":"Jump","value":"2.6","tone":"second"},{"label":"Loss","value":"0.1","tone":"good"}]},{"caption":{"en":"Step 2 moves the weight by 0 to 2.6; the loss is 0.1.","hi-Latn":"Step 2 weight ko 0 hila kar 2.6 par laata hai; loss 0.1 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,19,18],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.6","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"0.1","tone":"good"}]},{"caption":{"en":"Step 3 moves the weight by 0 to 2.6; the loss is 0.1.","hi-Latn":"Step 3 weight ko 0 hila kar 2.6 par laata hai; loss 0.1 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,20,18],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.6","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"0.1","tone":"good"}]},{"caption":{"en":"Step 4 moves the weight by 0 to 2.6; the loss is 0.1.","hi-Latn":"Step 4 weight ko 0 hila kar 2.6 par laata hai; loss 0.1 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,21,18],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.6","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"0.1","tone":"good"}]},{"caption":{"en":"Step 5 moves the weight by 0 to 2.6; the loss is 0.1.","hi-Latn":"Step 5 weight ko 0 hila kar 2.6 par laata hai; loss 0.1 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,22,18],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.6","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"0.1","tone":"good"}]},{"caption":{"en":"Step 6 moves the weight by 0 to 2.6; the loss is 0.1.","hi-Latn":"Step 6 weight ko 0 hila kar 2.6 par laata hai; loss 0.1 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,23,18],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.6","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"0.1","tone":"good"}]},{"caption":{"en":"Step 7 moves the weight by 0 to 2.6; the loss is 0.1.","hi-Latn":"Step 7 weight ko 0 hila kar 2.6 par laata hai; loss 0.1 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,24,18],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.6","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"0.1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The weight starts at 0 with loss 17.00. The batch has 6 rows: the same 2 rows, copies: 3.","hi-Latn":"Weight 0 se shuru, loss 17.00. Batch mein 6 rows hain: wahi 2 rows, copies: 3."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 1 moves the weight by 3.9 to 3.9; the loss is 4.33.","hi-Latn":"Step 1 weight ko 3.9 hila kar 3.9 par laata hai; loss 4.33 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,25,26],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"3.9","tone":"main"},{"label":"Jump","value":"3.9","tone":"second"},{"label":"Loss","value":"4.33","tone":"good"}]},{"caption":{"en":"Step 2 moves the weight by 1.95 to 1.95; the loss is 1.16.","hi-Latn":"Step 2 weight ko 1.95 hila kar 1.95 par laata hai; loss 1.16 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,27,6],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.95","tone":"main"},{"label":"Jump","value":"1.95","tone":"second"},{"label":"Loss","value":"1.16","tone":"good"}]},{"caption":{"en":"Step 3 moves the weight by 0.975 to 2.93; the loss is 0.364.","hi-Latn":"Step 3 weight ko 0.975 hila kar 2.93 par laata hai; loss 0.364 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,28,29],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.93","tone":"main"},{"label":"Jump","value":"0.975","tone":"second"},{"label":"Loss","value":"0.364","tone":"good"}]},{"caption":{"en":"Step 4 moves the weight by 0.488 to 2.44; the loss is 0.166.","hi-Latn":"Step 4 weight ko 0.488 hila kar 2.44 par laata hai; loss 0.166 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,30,10],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.44","tone":"main"},{"label":"Jump","value":"0.488","tone":"second"},{"label":"Loss","value":"0.166","tone":"good"}]},{"caption":{"en":"Step 5 moves the weight by 0.244 to 2.68; the loss is 0.117.","hi-Latn":"Step 5 weight ko 0.244 hila kar 2.68 par laata hai; loss 0.117 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,31,32],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.68","tone":"main"},{"label":"Jump","value":"0.244","tone":"second"},{"label":"Loss","value":"0.117","tone":"good"}]},{"caption":{"en":"Step 6 moves the weight by 0.122 to 2.56; the loss is 0.104.","hi-Latn":"Step 6 weight ko 0.122 hila kar 2.56 par laata hai; loss 0.104 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,33,14],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.56","tone":"main"},{"label":"Jump","value":"0.122","tone":"second"},{"label":"Loss","value":"0.104","tone":"good"}]},{"caption":{"en":"Step 7 moves the weight by 0.0609 to 2.62; the loss is 0.101.","hi-Latn":"Step 7 weight ko 0.0609 hila kar 2.62 par laata hai; loss 0.101 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,34,35],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.62","tone":"main"},{"label":"Jump","value":"0.0609","tone":"second"},{"label":"Loss","value":"0.101","tone":"good"}]}]},{"frames":[{"caption":{"en":"The weight starts at 0 with loss 17.00. The batch has 8 rows: the same 2 rows, copies: 4.","hi-Latn":"Weight 0 se shuru, loss 17.00. Batch mein 8 rows hain: wahi 2 rows, copies: 4."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 1 moves the weight by 5.2 to 5.2; the loss is 17.","hi-Latn":"Step 1 weight ko 5.2 hila kar 5.2 par laata hai; loss 17 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,36,37],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"5.2","tone":"main"},{"label":"Jump","value":"5.2","tone":"second"},{"label":"Loss","value":"17","tone":"bad"}]},{"caption":{"en":"Step 2 moves the weight by 5.2 to 0; the loss is 17.","hi-Latn":"Step 2 weight ko 5.2 hila kar 0 par laata hai; loss 17 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,38,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"5.2","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 3 moves the weight by 5.2 to 5.2; the loss is 17.","hi-Latn":"Step 3 weight ko 5.2 hila kar 5.2 par laata hai; loss 17 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,39,37],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"5.2","tone":"main"},{"label":"Jump","value":"5.2","tone":"second"},{"label":"Loss","value":"17","tone":"bad"}]},{"caption":{"en":"Step 4 moves the weight by 5.2 to 0; the loss is 17.","hi-Latn":"Step 4 weight ko 5.2 hila kar 0 par laata hai; loss 17 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,40,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"5.2","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 5 moves the weight by 5.2 to 5.2; the loss is 17.","hi-Latn":"Step 5 weight ko 5.2 hila kar 5.2 par laata hai; loss 17 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,41,37],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"5.2","tone":"main"},{"label":"Jump","value":"5.2","tone":"second"},{"label":"Loss","value":"17","tone":"bad"}]},{"caption":{"en":"Step 6 moves the weight by 5.2 to 0; the loss is 17.","hi-Latn":"Step 6 weight ko 5.2 hila kar 0 par laata hai; loss 17 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,42,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"5.2","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 7 moves the weight by 5.2 to 5.2; the loss is 17.","hi-Latn":"Step 7 weight ko 5.2 hila kar 5.2 par laata hai; loss 17 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,43,37],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"5.2","tone":"main"},{"label":"Jump","value":"5.2","tone":"second"},{"label":"Loss","value":"17","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The weight starts at 0 with loss 17.00. The batch has 2 rows: the same 2 rows, copies: 1.","hi-Latn":"Weight 0 se shuru, loss 17.00. Batch mein 2 rows hain: wahi 2 rows, copies: 1."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 1 moves the weight by 0.65 to 0.65; the loss is 9.61.","hi-Latn":"Step 1 weight ko 0.65 hila kar 0.65 par laata hai; loss 9.61 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,44,45],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0.65","tone":"main"},{"label":"Jump","value":"0.65","tone":"second"},{"label":"Loss","value":"9.61","tone":"good"}]},{"caption":{"en":"Step 2 moves the weight by 0.488 to 1.14; the loss is 5.45.","hi-Latn":"Step 2 weight ko 0.488 hila kar 1.14 par laata hai; loss 5.45 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,46,47],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.14","tone":"main"},{"label":"Jump","value":"0.488","tone":"second"},{"label":"Loss","value":"5.45","tone":"good"}]},{"caption":{"en":"Step 3 moves the weight by 0.366 to 1.5; the loss is 3.11.","hi-Latn":"Step 3 weight ko 0.366 hila kar 1.5 par laata hai; loss 3.11 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,48,49],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.5","tone":"main"},{"label":"Jump","value":"0.366","tone":"second"},{"label":"Loss","value":"3.11","tone":"good"}]},{"caption":{"en":"Step 4 moves the weight by 0.274 to 1.78; the loss is 1.79.","hi-Latn":"Step 4 weight ko 0.274 hila kar 1.78 par laata hai; loss 1.79 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,50,51],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.78","tone":"main"},{"label":"Jump","value":"0.274","tone":"second"},{"label":"Loss","value":"1.79","tone":"good"}]},{"caption":{"en":"Step 5 moves the weight by 0.206 to 1.98; the loss is 1.05.","hi-Latn":"Step 5 weight ko 0.206 hila kar 1.98 par laata hai; loss 1.05 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,52,53],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.98","tone":"main"},{"label":"Jump","value":"0.206","tone":"second"},{"label":"Loss","value":"1.05","tone":"good"}]},{"caption":{"en":"Step 6 moves the weight by 0.154 to 2.14; the loss is 0.635.","hi-Latn":"Step 6 weight ko 0.154 hila kar 2.14 par laata hai; loss 0.635 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,54,55],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.14","tone":"main"},{"label":"Jump","value":"0.154","tone":"second"},{"label":"Loss","value":"0.635","tone":"good"}]},{"caption":{"en":"Step 7 moves the weight by 0.116 to 2.25; the loss is 0.401.","hi-Latn":"Step 7 weight ko 0.116 hila kar 2.25 par laata hai; loss 0.401 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,56,57],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.25","tone":"main"},{"label":"Jump","value":"0.116","tone":"second"},{"label":"Loss","value":"0.401","tone":"good"}]}]},{"frames":[{"caption":{"en":"The weight starts at 0 with loss 17.00. The batch has 4 rows: the same 2 rows, copies: 2.","hi-Latn":"Weight 0 se shuru, loss 17.00. Batch mein 4 rows hain: wahi 2 rows, copies: 2."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 1 moves the weight by 0.65 to 0.65; the loss is 9.61.","hi-Latn":"Step 1 weight ko 0.65 hila kar 0.65 par laata hai; loss 9.61 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,44,45],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0.65","tone":"main"},{"label":"Jump","value":"0.65","tone":"second"},{"label":"Loss","value":"9.61","tone":"good"}]},{"caption":{"en":"Step 2 moves the weight by 0.488 to 1.14; the loss is 5.45.","hi-Latn":"Step 2 weight ko 0.488 hila kar 1.14 par laata hai; loss 5.45 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,46,47],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.14","tone":"main"},{"label":"Jump","value":"0.488","tone":"second"},{"label":"Loss","value":"5.45","tone":"good"}]},{"caption":{"en":"Step 3 moves the weight by 0.366 to 1.5; the loss is 3.11.","hi-Latn":"Step 3 weight ko 0.366 hila kar 1.5 par laata hai; loss 3.11 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,48,49],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.5","tone":"main"},{"label":"Jump","value":"0.366","tone":"second"},{"label":"Loss","value":"3.11","tone":"good"}]},{"caption":{"en":"Step 4 moves the weight by 0.274 to 1.78; the loss is 1.79.","hi-Latn":"Step 4 weight ko 0.274 hila kar 1.78 par laata hai; loss 1.79 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,50,51],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.78","tone":"main"},{"label":"Jump","value":"0.274","tone":"second"},{"label":"Loss","value":"1.79","tone":"good"}]},{"caption":{"en":"Step 5 moves the weight by 0.206 to 1.98; the loss is 1.05.","hi-Latn":"Step 5 weight ko 0.206 hila kar 1.98 par laata hai; loss 1.05 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,52,53],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.98","tone":"main"},{"label":"Jump","value":"0.206","tone":"second"},{"label":"Loss","value":"1.05","tone":"good"}]},{"caption":{"en":"Step 6 moves the weight by 0.154 to 2.14; the loss is 0.635.","hi-Latn":"Step 6 weight ko 0.154 hila kar 2.14 par laata hai; loss 0.635 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,54,55],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.14","tone":"main"},{"label":"Jump","value":"0.154","tone":"second"},{"label":"Loss","value":"0.635","tone":"good"}]},{"caption":{"en":"Step 7 moves the weight by 0.116 to 2.25; the loss is 0.401.","hi-Latn":"Step 7 weight ko 0.116 hila kar 2.25 par laata hai; loss 0.401 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,56,57],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.25","tone":"main"},{"label":"Jump","value":"0.116","tone":"second"},{"label":"Loss","value":"0.401","tone":"good"}]}]},{"frames":[{"caption":{"en":"The weight starts at 0 with loss 17.00. The batch has 6 rows: the same 2 rows, copies: 3.","hi-Latn":"Weight 0 se shuru, loss 17.00. Batch mein 6 rows hain: wahi 2 rows, copies: 3."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 1 moves the weight by 0.65 to 0.65; the loss is 9.61.","hi-Latn":"Step 1 weight ko 0.65 hila kar 0.65 par laata hai; loss 9.61 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,44,45],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0.65","tone":"main"},{"label":"Jump","value":"0.65","tone":"second"},{"label":"Loss","value":"9.61","tone":"good"}]},{"caption":{"en":"Step 2 moves the weight by 0.488 to 1.14; the loss is 5.45.","hi-Latn":"Step 2 weight ko 0.488 hila kar 1.14 par laata hai; loss 5.45 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,46,47],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.14","tone":"main"},{"label":"Jump","value":"0.488","tone":"second"},{"label":"Loss","value":"5.45","tone":"good"}]},{"caption":{"en":"Step 3 moves the weight by 0.366 to 1.5; the loss is 3.11.","hi-Latn":"Step 3 weight ko 0.366 hila kar 1.5 par laata hai; loss 3.11 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,48,49],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.5","tone":"main"},{"label":"Jump","value":"0.366","tone":"second"},{"label":"Loss","value":"3.11","tone":"good"}]},{"caption":{"en":"Step 4 moves the weight by 0.274 to 1.78; the loss is 1.79.","hi-Latn":"Step 4 weight ko 0.274 hila kar 1.78 par laata hai; loss 1.79 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,50,51],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.78","tone":"main"},{"label":"Jump","value":"0.274","tone":"second"},{"label":"Loss","value":"1.79","tone":"good"}]},{"caption":{"en":"Step 5 moves the weight by 0.206 to 1.98; the loss is 1.05.","hi-Latn":"Step 5 weight ko 0.206 hila kar 1.98 par laata hai; loss 1.05 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,52,53],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.98","tone":"main"},{"label":"Jump","value":"0.206","tone":"second"},{"label":"Loss","value":"1.05","tone":"good"}]},{"caption":{"en":"Step 6 moves the weight by 0.154 to 2.14; the loss is 0.635.","hi-Latn":"Step 6 weight ko 0.154 hila kar 2.14 par laata hai; loss 0.635 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,54,55],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.14","tone":"main"},{"label":"Jump","value":"0.154","tone":"second"},{"label":"Loss","value":"0.635","tone":"good"}]},{"caption":{"en":"Step 7 moves the weight by 0.116 to 2.25; the loss is 0.401.","hi-Latn":"Step 7 weight ko 0.116 hila kar 2.25 par laata hai; loss 0.401 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,56,57],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.25","tone":"main"},{"label":"Jump","value":"0.116","tone":"second"},{"label":"Loss","value":"0.401","tone":"good"}]}]},{"frames":[{"caption":{"en":"The weight starts at 0 with loss 17.00. The batch has 8 rows: the same 2 rows, copies: 4.","hi-Latn":"Weight 0 se shuru, loss 17.00. Batch mein 8 rows hain: wahi 2 rows, copies: 4."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,2],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0","tone":"main"},{"label":"Jump","value":"0","tone":"second"},{"label":"Loss","value":"17","tone":"good"}]},{"caption":{"en":"Step 1 moves the weight by 0.65 to 0.65; the loss is 9.61.","hi-Latn":"Step 1 weight ko 0.65 hila kar 0.65 par laata hai; loss 9.61 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,44,45],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"0.65","tone":"main"},{"label":"Jump","value":"0.65","tone":"second"},{"label":"Loss","value":"9.61","tone":"good"}]},{"caption":{"en":"Step 2 moves the weight by 0.488 to 1.14; the loss is 5.45.","hi-Latn":"Step 2 weight ko 0.488 hila kar 1.14 par laata hai; loss 5.45 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,46,47],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.14","tone":"main"},{"label":"Jump","value":"0.488","tone":"second"},{"label":"Loss","value":"5.45","tone":"good"}]},{"caption":{"en":"Step 3 moves the weight by 0.366 to 1.5; the loss is 3.11.","hi-Latn":"Step 3 weight ko 0.366 hila kar 1.5 par laata hai; loss 3.11 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,48,49],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.5","tone":"main"},{"label":"Jump","value":"0.366","tone":"second"},{"label":"Loss","value":"3.11","tone":"good"}]},{"caption":{"en":"Step 4 moves the weight by 0.274 to 1.78; the loss is 1.79.","hi-Latn":"Step 4 weight ko 0.274 hila kar 1.78 par laata hai; loss 1.79 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,50,51],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.78","tone":"main"},{"label":"Jump","value":"0.274","tone":"second"},{"label":"Loss","value":"1.79","tone":"good"}]},{"caption":{"en":"Step 5 moves the weight by 0.206 to 1.98; the loss is 1.05.","hi-Latn":"Step 5 weight ko 0.206 hila kar 1.98 par laata hai; loss 1.05 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,52,53],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"1.98","tone":"main"},{"label":"Jump","value":"0.206","tone":"second"},{"label":"Loss","value":"1.05","tone":"good"}]},{"caption":{"en":"Step 6 moves the weight by 0.154 to 2.14; the loss is 0.635.","hi-Latn":"Step 6 weight ko 0.154 hila kar 2.14 par laata hai; loss 0.635 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,54,55],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.14","tone":"main"},{"label":"Jump","value":"0.154","tone":"second"},{"label":"Loss","value":"0.635","tone":"good"}]},{"caption":{"en":"Step 7 moves the weight by 0.116 to 2.25; the loss is 0.401.","hi-Latn":"Step 7 weight ko 0.116 hila kar 2.25 par laata hai; loss 0.401 hai."},"panels":[{"type":"plot","x":[-3,8],"y":[0,60],"marks":[0,1,56,57],"xLabel":"weight","yLabel":"loss","title":{"en":"Square: the bottom of the bowl","hi-Latn":"Square: katore ka sabse neecha point"}}],"readouts":[{"label":"Weight","value":"2.25","tone":"main"},{"label":"Jump","value":"0.116","tone":"second"},{"label":"Loss","value":"0.401","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The same rows written twice in a batch double the step. What is wrong?",
+    "back": "The gradient is a sum over the batch, not a mean. Divide by the rows really in this batch, for the weights and for the bias."
+  },
+  "related": [
+    "ml-loss-of-a-perfect-model",
+    "ml-last-class-steals-zero"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jitna bada batch, utni badi chhalaang",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `k`, `size` aur `lr`. Phir `n` lines, har ek mein row ke `k` numbers aur ant mein uski asli deri.",
+      "output_format": "Har case ke liye ek line: `k` aakhri weights aur phir bias, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `1 ≤ k ≤ 10`\n- `1 ≤ size ≤ 10000; size may be larger than n`\n- `the sum of n over all cases ≤ 10000`\n- `0.0001 ≤ lr ≤ 0.5, at most 4 decimals`\n- `-60 ≤ every number of a row ≤ 60, at most 2 decimals`\n- `the right weights and bias stay between -1000 and 1000 all the way`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row hamesha hoti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek row lo, phir wahi row teen baar ek batch mein. Loss aur dono gradients haath se nikaalo aur program jo use karta hai usse milao.",
+        "$L$ ka derivative likho, sum ke aage jo kuch hai uske saath. Kya wo sab code mein hai?",
+        "Dono gradients mein batch ka average chahiye, total nahi. Is batch mein sach mein jitni rows hain usse divide karo: aakhri batch `size` se chhota ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har batch mein row by row jao, saare derivative seedhe loop se jodo aur gini hui rows se divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Batch ke sum ke liye matrix product hi rakho aur dono gradients ko is batch ki rows ki ginti se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono guess 0 hain, to miss -2 aur -4 hain. Har gradient (2/2)·(-2 - 4) = -6 hai, aur 0.25 ka step dono ko 1.5 deta hai. Abhi ka program 3 aur 3 deta hai."
+            },
+            {
+              "explanation": "Batch 1 ke gradients -4 aur -3 hain, to w = 0.4 aur b = 0.3. Aakhri batch mein ek row hai: guess 1.1, miss -1.9, gradients -7.6 aur -3.8."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek weight ke upar loss ka katora aur usme ek ball jo neeche ki taraf step leti hai. Slider batata hai ki batch mein wahi rows kitni baar hain, aur choice se abhi ka program ya sahi program chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch mein wahi rows do baar likhne se step dugna ho jaata hai. Galti kya hai?",
+        "back": "Gradient batch ka sum hai, mean nahi. Is batch mein sach mein jitni rows hain usse divide karo, weights ke liye bhi aur bias ke liye bhi."
+      }
+    }
+  }
+}

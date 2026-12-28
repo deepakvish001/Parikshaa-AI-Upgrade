@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shadow-weights-warm-start",
+  "version": 1,
+  "title": "The calm shadow of a jumpy run",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "numpy",
+      "weight-averaging",
+      "regularisation"
+    ],
+    "patterns": [
+      "exponential-average",
+      "cumulative-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is an exponential moving average of weights with a warm-up of its decay.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Regularising networks",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n k laps decay`. Then come `n` lines with `k` numbers each: the log.",
+  "output_format": "For every case two lines of `k` numbers with 8 decimals: the shadow, then the corrected shadow. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k ≤ 20000`\n- `the sum of n · k over all cases ≤ 20000`\n- `1 ≤ laps ≤ 3000000`\n- `the sum of n · laps · k over all cases ≤ 6000000`\n- `the sum of n · laps over all cases ≤ 3000000`\n- `0 ≤ decay ≤ 0.9999, at most 4 decimals`\n- `-100 ≤ weight ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n * k over all cases is at most 20000"
+    },
+    {
+      "name": "laps",
+      "type": "int",
+      "min": 1,
+      "max": 3000000,
+      "note": "the sum of n * laps over all cases is at most 3000000"
+    },
+    {
+      "name": "decay",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.9999"
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The run always has at least one step and one weight.",
+    "case": "Steps are counted from 1, so the first step keeps at most 2/11 of the zero start.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-warm-up.py"
+      },
+      "expect": "WA",
+      "why": "Uses the full decay from the first step on, so the shadow clings to the zeros it started from."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-steps-from-zero.py"
+      },
+      "expect": "WA",
+      "why": "Starts the step count at 0, so every decay of the warm-up belongs to the step before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-corrects-with-a-plain-power.py"
+      },
+      "expect": "WA",
+      "why": "Divides by 1 minus the decay to the power T, which is right only when the decay is the same in every step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-from-the-first-row.py"
+      },
+      "expect": "WA",
+      "why": "Lets the shadow start as a copy of the first weights and not as zeros."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1 0.9000\n11.00 22.00\n8.00 -4.00\n",
+          "expected": "8.25000000 1.50000000\n8.64285714 1.57142857\n",
+          "explanation": "The shares kept are 2/11 and 3/12. First weight: 9/11 of 11 is 9, then 0.25 · 9 + 0.75 · 8 = 8.25. The zeros still hold 2/11 · 1/4 = 1/22, so the rows hold 21/22, and 8.25 divided by that is 8.642857."
+        },
+        {
+          "input": "2\n1 1 2 0.2000\n10.00\n2 1 1 0.0000\n3.00\n4.00\n",
+          "expected": "9.63636364\n10.00000000\n4.00000000\n4.00000000\n",
+          "explanation": "In case 1 the row 10 comes twice. The shares kept are 2/11 and then 0.2, so the zeros hold 2/55 and the shadow is 10 · 53/55. In case 2 the shadow keeps nothing and is always the last row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.9900\n11.00\n",
+          "note": "one step, one weight"
+        },
+        {
+          "input": "1\n1 1 1 0.1000\n-50.00\n",
+          "note": "one step with a decay below the first warm-up value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 5 0.9999\n100.00 -100.00\n-100.00 100.00\n50.00 50.00\n",
+          "note": "the largest decay: the warm-up rules the whole run"
+        },
+        {
+          "input": "1\n3 3 4 0.0000\n1.00 2.00 3.00\n4.00 5.00 6.00\n7.00 8.00 9.00\n",
+          "note": "decay 0: only the last row counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 12 0.5000\n12.00 -7.00\n",
+          "note": "the decay equals the value of step 8 exactly"
+        },
+        {
+          "input": "1\n4 1 1 0.9000\n25.00\n25.00\n25.00\n25.00\n",
+          "note": "equal weights in all steps: the corrected shadow is the weight itself"
+        },
+        {
+          "input": "1\n1 8 1 0.9990\n1.00 -2.00 3.00 -4.00 5.00 -6.00 7.00 -8.00\n",
+          "note": "a wide log with a single step"
+        },
+        {
+          "input": "1\n3 2 1 0.9000\n0.00 0.00\n0.00 0.00\n0.00 90.00\n",
+          "note": "all weights zero, and a weight that is zero only at first"
+        },
+        {
+          "input": "1\n6 1 20 0.9500\n10.00\n10.00\n10.00\n10.00\n10.00\n99.00\n",
+          "note": "a jump at the end of a long calm run"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          4,
+          4,
+          "low"
+        ],
+        [
+          13,
+          40,
+          3,
+          5,
+          1,
+          "short"
+        ],
+        [
+          14,
+          30,
+          4,
+          3,
+          6,
+          "same"
+        ],
+        [
+          15,
+          20,
+          8,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          2,
+          6,
+          30,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          2,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          50,
+          4,
+          1500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          3,
+          100,
+          1,
+          "short"
+        ],
+        [
+          32,
+          1,
+          1,
+          1,
+          3000000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Write out $s_3$ in full for three steps. By what is the row of step 1 multiplied in the end? And the row of step 2?",
+    "The row of step $t$ enters with the share $1 - d_t$, and every later step multiplies it by its own $d$. So you need, for each step, the product of all the later $d$ values.",
+    "A cumulative product taken from the last step backwards gives all these products at once. The answer is then one weighted sum of the rows, and the same shares give the number to divide by."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · k)",
+      "space": "O(k)",
+      "summary": "Follow the run step by step with plain numbers, and keep a second shadow of a weight that is always 1 to learn the sum of the shares."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T · k)",
+      "space": "O(T)",
+      "summary": "The share of step t is 1 minus its d times the product of all later d values, which one backward cumulative product gives; the shadow is the shares times the rows, and their sum corrects it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One weight jumps about over ten steps. Its shadow follows calmly, and a dashed line shows the corrected shadow. Bars show how large a share every step has in the shadow at this moment.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"Share kept in a step","hi-Latn":"Step mein rakha hissa"},"values":["warm-up to 0.9","always 0.9","warm-up to 0.4"],"start":0}],"marks":[{"type":"line","points":[[1,3.74],[2,4.38],[3,4.47],[4,5.9],[5,3.47],[6,6.35],[7,5.48],[8,8],[9,8.2],[10,8.89]],"tone":"mute"},{"type":"dots","points":[[1,3.74]],"tone":"third","big":true},{"type":"dots","points":[[1,3.06]],"tone":"main","big":true},{"type":"dots","points":[[1,3.74]],"tone":"second","shape":"square"},{"type":"dots","points":[[2,4.38]],"tone":"third","big":true},{"type":"dots","points":[[2,4.05]],"tone":"main","big":true},{"type":"dots","points":[[2,4.243]],"tone":"second","shape":"square"},{"type":"line","points":[[1,3.74],[2,4.243]],"tone":"second","dashed":true},{"type":"line","points":[[1,3.06],[2,4.05]],"tone":"main"},{"type":"dots","points":[[3,4.47]],"tone":"third","big":true},{"type":"dots","points":[[3,4.341]],"tone":"main","big":true},{"type":"dots","points":[[3,4.402]],"tone":"second","shape":"square"},{"type":"line","points":[[1,3.74],[2,4.243],[3,4.402]],"tone":"second","dashed":true},{"type":"line","points":[[1,3.06],[2,4.05],[3,4.341]],"tone":"main"},{"type":"dots","points":[[4,5.9]],"tone":"third","big":true},{"type":"dots","points":[[4,5.343]],"tone":"main","big":true},{"type":"dots","points":[[4,5.37]],"tone":"second","shape":"square"},{"type":"line","points":[[3,4.402],[4,5.37]],"tone":"second","dashed":true},{"type":"line","points":[[3,4.341],[4,5.343]],"tone":"main"},{"type":"dots","points":[[5,3.47]],"tone":"third","big":true},{"type":"dots","points":[[5,4.219]],"tone":"main","big":true},{"type":"dots","points":[[5,4.228]],"tone":"second","shape":"square"},{"type":"line","points":[[3,4.402],[4,5.37],[5,4.228]],"tone":"second","dashed":true},{"type":"line","points":[[3,4.341],[4,5.343],[5,4.219]],"tone":"main"},{"type":"dots","points":[[6,6.35]],"tone":"third","big":true},{"type":"dots","points":[[6,5.418]],"tone":"main","big":true},{"type":"dots","points":[[6,5.423]],"tone":"second","shape":"square"},{"type":"line","points":[[5,4.228],[6,5.423]],"tone":"second","dashed":true},{"type":"line","points":[[5,4.219],[6,5.418]],"tone":"main"},{"type":"dots","points":[[7,5.48]],"tone":"third","big":true},{"type":"dots","points":[[7,5.451]],"tone":"main","big":true},{"type":"dots","points":[[7,5.453]],"tone":"second","shape":"square"},{"type":"line","points":[[5,4.228],[6,5.423],[7,5.453]],"tone":"second","dashed":true},{"type":"line","points":[[5,4.219],[6,5.418],[7,5.451]],"tone":"main"},{"type":"dots","points":[[8,8]],"tone":"third","big":true},{"type":"dots","points":[[8,6.725]],"tone":"main","big":true},{"type":"dots","points":[[8,6.727]],"tone":"second","shape":"square"},{"type":"line","points":[[7,5.453],[8,6.727]],"tone":"second","dashed":true},{"type":"line","points":[[7,5.451],[8,6.725]],"tone":"main"},{"type":"dots","points":[[9,8.2]],"tone":"third","big":true},{"type":"dots","points":[[9,7.424]],"tone":"main","big":true},{"type":"dots","points":[[9,7.425]],"tone":"second","shape":"square"},{"type":"line","points":[[7,5.453],[8,6.727],[9,7.425]],"tone":"second","dashed":true},{"type":"line","points":[[7,5.451],[8,6.725],[9,7.424]],"tone":"main"},{"type":"dots","points":[[10,8.89]],"tone":"third","big":true},{"type":"dots","points":[[10,8.084]],"tone":"main","big":true},{"type":"dots","points":[[10,8.084]],"tone":"second","shape":"square"},{"type":"line","points":[[9,7.425],[10,8.084]],"tone":"second","dashed":true},{"type":"line","points":[[9,7.424],[10,8.084]],"tone":"main"},{"type":"dots","points":[[1,0.374]],"tone":"main","big":true},{"type":"dots","points":[[2,0.7746]],"tone":"main","big":true},{"type":"dots","points":[[2,4.077]],"tone":"second","shape":"square"},{"type":"line","points":[[1,3.74],[2,4.077]],"tone":"second","dashed":true},{"type":"line","points":[[1,0.374],[2,0.7746]],"tone":"main"},{"type":"dots","points":[[3,1.144]],"tone":"main","big":true},{"type":"dots","points":[[3,4.222]],"tone":"second","shape":"square"},{"type":"line","points":[[1,3.74],[2,4.077],[3,4.222]],"tone":"second","dashed":true},{"type":"line","points":[[1,0.374],[2,0.7746],[3,1.144]],"tone":"main"},{"type":"dots","points":[[4,1.62]],"tone":"main","big":true},{"type":"dots","points":[[4,4.71]],"tone":"second","shape":"square"},{"type":"line","points":[[3,4.222],[4,4.71]],"tone":"second","dashed":true},{"type":"line","points":[[3,1.144],[4,1.62]],"tone":"main"},{"type":"dots","points":[[5,1.805]],"tone":"main","big":true},{"type":"dots","points":[[5,4.407]],"tone":"second","shape":"square"},{"type":"line","points":[[3,4.222],[4,4.71],[5,4.407]],"tone":"second","dashed":true},{"type":"line","points":[[3,1.144],[4,1.62],[5,1.805]],"tone":"main"},{"type":"dots","points":[[6,2.259]],"tone":"main","big":true},{"type":"dots","points":[[6,4.822]],"tone":"second","shape":"square"},{"type":"line","points":[[5,4.407],[6,4.822]],"tone":"second","dashed":true},{"type":"line","points":[[5,1.805],[6,2.259]],"tone":"main"},{"type":"dots","points":[[7,2.581]],"tone":"main","big":true},{"type":"dots","points":[[7,4.948]],"tone":"second","shape":"square"},{"type":"line","points":[[5,4.407],[6,4.822],[7,4.948]],"tone":"second","dashed":true},{"type":"line","points":[[5,1.805],[6,2.259],[7,2.581]],"tone":"main"},{"type":"dots","points":[[8,3.123]],"tone":"main","big":true},{"type":"dots","points":[[8,5.484]],"tone":"second","shape":"square"},{"type":"line","points":[[7,4.948],[8,5.484]],"tone":"second","dashed":true},{"type":"line","points":[[7,2.581],[8,3.123]],"tone":"main"},{"type":"dots","points":[[9,3.631]],"tone":"main","big":true},{"type":"dots","points":[[9,5.927]],"tone":"second","shape":"square"},{"type":"line","points":[[7,4.948],[8,5.484],[9,5.927]],"tone":"second","dashed":true},{"type":"line","points":[[7,2.581],[8,3.123],[9,3.631]],"tone":"main"},{"type":"dots","points":[[10,4.157]],"tone":"main","big":true},{"type":"dots","points":[[10,6.382]],"tone":"second","shape":"square"},{"type":"line","points":[[9,5.927],[10,6.382]],"tone":"second","dashed":true},{"type":"line","points":[[9,3.631],[10,4.157]],"tone":"main"},{"type":"dots","points":[[6,5.498]],"tone":"main","big":true},{"type":"dots","points":[[6,5.502]],"tone":"second","shape":"square"},{"type":"line","points":[[5,4.228],[6,5.502]],"tone":"second","dashed":true},{"type":"line","points":[[5,4.219],[6,5.498]],"tone":"main"},{"type":"dots","points":[[7,5.487]],"tone":"main","big":true},{"type":"dots","points":[[7,5.489]],"tone":"second","shape":"square"},{"type":"line","points":[[5,4.228],[6,5.502],[7,5.489]],"tone":"second","dashed":true},{"type":"line","points":[[5,4.219],[6,5.498],[7,5.487]],"tone":"main"},{"type":"dots","points":[[8,6.995]],"tone":"main","big":true},{"type":"dots","points":[[8,6.996]],"tone":"second","shape":"square"},{"type":"line","points":[[7,5.489],[8,6.996]],"tone":"second","dashed":true},{"type":"line","points":[[7,5.487],[8,6.995]],"tone":"main"},{"type":"dots","points":[[9,7.718]],"tone":"main","big":true},{"type":"dots","points":[[9,7.718]],"tone":"second","shape":"square"},{"type":"line","points":[[7,5.489],[8,6.996],[9,7.718]],"tone":"second","dashed":true},{"type":"line","points":[[7,5.487],[8,6.995],[9,7.718]],"tone":"main"},{"type":"dots","points":[[10,8.421]],"tone":"main","big":true},{"type":"dots","points":[[10,8.421]],"tone":"second","shape":"square"},{"type":"line","points":[[9,7.718],[10,8.421]],"tone":"second","dashed":true},{"type":"line","points":[[9,7.718],[10,8.421]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Step 1: the shadow keeps 0.18 of itself and takes 0.82 of the weight 3.74. It is now 3.06.","hi-Latn":"Step 1: shadow apna 0.18 rakhta hai aur weight 3.74 ka 0.82 leta hai. Ab wo 3.06 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,1,2,3],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.8182,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["third","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"3.74","tone":"third"},{"label":"Shadow","value":"3.06","tone":"main"},{"label":"Corrected","value":"3.74","tone":"second"},{"label":"Left to the zeros","value":"0.182","tone":"bad"}]},{"caption":{"en":"Step 2: the shadow keeps 0.25 of itself and takes 0.75 of the weight 4.38. It is now 4.05.","hi-Latn":"Step 2: shadow apna 0.25 rakhta hai aur weight 4.38 ka 0.75 leta hai. Ab wo 4.05 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,4,5,6,7,8],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.2045,0.75,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","third","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"4.38","tone":"third"},{"label":"Shadow","value":"4.05","tone":"main"},{"label":"Corrected","value":"4.243","tone":"second"},{"label":"Left to the zeros","value":"0.045","tone":"bad"}]},{"caption":{"en":"Step 3: the shadow keeps 0.31 of itself and takes 0.69 of the weight 4.47. It is now 4.34.","hi-Latn":"Step 3: shadow apna 0.31 rakhta hai aur weight 4.47 ka 0.69 leta hai. Ab wo 4.34 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,9,10,11,12,13],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.06294,0.2308,0.6923,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","third","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"4.47","tone":"third"},{"label":"Shadow","value":"4.341","tone":"main"},{"label":"Corrected","value":"4.402","tone":"second"},{"label":"Left to the zeros","value":"0.014","tone":"bad"}]},{"caption":{"en":"Step 4: the shadow keeps 0.36 of itself and takes 0.64 of the weight 5.90. It is now 5.34.","hi-Latn":"Step 4: shadow apna 0.36 rakhta hai aur weight 5.90 ka 0.64 leta hai. Ab wo 5.34 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,14,15,16,12,17,13,18],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02248,0.08242,0.2473,0.6429,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","third","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"5.9","tone":"third"},{"label":"Shadow","value":"5.343","tone":"main"},{"label":"Corrected","value":"5.37","tone":"second"},{"label":"Left to the zeros","value":"0.005","tone":"bad"}]},{"caption":{"en":"Step 5: the shadow keeps 0.40 of itself and takes 0.60 of the weight 3.47. It is now 4.22.","hi-Latn":"Step 5: shadow apna 0.40 rakhta hai aur weight 3.47 ka 0.60 leta hai. Ab wo 4.22 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,19,20,21,12,22,13,23],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.008991,0.03297,0.0989,0.2571,0.6,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","third","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"3.47","tone":"third"},{"label":"Shadow","value":"4.219","tone":"main"},{"label":"Corrected","value":"4.228","tone":"second"},{"label":"Left to the zeros","value":"0.002","tone":"bad"}]},{"caption":{"en":"Step 6: the shadow keeps 0.44 of itself and takes 0.56 of the weight 6.35. It is now 5.42.","hi-Latn":"Step 6: shadow apna 0.44 rakhta hai aur weight 6.35 ka 0.56 leta hai. Ab wo 5.42 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,24,25,26,12,22,27,13,23,28],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.003934,0.01442,0.04327,0.1125,0.2625,0.5625,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","third","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"6.35","tone":"third"},{"label":"Shadow","value":"5.418","tone":"main"},{"label":"Corrected","value":"5.423","tone":"second"},{"label":"Left to the zeros","value":"0.001","tone":"bad"}]},{"caption":{"en":"Step 7: the shadow keeps 0.47 of itself and takes 0.53 of the weight 5.48. It is now 5.45.","hi-Latn":"Step 7: shadow apna 0.47 rakhta hai aur weight 5.48 ka 0.53 leta hai. Ab wo 5.45 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,29,30,31,12,22,32,13,23,33],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.001851,0.006787,0.02036,0.05294,0.1235,0.2647,0.5294,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","third","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"5.48","tone":"third"},{"label":"Shadow","value":"5.451","tone":"main"},{"label":"Corrected","value":"5.453","tone":"second"},{"label":"Left to the zeros","value":"0.000","tone":"bad"}]},{"caption":{"en":"Step 8: the shadow keeps 0.50 of itself and takes 0.50 of the weight 8.00. It is now 6.73.","hi-Latn":"Step 8: shadow apna 0.50 rakhta hai aur weight 8.00 ka 0.50 leta hai. Ab wo 6.73 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,34,35,36,12,22,32,37,13,23,33,38],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.0009255,0.003394,0.01018,0.02647,0.06176,0.1324,0.2647,0.5,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","third","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8","tone":"third"},{"label":"Shadow","value":"6.725","tone":"main"},{"label":"Corrected","value":"6.727","tone":"second"},{"label":"Left to the zeros","value":"0.000","tone":"bad"}]},{"caption":{"en":"Step 9: the shadow keeps 0.53 of itself and takes 0.47 of the weight 8.20. It is now 7.42.","hi-Latn":"Step 9: shadow apna 0.53 rakhta hai aur weight 8.20 ka 0.47 leta hai. Ab wo 7.42 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,39,40,41,12,22,32,42,13,23,33,43],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.0004871,0.001786,0.005358,0.01393,0.03251,0.06966,0.1393,0.2632,0.4737,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","third","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8.2","tone":"third"},{"label":"Shadow","value":"7.424","tone":"main"},{"label":"Corrected","value":"7.425","tone":"second"},{"label":"Left to the zeros","value":"0.000","tone":"bad"}]},{"caption":{"en":"Step 10: the shadow keeps 0.55 of itself and takes 0.45 of the weight 8.89. It is now 8.08.","hi-Latn":"Step 10: shadow apna 0.55 rakhta hai aur weight 8.89 ka 0.45 leta hai. Ab wo 8.08 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,44,45,46,12,22,32,42,47,13,23,33,43,48],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.0002679,0.0009824,0.002947,0.007663,0.01788,0.03831,0.07663,0.1447,0.2605,0.45],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","main","third"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8.89","tone":"third"},{"label":"Shadow","value":"8.084","tone":"main"},{"label":"Corrected","value":"8.084","tone":"second"},{"label":"Left to the zeros","value":"0.000","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1: the shadow keeps 0.90 of itself and takes 0.10 of the weight 3.74. It is now 0.37.","hi-Latn":"Step 1: shadow apna 0.90 rakhta hai aur weight 3.74 ka 0.10 leta hai. Ab wo 0.37 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,1,49,3],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["third","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"3.74","tone":"third"},{"label":"Shadow","value":"0.374","tone":"main"},{"label":"Corrected","value":"3.74","tone":"second"},{"label":"Left to the zeros","value":"0.900","tone":"bad"}]},{"caption":{"en":"Step 2: the shadow keeps 0.90 of itself and takes 0.10 of the weight 4.38. It is now 0.77.","hi-Latn":"Step 2: shadow apna 0.90 rakhta hai aur weight 4.38 ka 0.10 leta hai. Ab wo 0.77 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,4,50,51,52,53],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.09,0.1,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","third","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"4.38","tone":"third"},{"label":"Shadow","value":"0.7746","tone":"main"},{"label":"Corrected","value":"4.077","tone":"second"},{"label":"Left to the zeros","value":"0.810","tone":"bad"}]},{"caption":{"en":"Step 3: the shadow keeps 0.90 of itself and takes 0.10 of the weight 4.47. It is now 1.14.","hi-Latn":"Step 3: shadow apna 0.90 rakhta hai aur weight 4.47 ka 0.10 leta hai. Ab wo 1.14 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,9,54,55,56,57],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.081,0.09,0.1,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","third","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"4.47","tone":"third"},{"label":"Shadow","value":"1.144","tone":"main"},{"label":"Corrected","value":"4.222","tone":"second"},{"label":"Left to the zeros","value":"0.729","tone":"bad"}]},{"caption":{"en":"Step 4: the shadow keeps 0.90 of itself and takes 0.10 of the weight 5.90. It is now 1.62.","hi-Latn":"Step 4: shadow apna 0.90 rakhta hai aur weight 5.90 ka 0.10 leta hai. Ab wo 1.62 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,14,58,59,56,60,57,61],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.0729,0.081,0.09,0.1,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","third","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"5.9","tone":"third"},{"label":"Shadow","value":"1.62","tone":"main"},{"label":"Corrected","value":"4.71","tone":"second"},{"label":"Left to the zeros","value":"0.656","tone":"bad"}]},{"caption":{"en":"Step 5: the shadow keeps 0.90 of itself and takes 0.10 of the weight 3.47. It is now 1.80.","hi-Latn":"Step 5: shadow apna 0.90 rakhta hai aur weight 3.47 ka 0.10 leta hai. Ab wo 1.80 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,19,62,63,56,64,57,65],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.06561,0.0729,0.081,0.09,0.1,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","third","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"3.47","tone":"third"},{"label":"Shadow","value":"1.805","tone":"main"},{"label":"Corrected","value":"4.407","tone":"second"},{"label":"Left to the zeros","value":"0.590","tone":"bad"}]},{"caption":{"en":"Step 6: the shadow keeps 0.90 of itself and takes 0.10 of the weight 6.35. It is now 2.26.","hi-Latn":"Step 6: shadow apna 0.90 rakhta hai aur weight 6.35 ka 0.10 leta hai. Ab wo 2.26 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,24,66,67,56,64,68,57,65,69],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.05905,0.06561,0.0729,0.081,0.09,0.1,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","third","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"6.35","tone":"third"},{"label":"Shadow","value":"2.259","tone":"main"},{"label":"Corrected","value":"4.822","tone":"second"},{"label":"Left to the zeros","value":"0.531","tone":"bad"}]},{"caption":{"en":"Step 7: the shadow keeps 0.90 of itself and takes 0.10 of the weight 5.48. It is now 2.58.","hi-Latn":"Step 7: shadow apna 0.90 rakhta hai aur weight 5.48 ka 0.10 leta hai. Ab wo 2.58 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,29,70,71,56,64,72,57,65,73],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.05314,0.05905,0.06561,0.0729,0.081,0.09,0.1,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","third","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"5.48","tone":"third"},{"label":"Shadow","value":"2.581","tone":"main"},{"label":"Corrected","value":"4.948","tone":"second"},{"label":"Left to the zeros","value":"0.478","tone":"bad"}]},{"caption":{"en":"Step 8: the shadow keeps 0.90 of itself and takes 0.10 of the weight 8.00. It is now 3.12.","hi-Latn":"Step 8: shadow apna 0.90 rakhta hai aur weight 8.00 ka 0.10 leta hai. Ab wo 3.12 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,34,74,75,56,64,72,76,57,65,73,77],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.04783,0.05314,0.05905,0.06561,0.0729,0.081,0.09,0.1,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","third","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8","tone":"third"},{"label":"Shadow","value":"3.123","tone":"main"},{"label":"Corrected","value":"5.484","tone":"second"},{"label":"Left to the zeros","value":"0.430","tone":"bad"}]},{"caption":{"en":"Step 9: the shadow keeps 0.90 of itself and takes 0.10 of the weight 8.20. It is now 3.63.","hi-Latn":"Step 9: shadow apna 0.90 rakhta hai aur weight 8.20 ka 0.10 leta hai. Ab wo 3.63 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,39,78,79,56,64,72,80,57,65,73,81],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.04305,0.04783,0.05314,0.05905,0.06561,0.0729,0.081,0.09,0.1,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","third","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8.2","tone":"third"},{"label":"Shadow","value":"3.631","tone":"main"},{"label":"Corrected","value":"5.927","tone":"second"},{"label":"Left to the zeros","value":"0.387","tone":"bad"}]},{"caption":{"en":"Step 10: the shadow keeps 0.90 of itself and takes 0.10 of the weight 8.89. It is now 4.16.","hi-Latn":"Step 10: shadow apna 0.90 rakhta hai aur weight 8.89 ka 0.10 leta hai. Ab wo 4.16 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,44,82,83,56,64,72,80,84,57,65,73,81,85],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.03874,0.04305,0.04783,0.05314,0.05905,0.06561,0.0729,0.081,0.09,0.1],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","main","third"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8.89","tone":"third"},{"label":"Shadow","value":"4.157","tone":"main"},{"label":"Corrected","value":"6.382","tone":"second"},{"label":"Left to the zeros","value":"0.349","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1: the shadow keeps 0.18 of itself and takes 0.82 of the weight 3.74. It is now 3.06.","hi-Latn":"Step 1: shadow apna 0.18 rakhta hai aur weight 3.74 ka 0.82 leta hai. Ab wo 3.06 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,1,2,3],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.8182,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["third","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"3.74","tone":"third"},{"label":"Shadow","value":"3.06","tone":"main"},{"label":"Corrected","value":"3.74","tone":"second"},{"label":"Left to the zeros","value":"0.182","tone":"bad"}]},{"caption":{"en":"Step 2: the shadow keeps 0.25 of itself and takes 0.75 of the weight 4.38. It is now 4.05.","hi-Latn":"Step 2: shadow apna 0.25 rakhta hai aur weight 4.38 ka 0.75 leta hai. Ab wo 4.05 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,4,5,6,7,8],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.2045,0.75,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","third","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"4.38","tone":"third"},{"label":"Shadow","value":"4.05","tone":"main"},{"label":"Corrected","value":"4.243","tone":"second"},{"label":"Left to the zeros","value":"0.045","tone":"bad"}]},{"caption":{"en":"Step 3: the shadow keeps 0.31 of itself and takes 0.69 of the weight 4.47. It is now 4.34.","hi-Latn":"Step 3: shadow apna 0.31 rakhta hai aur weight 4.47 ka 0.69 leta hai. Ab wo 4.34 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,9,10,11,12,13],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.06294,0.2308,0.6923,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","third","main","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"4.47","tone":"third"},{"label":"Shadow","value":"4.341","tone":"main"},{"label":"Corrected","value":"4.402","tone":"second"},{"label":"Left to the zeros","value":"0.014","tone":"bad"}]},{"caption":{"en":"Step 4: the shadow keeps 0.36 of itself and takes 0.64 of the weight 5.90. It is now 5.34.","hi-Latn":"Step 4: shadow apna 0.36 rakhta hai aur weight 5.90 ka 0.64 leta hai. Ab wo 5.34 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,14,15,16,12,17,13,18],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02248,0.08242,0.2473,0.6429,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","third","main","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"5.9","tone":"third"},{"label":"Shadow","value":"5.343","tone":"main"},{"label":"Corrected","value":"5.37","tone":"second"},{"label":"Left to the zeros","value":"0.005","tone":"bad"}]},{"caption":{"en":"Step 5: the shadow keeps 0.40 of itself and takes 0.60 of the weight 3.47. It is now 4.22.","hi-Latn":"Step 5: shadow apna 0.40 rakhta hai aur weight 3.47 ka 0.60 leta hai. Ab wo 4.22 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,19,20,21,12,22,13,23],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.008991,0.03297,0.0989,0.2571,0.6,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","third","main","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"3.47","tone":"third"},{"label":"Shadow","value":"4.219","tone":"main"},{"label":"Corrected","value":"4.228","tone":"second"},{"label":"Left to the zeros","value":"0.002","tone":"bad"}]},{"caption":{"en":"Step 6: the shadow keeps 0.40 of itself and takes 0.60 of the weight 6.35. It is now 5.50.","hi-Latn":"Step 6: shadow apna 0.40 rakhta hai aur weight 6.35 ka 0.60 leta hai. Ab wo 5.50 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,24,86,87,12,22,88,13,23,89],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.003596,0.01319,0.03956,0.1029,0.24,0.6,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","third","main","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"6.35","tone":"third"},{"label":"Shadow","value":"5.498","tone":"main"},{"label":"Corrected","value":"5.502","tone":"second"},{"label":"Left to the zeros","value":"0.001","tone":"bad"}]},{"caption":{"en":"Step 7: the shadow keeps 0.40 of itself and takes 0.60 of the weight 5.48. It is now 5.49.","hi-Latn":"Step 7: shadow apna 0.40 rakhta hai aur weight 5.48 ka 0.60 leta hai. Ab wo 5.49 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,29,90,91,12,22,92,13,23,93],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.001439,0.005275,0.01582,0.04114,0.096,0.24,0.6,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","third","main","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"5.48","tone":"third"},{"label":"Shadow","value":"5.487","tone":"main"},{"label":"Corrected","value":"5.489","tone":"second"},{"label":"Left to the zeros","value":"0.000","tone":"bad"}]},{"caption":{"en":"Step 8: the shadow keeps 0.40 of itself and takes 0.60 of the weight 8.00. It is now 6.99.","hi-Latn":"Step 8: shadow apna 0.40 rakhta hai aur weight 8.00 ka 0.60 leta hai. Ab wo 6.99 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,34,94,95,12,22,92,96,13,23,93,97],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.0005754,0.00211,0.00633,0.01646,0.0384,0.096,0.24,0.6,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","third","main","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8","tone":"third"},{"label":"Shadow","value":"6.995","tone":"main"},{"label":"Corrected","value":"6.996","tone":"second"},{"label":"Left to the zeros","value":"0.000","tone":"bad"}]},{"caption":{"en":"Step 9: the shadow keeps 0.40 of itself and takes 0.60 of the weight 8.20. It is now 7.72.","hi-Latn":"Step 9: shadow apna 0.40 rakhta hai aur weight 8.20 ka 0.60 leta hai. Ab wo 7.72 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,39,98,99,12,22,92,100,13,23,93,101],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.0002302,0.000844,0.002532,0.006583,0.01536,0.0384,0.096,0.24,0.6,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","third","main"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8.2","tone":"third"},{"label":"Shadow","value":"7.718","tone":"main"},{"label":"Corrected","value":"7.718","tone":"second"},{"label":"Left to the zeros","value":"0.000","tone":"bad"}]},{"caption":{"en":"Step 10: the shadow keeps 0.40 of itself and takes 0.60 of the weight 8.89. It is now 8.42.","hi-Latn":"Step 10: shadow apna 0.40 rakhta hai aur weight 8.89 ka 0.60 leta hai. Ab wo 8.42 hai."},"panels":[{"type":"plot","x":[1,10],"y":[0,11],"marks":[0,44,102,103,12,22,92,100,104,13,23,93,101,105],"xLabel":"step","yLabel":"weight","title":{"en":"Weight, shadow, corrected (dashed)","hi-Latn":"Weight, shadow, corrected (dashed)"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.00009207,0.0003376,0.001013,0.002633,0.006144,0.01536,0.0384,0.096,0.24,0.6],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","main","third"],"title":{"en":"Share of each step in the shadow","hi-Latn":"Shadow mein har step ka hissa"}}],"readouts":[{"label":"Weight","value":"8.89","tone":"third"},{"label":"Shadow","value":"8.421","tone":"main"},{"label":"Corrected","value":"8.421","tone":"second"},{"label":"Left to the zeros","value":"0.000","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What share does step t have in a moving average of weights?",
+    "back": "1 minus its own d, times all later d values. A cumulative product from the end gives every share at once; dividing by their sum removes the zero start."
+  },
+  "related": [
+    "ml-decay-pulls-weights-home",
+    "ml-two-photos-one-label"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Uchhalte weights ki shaant parchhai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n k laps decay` hai. Phir `n` lines hain, har line mein `k` numbers: yahi log hai.",
+      "output_format": "Har case ke liye `k` numbers ki do lines, 8 decimals ke saath: pehle shadow, phir corrected shadow. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k ≤ 20000`\n- `the sum of n · k over all cases ≤ 20000`\n- `1 ≤ laps ≤ 3000000`\n- `the sum of n · laps · k over all cases ≤ 6000000`\n- `the sum of n · laps over all cases ≤ 3000000`\n- `0 ≤ decay ≤ 0.9999, at most 4 decimals`\n- `-100 ≤ weight ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Run mein kam se kam ek step aur ek weight hamesha hota hai.",
+        "case": "Steps 1 se gine jaate hain, isliye pehla step zero wale start ka zyada se zyada 2/11 rakhta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen steps ke liye $s_3$ poora khol kar likho. Step 1 ki row ant mein kis se guna hoti hai? Aur step 2 ki row?",
+        "Step $t$ ki row $1 - d_t$ hisse ke saath aati hai, aur baad ka har step use apne $d$ se guna karta hai. Isliye har step ke liye baad ke saare $d$ ka product chahiye.",
+        "Aakhri step se peeche ki taraf cumulative product lo to ye saare products ek saath milte hain. Phir jawab rows ka ek weighted sum hai, aur wahi hisse divide karne wala number bhi dete hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Run ke saath step by step saade numbers se chalo, aur hisson ka jod jaanne ke liye hamesha 1 rehne wale weight ka doosra shadow rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Step t ka hissa 1 minus uska d, guna baad ke saare d ka product hai, jo peeche se liye ek cumulative product se milta hai; shadow hisson aur rows ka weighted sum hai, aur hisson ka jod use correct karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rakhe hue hisse 2/11 aur 3/12 hain. Pehla weight: 11 ka 9/11 yaani 9, phir 0.25 · 9 + 0.75 · 8 = 8.25. Zeros ke paas ab bhi 2/11 · 1/4 = 1/22 hai, isliye rows ke paas 21/22 hai, aur 8.25 ko usse divide karne par 8.642857."
+            },
+            {
+              "explanation": "Case 1 mein row 10 do baar aati hai. Rakhe hue hisse 2/11 aur phir 0.2 hain, isliye zeros ke paas 2/55 hai aur shadow 10 · 53/55 hai. Case 2 mein shadow kuch nahi rakhta, isliye hamesha aakhri row hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek weight das steps tak uchhalta hai. Uska shadow shaanti se peeche chalta hai, aur dashed line corrected shadow dikhati hai. Bars batate hain ki is pal shadow mein har step ka kitna hissa hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Weights ke moving average mein step t ka hissa kitna hai?",
+        "back": "1 minus uska apna d, guna baad ke saare d. Ant se liya cumulative product har hissa ek saath deta hai; unke jod se divide karne par zero wala start hat jaata hai."
+      }
+    }
+  }
+}

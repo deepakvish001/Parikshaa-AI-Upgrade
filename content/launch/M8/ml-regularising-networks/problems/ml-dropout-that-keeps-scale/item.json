@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-dropout-that-keeps-scale",
+  "version": 1,
+  "title": "Switch some off, keep the level",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "dropout",
+      "regularisation"
+    ],
+    "patterns": [
+      "boolean-mask",
+      "rescaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is inverted dropout.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Regularising networks",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d rate`. Then come `n` lines with the `d` numbers of a row of `x`, and `n` lines with the `d` numbers of a row of `draws`.",
+  "output_format": "For every case `2n` lines: the `n` rows of the training result, then the `n` rows of the evaluation result, `d` numbers each with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 20000`\n- `the sum of n · d over all cases ≤ 20000`\n- `0 ≤ rate ≤ 0.95, at most 2 decimals`\n- `-100 ≤ x ≤ 100, at most 2 decimals`\n- `0 ≤ draw < 1, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n * d over all cases is at most 20000"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.95"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "draw",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column.",
+    "ties": "A draw equal to the rate keeps the entry, so with rate 0 every entry stays.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-rescales.py"
+      },
+      "expect": "WA",
+      "why": "Switches entries off but leaves the kept ones as they are, so the layer is quieter in training than in evaluation."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Switches an entry off when its draw equals the rate, so even rate 0 can lose an entry."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-the-input.py"
+      },
+      "expect": "WA",
+      "why": "Puts the zeros and the rescaling into x itself, so the evaluation that follows sees damaged numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rescales-in-evaluation.py"
+      },
+      "expect": "WA",
+      "why": "Shrinks the evaluation output by the share that stays, although the training pass has already made up for it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 0.20\n2.00 4.00 -1.00\n8.00 0.40 3.00\n0.5000 0.1000 0.2000\n0.9000 0.7000 0.0500\n",
+          "expected": "2.50000000 0.00000000 -1.25000000\n10.00000000 0.50000000 0.00000000\n2.00000000 4.00000000 -1.00000000\n8.00000000 0.40000000 3.00000000\n",
+          "explanation": "The draws 0.1 and 0.05 are below 0.2, so 4 and 3 are switched off. The rest is divided by 0.8. The draw 0.2 equals the rate, so -1 stays. Evaluation gives `x` back."
+        },
+        {
+          "input": "2\n1 2 0.00\n3.00 5.00\n0.0000 0.6000\n1 4 0.75\n1.00 2.00 3.00 4.00\n0.1000 0.8000 0.3000 0.7500\n",
+          "expected": "3.00000000 5.00000000\n3.00000000 5.00000000\n0.00000000 8.00000000 0.00000000 16.00000000\n1.00000000 2.00000000 3.00000000 4.00000000\n",
+          "explanation": "With rate 0 nothing is switched off, even for the draw 0. With rate 0.75 a quarter stays, so the kept entries 2 and 4 are divided by 0.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 0.50\n7.00\n0.5000\n1 1 0.50\n7.00\n0.4999\n",
+          "note": "one entry kept, one entry switched off"
+        },
+        {
+          "input": "1\n1 1 0.00\n-3.25\n0.0000\n",
+          "note": "one entry with rate 0 and draw 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.95\n100.00 -100.00\n100.00 -100.00\n0.9500 0.9499\n0.9999 0.0000\n",
+          "note": "the largest rate and the largest values"
+        },
+        {
+          "input": "1\n1 4 0.01\n10.00 20.00 30.00 40.00\n0.0000 0.0099 0.0100 0.0101\n",
+          "note": "the smallest rate above 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0.90\n5.00 6.00 7.00\n8.00 9.00 1.00\n0.1000 0.2000 0.3000\n0.4000 0.5000 0.8900\n",
+          "note": "every entry is switched off"
+        },
+        {
+          "input": "1\n3 1 0.80\n1.00\n-2.00\n3.00\n0.8000\n0.9000\n0.9999\n",
+          "note": "every entry stays although the rate is high"
+        },
+        {
+          "input": "1\n5 1 0.30\n1.00\n2.00\n3.00\n4.00\n5.00\n0.3000\n0.2999\n0.7000\n0.0000\n0.3001\n",
+          "note": "one column, many rows"
+        },
+        {
+          "input": "2\n1 3 0.40\n0.00 0.00 0.00\n0.1000 0.5000 0.9000\n2 2 0.40\n6.00 6.00\n6.00 6.00\n0.4000 0.3000\n0.8000 0.1000\n",
+          "note": "a layer whose entries are all zero, and one with equal entries"
+        },
+        {
+          "input": "1\n2 4 0.00\n1.50 -2.50 3.50 -4.50\n0.01 -0.01 100.00 -100.00\n0.0000 0.0000 0.5000 0.9999\n0.0001 0.0000 0.2500 0.0000\n",
+          "note": "rate 0 in a wide layer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          20,
+          5,
+          3,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          3,
+          6,
+          "high"
+        ],
+        [
+          15,
+          40,
+          6,
+          2,
+          "tie"
+        ],
+        [
+          16,
+          50,
+          1,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          100,
+          "full"
+        ],
+        [
+          22,
+          40,
+          5,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          40,
+          10,
+          "fulltie"
+        ],
+        [
+          32,
+          60,
+          18,
+          18,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Treat the two modes apart. Which of them needs the draws at all?",
+    "Comparing two arrays of the same shape gives an array of `True` and `False`. That one array tells who stays.",
+    "Build a new array: where the draw is at least the rate, take the entry divided by the share that stays, and take 0 elsewhere."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "Walk over every entry with two loops, look at its draw and write either 0 or the rescaled number into a new list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "One comparison of whole arrays gives the mask of kept entries; dividing the kept ones by the share that stays holds the average level, and evaluation returns the input as it is."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten units of a layer as bars. In every round chance switches some of them off and the kept bars grow. A second plot follows the average level over the rounds, with and without the growing.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"slider","label":{"en":"Share to switch off","hi-Latn":"Band karne ka hissa"},"values":["0.2","0.5","0.7"],"start":1}],"marks":[{"type":"line","points":[[1,4],[10,4]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,3.25]],"tone":"main","big":true},{"type":"dots","points":[[1,2.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,3.875]],"tone":"main","big":true},{"type":"dots","points":[[2,3.1]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,3.25],[2,3.875]],"tone":"main"},{"type":"line","points":[[1,2.6],[2,3.1]],"tone":"bad"},{"type":"dots","points":[[3,3.917]],"tone":"main","big":true},{"type":"dots","points":[[3,3.133]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,3.875],[3,3.917]],"tone":"main"},{"type":"line","points":[[2,3.1],[3,3.133]],"tone":"bad"},{"type":"dots","points":[[4,3.859]],"tone":"main","big":true},{"type":"dots","points":[[4,3.088]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,3.917],[4,3.859]],"tone":"main"},{"type":"line","points":[[3,3.133],[4,3.088]],"tone":"bad"},{"type":"dots","points":[[5,3.95]],"tone":"main","big":true},{"type":"dots","points":[[5,3.16]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[4,3.859],[5,3.95]],"tone":"main"},{"type":"line","points":[[4,3.088],[5,3.16]],"tone":"bad"},{"type":"dots","points":[[6,4.062]],"tone":"main","big":true},{"type":"dots","points":[[6,3.25]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,3.95],[6,4.062]],"tone":"main"},{"type":"line","points":[[5,3.16],[6,3.25]],"tone":"bad"},{"type":"dots","points":[[7,4.018]],"tone":"main","big":true},{"type":"dots","points":[[7,3.214]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[6,4.062],[7,4.018]],"tone":"main"},{"type":"line","points":[[6,3.25],[7,3.214]],"tone":"bad"},{"type":"dots","points":[[8,4.078]],"tone":"main","big":true},{"type":"dots","points":[[8,3.263]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[7,4.018],[8,4.078]],"tone":"main"},{"type":"line","points":[[7,3.214],[8,3.263]],"tone":"bad"},{"type":"dots","points":[[9,4.104]],"tone":"main","big":true},{"type":"dots","points":[[9,3.283]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[8,4.078],[9,4.104]],"tone":"main"},{"type":"line","points":[[8,3.263],[9,3.283]],"tone":"bad"},{"type":"dots","points":[[10,4.069]],"tone":"main","big":true},{"type":"dots","points":[[10,3.255]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[9,4.104],[10,4.069]],"tone":"main"},{"type":"line","points":[[9,3.283],[10,3.255]],"tone":"bad"},{"type":"dots","points":[[1,2.8]],"tone":"main","big":true},{"type":"dots","points":[[1,1.4]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,3.6]],"tone":"main","big":true},{"type":"dots","points":[[2,1.8]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,2.8],[2,3.6]],"tone":"main"},{"type":"line","points":[[1,1.4],[2,1.8]],"tone":"bad"},{"type":"dots","points":[[3,3.9]],"tone":"main","big":true},{"type":"dots","points":[[3,1.95]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,3.6],[3,3.9]],"tone":"main"},{"type":"line","points":[[2,1.8],[3,1.95]],"tone":"bad"},{"type":"dots","points":[[4,3.6]],"tone":"main","big":true},{"type":"dots","points":[[4,1.8]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,3.9],[4,3.6]],"tone":"main"},{"type":"line","points":[[3,1.95],[4,1.8]],"tone":"bad"},{"type":"dots","points":[[5,3.8]],"tone":"main","big":true},{"type":"dots","points":[[5,1.9]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[4,3.6],[5,3.8]],"tone":"main"},{"type":"line","points":[[4,1.8],[5,1.9]],"tone":"bad"},{"type":"dots","points":[[6,4.05]],"tone":"main","big":true},{"type":"dots","points":[[6,2.025]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,3.8],[6,4.05]],"tone":"main"},{"type":"line","points":[[5,1.9],[6,2.025]],"tone":"bad"},{"type":"dots","points":[[7,4.057]],"tone":"main","big":true},{"type":"dots","points":[[7,2.029]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[6,4.05],[7,4.057]],"tone":"main"},{"type":"line","points":[[6,2.025],[7,2.029]],"tone":"bad"},{"type":"dots","points":[[8,4.325]],"tone":"main","big":true},{"type":"dots","points":[[8,2.163]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[7,4.057],[8,4.325]],"tone":"main"},{"type":"line","points":[[7,2.029],[8,2.163]],"tone":"bad"},{"type":"dots","points":[[9,4.189]],"tone":"main","big":true},{"type":"dots","points":[[9,2.094]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[8,4.325],[9,4.189]],"tone":"main"},{"type":"line","points":[[8,2.163],[9,2.094]],"tone":"bad"},{"type":"dots","points":[[10,4.18]],"tone":"main","big":true},{"type":"dots","points":[[10,2.09]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[9,4.189],[10,4.18]],"tone":"main"},{"type":"line","points":[[9,2.094],[10,2.09]],"tone":"bad"},{"type":"dots","points":[[1,4]],"tone":"main","big":true},{"type":"dots","points":[[1,1.2]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,4.25]],"tone":"main","big":true},{"type":"dots","points":[[2,1.275]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,4],[2,4.25]],"tone":"main"},{"type":"line","points":[[1,1.2],[2,1.275]],"tone":"bad"},{"type":"dots","points":[[3,4.333]],"tone":"main","big":true},{"type":"dots","points":[[3,1.3]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,4.25],[3,4.333]],"tone":"main"},{"type":"line","points":[[2,1.275],[3,1.3]],"tone":"bad"},{"type":"dots","points":[[4,3.875]],"tone":"main","big":true},{"type":"dots","points":[[4,1.163]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,4.333],[4,3.875]],"tone":"main"},{"type":"line","points":[[3,1.3],[4,1.163]],"tone":"bad"},{"type":"dots","points":[[5,4.1]],"tone":"main","big":true},{"type":"dots","points":[[5,1.23]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[4,3.875],[5,4.1]],"tone":"main"},{"type":"line","points":[[4,1.163],[5,1.23]],"tone":"bad"},{"type":"dots","points":[[6,4.417]],"tone":"main","big":true},{"type":"dots","points":[[6,1.325]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,4.1],[6,4.417]],"tone":"main"},{"type":"line","points":[[5,1.23],[6,1.325]],"tone":"bad"},{"type":"dots","points":[[7,4.048]],"tone":"main","big":true},{"type":"dots","points":[[7,1.214]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[6,4.417],[7,4.048]],"tone":"main"},{"type":"line","points":[[6,1.325],[7,1.214]],"tone":"bad"},{"type":"dots","points":[[8,4.583]],"tone":"main","big":true},{"type":"dots","points":[[8,1.375]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[7,4.048],[8,4.583]],"tone":"main"},{"type":"line","points":[[7,1.214],[8,1.375]],"tone":"bad"},{"type":"dots","points":[[9,4.5]],"tone":"main","big":true},{"type":"dots","points":[[9,1.35]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[8,4.583],[9,4.5]],"tone":"main"},{"type":"line","points":[[8,1.375],[9,1.35]],"tone":"bad"},{"type":"dots","points":[[10,4.633]],"tone":"main","big":true},{"type":"dots","points":[[10,1.39]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[9,4.5],[10,4.633]],"tone":"main"},{"type":"line","points":[[9,1.35],[10,1.39]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Round 1: 3 of 10 units are off, the others grow 1.25 times. Average so far 3.25, without growing 2.60.","hi-Latn":"Round 1: 10 mein se 3 units band, baaki 1.25 guna bade. Ab tak ka average 3.25, bina bade kiye 2.60."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,6.25,2.5,5,0,4.375,5.625,0,0,5],"range":[0,21],"tones":["good","good","good","good","bad","good","good","bad","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,1,2],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"3","tone":"bad"},{"label":"Kept and grown","value":"3.25","tone":"main"},{"label":"Only kept","value":"2.6","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 2: 1 of 10 units are off, the others grow 1.25 times. Average so far 3.88, without growing 3.10.","hi-Latn":"Round 2: 10 mein se 1 units band, baaki 1.25 guna bade. Ab tak ka average 3.88, bina bade kiye 3.10."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,6.25,2.5,5,7.5,4.375,5.625,3.125,6.875,0],"range":[0,21],"tones":["good","good","good","good","good","good","good","good","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,3,4,5,6],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"1","tone":"bad"},{"label":"Kept and grown","value":"3.875","tone":"main"},{"label":"Only kept","value":"3.1","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 3: 2 of 10 units are off, the others grow 1.25 times. Average so far 3.92, without growing 3.13.","hi-Latn":"Round 3: 10 mein se 2 units band, baaki 1.25 guna bade. Ab tak ka average 3.92, bina bade kiye 3.13."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,6.25,2.5,0,7.5,4.375,5.625,3.125,6.875,0],"range":[0,21],"tones":["good","good","good","bad","good","good","good","good","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,7,8,5,9,6,10],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"2","tone":"bad"},{"label":"Kept and grown","value":"3.917","tone":"main"},{"label":"Only kept","value":"3.133","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 4: 2 of 10 units are off, the others grow 1.25 times. Average so far 3.86, without growing 3.09.","hi-Latn":"Round 4: 10 mein se 2 units band, baaki 1.25 guna bade. Ab tak ka average 3.86, bina bade kiye 3.09."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,0,2.5,5,7.5,4.375,5.625,3.125,0,5],"range":[0,21],"tones":["good","bad","good","good","good","good","good","good","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,11,12,5,9,13,6,10,14],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"2","tone":"bad"},{"label":"Kept and grown","value":"3.859","tone":"main"},{"label":"Only kept","value":"3.088","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 5: 1 of 10 units are off, the others grow 1.25 times. Average so far 3.95, without growing 3.16.","hi-Latn":"Round 5: 10 mein se 1 units band, baaki 1.25 guna bade. Ab tak ka average 3.95, bina bade kiye 3.16."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,6.25,2.5,5,7.5,4.375,5.625,3.125,0,5],"range":[0,21],"tones":["good","good","good","good","good","good","good","good","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,15,16,5,9,13,17,6,10,14,18],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"1","tone":"bad"},{"label":"Kept and grown","value":"3.95","tone":"main"},{"label":"Only kept","value":"3.16","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 6: 1 of 10 units are off, the others grow 1.25 times. Average so far 4.06, without growing 3.25.","hi-Latn":"Round 6: 10 mein se 1 units band, baaki 1.25 guna bade. Ab tak ka average 4.06, bina bade kiye 3.25."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,6.25,2.5,5,7.5,4.375,5.625,3.125,6.875,5],"range":[0,21],"tones":["bad","good","good","good","good","good","good","good","good","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,19,20,5,9,13,17,21,6,10,14,18,22],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"1","tone":"bad"},{"label":"Kept and grown","value":"4.062","tone":"main"},{"label":"Only kept","value":"3.25","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 7: 2 of 10 units are off, the others grow 1.25 times. Average so far 4.02, without growing 3.21.","hi-Latn":"Round 7: 10 mein se 2 units band, baaki 1.25 guna bade. Ab tak ka average 4.02, bina bade kiye 3.21."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,6.25,2.5,5,0,4.375,5.625,3.125,6.875,0],"range":[0,21],"tones":["good","good","good","good","bad","good","good","good","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,23,24,5,9,13,17,21,25,6,10,14,18,22,26],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"2","tone":"bad"},{"label":"Kept and grown","value":"4.018","tone":"main"},{"label":"Only kept","value":"3.214","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 8: 1 of 10 units are off, the others grow 1.25 times. Average so far 4.08, without growing 3.26.","hi-Latn":"Round 8: 10 mein se 1 units band, baaki 1.25 guna bade. Ab tak ka average 4.08, bina bade kiye 3.26."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,6.25,2.5,5,7.5,4.375,5.625,3.125,6.875,0],"range":[0,21],"tones":["good","good","good","good","good","good","good","good","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,27,28,5,9,13,17,21,25,29,6,10,14,18,22,26,30],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"1","tone":"bad"},{"label":"Kept and grown","value":"4.078","tone":"main"},{"label":"Only kept","value":"3.263","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 9: 1 of 10 units are off, the others grow 1.25 times. Average so far 4.10, without growing 3.28.","hi-Latn":"Round 9: 10 mein se 1 units band, baaki 1.25 guna bade. Ab tak ka average 4.10, bina bade kiye 3.28."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,6.25,2.5,5,7.5,4.375,5.625,3.125,0,5],"range":[0,21],"tones":["good","good","good","good","good","good","good","good","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,31,32,5,9,13,17,21,25,29,33,6,10,14,18,22,26,30,34],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"1","tone":"bad"},{"label":"Kept and grown","value":"4.104","tone":"main"},{"label":"Only kept","value":"3.283","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 10: 3 of 10 units are off, the others grow 1.25 times. Average so far 4.07, without growing 3.25.","hi-Latn":"Round 10: 10 mein se 3 units band, baaki 1.25 guna bade. Ab tak ka average 4.07, bina bade kiye 3.25."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[3.75,6.25,2.5,5,7.5,0,5.625,0,6.875,0],"range":[0,21],"tones":["good","good","good","good","good","bad","good","bad","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,35,36,5,9,13,17,21,25,29,33,37,6,10,14,18,22,26,30,34,38],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"3","tone":"bad"},{"label":"Kept and grown","value":"4.069","tone":"main"},{"label":"Only kept","value":"3.255","tone":"bad"},{"label":"Nothing off","value":"4"}]}]},{"frames":[{"caption":{"en":"Round 1: 6 of 10 units are off, the others grow 2.00 times. Average so far 2.80, without growing 1.40.","hi-Latn":"Round 1: 10 mein se 6 units band, baaki 2.00 guna bade. Ab tak ka average 2.80, bina bade kiye 1.40."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[6,10,4,0,0,0,0,0,0,8],"range":[0,21],"tones":["good","good","good","bad","bad","bad","bad","bad","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,39,40],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"6","tone":"bad"},{"label":"Kept and grown","value":"2.8","tone":"main"},{"label":"Only kept","value":"1.4","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 2: 5 of 10 units are off, the others grow 2.00 times. Average so far 3.60, without growing 1.80.","hi-Latn":"Round 2: 10 mein se 5 units band, baaki 2.00 guna bade. Ab tak ka average 3.60, bina bade kiye 1.80."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[6,0,0,8,12,7,0,0,11,0],"range":[0,21],"tones":["good","bad","bad","good","good","good","bad","bad","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,41,42,43,44],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"5","tone":"bad"},{"label":"Kept and grown","value":"3.6","tone":"main"},{"label":"Only kept","value":"1.8","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 3: 4 of 10 units are off, the others grow 2.00 times. Average so far 3.90, without growing 1.95.","hi-Latn":"Round 3: 10 mein se 4 units band, baaki 2.00 guna bade. Ab tak ka average 3.90, bina bade kiye 1.95."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[6,0,4,0,12,7,0,5,11,0],"range":[0,21],"tones":["good","bad","good","bad","good","good","bad","good","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,45,46,43,47,44,48],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"4","tone":"bad"},{"label":"Kept and grown","value":"3.9","tone":"main"},{"label":"Only kept","value":"1.95","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 4: 6 of 10 units are off, the others grow 2.00 times. Average so far 3.60, without growing 1.80.","hi-Latn":"Round 4: 10 mein se 6 units band, baaki 2.00 guna bade. Ab tak ka average 3.60, bina bade kiye 1.80."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[6,0,4,0,0,0,9,0,0,8],"range":[0,21],"tones":["good","bad","good","bad","bad","bad","good","bad","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,49,50,43,47,51,44,48,52],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"6","tone":"bad"},{"label":"Kept and grown","value":"3.6","tone":"main"},{"label":"Only kept","value":"1.8","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 5: 5 of 10 units are off, the others grow 2.00 times. Average so far 3.80, without growing 1.90.","hi-Latn":"Round 5: 10 mein se 5 units band, baaki 2.00 guna bade. Ab tak ka average 3.80, bina bade kiye 1.90."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,10,0,0,12,7,9,0,0,8],"range":[0,21],"tones":["bad","good","bad","bad","good","good","good","bad","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,53,54,43,47,51,55,44,48,52,56],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"5","tone":"bad"},{"label":"Kept and grown","value":"3.8","tone":"main"},{"label":"Only kept","value":"1.9","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 6: 4 of 10 units are off, the others grow 2.00 times. Average so far 4.05, without growing 2.02.","hi-Latn":"Round 6: 10 mein se 4 units band, baaki 2.00 guna bade. Ab tak ka average 4.05, bina bade kiye 2.02."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,10,0,8,0,7,9,0,11,8],"range":[0,21],"tones":["bad","good","bad","good","bad","good","good","bad","good","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,57,58,43,47,51,55,59,44,48,52,56,60],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"4","tone":"bad"},{"label":"Kept and grown","value":"4.05","tone":"main"},{"label":"Only kept","value":"2.025","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 7: 5 of 10 units are off, the others grow 2.00 times. Average so far 4.06, without growing 2.03.","hi-Latn":"Round 7: 10 mein se 5 units band, baaki 2.00 guna bade. Ab tak ka average 4.06, bina bade kiye 2.03."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[6,0,0,8,0,7,9,0,11,0],"range":[0,21],"tones":["good","bad","bad","good","bad","good","good","bad","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,61,62,43,47,51,55,59,63,44,48,52,56,60,64],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"5","tone":"bad"},{"label":"Kept and grown","value":"4.057","tone":"main"},{"label":"Only kept","value":"2.029","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 8: 3 of 10 units are off, the others grow 2.00 times. Average so far 4.33, without growing 2.16.","hi-Latn":"Round 8: 10 mein se 3 units band, baaki 2.00 guna bade. Ab tak ka average 4.33, bina bade kiye 2.16."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,10,0,8,12,7,9,5,11,0],"range":[0,21],"tones":["bad","good","bad","good","good","good","good","good","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,65,66,43,47,51,55,59,63,67,44,48,52,56,60,64,68],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"3","tone":"bad"},{"label":"Kept and grown","value":"4.325","tone":"main"},{"label":"Only kept","value":"2.163","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 9: 6 of 10 units are off, the others grow 2.00 times. Average so far 4.19, without growing 2.09.","hi-Latn":"Round 9: 10 mein se 6 units band, baaki 2.00 guna bade. Ab tak ka average 4.19, bina bade kiye 2.09."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[6,10,0,8,0,7,0,0,0,0],"range":[0,21],"tones":["good","good","bad","good","bad","good","bad","bad","bad","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,69,70,43,47,51,55,59,63,67,71,44,48,52,56,60,64,68,72],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"6","tone":"bad"},{"label":"Kept and grown","value":"4.189","tone":"main"},{"label":"Only kept","value":"2.094","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 10: 5 of 10 units are off, the others grow 2.00 times. Average so far 4.18, without growing 2.09.","hi-Latn":"Round 10: 10 mein se 5 units band, baaki 2.00 guna bade. Ab tak ka average 4.18, bina bade kiye 2.09."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[6,10,4,0,12,0,9,0,0,0],"range":[0,21],"tones":["good","good","good","bad","good","bad","good","bad","bad","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,73,74,43,47,51,55,59,63,67,71,75,44,48,52,56,60,64,68,72,76],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"5","tone":"bad"},{"label":"Kept and grown","value":"4.18","tone":"main"},{"label":"Only kept","value":"2.09","tone":"bad"},{"label":"Nothing off","value":"4"}]}]},{"frames":[{"caption":{"en":"Round 1: 7 of 10 units are off, the others grow 3.33 times. Average so far 4.00, without growing 1.20.","hi-Latn":"Round 1: 10 mein se 7 units band, baaki 3.33 guna bade. Ab tak ka average 4.00, bina bade kiye 1.20."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[10,16.67,0,0,0,0,0,0,0,13.33],"range":[0,21],"tones":["good","good","bad","bad","bad","bad","bad","bad","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,77,78],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"7","tone":"bad"},{"label":"Kept and grown","value":"4","tone":"main"},{"label":"Only kept","value":"1.2","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 2: 7 of 10 units are off, the others grow 3.33 times. Average so far 4.25, without growing 1.27.","hi-Latn":"Round 2: 10 mein se 7 units band, baaki 3.33 guna bade. Ab tak ka average 4.25, bina bade kiye 1.27."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,0,0,13.33,20,11.67,0,0,0,0],"range":[0,21],"tones":["bad","bad","bad","good","good","good","bad","bad","bad","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,79,80,81,82],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"7","tone":"bad"},{"label":"Kept and grown","value":"4.25","tone":"main"},{"label":"Only kept","value":"1.275","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 3: 6 of 10 units are off, the others grow 3.33 times. Average so far 4.33, without growing 1.30.","hi-Latn":"Round 3: 10 mein se 6 units band, baaki 3.33 guna bade. Ab tak ka average 4.33, bina bade kiye 1.30."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,0,6.667,0,0,11.67,0,8.333,18.33,0],"range":[0,21],"tones":["bad","bad","good","bad","bad","good","bad","good","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,83,84,81,85,82,86],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"6","tone":"bad"},{"label":"Kept and grown","value":"4.333","tone":"main"},{"label":"Only kept","value":"1.3","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 4: 8 of 10 units are off, the others grow 3.33 times. Average so far 3.88, without growing 1.16.","hi-Latn":"Round 4: 10 mein se 8 units band, baaki 3.33 guna bade. Ab tak ka average 3.88, bina bade kiye 1.16."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[10,0,0,0,0,0,15,0,0,0],"range":[0,21],"tones":["good","bad","bad","bad","bad","bad","good","bad","bad","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,87,88,81,85,89,82,86,90],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"8","tone":"bad"},{"label":"Kept and grown","value":"3.875","tone":"main"},{"label":"Only kept","value":"1.163","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 5: 7 of 10 units are off, the others grow 3.33 times. Average so far 4.10, without growing 1.23.","hi-Latn":"Round 5: 10 mein se 7 units band, baaki 3.33 guna bade. Ab tak ka average 4.10, bina bade kiye 1.23."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,16.67,0,0,20,0,0,0,0,13.33],"range":[0,21],"tones":["bad","good","bad","bad","good","bad","bad","bad","bad","good"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,91,92,81,85,89,93,82,86,90,94],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"7","tone":"bad"},{"label":"Kept and grown","value":"4.1","tone":"main"},{"label":"Only kept","value":"1.23","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 6: 6 of 10 units are off, the others grow 3.33 times. Average so far 4.42, without growing 1.32.","hi-Latn":"Round 6: 10 mein se 6 units band, baaki 3.33 guna bade. Ab tak ka average 4.42, bina bade kiye 1.32."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,16.67,0,13.33,0,11.67,0,0,18.33,0],"range":[0,21],"tones":["bad","good","bad","good","bad","good","bad","bad","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,95,96,81,85,89,93,97,82,86,90,94,98],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"6","tone":"bad"},{"label":"Kept and grown","value":"4.417","tone":"main"},{"label":"Only kept","value":"1.325","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 7: 9 of 10 units are off, the others grow 3.33 times. Average so far 4.05, without growing 1.21.","hi-Latn":"Round 7: 10 mein se 9 units band, baaki 3.33 guna bade. Ab tak ka average 4.05, bina bade kiye 1.21."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,0,0,0,0,0,0,0,18.33,0],"range":[0,21],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,99,100,81,85,89,93,97,101,82,86,90,94,98,102],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"9","tone":"bad"},{"label":"Kept and grown","value":"4.048","tone":"main"},{"label":"Only kept","value":"1.214","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 8: 4 of 10 units are off, the others grow 3.33 times. Average so far 4.58, without growing 1.38.","hi-Latn":"Round 8: 10 mein se 4 units band, baaki 3.33 guna bade. Ab tak ka average 4.58, bina bade kiye 1.38."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,16.67,0,13.33,0,11.67,15,8.333,18.33,0],"range":[0,21],"tones":["bad","good","bad","good","bad","good","good","good","good","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,103,104,81,85,89,93,97,101,105,82,86,90,94,98,102,106],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"4","tone":"bad"},{"label":"Kept and grown","value":"4.583","tone":"main"},{"label":"Only kept","value":"1.375","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 9: 7 of 10 units are off, the others grow 3.33 times. Average so far 4.50, without growing 1.35.","hi-Latn":"Round 9: 10 mein se 7 units band, baaki 3.33 guna bade. Ab tak ka average 4.50, bina bade kiye 1.35."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[10,16.67,0,0,0,11.67,0,0,0,0],"range":[0,21],"tones":["good","good","bad","bad","bad","good","bad","bad","bad","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,107,108,81,85,89,93,97,101,105,109,82,86,90,94,98,102,106,110],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"7","tone":"bad"},{"label":"Kept and grown","value":"4.5","tone":"main"},{"label":"Only kept","value":"1.35","tone":"bad"},{"label":"Nothing off","value":"4"}]},{"caption":{"en":"Round 10: 6 of 10 units are off, the others grow 3.33 times. Average so far 4.63, without growing 1.39.","hi-Latn":"Round 10: 10 mein se 6 units band, baaki 3.33 guna bade. Ab tak ka average 4.63, bina bade kiye 1.39."},"panels":[{"type":"bars","names":["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"],"values":[0,16.67,6.667,0,20,0,15,0,0,0],"range":[0,21],"tones":["bad","good","good","bad","good","bad","good","bad","bad","bad"],"title":{"en":"The layer in this round","hi-Latn":"Is round mein layer"}},{"type":"plot","x":[1,10],"y":[0,8],"marks":[0,111,112,81,85,89,93,97,101,105,109,113,82,86,90,94,98,102,106,110,114],"xLabel":"round","yLabel":"average level","title":{"en":"Average so far; dashed = nothing off","hi-Latn":"Ab tak average; dashed = sab chalu"}}],"readouts":[{"label":"Off","value":"6","tone":"bad"},{"label":"Kept and grown","value":"4.633","tone":"main"},{"label":"Only kept","value":"1.39","tone":"bad"},{"label":"Nothing off","value":"4"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does inverted dropout do in training and in evaluation?",
+    "back": "In training it switches off the entries whose draw is below the rate and divides the kept ones by 1 minus the rate. In evaluation it does nothing."
+  },
+  "related": [
+    "ml-decay-pulls-weights-home",
+    "ml-shadow-weights-warm-start"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch band karo, level wahi rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n d rate` hai. Phir `n` lines mein `x` ki ek ek row ke `d` numbers, aur `n` lines mein `draws` ki ek ek row ke `d` numbers.",
+      "output_format": "Har case ke liye `2n` lines: training result ki `n` rows, phir evaluation result ki `n` rows, har row mein `d` numbers 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 20000`\n- `the sum of n · d over all cases ≤ 20000`\n- `0 ≤ rate ≤ 0.95, at most 2 decimals`\n- `-100 ≤ x ≤ 100, at most 2 decimals`\n- `0 ≤ draw < 1, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai.",
+        "ties": "Draw rate ke barabar ho to entry bachti hai, isliye rate 0 par har entry bachti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Dono modes ko alag socho. Draws ki zaroorat kis mode mein hai?",
+        "Do barabar shape ke arrays ko compare karne par `True` aur `False` ka array milta hai. Wahi batata hai ki kaun bachta hai.",
+        "Naya array banao: jahan draw rate ke barabar ya zyada ho wahan entry ko bache hue hisse se divide karo, baaki jagah 0 rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do loops se har entry par jao, uska draw dekho aur nayi list mein 0 ya rescale kiya hua number likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore arrays ki ek comparison se bachi entries ka mask milta hai; unhe bache hue hisse se divide karne par average level bana rehta hai, aur evaluation input ko waisa hi lautata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Draws 0.1 aur 0.05, 0.2 se kam hain, isliye 4 aur 3 band hote hain. Baaki 0.8 se divide hote hain. Draw 0.2 rate ke barabar hai, isliye -1 bachta hai. Evaluation `x` hi lautata hai."
+            },
+            {
+              "explanation": "Rate 0 par kuch band nahi hota, draw 0 ho tab bhi. Rate 0.75 par ek chauthai bachta hai, isliye bachi entries 2 aur 4 ko 0.25 se divide karte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Layer ke das units bars ki tarah. Har round mein chance se kuch band hote hain aur bache hue bars bade hote hain. Doosra plot rounds ke saath average level dikhata hai, bada karne par aur bina uske."
+        }
+      ],
+      "revision_card": {
+        "front": "Inverted dropout training aur evaluation mein kya karta hai?",
+        "back": "Training mein wo un entries ko band karta hai jinka draw rate se kam hai aur bachi entries ko 1 minus rate se divide karta hai. Evaluation mein wo kuch nahi karta."
+      }
+    }
+  }
+}

@@ -1,0 +1,471 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-photos-one-label",
+  "version": 1,
+  "title": "Half a cover drive, half a pull",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mixup",
+      "augmentation",
+      "cross-entropy"
+    ],
+    "patterns": [
+      "broadcasting",
+      "log-sum-exp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is mixup (Zhang and others, 2018) with the cross entropy of two labels.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Regularising networks",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d k`. Then come `n` lines with the rows of `x`, one line with the `n` values of `y`, one with the `n` values of `perm`, one with the `n` values of `lam`, `d` lines with the rows of `W`, and one line with the `k` values of `b`.",
+  "output_format": "For every case `n + 1` lines: the `n` rows of the blended batch, then one line with the `n` losses, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 20000`\n- `2 ≤ k ≤ 100`\n- `the sum of n · d + d · k over all cases ≤ 40000`\n- `0 ≤ y < k`\n- `perm holds every number from 0 to n - 1 once`\n- `0 ≤ lam ≤ 1, at most 4 decimals`\n- `-100 ≤ x, W, b ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n * d + d * k over all cases is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    },
+    {
+      "name": "perm",
+      "type": "int",
+      "min": 0,
+      "max": 19999
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "W",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo and one number in it.",
+    "case": "A row may be its own partner; it then stays as it is. Both labels may also be the same class, and their shares then add up to 1.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exponential-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponential of the raw scores, which overflows or leaves a chance of 0 whose logarithm is infinite."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-partner-the-wrong-way-round.py"
+      },
+      "expect": "WA",
+      "why": "Blends row i with the row that names i as its partner, which is the same only when the partners come in pairs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blends-in-place.py"
+      },
+      "expect": "WA",
+      "why": "Overwrites the batch row by row, so later rows are blended with partners that are no longer the original photos."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-larger-label.py"
+      },
+      "expect": "WA",
+      "why": "Scores the blended photo against the label with the larger share alone, as if the other photo were not in it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n4.00 0.00\n0.00 8.00\n0 1\n1 0\n0.7500 0.5000\n1.00 0.00\n0.00 1.00\n0.00 1.00\n",
+          "expected": "3.00000000 2.00000000\n2.00000000 4.00000000\n0.69314718 1.54858735\n",
+          "explanation": "Row 0 is three quarters of (4, 0) and one quarter of (0, 8). Its scores are 3 and 3, so both classes lose log 2. Row 1 has scores 2 and 5: the losses are 3.048587 and 0.048587, half of each."
+        },
+        {
+          "input": "2\n1 1 3\n20.00\n2\n0\n0.3000\n100.00 0.00 -100.00\n0.00 0.00 0.00\n3 1 2\n1.00\n2.00\n5.00\n0 1 1\n1 2 0\n1.0000 0.0000 0.5000\n0.00 0.00\n0.00 0.00\n",
+          "expected": "20.00000000\n4000.00000000\n1.00000000\n5.00000000\n3.00000000\n0.69314718 0.69314718 0.69314718\n",
+          "explanation": "In case 1 the row is its own partner. The scores are 2000, 0 and -2000, so class 2 loses 4000. In case 2 row 0 stays, row 1 becomes row 2, and row 2 is halfway between 5 and 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n1.00\n0\n0\n1.0000\n2.00 -1.00\n0.50 0.50\n",
+          "note": "one photo of one number, two classes"
+        },
+        {
+          "input": "1\n2 1 2\n3.00\n-3.00\n0 1\n1 0\n0.2500 0.2500\n1.00 -1.00\n0.00 0.00\n",
+          "note": "two photos of one number that swap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n100.00 100.00 100.00\n-100.00 -100.00 -100.00\n0 1\n1 0\n1.0000 0.9999\n100.00 -100.00\n100.00 -100.00\n100.00 -100.00\n100.00 -100.00\n",
+          "note": "the largest numbers in both directions"
+        },
+        {
+          "input": "1\n2 2 3\n100.00 90.00\n80.00 100.00\n1 2\n1 0\n0.6000 0.4000\n-100.00 -99.99 -99.98\n-100.00 -100.00 -100.00\n0.00 1.00 2.00\n",
+          "note": "the scores are very low for every class"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3\n1.00 2.00\n3.00 4.00\n5.00 6.00\n0 1 2\n2 0 1\n0.0000 1.0000 0.0000\n0.10 0.20 0.30\n0.30 0.10 -0.20\n0.00 0.50 1.00\n",
+          "note": "shares of 0 and 1 only"
+        },
+        {
+          "input": "1\n2 3 2\n1.00 2.00 3.00\n4.00 5.00 6.00\n1 0\n0 1\n0.3000 0.8000\n0.20 -0.20\n0.10 0.30\n-0.50 0.10\n1.00 0.00\n",
+          "note": "every row is its own partner"
+        },
+        {
+          "input": "1\n2 1 3\n2.00\n6.00\n1 1\n1 0\n0.7000 0.1000\n0.50 0.10 -0.40\n0.00 0.00 0.00\n",
+          "note": "both labels are the same class"
+        },
+        {
+          "input": "1\n4 4 2\n1.00 0.00 0.00 0.00\n0.00 2.00 0.00 0.00\n0.00 0.00 3.00 0.00\n0.00 0.00 0.00 4.00\n0 1 0 1\n1 2 3 0\n0.1000 0.2000 0.3000 0.4000\n1.00 -1.00\n0.50 0.20\n-1.00 1.00\n0.00 0.75\n0.00 0.00\n",
+          "note": "partners in a ring of four, square batch"
+        },
+        {
+          "input": "1\n3 2 5\n1.00 1.00\n2.00 2.00\n3.00 3.00\n4 0 2\n2 0 1\n0.9000 0.5000 0.2000\n1.00 1.00 1.00 1.00 1.00\n2.00 2.00 2.00 2.00 2.00\n7.00 7.00 7.00 7.00 7.00\n",
+          "note": "all scores equal: every class has the same chance"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          3,
+          3,
+          "ring"
+        ],
+        [
+          13,
+          30,
+          4,
+          3,
+          5,
+          "big"
+        ],
+        [
+          14,
+          30,
+          5,
+          3,
+          3,
+          "ends"
+        ],
+        [
+          15,
+          20,
+          4,
+          4,
+          3,
+          "square"
+        ],
+        [
+          16,
+          30,
+          4,
+          5,
+          4,
+          "onelabel"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          100,
+          100,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          30,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          8,
+          6,
+          "big"
+        ],
+        [
+          32,
+          60,
+          20,
+          10,
+          5,
+          "ring"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First only the blending: `x[perm]` gives all partners at once. What shape must the shares have so that each row gets its own one?",
+    "$\\exp$ of 1000 is too large for a computer. Adding the same number to all scores of a row changes no chance, so which number would keep every $\\exp$ at 1 or less?",
+    "Take the largest score of each row away and work out $\\log p$ directly: the shifted score minus the $\\log$ of the sum of the $\\exp$ values. Never build $p$ and take its $\\log$ later."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d · k)",
+      "space": "O(n · d)",
+      "summary": "Blend entry by entry, add up each score by hand, and get the loss of a class from the differences between the other scores and its own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d · k)",
+      "space": "O(n · (d + k))",
+      "summary": "Blend all rows with the shares as a column, take the largest score of each row away before the exponentials, and read the log chances of the two labels with index arrays."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two small pictures of 4 by 4 cells and between them their blend. Moving the slider fades one into the other, and bars show how much of the label each class gets.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"share","kind":"slider","label":{"en":"Share of left picture","hi-Latn":"Baayin picture ka hissa"},"values":["0","0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","0.9","1"],"start":7},{"id":"pair","kind":"choice","label":{"en":"Pictures","hi-Latn":"Pictures"},"values":["drive + pull","cut + drive"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Share 0.0: a cell only in drive shows 0.0, a cell only in pull shows 1.0. The label is split the same way.","hi-Latn":"Hissa 0.0: jo cell sirf drive mein hai wo 0.0, jo sirf pull mein hai wo 1.0 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.0",null,"0","0","0","0"],["0","0","1","0",null,"1.0","1.0","1.0","1.0",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.0","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.0","1.0","1.0","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0,1,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0","tone":"second"},{"label":"pull","value":"1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.0: a cell only in cut shows 0.0, a cell only in drive shows 1.0. The label is split the same way.","hi-Latn":"Hissa 0.0: jo cell sirf cut mein hai wo 0.0, jo sirf drive mein hai wo 1.0 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.0","0.0","0.0","1.0",null,"0","0","0","1"],["1","0","0","0",null,"0.0","0.0","1.0","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.0","1.0","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.0","0.0","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,null,null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,null,null,"main",null,null,null,null,"third",null],["second",null,null,null,null,null,"main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main",null,null,null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[1,0,0],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0","tone":"second"},{"label":"drive","value":"1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.1: a cell only in drive shows 0.1, a cell only in pull shows 0.9. The label is split the same way.","hi-Latn":"Hissa 0.1: jo cell sirf drive mein hai wo 0.1, jo sirf pull mein hai wo 0.9 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.1",null,"0","0","0","0"],["0","0","1","0",null,"0.9","0.9","1.0","0.9",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.1","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.1","0.9","0.9","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.1,0.9,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.1","tone":"second"},{"label":"pull","value":"0.9","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.1: a cell only in cut shows 0.1, a cell only in drive shows 0.9. The label is split the same way.","hi-Latn":"Hissa 0.1: jo cell sirf cut mein hai wo 0.1, jo sirf drive mein hai wo 0.9 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.1","0.0","0.0","0.9",null,"0","0","0","1"],["1","0","0","0",null,"0.1","0.0","0.9","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.1","0.9","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.1","0.1","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.9,0,0.1],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.1","tone":"second"},{"label":"drive","value":"0.9","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.2: a cell only in drive shows 0.2, a cell only in pull shows 0.8. The label is split the same way.","hi-Latn":"Hissa 0.2: jo cell sirf drive mein hai wo 0.2, jo sirf pull mein hai wo 0.8 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.2",null,"0","0","0","0"],["0","0","1","0",null,"0.8","0.8","1.0","0.8",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.2","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.2","0.8","0.8","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.2,0.8,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.2","tone":"second"},{"label":"pull","value":"0.8","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.2: a cell only in cut shows 0.2, a cell only in drive shows 0.8. The label is split the same way.","hi-Latn":"Hissa 0.2: jo cell sirf cut mein hai wo 0.2, jo sirf drive mein hai wo 0.8 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.2","0.0","0.0","0.8",null,"0","0","0","1"],["1","0","0","0",null,"0.2","0.0","0.8","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.2","0.8","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.2","0.2","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.8,0,0.2],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.2","tone":"second"},{"label":"drive","value":"0.8","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.3: a cell only in drive shows 0.3, a cell only in pull shows 0.7. The label is split the same way.","hi-Latn":"Hissa 0.3: jo cell sirf drive mein hai wo 0.3, jo sirf pull mein hai wo 0.7 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.3",null,"0","0","0","0"],["0","0","1","0",null,"0.7","0.7","1.0","0.7",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.3","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.3","0.7","0.7","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.3,0.7,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.3","tone":"second"},{"label":"pull","value":"0.7","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.3: a cell only in cut shows 0.3, a cell only in drive shows 0.7. The label is split the same way.","hi-Latn":"Hissa 0.3: jo cell sirf cut mein hai wo 0.3, jo sirf drive mein hai wo 0.7 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.3","0.0","0.0","0.7",null,"0","0","0","1"],["1","0","0","0",null,"0.3","0.0","0.7","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.3","0.7","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.3","0.3","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.7,0,0.3],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.3","tone":"second"},{"label":"drive","value":"0.7","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.4: a cell only in drive shows 0.4, a cell only in pull shows 0.6. The label is split the same way.","hi-Latn":"Hissa 0.4: jo cell sirf drive mein hai wo 0.4, jo sirf pull mein hai wo 0.6 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.4",null,"0","0","0","0"],["0","0","1","0",null,"0.6","0.6","1.0","0.6",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.4","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.4","0.6","0.6","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.4,0.6,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.4","tone":"second"},{"label":"pull","value":"0.6","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.4: a cell only in cut shows 0.4, a cell only in drive shows 0.6. The label is split the same way.","hi-Latn":"Hissa 0.4: jo cell sirf cut mein hai wo 0.4, jo sirf drive mein hai wo 0.6 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.4","0.0","0.0","0.6",null,"0","0","0","1"],["1","0","0","0",null,"0.4","0.0","0.6","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.4","0.6","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.4","0.4","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.6,0,0.4],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.4","tone":"second"},{"label":"drive","value":"0.6","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.5: a cell only in drive shows 0.5, a cell only in pull shows 0.5. The label is split the same way.","hi-Latn":"Hissa 0.5: jo cell sirf drive mein hai wo 0.5, jo sirf pull mein hai wo 0.5 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.5",null,"0","0","0","0"],["0","0","1","0",null,"0.5","0.5","1.0","0.5",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.5","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.5","0.5","0.5","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.5,0.5,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.5","tone":"second"},{"label":"pull","value":"0.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.5: a cell only in cut shows 0.5, a cell only in drive shows 0.5. The label is split the same way.","hi-Latn":"Hissa 0.5: jo cell sirf cut mein hai wo 0.5, jo sirf drive mein hai wo 0.5 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.5","0.0","0.0","0.5",null,"0","0","0","1"],["1","0","0","0",null,"0.5","0.0","0.5","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.5","0.5","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.5","0.5","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.5,0,0.5],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.5","tone":"second"},{"label":"drive","value":"0.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.6: a cell only in drive shows 0.6, a cell only in pull shows 0.4. The label is split the same way.","hi-Latn":"Hissa 0.6: jo cell sirf drive mein hai wo 0.6, jo sirf pull mein hai wo 0.4 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.6",null,"0","0","0","0"],["0","0","1","0",null,"0.4","0.4","1.0","0.4",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.6","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.6","0.4","0.4","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.6,0.4,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.6","tone":"second"},{"label":"pull","value":"0.4","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.6: a cell only in cut shows 0.6, a cell only in drive shows 0.4. The label is split the same way.","hi-Latn":"Hissa 0.6: jo cell sirf cut mein hai wo 0.6, jo sirf drive mein hai wo 0.4 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.6","0.0","0.0","0.4",null,"0","0","0","1"],["1","0","0","0",null,"0.6","0.0","0.4","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.6","0.4","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.6","0.6","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.4,0,0.6],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.6","tone":"second"},{"label":"drive","value":"0.4","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.7: a cell only in drive shows 0.7, a cell only in pull shows 0.3. The label is split the same way.","hi-Latn":"Hissa 0.7: jo cell sirf drive mein hai wo 0.7, jo sirf pull mein hai wo 0.3 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.7",null,"0","0","0","0"],["0","0","1","0",null,"0.3","0.3","1.0","0.3",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.7","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.7","0.3","0.3","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.7,0.3,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.7","tone":"second"},{"label":"pull","value":"0.3","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.7: a cell only in cut shows 0.7, a cell only in drive shows 0.3. The label is split the same way.","hi-Latn":"Hissa 0.7: jo cell sirf cut mein hai wo 0.7, jo sirf drive mein hai wo 0.3 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.7","0.0","0.0","0.3",null,"0","0","0","1"],["1","0","0","0",null,"0.7","0.0","0.3","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.7","0.3","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.7","0.7","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.3,0,0.7],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.7","tone":"second"},{"label":"drive","value":"0.3","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.8: a cell only in drive shows 0.8, a cell only in pull shows 0.2. The label is split the same way.","hi-Latn":"Hissa 0.8: jo cell sirf drive mein hai wo 0.8, jo sirf pull mein hai wo 0.2 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.8",null,"0","0","0","0"],["0","0","1","0",null,"0.2","0.2","1.0","0.2",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.8","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.8","0.2","0.2","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.8,0.2,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.8","tone":"second"},{"label":"pull","value":"0.2","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.8: a cell only in cut shows 0.8, a cell only in drive shows 0.2. The label is split the same way.","hi-Latn":"Hissa 0.8: jo cell sirf cut mein hai wo 0.8, jo sirf drive mein hai wo 0.2 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.8","0.0","0.0","0.2",null,"0","0","0","1"],["1","0","0","0",null,"0.8","0.0","0.2","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.8","0.2","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.8","0.8","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.2,0,0.8],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.8","tone":"second"},{"label":"drive","value":"0.2","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.9: a cell only in drive shows 0.9, a cell only in pull shows 0.1. The label is split the same way.","hi-Latn":"Hissa 0.9: jo cell sirf drive mein hai wo 0.9, jo sirf pull mein hai wo 0.1 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","0.9",null,"0","0","0","0"],["0","0","1","0",null,"0.1","0.1","1.0","0.1",null,"1","1","1","1"],["0","1","0","0",null,"0.0","0.9","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"0.9","0.1","0.1","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,"main","main","main","main",null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main","main","main",null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.9,0.1,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"0.9","tone":"second"},{"label":"pull","value":"0.1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 0.9: a cell only in cut shows 0.9, a cell only in drive shows 0.1. The label is split the same way.","hi-Latn":"Hissa 0.9: jo cell sirf cut mein hai wo 0.9, jo sirf drive mein hai wo 0.1 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"0.9","0.0","0.0","0.1",null,"0","0","0","1"],["1","0","0","0",null,"0.9","0.0","0.1","0.0",null,"0","0","1","0"],["1","0","0","0",null,"0.9","0.1","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","0.9","0.9","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,"main",null,null,null,null,"third"],["second",null,null,null,null,"main",null,"main",null,null,null,null,"third",null],["second",null,null,null,null,"main","main",null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0.1,0,0.9],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"0.9","tone":"second"},{"label":"drive","value":"0.1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 1.0: a cell only in drive shows 1.0, a cell only in pull shows 0.0. The label is split the same way.","hi-Latn":"Hissa 1.0: jo cell sirf drive mein hai wo 1.0, jo sirf pull mein hai wo 0.0 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["0","0","0","1",null,"0.0","0.0","0.0","1.0",null,"0","0","0","0"],["0","0","1","0",null,"0.0","0.0","1.0","0.0",null,"1","1","1","1"],["0","1","0","0",null,"0.0","1.0","0.0","0.0",null,"0","0","0","0"],["1","0","0","0",null,"1.0","0.0","0.0","0.0",null,"0","1","1","0"]],"tones":[[null,null,null,"second",null,null,null,null,"main",null,null,null,null,null],[null,null,"second",null,null,null,null,"main",null,null,"third","third","third","third"],[null,"second",null,null,null,null,"main",null,null,null,null,null,null,null],["second",null,null,null,null,"main",null,null,null,null,null,"third","third",null]],"title":{"en":"drive, the blend, pull","hi-Latn":"drive, dono ka mel, pull"}},{"type":"bars","names":["drive","pull","cut"],"values":[1,0,0],"range":[0,1],"tones":["second","third","mute"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"drive","value":"1","tone":"second"},{"label":"pull","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Share 1.0: a cell only in cut shows 1.0, a cell only in drive shows 0.0. The label is split the same way.","hi-Latn":"Hissa 1.0: jo cell sirf cut mein hai wo 1.0, jo sirf drive mein hai wo 0.0 dikhata hai. Label bhi aise hi baanta jaata hai."},"panels":[{"type":"cells","rows":[["1","0","0","0",null,"1.0","0.0","0.0","0.0",null,"0","0","0","1"],["1","0","0","0",null,"1.0","0.0","0.0","0.0",null,"0","0","1","0"],["1","0","0","0",null,"1.0","0.0","0.0","0.0",null,"0","1","0","0"],["1","1","1","0",null,"1.0","1.0","1.0","0.0",null,"1","0","0","0"]],"tones":[["second",null,null,null,null,"main",null,null,null,null,null,null,null,"third"],["second",null,null,null,null,"main",null,null,null,null,null,null,"third",null],["second",null,null,null,null,"main",null,null,null,null,null,"third",null,null],["second","second","second",null,null,"main","main","main",null,null,"third",null,null,null]],"title":{"en":"cut, the blend, drive","hi-Latn":"cut, dono ka mel, drive"}},{"type":"bars","names":["drive","pull","cut"],"values":[0,0,1],"range":[0,1],"tones":["third","mute","second"],"title":{"en":"Share of each class in the label","hi-Latn":"Label mein har class ka hissa"}}],"readouts":[{"label":"cut","value":"1","tone":"second"},{"label":"drive","value":"0","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does mixup do to the inputs and to the loss?",
+    "back": "Each input is blended with a partner by a share, and the loss is the same blend of the cross entropies of the two labels. The log chances come straight from shifted scores."
+  },
+  "related": [
+    "ml-dropout-that-keeps-scale",
+    "ml-shadow-weights-warm-start"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadha cover drive, aadha pull",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n d k` hai. Phir `n` lines mein `x` ki rows, ek line mein `y` ki `n` values, ek mein `perm` ki `n` values, ek mein `lam` ki `n` values, `d` lines mein `W` ki rows, aur ek line mein `b` ki `k` values.",
+      "output_format": "Har case ke liye `n + 1` lines: mile hue batch ki `n` rows, phir ek line mein `n` losses, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 20000`\n- `2 ≤ k ≤ 100`\n- `the sum of n · d + d · k over all cases ≤ 40000`\n- `0 ≤ y < k`\n- `perm holds every number from 0 to n - 1 once`\n- `0 ≤ lam ≤ 1, at most 4 decimals`\n- `-100 ≤ x, W, b ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo aur usmein ek number hamesha hota hai.",
+        "case": "Row apni hi saathi ho sakti hai; tab wo waisi hi rehti hai. Dono labels ek hi class ke bhi ho sakte hain, tab unke hisse mil kar 1 hote hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle sirf milaana: `x[perm]` saare saathi ek saath deta hai. Hisson ka shape kya ho ki har row ko apna hissa mile?",
+        "1000 ka $\\exp$ computer ke liye bahut bada hai. Row ke saare scores mein ek hi number jodne se koi chance nahi badalta, to kaunsa number har $\\exp$ ko 1 ya usse kam rakhega?",
+        "Har row ka sabse bada score ghatao aur $\\log p$ seedha nikalo: khiska hua score minus $\\exp$ values ke jod ka $\\log$. Pehle $p$ bana kar baad mein uska $\\log$ mat lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entry by entry milao, har score haath se jodo, aur class ka loss baaki scores aur uske apne score ke farq se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hisson ko column bana kar saari rows ek saath milao, exponential se pehle har row ka sabse bada score ghatao, aur dono labels ke log chance index arrays se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 0 mein (4, 0) ka teen chauthai aur (0, 8) ka ek chauthai hai. Uske scores 3 aur 3 hain, isliye dono classes ka loss log 2 hai. Row 1 ke scores 2 aur 5 hain: losses 3.048587 aur 0.048587, dono ka aadha."
+            },
+            {
+              "explanation": "Case 1 mein row apni hi saathi hai. Scores 2000, 0 aur -2000 hain, isliye class 2 ka loss 4000 hai. Case 2 mein row 0 waisi rehti hai, row 1 ban jaati hai row 2, aur row 2, 5 aur 1 ke beech mein hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "4 by 4 cells ki do chhoti pictures aur unke beech mein unka mel. Slider hilane par ek doosri mein ghulti hai, aur bars dikhate hain ki label mein har class ka kitna hissa hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Mixup inputs aur loss ke saath kya karta hai?",
+        "back": "Har input apne saathi ke saath ek hisse se milta hai, aur loss dono labels ki cross entropy ka wahi mel hai. Log chances seedhe khiske hue scores se nikalte hain."
+      }
+    }
+  }
+}

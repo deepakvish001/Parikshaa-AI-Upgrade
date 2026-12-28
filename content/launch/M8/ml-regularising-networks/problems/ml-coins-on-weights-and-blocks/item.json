@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-coins-on-weights-and-blocks",
+  "version": 1,
+  "title": "Coins for the wires, coins for the blocks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "residual-networks"
+    ],
+    "patterns": [
+      "masking",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are DropConnect (Wan et al., 2013) and stochastic depth (Huang et al., 2016).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Regularising networks",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `d` and `L`, and a line with the mode (`train` or `test`), `last_keep` and `wire_keep`. Then come the `n` rows of `x`. Then for each block: `d` lines of its weights, one line with its bias, one line with its `n` block draws, and `d` lines of its wire draws. The draws are there in `test` mode too.",
+  "output_format": "For every case `n` lines, the returned rows, with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`\n- `1 ≤ d ≤ 40`\n- `1 ≤ L ≤ 12`\n- `0.2 ≤ last_keep ≤ 1, 0.3 ≤ wire_keep ≤ 1`\n- `-5 ≤ x, weight, bias ≤ 5`\n- `0 ≤ draw < 1`\n- No block draw is closer than `0.000001` to the chance of its block.\n- The whole input holds at most `80000` numbers.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "min": 4,
+      "max": 5
+    },
+    {
+      "name": "last_keep",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.2"
+    },
+    {
+      "name": "wire_keep",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.3"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "bias",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "draw",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one block.",
+    "ties": "A wire draw equal to `wire_keep` drops the weight.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skipped-row-is-lost.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the row itself by the coin too, so a skipped block wipes the row out and does not just add nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-counted-from-zero.py"
+      },
+      "expect": "WA",
+      "why": "Uses the place of the block from 0 in the chance, so the first block is never skipped and the last is kept too often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-at-test-time.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies by the chance in test mode although training has already divided by it, so the scale is put right twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-coin-for-the-batch.py"
+      },
+      "expect": "WA",
+      "why": "Uses the first row's draw for every row, so a block is on or off for the whole batch at once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\ntrain 0.50 0.50\n1 0\n0 2\n1 0\n0 1\n0 0\n0.1 0.9\n0.2 0.7\n0.7 0.2\n1 1\n0 1\n1 0\n0.6 0.4\n0.2 0.9\n0.9 0.3\n",
+          "expected": "3.66666667 0.00000000\n2.00000000 10.00000000\n",
+          "explanation": "The chances are 0.75 and 0.5. Row 1 uses block 1, whose weights became 2: 1 + 2/0.75 = 3.666667, and skips block 2. Row 2 skips block 1; block 2 adds (1, 4)/0.5."
+        },
+        {
+          "input": "1\n2 2 2\ntest 0.50 0.50\n1 0\n0 2\n1 0\n0 1\n0 0\n0.1 0.9\n0.2 0.7\n0.7 0.2\n1 1\n0 1\n1 0\n0.6 0.4\n0.2 0.9\n0.9 0.3\n",
+          "expected": "5.00000000 2.00000000\n1.00000000 8.00000000\n",
+          "explanation": "The same numbers in test mode: no coin counts and nothing is divided. Row 1 goes (1, 0), (2, 0), (5, 2); row 2 goes (0, 2), (0, 4), (1, 8)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\ntrain 0.50 0.80\n2\n1.5\n0.25\n0.1\n0.3\n",
+          "note": "one row, one number, one block that is used"
+        },
+        {
+          "input": "2\n1 1 1\ntrain 0.50 0.80\n2\n1.5\n0.25\n0.7\n0.3\n1 1 1\ntest 0.50 0.80\n2\n1.5\n0.25\n0.7\n0.3\n",
+          "note": "one block, skipped in training and used in the test"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 2\ntrain 1.00 1.00\n1 2\n3 -1\n0.5 -0.5\n0.25 1\n0.1 0.2\n0.99 0\n0.5 0.99\n0.9 0\n-1 0.5\n0.5 0.5\n0 0.3\n0.98 0.97\n0.1 0.2\n0.3 0.4\n2 1 1\ntrain 1.00 1.00\n1\n-2\n-1\n0.5\n0 0.9\n0.9\n",
+          "note": "both chances 1: training is the same as the test"
+        },
+        {
+          "input": "1\n3 2 2\ntrain 0.20 0.30\n1 2\n2 1\n1 1\n0.5 0.25\n0.25 0.5\n0 0\n0.1 0.59 0.61\n0.1 0.31\n0.29 0.2\n1 0\n0 1\n0.5 0.5\n0.19 0.21 0.1\n0.29 0.1\n0.31 0.05\n",
+          "note": "the smallest chances"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 1\ntrain 1.00 0.50\n1 1 1\n1 2 3\n1 2 3\n1 2 3\n0 0 0\n0.2\n0.5 0.49 0.5\n0.49 0.5 0.5\n0.51 0.5 0.49\n",
+          "note": "a wire draw equal to the chance drops the weight"
+        },
+        {
+          "input": "1\n2 2 1\ntrain 0.60 0.50\n3 4\n-1 0\n5 5\n5 5\n0.6 -0.6\n0.2 0.8\n0.9 0.9\n0.9 0.9\n",
+          "note": "every wire is cut, only the bias is left"
+        },
+        {
+          "input": "1\n2 3 2\ntrain 0.40 0.90\n1 -2 3\n0.5 0 -4\n1 1 1\n1 1 1\n1 1 1\n1 1 1\n0.8 0.9\n0 0 0\n0 0 0\n0 0 0\n2 2 2\n2 2 2\n2 2 2\n2 2 2\n0.5 0.6\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "all blocks skipped: the rows come out as they went in"
+        },
+        {
+          "input": "1\n2 2 1\ntest 0.50 0.50\n1 2\n-1 1\n0 1\n-2 3\n0.5 -0.5\n0 0\n0 0\n0 0\n",
+          "note": "relu closes some outputs, and the direction of the product matters"
+        },
+        {
+          "input": "1\n1 1 4\ntrain 0.20 1.00\n1\n1\n0\n0.65\n0\n1\n0\n0.65\n0\n1\n0\n0.65\n0\n1\n0\n0.65\n0\n",
+          "note": "four blocks with the same draw 0.65 for each: only the early ones are used"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          3,
+          5,
+          "deep"
+        ],
+        [
+          13,
+          40,
+          4,
+          4,
+          3,
+          "wires"
+        ],
+        [
+          14,
+          40,
+          5,
+          3,
+          6,
+          "blocks"
+        ],
+        [
+          15,
+          40,
+          4,
+          5,
+          3,
+          "test"
+        ],
+        [
+          16,
+          30,
+          6,
+          5,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          40,
+          12,
+          "full"
+        ],
+        [
+          22,
+          6,
+          100,
+          25,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          12,
+          5,
+          8,
+          "blocks"
+        ],
+        [
+          32,
+          50,
+          10,
+          7,
+          6,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the `test` mode first: a loop over the blocks, with the whole batch in one matrix product. Which two things change in `train` mode?",
+    "The wire coins change the matrix before the product. The block coins change what each row adds after it, and the row itself always goes on.",
+    "Turn the draws of block `l` into a column of 0 and `1 / p`, of shape `(n, 1)`, and multiply the added part by it. With `l` starting at 1, the last block has exactly the chance `last_keep`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L · n · d^2)",
+      "space": "O(n · d)",
+      "summary": "Take one row at a time through the blocks and work out every output number as a sum over the wires that are still there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L · n · d^2)",
+      "space": "O(n · d + d^2)",
+      "summary": "Loop over the blocks only; thin out the matrix once per block, push the whole batch through it, and scale each row's added part by 0 or one over the block's chance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A row of points joined by a straight road, with four blocks hanging below it. In every pass coins switch some blocks off and cut some wires of the first block, while the road stays open. The readouts compare the average output of the passes with the test mode.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"last","kind":"choice","label":{"en":"Last block's chance","hi-Latn":"Aakhri block ka chance"},"values":["0.4","0.9"],"start":0},{"id":"wire","kind":"choice","label":{"en":"A wire's keep chance","hi-Latn":"Taar bachne ka chance"},"values":["0.6","0.9"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Pass 1: 4 of 4 blocks are used and 5 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 1: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 5 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","0.48","cut"],["0.12","cut","0.14"],["cut","0.09","cut"]],"tones":[["bad","second","bad"],["second","bad","second"],["bad","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"11.43","tone":"main"},{"label":"Average so far","value":"11.43","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 2: 2 of 4 blocks are used and 4 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 2: 4 mein se 2 blocks chale aur block 1 ke 9 mein se 4 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","cut","0.12"],["0.12","0.20","0.14"],["0.35","cut","cut"]],"tones":[["bad","bad","second"],["second","second","second"],["second","bad","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"2.04","tone":"main"},{"label":"Average so far","value":"6.73","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 3: 3 of 4 blocks are used and 3 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 3: 4 mein se 3 blocks chale aur block 1 ke 9 mein se 3 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.15","cut","0.12"],["0.12","0.20","cut"],["0.35","cut","0.45"]],"tones":[["second","bad","second"],["second","second","bad"],["second","bad","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"5.91","tone":"main"},{"label":"Average so far","value":"6.46","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 4: 1 of 4 blocks are used and 3 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 4: 4 mein se 1 blocks chale aur block 1 ke 9 mein se 3 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"off","tone":"mute"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.15","0.48","cut"],["0.12","cut","0.14"],["0.35","cut","0.45"]],"tones":[["second","second","bad"],["second","bad","second"],["second","bad","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"1.58","tone":"main"},{"label":"Average so far","value":"5.24","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 5: 1 of 4 blocks are used and 4 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 5: 4 mein se 1 blocks chale aur block 1 ke 9 mein se 4 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"off","tone":"mute"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","cut","cut"],["0.12","0.20","0.14"],["0.35","0.09","cut"]],"tones":[["bad","bad","bad"],["second","second","second"],["second","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"1.45","tone":"main"},{"label":"Average so far","value":"4.48","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 6: 2 of 4 blocks are used and 7 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 6: 4 mein se 2 blocks chale aur block 1 ke 9 mein se 7 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"off","tone":"mute"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","cut","cut"],["0.12","cut","0.14"],["cut","cut","cut"]],"tones":[["bad","bad","bad"],["second","bad","second"],["bad","bad","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"2.76","tone":"main"},{"label":"Average so far","value":"4.19","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 7: 2 of 4 blocks are used and 3 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 7: 4 mein se 2 blocks chale aur block 1 ke 9 mein se 3 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.15","cut","0.12"],["0.12","0.20","cut"],["0.35","0.09","cut"]],"tones":[["second","bad","second"],["second","second","bad"],["second","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"2.09","tone":"main"},{"label":"Average so far","value":"3.89","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 8: 1 of 4 blocks are used and 4 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 8: 4 mein se 1 blocks chale aur block 1 ke 9 mein se 4 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"off","tone":"mute"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","cut","0.12"],["0.12","0.20","0.14"],["cut","0.09","cut"]],"tones":[["bad","bad","second"],["second","second","second"],["bad","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"1.17","tone":"main"},{"label":"Average so far","value":"3.55","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pass 1: 4 of 4 blocks are used and 2 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 1: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 2 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","0.32","cut"],["0.08","0.13","0.09"],["0.23","0.06","0.30"]],"tones":[["bad","second","bad"],["second","second","second"],["second","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"8.07","tone":"main"},{"label":"Average so far","value":"8.07","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 2: 2 of 4 blocks are used and 1 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 2: 4 mein se 2 blocks chale aur block 1 ke 9 mein se 1 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["0.23","cut","0.30"]],"tones":[["second","second","second"],["second","second","second"],["second","bad","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"2.52","tone":"main"},{"label":"Average so far","value":"5.29","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 3: 3 of 4 blocks are used and 0 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 3: 4 mein se 3 blocks chale aur block 1 ke 9 mein se 0 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["0.23","0.06","0.30"]],"tones":[["second","second","second"],["second","second","second"],["second","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"4.29","tone":"main"},{"label":"Average so far","value":"4.96","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 4: 1 of 4 blocks are used and 0 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 4: 4 mein se 1 blocks chale aur block 1 ke 9 mein se 0 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"off","tone":"mute"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["0.23","0.06","0.30"]],"tones":[["second","second","second"],["second","second","second"],["second","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"1.39","tone":"main"},{"label":"Average so far","value":"4.07","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 5: 1 of 4 blocks are used and 0 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 5: 4 mein se 1 blocks chale aur block 1 ke 9 mein se 0 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"off","tone":"mute"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["0.23","0.06","0.30"]],"tones":[["second","second","second"],["second","second","second"],["second","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"1.81","tone":"main"},{"label":"Average so far","value":"3.61","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 6: 2 of 4 blocks are used and 2 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 6: 4 mein se 2 blocks chale aur block 1 ke 9 mein se 2 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"off","tone":"mute"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","cut","0.09"],["cut","0.06","0.30"]],"tones":[["second","second","second"],["second","bad","second"],["bad","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"2.74","tone":"main"},{"label":"Average so far","value":"3.47","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 7: 2 of 4 blocks are used and 2 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 7: 4 mein se 2 blocks chale aur block 1 ke 9 mein se 2 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","cut","0.08"],["0.08","0.13","0.09"],["0.23","0.06","cut"]],"tones":[["second","bad","second"],["second","second","second"],["second","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"2.43","tone":"main"},{"label":"Average so far","value":"3.32","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 8: 1 of 4 blocks are used and 1 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 8: 4 mein se 1 blocks chale aur block 1 ke 9 mein se 1 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"off","tone":"mute"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"off","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["cut","0.06","0.30"]],"tones":[["second","second","second"],["second","second","second"],["bad","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"1.81","tone":"main"},{"label":"Average so far","value":"3.13","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pass 1: 4 of 4 blocks are used and 5 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 1: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 5 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","0.48","cut"],["0.12","cut","0.14"],["cut","0.09","cut"]],"tones":[["bad","second","bad"],["second","bad","second"],["bad","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"4.77","tone":"main"},{"label":"Average so far","value":"4.77","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 2: 4 of 4 blocks are used and 4 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 2: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 4 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","cut","0.12"],["0.12","0.20","0.14"],["0.35","cut","cut"]],"tones":[["bad","bad","second"],["second","second","second"],["second","bad","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"4.62","tone":"main"},{"label":"Average so far","value":"4.69","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 3: 4 of 4 blocks are used and 3 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 3: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 3 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.15","cut","0.12"],["0.12","0.20","cut"],["0.35","cut","0.45"]],"tones":[["second","bad","second"],["second","second","bad"],["second","bad","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"6.65","tone":"main"},{"label":"Average so far","value":"5.35","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 4: 4 of 4 blocks are used and 3 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 4: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 3 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.15","0.48","cut"],["0.12","cut","0.14"],["0.35","cut","0.45"]],"tones":[["second","second","bad"],["second","bad","second"],["second","bad","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"5.41","tone":"main"},{"label":"Average so far","value":"5.36","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 5: 4 of 4 blocks are used and 4 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 5: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 4 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","cut","cut"],["0.12","0.20","0.14"],["0.35","0.09","cut"]],"tones":[["bad","bad","bad"],["second","second","second"],["second","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"3.71","tone":"main"},{"label":"Average so far","value":"5.03","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 6: 4 of 4 blocks are used and 7 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 6: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 7 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","cut","cut"],["0.12","cut","0.14"],["cut","cut","cut"]],"tones":[["bad","bad","bad"],["second","bad","second"],["bad","bad","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"3.55","tone":"main"},{"label":"Average so far","value":"4.78","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 7: 4 of 4 blocks are used and 3 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 7: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 3 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.15","cut","0.12"],["0.12","0.20","cut"],["0.35","0.09","cut"]],"tones":[["second","bad","second"],["second","second","bad"],["second","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"2.95","tone":"main"},{"label":"Average so far","value":"4.52","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 8: 3 of 4 blocks are used and 4 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 8: 4 mein se 3 blocks chale aur block 1 ke 9 mein se 4 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","cut","0.12"],["0.12","0.20","0.14"],["cut","0.09","cut"]],"tones":[["bad","bad","second"],["second","second","second"],["bad","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"2.66","tone":"main"},{"label":"Average so far","value":"4.29","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pass 1: 4 of 4 blocks are used and 2 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 1: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 2 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["cut","0.32","cut"],["0.08","0.13","0.09"],["0.23","0.06","0.30"]],"tones":[["bad","second","bad"],["second","second","second"],["second","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"3.87","tone":"main"},{"label":"Average so far","value":"3.87","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 2: 4 of 4 blocks are used and 1 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 2: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 1 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["0.23","cut","0.30"]],"tones":[["second","second","second"],["second","second","second"],["second","bad","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"5.19","tone":"main"},{"label":"Average so far","value":"4.53","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 3: 4 of 4 blocks are used and 0 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 3: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 0 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["0.23","0.06","0.30"]],"tones":[["second","second","second"],["second","second","second"],["second","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"5.43","tone":"main"},{"label":"Average so far","value":"4.83","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 4: 4 of 4 blocks are used and 0 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 4: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 0 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["0.23","0.06","0.30"]],"tones":[["second","second","second"],["second","second","second"],["second","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"5.09","tone":"main"},{"label":"Average so far","value":"4.90","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 5: 4 of 4 blocks are used and 0 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 5: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 0 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["0.23","0.06","0.30"]],"tones":[["second","second","second"],["second","second","second"],["second","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"4.99","tone":"main"},{"label":"Average so far","value":"4.91","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 6: 4 of 4 blocks are used and 2 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 6: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 2 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","cut","0.09"],["cut","0.06","0.30"]],"tones":[["second","second","second"],["second","bad","second"],["bad","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"3.93","tone":"main"},{"label":"Average so far","value":"4.75","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 7: 4 of 4 blocks are used and 2 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 7: 4 mein se 4 blocks chale aur block 1 ke 9 mein se 2 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"B3","tone":"good"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s2","to":"f2","tone":"good"},{"from":"f2","to":"s3","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","cut","0.08"],["0.08","0.13","0.09"],["0.23","0.06","cut"]],"tones":[["second","bad","second"],["second","second","second"],["second","second","bad"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"4.95","tone":"main"},{"label":"Average so far","value":"4.78","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]},{"caption":{"en":"Pass 8: 3 of 4 blocks are used and 1 of 9 wires in block 1 are cut. The row still reaches the end.","hi-Latn":"Pass 8: 4 mein se 3 blocks chale aur block 1 ke 9 mein se 1 taar kate. Row phir bhi ant tak pahunchti hai."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.06,"y":0.75,"text":"in","tone":"main"},{"id":"s1","x":0.28,"y":0.75,"text":"+","tone":"main"},{"id":"s2","x":0.5,"y":0.75,"text":"+","tone":"main"},{"id":"s3","x":0.72,"y":0.75,"text":"+","tone":"main"},{"id":"s4","x":0.94,"y":0.75,"text":"+","tone":"main"},{"id":"f0","x":0.17,"y":0.25,"text":"B1","tone":"good"},{"id":"f1","x":0.39,"y":0.25,"text":"B2","tone":"good"},{"id":"f2","x":0.61,"y":0.25,"text":"off","tone":"mute"},{"id":"f3","x":0.83,"y":0.25,"text":"B4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"main"},{"from":"s3","to":"s4","tone":"main"},{"from":"s0","to":"f0","tone":"good"},{"from":"f0","to":"s1","tone":"good"},{"from":"s1","to":"f1","tone":"good"},{"from":"f1","to":"s2","tone":"good"},{"from":"s3","to":"f3","tone":"good"},{"from":"f3","to":"s4","tone":"good"}],"title":{"en":"Blocks on the way","hi-Latn":"Raaste ke blocks"}},{"type":"cells","rows":[["0.10","0.32","0.08"],["0.08","0.13","0.09"],["cut","0.06","0.30"]],"tones":[["second","second","second"],["second","second","second"],["bad","second","second"]],"title":{"en":"Wires of block 1","hi-Latn":"Block 1 ke taar"}}],"readouts":[{"label":"Output now","value":"3.25","tone":"main"},{"label":"Average so far","value":"4.59","tone":"second"},{"label":"Test mode","value":"4.44","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do DropConnect and stochastic depth switch off, and how is the scale kept?",
+    "back": "DropConnect cuts single weights, stochastic depth skips whole residual blocks while the row passes on. What is kept is divided by its keep chance in training, so test mode needs no change."
+  },
+  "related": [
+    "ml-dropout-that-keeps-scale",
+    "ml-patch-swap-fair-label"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Taaron ke liye sikke, blocks ke liye sikke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `d` aur `L` ki hai, aur ek line mode (`train` ya `test`), `last_keep` aur `wire_keep` ki. Phir `x` ki `n` rows. Phir har block ke liye: weights ki `d` lines, bias ki ek line, uske `n` block draws ki ek line, aur wire draws ki `d` lines. Draws `test` mode mein bhi diye hote hain.",
+      "output_format": "Har case ke liye `n` lines, return ki hui rows, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`\n- `1 ≤ d ≤ 40`\n- `1 ≤ L ≤ 12`\n- `0.2 ≤ last_keep ≤ 1, 0.3 ≤ wire_keep ≤ 1`\n- `-5 ≤ x, weight, bias ≤ 5`\n- `0 ≤ draw < 1`\n- Koi block draw apne block ke chance ke `0.000001` se zyada paas nahi hai.\n- Poore input mein zyada se zyada `80000` numbers hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek block hamesha hota hai.",
+        "ties": "Wire draw `wire_keep` ke barabar ho to weight gir jaata hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle `test` mode likho: blocks par ek loop, aur poora batch ek matrix product mein. `train` mode mein kaunsi do cheezein badalti hain?",
+        "Taar ke sikke product se pehle matrix ko badalte hain. Block ke sikke uske baad har row ke judne wale hisse ko badalte hain, aur row khud hamesha aage jaati hai.",
+        "Block `l` ke draws ko 0 aur `1 / p` ke column mein badlo, shape `(n, 1)`, aur judne wale hisse ko usse multiply karo. `l` 1 se shuru ho to aakhri block ka chance theek `last_keep` hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek row ko blocks se guzaaro aur har output number ko bache hue taaron par sum karke nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loop sirf blocks par chalao; har block ka matrix ek baar patla karo, poora batch usse guzaaro, aur har row ke judne wale hisse ko 0 ya block ke chance ke ulte se multiply karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chances 0.75 aur 0.5 hain. Row 1 block 1 leti hai, jiske weights 2 ho gaye: 1 + 2/0.75 = 3.666667, aur block 2 chhod deti hai. Row 2 block 1 chhodti hai; block 2 (1, 4)/0.5 jodta hai."
+            },
+            {
+              "explanation": "Wahi numbers test mode mein: koi sikka nahi, kuch divide nahi hota. Row 1 (1, 0), (2, 0), (5, 2) se guzarti hai; row 2 (0, 2), (0, 4), (1, 8) se."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek seedhi sadak se jude points, aur uske neeche chaar blocks. Har pass mein sikke kuch blocks band karte hain aur pehle block ke kuch taar kaatte hain, par sadak khuli rehti hai. Readouts passes ke average output ko test mode se milate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "DropConnect aur stochastic depth kya band karte hain, aur scale kaise bana rehta hai?",
+        "back": "DropConnect ek ek weight kaatta hai, stochastic depth poora residual block chhod deta hai jabki row aage jaati hai. Jo bachta hai wo training mein apne keep chance se divide hota hai, isliye test mode mein kuch nahi badalta."
+      }
+    }
+  }
+}

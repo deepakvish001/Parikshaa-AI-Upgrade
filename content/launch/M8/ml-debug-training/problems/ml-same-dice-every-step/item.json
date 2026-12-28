@@ -1,0 +1,459 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-dice-every-step",
+  "version": 1,
+  "title": "Complaints that nobody ever read",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "dropout",
+      "randomness"
+    ],
+    "patterns": [
+      "random-generator-state",
+      "dropout-training"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic slip in how a training loop uses its random generator.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: training code",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `d`, `size`, `steps`, `seed`, a line with `lr`, `rate` and the starting `b`, and a line with the `d` starting weights. Then come `n` lines, each with the `d` features of a complaint and then its label.",
+  "output_format": "For every case one line with the `d` final weights and the final `b`, with 8 decimals, and one line with the `n` whole numbers of `picked`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, the sum of n over all cases ≤ 4000`\n- `1 ≤ d ≤ 10, 1 ≤ size ≤ 200, 1 ≤ steps ≤ 500`\n- `the sum of steps · (size + d) over all cases ≤ 200000`\n- `|x| ≤ 3, |starting w|, |starting b| ≤ 5, a label is 0 or 1`\n- `0 ≤ rate ≤ 0.8, 0.0001 ≤ lr ≤ 4`\n- `lr · (1 + the sum of squares of a row) ≤ 4 · (1 − rate)² for every row`\n- `0 ≤ seed < 2^31`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 0,
+      "max": 2147483647
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one complaint and one step.",
+    "floating": "Weights are compared with a tolerance of 0.000001; the counts are whole numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: a new generator with the same seed in every step gives the same rows and the same dropped features each time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-another-seed-each-step.py"
+      },
+      "expect": "WA",
+      "why": "Gives every step a seed of its own, so the draws differ but are not the one stream that was asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-dice-with-one-seed.py"
+      },
+      "expect": "WA",
+      "why": "Uses one generator for the rows and another one with the same seed for the features, so the same numbers are used twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-features-chosen-once.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the rows but draws the kept features a single time, so the same weights never learn."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2 1\n1.0000 0.00 0.00\n0.00\n1.00 1\n-1.00 0\n",
+          "expected": "1.00000000 0.00000000\n1 1\n",
+          "explanation": "The stream starts 0.514, 0.176, 0.309. Step 1 picks complaint 1 and moves w to 0.5 and b to -0.5; step 2 picks complaint 0 and moves them to 1 and 0. The found program picks complaint 1 twice."
+        },
+        {
+          "input": "1\n3 2 2 3 7\n0.2500 0.50 0.00\n1.00 -1.00\n1.00 0.00 1\n0.00 1.00 0\n1.00 1.00 1\n",
+          "expected": "1.15432389 -0.90405063 0.24197408\n4 1 1\n",
+          "explanation": "The three steps pick complaints 1 and 0, then 2 and 0, then 0 and 0. Feature 0 is off in steps 1 and 3 and on in step 2. The found program picks 1 and 0 three times and leaves the first weight at exactly 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 5\n0.5000 0.50 0.00\n1.00\n1.00 1\n",
+          "note": "one complaint, two steps: only dropout is random"
+        },
+        {
+          "input": "1\n2 1 1 1 9\n1.0000 0.00 0.50\n-1.00\n1.00 0\n-1.00 1\n",
+          "note": "one step of one pick"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 4 6 2147483647\n0.0080 0.80 5.00\n5.00 -5.00\n3.00 3.00 0\n-3.00 3.00 1\n3.00 -3.00 0\n",
+          "note": "the largest seed and the highest dropout rate"
+        },
+        {
+          "input": "1\n2 1 2 5 0\n4.0000 0.00 -5.00\n5.00\n0.00 1\n0.00 0\n",
+          "note": "seed 0 and the largest learning rate"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 9 4 77\n0.3000 0.25 0.00\n0.00 0.00\n1.00 2.00 1\n-1.00 0.50 0\n",
+          "note": "more picks in a batch than complaints"
+        },
+        {
+          "input": "1\n5 2 2 8 123\n0.4000 0.00 0.10\n0.50 -0.50\n1.00 2.00 1\n2.00 0.00 1\n-1.00 1.00 0\n0.00 -2.00 0\n1.50 1.50 1\n",
+          "note": "no dropout: only the picks can repeat"
+        },
+        {
+          "input": "1\n4 3 2 10 31\n0.1000 0.50 0.00\n1.00 1.00 1.00\n1.00 0.00 2.00 1\n0.00 1.00 1.00 1\n2.00 2.00 0.00 1\n1.00 1.00 1.00 1\n",
+          "note": "all labels are the same"
+        },
+        {
+          "input": "1\n3 2 3 12 4096\n0.5000 0.25 0.00\n0.30 0.70\n1.00 0.00 1\n-1.00 0.00 0\n0.50 0.00 0\n",
+          "note": "a feature that is always 0 keeps its weight"
+        },
+        {
+          "input": "1\n1 3 1 40 99\n0.2000 0.50 1.00\n0.00 0.00 0.00\n1.00 -1.00 1.00 0\n",
+          "note": "many steps on a single complaint"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          8,
+          "single"
+        ],
+        [
+          13,
+          40,
+          8,
+          8,
+          "none"
+        ],
+        [
+          14,
+          40,
+          8,
+          10,
+          "calm"
+        ],
+        [
+          15,
+          30,
+          12,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          30,
+          40,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          500,
+          "full"
+        ],
+        [
+          22,
+          50,
+          80,
+          80,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          60,
+          "single"
+        ],
+        [
+          32,
+          60,
+          60,
+          60,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print the picked complaints and the features that are off in the first three steps. What do you notice?",
+    "A `Dice` remembers how far it has gone in its stream. When does the program make a `Dice`, and what does a new one with the same seed give first?",
+    "Make the `Dice` once, before the loop, and let both kinds of draws of every step use that same one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · size · d)",
+      "space": "O(steps · (size + d))",
+      "summary": "Write out the whole stream of random numbers first, then walk along it with one pointer while doing every step with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · size · d)",
+      "space": "O(n · d)",
+      "summary": "Make the generator once before the loop, so its state goes on from step to step; the rest of the step is matrix work."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars count how often each of ten complaints was picked. Beside them a small network shows five features going into the score; wires that are off in this step are grey, and each feature says how many steps it was on. A choice switches between the program as found and as meant.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"which","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 1 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 1 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[2,0,0,1,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 1","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 1","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 1","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 1","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 2 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 2 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[4,0,0,2,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 2","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 2","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 2","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 2","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 3 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 3 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[6,0,0,3,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 3","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 3","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 3","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 3","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 4 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 4 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[8,0,0,4,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 4","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 4","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 4","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 4","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 5 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 5 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10,0,0,5,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 5","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 5","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 5","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 5","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 6 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 6 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[12,0,0,6,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 6","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 6","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 6","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 6","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 8 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 8 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[16,0,0,8,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 8","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 8","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 8","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 8","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 11 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 11 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[22,0,0,11,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 11","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 11","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 11","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 11","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 15 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 15 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[30,0,0,15,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 15","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 15","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 15","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 15","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 20 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 20 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[40,0,0,20,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 20","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 20","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 20","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 20","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 30 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 30 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[60,0,0,30,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 30","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 30","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 30","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 30","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1 picks 0, 3, 0. So far 8 of 10 complaints were never picked and 1 of 5 features were never on.","hi-Latn":"Step 1 mein 0, 3, 0 chuni gayi. Ab tak 10 mein se 8 shikayatein kabhi nahi chuni gayi aur 5 mein se 1 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[2,0,0,1,0,0,0,0,0,0],"range":[0,32],"tones":["main","bad","bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 1","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 0","tone":"bad"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 1","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 1","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 1","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"8","tone":"bad"},{"label":"Never on","value":"1","tone":"bad"}]},{"caption":{"en":"Step 2 picks 0, 1, 8. So far 6 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 2 mein 0, 1, 8 chuni gayi. Ab tak 10 mein se 6 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3,1,0,1,0,0,0,0,1,0],"range":[0,32],"tones":["main","main","bad","second","bad","bad","bad","bad","main","bad"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 2","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 1","tone":"main"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 2","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 2","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 1","tone":"mute"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"main"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"mute"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"6","tone":"bad"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 3 picks 3, 9, 4. So far 4 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 3 mein 3, 9, 4 chuni gayi. Ab tak 10 mein se 4 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3,1,0,2,1,0,0,0,1,1],"range":[0,32],"tones":["second","second","bad","main","main","bad","bad","bad","second","main"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 3","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 1","tone":"mute"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 3","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 3","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 2","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"4","tone":"bad"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 4 picks 5, 8, 8. So far 3 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 4 mein 5, 8, 8 chuni gayi. Ab tak 10 mein se 3 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3,1,0,2,1,1,0,0,3,1],"range":[0,32],"tones":["second","second","bad","second","second","main","bad","bad","main","second"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 4","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 1","tone":"mute"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 3","tone":"mute"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 4","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 3","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"mute"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"3","tone":"bad"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 5 picks 4, 6, 9. So far 2 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 5 mein 4, 6, 9 chuni gayi. Ab tak 10 mein se 2 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3,1,0,2,2,1,1,0,3,2],"range":[0,32],"tones":["second","second","bad","second","main","second","main","bad","second","main"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 4","tone":"mute"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 2","tone":"main"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 4","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 5","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 4","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"mute"},{"from":"f1","to":"s","tone":"main"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"2","tone":"bad"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 6 picks 2, 2, 5. So far 1 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 6 mein 2, 2, 5 chuni gayi. Ab tak 10 mein se 1 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3,1,2,2,2,2,1,0,3,2],"range":[0,32],"tones":["second","second","main","second","second","main","second","bad","second","second"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 5","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 2","tone":"mute"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 5","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 6","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 5","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"mute"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"1","tone":"bad"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 8 picks 2, 6, 0. So far 1 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 8 mein 2, 6, 0 chuni gayi. Ab tak 10 mein se 1 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[4,3,3,2,2,2,2,0,4,2],"range":[0,32],"tones":["main","second","main","second","second","second","main","bad","second","second"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 7","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 3","tone":"main"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 6","tone":"mute"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 7","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 6","tone":"mute"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"main"},{"from":"f2","to":"s","tone":"mute"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"mute"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"1","tone":"bad"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 11 picks 3, 9, 0. So far 1 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 11 mein 3, 9, 0 chuni gayi. Ab tak 10 mein se 1 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[5,4,3,4,2,3,3,0,6,3],"range":[0,32],"tones":["main","second","second","main","second","second","second","bad","second","main"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 8","tone":"mute"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 5","tone":"main"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 7","tone":"mute"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 9","tone":"mute"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 8","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"mute"},{"from":"f1","to":"s","tone":"main"},{"from":"f2","to":"s","tone":"mute"},{"from":"f3","to":"s","tone":"mute"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"1","tone":"bad"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 15 picks 6, 3, 3. So far 1 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 15 mein 6, 3, 3 chuni gayi. Ab tak 10 mein se 1 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[6,5,5,7,2,4,4,0,7,5],"range":[0,32],"tones":["second","second","second","main","second","second","main","bad","second","second"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 9","tone":"mute"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 9","tone":"main"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 11","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 10","tone":"mute"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 10","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"mute"},{"from":"f1","to":"s","tone":"main"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"mute"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"1","tone":"bad"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 20 picks 6, 0, 2. So far 0 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 20 mein 6, 0, 2 chuni gayi. Ab tak 10 mein se 0 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7,7,8,7,4,4,6,1,10,6],"range":[0,32],"tones":["main","second","main","second","second","second","main","second","second","second"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 13","tone":"main"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 13","tone":"main"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 15","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 15","tone":"main"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 14","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"main"},{"from":"f1","to":"s","tone":"main"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"main"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"0","tone":"good"},{"label":"Never on","value":"0","tone":"good"}]},{"caption":{"en":"Step 30 picks 3, 9, 0. So far 0 of 10 complaints were never picked and 0 of 5 features were never on.","hi-Latn":"Step 30 mein 3, 9, 0 chuni gayi. Ab tak 10 mein se 0 shikayatein kabhi nahi chuni gayi aur 5 mein se 0 features kabhi chalu nahi hue."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10,9,10,10,5,7,14,2,15,8],"range":[0,32],"tones":["main","second","second","main","second","second","second","second","second","main"],"title":{"en":"Times each complaint was picked","hi-Latn":"Har shikayat kitni baar chuni gayi"}},{"type":"net","nodes":[{"id":"f0","x":0.15,"y":0.1,"text":"x0: 16","tone":"mute"},{"id":"f1","x":0.15,"y":0.3,"text":"x1: 17","tone":"main"},{"id":"f2","x":0.15,"y":0.5,"text":"x2: 21","tone":"main"},{"id":"f3","x":0.15,"y":0.7,"text":"x3: 19","tone":"mute"},{"id":"f4","x":0.15,"y":0.9,"text":"x4: 20","tone":"main"},{"id":"s","x":0.85,"y":0.5,"text":"score","tone":"second"}],"edges":[{"from":"f0","to":"s","tone":"mute"},{"from":"f1","to":"s","tone":"main"},{"from":"f2","to":"s","tone":"main"},{"from":"f3","to":"s","tone":"mute"},{"from":"f4","to":"s","tone":"main"}],"title":{"en":"Steps each feature was on","hi-Latn":"Har feature kitne steps chalu raha"}}],"readouts":[{"label":"Never picked","value":"0","tone":"good"},{"label":"Never on","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Where in a training program is the random generator made, and how many times?",
+    "back": "Once, before the loop, and it is handed on. A seed fixes the whole stream; making the generator again starts that stream again, so every step gets the same draws."
+  },
+  "related": [
+    "ml-rate-one-step-early",
+    "ml-learns-nothing-but-averages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shikayatein jo kisi ne padhi hi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n`, `d`, `size`, `steps`, `seed`, ek line mein `lr`, `rate` aur shuruaati `b`, aur ek line mein `d` shuruaati weights hain. Phir `n` lines, har ek mein shikayat ke `d` features aur phir uska label.",
+      "output_format": "Har case ke liye ek line mein `d` aakhri weights aur aakhri `b`, 8 decimals ke saath, aur ek line mein `picked` ke `n` poore numbers. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, the sum of n over all cases ≤ 4000`\n- `1 ≤ d ≤ 10, 1 ≤ size ≤ 200, 1 ≤ steps ≤ 500`\n- `the sum of steps · (size + d) over all cases ≤ 200000`\n- `|x| ≤ 3, |starting w|, |starting b| ≤ 5, a label is 0 or 1`\n- `0 ≤ rate ≤ 0.8, 0.0001 ≤ lr ≤ 4`\n- `lr · (1 + the sum of squares of a row) ≤ 4 · (1 − rate)² for every row`\n- `0 ≤ seed < 2^31`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek shikayat aur ek step hamesha hota hai.",
+        "floating": "Weights 0.000001 ki chhoot ke saath dekhe jaate hain; ginti poore numbers hain."
+      },
+      "hints": [
+        "Pehle teen steps mein chuni hui shikayatein aur band features print karo. Kya dikhta hai?",
+        "`Dice` yaad rakhta hai ki wo apni stream mein kahan tak aaya. Program `Dice` kab banata hai, aur usi seed wala naya sabse pehle kya deta hai?",
+        "`Dice` ko ek hi baar banao, loop se pehle, aur har step ke dono tarah ke draws usi ek se lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle random numbers ki poori stream likh lo, phir har step seedhe loops se karte hue ek pointer se uspar chalte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Generator ko loop se pehle ek baar banao, taaki uski state step se step aage chalti rahe; step ka baaki kaam matrix ka hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stream 0.514, 0.176, 0.309 se shuru hoti hai. Step 1 shikayat 1 chunta hai aur w ko 0.5 aur b ko -0.5 karta hai; step 2 shikayat 0 chunta hai aur unhe 1 aur 0 karta hai. Mila hua program shikayat 1 ko do baar chunta hai."
+            },
+            {
+              "explanation": "Teen steps shikayatein 1 aur 0, phir 2 aur 0, phir 0 aur 0 chunte hain. Feature 0 step 1 aur 3 mein band hai aur step 2 mein chalu. Mila hua program teeno baar 1 aur 0 chunta hai aur pehla weight bilkul 1 par hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bars ginte hain ki das shikayaton mein se har ek kitni baar chuni gayi. Paas mein chhota network paanch features ko score mein jaate dikhata hai; is step mein band taar grey hain, aur har feature batata hai ki wo kitne steps chalu raha. Ek choice mile hue aur sahi program ke beech badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Training program mein random generator kahan banta hai, aur kitni baar?",
+        "back": "Ek baar, loop se pehle, aur wahi aage diya jaata hai. Seed poori stream tay karta hai; generator dobara banane se stream dobara shuru hoti hai, isliye har step ko wahi draws milte hain."
+      }
+    }
+  }
+}

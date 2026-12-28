@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-heads-that-mix-words",
+  "version": 1,
+  "title": "Touch one word and the others move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "attention",
+      "shapes"
+    ],
+    "patterns": [
+      "multi-head-split",
+      "axis-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is splitting word vectors into attention heads by reshaping alone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m`, `n`, `d` and `heads`. Then come `m · n` lines with `d` numbers each: the words of recipe 0 in order, then those of recipe 1, and so on.",
+  "output_format": "For every case the tables, recipe by recipe and inside a recipe head by head. A table is `n` lines with `n` numbers, each with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 50`\n- `1 ≤ heads ≤ d ≤ 64, heads divides d`\n- `the sum of m · n · d over all cases ≤ 60000`\n- `the sum of m · heads · n · n over all cases ≤ 40000`\n- `-50 ≤ every number of a word ≤ 50, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "heads",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one recipe with one word.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: one reshape cuts the row of numbers anew, so a head holds whole words instead of a piece of each."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-second-number.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the last axis the other way round, so a head gets numbers that lie far apart instead of neighbours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-good-for-one-recipe.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the batch while swapping, so it is right for one recipe and mixes recipes when there are more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turned-after-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Swaps the last two axes after a wrong cut; the shape is right again and the numbers are still from the wrong words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 2\n1 2\n3 4\n",
+          "expected": "1.00000000 3.00000000\n3.00000000 9.00000000\n4.00000000 8.00000000\n8.00000000 16.00000000\n",
+          "explanation": "Each head owns one number of each word. Head 0 has 1 and 3, so its table is 1, 3, 3, 9; head 1 has 2 and 4. The program as found gives head 0 the table 1, 2, 2, 4."
+        },
+        {
+          "input": "2\n1 2 8 2\n1 1 1 1 2 0 0 0\n0 4 0 0 1 3 1 1\n1 1 2 2\n3 4\n",
+          "expected": "2.00000000 2.00000000\n2.00000000 8.00000000\n2.00000000 1.00000000\n1.00000000 6.00000000\n9.00000000\n16.00000000\n",
+          "explanation": "Case 1 has pieces of 4 numbers, so every sum is divided by 2. Head 0: 4/2, 4/2, 16/2; head 1: 4/2, 2/2, 12/2. Case 2 has a single word, and there the program as found is right."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n5\n",
+          "note": "one word, one number, one head: the broken program is right here"
+        },
+        {
+          "input": "1\n1 2 2 2\n0 1\n1 0\n",
+          "note": "two words, two heads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 3\n50 -50 50\n-50 50 50\n50 50 50\n-50 -50 -50\n",
+          "note": "largest values, as many heads as numbers"
+        },
+        {
+          "input": "2\n1 2 3 1\n0.01 0.02 -0.01\n0.03 -0.02 0.01\n1 3 2 2\n0.01 5\n0.02 6\n-0.01 7\n",
+          "note": "smallest steps, one head"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 1 4 2\n1 2 3 4\n5 6 7 8\n9 1 2 3\n1 3 4 2\n1 2 3 4\n5 6 7 8\n9 1 2 3\n",
+          "note": "one word per recipe is right as found, three words are not"
+        },
+        {
+          "input": "2\n1 4 4 2\n1 2 0 1\n2 1 1 3\n0 2 2 1\n1 1 3 0\n1 4 4 2\n1 2 0 1\n4 5 -1 2\n0 2 2 1\n1 1 3 0\n",
+          "note": "four words and two heads, then only word 1 changed"
+        },
+        {
+          "input": "1\n1 3 6 3\n1 2 3 4 5 6\n0 1 0 2 0 3\n2 2 1 1 3 3\n",
+          "note": "as many words as heads"
+        },
+        {
+          "input": "1\n2 2 4 2\n1 0 2 0\n0 1 0 2\n3 3 -1 1\n1 4 5 -2\n",
+          "note": "two recipes that must not meet"
+        },
+        {
+          "input": "1\n2 3 4 2\n1 2 3 4\n1 2 3 4\n1 2 3 4\n4 0 1 1\n4 0 1 1\n4 0 1 1\n",
+          "note": "all words of a recipe are the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          "count"
+        ],
+        [
+          13,
+          40,
+          5,
+          "one"
+        ],
+        [
+          14,
+          40,
+          5,
+          "many"
+        ],
+        [
+          15,
+          40,
+          4,
+          "square"
+        ],
+        [
+          16,
+          30,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          48,
+          "full"
+        ],
+        [
+          22,
+          4,
+          24,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          "many"
+        ],
+        [
+          32,
+          60,
+          12,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Feed in one recipe whose numbers are simply 0, 1, 2, 3 and so on, and print what each head holds before the products. Does every head hold a piece of every word?",
+    "`reshape` never moves a number: it reads all of them in the old order and cuts the row anew. In which order do the numbers of one word lie, and into which axis can they be cut safely?",
+    "Cut only the last axis, `(m, n, heads, r)`: that keeps each word whole. Then swap the word axis with the head axis to get `(m, heads, n, r)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n^2 d)",
+      "space": "O(m n d)",
+      "summary": "For every recipe, head and pair of words, add up the products of the numbers this head owns, straight from the formula."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m n^2 d)",
+      "space": "O(m n d + m heads n^2)",
+      "summary": "Cut only the last axis into heads and pieces, move the head axis in front of the words, and multiply all tables at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four words of a recipe as rows of numbers, and one head's table of how alike the words are. Play changes one word after the other and marks the table cells that move. The controls pick the program and the head.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mode","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0},{"id":"head","kind":"choice","label":{"en":"Head","hi-Latn":"Head"},"values":["0","1"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing is changed yet. This is the table of head 0.","hi-Latn":"Abhi kuch nahi badla. Ye head 0 ki table hai."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[0,2,2,1],[1,1,3,0]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["3.5","1.4","2.8","4.9"],["1.4","0.7","0.7","2.1"],["2.8","0.7","3.5","3.5"],["4.9","2.1","3.5","7.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"0","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'cut' is changed: 12 cells move, 5 of them between other words. 0 cells of 'cut' stay still.","hi-Latn":"Sirf 'cut' badla: 12 cells hile, unmein 5 doosre shabdon ke beech ke. 'cut' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[3,3,1,3],[2,1,1,3],[0,2,2,1],[1,1,3,0]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["12.7","8.5","6.4","8.5"],["8.5","7.1","3.5","7.1"],["6.4","3.5","3.5","3.5"],["8.5","7.1","3.5","7.1"]],"tones":[["main","main","main","main"],["main","bad","bad","bad"],["main","bad",null,null],["main","bad",null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"12","tone":"main"},{"label":"Moved by mistake","value":"5","tone":"bad"}]},{"caption":{"en":"Only 'onion' is changed: 12 cells move, 8 of them between other words. 3 cells of 'onion' stay still.","hi-Latn":"Sirf 'onion' badla: 12 cells hile, unmein 8 doosre shabdon ke beech ke. 'onion' ke 3 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[4,2,2,5],[0,2,2,1],[1,1,3,0]],"tones":[[null,null,null,null],["second","second","second","second"],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["3.5","1.4","5.7","8.5"],["1.4","0.7","1.4","3.5"],["5.7","1.4","14.1","12.7"],["8.5","3.5","12.7","20.5"]],"tones":[[null,null,"bad","bad"],[null,null,"main","main"],["bad","main","bad","bad"],["bad","main","bad","bad"]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"12","tone":"main"},{"label":"Moved by mistake","value":"8","tone":"bad"}]},{"caption":{"en":"Only 'fry' is changed: 0 cells move, 0 of them between other words. 7 cells of 'fry' stay still.","hi-Latn":"Sirf 'fry' badla: 0 cells hile, unmein 0 doosre shabdon ke beech ke. 'fry' ke 7 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[2,3,3,3],[1,1,3,0]],"tones":[[null,null,null,null],[null,null,null,null],["second","second","second","second"],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["3.5","1.4","2.8","4.9"],["1.4","0.7","0.7","2.1"],["2.8","0.7","3.5","3.5"],["4.9","2.1","3.5","7.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"0","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'oil' is changed: 0 cells move, 0 of them between other words. 7 cells of 'oil' stay still.","hi-Latn":"Sirf 'oil' badla: 0 cells hile, unmein 0 doosre shabdon ke beech ke. 'oil' ke 7 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[0,2,2,1],[3,2,4,2]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["second","second","second","second"]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["3.5","1.4","2.8","4.9"],["1.4","0.7","0.7","2.1"],["2.8","0.7","3.5","3.5"],["4.9","2.1","3.5","7.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"0","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing is changed yet. This is the table of head 1.","hi-Latn":"Abhi kuch nahi badla. Ye head 1 ki table hai."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[0,2,2,1],[1,1,3,0]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["2.8","1.4","1.4","0.0"],["1.4","3.5","2.1","4.2"],["1.4","2.1","1.4","2.1"],["0.0","4.2","2.1","6.4"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"0","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'cut' is changed: 0 cells move, 0 of them between other words. 7 cells of 'cut' stay still.","hi-Latn":"Sirf 'cut' badla: 0 cells hile, unmein 0 doosre shabdon ke beech ke. 'cut' ke 7 cells nahi hile."},"panels":[{"type":"cells","rows":[[3,3,1,3],[2,1,1,3],[0,2,2,1],[1,1,3,0]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["2.8","1.4","1.4","0.0"],["1.4","3.5","2.1","4.2"],["1.4","2.1","1.4","2.1"],["0.0","4.2","2.1","6.4"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"0","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'onion' is changed: 0 cells move, 0 of them between other words. 7 cells of 'onion' stay still.","hi-Latn":"Sirf 'onion' badla: 0 cells hile, unmein 0 doosre shabdon ke beech ke. 'onion' ke 7 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[4,2,2,5],[0,2,2,1],[1,1,3,0]],"tones":[[null,null,null,null],["second","second","second","second"],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["2.8","1.4","1.4","0.0"],["1.4","3.5","2.1","4.2"],["1.4","2.1","1.4","2.1"],["0.0","4.2","2.1","6.4"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"0","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'fry' is changed: 12 cells move, 8 of them between other words. 3 cells of 'fry' stay still.","hi-Latn":"Sirf 'fry' badla: 12 cells hile, unmein 8 doosre shabdon ke beech ke. 'fry' ke 3 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[2,3,3,3],[1,1,3,0]],"tones":[[null,null,null,null],[null,null,null,null],["second","second","second","second"],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["9.2","10.6","3.5","4.2"],["10.6","12.7","4.2","6.4"],["3.5","4.2","1.4","2.1"],["4.2","6.4","2.1","6.4"]],"tones":[["bad","bad","main","bad"],["bad","bad","main","bad"],["main","main",null,null],["bad","bad",null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"12","tone":"main"},{"label":"Moved by mistake","value":"8","tone":"bad"}]},{"caption":{"en":"Only 'oil' is changed: 12 cells move, 5 of them between other words. 0 cells of 'oil' stay still.","hi-Latn":"Sirf 'oil' badla: 12 cells hile, unmein 5 doosre shabdon ke beech ke. 'oil' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[0,2,2,1],[3,2,4,2]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["second","second","second","second"]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["2.8","1.4","2.8","2.8"],["1.4","3.5","5.7","7.1"],["2.8","5.7","9.2","11.3"],["2.8","7.1","11.3","14.1"]],"tones":[[null,null,"bad","main"],[null,null,"bad","main"],["bad","bad","bad","main"],["main","main","main","main"]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"12","tone":"main"},{"label":"Moved by mistake","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Nothing is changed yet. This is the table of head 0.","hi-Latn":"Abhi kuch nahi badla. Ye head 0 ki table hai."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[0,2,2,1],[1,1,3,0]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["3.5","2.8","2.8","2.1"],["2.8","3.5","1.4","2.1"],["2.8","1.4","2.8","1.4"],["2.1","2.1","1.4","1.4"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"0","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'cut' is changed: 7 cells move, 0 of them between other words. 0 cells of 'cut' stay still.","hi-Latn":"Sirf 'cut' badla: 7 cells hile, unmein 0 doosre shabdon ke beech ke. 'cut' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[3,3,1,3],[2,1,1,3],[0,2,2,1],[1,1,3,0]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["12.7","6.4","4.2","4.2"],["6.4","3.5","1.4","2.1"],["4.2","1.4","2.8","1.4"],["4.2","2.1","1.4","1.4"]],"tones":[["main","main","main","main"],["main",null,null,null],["main",null,null,null],["main",null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"7","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'onion' is changed: 7 cells move, 0 of them between other words. 0 cells of 'onion' stay still.","hi-Latn":"Sirf 'onion' badla: 7 cells hile, unmein 0 doosre shabdon ke beech ke. 'onion' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[4,2,2,5],[0,2,2,1],[1,1,3,0]],"tones":[[null,null,null,null],["second","second","second","second"],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["3.5","5.7","2.8","2.1"],["5.7","14.1","2.8","4.2"],["2.8","2.8","2.8","1.4"],["2.1","4.2","1.4","1.4"]],"tones":[[null,"main",null,null],["main","main","main","main"],[null,"main",null,null],[null,"main",null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"7","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'fry' is changed: 7 cells move, 0 of them between other words. 0 cells of 'fry' stay still.","hi-Latn":"Sirf 'fry' badla: 7 cells hile, unmein 0 doosre shabdon ke beech ke. 'fry' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[2,3,3,3],[1,1,3,0]],"tones":[[null,null,null,null],[null,null,null,null],["second","second","second","second"],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["3.5","2.8","5.7","2.1"],["2.8","3.5","4.9","2.1"],["5.7","4.9","9.2","3.5"],["2.1","2.1","3.5","1.4"]],"tones":[[null,null,"main",null],[null,null,"main",null],["main","main","main","main"],[null,null,"main",null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"7","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'oil' is changed: 7 cells move, 0 of them between other words. 0 cells of 'oil' stay still.","hi-Latn":"Sirf 'oil' badla: 7 cells hile, unmein 0 doosre shabdon ke beech ke. 'oil' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[0,2,2,1],[3,2,4,2]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["second","second","second","second"]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["3.5","2.8","2.8","4.9"],["2.8","3.5","1.4","5.7"],["2.8","1.4","2.8","2.8"],["4.9","5.7","2.8","9.2"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["main","main","main","main"]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 0","hi-Latn":"Head 0 ki table"}}],"readouts":[{"label":"Moved","value":"7","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing is changed yet. This is the table of head 1.","hi-Latn":"Abhi kuch nahi badla. Ye head 1 ki table hai."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[0,2,2,1],[1,1,3,0]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["0.7","2.1","0.7","0.0"],["2.1","7.1","3.5","2.1"],["0.7","3.5","3.5","4.2"],["0.0","2.1","4.2","6.4"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"0","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'cut' is changed: 7 cells move, 0 of them between other words. 0 cells of 'cut' stay still.","hi-Latn":"Sirf 'cut' badla: 7 cells hile, unmein 0 doosre shabdon ke beech ke. 'cut' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[3,3,1,3],[2,1,1,3],[0,2,2,1],[1,1,3,0]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["7.1","7.1","3.5","2.1"],["7.1","7.1","3.5","2.1"],["3.5","3.5","3.5","4.2"],["2.1","2.1","4.2","6.4"]],"tones":[["main","main","main","main"],["main",null,null,null],["main",null,null,null],["main",null,null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"7","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'onion' is changed: 7 cells move, 0 of them between other words. 0 cells of 'onion' stay still.","hi-Latn":"Sirf 'onion' badla: 7 cells hile, unmein 0 doosre shabdon ke beech ke. 'onion' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[4,2,2,5],[0,2,2,1],[1,1,3,0]],"tones":[[null,null,null,null],["second","second","second","second"],[null,null,null,null],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["0.7","3.5","0.7","0.0"],["3.5","20.5","6.4","4.2"],["0.7","6.4","3.5","4.2"],["0.0","4.2","4.2","6.4"]],"tones":[[null,"main",null,null],["main","main","main","main"],[null,"main",null,null],[null,"main",null,null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"7","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'fry' is changed: 7 cells move, 0 of them between other words. 0 cells of 'fry' stay still.","hi-Latn":"Sirf 'fry' badla: 7 cells hile, unmein 0 doosre shabdon ke beech ke. 'fry' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[2,3,3,3],[1,1,3,0]],"tones":[[null,null,null,null],[null,null,null,null],["second","second","second","second"],[null,null,null,null]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["0.7","2.1","2.1","0.0"],["2.1","7.1","8.5","2.1"],["2.1","8.5","12.7","6.4"],["0.0","2.1","6.4","6.4"]],"tones":[[null,null,"main",null],[null,null,"main",null],["main","main","main","main"],[null,null,"main",null]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"7","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]},{"caption":{"en":"Only 'oil' is changed: 7 cells move, 0 of them between other words. 0 cells of 'oil' stay still.","hi-Latn":"Sirf 'oil' badla: 7 cells hile, unmein 0 doosre shabdon ke beech ke. 'oil' ke 0 cells nahi hile."},"panels":[{"type":"cells","rows":[[1,2,0,1],[2,1,1,3],[0,2,2,1],[3,2,4,2]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["second","second","second","second"]],"rowNames":["cut","onion","fry","oil"],"title":{"en":"The words","hi-Latn":"Shabd"}},{"type":"cells","rows":[["0.7","2.1","0.7","1.4"],["2.1","7.1","3.5","7.1"],["0.7","3.5","3.5","7.1"],["1.4","7.1","7.1","14.1"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["main","main","main","main"]],"rowNames":["cut","onion","fry","oil"],"colNames":["cut","onion","fry","oil"],"title":{"en":"Table of head 1","hi-Latn":"Head 1 ki table"}}],"readouts":[{"label":"Moved","value":"7","tone":"main"},{"label":"Moved by mistake","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can a `(batch, words, d)` array not be split into heads with one reshape to `(batch, heads, words, r)`?",
+    "back": "Reshape keeps the reading order, so a head gets whole words. Cut the last axis first, `(batch, words, heads, r)`, then swap words and heads."
+  },
+  "related": [
+    "ml-chances-add-up-sideways",
+    "ml-loss-of-a-perfect-model"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek shabd ko chhua aur doosre hil gaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `m`, `n`, `d` aur `heads`. Phir `m · n` lines, har ek mein `d` numbers: pehle recipe 0 ke shabd kram se, phir recipe 1 ke, aur aage aise hi.",
+      "output_format": "Har case ke liye tables, recipe ke kram mein aur recipe ke andar head ke kram mein. Ek table `n` lines hai, har line mein `n` numbers, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 50`\n- `1 ≤ heads ≤ d ≤ 64, heads divides d`\n- `the sum of m · n · d over all cases ≤ 60000`\n- `the sum of m · heads · n · n over all cases ≤ 40000`\n- `-50 ≤ every number of a word ≤ 50, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek recipe aur usme ek shabd hamesha hota hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek recipe daalo jiske numbers bas 0, 1, 2, 3 aur aage hon, aur product se pehle print karo ki har head ke paas kya hai. Kya har head ke paas har shabd ka tukda hai?",
+        "`reshape` kisi number ko hilata nahi: wo sabko purane kram mein padhta hai aur line ko naye tukdon mein kaat deta hai. Ek shabd ke numbers kis kram mein hain, aur unhe kis axis mein kaatna safe hai?",
+        "Sirf aakhri axis ko kaato, `(m, n, heads, r)`: isse har shabd poora rehta hai. Phir shabd wale axis ko head wale axis se badlo, taaki `(m, heads, n, r)` mile."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har recipe, head aur shabdon ke jode ke liye seedha formula se us head ke numbers ke product jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf aakhri axis ko heads aur tukdon mein kaato, head axis ko shabdon ke aage lao, aur saari tables ek saath multiply karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har head ke paas har shabd ka ek number hai. Head 0 ke paas 1 aur 3 hain, to table 1, 3, 3, 9 hai; head 1 ke paas 2 aur 4. Abhi ka program head 0 ko 1, 2, 2, 4 deta hai."
+            },
+            {
+              "explanation": "Case 1 mein 4 numbers ke tukde hain, isliye har sum 2 se divide hota hai. Head 0: 4/2, 4/2, 16/2; head 1: 4/2, 2/2, 12/2. Case 2 mein ek hi shabd hai, aur wahan abhi ka program sahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Recipe ke chaar shabd numbers ki rows mein, aur ek head ki table ki shabd kitne milte hain. Play baari baari ek shabd badalta hai aur hilne wale cells par nishaan lagata hai. Controls se program aur head chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "`(batch, words, d)` array ko ek hi reshape se `(batch, heads, words, r)` mein kyun nahi baant sakte?",
+        "back": "Reshape padhne ka kram nahi badalta, isliye head ko poore shabd mil jaate hain. Pehle aakhri axis kaato, `(batch, words, heads, r)`, phir words aur heads badlo."
+      }
+    }
+  }
+}

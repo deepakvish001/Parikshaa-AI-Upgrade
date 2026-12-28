@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-frozen-yet-it-moves",
+  "version": 1,
+  "title": "The bird model that will not sit still",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "fine-tuning",
+      "optimizers"
+    ],
+    "patterns": [
+      "frozen-layers",
+      "momentum-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic slip of a fine-tuning loop in which layers marked as fixed still change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: training code",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `L`, `phases`, `lr`, `mu` and `decay`. The next line holds the `L + 1` widths, from the number of features to the last one, which is 1. Then come `n` lines, each with a row of `X` and its `y`; then the rows of all weight matrices, layer by layer; then `phases` lines, each with the number of `steps` and `L` flags, 1 for a frozen layer and 0 for a free one.",
+  "output_format": "After every phase print `L + 1` lines: the loss with the weights as they now are, and then each layer's weights, row after row on one line. All numbers have 8 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, 1 ≤ L ≤ 5, 1 ≤ phases ≤ 5`\n- `1 ≤ width ≤ 10, 1 ≤ steps ≤ 40`\n- `the sum of n over all cases ≤ 6000`\n- `0.0001 ≤ lr ≤ 0.1, 0 ≤ mu ≤ 0.9, 0 ≤ decay ≤ 1`\n- `|x|, |w| ≤ 5, |y| ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 6000"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "phases",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "mu",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "decay",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one layer, one phase and one step.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: a frozen layer gets a slope of zero, but its old velocity and the decay still move it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-decay-goes.py"
+      },
+      "expect": "WA",
+      "why": "Takes slope and decay away from a frozen layer, but its velocity still carries it on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-velocity-goes.py"
+      },
+      "expect": "WA",
+      "why": "Stops the old velocity of a frozen layer, but the decay still shrinks its weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-velocity-wiped.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the weights still but sets the velocity to zero, so the layer does not go on from where it was once it is free again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-ice.py"
+      },
+      "expect": "WA",
+      "why": "Ends the backward walk at a frozen layer, so the free layers below it get no step at all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 0.1 0.5 0\n1 1 1\n1 1\n1\n2\n1 0 0\n1 0 1\n",
+          "expected": "0.00640000\n0.60000000\n1.80000000\n0.11011779\n0.37120000\n1.80000000\n",
+          "explanation": "The guess is 1 · 1 · 2 = 2, so 2 · (2 - 1) = 2 comes back. The slopes are 4 and 2, and the weights become 0.6 and 1.8. In phase 2 the second layer is frozen and stays 1.8. The guess is 1.08, so the first layer has the slope 0.16 · 1.8 = 0.288, the velocity 0.5 · 4 + 0.288 = 2.288 and the weight 0.3712. The program as found moves the frozen layer to 1.7."
+        },
+        {
+          "input": "1\n1 2 2 0.1 0 1\n1 1 1\n1 1\n1\n1\n1 0 1\n1 0 0\n",
+          "expected": "0.01000000\n0.90000000\n1.00000000\n0.05667256\n0.83000000\n0.91800000\n",
+          "explanation": "The guess is right at first, so only the decay acts: the free layer goes from 1 to 0.9, the frozen one stays 1. In phase 2 both are free. The guess is 0.9, so -0.2 comes back; the slopes are -0.2 and -0.18. With the decay the first layer goes down by 0.1 · 0.7 and the second by 0.1 · 0.82."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1 0.9 0.5\n1 1\n1 2\n3\n3 1\n",
+          "note": "one layer, frozen: nothing may move"
+        },
+        {
+          "input": "1\n1 1 2 0.1 0.9 0\n1 1\n1 2\n1\n2 0\n2 1\n",
+          "note": "one layer, free, then frozen"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 0.0001 0.9 1\n2 2 1\n5 -5 50\n-5 5 -50\n5 -5\n-5 5\n5\n-5\n1 0 0\n1 1 0\n",
+          "note": "largest numbers, one small step each"
+        },
+        {
+          "input": "1\n1 2 2 0.0001 0 0\n1 1 1\n1 5\n1\n1\n1 1 0\n1 0 1\n",
+          "note": "smallest rate, no momentum, no decay"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 0.05 0.9 0.1\n2 2 1\n1 0.5 2\n0.5 1 1\n0.4 0.8\n0.6 0.3\n1\n0.5\n3 0 0\n5 1 1\n",
+          "note": "every layer frozen after some learning"
+        },
+        {
+          "input": "1\n1 2 3 0.05 0.9 0\n1 1 1\n1 3\n1\n1\n3 0 0\n4 0 1\n3 0 0\n",
+          "note": "frozen, then free again: the old velocity still counts"
+        },
+        {
+          "input": "1\n2 3 1 0.05 0.5 0.1\n2 2 2 1\n1 -1 1\n0.5 1 2\n0.5 0.2\n0.7 0.9\n0.3 0.8\n0.6 -0.4\n1\n0.5\n4 0 1 1\n",
+          "note": "the top layer is frozen from the first step, the one below must learn"
+        },
+        {
+          "input": "1\n1 2 2 0.1 0.5 0.5\n1 2 1\n1 4\n-1 -2\n1\n1\n2 0 0\n2 1 0\n",
+          "note": "units that are all off: only the decay is left"
+        },
+        {
+          "input": "1\n2 2 4 0.02 0.8 0.2\n1 2 1\n1 1\n2 3\n0.5 1\n1\n0.5\n2 1 0\n2 0 1\n2 1 0\n2 0 0\n",
+          "note": "a flag changes in every phase"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          "slide"
+        ],
+        [
+          13,
+          30,
+          3,
+          "shrink"
+        ],
+        [
+          14,
+          30,
+          3,
+          "thaw"
+        ],
+        [
+          15,
+          30,
+          3,
+          "below"
+        ],
+        [
+          16,
+          30,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10,
+          "thaw"
+        ],
+        [
+          32,
+          60,
+          10,
+          "below"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Give a frozen layer a slope of zero and work out its next weight by hand from the update rule. Which terms of the rule are still there?",
+    "A slope of zero is not the same as no step: old velocity and decay both still push the weight.",
+    "Skip the whole update for a frozen layer, the velocity too, but only after the slope for the layer below has been handed down through it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · weights · n · L · width^2)",
+      "space": "O(n · width)",
+      "summary": "For every free weight, push a change of that weight forward through the layers for each row; leave the frozen layers out entirely."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · n · L · width^2)",
+      "space": "O(n · L · width)",
+      "summary": "Pass the slope back through every layer, and do the whole update, velocity and weight, only for the layers that are free."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The one weight of layer 2 is drawn over 15 steps. In the shaded steps the layer is marked frozen. As found, the weight goes on moving there; as meant, it stays level. A slider sets the decay, and bars show the weights of both layers.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"decay","kind":"choice","label":{"en":"Decay","hi-Latn":"Decay"},"values":["0","0.5"],"start":0},{"id":"program","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0}],"marks":[{"type":"rects","boxes":[[4,0,11,3]],"tone":"mute"},{"type":"line","points":[[0,0.5],[1,0.602],[2,0.7924],[3,1.057],[4,1.362],[5,1.605],[6,1.8],[7,1.956],[8,2.081],[9,2.181],[10,2.26],[11,2.324],[12,2.417],[13,2.523],[14,2.598],[15,2.604]],"tone":"main"},{"type":"dots","points":[[0,0.5]],"tone":"main","big":true},{"type":"dots","points":[[2,0.7924]],"tone":"main","big":true},{"type":"dots","points":[[4,1.362]],"tone":"main","big":true},{"type":"dots","points":[[5,1.605]],"tone":"bad","big":true},{"type":"dots","points":[[7,1.956]],"tone":"bad","big":true},{"type":"dots","points":[[9,2.181]],"tone":"bad","big":true},{"type":"dots","points":[[11,2.324]],"tone":"bad","big":true},{"type":"dots","points":[[12,2.417]],"tone":"main","big":true},{"type":"dots","points":[[15,2.604]],"tone":"main","big":true},{"type":"line","points":[[0,0.5],[1,0.602],[2,0.7924],[3,1.057],[4,1.362],[5,1.362],[6,1.362],[7,1.362],[8,1.362],[9,1.362],[10,1.362],[11,1.362],[12,1.594],[13,1.744],[14,1.834],[15,1.897]],"tone":"main"},{"type":"dots","points":[[5,1.362]],"tone":"good","big":true},{"type":"dots","points":[[7,1.362]],"tone":"good","big":true},{"type":"dots","points":[[9,1.362]],"tone":"good","big":true},{"type":"dots","points":[[11,1.362]],"tone":"good","big":true},{"type":"dots","points":[[12,1.594]],"tone":"main","big":true},{"type":"dots","points":[[15,1.897]],"tone":"main","big":true},{"type":"line","points":[[0,0.5],[1,0.5895],[2,0.7539],[3,0.9786],[4,1.236],[5,1.411],[6,1.516],[7,1.562],[8,1.559],[9,1.519],[10,1.448],[11,1.355],[12,1.309],[13,1.309],[14,1.342],[15,1.389]],"tone":"main"},{"type":"dots","points":[[2,0.7539]],"tone":"main","big":true},{"type":"dots","points":[[4,1.236]],"tone":"main","big":true},{"type":"dots","points":[[5,1.411]],"tone":"bad","big":true},{"type":"dots","points":[[7,1.562]],"tone":"bad","big":true},{"type":"dots","points":[[9,1.519]],"tone":"bad","big":true},{"type":"dots","points":[[11,1.355]],"tone":"bad","big":true},{"type":"dots","points":[[12,1.309]],"tone":"main","big":true},{"type":"dots","points":[[15,1.389]],"tone":"main","big":true},{"type":"line","points":[[0,0.5],[1,0.5895],[2,0.7539],[3,0.9786],[4,1.236],[5,1.236],[6,1.236],[7,1.236],[8,1.236],[9,1.236],[10,1.236],[11,1.236],[12,1.435],[13,1.56],[14,1.621],[15,1.645]],"tone":"main"},{"type":"dots","points":[[5,1.236]],"tone":"good","big":true},{"type":"dots","points":[[7,1.236]],"tone":"good","big":true},{"type":"dots","points":[[9,1.236]],"tone":"good","big":true},{"type":"dots","points":[[11,1.236]],"tone":"good","big":true},{"type":"dots","points":[[12,1.435]],"tone":"main","big":true},{"type":"dots","points":[[15,1.645]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0: both layers learn. Layer 2 has the weight 0.50.","hi-Latn":"Step 0: dono layers seekh rahi hain. Layer 2 ka weight 0.50 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,2],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.6,0.5],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"0.50","tone":"main"},{"label":"Loss","value":"2.89","tone":"mute"}]},{"caption":{"en":"Step 2: both layers learn. Layer 2 has the weight 0.79.","hi-Latn":"Step 2: dono layers seekh rahi hain. Layer 2 ka weight 0.79 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,3],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.8486,0.7924],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"0.79","tone":"main"},{"label":"Loss","value":"1.76","tone":"mute"}]},{"caption":{"en":"Step 4: both layers learn. Layer 2 has the weight 1.36.","hi-Latn":"Step 4: dono layers seekh rahi hain. Layer 2 ka weight 1.36 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,4],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.364,1.362],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.36","tone":"main"},{"label":"Loss","value":"0.02","tone":"mute"}]},{"caption":{"en":"Step 5: layer 2 is frozen. It was 1.36 when that began and is 1.61 now.","hi-Latn":"Step 5: layer 2 frozen hai. Shuru mein 1.36 thi aur ab 1.61 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,5],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.606,1.605],"range":[0,3],"tones":["second","bad"]}],"readouts":[{"label":"Layer 2","value":"1.61","tone":"bad"},{"label":"Loss","value":"0.34","tone":"mute"}]},{"caption":{"en":"Step 7: layer 2 is frozen. It was 1.36 when that began and is 1.96 now.","hi-Latn":"Step 7: layer 2 frozen hai. Shuru mein 1.36 thi aur ab 1.96 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,6],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.595,1.956],"range":[0,3],"tones":["second","bad"]}],"readouts":[{"label":"Layer 2","value":"1.96","tone":"bad"},{"label":"Loss","value":"1.26","tone":"mute"}]},{"caption":{"en":"Step 9: layer 2 is frozen. It was 1.36 when that began and is 2.18 now.","hi-Latn":"Step 9: layer 2 frozen hai. Shuru mein 1.36 thi aur ab 2.18 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,7],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.8981,2.181],"range":[0,3],"tones":["second","bad"]}],"readouts":[{"label":"Layer 2","value":"2.18","tone":"bad"},{"label":"Loss","value":"0.00","tone":"mute"}]},{"caption":{"en":"Step 11: layer 2 is frozen. It was 1.36 when that began and is 2.32 now.","hi-Latn":"Step 11: layer 2 frozen hai. Shuru mein 1.36 thi aur ab 2.32 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,8],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.5028,2.324],"range":[0,3],"tones":["second","bad"]}],"readouts":[{"label":"Layer 2","value":"2.32","tone":"bad"},{"label":"Loss","value":"0.69","tone":"mute"}]},{"caption":{"en":"Step 12: layer 2 is free again and has the weight 2.42.","hi-Latn":"Step 12: layer 2 phir se free hai aur uska weight 2.42 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,9],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.6209,2.417],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"2.42","tone":"main"},{"label":"Loss","value":"0.25","tone":"mute"}]},{"caption":{"en":"Step 15: layer 2 is free again and has the weight 2.60.","hi-Latn":"Step 15: layer 2 phir se free hai aur uska weight 2.60 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,1,10],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.9541,2.604],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"2.60","tone":"main"},{"label":"Loss","value":"0.23","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Step 0: both layers learn. Layer 2 has the weight 0.50.","hi-Latn":"Step 0: dono layers seekh rahi hain. Layer 2 ka weight 0.50 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,2],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.6,0.5],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"0.50","tone":"main"},{"label":"Loss","value":"2.89","tone":"mute"}]},{"caption":{"en":"Step 2: both layers learn. Layer 2 has the weight 0.79.","hi-Latn":"Step 2: dono layers seekh rahi hain. Layer 2 ka weight 0.79 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,3],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.8486,0.7924],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"0.79","tone":"main"},{"label":"Loss","value":"1.76","tone":"mute"}]},{"caption":{"en":"Step 4: both layers learn. Layer 2 has the weight 1.36.","hi-Latn":"Step 4: dono layers seekh rahi hain. Layer 2 ka weight 1.36 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,4],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.364,1.362],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.36","tone":"main"},{"label":"Loss","value":"0.02","tone":"mute"}]},{"caption":{"en":"Step 5: layer 2 is frozen. It was 1.36 when that began and is 1.36 now.","hi-Latn":"Step 5: layer 2 frozen hai. Shuru mein 1.36 thi aur ab 1.36 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,12],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.606,1.362],"range":[0,3],"tones":["second","good"]}],"readouts":[{"label":"Layer 2","value":"1.36","tone":"good"},{"label":"Loss","value":"0.04","tone":"mute"}]},{"caption":{"en":"Step 7: layer 2 is frozen. It was 1.36 when that began and is 1.36 now.","hi-Latn":"Step 7: layer 2 frozen hai. Shuru mein 1.36 thi aur ab 1.36 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,13],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.853,1.362],"range":[0,3],"tones":["second","good"]}],"readouts":[{"label":"Layer 2","value":"1.36","tone":"good"},{"label":"Loss","value":"0.27","tone":"mute"}]},{"caption":{"en":"Step 9: layer 2 is frozen. It was 1.36 when that began and is 1.36 now.","hi-Latn":"Step 9: layer 2 frozen hai. Shuru mein 1.36 thi aur ab 1.36 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,14],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.768,1.362],"range":[0,3],"tones":["second","good"]}],"readouts":[{"label":"Layer 2","value":"1.36","tone":"good"},{"label":"Loss","value":"0.17","tone":"mute"}]},{"caption":{"en":"Step 11: layer 2 is frozen. It was 1.36 when that began and is 1.36 now.","hi-Latn":"Step 11: layer 2 frozen hai. Shuru mein 1.36 thi aur ab 1.36 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,15],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.524,1.362],"range":[0,3],"tones":["second","good"]}],"readouts":[{"label":"Layer 2","value":"1.36","tone":"good"},{"label":"Loss","value":"0.01","tone":"mute"}]},{"caption":{"en":"Step 12: layer 2 is free again and has the weight 1.59.","hi-Latn":"Step 12: layer 2 phir se free hai aur uska weight 1.59 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,16],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.412,1.594],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.59","tone":"main"},{"label":"Loss","value":"0.06","tone":"mute"}]},{"caption":{"en":"Step 15: layer 2 is free again and has the weight 1.90.","hi-Latn":"Step 15: layer 2 phir se free hai aur uska weight 1.90 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,11,17],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.006,1.897],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.90","tone":"main"},{"label":"Loss","value":"0.01","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Step 0: both layers learn. Layer 2 has the weight 0.50.","hi-Latn":"Step 0: dono layers seekh rahi hain. Layer 2 ka weight 0.50 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,2],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.6,0.5],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"0.50","tone":"main"},{"label":"Loss","value":"2.89","tone":"mute"}]},{"caption":{"en":"Step 2: both layers learn. Layer 2 has the weight 0.75.","hi-Latn":"Step 2: dono layers seekh rahi hain. Layer 2 ka weight 0.75 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,19],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.8039,0.7539],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"0.75","tone":"main"},{"label":"Loss","value":"1.94","tone":"mute"}]},{"caption":{"en":"Step 4: both layers learn. Layer 2 has the weight 1.24.","hi-Latn":"Step 4: dono layers seekh rahi hain. Layer 2 ka weight 1.24 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,20],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.225,1.236],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.24","tone":"main"},{"label":"Loss","value":"0.24","tone":"mute"}]},{"caption":{"en":"Step 5: layer 2 is frozen. It was 1.24 when that began and is 1.41 now.","hi-Latn":"Step 5: layer 2 frozen hai. Shuru mein 1.24 thi aur ab 1.41 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,21],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.438,1.411],"range":[0,3],"tones":["second","bad"]}],"readouts":[{"label":"Layer 2","value":"1.41","tone":"bad"},{"label":"Loss","value":"0.00","tone":"mute"}]},{"caption":{"en":"Step 7: layer 2 is frozen. It was 1.24 when that began and is 1.56 now.","hi-Latn":"Step 7: layer 2 frozen hai. Shuru mein 1.24 thi aur ab 1.56 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,22],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.576,1.562],"range":[0,3],"tones":["second","bad"]}],"readouts":[{"label":"Layer 2","value":"1.56","tone":"bad"},{"label":"Loss","value":"0.21","tone":"mute"}]},{"caption":{"en":"Step 9: layer 2 is frozen. It was 1.24 when that began and is 1.52 now.","hi-Latn":"Step 9: layer 2 frozen hai. Shuru mein 1.24 thi aur ab 1.52 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,23],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.304,1.519],"range":[0,3],"tones":["second","bad"]}],"readouts":[{"label":"Layer 2","value":"1.52","tone":"bad"},{"label":"Loss","value":"0.00","tone":"mute"}]},{"caption":{"en":"Step 11: layer 2 is frozen. It was 1.24 when that began and is 1.36 now.","hi-Latn":"Step 11: layer 2 frozen hai. Shuru mein 1.24 thi aur ab 1.36 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,24],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.033,1.355],"range":[0,3],"tones":["second","bad"]}],"readouts":[{"label":"Layer 2","value":"1.36","tone":"bad"},{"label":"Loss","value":"0.36","tone":"mute"}]},{"caption":{"en":"Step 12: layer 2 is free again and has the weight 1.31.","hi-Latn":"Step 12: layer 2 phir se free hai aur uska weight 1.31 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,25],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.001,1.309],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.31","tone":"main"},{"label":"Loss","value":"0.47","tone":"mute"}]},{"caption":{"en":"Step 15: layer 2 is free again and has the weight 1.39.","hi-Latn":"Step 15: layer 2 phir se free hai aur uska weight 1.39 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,18,26],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.239,1.389],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.39","tone":"main"},{"label":"Loss","value":"0.08","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Step 0: both layers learn. Layer 2 has the weight 0.50.","hi-Latn":"Step 0: dono layers seekh rahi hain. Layer 2 ka weight 0.50 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,2],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.6,0.5],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"0.50","tone":"main"},{"label":"Loss","value":"2.89","tone":"mute"}]},{"caption":{"en":"Step 2: both layers learn. Layer 2 has the weight 0.75.","hi-Latn":"Step 2: dono layers seekh rahi hain. Layer 2 ka weight 0.75 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,19],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[0.8039,0.7539],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"0.75","tone":"main"},{"label":"Loss","value":"1.94","tone":"mute"}]},{"caption":{"en":"Step 4: both layers learn. Layer 2 has the weight 1.24.","hi-Latn":"Step 4: dono layers seekh rahi hain. Layer 2 ka weight 1.24 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,20],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.225,1.236],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.24","tone":"main"},{"label":"Loss","value":"0.24","tone":"mute"}]},{"caption":{"en":"Step 5: layer 2 is frozen. It was 1.24 when that began and is 1.24 now.","hi-Latn":"Step 5: layer 2 frozen hai. Shuru mein 1.24 thi aur ab 1.24 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,28],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.438,1.236],"range":[0,3],"tones":["second","good"]}],"readouts":[{"label":"Layer 2","value":"1.24","tone":"good"},{"label":"Loss","value":"0.05","tone":"mute"}]},{"caption":{"en":"Step 7: layer 2 is frozen. It was 1.24 when that began and is 1.24 now.","hi-Latn":"Step 7: layer 2 frozen hai. Shuru mein 1.24 thi aur ab 1.24 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,29],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.692,1.236],"range":[0,3],"tones":["second","good"]}],"readouts":[{"label":"Layer 2","value":"1.24","tone":"good"},{"label":"Loss","value":"0.01","tone":"mute"}]},{"caption":{"en":"Step 9: layer 2 is frozen. It was 1.24 when that began and is 1.24 now.","hi-Latn":"Step 9: layer 2 frozen hai. Shuru mein 1.24 thi aur ab 1.24 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,30],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.671,1.236],"range":[0,3],"tones":["second","good"]}],"readouts":[{"label":"Layer 2","value":"1.24","tone":"good"},{"label":"Loss","value":"0.00","tone":"mute"}]},{"caption":{"en":"Step 11: layer 2 is frozen. It was 1.24 when that began and is 1.24 now.","hi-Latn":"Step 11: layer 2 frozen hai. Shuru mein 1.24 thi aur ab 1.24 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,31],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.487,1.236],"range":[0,3],"tones":["second","good"]}],"readouts":[{"label":"Layer 2","value":"1.24","tone":"good"},{"label":"Loss","value":"0.03","tone":"mute"}]},{"caption":{"en":"Step 12: layer 2 is free again and has the weight 1.44.","hi-Latn":"Step 12: layer 2 phir se free hai aur uska weight 1.44 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,32],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.389,1.435],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.44","tone":"main"},{"label":"Loss","value":"0.00","tone":"mute"}]},{"caption":{"en":"Step 15: layer 2 is free again and has the weight 1.64.","hi-Latn":"Step 15: layer 2 phir se free hai aur uska weight 1.64 hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,3],"marks":[0,27,33],"xLabel":"step","yLabel":"weight","title":{"en":"Layer 2, frozen in the shaded steps","hi-Latn":"Layer 2, shaded steps mein frozen"}},{"type":"bars","names":["layer 1","layer 2"],"values":[1.051,1.645],"range":[0,3],"tones":["second","main"]}],"readouts":[{"label":"Layer 2","value":"1.64","tone":"main"},{"label":"Loss","value":"0.07","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A frozen layer still moves although its gradient is set to zero. Why, and what is the cure?",
+    "back": "Velocity and weight decay are part of the step too. Leave the frozen layer out of the whole update, but still pass the gradient through it."
+  },
+  "related": [
+    "ml-branch-that-never-learns",
+    "ml-small-steps-that-vanish"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chidiyon ka model jo tik kar nahi baithta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `L`, `phases`, `lr`, `mu` aur `decay`. Agli line mein `L + 1` widths hain, features ki ginti se lekar aakhri tak, jo 1 hai. Phir `n` lines, har ek mein `X` ki ek row aur uska `y`; phir saari weight matrices ki rows, layer dar layer; phir `phases` lines, har ek mein `steps` ki ginti aur `L` flags, frozen layer ke liye 1 aur free layer ke liye 0.",
+      "output_format": "Har phase ke baad `L + 1` lines print karo: abhi ke weights ke saath loss, aur phir har layer ke weights, ek line mein row ke baad row. Sab numbers 8 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, 1 ≤ L ≤ 5, 1 ≤ phases ≤ 5`\n- `1 ≤ width ≤ 10, 1 ≤ steps ≤ 40`\n- `the sum of n over all cases ≤ 6000`\n- `0.0001 ≤ lr ≤ 0.1, 0 ≤ mu ≤ 0.9, 0 ≤ decay ≤ 1`\n- `|x|, |w| ≤ 5, |y| ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek layer, ek phase aur ek step hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Frozen layer ko zero slope do aur update rule se uska agla weight haath se nikaalo. Rule ke kaunse terms ab bhi bache hain?",
+        "Zero slope ka matlab koi step nahi, aisa nahi hai: purani velocity aur decay dono ab bhi weight ko dhakelte hain.",
+        "Frozen layer ka poora update chhodo, velocity ka bhi, par tabhi jab uske neeche wali layer ka slope usmein se hokar neeche pahunch chuka ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har free weight ke liye us weight ka badlaav har row mein layers se aage le jao; frozen layers ko poora chhod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Slope ko har layer se peeche le jao, aur poora update, velocity aur weight dono ka, sirf free layers ke liye karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guess 1 · 1 · 2 = 2 hai, isliye 2 · (2 - 1) = 2 waapas aata hai. Slopes 4 aur 2 hain, aur weights 0.6 aur 1.8 ho jaate hain. Phase 2 mein doosri layer frozen hai aur 1.8 rehti hai. Guess 1.08 hai, isliye pehli layer ka slope 0.16 · 1.8 = 0.288, velocity 0.5 · 4 + 0.288 = 2.288 aur weight 0.3712 hai. Mila hua program frozen layer ko 1.7 par le jaata hai."
+            },
+            {
+              "explanation": "Guess pehle sahi hai, isliye sirf decay kaam karta hai: free layer 1 se 0.9 hoti hai, frozen 1 par rehti hai. Phase 2 mein dono free hain. Guess 0.9 hai, isliye -0.2 waapas aata hai; slopes -0.2 aur -0.18 hain. Decay ke saath pehli layer 0.1 · 0.7 aur doosri 0.1 · 0.82 neeche jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Layer 2 ka akela weight 15 steps par banaya gaya hai. Shaded steps mein layer frozen hai. Mile hue program mein weight wahan bhi chalta rehta hai; sahi program mein wo seedha rehta hai. Slider decay badalta hai, aur bars dono layers ke weights dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Frozen layer ka gradient zero hai, phir bhi wo hilti hai. Kyun, aur ilaaj kya hai?",
+        "back": "Velocity aur weight decay bhi step ka hissa hain. Frozen layer ko poore update se bahar rakho, par gradient ko usmein se guzarne do."
+      }
+    }
+  }
+}

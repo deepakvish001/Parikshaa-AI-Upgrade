@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-steps-that-vanish",
+  "version": 1,
+  "title": "The haldi model that will not budge",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "momentum",
+      "data-types"
+    ],
+    "patterns": [
+      "float-parameters",
+      "momentum-buffer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic slip of doing training arithmetic in the number type of the data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: training code",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `d`, `steps`, `lr`, `beta` and the starting `b`. The next line holds the `d` starting weights. Then come `n` lines, each with the `d` grey values of a photo and then its grade.",
+  "output_format": "For every case one line with the `d` final weights, one line with the final `b` and one line with the `steps` losses, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, the sum of n over all cases ≤ 5000`\n- `1 ≤ d ≤ 9, 1 ≤ steps ≤ 100`\n- `0 ≤ grey value ≤ 255`\n- `|y| ≤ 100, |starting w| ≤ 20, |starting b| ≤ 20`\n- `0.0001 ≤ lr, lr · (d + 1) ≤ 1, 0 ≤ beta ≤ 0.9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "grey",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo and one step.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: dark pixels wrap round in uint8, and the speed of the weights is kept in whole numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-weights.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the weights and their speed, but 100 minus 128 is still 228 in uint8."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-photos.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the photos, but every speed is still cut to a whole number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-speed-made-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Makes the weights real numbers only after the speed was made from the whole ones, so the speed still loses its decimals."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 1 1 0.2500 0.00 0.00\n2\n64 -3.00\n1 1 1 0.2500 0.00 0.00\n2\n192 5.00\n",
+          "expected": "2.50000000\n-1.00000000\n4.00000000\n3.00000000\n2.00000000\n16.00000000\n",
+          "explanation": "Case 1: x = -0.5, the guess is -1 and the error 2, so w grows by 0.25 · 2 = 0.5 and b falls by 1. The found program prints a loss of 36 there. Case 2: x = 0.5, error -4; all steps are whole numbers, and the found program is right."
+        },
+        {
+          "input": "1\n2 2 2 0.2500 0.50 1.00\n1 0\n192 128 3.00\n128 64 1.00\n",
+          "expected": "1.41015625 0.04687500\n1.72656250\n1.12500000 0.60205078\n",
+          "explanation": "The errors are -1.5 and 0, so the loss is 1.125 and the first speeds are 0.1875, 0 and, for b, 0.375. The second step keeps half of each speed and adds its own part. The found program never moves w."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1000 0.00 0.00\n0\n255 1.00\n",
+          "note": "one white-ish pixel, one step"
+        },
+        {
+          "input": "1\n1 1 1 0.1000 0.00 0.00\n1\n0 2.00\n",
+          "note": "one black pixel, one step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 0.3333 0.90 20.00\n20 -20\n0 255 -100.00\n255 0 100.00\n",
+          "note": "largest weights and grades"
+        },
+        {
+          "input": "1\n2 9 2 0.0001 0.00 -20.00\n-20 20 -20 20 -20 20 -20 20 -20\n0 0 0 0 0 0 0 0 0 100.00\n255 255 255 255 255 255 255 255 255 -100.00\n",
+          "note": "smallest rate and no momentum"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 4 0.2000 0.50 0.00\n3\n128 1.00\n128 5.00\n",
+          "note": "grey 128 is 0: the weight has nothing to learn"
+        },
+        {
+          "input": "1\n2 1 4 0.4000 0.50 1.00\n5\n127 9.00\n129 -9.00\n",
+          "note": "the two sides of the middle"
+        },
+        {
+          "input": "1\n2 2 3 0.3000 0.90 1.00\n2 -4\n192 128 2.00\n128 192 -1.00\n",
+          "note": "a start that is already right stays, and all pixels are bright"
+        },
+        {
+          "input": "1\n3 2 5 0.1000 0.80 0.00\n0 0\n200 20 -1.50\n40 220 1.25\n130 126 0.10\n",
+          "note": "negative speeds below one in size"
+        },
+        {
+          "input": "1\n1 3 30 0.2000 0.90 0.00\n1 -1 2\n10 250 90 6.50\n",
+          "note": "one photo, many steps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          10,
+          "slow"
+        ],
+        [
+          13,
+          40,
+          8,
+          10,
+          "ends"
+        ],
+        [
+          14,
+          40,
+          8,
+          10,
+          "bright"
+        ],
+        [
+          15,
+          40,
+          8,
+          10,
+          "far"
+        ],
+        [
+          16,
+          20,
+          25,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          100,
+          "full"
+        ],
+        [
+          22,
+          50,
+          100,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          80,
+          60,
+          "dark"
+        ],
+        [
+          32,
+          60,
+          80,
+          60,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print two things for a tiny photo with grey values 128 and 100: the numbers `x`, and the speed after the first step. Which of them can you not get by hand?",
+    "An array has one number type, and whatever is put into it must fit. Look at what type each array of the loop has, also the ones made from another array.",
+    "A `uint8` cannot hold 100 − 128, and an array of whole numbers cannot hold a speed of −0.3. Turn both the photos and the weights into floats before the first calculation."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · n · d)",
+      "space": "O(n · d)",
+      "summary": "Do every step with plain Python numbers, which are whole or real as needed, photo by photo and pixel by pixel."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · n · d)",
+      "space": "O(n · d)",
+      "summary": "Change the photos and the weights to float64 first; the speed made from the weights is then a float array too, and the formulas work as written."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The weights of a photo of 3 by 3 pixels as two heat maps, the program as found on the left and as meant on the right. Step by step the right map takes on a pattern, the left one stays as it was or jumps. A choice sets the learning rate.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lr","kind":"choice","label":{"en":"Learning rate","hi-Latn":"Learning rate"},"values":["0.02","0.05","0.1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"After 0 steps 0 of 9 weights have moved as found, 0 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"0 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 0. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"34.65","tone":"bad"},{"label":"Loss as meant","value":"44.72","tone":"good"}]},{"caption":{"en":"After 1 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"1 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.00","0.99","1.02"],["0.99","1.09","0.97"],["0.92","1.01","0.98"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"33.65","tone":"bad"},{"label":"Loss as meant","value":"41.62","tone":"good"}]},{"caption":{"en":"After 2 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"2 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.00","0.98","1.04"],["0.97","1.21","0.93"],["0.80","1.03","0.94"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"32.28","tone":"bad"},{"label":"Loss as meant","value":"37.32","tone":"good"}]},{"caption":{"en":"After 3 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"3 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.00","0.96","1.07"],["0.95","1.35","0.89"],["0.66","1.04","0.90"]],"tones":[["good","good","good"],["good","good","good"],["mute","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"30.84","tone":"bad"},{"label":"Loss as meant","value":"32.84","tone":"good"}]},{"caption":{"en":"After 4 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"4 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.00","0.94","1.10"],["0.93","1.50","0.84"],["0.52","1.06","0.86"]],"tones":[["good","good","good"],["good","good","good"],["mute","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"29.49","tone":"bad"},{"label":"Loss as meant","value":"28.64","tone":"good"}]},{"caption":{"en":"After 6 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"6 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.01","0.89","1.15"],["0.89","1.78","0.74"],["0.26","1.09","0.78"]],"tones":[["good","good","good"],["good","good","mute"],["mute","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"27.27","tone":"bad"},{"label":"Loss as meant","value":"21.67","tone":"good"}]},{"caption":{"en":"After 8 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"8 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.04","0.84","1.19"],["0.85","2.03","0.65"],["0.01","1.11","0.71"]],"tones":[["good","good","good"],["good","good","mute"],["mute","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"25.65","tone":"bad"},{"label":"Loss as meant","value":"16.55","tone":"good"}]},{"caption":{"en":"After 12 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"12 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.14","0.71","1.25"],["0.80","2.46","0.47"],["-0.41","1.14","0.59"]],"tones":[["good","mute","good"],["good","good","mute"],["mute","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"23.73","tone":"bad"},{"label":"Loss as meant","value":"10.23","tone":"good"}]},{"caption":{"en":"After 16 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"16 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.25","0.57","1.29"],["0.76","2.79","0.32"],["-0.74","1.16","0.50"]],"tones":[["good","mute","good"],["good","good","mute"],["mute","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"22.81","tone":"bad"},{"label":"Loss as meant","value":"6.86","tone":"good"}]},{"caption":{"en":"After 24 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"24 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.52","0.29","1.32"],["0.70","3.26","0.08"],["-1.23","1.17","0.37"]],"tones":[["good","mute","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"22.17","tone":"bad"},{"label":"Loss as meant","value":"3.74","tone":"good"}]},{"caption":{"en":"After 40 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"40 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.98","-0.25","1.31"],["0.65","3.77","-0.25"],["-1.80","1.23","0.21"]],"tones":[["good","mute","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"21.99","tone":"bad"},{"label":"Loss as meant","value":"1.61","tone":"good"}]}]},{"frames":[{"caption":{"en":"After 0 steps 0 of 9 weights have moved as found, 0 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"0 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 0. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"34.65","tone":"bad"},{"label":"Loss as meant","value":"44.72","tone":"good"}]},{"caption":{"en":"After 1 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"1 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["0.99","0.98","1.04"],["0.97","1.21","0.93"],["0.80","1.03","0.94"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"32.24","tone":"bad"},{"label":"Loss as meant","value":"37.21","tone":"good"}]},{"caption":{"en":"After 2 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"2 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["0.99","0.94","1.10"],["0.92","1.52","0.83"],["0.51","1.06","0.85"]],"tones":[["good","good","good"],["good","good","good"],["mute","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"29.30","tone":"bad"},{"label":"Loss as meant","value":"28.03","tone":"good"}]},{"caption":{"en":"After 3 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"3 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.01","0.89","1.16"],["0.88","1.84","0.72"],["0.19","1.10","0.76"]],"tones":[["good","good","good"],["good","good","mute"],["mute","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"26.75","tone":"bad"},{"label":"Loss as meant","value":"20.08","tone":"good"}]},{"caption":{"en":"After 4 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"4 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.04","0.83","1.22"],["0.83","2.16","0.61"],["-0.11","1.13","0.67"]],"tones":[["good","good","good"],["good","good","mute"],["mute","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"24.89","tone":"bad"},{"label":"Loss as meant","value":"14.18","tone":"good"}]},{"caption":{"en":"After 6 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"6 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.15","0.68","1.30"],["0.76","2.69","0.39"],["-0.63","1.16","0.53"]],"tones":[["good","mute","good"],["good","good","mute"],["mute","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"22.90","tone":"bad"},{"label":"Loss as meant","value":"7.54","tone":"good"}]},{"caption":{"en":"After 8 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"8 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.31","0.50","1.33"],["0.72","3.08","0.21"],["-1.02","1.18","0.42"]],"tones":[["good","mute","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"22.22","tone":"bad"},{"label":"Loss as meant","value":"4.71","tone":"good"}]},{"caption":{"en":"After 12 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"12 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.67","0.12","1.34"],["0.67","3.57","-0.08"],["-1.54","1.18","0.29"]],"tones":[["good","mute","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"21.99","tone":"bad"},{"label":"Loss as meant","value":"2.53","tone":"good"}]},{"caption":{"en":"After 16 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"16 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.98","-0.23","1.32"],["0.64","3.83","-0.27"],["-1.85","1.21","0.20"]],"tones":[["good","mute","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"21.98","tone":"bad"},{"label":"Loss as meant","value":"1.55","tone":"good"}]},{"caption":{"en":"After 24 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"24 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["2.40","-0.79","1.27"],["0.61","4.08","-0.50"],["-2.22","1.33","0.08"]],"tones":[["good","bad","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"21.98","tone":"bad"},{"label":"Loss as meant","value":"0.66","tone":"good"}]},{"caption":{"en":"After 40 steps 0 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"40 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["2.76","-1.42","1.18"],["0.56","4.18","-0.75"],["-2.58","1.60","-0.01"]],"tones":[["good","bad","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"21.98","tone":"bad"},{"label":"Loss as meant","value":"0.16","tone":"good"}]}]},{"frames":[{"caption":{"en":"After 0 steps 0 of 9 weights have moved as found, 0 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"0 steps ke baad mile hue program mein 9 mein se 0 weights hile, sahi mein 0. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1","1","1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"34.65","tone":"bad"},{"label":"Loss as meant","value":"44.72","tone":"good"}]},{"caption":{"en":"After 1 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"1 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","0"],["1","1","1"],["1","1","1"]],"tones":[["good","good","mute"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["0.99","0.95","1.09"],["0.94","1.43","0.86"],["0.59","1.06","0.88"]],"tones":[["good","good","good"],["good","good","good"],["mute","good","good"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"22.66","tone":"bad"},{"label":"Loss as meant","value":"30.49","tone":"good"}]},{"caption":{"en":"After 2 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"2 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.00","0.87","1.20"],["0.85","2.00","0.67"],["0.04","1.12","0.71"]],"tones":[["good","good","good"],["good","good","mute"],["mute","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.19","tone":"bad"},{"label":"Loss as meant","value":"16.71","tone":"good"}]},{"caption":{"en":"After 3 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"3 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.07","0.75","1.29"],["0.78","2.56","0.46"],["-0.50","1.17","0.55"]],"tones":[["good","good","good"],["good","good","mute"],["mute","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.38","tone":"bad"},{"label":"Loss as meant","value":"8.54","tone":"good"}]},{"caption":{"en":"After 4 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"4 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.19","0.60","1.35"],["0.72","3.04","0.26"],["-0.97","1.19","0.43"]],"tones":[["good","mute","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.45","tone":"bad"},{"label":"Loss as meant","value":"4.95","tone":"good"}]},{"caption":{"en":"After 6 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"6 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.56","0.23","1.39"],["0.65","3.66","-0.07"],["-1.61","1.19","0.27"]],"tones":[["good","mute","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.29","tone":"bad"},{"label":"Loss as meant","value":"2.80","tone":"good"}]},{"caption":{"en":"After 8 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"8 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["1.95","-0.16","1.35"],["0.63","3.96","-0.30"],["-1.96","1.18","0.18"]],"tones":[["good","mute","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.19","tone":"bad"},{"label":"Loss as meant","value":"1.67","tone":"good"}]},{"caption":{"en":"After 12 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"12 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["2.47","-0.81","1.27"],["0.61","4.17","-0.53"],["-2.28","1.28","0.07"]],"tones":[["good","bad","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.18","tone":"bad"},{"label":"Loss as meant","value":"0.61","tone":"good"}]},{"caption":{"en":"After 16 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"16 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["2.69","-1.22","1.22"],["0.58","4.22","-0.66"],["-2.47","1.46","-0.01"]],"tones":[["good","bad","good"],["mute","good","mute"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.18","tone":"bad"},{"label":"Loss as meant","value":"0.28","tone":"good"}]},{"caption":{"en":"After 24 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"24 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["2.87","-1.64","1.14"],["0.54","4.18","-0.84"],["-2.70","1.72","-0.04"]],"tones":[["good","bad","good"],["mute","good","bad"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.18","tone":"bad"},{"label":"Loss as meant","value":"0.07","tone":"good"}]},{"caption":{"en":"After 40 steps 1 of 9 weights have moved as found, 9 as meant. Green is above 0.75, red below -0.75.","hi-Latn":"40 steps ke baad mile hue program mein 9 mein se 1 weights hile, sahi mein 9. Green 0.75 se upar, red -0.75 se neeche."},"panels":[{"type":"cells","rows":[["1","1","-1"],["1","1","1"],["1","1","1"]],"tones":[["good","good","bad"],["good","good","good"],["good","good","good"]],"title":{"en":"Weights as found","hi-Latn":"Mile hue weights"}},{"type":"cells","rows":[["2.96","-1.92","1.06"],["0.51","4.07","-0.98"],["-2.90","1.92","-0.02"]],"tones":[["good","bad","good"],["mute","good","bad"],["bad","good","mute"]],"title":{"en":"Weights as meant","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Loss as found","value":"18.18","tone":"bad"},{"label":"Loss as meant","value":"0.01","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What can go wrong when training arithmetic runs in the number type of the raw data?",
+    "back": "Small steps are cut to 0 in an integer array, and a uint8 wraps round below 0. Neither gives an error. Turn data and parameters into floats first."
+  },
+  "related": [
+    "ml-learns-nothing-but-averages",
+    "ml-rate-one-step-early"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Haldi ka model jo hilta hi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `steps`, `lr`, `beta` aur shuruaati `b` se shuru hota hai. Agli line mein `d` shuruaati weights hain. Phir `n` lines, har ek mein photo ki `d` grey values aur phir uska grade.",
+      "output_format": "Har case ke liye ek line mein `d` aakhri weights, ek line mein aakhri `b` aur ek line mein `steps` losses, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, the sum of n over all cases ≤ 5000`\n- `1 ≤ d ≤ 9, 1 ≤ steps ≤ 100`\n- `0 ≤ grey value ≤ 255`\n- `|y| ≤ 100, |starting w| ≤ 20, |starting b| ≤ 20`\n- `0.0001 ≤ lr, lr · (d + 1) ≤ 1, 0 ≤ beta ≤ 0.9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo aur ek step hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Grey values 128 aur 100 wali chhoti si photo ke liye do cheezein print karo: numbers `x`, aur pehle step ke baad ki speed. Inmein se kaunsi haath ke hisaab se nahi milti?",
+        "Ek array ka ek hi number type hota hai, aur jo usmein daalo use usi mein fit hona padta hai. Dekho ki loop ke har array ka type kya hai, unka bhi jo doosre array se bane hain.",
+        "`uint8` mein 100 − 128 nahi aa sakta, aur poore numbers ke array mein −0.3 ki speed nahi aa sakti. Pehle hisaab se pehle hi photos aur weights dono ko floats bana do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step seedhe Python numbers se karo, jo zaroorat ke hisaab se poore ya real hote hain, photo dar photo aur pixel dar pixel."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle photos aur weights ko float64 mein badlo; weights se bani speed bhi tab float array hogi, aur formulas jaise likhe hain waise chalenge."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: x = -0.5, andaaza -1 aur error 2, to w 0.25 · 2 = 0.5 badhta hai aur b 1 girta hai. Mila hua program yahan loss 36 deta hai. Case 2: x = 0.5, error -4; saare steps poore numbers hain, aur mila hua program sahi hai."
+            },
+            {
+              "explanation": "Errors -1.5 aur 0 hain, to loss 1.125 hai aur pehli speeds 0.1875, 0 aur b ke liye 0.375 hain. Doosra step har speed ka aadha rakhta hai aur apna hissa jodta hai. Mila hua program w ko kabhi nahi hilata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "3 by 3 pixels ki photo ke weights do heat maps mein, baayein mila hua program aur daayein sahi. Step dar step daayan map ek pattern pakadta hai, baayan waisa hi rehta hai ya uchhalta hai. Ek choice learning rate badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Training ka hisaab raw data ke number type mein chale to kya bigad sakta hai?",
+        "back": "Integer array mein chhote steps kat kar 0 ho jaate hain, aur uint8 0 se neeche ghoom jaata hai. Error dono mein nahi aata. Pehle data aur parameters ko floats banao."
+      }
+    }
+  }
+}

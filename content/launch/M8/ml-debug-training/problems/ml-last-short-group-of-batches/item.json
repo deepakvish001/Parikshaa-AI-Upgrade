@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-last-short-group-of-batches",
+  "version": 1,
+  "title": "The tea garden's last rows do not count",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "training-loop",
+      "gradient-clipping"
+    ],
+    "patterns": [
+      "gradient-accumulation",
+      "norm-clipping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic slips of a training loop that builds a big batch out of small ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: training code",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `epochs`, `size`, `every`, `lr` and `limit`. The next line holds the `d` first values of `w`. Then come `n` lines, each with the `d` numbers of a row of `X` and its `y`.",
+  "output_format": "Two lines for each case: the `d` final weights, then the lengths of all steps in order. All numbers have 8 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, 1 ≤ d ≤ 8, 1 ≤ epochs ≤ 10`\n- `1 ≤ size, every ≤ 10000`\n- `the sum of n · epochs over all cases ≤ 20000`\n- `0.0001 ≤ lr ≤ 0.1, 0.01 ≤ limit ≤ 1000000`\n- `|x|, |w| ≤ 5, |y| ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum of n times epochs over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "epochs",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "every",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one epoch, so there is at least one step.",
+    "ties": "A length equal to `limit` is not shortened.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: a short last group gives no step and leaks into the next epoch, and the sum is shortened after every small batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-shortening-moved.py"
+      },
+      "expect": "WA",
+      "why": "Shortens once for each step, but a last group with fewer small batches still gives no step of its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-last-group-saved.py"
+      },
+      "expect": "WA",
+      "why": "Takes the step of the last group and divides by its rows, but still shortens the sum after every small batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-group-too-weak.py"
+      },
+      "expect": "WA",
+      "why": "Takes the step of the last group too, but divides by the size of a full group, so that step is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-the-means.py"
+      },
+      "expect": "WA",
+      "why": "Averages the means of the small batches, so the rows of a short last batch weigh more than the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1 1 2 0.1 100\n0\n1 2\n2 1\n1 -3\n",
+          "expected": "-0.28000000\n4.00000000 6.80000000\n",
+          "explanation": "Rows 1 and 2 are the first group: g = 2/2 · (-2 · 1 - 1 · 2) = -4, so the length is 4 and w becomes 0.4. Row 3 is a group of its own: the miss is 0.4 + 3 = 3.4, g = 2 · 3.4 = 6.8 and w = 0.4 - 0.68. The program as found stops at 0.4 with one length."
+        },
+        {
+          "input": "1\n2 2 1 1 2 0.1 5\n0 0\n2 0 -3\n0 2 -4\n",
+          "expected": "-0.30000000 -0.40000000\n10.00000000\n",
+          "explanation": "Both rows form one group: g = (3 · 2, 4 · 2) = (6, 8) with the length 10. The limit is 5, so g is halved to (3, 4), and each weight goes down by 0.1 times that. The program as found gives other weights and prints a length below 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0.1 1000\n1\n2 5\n",
+          "note": "one row, one step"
+        },
+        {
+          "input": "1\n1 1 2 1 3 0.1 1000\n0\n1 2\n",
+          "note": "one row, but a group wants three small batches"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 2 2 0.1 0.01\n5 -5\n5 -5 -50\n-5 5 50\n5 5 50\n",
+          "note": "largest numbers, the shortest limit"
+        },
+        {
+          "input": "1\n3 1 2 10000 10000 0.0001 1000000\n1\n1 2\n2 3\n3 5\n",
+          "note": "size and every far above the number of rows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 1 2 2 0.1 1000000\n0\n1 1\n1 2\n2 2\n1 3\n2 -4\n",
+          "note": "five rows: a full group, then a group with one row"
+        },
+        {
+          "input": "1\n3 2 2 1 2 0.05 1000000\n1 1\n1 2 3\n2 0 1\n0 1 5\n",
+          "note": "two epochs with an uneven end: nothing may leak across"
+        },
+        {
+          "input": "1\n2 1 1 1 2 0.1 1\n0\n1 10\n1 -10.5\n",
+          "note": "slopes that cancel inside a group: no shortening is due"
+        },
+        {
+          "input": "1\n2 1 1 1 2 0.1 4\n0\n1 2\n1 2\n",
+          "note": "the length is exactly the limit"
+        },
+        {
+          "input": "1\n5 1 1 3 2 0.1 1000000\n0\n1 1\n1 1\n1 1\n1 6\n1 7\n",
+          "note": "the group is whole, but its last small batch is short"
+        },
+        {
+          "input": "1\n3 2 1 1 2 0.1 1\n1 2\n1 1 3\n2 0 2\n0 3 6\n",
+          "note": "all guesses are right: length 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          "short"
+        ],
+        [
+          13,
+          30,
+          12,
+          "clip"
+        ],
+        [
+          14,
+          30,
+          14,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          10,
+          "short"
+        ],
+        [
+          16,
+          30,
+          12,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          "ones"
+        ],
+        [
+          22,
+          1,
+          10000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "short"
+        ],
+        [
+          32,
+          60,
+          60,
+          "clip"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run by hand five rows with `size` 2 and `every` 2. How many steps should there be, and how many does the program take?",
+    "There is more than one fault. Beside each line of the loop write when it should happen: for every small batch, once for a group, or once for an epoch.",
+    "Inside the loop only add up sums and count rows. At the end of a group, or of the epoch, divide by the rows counted, measure, shorten, step, and clear both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(epochs · n · d)",
+      "space": "O(n · d)",
+      "summary": "Forget the small batches: cut the rows of an epoch into blocks of size times every rows and take one plain step for each block."
+    },
+    {
+      "name": "optimal",
+      "time": "O(epochs · n · d)",
+      "space": "O(size · d)",
+      "summary": "Add up the raw slopes and the number of rows over a group; at its end, also at the end of the epoch, divide, measure once, shorten once, step and clear."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven small batches of two rows are read one after the other, three to a group, so the last group has one. The left table shows which batches have led to a step. The right plot shows the two weights moving, beside the path of a machine with enough memory. Choices set the limit and the program.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"choice","label":{"en":"Limit","hi-Latn":"Limit"},"values":["1","100"],"start":0},{"id":"program","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0}],"marks":[{"type":"line","points":[[0,0],[0.106,0.1696],[0.2582,0.2993],[0.2696,0.499]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[0.106,0.1696],[0.2582,0.2993],[0.2696,0.499]],"tone":"second","shape":"square"},{"type":"dots","points":[[0,0]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[0.1143,0.1641]],"tone":"bad"},{"type":"dots","points":[[0,0],[0.1143,0.1641]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[0.1143,0.1641],[0.276,0.2818]],"tone":"bad"},{"type":"dots","points":[[0,0],[0.1143,0.1641],[0.276,0.2818]],"tone":"bad","big":true},{"type":"dots","points":[[0,0]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.106,0.1696]],"tone":"good"},{"type":"dots","points":[[0,0],[0.106,0.1696]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.106,0.1696],[0.2582,0.2993]],"tone":"good"},{"type":"dots","points":[[0,0],[0.106,0.1696],[0.2582,0.2993]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.106,0.1696],[0.2582,0.2993],[0.2696,0.499]],"tone":"good"},{"type":"dots","points":[[0,0],[0.106,0.1696],[0.2582,0.2993],[0.2696,0.499]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.9593,1.535],[1.424,1.908],[1.509,3.519]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[0.9593,1.535],[1.424,1.908],[1.509,3.519]],"tone":"second","shape":"square"},{"type":"line","points":[[0,0],[0.9593,1.535]],"tone":"bad"},{"type":"dots","points":[[0,0],[0.9593,1.535]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[0.9593,1.535],[1.424,1.908]],"tone":"bad"},{"type":"dots","points":[[0,0],[0.9593,1.535],[1.424,1.908]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[0.9593,1.535]],"tone":"good"},{"type":"dots","points":[[0,0],[0.9593,1.535]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.9593,1.535],[1.424,1.908]],"tone":"good"},{"type":"dots","points":[[0,0],[0.9593,1.535],[1.424,1.908]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.9593,1.535],[1.424,1.908],[1.509,3.519]],"tone":"good"},{"type":"dots","points":[[0,0],[0.9593,1.535],[1.424,1.908],[1.509,3.519]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"1 of 7 batches are read, 0 steps taken. The weights are 0.00 and 0.00.","hi-Latn":"7 mein se 1 batches padhe gaye, 0 steps hue. Weights 0.00 aur 0.00 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","waiting"],["batch 2","group 1",""],["batch 3","group 1",""],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[["main",null,"second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,2],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"0","tone":"bad"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"2 of 7 batches are read, 0 steps taken. The weights are 0.00 and 0.00.","hi-Latn":"7 mein se 2 batches padhe gaye, 0 steps hue. Weights 0.00 aur 0.00 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","waiting"],["batch 2","group 1","waiting"],["batch 3","group 1",""],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"second"],["main",null,"second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,2],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"0","tone":"bad"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"3 of 7 batches are read, 1 steps taken. The weights are 0.11 and 0.16.","hi-Latn":"7 mein se 3 batches padhe gaye, 1 steps hue. Weights 0.11 aur 0.16 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],["main",null,"good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,3,4],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"bad"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"4 of 7 batches are read, 1 steps taken. The weights are 0.11 and 0.16.","hi-Latn":"7 mein se 4 batches padhe gaye, 1 steps hue. Weights 0.11 aur 0.16 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","waiting"],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"second"],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,3,4],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"bad"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"5 of 7 batches are read, 1 steps taken. The weights are 0.11 and 0.16.","hi-Latn":"7 mein se 5 batches padhe gaye, 1 steps hue. Weights 0.11 aur 0.16 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","waiting"],["batch 5","group 2","waiting"],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"second"],["main",null,"second"],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,3,4],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"bad"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"6 of 7 batches are read, 2 steps taken. The weights are 0.28 and 0.28.","hi-Latn":"7 mein se 6 batches padhe gaye, 2 steps hue. Weights 0.28 aur 0.28 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","in a step"],["batch 5","group 2","in a step"],["batch 6","group 2","in a step"],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"good"],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,5,6],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"2","tone":"bad"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"7 of 7 batches are read, 2 steps taken. The weights are 0.28 and 0.28. With enough memory: 0.27 and 0.50.","hi-Latn":"7 mein se 7 batches padhe gaye, 2 steps hue. Weights 0.28 aur 0.28 hain. Poori memory ke saath: 0.27 aur 0.50."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","in a step"],["batch 5","group 2","in a step"],["batch 6","group 2","in a step"],["batch 7","group 3","waiting"]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"bad"]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,5,6],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"2","tone":"bad"},{"label":"Limit","value":"1","tone":"mute"}]}]},{"frames":[{"caption":{"en":"1 of 7 batches are read, 0 steps taken. The weights are 0.00 and 0.00.","hi-Latn":"7 mein se 1 batches padhe gaye, 0 steps hue. Weights 0.00 aur 0.00 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","waiting"],["batch 2","group 1",""],["batch 3","group 1",""],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[["main",null,"second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,7],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"0","tone":"good"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"2 of 7 batches are read, 0 steps taken. The weights are 0.00 and 0.00.","hi-Latn":"7 mein se 2 batches padhe gaye, 0 steps hue. Weights 0.00 aur 0.00 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","waiting"],["batch 2","group 1","waiting"],["batch 3","group 1",""],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"second"],["main",null,"second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,7],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"0","tone":"good"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"3 of 7 batches are read, 1 steps taken. The weights are 0.11 and 0.17.","hi-Latn":"7 mein se 3 batches padhe gaye, 1 steps hue. Weights 0.11 aur 0.17 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],["main",null,"good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,8,9],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"good"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"4 of 7 batches are read, 1 steps taken. The weights are 0.11 and 0.17.","hi-Latn":"7 mein se 4 batches padhe gaye, 1 steps hue. Weights 0.11 aur 0.17 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","waiting"],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"second"],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,8,9],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"good"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"5 of 7 batches are read, 1 steps taken. The weights are 0.11 and 0.17.","hi-Latn":"7 mein se 5 batches padhe gaye, 1 steps hue. Weights 0.11 aur 0.17 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","waiting"],["batch 5","group 2","waiting"],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"second"],["main",null,"second"],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,8,9],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"good"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"6 of 7 batches are read, 2 steps taken. The weights are 0.26 and 0.30.","hi-Latn":"7 mein se 6 batches padhe gaye, 2 steps hue. Weights 0.26 aur 0.30 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","in a step"],["batch 5","group 2","in a step"],["batch 6","group 2","in a step"],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"good"],[null,null,null]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,10,11],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"2","tone":"good"},{"label":"Limit","value":"1","tone":"mute"}]},{"caption":{"en":"7 of 7 batches are read, 3 steps taken. The weights are 0.27 and 0.50. With enough memory: 0.27 and 0.50.","hi-Latn":"7 mein se 7 batches padhe gaye, 3 steps hue. Weights 0.27 aur 0.50 hain. Poori memory ke saath: 0.27 aur 0.50."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","in a step"],["batch 5","group 2","in a step"],["batch 6","group 2","in a step"],["batch 7","group 3","in a step"]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"good"]]},{"type":"plot","x":[0,0.6],"y":[0,0.6],"marks":[0,1,12,13],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"3","tone":"good"},{"label":"Limit","value":"1","tone":"mute"}]}]},{"frames":[{"caption":{"en":"1 of 7 batches are read, 0 steps taken. The weights are 0.00 and 0.00.","hi-Latn":"7 mein se 1 batches padhe gaye, 0 steps hue. Weights 0.00 aur 0.00 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","waiting"],["batch 2","group 1",""],["batch 3","group 1",""],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[["main",null,"second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,2],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"0","tone":"bad"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"2 of 7 batches are read, 0 steps taken. The weights are 0.00 and 0.00.","hi-Latn":"7 mein se 2 batches padhe gaye, 0 steps hue. Weights 0.00 aur 0.00 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","waiting"],["batch 2","group 1","waiting"],["batch 3","group 1",""],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"second"],["main",null,"second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,2],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"0","tone":"bad"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"3 of 7 batches are read, 1 steps taken. The weights are 0.96 and 1.54.","hi-Latn":"7 mein se 3 batches padhe gaye, 1 steps hue. Weights 0.96 aur 1.54 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],["main",null,"good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,16,17],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"bad"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"4 of 7 batches are read, 1 steps taken. The weights are 0.96 and 1.54.","hi-Latn":"7 mein se 4 batches padhe gaye, 1 steps hue. Weights 0.96 aur 1.54 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","waiting"],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"second"],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,16,17],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"bad"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"5 of 7 batches are read, 1 steps taken. The weights are 0.96 and 1.54.","hi-Latn":"7 mein se 5 batches padhe gaye, 1 steps hue. Weights 0.96 aur 1.54 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","waiting"],["batch 5","group 2","waiting"],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"second"],["main",null,"second"],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,16,17],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"bad"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"6 of 7 batches are read, 2 steps taken. The weights are 1.42 and 1.91.","hi-Latn":"7 mein se 6 batches padhe gaye, 2 steps hue. Weights 1.42 aur 1.91 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","in a step"],["batch 5","group 2","in a step"],["batch 6","group 2","in a step"],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"good"],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,18,19],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"2","tone":"bad"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"7 of 7 batches are read, 2 steps taken. The weights are 1.42 and 1.91. With enough memory: 1.51 and 3.52.","hi-Latn":"7 mein se 7 batches padhe gaye, 2 steps hue. Weights 1.42 aur 1.91 hain. Poori memory ke saath: 1.51 aur 3.52."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","in a step"],["batch 5","group 2","in a step"],["batch 6","group 2","in a step"],["batch 7","group 3","waiting"]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"bad"]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,18,19],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"2","tone":"bad"},{"label":"Limit","value":"100","tone":"mute"}]}]},{"frames":[{"caption":{"en":"1 of 7 batches are read, 0 steps taken. The weights are 0.00 and 0.00.","hi-Latn":"7 mein se 1 batches padhe gaye, 0 steps hue. Weights 0.00 aur 0.00 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","waiting"],["batch 2","group 1",""],["batch 3","group 1",""],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[["main",null,"second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,7],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"0","tone":"good"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"2 of 7 batches are read, 0 steps taken. The weights are 0.00 and 0.00.","hi-Latn":"7 mein se 2 batches padhe gaye, 0 steps hue. Weights 0.00 aur 0.00 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","waiting"],["batch 2","group 1","waiting"],["batch 3","group 1",""],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"second"],["main",null,"second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,7],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"0","tone":"good"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"3 of 7 batches are read, 1 steps taken. The weights are 0.96 and 1.54.","hi-Latn":"7 mein se 3 batches padhe gaye, 1 steps hue. Weights 0.96 aur 1.54 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2",""],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],["main",null,"good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,20,21],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"good"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"4 of 7 batches are read, 1 steps taken. The weights are 0.96 and 1.54.","hi-Latn":"7 mein se 4 batches padhe gaye, 1 steps hue. Weights 0.96 aur 1.54 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","waiting"],["batch 5","group 2",""],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"second"],[null,null,null],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,20,21],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"good"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"5 of 7 batches are read, 1 steps taken. The weights are 0.96 and 1.54.","hi-Latn":"7 mein se 5 batches padhe gaye, 1 steps hue. Weights 0.96 aur 1.54 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","waiting"],["batch 5","group 2","waiting"],["batch 6","group 2",""],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"second"],["main",null,"second"],[null,null,null],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,20,21],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"1","tone":"good"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"6 of 7 batches are read, 2 steps taken. The weights are 1.42 and 1.91.","hi-Latn":"7 mein se 6 batches padhe gaye, 2 steps hue. Weights 1.42 aur 1.91 hain."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","in a step"],["batch 5","group 2","in a step"],["batch 6","group 2","in a step"],["batch 7","group 3",""]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"good"],[null,null,null]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,22,23],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"2","tone":"good"},{"label":"Limit","value":"100","tone":"mute"}]},{"caption":{"en":"7 of 7 batches are read, 3 steps taken. The weights are 1.51 and 3.52. With enough memory: 1.51 and 3.52.","hi-Latn":"7 mein se 7 batches padhe gaye, 3 steps hue. Weights 1.51 aur 3.52 hain. Poori memory ke saath: 1.51 aur 3.52."},"panels":[{"type":"cells","rows":[["batch 1","group 1","in a step"],["batch 2","group 1","in a step"],["batch 3","group 1","in a step"],["batch 4","group 2","in a step"],["batch 5","group 2","in a step"],["batch 6","group 2","in a step"],["batch 7","group 3","in a step"]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main",null,"good"]]},{"type":"plot","x":[0,2],"y":[0,4],"marks":[14,15,24,25],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Dashed: enough memory","hi-Latn":"Dashed: poori memory"}}],"readouts":[{"label":"Steps","value":"3","tone":"good"},{"label":"Limit","value":"100","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must gradient accumulation do so that small batches act like one big batch?",
+    "back": "Sum the raw gradients, count the rows, and only at the end of the group divide, clip once and step. A short last group gets its step too."
+  },
+  "related": [
+    "ml-steps-that-keep-growing",
+    "ml-rate-one-step-early"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chai ke bagaan ki aakhri rows ginti mein nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `d`, `epochs`, `size`, `every`, `lr` aur `limit`. Agli line mein `w` ki `d` shuruaati values hain. Phir `n` lines, har ek mein `X` ki ek row ke `d` numbers aur uska `y`.",
+      "output_format": "Har case ke liye do lines: `d` aakhri weights, phir saare steps ki lambaaiyaan kram mein. Sab numbers 8 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, 1 ≤ d ≤ 8, 1 ≤ epochs ≤ 10`\n- `1 ≤ size, every ≤ 10000`\n- `the sum of n · epochs over all cases ≤ 20000`\n- `0.0001 ≤ lr ≤ 0.1, 0.01 ≤ limit ≤ 1000000`\n- `|x|, |w| ≤ 5, |y| ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek epoch hamesha hota hai, isliye kam se kam ek step hota hai.",
+        "ties": "Jo lambai `limit` ke barabar ho, wo chhoti nahi ki jaati.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Paanch rows, `size` 2 aur `every` 2 ko haath se chalao. Kitne steps hone chahiye, aur program kitne leta hai?",
+        "Galtiyan ek se zyada hain. Loop ki har line ke bagal mein likho ki wo kab honi chahiye: har chhote batch par, group mein ek baar, ya epoch mein ek baar.",
+        "Loop ke andar sirf sums jodo aur rows gino. Group ke ant par, ya epoch ke ant par, gini hui rows se divide karo, naapo, chhota karo, step lo, aur dono ko saaf karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chhote batches ko bhool jao: epoch ki rows ko size guna every rows ke blocks mein kaato aur har block par ek seedha step lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Group par kachche slopes aur rows ki ginti jodo; uske ant par, aur epoch ke ant par bhi, divide karo, ek baar naapo, ek baar chhota karo, step lo aur saaf karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rows 1 aur 2 pehla group hain: g = 2/2 · (-2 · 1 - 1 · 2) = -4, isliye lambai 4 hai aur w 0.4 ho jaata hai. Row 3 akele ek group hai: galti 0.4 + 3 = 3.4, g = 2 · 3.4 = 6.8 aur w = 0.4 - 0.68. Mila hua program ek hi lambai ke saath 0.4 par ruk jaata hai."
+            },
+            {
+              "explanation": "Dono rows ek group hain: g = (3 · 2, 4 · 2) = (6, 8), lambai 10. Limit 5 hai, isliye g aadha hokar (3, 4) ho jaata hai, aur har weight uske 0.1 guna se neeche jaata hai. Mila hua program doosre weights deta hai aur 10 se chhoti lambai print karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do do rows ke saat chhote batches ek ke baad ek padhe jaate hain, teen ka ek group, isliye aakhri group mein ek hai. Baayin table dikhati hai ki kin batches se step hua. Daayin plot mein do weights chalte hain, saath mein zyada memory wali machine ka raasta. Choices se limit aur program badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Chhote batches ek bade batch jaisa kaam karen, iske liye gradient accumulation mein kya zaroori hai?",
+        "back": "Kachche gradients jodo, rows gino, aur group ke ant par hi divide karo, ek baar clip karo aur step lo. Chhote aakhri group ka bhi step hota hai."
+      }
+    }
+  }
+}

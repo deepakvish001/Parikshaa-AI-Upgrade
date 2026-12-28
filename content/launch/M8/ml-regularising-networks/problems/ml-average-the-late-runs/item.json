@@ -1,0 +1,512 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-average-the-late-runs",
+  "version": 1,
+  "title": "One model from many late stops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "normalisation"
+    ],
+    "patterns": [
+      "weight-averaging",
+      "layer-by-layer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is stochastic weight averaging (Izmailov et al., 2018) and its fresh batch norm statistics.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Regularising networks",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `T`, `skip` and `cycle`, and a line with `d`, `a`, `b`, `n` and `m`. Then come the `T` rows of the run, each with `d*a + 2*a + a*b + 2*b + b + 1` numbers in the order $A_1, g_1, s_1, A_2, g_2, s_2, v, c$ (a matrix row after row), then the `n` rows of `train`, then the `m` rows of `test`.",
+  "output_format": "For every case five lines with 8 decimals: the mean of layer 1, the variance of layer 1, the mean of layer 2, the variance of layer 2, and the `m` guesses. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 200, 0 ≤ skip ≤ 200, 1 ≤ cycle ≤ 200`\n- `1 ≤ d, a, b ≤ 20`\n- `1 ≤ n, m ≤ 2000`\n- Every weight and every value of a row lies from `-10` to `10`.\n- The whole input holds at most `90000` numbers.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "skip",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "cycle",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no cycle ends inside the run, the weights of the last step are used alone.",
+    "floating": "Every number is compared with a tolerance of 0.000001. The 0.00001 is added to the variance under the root only; the returned variance does not hold it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-statistics-of-the-last-step.py"
+      },
+      "expect": "WA",
+      "why": "Averages the weights but keeps the statistics that belong to the weights of the last step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-the-statistics.py"
+      },
+      "expect": "WA",
+      "why": "Averages the statistics of the stops like the weights, but layer 2 sees different numbers in the averaged model."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-test-rows-make-their-own.py"
+      },
+      "expect": "WA",
+      "why": "Normalises the test rows with their own mean and variance, so a guess depends on the other test rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-stop-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Counts the last skipped step as a stop, so weights from before the first late cycle are mixed in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-the-guesses.py"
+      },
+      "expect": "WA",
+      "why": "Lets every stop guess on its own and averages the guesses, which is a different model made of many."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1\n1 1 1 2 2\n5 5 5 5 5 5 5 5\n1 1 1 0 2 1 2 1\n3 1 1 2 2 1 4 1\n0\n1\n0.5\n1\n",
+          "expected": "1.00000000\n1.00000000\n1.00000000\n0.99999000\n4.00000000 9.99997000\n",
+          "explanation": "Steps 2 and 3 are the stops, with the average 2, 1, 1, 1, 2, 1, 3, 1. The training rows give z = 0 and 2, so mean 1 and variance 1; layer 2 receives about 0 and 2. The first test row sits on both means: 3 · 1 + 1 = 4."
+        },
+        {
+          "input": "1\n2 1 3\n1 1 1 2 1\n9 9 9 9 9 9 9 9\n2 1 1 1 2 1 3 1\n0\n1\n1\n",
+          "expected": "1.00000000\n1.00000000\n1.00000000\n0.99999000\n9.99997000\n",
+          "explanation": "The first cycle would end at step 4, but the run has 2 steps. So there is no stop, and the last row is used alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1\n1 1 1 1 1\n2 1 0.5 1 1 0.5 2 -1\n3\n3\n",
+          "note": "one step, one row: the variance is 0"
+        },
+        {
+          "input": "1\n1 0 1\n1 1 1 1 1\n0.01 0.1 0.5 0.01 0.1 0.5 2 -1\n1\n1.1\n",
+          "note": "one step, and a test row away from the only training row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 3\n1 1 1 3 2\n7 7 7 7 7 7 7 7\n6 6 6 6 6 6 6 6\n5 5 5 5 5 5 5 5\n1.5 0.5 1 -2 1 0.5 3 0.5\n0\n1\n5\n2\n-1\n",
+          "note": "the only stop is the last step"
+        },
+        {
+          "input": "1\n3 200 200\n1 1 1 3 2\n7 7 7 7 7 7 7 7\n6 6 6 6 6 6 6 6\n1.5 0.5 1 -2 1 0.5 3 0.5\n0\n1\n5\n2\n-1\n",
+          "note": "skip is longer than the run"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0 1\n1 1 1 3 2\n3 1 1 2 1 1 2 1\n-3 1 1 2 1 1 2 1\n1\n2\n4\n5\n0\n",
+          "note": "every step is a stop, and opposite weights cancel to 0"
+        },
+        {
+          "input": "1\n3 1 2\n1 1 2 3 2\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n1 1 -5 1 2 1 1 0.5 0.25 2 3 1\n1\n2\n4\n5\n10\n",
+          "note": "a unit of layer 2 that gets only zeros"
+        },
+        {
+          "input": "1\n4 0 2\n2 3 2 4 3\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n1 0 -1 0.5 1 0.5 1 1 1 0.5 0.5 0.5 1 -1 0.5 0.5 -1 1 1 1 0 0.5 2 -1 1\n9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9\n0 1 1 1.5 1 0.5 1 1 1 0.5 0.5 0.5 -1 1 0.5 1.5 1 1 1 1 0 0.5 1 -2 3\n1 0\n0 1\n2 1\n-1 3\n1 1\n0 0\n3 -2\n",
+          "note": "two inputs, three units, two units: no matrix is square"
+        },
+        {
+          "input": "1\n2 0 1\n1 2 1 4 1\n1 -1 1 1 1 0.5 1 0.5 1 1 2 0\n2 -2 1 1 0.5 1 0.5 1 1 1 3 1\n0\n1\n2\n7\n6\n",
+          "note": "one test row: its own statistics would hide everything"
+        },
+        {
+          "input": "1\n5 2 1\n1 1 1 3 3\n-9 9 -9 9 -9 9 -9 9\n-9 9 9 9 -9 9 9 -9\n1 1 0.5 1 1 1 2 0\n2 1 0.5 2 1 0 3 1\n3 1 0.5 1.5 1 0.5 1 2\n-1\n0\n4\n1\n2\n3\n",
+          "note": "the run has moved far between the skipped step and the stops"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          3,
+          3,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          2,
+          4,
+          3,
+          5,
+          3,
+          "stops"
+        ],
+        [
+          13,
+          30,
+          5,
+          3,
+          2,
+          4,
+          6,
+          3,
+          "late"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          3,
+          2,
+          6,
+          4,
+          "still"
+        ],
+        [
+          15,
+          20,
+          12,
+          3,
+          3,
+          3,
+          8,
+          4,
+          "stops"
+        ],
+        [
+          16,
+          20,
+          10,
+          3,
+          4,
+          4,
+          8,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60,
+          12,
+          20,
+          15,
+          1200,
+          300,
+          "full"
+        ],
+        [
+          22,
+          4,
+          25,
+          8,
+          10,
+          10,
+          400,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          16,
+          4,
+          5,
+          4,
+          20,
+          6,
+          "stops"
+        ],
+        [
+          32,
+          12,
+          40,
+          5,
+          6,
+          5,
+          30,
+          10,
+          "stops"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the work: which rows of the run count, what their average is, and only then what the training rows look like inside that new model.",
+    "The statistics of layer 2 depend on what layer 1 sends out, and that depends on the statistics of layer 1. So they cannot be found side by side, and no average of older statistics gives them.",
+    "Send all training rows through the averaged weights once. At each layer take the mean and variance of `z` over the rows, keep them, use them at once to normalise, and go on. Then send the test rows through with the kept numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · size + (n + m) · (d · a + a · b))",
+      "space": "O(size + n · (a + b))",
+      "summary": "Average the stops number by number, then take one unit at a time, collect its values over all rows and work out its mean and variance with plain sums."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T · size + (n + m) · (d · a + a · b))",
+      "space": "O(size + (n + m) · (a + b))",
+      "summary": "Average the rows at the stops, then make one ordered pass of the training rows that fixes the statistics of each layer before the next layer is reached, and reuse them for the test rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A loss valley seen from above, with rings of equal loss. A path of training steps circles around the middle, the stops at the ends of the cycles are marked, and their average moves towards the middle. Bars compare the loss of the last stop with the loss of the average.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cycle","kind":"choice","label":{"en":"Steps in a cycle","hi-Latn":"Ek cycle ke steps"},"values":["2","4"],"start":1},{"id":"noise","kind":"choice","label":{"en":"Noise of the batches","hi-Latn":"Batches ka shor"},"values":["small","large"],"start":1}],"marks":[{"type":"line","points":[[0.6325,0],[0.6228,0.06946],[0.5943,0.1368],[0.5477,0.2],[0.4845,0.2571],[0.4065,0.3064],[0.3162,0.3464],[0.2163,0.3759],[0.1098,0.3939],[3.873e-17,0.4],[-0.1098,0.3939],[-0.2163,0.3759],[-0.3162,0.3464],[-0.4065,0.3064],[-0.4845,0.2571],[-0.5477,0.2],[-0.5943,0.1368],[-0.6228,0.06946],[-0.6325,4.899e-17],[-0.6228,-0.06946],[-0.5943,-0.1368],[-0.5477,-0.2],[-0.4845,-0.2571],[-0.4065,-0.3064],[-0.3162,-0.3464],[-0.2163,-0.3759],[-0.1098,-0.3939],[-1.162e-16,-0.4],[0.1098,-0.3939],[0.2163,-0.3759],[0.3162,-0.3464],[0.4065,-0.3064],[0.4845,-0.2571],[0.5477,-0.2],[0.5943,-0.1368],[0.6228,-0.06946],[0.6325,-9.797e-17]],"tone":"mute","dashed":true},{"type":"line","points":[[1.265,0],[1.246,0.1389],[1.189,0.2736],[1.095,0.4],[0.969,0.5142],[0.8131,0.6128],[0.6325,0.6928],[0.4326,0.7518],[0.2196,0.7878],[7.745e-17,0.8],[-0.2196,0.7878],[-0.4326,0.7518],[-0.6325,0.6928],[-0.8131,0.6128],[-0.969,0.5142],[-1.095,0.4],[-1.189,0.2736],[-1.246,0.1389],[-1.265,9.797e-17],[-1.246,-0.1389],[-1.189,-0.2736],[-1.095,-0.4],[-0.969,-0.5142],[-0.8131,-0.6128],[-0.6325,-0.6928],[-0.4326,-0.7518],[-0.2196,-0.7878],[-2.324e-16,-0.8],[0.2196,-0.7878],[0.4326,-0.7518],[0.6325,-0.6928],[0.8131,-0.6128],[0.969,-0.5142],[1.095,-0.4],[1.189,-0.2736],[1.246,-0.1389],[1.265,-1.959e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.897,0],[1.869,0.2084],[1.783,0.4104],[1.643,0.6],[1.453,0.7713],[1.22,0.9193],[0.9487,1.039],[0.6489,1.128],[0.3295,1.182],[1.162e-16,1.2],[-0.3295,1.182],[-0.6489,1.128],[-0.9487,1.039],[-1.22,0.9193],[-1.453,0.7713],[-1.643,0.6],[-1.783,0.4104],[-1.869,0.2084],[-1.897,1.47e-16],[-1.869,-0.2084],[-1.783,-0.4104],[-1.643,-0.6],[-1.453,-0.7713],[-1.22,-0.9193],[-0.9487,-1.039],[-0.6489,-1.128],[-0.3295,-1.182],[-3.485e-16,-1.2],[0.3295,-1.182],[0.6489,-1.128],[0.9487,-1.039],[1.22,-0.9193],[1.453,-0.7713],[1.643,-0.6],[1.783,-0.4104],[1.869,-0.2084],[1.897,-2.939e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[2.53,0],[2.491,0.2778],[2.377,0.5472],[2.191,0.8],[1.938,1.028],[1.626,1.226],[1.265,1.386],[0.8653,1.504],[0.4393,1.576],[1.549e-16,1.6],[-0.4393,1.576],[-0.8653,1.504],[-1.265,1.386],[-1.626,1.226],[-1.938,1.028],[-2.191,0.8],[-2.377,0.5472],[-2.491,0.2778],[-2.53,1.959e-16],[-2.491,-0.2778],[-2.377,-0.5472],[-2.191,-0.8],[-1.938,-1.028],[-1.626,-1.226],[-1.265,-1.386],[-0.8653,-1.504],[-0.4393,-1.576],[-4.647e-16,-1.6],[0.4393,-1.576],[0.8653,-1.504],[1.265,-1.386],[1.626,-1.226],[1.938,-1.028],[2.191,-0.8],[2.377,-0.5472],[2.491,-0.2778],[2.53,-3.919e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[-2.6,1.7],[-1.02,-1.15]],"tone":"mute"},{"type":"dots","points":[[-1.02,-1.15]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.02,-1.15],[-0.5416,0.3205]],"tone":"mute"},{"type":"dots","points":[[-0.5416,0.3205]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.02,-1.15],[-0.5416,0.3205],[0.1298,0.7151]],"tone":"mute"},{"type":"dots","points":[[0.1298,0.7151]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.02,-1.15],[-0.5416,0.3205],[0.1298,0.7151],[0.0579,-0.6041]],"tone":"mute"},{"type":"dots","points":[[0.0579,-0.6041]],"tone":"main"},{"type":"dots","points":[[0.0579,-0.6041]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.0579,-0.6041]],"tone":"good","big":true},{"type":"line","points":[[-1.02,-1.15],[-0.5416,0.3205],[0.1298,0.7151],[0.0579,-0.6041],[0.393,0.8659]],"tone":"mute"},{"type":"dots","points":[[0.393,0.8659]],"tone":"main"},{"type":"line","points":[[-0.5416,0.3205],[0.1298,0.7151],[0.0579,-0.6041],[0.393,0.8659],[0.04131,-0.07982]],"tone":"mute"},{"type":"dots","points":[[0.04131,-0.07982]],"tone":"main"},{"type":"dots","points":[[0.0579,-0.6041],[0.04131,-0.07982]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.0496,-0.342]],"tone":"good","big":true},{"type":"line","points":[[0.1298,0.7151],[0.0579,-0.6041],[0.393,0.8659],[0.04131,-0.07982],[-0.06312,0.8689]],"tone":"mute"},{"type":"dots","points":[[-0.06312,0.8689]],"tone":"main"},{"type":"line","points":[[0.0579,-0.6041],[0.393,0.8659],[0.04131,-0.07982],[-0.06312,0.8689],[-0.02816,-0.2537]],"tone":"mute"},{"type":"dots","points":[[-0.02816,-0.2537]],"tone":"main"},{"type":"dots","points":[[0.0579,-0.6041],[0.04131,-0.07982],[-0.02816,-0.2537]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.02368,-0.3125]],"tone":"good","big":true},{"type":"line","points":[[0.393,0.8659],[0.04131,-0.07982],[-0.06312,0.8689],[-0.02816,-0.2537],[1,0.5388]],"tone":"mute"},{"type":"dots","points":[[1,0.5388]],"tone":"main"},{"type":"line","points":[[0.04131,-0.07982],[-0.06312,0.8689],[-0.02816,-0.2537],[1,0.5388],[1.476,0.7285]],"tone":"mute"},{"type":"dots","points":[[1.476,0.7285]],"tone":"main"},{"type":"dots","points":[[0.0579,-0.6041],[0.04131,-0.07982],[-0.02816,-0.2537],[1.476,0.7285]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.3869,-0.05228]],"tone":"good","big":true},{"type":"line","points":[[-0.06312,0.8689],[-0.02816,-0.2537],[1,0.5388],[1.476,0.7285],[1.964,-0.1698]],"tone":"mute"},{"type":"dots","points":[[1.964,-0.1698]],"tone":"main"},{"type":"line","points":[[-0.02816,-0.2537],[1,0.5388],[1.476,0.7285],[1.964,-0.1698],[1.825,-0.16]],"tone":"mute"},{"type":"dots","points":[[1.825,-0.16]],"tone":"main"},{"type":"dots","points":[[0.0579,-0.6041],[0.04131,-0.07982],[-0.02816,-0.2537],[1.476,0.7285],[1.825,-0.16]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.6745,-0.07383]],"tone":"good","big":true},{"type":"line","points":[[1,0.5388],[1.476,0.7285],[1.964,-0.1698],[1.825,-0.16],[0.5975,0.2494]],"tone":"mute"},{"type":"dots","points":[[0.5975,0.2494]],"tone":"main"},{"type":"line","points":[[1.476,0.7285],[1.964,-0.1698],[1.825,-0.16],[0.5975,0.2494],[1.483,0.3073]],"tone":"mute"},{"type":"dots","points":[[1.483,0.3073]],"tone":"main"},{"type":"dots","points":[[0.0579,-0.6041],[0.04131,-0.07982],[-0.02816,-0.2537],[1.476,0.7285],[1.825,-0.16],[1.483,0.3073]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.8093,-0.01031]],"tone":"good","big":true},{"type":"line","points":[[1.964,-0.1698],[1.825,-0.16],[0.5975,0.2494],[1.483,0.3073],[0.618,-0.2605]],"tone":"mute"},{"type":"dots","points":[[0.618,-0.2605]],"tone":"main"},{"type":"line","points":[[1.825,-0.16],[0.5975,0.2494],[1.483,0.3073],[0.618,-0.2605],[1.067,0.2147]],"tone":"mute"},{"type":"dots","points":[[1.067,0.2147]],"tone":"main"},{"type":"dots","points":[[0.0579,-0.6041],[0.04131,-0.07982],[-0.02816,-0.2537],[1.476,0.7285],[1.825,-0.16],[1.483,0.3073],[1.067,0.2147]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.8461,0.02183]],"tone":"good","big":true},{"type":"line","points":[[0.5975,0.2494],[1.483,0.3073],[0.618,-0.2605],[1.067,0.2147],[1.155,0.6076]],"tone":"mute"},{"type":"dots","points":[[1.155,0.6076]],"tone":"main"},{"type":"line","points":[[1.483,0.3073],[0.618,-0.2605],[1.067,0.2147],[1.155,0.6076],[0.286,0.4886]],"tone":"mute"},{"type":"dots","points":[[0.286,0.4886]],"tone":"main"},{"type":"dots","points":[[0.0579,-0.6041],[0.04131,-0.07982],[-0.02816,-0.2537],[1.476,0.7285],[1.825,-0.16],[1.483,0.3073],[1.067,0.2147],[0.286,0.4886]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.7761,0.08018]],"tone":"good","big":true},{"type":"line","points":[[-2.6,1.7],[-1.021,-1.386]],"tone":"mute"},{"type":"dots","points":[[-1.021,-1.386]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.021,-1.386],[-0.436,0.6997]],"tone":"mute"},{"type":"dots","points":[[-0.436,0.6997]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.021,-1.386],[-0.436,0.6997],[0.4753,1.302]],"tone":"mute"},{"type":"dots","points":[[0.4753,1.302]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.021,-1.386],[-0.436,0.6997],[0.4753,1.302],[0.2585,-1.147]],"tone":"mute"},{"type":"dots","points":[[0.2585,-1.147]],"tone":"main"},{"type":"dots","points":[[0.2585,-1.147]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.2585,-1.147]],"tone":"good","big":true},{"type":"line","points":[[-1.021,-1.386],[-0.436,0.6997],[0.4753,1.302],[0.2585,-1.147],[0.8008,1.639]],"tone":"mute"},{"type":"dots","points":[[0.8008,1.639]],"tone":"main"},{"type":"line","points":[[-0.436,0.6997],[0.4753,1.302],[0.2585,-1.147],[0.8008,1.639],[0.1159,-0.1504]],"tone":"mute"},{"type":"dots","points":[[0.1159,-0.1504]],"tone":"main"},{"type":"dots","points":[[0.2585,-1.147],[0.1159,-0.1504]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.1872,-0.6487]],"tone":"good","big":true},{"type":"line","points":[[0.4753,1.302],[0.2585,-1.147],[0.8008,1.639],[0.1159,-0.1504],[-0.1044,1.641]],"tone":"mute"},{"type":"dots","points":[[-0.1044,1.641]],"tone":"main"},{"type":"line","points":[[0.2585,-1.147],[0.8008,1.639],[0.1159,-0.1504],[-0.1044,1.641],[-0.04357,-0.4792]],"tone":"mute"},{"type":"dots","points":[[-0.04357,-0.4792]],"tone":"main"},{"type":"dots","points":[[0.2585,-1.147],[0.1159,-0.1504],[-0.04357,-0.4792]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.1103,-0.5922]],"tone":"good","big":true},{"type":"line","points":[[0.8008,1.639],[0.1159,-0.1504],[-0.1044,1.641],[-0.04357,-0.4792],[1.893,1.018]],"tone":"mute"},{"type":"dots","points":[[1.893,1.018]],"tone":"main"},{"type":"line","points":[[0.1159,-0.1504],[-0.1044,1.641],[-0.04357,-0.4792],[1.893,1.018],[2.791,1.376]],"tone":"mute"},{"type":"dots","points":[[2.791,1.376]],"tone":"main"},{"type":"dots","points":[[0.2585,-1.147],[0.1159,-0.1504],[-0.04357,-0.4792],[2.791,1.376]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.7805,-0.1001]],"tone":"good","big":true},{"type":"line","points":[[-0.1044,1.641],[-0.04357,-0.4792],[1.893,1.018],[2.791,1.376],[2.9,-0.3207]],"tone":"mute"},{"type":"dots","points":[[2.9,-0.3207]],"tone":"main"},{"type":"line","points":[[-0.04357,-0.4792],[1.893,1.018],[2.791,1.376],[2.9,-0.3207],[2.9,-0.3023]],"tone":"mute"},{"type":"dots","points":[[2.9,-0.3023]],"tone":"main"},{"type":"dots","points":[[0.2585,-1.147],[0.1159,-0.1504],[-0.04357,-0.4792],[2.791,1.376],[2.9,-0.3023]],"tone":"second","shape":"square"},{"type":"dots","points":[[1.204,-0.1406]],"tone":"good","big":true},{"type":"line","points":[[1.893,1.018],[2.791,1.376],[2.9,-0.3207],[2.9,-0.3023],[0.914,0.4711]],"tone":"mute"},{"type":"dots","points":[[0.914,0.4711]],"tone":"main"},{"type":"line","points":[[2.791,1.376],[2.9,-0.3207],[2.9,-0.3023],[0.914,0.4711],[2.663,0.5804]],"tone":"mute"},{"type":"dots","points":[[2.663,0.5804]],"tone":"main"},{"type":"dots","points":[[0.2585,-1.147],[0.1159,-0.1504],[-0.04357,-0.4792],[2.791,1.376],[2.9,-0.3023],[2.663,0.5804]],"tone":"second","shape":"square"},{"type":"dots","points":[[1.448,-0.02041]],"tone":"good","big":true},{"type":"line","points":[[2.9,-0.3207],[2.9,-0.3023],[0.914,0.4711],[2.663,0.5804],[1.113,-0.4921]],"tone":"mute"},{"type":"dots","points":[[1.113,-0.4921]],"tone":"main"},{"type":"line","points":[[2.9,-0.3023],[0.914,0.4711],[2.663,0.5804],[1.113,-0.4921],[1.98,0.4055]],"tone":"mute"},{"type":"dots","points":[[1.98,0.4055]],"tone":"main"},{"type":"dots","points":[[0.2585,-1.147],[0.1159,-0.1504],[-0.04357,-0.4792],[2.791,1.376],[2.9,-0.3023],[2.663,0.5804],[1.98,0.4055]],"tone":"second","shape":"square"},{"type":"dots","points":[[1.524,0.04044]],"tone":"good","big":true},{"type":"line","points":[[0.914,0.4711],[2.663,0.5804],[1.113,-0.4921],[1.98,0.4055],[2.167,1.148]],"tone":"mute"},{"type":"dots","points":[[2.167,1.148]],"tone":"main"},{"type":"line","points":[[2.663,0.5804],[1.113,-0.4921],[1.98,0.4055],[2.167,1.148],[0.5312,0.923]],"tone":"mute"},{"type":"dots","points":[[0.5312,0.923]],"tone":"main"},{"type":"dots","points":[[0.2585,-1.147],[0.1159,-0.1504],[-0.04357,-0.4792],[2.791,1.376],[2.9,-0.3023],[2.663,0.5804],[1.98,0.4055],[0.5312,0.923]],"tone":"second","shape":"square"},{"type":"dots","points":[[1.4,0.1508]],"tone":"good","big":true},{"type":"line","points":[[-2.6,1.7],[-1.685,0.05021]],"tone":"mute"},{"type":"dots","points":[[-1.685,0.05021]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.685,0.05021],[-1.232,0.3138]],"tone":"mute"},{"type":"dots","points":[[-1.232,0.3138]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.685,0.05021],[-1.232,0.3138],[-0.1408,0.7186]],"tone":"mute"},{"type":"dots","points":[[-0.1408,0.7186]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.685,0.05021],[-1.232,0.3138],[-0.1408,0.7186],[-0.1089,-1.085]],"tone":"mute"},{"type":"dots","points":[[-0.1089,-1.085]],"tone":"main"},{"type":"line","points":[[-1.685,0.05021],[-1.232,0.3138],[-0.1408,0.7186],[-0.1089,-1.085],[0.1438,0.1893]],"tone":"mute"},{"type":"dots","points":[[0.1438,0.1893]],"tone":"main"},{"type":"line","points":[[-1.232,0.3138],[-0.1408,0.7186],[-0.1089,-1.085],[0.1438,0.1893],[-0.02418,-0.03364]],"tone":"mute"},{"type":"dots","points":[[-0.02418,-0.03364]],"tone":"main"},{"type":"dots","points":[[-0.02418,-0.03364]],"tone":"second","shape":"square"},{"type":"dots","points":[[-0.02418,-0.03364]],"tone":"good","big":true},{"type":"line","points":[[-0.1408,0.7186],[-0.1089,-1.085],[0.1438,0.1893],[-0.02418,-0.03364],[-0.08879,0.8449]],"tone":"mute"},{"type":"dots","points":[[-0.08879,0.8449]],"tone":"main"},{"type":"line","points":[[-0.1089,-1.085],[0.1438,0.1893],[-0.02418,-0.03364],[-0.08879,0.8449],[-0.0288,-0.6571]],"tone":"mute"},{"type":"dots","points":[[-0.0288,-0.6571]],"tone":"main"},{"type":"line","points":[[0.1438,0.1893],[-0.02418,-0.03364],[-0.08879,0.8449],[-0.0288,-0.6571],[0.5669,0.1567]],"tone":"mute"},{"type":"dots","points":[[0.5669,0.1567]],"tone":"main"},{"type":"line","points":[[-0.02418,-0.03364],[-0.08879,0.8449],[-0.0288,-0.6571],[0.5669,0.1567],[0.9669,0.4914]],"tone":"mute"},{"type":"dots","points":[[0.9669,0.4914]],"tone":"main"},{"type":"dots","points":[[-0.02418,-0.03364],[0.9669,0.4914]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.4714,0.2289]],"tone":"good","big":true},{"type":"line","points":[[-0.08879,0.8449],[-0.0288,-0.6571],[0.5669,0.1567],[0.9669,0.4914],[1.765,-0.04649]],"tone":"mute"},{"type":"dots","points":[[1.765,-0.04649]],"tone":"main"},{"type":"line","points":[[-0.0288,-0.6571],[0.5669,0.1567],[0.9669,0.4914],[1.765,-0.04649],[1.671,-0.1811]],"tone":"mute"},{"type":"dots","points":[[1.671,-0.1811]],"tone":"main"},{"type":"line","points":[[0.5669,0.1567],[0.9669,0.4914],[1.765,-0.04649],[1.671,-0.1811],[1.014,0.0745]],"tone":"mute"},{"type":"dots","points":[[1.014,0.0745]],"tone":"main"},{"type":"line","points":[[0.9669,0.4914],[1.765,-0.04649],[1.671,-0.1811],[1.014,0.0745],[1.485,0.2093]],"tone":"mute"},{"type":"dots","points":[[1.485,0.2093]],"tone":"main"},{"type":"dots","points":[[-0.02418,-0.03364],[0.9669,0.4914],[1.485,0.2093]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.8091,0.2223]],"tone":"good","big":true},{"type":"line","points":[[1.765,-0.04649],[1.671,-0.1811],[1.014,0.0745],[1.485,0.2093],[0.6185,-0.2096]],"tone":"mute"},{"type":"dots","points":[[0.6185,-0.2096]],"tone":"main"},{"type":"line","points":[[1.671,-0.1811],[1.014,0.0745],[1.485,0.2093],[0.6185,-0.2096],[1.231,0.3773]],"tone":"mute"},{"type":"dots","points":[[1.231,0.3773]],"tone":"main"},{"type":"line","points":[[1.014,0.0745],[1.485,0.2093],[0.6185,-0.2096],[1.231,0.3773],[1.224,0.4617]],"tone":"mute"},{"type":"dots","points":[[1.224,0.4617]],"tone":"main"},{"type":"line","points":[[1.485,0.2093],[0.6185,-0.2096],[1.231,0.3773],[1.224,0.4617],[0.6554,0.4677]],"tone":"mute"},{"type":"dots","points":[[0.6554,0.4677]],"tone":"main"},{"type":"dots","points":[[-0.02418,-0.03364],[0.9669,0.4914],[1.485,0.2093],[0.6554,0.4677]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.7707,0.2837]],"tone":"good","big":true},{"type":"line","points":[[-2.6,1.7],[-1.686,-0.0865]],"tone":"mute"},{"type":"dots","points":[[-1.686,-0.0865]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.686,-0.0865],[-1.165,0.513]],"tone":"mute"},{"type":"dots","points":[[-1.165,0.513]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.686,-0.0865],[-1.165,0.513],[0.1896,1.399]],"tone":"mute"},{"type":"dots","points":[[0.1896,1.399]],"tone":"main"},{"type":"line","points":[[-2.6,1.7],[-1.686,-0.0865],[-1.165,0.513],[0.1896,1.399],[0.03113,-2.057]],"tone":"mute"},{"type":"dots","points":[[0.03113,-2.057]],"tone":"main"},{"type":"line","points":[[-1.686,-0.0865],[-1.165,0.513],[0.1896,1.399],[0.03113,-2.057],[0.4252,0.3565]],"tone":"mute"},{"type":"dots","points":[[0.4252,0.3565]],"tone":"main"},{"type":"line","points":[[-1.165,0.513],[0.1896,1.399],[0.03113,-2.057],[0.4252,0.3565],[0.07344,-0.06397]],"tone":"mute"},{"type":"dots","points":[[0.07344,-0.06397]],"tone":"main"},{"type":"dots","points":[[0.07344,-0.06397]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.07344,-0.06397]],"tone":"good","big":true},{"type":"line","points":[[0.1896,1.399],[0.03113,-2.057],[0.4252,0.3565],[0.07344,-0.06397],[-0.121,1.596]],"tone":"mute"},{"type":"dots","points":[[-0.121,1.596]],"tone":"main"},{"type":"line","points":[[0.03113,-2.057],[0.4252,0.3565],[0.07344,-0.06397],[-0.121,1.596],[-0.03011,-1.241]],"tone":"mute"},{"type":"dots","points":[[-0.03011,-1.241]],"tone":"main"},{"type":"line","points":[[0.4252,0.3565],[0.07344,-0.06397],[-0.121,1.596],[-0.03011,-1.241],[1.087,0.296]],"tone":"mute"},{"type":"dots","points":[[1.087,0.296]],"tone":"main"},{"type":"line","points":[[0.07344,-0.06397],[-0.121,1.596],[-0.03011,-1.241],[1.087,0.296],[1.839,0.9282]],"tone":"mute"},{"type":"dots","points":[[1.839,0.9282]],"tone":"main"},{"type":"dots","points":[[0.07344,-0.06397],[1.839,0.9282]],"tone":"second","shape":"square"},{"type":"dots","points":[[0.956,0.4321]],"tone":"good","big":true},{"type":"line","points":[[-0.121,1.596],[-0.03011,-1.241],[1.087,0.296],[1.839,0.9282],[2.9,-0.08782]],"tone":"mute"},{"type":"dots","points":[[2.9,-0.08782]],"tone":"main"},{"type":"line","points":[[-0.03011,-1.241],[1.087,0.296],[1.839,0.9282],[2.9,-0.08782],[2.9,-0.3421]],"tone":"mute"},{"type":"dots","points":[[2.9,-0.3421]],"tone":"main"},{"type":"line","points":[[1.087,0.296],[1.839,0.9282],[2.9,-0.08782],[2.9,-0.3421],[1.75,0.1407]],"tone":"mute"},{"type":"dots","points":[[1.75,0.1407]],"tone":"main"},{"type":"line","points":[[1.839,0.9282],[2.9,-0.08782],[2.9,-0.3421],[1.75,0.1407],[2.676,0.3953]],"tone":"mute"},{"type":"dots","points":[[2.676,0.3953]],"tone":"main"},{"type":"dots","points":[[0.07344,-0.06397],[1.839,0.9282],[2.676,0.3953]],"tone":"second","shape":"square"},{"type":"dots","points":[[1.529,0.4198]],"tone":"good","big":true},{"type":"line","points":[[2.9,-0.08782],[2.9,-0.3421],[1.75,0.1407],[2.676,0.3953],[1.118,-0.3958]],"tone":"mute"},{"type":"dots","points":[[1.118,-0.3958]],"tone":"main"},{"type":"line","points":[[2.9,-0.3421],[1.75,0.1407],[2.676,0.3953],[1.118,-0.3958],[2.298,0.7127]],"tone":"mute"},{"type":"dots","points":[[2.298,0.7127]],"tone":"main"},{"type":"line","points":[[1.75,0.1407],[2.676,0.3953],[1.118,-0.3958],[2.298,0.7127],[2.294,0.872]],"tone":"mute"},{"type":"dots","points":[[2.294,0.872]],"tone":"main"},{"type":"line","points":[[2.676,0.3953],[1.118,-0.3958],[2.298,0.7127],[2.294,0.872],[1.225,0.8834]],"tone":"mute"},{"type":"dots","points":[[1.225,0.8834]],"tone":"main"},{"type":"dots","points":[[0.07344,-0.06397],[1.839,0.9282],[2.676,0.3953],[1.225,0.8834]],"tone":"second","shape":"square"},{"type":"dots","points":[[1.453,0.5357]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 1, loss 4.34. The first 2 steps are left out.","hi-Latn":"Step 1, loss 4.34. Pehle 2 steps chhod diye jaate hain."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,4,5],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"4.34","tone":"main"}]},{"caption":{"en":"Step 2, loss 0.55. The first 2 steps are left out.","hi-Latn":"Step 2, loss 0.55. Pehle 2 steps chhod diye jaate hain."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,6,7],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.55","tone":"main"}]},{"caption":{"en":"Step 3, loss 1.30. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 3, loss 1.30. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,8,9],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.30","tone":"main"}]},{"caption":{"en":"Step 4 ends a cycle: stop number 1 has loss 0.92, the average of all stops has 0.92.","hi-Latn":"Step 4 par cycle khatam: padaav number 1 ka loss 0.92 hai, saare padaavon ke average ka 0.92."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,10,11,12,13],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.9158,0.9158],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.92","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.92","tone":"good"}]},{"caption":{"en":"Step 5, loss 2.03. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 5, loss 2.03. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,14,15,12,13],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.9158,0.9158],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.03","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.92","tone":"good"}]},{"caption":{"en":"Step 6 ends a cycle: stop number 2 has loss 0.02, the average of all stops has 0.29.","hi-Latn":"Step 6 par cycle khatam: padaav number 2 ka loss 0.02 hai, saare padaavon ke average ka 0.29."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,16,17,18,19],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.01763,0.2948],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.02","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"0.29","tone":"good"}]},{"caption":{"en":"Step 7, loss 1.89. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 7, loss 1.89. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,20,21,18,19],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.01763,0.2948],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.89","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"0.29","tone":"good"}]},{"caption":{"en":"Step 8 ends a cycle: stop number 3 has loss 0.16, the average of all stops has 0.24.","hi-Latn":"Step 8 par cycle khatam: padaav number 3 ka loss 0.16 hai, saare padaavon ke average ka 0.24."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,22,23,24,25],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.1617,0.2448],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.16","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"0.24","tone":"good"}]},{"caption":{"en":"Step 9, loss 1.73. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 9, loss 1.73. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,26,27,24,25],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.1617,0.2448],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.73","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"0.24","tone":"good"}]},{"caption":{"en":"Step 10 ends a cycle: stop number 4 has loss 3.51, the average of all stops has 0.16.","hi-Latn":"Step 10 par cycle khatam: padaav number 4 ka loss 3.51 hai, saare padaavon ke average ka 0.16."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,28,29,30,31],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[3.507,0.1565],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"3.51","tone":"main"},{"label":"Stops","value":"4","tone":"second"},{"label":"Loss of the average","value":"0.16","tone":"good"}]},{"caption":{"en":"Step 11, loss 3.93. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 11, loss 3.93. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,32,33,30,31],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[3.507,0.1565],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"3.93","tone":"main"},{"label":"Stops","value":"4","tone":"second"},{"label":"Loss of the average","value":"0.16","tone":"good"}]},{"caption":{"en":"Step 12 ends a cycle: stop number 5 has loss 3.39, the average of all stops has 0.47.","hi-Latn":"Step 12 par cycle khatam: padaav number 5 ka loss 3.39 hai, saare padaavon ke average ka 0.47."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,34,35,36,37],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[3.395,0.4686],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"3.39","tone":"main"},{"label":"Stops","value":"5","tone":"second"},{"label":"Loss of the average","value":"0.47","tone":"good"}]},{"caption":{"en":"Step 13, loss 0.51. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 13, loss 0.51. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,38,39,36,37],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[3.395,0.4686],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.51","tone":"main"},{"label":"Stops","value":"5","tone":"second"},{"label":"Loss of the average","value":"0.47","tone":"good"}]},{"caption":{"en":"Step 14 ends a cycle: stop number 6 has loss 2.44, the average of all stops has 0.66.","hi-Latn":"Step 14 par cycle khatam: padaav number 6 ka loss 2.44 hai, saare padaavon ke average ka 0.66."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,40,41,42,43],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[2.437,0.6553],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.44","tone":"main"},{"label":"Stops","value":"6","tone":"second"},{"label":"Loss of the average","value":"0.66","tone":"good"}]},{"caption":{"en":"Step 15, loss 0.55. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 15, loss 0.55. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,44,45,42,43],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[2.437,0.6553],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.55","tone":"main"},{"label":"Stops","value":"6","tone":"second"},{"label":"Loss of the average","value":"0.66","tone":"good"}]},{"caption":{"en":"Step 16 ends a cycle: stop number 7 has loss 1.25, the average of all stops has 0.72.","hi-Latn":"Step 16 par cycle khatam: padaav number 7 ka loss 1.25 hai, saare padaavon ke average ka 0.72."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,46,47,48,49],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[1.254,0.7171],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.25","tone":"main"},{"label":"Stops","value":"7","tone":"second"},{"label":"Loss of the average","value":"0.72","tone":"good"}]},{"caption":{"en":"Step 17, loss 2.26. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 17, loss 2.26. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,50,51,48,49],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[1.254,0.7171],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.26","tone":"main"},{"label":"Stops","value":"7","tone":"second"},{"label":"Loss of the average","value":"0.72","tone":"good"}]},{"caption":{"en":"Step 18 ends a cycle: stop number 8 has loss 0.68, the average of all stops has 0.62.","hi-Latn":"Step 18 par cycle khatam: padaav number 8 ka loss 0.68 hai, saare padaavon ke average ka 0.62."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,52,53,54,55],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.6787,0.6184],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.68","tone":"main"},{"label":"Stops","value":"8","tone":"second"},{"label":"Loss of the average","value":"0.62","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1, loss 5.84. The first 2 steps are left out.","hi-Latn":"Step 1, loss 5.84. Pehle 2 steps chhod diye jaate hain."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,56,57],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"5.84","tone":"main"}]},{"caption":{"en":"Step 2, loss 1.41. The first 2 steps are left out.","hi-Latn":"Step 2, loss 1.41. Pehle 2 steps chhod diye jaate hain."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,58,59],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.41","tone":"main"}]},{"caption":{"en":"Step 3, loss 4.46. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 3, loss 4.46. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,60,61],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"4.46","tone":"main"}]},{"caption":{"en":"Step 4 ends a cycle: stop number 1 has loss 3.36, the average of all stops has 3.36.","hi-Latn":"Step 4 par cycle khatam: padaav number 1 ka loss 3.36 hai, saare padaavon ke average ka 3.36."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,62,63,64,65],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[3.356,3.356],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"3.36","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"3.36","tone":"good"}]},{"caption":{"en":"Step 5, loss 7.35. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 5, loss 7.35. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,66,67,64,65],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[3.356,3.356],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"7.35","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"3.36","tone":"good"}]},{"caption":{"en":"Step 6 ends a cycle: stop number 2 has loss 0.07, the average of all stops has 1.09.","hi-Latn":"Step 6 par cycle khatam: padaav number 2 ka loss 0.07 hai, saare padaavon ke average ka 1.09."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,68,69,70,71],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.06999,1.087],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.07","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"1.09","tone":"good"}]},{"caption":{"en":"Step 7, loss 6.74. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 7, loss 6.74. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,72,73,70,71],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.06999,1.087],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"6.74","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"1.09","tone":"good"}]},{"caption":{"en":"Step 8 ends a cycle: stop number 3 has loss 0.58, the average of all stops has 0.89.","hi-Latn":"Step 8 par cycle khatam: padaav number 3 ka loss 0.58 hai, saare padaavon ke average ka 0.89."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,74,75,76,77],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.576,0.8889],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.58","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"0.89","tone":"good"}]},{"caption":{"en":"Step 9, loss 6.17. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 9, loss 6.17. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,78,79,76,77],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.576,0.8889],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"6.17","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"0.89","tone":"good"}]},{"caption":{"en":"Step 10 ends a cycle: stop number 4 has loss 12.52, the average of all stops has 0.63.","hi-Latn":"Step 10 par cycle khatam: padaav number 4 ka loss 12.52 hai, saare padaavon ke average ka 0.63."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,80,81,82,83],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,0.6343],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"12.52","tone":"main"},{"label":"Stops","value":"4","tone":"second"},{"label":"Loss of the average","value":"0.63","tone":"good"}]},{"caption":{"en":"Step 11, loss 8.67. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 11, loss 8.67. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,84,85,82,83],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,0.6343],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"8.67","tone":"main"},{"label":"Stops","value":"4","tone":"second"},{"label":"Loss of the average","value":"0.63","tone":"good"}]},{"caption":{"en":"Step 12 ends a cycle: stop number 5 has loss 8.64, the average of all stops has 1.50.","hi-Latn":"Step 12 par cycle khatam: padaav number 5 ka loss 8.64 hai, saare padaavon ke average ka 1.50."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,86,87,88,89],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,1.5],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"8.64","tone":"main"},{"label":"Stops","value":"5","tone":"second"},{"label":"Loss of the average","value":"1.50","tone":"good"}]},{"caption":{"en":"Step 13, loss 1.39. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 13, loss 1.39. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,90,91,88,89],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,1.5],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.39","tone":"main"},{"label":"Stops","value":"5","tone":"second"},{"label":"Loss of the average","value":"1.50","tone":"good"}]},{"caption":{"en":"Step 14 ends a cycle: stop number 6 has loss 7.93, the average of all stops has 2.10.","hi-Latn":"Step 14 par cycle khatam: padaav number 6 ka loss 7.93 hai, saare padaavon ke average ka 2.10."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,92,93,94,95],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,2.096],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"7.93","tone":"main"},{"label":"Stops","value":"6","tone":"second"},{"label":"Loss of the average","value":"2.10","tone":"good"}]},{"caption":{"en":"Step 15, loss 1.84. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 15, loss 1.84. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,96,97,94,95],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,2.096],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.84","tone":"main"},{"label":"Stops","value":"6","tone":"second"},{"label":"Loss of the average","value":"2.10","tone":"good"}]},{"caption":{"en":"Step 16 ends a cycle: stop number 7 has loss 4.33, the average of all stops has 2.33.","hi-Latn":"Step 16 par cycle khatam: padaav number 7 ka loss 4.33 hai, saare padaavon ke average ka 2.33."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,98,99,100,101],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[4.332,2.325],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"4.33","tone":"main"},{"label":"Stops","value":"7","tone":"second"},{"label":"Loss of the average","value":"2.33","tone":"good"}]},{"caption":{"en":"Step 17, loss 7.99. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 17, loss 7.99. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,102,103,100,101],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[4.332,2.325],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"7.99","tone":"main"},{"label":"Stops","value":"7","tone":"second"},{"label":"Loss of the average","value":"2.33","tone":"good"}]},{"caption":{"en":"Step 18 ends a cycle: stop number 8 has loss 2.41, the average of all stops has 2.02.","hi-Latn":"Step 18 par cycle khatam: padaav number 8 ka loss 2.41 hai, saare padaavon ke average ka 2.02."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,104,105,106,107],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[2.412,2.016],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.41","tone":"main"},{"label":"Stops","value":"8","tone":"second"},{"label":"Loss of the average","value":"2.02","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1, loss 2.85. The first 2 steps are left out.","hi-Latn":"Step 1, loss 2.85. Pehle 2 steps chhod diye jaate hain."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,108,109],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.85","tone":"main"}]},{"caption":{"en":"Step 2, loss 1.76. The first 2 steps are left out.","hi-Latn":"Step 2, loss 1.76. Pehle 2 steps chhod diye jaate hain."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,110,111],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.76","tone":"main"}]},{"caption":{"en":"Step 3, loss 1.31. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 3, loss 1.31. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,112,113],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.31","tone":"main"}]},{"caption":{"en":"Step 4, loss 2.95. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 4, loss 2.95. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,114,115],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.95","tone":"main"}]},{"caption":{"en":"Step 5, loss 0.11. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 5, loss 0.11. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,116,117],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.11","tone":"main"}]},{"caption":{"en":"Step 6 ends a cycle: stop number 1 has loss 0.00, the average of all stops has 0.00.","hi-Latn":"Step 6 par cycle khatam: padaav number 1 ka loss 0.00 hai, saare padaavon ke average ka 0.00."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,118,119,120,121],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.003413,0.003413],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.00","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 7, loss 1.79. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 7, loss 1.79. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,122,123,120,121],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.003413,0.003413],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.79","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 8, loss 1.08. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 8, loss 1.08. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,124,125,120,121],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.003413,0.003413],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.08","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 9, loss 0.38. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 9, loss 0.38. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,126,127,120,121],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.003413,0.003413],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.38","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 10 ends a cycle: stop number 2 has loss 1.54, the average of all stops has 0.35.","hi-Latn":"Step 10 par cycle khatam: padaav number 2 ka loss 1.54 hai, saare padaavon ke average ka 0.35."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,128,129,130,131],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[1.539,0.3532],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.54","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"0.35","tone":"good"}]},{"caption":{"en":"Step 11, loss 3.12. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 11, loss 3.12. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,132,133,130,131],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[1.539,0.3532],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"3.12","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"0.35","tone":"good"}]},{"caption":{"en":"Step 12, loss 2.87. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 12, loss 2.87. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,134,135,130,131],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[1.539,0.3532],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.87","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"0.35","tone":"good"}]},{"caption":{"en":"Step 13, loss 1.04. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 13, loss 1.04. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,136,137,130,131],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[1.539,0.3532],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.04","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"0.35","tone":"good"}]},{"caption":{"en":"Step 14 ends a cycle: stop number 3 has loss 2.31, the average of all stops has 0.78.","hi-Latn":"Step 14 par cycle khatam: padaav number 3 ka loss 2.31 hai, saare padaavon ke average ka 0.78."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,138,139,140,141],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[2.314,0.7783],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.31","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"0.78","tone":"good"}]},{"caption":{"en":"Step 15, loss 0.49. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 15, loss 0.49. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,142,143,140,141],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[2.314,0.7783],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.49","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"0.78","tone":"good"}]},{"caption":{"en":"Step 16, loss 1.87. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 16, loss 1.87. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,144,145,140,141],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[2.314,0.7783],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.87","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"0.78","tone":"good"}]},{"caption":{"en":"Step 17, loss 2.03. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 17, loss 2.03. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,146,147,140,141],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[2.314,0.7783],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.03","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"0.78","tone":"good"}]},{"caption":{"en":"Step 18 ends a cycle: stop number 4 has loss 0.98, the average of all stops has 0.80.","hi-Latn":"Step 18 par cycle khatam: padaav number 4 ka loss 0.98 hai, saare padaavon ke average ka 0.80."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,148,149,150,151],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.9764,0.7952],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.98","tone":"main"},{"label":"Stops","value":"4","tone":"second"},{"label":"Loss of the average","value":"0.80","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1, loss 2.86. The first 2 steps are left out.","hi-Latn":"Step 1, loss 2.86. Pehle 2 steps chhod diye jaate hain."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,152,153],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.86","tone":"main"}]},{"caption":{"en":"Step 2, loss 2.01. The first 2 steps are left out.","hi-Latn":"Step 2, loss 2.01. Pehle 2 steps chhod diye jaate hain."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,154,155],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"2.01","tone":"main"}]},{"caption":{"en":"Step 3, loss 4.93. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 3, loss 4.93. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,156,157],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"4.93","tone":"main"}]},{"caption":{"en":"Step 4, loss 10.58. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 4, loss 10.58. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,158,159],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"10.58","tone":"main"}]},{"caption":{"en":"Step 5, loss 0.50. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 5, loss 0.50. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,160,161],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0,0],"range":[0,6],"tones":["mute","mute"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.50","tone":"main"}]},{"caption":{"en":"Step 6 ends a cycle: stop number 1 has loss 0.02, the average of all stops has 0.02.","hi-Latn":"Step 6 par cycle khatam: padaav number 1 ka loss 0.02 hai, saare padaavon ke average ka 0.02."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,162,163,164,165],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.01562,0.01562],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"0.02","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.02","tone":"good"}]},{"caption":{"en":"Step 7, loss 6.38. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 7, loss 6.38. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,166,167,164,165],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.01562,0.01562],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"6.38","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.02","tone":"good"}]},{"caption":{"en":"Step 8, loss 3.85. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 8, loss 3.85. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,168,169,164,165],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.01562,0.01562],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"3.85","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.02","tone":"good"}]},{"caption":{"en":"Step 9, loss 1.40. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 9, loss 1.40. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,170,171,164,165],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[0.01562,0.01562],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.40","tone":"main"},{"label":"Stops","value":"1","tone":"second"},{"label":"Loss of the average","value":"0.02","tone":"good"}]},{"caption":{"en":"Step 10 ends a cycle: stop number 2 has loss 5.53, the average of all stops has 1.38.","hi-Latn":"Step 10 par cycle khatam: padaav number 2 ka loss 5.53 hai, saare padaavon ke average ka 1.38."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,172,173,174,175],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[5.534,1.381],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"5.53","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"1.38","tone":"good"}]},{"caption":{"en":"Step 11, loss 8.43. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 11, loss 8.43. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,176,177,174,175],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[5.534,1.381],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"8.43","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"1.38","tone":"good"}]},{"caption":{"en":"Step 12, loss 8.70. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 12, loss 8.70. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,178,179,174,175],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[5.534,1.381],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"8.70","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"1.38","tone":"good"}]},{"caption":{"en":"Step 13, loss 3.11. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 13, loss 3.11. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,180,181,174,175],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[5.534,1.381],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"3.11","tone":"main"},{"label":"Stops","value":"2","tone":"second"},{"label":"Loss of the average","value":"1.38","tone":"good"}]},{"caption":{"en":"Step 14 ends a cycle: stop number 3 has loss 7.55, the average of all stops has 2.78.","hi-Latn":"Step 14 par cycle khatam: padaav number 3 ka loss 7.55 hai, saare padaavon ke average ka 2.78."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,182,183,184,185],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,2.78],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"7.55","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"2.78","tone":"good"}]},{"caption":{"en":"Step 15, loss 1.64. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 15, loss 1.64. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,186,187,184,185],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,2.78],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"1.64","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"2.78","tone":"good"}]},{"caption":{"en":"Step 16, loss 6.55. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 16, loss 6.55. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,188,189,184,185],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,2.78],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"6.55","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"2.78","tone":"good"}]},{"caption":{"en":"Step 17, loss 7.16. The cycle goes on, so nothing is added to the average.","hi-Latn":"Step 17, loss 7.16. Cycle chal raha hai, isliye average mein kuch nahi judta."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,190,191,184,185],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[6,2.78],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"7.16","tone":"main"},{"label":"Stops","value":"3","tone":"second"},{"label":"Loss of the average","value":"2.78","tone":"good"}]},{"caption":{"en":"Step 18 ends a cycle: stop number 4 has loss 3.45, the average of all stops has 2.83.","hi-Latn":"Step 18 par cycle khatam: padaav number 4 ka loss 3.45 hai, saare padaavon ke average ka 2.83."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3,192,193,194,195],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"bars","names":["last stop","average"],"values":[3.451,2.829],"range":[0,6],"tones":["second","good"],"title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss now","value":"3.45","tone":"main"},{"label":"Stops","value":"4","tone":"second"},{"label":"Loss of the average","value":"2.83","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You averaged the weights of several checkpoints. Why is the model not ready yet, and what do you do?",
+    "back": "Its batch norm statistics belong to other weights. Send the training rows once through the averaged model and take mean and variance anew, layer by layer, because each layer changes what the next one sees."
+  },
+  "related": [
+    "ml-shadow-weights-warm-start",
+    "ml-decay-pulls-weights-home"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai aakhri padaavon se ek model",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `T`, `skip` aur `cycle` ki hai, aur ek line `d`, `a`, `b`, `n` aur `m` ki. Phir run ki `T` rows, har ek mein `d*a + 2*a + a*b + 2*b + b + 1` numbers is kram mein: $A_1, g_1, s_1, A_2, g_2, s_2, v, c$ (matrix row ke baad row), phir `train` ki `n` rows, phir `test` ki `m` rows.",
+      "output_format": "Har case ke liye paanch lines, 8 decimals ke saath: layer 1 ka mean, layer 1 ka variance, layer 2 ka mean, layer 2 ka variance, aur `m` andaaze. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 200, 0 ≤ skip ≤ 200, 1 ≤ cycle ≤ 200`\n- `1 ≤ d, a, b ≤ 20`\n- `1 ≤ n, m ≤ 2000`\n- Har weight aur row ki har value `-10` se `10` tak hai.\n- Poore input mein zyada se zyada `90000` numbers hain.",
+      "statement_rules": {
+        "output_when_empty": "Agar run ke andar koi cycle khatam na ho, to sirf aakhri step ke weights lo.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai. 0.00001 sirf root ke andar variance mein judta hai; return kiya variance uske bina hai."
+      },
+      "hints": [
+        "Kaam ko baanto: run ki kaunsi rows ginti mein hain, unka average kya hai, aur uske baad hi ye ki us naye model ke andar training rows kaisi dikhti hain.",
+        "Layer 2 ki statistics is par tiki hain ki layer 1 kya bhejti hai, aur wo layer 1 ki statistics par tika hai. Isliye dono saath saath nahi milti, aur purani statistics ka koi average unhe nahi deta.",
+        "Saari training rows ko average weights se ek baar guzaaro. Har layer par rows ke upar `z` ka mean aur variance lo, unhe rakho, turant unse normalise karo, aur aage badho. Phir test rows ko rakhe hue numbers ke saath guzaaro."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Padaavon ka average number by number lo, phir ek ek unit par jao, saari rows par uski values jama karo aur saade sums se mean aur variance nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padaav wali rows ka average lo, phir training rows ka ek pass kram se chalao jo agli layer se pehle har layer ki statistics tay karta hai, aur wahi test rows par use karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Steps 2 aur 3 padaav hain, average 2, 1, 1, 1, 2, 1, 3, 1. Training rows z = 0 aur 2 deti hain, isliye mean 1 aur variance 1; layer 2 ko lagbhag 0 aur 2 milta hai. Pehli test row dono means par baithti hai: 3 · 1 + 1 = 4."
+            },
+            {
+              "explanation": "Pehla cycle step 4 par khatam hota, par run mein 2 hi steps hain. Isliye koi padaav nahi, aur aakhri row akeli use hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar se dekhi loss ki ghaati, barabar loss ke gheron ke saath. Training steps ka raasta beech ke chaaron taraf ghoomta hai, cycles ke ant ke padaav nishaan wale hain, aur unka average beech ki taraf jaata hai. Bars aakhri padaav ka loss average ke loss se milate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Tumne kai checkpoints ke weights ka average liya. Model abhi taiyaar kyun nahi hai, aur kya karoge?",
+        "back": "Uski batch norm statistics doosre weights ki hain. Training rows ko average model se ek baar guzaaro aur mean aur variance naye sire se lo, layer by layer, kyunki har layer agli ka input badal deti hai."
+      }
+    }
+  }
+}

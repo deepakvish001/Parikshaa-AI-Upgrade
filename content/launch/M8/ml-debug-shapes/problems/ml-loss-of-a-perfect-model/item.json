@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-loss-of-a-perfect-model",
+  "version": 1,
+  "title": "The perfect model with a big loss",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "shapes"
+    ],
+    "patterns": [
+      "broadcasting",
+      "mean-squared-error"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a loss whose two arrays silently have different shapes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `k` and `b`. Then come `n` lines with the `k` numbers of a market, one line with the `k` weights and one line with the `n` real prices.",
+  "output_format": "For every case one line: the loss and the worst miss, both with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ k ≤ 6`\n- `the sum of n over all cases ≤ 4000`\n- `-100 ≤ every other number ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "truth",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one market.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: a column minus a flat array compares every guess with every price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-worst-still-wide.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the loss only; the worst miss is still taken over all pairs of markets."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-averaged-first.py"
+      },
+      "expect": "WA",
+      "why": "Gets rid of the big table by averaging along it first, so misses above and below cancel out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 10\n1\n2\n3\n2\n12 14 16\n",
+          "expected": "0.00000000 0.00000000\n",
+          "explanation": "The guesses are 2·1 + 10 = 12, 2·2 + 10 = 14 and 2·3 + 10 = 16, the real prices. The program as found prints 5.33333333 and 4."
+        },
+        {
+          "input": "2\n2 2 1\n1 2\n3 0\n2 1\n6 4\n1 1 0\n5\n3\n11\n",
+          "expected": "5.00000000 3.00000000\n16.00000000 4.00000000\n",
+          "explanation": "Case 1 guesses 5 and 7 against 6 and 4: misses 1 and 3, loss (1 + 9) / 2 = 5; the program as found says 3. Case 2 has one market, guess 15 against 11, and there it is right."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n3\n2\n5\n",
+          "note": "one market, one number: the broken program is right here"
+        },
+        {
+          "input": "1\n2 1 0\n1\n2\n1\n1 3\n",
+          "note": "two markets"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 100\n100 100\n-100 -100\n100 100\n-100 100\n",
+          "note": "largest numbers with both signs"
+        },
+        {
+          "input": "1\n3 1 0.01\n0.01\n0.02\n-0.01\n0.01\n0.01 0.02 0.03\n",
+          "note": "smallest steps of 2 decimals"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 1 7\n0\n0\n0\n5\n1 7 10\n3 1 0\n1\n2\n4\n1\n1 2 5\n",
+          "note": "all guesses are the same: the broken loss is right by luck, then a case where it is not"
+        },
+        {
+          "input": "2\n3 1 0\n1\n2\n3\n2\n4 4 4\n2 1 0\n1\n2\n2\n2 5\n",
+          "note": "every price is the same"
+        },
+        {
+          "input": "1\n3 3 1\n1 0 2\n0 3 1\n2 2 0\n1 -1 2\n6 0 -2\n",
+          "note": "as many markets as numbers"
+        },
+        {
+          "input": "1\n4 1 0\n1\n2\n3\n4\n1\n2 1 4 3\n",
+          "note": "misses of both signs that cancel out"
+        },
+        {
+          "input": "1\n4 2 -5\n3 1\n0 4\n7 2\n5 5\n2 -3\n-2 -17 3 -10\n",
+          "note": "a perfect model with weights of both signs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "perfect"
+        ],
+        [
+          13,
+          40,
+          8,
+          "flat"
+        ],
+        [
+          14,
+          40,
+          5,
+          "wide"
+        ],
+        [
+          15,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          20,
+          "perfect"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "perfect"
+        ],
+        [
+          32,
+          60,
+          60,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take three markets and the perfect weights, and print every array the function makes on the way. Which one is not what you expected?",
+    "Look at `.shape` of the guesses, of the truth and of their difference. How many differences should three markets give?",
+    "A column `(n, 1)` minus a flat `(n,)` gives an `(n, n)` table: every guess against every truth. Bring both to the same shape before you subtract."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k)",
+      "space": "O(1)",
+      "summary": "Walk over the markets one by one, build the guess with a loop and compare it with the price of the same market."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k)",
+      "space": "O(n)",
+      "summary": "Flatten the column of guesses to shape (n,) before subtracting, so each guess meets only its own price and there are exactly n misses."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Prices of up to nine markets with the model's guesses, and beside them the loss the report prints against the real loss. Play adds one market at a time; the control picks how good the model is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"model","kind":"choice","label":{"en":"The model","hi-Latn":"Model"},"values":["perfect","off by a little","always 30"],"start":0}],"marks":[{"type":"segments","pairs":[[1,20,1,20]],"tone":"bad"},{"type":"dots","points":[[1,20]],"tone":"second","big":true},{"type":"dots","points":[[1,20]],"tone":"main","shape":"cross"},{"type":"dots","points":[[1,0]],"tone":"good"},{"type":"dots","points":[[1,0]],"tone":"bad"},{"type":"dots","points":[[1,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,0]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,20,1,20],[2,26,2,26]],"tone":"bad"},{"type":"dots","points":[[1,20],[2,26]],"tone":"second","big":true},{"type":"dots","points":[[1,20],[2,26]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,0],[2,0]],"tone":"good","dashed":true},{"type":"line","points":[[1,0],[2,18]],"tone":"bad"},{"type":"dots","points":[[2,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,18]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,20,1,20],[2,26,2,26],[3,23,3,23]],"tone":"bad"},{"type":"dots","points":[[1,20],[2,26],[3,23]],"tone":"second","big":true},{"type":"dots","points":[[1,20],[2,26],[3,23]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,0],[2,0],[3,0]],"tone":"good","dashed":true},{"type":"line","points":[[1,0],[2,18],[3,12]],"tone":"bad"},{"type":"dots","points":[[3,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,12]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,20,1,20],[2,26,2,26],[3,23,3,23],[4,31,4,31]],"tone":"bad"},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31]],"tone":"second","big":true},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,0],[2,0],[3,0],[4,0]],"tone":"good","dashed":true},{"type":"line","points":[[1,0],[2,18],[3,12],[4,33]],"tone":"bad"},{"type":"dots","points":[[4,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,33]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,20,1,20],[2,26,2,26],[3,23,3,23],[4,31,4,31],[5,28,5,28]],"tone":"bad"},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28]],"tone":"second","big":true},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,0],[2,0],[3,0],[4,0],[5,0]],"tone":"good","dashed":true},{"type":"line","points":[[1,0],[2,18],[3,12],[4,33],[5,29.28]],"tone":"bad"},{"type":"dots","points":[[5,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,29.28]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,20,1,20],[2,26,2,26],[3,23,3,23],[4,31,4,31],[5,28,5,28],[6,36,6,36]],"tone":"bad"},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28],[6,36]],"tone":"second","big":true},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28],[6,36]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]],"tone":"good","dashed":true},{"type":"line","points":[[1,0],[2,18],[3,12],[4,33],[5,29.28],[6,54.44]],"tone":"bad"},{"type":"dots","points":[[6,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,54.44]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,20,1,20],[2,26,2,26],[3,23,3,23],[4,31,4,31],[5,28,5,28],[6,36,6,36],[7,30,7,30]],"tone":"bad"},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28],[6,36],[7,30]],"tone":"second","big":true},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28],[6,36],[7,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0]],"tone":"good","dashed":true},{"type":"line","points":[[1,0],[2,18],[3,12],[4,33],[5,29.28],[6,54.44],[7,48.41]],"tone":"bad"},{"type":"dots","points":[[7,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,48.41]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,20,1,20],[2,26,2,26],[3,23,3,23],[4,31,4,31],[5,28,5,28],[6,36,6,36],[7,30,7,30],[8,40,8,40]],"tone":"bad"},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28],[6,36],[7,30],[8,40]],"tone":"second","big":true},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28],[6,36],[7,30],[8,40]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0]],"tone":"good","dashed":true},{"type":"line","points":[[1,0],[2,18],[3,12],[4,33],[5,29.28],[6,54.44],[7,48.41],[8,75.38]],"tone":"bad"},{"type":"dots","points":[[8,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,75.38]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,20,1,20],[2,26,2,26],[3,23,3,23],[4,31,4,31],[5,28,5,28],[6,36,6,36],[7,30,7,30],[8,40,8,40],[9,34,9,34]],"tone":"bad"},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28],[6,36],[7,30],[8,40],[9,34]],"tone":"second","big":true},{"type":"dots","points":[[1,20],[2,26],[3,23],[4,31],[5,28],[6,36],[7,30],[8,40],[9,34]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0]],"tone":"good","dashed":true},{"type":"line","points":[[1,0],[2,18],[3,12],[4,33],[5,29.28],[6,54.44],[7,48.41],[8,75.38],[9,71.46]],"tone":"bad"},{"type":"dots","points":[[9,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,71.46]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20]],"tone":"bad"},{"type":"dots","points":[[1,22]],"tone":"main","shape":"cross"},{"type":"dots","points":[[1,4]],"tone":"good"},{"type":"dots","points":[[1,4]],"tone":"bad"},{"type":"dots","points":[[1,4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,4]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20],[2,25,2,26]],"tone":"bad"},{"type":"dots","points":[[1,22],[2,25]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,4],[2,2.5]],"tone":"good","dashed":true},{"type":"line","points":[[1,4],[2,11.5]],"tone":"bad"},{"type":"dots","points":[[2,2.5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,11.5]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20],[2,25,2,26],[3,25,3,23]],"tone":"bad"},{"type":"dots","points":[[1,22],[2,25],[3,25]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,4],[2,2.5],[3,3]],"tone":"good","dashed":true},{"type":"line","points":[[1,4],[2,11.5],[3,9]],"tone":"bad"},{"type":"dots","points":[[3,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,9]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20],[2,25,2,26],[3,25,3,23],[4,29,4,31]],"tone":"bad"},{"type":"dots","points":[[1,22],[2,25],[3,25],[4,29]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,4],[2,2.5],[3,3],[4,3.25]],"tone":"good","dashed":true},{"type":"line","points":[[1,4],[2,11.5],[3,9],[4,22.75]],"tone":"bad"},{"type":"dots","points":[[4,3.25]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,22.75]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20],[2,25,2,26],[3,25,3,23],[4,29,4,31],[5,29,5,28]],"tone":"bad"},{"type":"dots","points":[[1,22],[2,25],[3,25],[4,29],[5,29]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,4],[2,2.5],[3,3],[4,3.25],[5,2.8]],"tone":"good","dashed":true},{"type":"line","points":[[1,4],[2,11.5],[3,9],[4,22.75],[5,22]],"tone":"bad"},{"type":"dots","points":[[5,2.8]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,22]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20],[2,25,2,26],[3,25,3,23],[4,29,4,31],[5,29,5,28],[6,34,6,36]],"tone":"bad"},{"type":"dots","points":[[1,22],[2,25],[3,25],[4,29],[5,29],[6,34]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,4],[2,2.5],[3,3],[4,3.25],[5,2.8],[6,3]],"tone":"good","dashed":true},{"type":"line","points":[[1,4],[2,11.5],[3,9],[4,22.75],[5,22],[6,42.11]],"tone":"bad"},{"type":"dots","points":[[6,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,42.11]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20],[2,25,2,26],[3,25,3,23],[4,29,4,31],[5,29,5,28],[6,34,6,36],[7,32,7,30]],"tone":"bad"},{"type":"dots","points":[[1,22],[2,25],[3,25],[4,29],[5,29],[6,34],[7,32]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,4],[2,2.5],[3,3],[4,3.25],[5,2.8],[6,3],[7,3.143]],"tone":"good","dashed":true},{"type":"line","points":[[1,4],[2,11.5],[3,9],[4,22.75],[5,22],[6,42.11],[7,39.71]],"tone":"bad"},{"type":"dots","points":[[7,3.143]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,39.71]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20],[2,25,2,26],[3,25,3,23],[4,29,4,31],[5,29,5,28],[6,34,6,36],[7,32,7,30],[8,39,8,40]],"tone":"bad"},{"type":"dots","points":[[1,22],[2,25],[3,25],[4,29],[5,29],[6,34],[7,32],[8,39]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,4],[2,2.5],[3,3],[4,3.25],[5,2.8],[6,3],[7,3.143],[8,2.875]],"tone":"good","dashed":true},{"type":"line","points":[[1,4],[2,11.5],[3,9],[4,22.75],[5,22],[6,42.11],[7,39.71],[8,64.44]],"tone":"bad"},{"type":"dots","points":[[8,2.875]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,64.44]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,22,1,20],[2,25,2,26],[3,25,3,23],[4,29,4,31],[5,29,5,28],[6,34,6,36],[7,32,7,30],[8,39,8,40],[9,35,9,34]],"tone":"bad"},{"type":"dots","points":[[1,22],[2,25],[3,25],[4,29],[5,29],[6,34],[7,32],[8,39],[9,35]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,4],[2,2.5],[3,3],[4,3.25],[5,2.8],[6,3],[7,3.143],[8,2.875],[9,2.667]],"tone":"good","dashed":true},{"type":"line","points":[[1,4],[2,11.5],[3,9],[4,22.75],[5,22],[6,42.11],[7,39.71],[8,64.44],[9,62.67]],"tone":"bad"},{"type":"dots","points":[[9,2.667]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,62.67]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20]],"tone":"bad"},{"type":"dots","points":[[1,30]],"tone":"main","shape":"cross"},{"type":"dots","points":[[1,100]],"tone":"good"},{"type":"dots","points":[[1,100]],"tone":"bad"},{"type":"dots","points":[[1,100]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,100]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20],[2,30,2,26]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,100],[2,58]],"tone":"good","dashed":true},{"type":"line","points":[[1,100],[2,58]],"tone":"bad"},{"type":"dots","points":[[2,58]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,58]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20],[2,30,2,26],[3,30,3,23]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,30],[3,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,100],[2,58],[3,55]],"tone":"good","dashed":true},{"type":"line","points":[[1,100],[2,58],[3,55]],"tone":"bad"},{"type":"dots","points":[[3,55]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,55]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20],[2,30,2,26],[3,30,3,23],[4,30,4,31]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,30],[3,30],[4,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5]],"tone":"good","dashed":true},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5]],"tone":"bad"},{"type":"dots","points":[[4,41.5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,41.5]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20],[2,30,2,26],[3,30,3,23],[4,30,4,31],[5,30,5,28]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,30],[3,30],[4,30],[5,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34]],"tone":"good","dashed":true},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34]],"tone":"bad"},{"type":"dots","points":[[5,34]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,34]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20],[2,30,2,26],[3,30,3,23],[4,30,4,31],[5,30,5,28],[6,30,6,36]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,30],[3,30],[4,30],[5,30],[6,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34],[6,34.33]],"tone":"good","dashed":true},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34],[6,34.33]],"tone":"bad"},{"type":"dots","points":[[6,34.33]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,34.33]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20],[2,30,2,26],[3,30,3,23],[4,30,4,31],[5,30,5,28],[6,30,6,36],[7,30,7,30]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,30],[3,30],[4,30],[5,30],[6,30],[7,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34],[6,34.33],[7,29.43]],"tone":"good","dashed":true},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34],[6,34.33],[7,29.43]],"tone":"bad"},{"type":"dots","points":[[7,29.43]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,29.43]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20],[2,30,2,26],[3,30,3,23],[4,30,4,31],[5,30,5,28],[6,30,6,36],[7,30,7,30],[8,30,8,40]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,30],[3,30],[4,30],[5,30],[6,30],[7,30],[8,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34],[6,34.33],[7,29.43],[8,38.25]],"tone":"good","dashed":true},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34],[6,34.33],[7,29.43],[8,38.25]],"tone":"bad"},{"type":"dots","points":[[8,38.25]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,38.25]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,30,1,20],[2,30,2,26],[3,30,3,23],[4,30,4,31],[5,30,5,28],[6,30,6,36],[7,30,7,30],[8,30,8,40],[9,30,9,34]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,30],[3,30],[4,30],[5,30],[6,30],[7,30],[8,30],[9,30]],"tone":"main","shape":"cross"},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34],[6,34.33],[7,29.43],[8,38.25],[9,35.78]],"tone":"good","dashed":true},{"type":"line","points":[[1,100],[2,58],[3,55],[4,41.5],[5,34],[6,34.33],[7,29.43],[8,38.25],[9,35.78]],"tone":"bad"},{"type":"dots","points":[[9,35.78]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,35.78]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"1 market: the report says 0.00, the real loss is 0.00. They agree.","hi-Latn":"1 mandi: report 0.00 kehti hai, asli loss 0.00 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[0,1,2],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[3,4,5,6],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"0.00","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]},{"caption":{"en":"2 markets: the report says 18.00, the real loss is 0.00. They do not agree.","hi-Latn":"2 mandi: report 18.00 kehti hai, asli loss 0.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[7,8,9],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[10,11,12,13],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"18.00","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]},{"caption":{"en":"3 markets: the report says 12.00, the real loss is 0.00. They do not agree.","hi-Latn":"3 mandi: report 12.00 kehti hai, asli loss 0.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[14,15,16],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[17,18,19,20],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"12.00","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]},{"caption":{"en":"4 markets: the report says 33.00, the real loss is 0.00. They do not agree.","hi-Latn":"4 mandi: report 33.00 kehti hai, asli loss 0.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[21,22,23],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[24,25,26,27],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"33.00","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]},{"caption":{"en":"5 markets: the report says 29.28, the real loss is 0.00. They do not agree.","hi-Latn":"5 mandi: report 29.28 kehti hai, asli loss 0.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[28,29,30],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[31,32,33,34],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"29.28","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]},{"caption":{"en":"6 markets: the report says 54.44, the real loss is 0.00. They do not agree.","hi-Latn":"6 mandi: report 54.44 kehti hai, asli loss 0.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[35,36,37],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[38,39,40,41],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"54.44","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]},{"caption":{"en":"7 markets: the report says 48.41, the real loss is 0.00. They do not agree.","hi-Latn":"7 mandi: report 48.41 kehti hai, asli loss 0.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[42,43,44],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[45,46,47,48],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"48.41","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]},{"caption":{"en":"8 markets: the report says 75.38, the real loss is 0.00. They do not agree.","hi-Latn":"8 mandi: report 75.38 kehti hai, asli loss 0.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[49,50,51],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[52,53,54,55],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"75.38","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]},{"caption":{"en":"9 markets: the report says 71.46, the real loss is 0.00. They do not agree.","hi-Latn":"9 mandi: report 71.46 kehti hai, asli loss 0.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[56,57,58],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,87.68],"marks":[59,60,61,62],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"71.46","tone":"bad"},{"label":"Real loss","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"1 market: the report says 4.00, the real loss is 4.00. They agree.","hi-Latn":"1 mandi: report 4.00 kehti hai, asli loss 4.00 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[63,1,64],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[65,66,67,68],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"4.00","tone":"bad"},{"label":"Real loss","value":"4.00","tone":"good"}]},{"caption":{"en":"2 markets: the report says 11.50, the real loss is 2.50. They do not agree.","hi-Latn":"2 mandi: report 11.50 kehti hai, asli loss 2.50 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[69,8,70],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[71,72,73,74],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"11.50","tone":"bad"},{"label":"Real loss","value":"2.50","tone":"good"}]},{"caption":{"en":"3 markets: the report says 9.00, the real loss is 3.00. They do not agree.","hi-Latn":"3 mandi: report 9.00 kehti hai, asli loss 3.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[75,15,76],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[77,78,79,80],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"9.00","tone":"bad"},{"label":"Real loss","value":"3.00","tone":"good"}]},{"caption":{"en":"4 markets: the report says 22.75, the real loss is 3.25. They do not agree.","hi-Latn":"4 mandi: report 22.75 kehti hai, asli loss 3.25 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[81,22,82],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[83,84,85,86],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"22.75","tone":"bad"},{"label":"Real loss","value":"3.25","tone":"good"}]},{"caption":{"en":"5 markets: the report says 22.00, the real loss is 2.80. They do not agree.","hi-Latn":"5 mandi: report 22.00 kehti hai, asli loss 2.80 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[87,29,88],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[89,90,91,92],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"22.00","tone":"bad"},{"label":"Real loss","value":"2.80","tone":"good"}]},{"caption":{"en":"6 markets: the report says 42.11, the real loss is 3.00. They do not agree.","hi-Latn":"6 mandi: report 42.11 kehti hai, asli loss 3.00 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[93,36,94],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[95,96,97,98],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"42.11","tone":"bad"},{"label":"Real loss","value":"3.00","tone":"good"}]},{"caption":{"en":"7 markets: the report says 39.71, the real loss is 3.14. They do not agree.","hi-Latn":"7 mandi: report 39.71 kehti hai, asli loss 3.14 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[99,43,100],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[101,102,103,104],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"39.71","tone":"bad"},{"label":"Real loss","value":"3.14","tone":"good"}]},{"caption":{"en":"8 markets: the report says 64.44, the real loss is 2.88. They do not agree.","hi-Latn":"8 mandi: report 64.44 kehti hai, asli loss 2.88 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[105,50,106],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[107,108,109,110],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"64.44","tone":"bad"},{"label":"Real loss","value":"2.88","tone":"good"}]},{"caption":{"en":"9 markets: the report says 62.67, the real loss is 2.67. They do not agree.","hi-Latn":"9 mandi: report 62.67 kehti hai, asli loss 2.67 hai. Dono alag hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[111,57,112],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,75.1],"marks":[113,114,115,116],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"62.67","tone":"bad"},{"label":"Real loss","value":"2.67","tone":"good"}]}]},{"frames":[{"caption":{"en":"1 market: the report says 100.00, the real loss is 100.00. They agree.","hi-Latn":"1 mandi: report 100.00 kehti hai, asli loss 100.00 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[117,1,118],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[119,120,121,122],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"100.00","tone":"bad"},{"label":"Real loss","value":"100.00","tone":"good"}]},{"caption":{"en":"2 markets: the report says 58.00, the real loss is 58.00. They agree.","hi-Latn":"2 mandi: report 58.00 kehti hai, asli loss 58.00 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[123,8,124],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[125,126,127,128],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"58.00","tone":"bad"},{"label":"Real loss","value":"58.00","tone":"good"}]},{"caption":{"en":"3 markets: the report says 55.00, the real loss is 55.00. They agree.","hi-Latn":"3 mandi: report 55.00 kehti hai, asli loss 55.00 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[129,15,130],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[131,132,133,134],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"55.00","tone":"bad"},{"label":"Real loss","value":"55.00","tone":"good"}]},{"caption":{"en":"4 markets: the report says 41.50, the real loss is 41.50. They agree.","hi-Latn":"4 mandi: report 41.50 kehti hai, asli loss 41.50 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[135,22,136],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[137,138,139,140],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"41.50","tone":"bad"},{"label":"Real loss","value":"41.50","tone":"good"}]},{"caption":{"en":"5 markets: the report says 34.00, the real loss is 34.00. They agree.","hi-Latn":"5 mandi: report 34.00 kehti hai, asli loss 34.00 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[141,29,142],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[143,144,145,146],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"34.00","tone":"bad"},{"label":"Real loss","value":"34.00","tone":"good"}]},{"caption":{"en":"6 markets: the report says 34.33, the real loss is 34.33. They agree.","hi-Latn":"6 mandi: report 34.33 kehti hai, asli loss 34.33 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[147,36,148],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[149,150,151,152],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"34.33","tone":"bad"},{"label":"Real loss","value":"34.33","tone":"good"}]},{"caption":{"en":"7 markets: the report says 29.43, the real loss is 29.43. They agree.","hi-Latn":"7 mandi: report 29.43 kehti hai, asli loss 29.43 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[153,43,154],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[155,156,157,158],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"29.43","tone":"bad"},{"label":"Real loss","value":"29.43","tone":"good"}]},{"caption":{"en":"8 markets: the report says 38.25, the real loss is 38.25. They agree.","hi-Latn":"8 mandi: report 38.25 kehti hai, asli loss 38.25 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[159,50,160],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[161,162,163,164],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"38.25","tone":"bad"},{"label":"Real loss","value":"38.25","tone":"good"}]},{"caption":{"en":"9 markets: the report says 35.78, the real loss is 35.78. They agree.","hi-Latn":"9 mandi: report 35.78 kehti hai, asli loss 35.78 hai. Dono barabar hain."},"panels":[{"type":"plot","x":[0,10],"y":[15,45],"marks":[165,57,166],"xLabel":"market","yLabel":"price","title":{"en":"Circle: price, cross: guess","hi-Latn":"Gola: daam, cross: guess"}},{"type":"plot","x":[0,10],"y":[0,116],"marks":[167,168,169,170],"xLabel":"markets so far","yLabel":"loss","title":{"en":"Circle: report, square: real loss","hi-Latn":"Gola: report, square: asli loss"}}],"readouts":[{"label":"Report","value":"35.78","tone":"bad"},{"label":"Real loss","value":"35.78","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A perfect model shows a large mean squared loss, but one row gives the right loss. What do you check first?",
+    "back": "The shapes. `(n, 1)` minus `(n,)` is an `(n, n)` table of every guess against every truth. Give both the same shape before subtracting."
+  },
+  "related": [
+    "ml-bigger-batch-bigger-jump",
+    "ml-last-class-steals-zero"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Perfect model, phir bhi bada loss",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `k` aur `b`. Phir `n` lines, har ek mein ek mandi ke `k` numbers, phir ek line mein `k` weights aur ek line mein `n` asli daam.",
+      "output_format": "Har case ke liye ek line: loss aur sabse badi galti, dono 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ k ≤ 6`\n- `the sum of n over all cases ≤ 4000`\n- `-100 ≤ every other number ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek mandi hamesha hoti hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teen mandiyan aur perfect weights lo, aur function raaste mein jo bhi array banata hai use print karo. Kaunsa waisa nahi hai jaisa tumne socha tha?",
+        "Guesses ka, truth ka aur unke difference ka `.shape` dekho. Teen mandiyon se kitne difference aane chahiye?",
+        "Column `(n, 1)` mein se flat `(n,)` ghatao to `(n, n)` table banti hai: har guess har truth ke saamne. Ghatane se pehle dono ko ek hi shape mein lao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek mandi par jao, loop se guess banao aur use usi mandi ke daam se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ghatane se pehle guesses ke column ko shape (n,) mein flat karo, taaki har guess sirf apne daam se mile aur theek n galtiyan banen."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guesses 2·1 + 10 = 12, 2·2 + 10 = 14 aur 2·3 + 10 = 16 hain, yaani asli daam. Abhi ka program 5.33333333 aur 4 print karta hai."
+            },
+            {
+              "explanation": "Case 1 mein guess 5 aur 7, daam 6 aur 4: galtiyan 1 aur 3, loss (1 + 9) / 2 = 5; abhi ka program 3 kehta hai. Case 2 mein ek hi mandi hai, guess 15 aur daam 11, aur wahan wo sahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau tak mandiyon ke daam aur model ke guess, aur saath mein report ka loss aur asli loss. Play ek ek mandi jodta hai; control se model kitna achha hai ye chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Perfect model ka mean squared loss bada dikhta hai, par ek row par loss sahi hai. Sabse pehle kya dekhoge?",
+        "back": "Shapes. `(n, 1)` minus `(n,)` ek `(n, n)` table hai jisme har guess har truth ke saamne hai. Ghatane se pehle dono ki shape ek karo."
+      }
+    }
+  }
+}

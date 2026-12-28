@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rate-one-step-early",
+  "version": 1,
+  "title": "The training that tires too soon",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "learning-rate",
+      "training-loop"
+    ],
+    "patterns": [
+      "warm-up-and-decay",
+      "mini-batch-training"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic slip in how a training loop and a learning-rate plan work together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: training code",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `d`, `size`, `epochs`, a line with `base`, `warm`, `every`, `gamma`, and a line with the `d` starting weights. Then come `n` lines, each with the `d` features of a day and then its $y$.",
+  "output_format": "For every case one line with the `d` final weights and one line with the rates of all steps, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, the sum of n over all cases ≤ 5000`\n- `1 ≤ d ≤ 6, 1 ≤ size ≤ n, 1 ≤ epochs ≤ 30`\n- `the number of steps over all cases ≤ 20000`\n- `0 ≤ warm ≤ 10, 1 ≤ every ≤ 10, 0.1 ≤ gamma ≤ 1`\n- `|x| ≤ 3, |y| ≤ 100, |starting w| ≤ 10`\n- `0.0001 ≤ base ≤ 1, and base · (the sum of squares of a day's features) ≤ 1 for every day`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "epochs",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "base",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "warm",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "every",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day and one epoch.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: the schedule moves before every single step, so the first rate is skipped and epochs pass once per batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-once-an-epoch-but-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Moves the schedule once per epoch, but before the epoch's steps, so the rate of epoch 0 is never used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-start-but-every-batch.py"
+      },
+      "expect": "WA",
+      "why": "Uses the first rate, but still moves the schedule after every batch, so the rate falls too soon."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2\n0.5000 0 1 0.50\n0.00\n1.00 8.00\n1.00 8.00\n",
+          "expected": "8.00000000\n0.50000000 0.50000000 0.25000000 0.25000000\n",
+          "explanation": "The first step has the gradient -16 and the rate 0.5, so w jumps to 8 and stays. The plan asks for 0.5 in epoch 0 and 0.25 in epoch 1, two steps each. The found program uses 0.25, 0.125, 0.0625 and 0.03125."
+        },
+        {
+          "input": "2\n1 1 1 3\n0.4000 2 1 0.50\n0.00\n1.00 10.00\n2 1 2 2\n0.2500 0 3 1.00\n0.00\n1.00 4.00\n-1.00 -4.00\n",
+          "expected": "9.76000000\n0.20000000 0.40000000 0.40000000\n3.00000000\n0.25000000 0.25000000\n",
+          "explanation": "Case 1 warms up over two epochs: rates 0.2, 0.4, 0.4 bring w from 0 to 4, 8.8 and 9.76. The found program uses 0.4, 0.4, 0.2. Case 2 has a plan that never changes the rate, so the found program is right there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0.5000 2 1 0.50\n1.00\n1.00 5.00\n",
+          "note": "one day, one step, a warm-up of two epochs"
+        },
+        {
+          "input": "1\n1 1 1 1\n0.5000 0 1 0.50\n0.00\n-1.00 6.00\n",
+          "note": "one day, one step, no warm-up"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 4\n0.1111 10 10 0.10\n10.00\n3.00 100.00\n-3.00 -100.00\n",
+          "note": "the longest warm-up, longer than the training"
+        },
+        {
+          "input": "1\n3 2 1 5\n0.0555 0 1 0.10\n-10.00 10.00\n3.00 3.00 60.00\n-3.00 3.00 -20.00\n0.00 0.00 5.00\n",
+          "note": "the smallest gamma, a cut after every epoch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 2 3\n0.2000 1 1 0.50\n0.00\n1.00 3.00\n2.00 7.00\n-1.00 -2.00\n1.50 5.00\n0.50 9.00\n",
+          "note": "a last batch of one day"
+        },
+        {
+          "input": "1\n2 1 1 3\n0.2000 1 2 0.50\n0.00\n1.00 3.00\n2.00 9.00\n",
+          "note": "a warm-up of one epoch is the full rate at once"
+        },
+        {
+          "input": "1\n3 2 3 6\n0.1000 2 2 0.30\n1.00 -1.00\n1.00 2.00 10.00\n2.00 -1.00 -4.00\n0.00 1.00 3.00\n",
+          "note": "all days in one batch"
+        },
+        {
+          "input": "1\n4 1 2 4\n0.2000 3 1 1.00\n0.00\n1.00 5.00\n-1.00 -7.00\n2.00 9.00\n1.00 2.00\n",
+          "note": "warm-up only, gamma 1"
+        },
+        {
+          "input": "1\n2 2 1 7\n0.1500 1 3 0.40\n0.00 0.00\n1.00 2.00 7.00\n2.00 -1.00 6.00\n",
+          "note": "the cut comes in the middle of a run of equal epochs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          6,
+          "whole"
+        ],
+        [
+          13,
+          40,
+          8,
+          12,
+          "warm"
+        ],
+        [
+          14,
+          40,
+          8,
+          8,
+          "cool"
+        ],
+        [
+          15,
+          40,
+          10,
+          6,
+          "calm"
+        ],
+        [
+          16,
+          20,
+          30,
+          10,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          30,
+          "full"
+        ],
+        [
+          22,
+          40,
+          120,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          60,
+          10,
+          "whole"
+        ],
+        [
+          32,
+          40,
+          80,
+          8,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 4 days, batches of 2, two epochs. Write down the four rates the plan asks for, and beside them the rates the program notes.",
+    "Two things differ: which rate comes first, and how often the rate changes. A repair of only one of them will not do.",
+    "`Schedule` thinks in epochs. It must stand still during all batches of an epoch and move on once, after the epoch's last batch."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(epochs · n · d)",
+      "space": "O(d)",
+      "summary": "Work out the rate of each epoch straight from the plan's formula, with no schedule object, and do each batch with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(epochs · n · d)",
+      "space": "O(n · d)",
+      "summary": "Read the rate once at the start of an epoch, use it for all its batches, and move the schedule once when the epoch is over."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The rate that each step really used, as found and as meant, drawn epoch by epoch, and beside it the loss of both runs. A slider sets how many batches make one epoch; with more batches the found run dies earlier.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"per","kind":"slider","label":{"en":"Batches in an epoch","hi-Latn":"Ek epoch mein batches"},"values":["1","2","4"],"start":2}],"marks":[{"type":"line","points":[[0,0.0167],[1,0.0167]],"tone":"good"},{"type":"line","points":[[0,0.0333],[1,0.0333]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,14.95]],"tone":"good"},{"type":"line","points":[[0,16],[1,13.94]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,14.95]],"tone":"good","big":true},{"type":"dots","points":[[1,13.94]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0167],[1,0.0167],[1,0.0333],[2,0.0333]],"tone":"good"},{"type":"line","points":[[0,0.0333],[1,0.0333],[1,0.05],[2,0.05]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,14.95],[2,13.02]],"tone":"good"},{"type":"line","points":[[0,16],[1,13.94],[2,11.29]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,13.02]],"tone":"good","big":true},{"type":"dots","points":[[2,11.29]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0167],[1,0.0167],[1,0.0333],[2,0.0333],[2,0.05],[3,0.05]],"tone":"good"},{"type":"line","points":[[0,0.0333],[1,0.0333],[1,0.05],[3,0.05]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,14.95],[2,13.02],[3,10.55]],"tone":"good"},{"type":"line","points":[[0,16],[1,13.94],[2,11.29],[3,9.145]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,10.55]],"tone":"good","big":true},{"type":"dots","points":[[3,9.145]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0167],[1,0.0167],[1,0.0333],[2,0.0333],[2,0.05],[4,0.05]],"tone":"good"},{"type":"line","points":[[0,0.0333],[1,0.0333],[1,0.05],[4,0.05]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,14.95],[2,13.02],[3,10.55],[4,8.545]],"tone":"good"},{"type":"line","points":[[0,16],[1,13.94],[2,11.29],[3,9.145],[4,7.407]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,8.545]],"tone":"good","big":true},{"type":"dots","points":[[4,7.407]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0167],[1,0.0167],[1,0.0333],[2,0.0333],[2,0.05],[5,0.05]],"tone":"good"},{"type":"line","points":[[0,0.0333],[1,0.0333],[1,0.05],[5,0.05]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,14.95],[2,13.02],[3,10.55],[4,8.545],[5,6.922]],"tone":"good"},{"type":"line","points":[[0,16],[1,13.94],[2,11.29],[3,9.145],[4,7.407],[5,6]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,6.922]],"tone":"good","big":true},{"type":"dots","points":[[5,6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0167],[1,0.0167],[1,0.0333],[2,0.0333],[2,0.05],[6,0.05]],"tone":"good"},{"type":"line","points":[[0,0.0333],[1,0.0333],[1,0.05],[5,0.05],[5,0.025],[6,0.025]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,14.95],[2,13.02],[3,10.55],[4,8.545],[5,6.922],[6,5.606]],"tone":"good"},{"type":"line","points":[[0,16],[1,13.94],[2,11.29],[3,9.145],[4,7.407],[5,6],[6,5.415]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,5.606]],"tone":"good","big":true},{"type":"dots","points":[[6,5.415]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0167],[1,0.0167],[1,0.0333],[2,0.0333],[2,0.05],[6,0.05],[6,0.025],[9,0.025]],"tone":"good"},{"type":"line","points":[[0,0.0333],[1,0.0333],[1,0.05],[5,0.05],[5,0.025],[8,0.025],[8,0.0125],[9,0.0125]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,14.95],[2,13.02],[3,10.55],[4,8.545],[5,6.922],[6,5.606],[7,5.06],[8,4.566],[9,4.121]],"tone":"good"},{"type":"line","points":[[0,16],[1,13.94],[2,11.29],[3,9.145],[4,7.407],[5,6],[6,5.415],[7,4.887],[8,4.41],[9,4.193]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,4.121]],"tone":"good","big":true},{"type":"dots","points":[[9,4.193]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0167],[1,0.0167],[1,0.0333],[2,0.0333],[2,0.05],[6,0.05],[6,0.025],[9,0.025],[9,0.0125],[12,0.0125]],"tone":"good"},{"type":"line","points":[[0,0.0333],[1,0.0333],[1,0.05],[5,0.05],[5,0.025],[8,0.025],[8,0.0125],[11,0.0125],[11,0.0063],[12,0.0063]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,14.95],[2,13.02],[3,10.55],[4,8.545],[5,6.922],[6,5.606],[7,5.06],[8,4.566],[9,4.121],[10,3.918],[11,3.724],[12,3.54]],"tone":"good"},{"type":"line","points":[[0,16],[1,13.94],[2,11.29],[3,9.145],[4,7.407],[5,6],[6,5.415],[7,4.887],[8,4.41],[9,4.193],[10,3.986],[11,3.789],[12,3.695]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,3.54]],"tone":"good","big":true},{"type":"dots","points":[[12,3.695]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.5,0.0333],[0.5,0.05],[1,0.05]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,13.97]],"tone":"good"},{"type":"line","points":[[0,16],[1,11.29]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,13.97]],"tone":"good","big":true},{"type":"dots","points":[[1,11.29]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.5,0.0333],[0.5,0.05],[2,0.05]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,13.97],[2,10.6]],"tone":"good"},{"type":"line","points":[[0,16],[1,11.29],[2,7.407]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,10.6]],"tone":"good","big":true},{"type":"dots","points":[[2,7.407]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.5,0.0333],[0.5,0.05],[2.5,0.05],[2.5,0.025],[3,0.025]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,13.97],[2,10.6],[3,6.956]],"tone":"good"},{"type":"line","points":[[0,16],[1,11.29],[2,7.407],[3,5.415]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,6.956]],"tone":"good","big":true},{"type":"dots","points":[[3,5.415]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.5,0.0333],[0.5,0.05],[2.5,0.05],[2.5,0.025],[4,0.025]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,13.97],[2,10.6],[3,6.956],[4,4.564]],"tone":"good"},{"type":"line","points":[[0,16],[1,11.29],[2,7.407],[3,5.415],[4,4.41]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,4.564]],"tone":"good","big":true},{"type":"dots","points":[[4,4.41]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.5,0.0333],[0.5,0.05],[2.5,0.05],[2.5,0.025],[4,0.025],[4,0.0125],[5,0.0125]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,13.97],[2,10.6],[3,6.956],[4,4.564],[5,2.994]],"tone":"good"},{"type":"line","points":[[0,16],[1,11.29],[2,7.407],[3,5.415],[4,4.41],[5,3.986]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,2.994]],"tone":"good","big":true},{"type":"dots","points":[[5,3.986]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.5,0.0333],[0.5,0.05],[2.5,0.05],[2.5,0.025],[4,0.025],[4,0.0125],[5.5,0.0125],[5.5,0.0063],[6,0.0063]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,13.97],[2,10.6],[3,6.956],[4,4.564],[5,2.994],[6,1.965]],"tone":"good"},{"type":"line","points":[[0,16],[1,11.29],[2,7.407],[3,5.415],[4,4.41],[5,3.986],[6,3.695]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,1.965]],"tone":"good","big":true},{"type":"dots","points":[[6,3.695]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.5,0.0333],[0.5,0.05],[2.5,0.05],[2.5,0.025],[4,0.025],[4,0.0125],[5.5,0.0125],[5.5,0.0063],[7,0.0063],[7,0.0031],[8.5,0.0031],[8.5,0.0016],[9,0.0016]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,13.97],[2,10.6],[3,6.956],[4,4.564],[5,2.994],[6,1.965],[7,1.6],[8,1.303],[9,1.062]],"tone":"good"},{"type":"line","points":[[0,16],[1,11.29],[2,7.407],[3,5.415],[4,4.41],[5,3.986],[6,3.695],[7,3.513],[8,3.426],[9,3.363]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,1.062]],"tone":"good","big":true},{"type":"dots","points":[[9,3.363]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.5,0.0333],[0.5,0.05],[2.5,0.05],[2.5,0.025],[4,0.025],[4,0.0125],[5.5,0.0125],[5.5,0.0063],[7,0.0063],[7,0.0031],[8.5,0.0031],[8.5,0.0016],[10,0.0016],[10,0.0008],[11.5,0.0008],[11.5,0.0004],[12,0.0004]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,13.97],[2,10.6],[3,6.956],[4,4.564],[5,2.994],[6,1.965],[7,1.6],[8,1.303],[9,1.062],[10,0.9593],[11,0.8669],[12,0.7834]],"tone":"good"},{"type":"line","points":[[0,16],[1,11.29],[2,7.407],[3,5.415],[4,4.41],[5,3.986],[6,3.695],[7,3.513],[8,3.426],[9,3.363],[10,3.321],[11,3.3],[12,3.285]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,0.7834]],"tone":"good","big":true},{"type":"dots","points":[[12,3.285]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.25,0.0333],[0.25,0.05],[1,0.05]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,12.2]],"tone":"good"},{"type":"line","points":[[0,16],[1,7.407]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,12.2]],"tone":"good","big":true},{"type":"dots","points":[[1,7.407]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.25,0.0333],[0.25,0.05],[1.25,0.05],[1.25,0.025],[2,0.025]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,12.2],[2,7.025]],"tone":"good"},{"type":"line","points":[[0,16],[1,7.407],[2,4.41]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,7.025]],"tone":"good","big":true},{"type":"dots","points":[[2,4.41]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.25,0.0333],[0.25,0.05],[1.25,0.05],[1.25,0.025],[2,0.025],[2,0.0125],[2.75,0.0125],[2.75,0.0063],[3,0.0063]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,12.2],[2,7.025],[3,3.024]],"tone":"good"},{"type":"line","points":[[0,16],[1,7.407],[2,4.41],[3,3.695]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,3.024]],"tone":"good","big":true},{"type":"dots","points":[[3,3.695]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.25,0.0333],[0.25,0.05],[1.25,0.05],[1.25,0.025],[2,0.025],[2,0.0125],[2.75,0.0125],[2.75,0.0063],[3.5,0.0063],[3.5,0.0031],[4,0.0031]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,12.2],[2,7.025],[3,3.024],[4,1.302]],"tone":"good"},{"type":"line","points":[[0,16],[1,7.407],[2,4.41],[3,3.695],[4,3.426]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,1.302]],"tone":"good","big":true},{"type":"dots","points":[[4,3.426]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.25,0.0333],[0.25,0.05],[1.25,0.05],[1.25,0.025],[2,0.025],[2,0.0125],[2.75,0.0125],[2.75,0.0063],[3.5,0.0063],[3.5,0.0031],[4.25,0.0031],[4.25,0.0016],[5,0.0016]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,12.2],[2,7.025],[3,3.024],[4,1.302],[5,0.5603]],"tone":"good"},{"type":"line","points":[[0,16],[1,7.407],[2,4.41],[3,3.695],[4,3.426],[5,3.321]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,0.5603]],"tone":"good","big":true},{"type":"dots","points":[[5,3.321]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.25,0.0333],[0.25,0.05],[1.25,0.05],[1.25,0.025],[2,0.025],[2,0.0125],[2.75,0.0125],[2.75,0.0063],[3.5,0.0063],[3.5,0.0031],[4.25,0.0031],[4.25,0.0016],[5,0.0016],[5,0.0008],[5.75,0.0008],[5.75,0.0004],[6,0.0004]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,12.2],[2,7.025],[3,3.024],[4,1.302],[5,0.5603],[6,0.2412]],"tone":"good"},{"type":"line","points":[[0,16],[1,7.407],[2,4.41],[3,3.695],[4,3.426],[5,3.321],[6,3.285]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,0.2412]],"tone":"good","big":true},{"type":"dots","points":[[6,3.285]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.25,0.0333],[0.25,0.05],[1.25,0.05],[1.25,0.025],[2,0.025],[2,0.0125],[2.75,0.0125],[2.75,0.0063],[3.5,0.0063],[3.5,0.0031],[4.25,0.0031],[4.25,0.0016],[5,0.0016],[5,0.0008],[5.75,0.0008],[5.75,0.0004],[6.5,0.0004],[6.5,0.0002],[7.25,0.0002],[7.25,0.0001],[8,0.0001],[8,0],[9,0]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,12.2],[2,7.025],[3,3.024],[4,1.302],[5,0.5603],[6,0.2412],[7,0.16],[8,0.1062],[9,0.07043]],"tone":"good"},{"type":"line","points":[[0,16],[1,7.407],[2,4.41],[3,3.695],[4,3.426],[5,3.321],[6,3.285],[7,3.269],[8,3.263],[9,3.261]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,0.07043]],"tone":"good","big":true},{"type":"dots","points":[[9,3.261]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.0333],[0.25,0.0333],[0.25,0.05],[1.25,0.05],[1.25,0.025],[2,0.025],[2,0.0125],[2.75,0.0125],[2.75,0.0063],[3.5,0.0063],[3.5,0.0031],[4.25,0.0031],[4.25,0.0016],[5,0.0016],[5,0.0008],[5.75,0.0008],[5.75,0.0004],[6.5,0.0004],[6.5,0.0002],[7.25,0.0002],[7.25,0.0001],[8,0.0001],[8,0],[12,0]],"tone":"bad","dashed":true},{"type":"line","points":[[0,16],[1,12.2],[2,7.025],[3,3.024],[4,1.302],[5,0.5603],[6,0.2412],[7,0.16],[8,0.1062],[9,0.07043],[10,0.05752],[11,0.04697],[12,0.03836]],"tone":"good"},{"type":"line","points":[[0,16],[1,7.407],[2,4.41],[3,3.695],[4,3.426],[5,3.321],[6,3.285],[7,3.269],[8,3.263],[9,3.261],[10,3.26],[11,3.259],[12,3.259]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,0.03836]],"tone":"good","big":true},{"type":"dots","points":[[12,3.259]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"After epoch 0 the last rate was 0.0333 as found and 0.0167 as meant; the losses are 13.94 and 14.95.","hi-Latn":"Epoch 0 ke baad aakhri rate mile hue mein 0.0333 aur sahi mein 0.0167 tha; losses 13.94 aur 14.95 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[0,1],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[2,3,4,5],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"1"},{"label":"Loss as found","value":"13.94","tone":"bad"},{"label":"Loss as meant","value":"14.95","tone":"good"}]},{"caption":{"en":"After epoch 1 the last rate was 0.0500 as found and 0.0333 as meant; the losses are 11.29 and 13.02.","hi-Latn":"Epoch 1 ke baad aakhri rate mile hue mein 0.0500 aur sahi mein 0.0333 tha; losses 11.29 aur 13.02 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[6,7],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[8,9,10,11],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"2"},{"label":"Loss as found","value":"11.29","tone":"bad"},{"label":"Loss as meant","value":"13.02","tone":"good"}]},{"caption":{"en":"After epoch 2 the last rate was 0.0500 as found and 0.0500 as meant; the losses are 9.14 and 10.55.","hi-Latn":"Epoch 2 ke baad aakhri rate mile hue mein 0.0500 aur sahi mein 0.0500 tha; losses 9.14 aur 10.55 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[12,13],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[14,15,16,17],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"3"},{"label":"Loss as found","value":"9.14","tone":"bad"},{"label":"Loss as meant","value":"10.55","tone":"good"}]},{"caption":{"en":"After epoch 3 the last rate was 0.0500 as found and 0.0500 as meant; the losses are 7.41 and 8.55.","hi-Latn":"Epoch 3 ke baad aakhri rate mile hue mein 0.0500 aur sahi mein 0.0500 tha; losses 7.41 aur 8.55 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[18,19],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[20,21,22,23],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"4"},{"label":"Loss as found","value":"7.41","tone":"bad"},{"label":"Loss as meant","value":"8.55","tone":"good"}]},{"caption":{"en":"After epoch 4 the last rate was 0.0500 as found and 0.0500 as meant; the losses are 6.00 and 6.92.","hi-Latn":"Epoch 4 ke baad aakhri rate mile hue mein 0.0500 aur sahi mein 0.0500 tha; losses 6.00 aur 6.92 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[24,25],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[26,27,28,29],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"5"},{"label":"Loss as found","value":"6.00","tone":"bad"},{"label":"Loss as meant","value":"6.92","tone":"good"}]},{"caption":{"en":"After epoch 5 the last rate was 0.0250 as found and 0.0500 as meant; the losses are 5.41 and 5.61.","hi-Latn":"Epoch 5 ke baad aakhri rate mile hue mein 0.0250 aur sahi mein 0.0500 tha; losses 5.41 aur 5.61 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[30,31],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[32,33,34,35],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"6"},{"label":"Loss as found","value":"5.41","tone":"bad"},{"label":"Loss as meant","value":"5.61","tone":"good"}]},{"caption":{"en":"After epoch 8 the last rate was 0.0125 as found and 0.0250 as meant; the losses are 4.19 and 4.12.","hi-Latn":"Epoch 8 ke baad aakhri rate mile hue mein 0.0125 aur sahi mein 0.0250 tha; losses 4.19 aur 4.12 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[36,37],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[38,39,40,41],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"9"},{"label":"Loss as found","value":"4.19","tone":"bad"},{"label":"Loss as meant","value":"4.12","tone":"good"}]},{"caption":{"en":"After epoch 11 the last rate was 0.0063 as found and 0.0125 as meant; the losses are 3.69 and 3.54.","hi-Latn":"Epoch 11 ke baad aakhri rate mile hue mein 0.0063 aur sahi mein 0.0125 tha; losses 3.69 aur 3.54 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[42,43],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[44,45,46,47],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"12"},{"label":"Loss as found","value":"3.69","tone":"bad"},{"label":"Loss as meant","value":"3.54","tone":"good"}]}]},{"frames":[{"caption":{"en":"After epoch 0 the last rate was 0.0500 as found and 0.0167 as meant; the losses are 11.29 and 13.97.","hi-Latn":"Epoch 0 ke baad aakhri rate mile hue mein 0.0500 aur sahi mein 0.0167 tha; losses 11.29 aur 13.97 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[0,48],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[49,50,51,52],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"2"},{"label":"Loss as found","value":"11.29","tone":"bad"},{"label":"Loss as meant","value":"13.97","tone":"good"}]},{"caption":{"en":"After epoch 1 the last rate was 0.0500 as found and 0.0333 as meant; the losses are 7.41 and 10.60.","hi-Latn":"Epoch 1 ke baad aakhri rate mile hue mein 0.0500 aur sahi mein 0.0333 tha; losses 7.41 aur 10.60 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[6,53],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[54,55,56,57],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"4"},{"label":"Loss as found","value":"7.41","tone":"bad"},{"label":"Loss as meant","value":"10.60","tone":"good"}]},{"caption":{"en":"After epoch 2 the last rate was 0.0250 as found and 0.0500 as meant; the losses are 5.41 and 6.96.","hi-Latn":"Epoch 2 ke baad aakhri rate mile hue mein 0.0250 aur sahi mein 0.0500 tha; losses 5.41 aur 6.96 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[12,58],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[59,60,61,62],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"6"},{"label":"Loss as found","value":"5.41","tone":"bad"},{"label":"Loss as meant","value":"6.96","tone":"good"}]},{"caption":{"en":"After epoch 3 the last rate was 0.0250 as found and 0.0500 as meant; the losses are 4.41 and 4.56.","hi-Latn":"Epoch 3 ke baad aakhri rate mile hue mein 0.0250 aur sahi mein 0.0500 tha; losses 4.41 aur 4.56 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[18,63],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[64,65,66,67],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"8"},{"label":"Loss as found","value":"4.41","tone":"bad"},{"label":"Loss as meant","value":"4.56","tone":"good"}]},{"caption":{"en":"After epoch 4 the last rate was 0.0125 as found and 0.0500 as meant; the losses are 3.99 and 2.99.","hi-Latn":"Epoch 4 ke baad aakhri rate mile hue mein 0.0125 aur sahi mein 0.0500 tha; losses 3.99 aur 2.99 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[24,68],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[69,70,71,72],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"10"},{"label":"Loss as found","value":"3.99","tone":"bad"},{"label":"Loss as meant","value":"2.99","tone":"good"}]},{"caption":{"en":"After epoch 5 the last rate was 0.0063 as found and 0.0500 as meant; the losses are 3.69 and 1.96.","hi-Latn":"Epoch 5 ke baad aakhri rate mile hue mein 0.0063 aur sahi mein 0.0500 tha; losses 3.69 aur 1.96 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[30,73],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[74,75,76,77],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"12"},{"label":"Loss as found","value":"3.69","tone":"bad"},{"label":"Loss as meant","value":"1.96","tone":"good"}]},{"caption":{"en":"After epoch 8 the last rate was 0.0016 as found and 0.0250 as meant; the losses are 3.36 and 1.06.","hi-Latn":"Epoch 8 ke baad aakhri rate mile hue mein 0.0016 aur sahi mein 0.0250 tha; losses 3.36 aur 1.06 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[36,78],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[79,80,81,82],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"18"},{"label":"Loss as found","value":"3.36","tone":"bad"},{"label":"Loss as meant","value":"1.06","tone":"good"}]},{"caption":{"en":"After epoch 11 the last rate was 0.0004 as found and 0.0125 as meant; the losses are 3.28 and 0.78.","hi-Latn":"Epoch 11 ke baad aakhri rate mile hue mein 0.0004 aur sahi mein 0.0125 tha; losses 3.28 aur 0.78 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[42,83],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[84,85,86,87],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"24"},{"label":"Loss as found","value":"3.28","tone":"bad"},{"label":"Loss as meant","value":"0.78","tone":"good"}]}]},{"frames":[{"caption":{"en":"After epoch 0 the last rate was 0.0500 as found and 0.0167 as meant; the losses are 7.41 and 12.20.","hi-Latn":"Epoch 0 ke baad aakhri rate mile hue mein 0.0500 aur sahi mein 0.0167 tha; losses 7.41 aur 12.20 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[0,88],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[89,90,91,92],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"4"},{"label":"Loss as found","value":"7.41","tone":"bad"},{"label":"Loss as meant","value":"12.20","tone":"good"}]},{"caption":{"en":"After epoch 1 the last rate was 0.0250 as found and 0.0333 as meant; the losses are 4.41 and 7.02.","hi-Latn":"Epoch 1 ke baad aakhri rate mile hue mein 0.0250 aur sahi mein 0.0333 tha; losses 4.41 aur 7.02 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[6,93],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[94,95,96,97],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"8"},{"label":"Loss as found","value":"4.41","tone":"bad"},{"label":"Loss as meant","value":"7.02","tone":"good"}]},{"caption":{"en":"After epoch 2 the last rate was 0.0063 as found and 0.0500 as meant; the losses are 3.69 and 3.02.","hi-Latn":"Epoch 2 ke baad aakhri rate mile hue mein 0.0063 aur sahi mein 0.0500 tha; losses 3.69 aur 3.02 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[12,98],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[99,100,101,102],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"12"},{"label":"Loss as found","value":"3.69","tone":"bad"},{"label":"Loss as meant","value":"3.02","tone":"good"}]},{"caption":{"en":"After epoch 3 the last rate was 0.0031 as found and 0.0500 as meant; the losses are 3.43 and 1.30.","hi-Latn":"Epoch 3 ke baad aakhri rate mile hue mein 0.0031 aur sahi mein 0.0500 tha; losses 3.43 aur 1.30 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[18,103],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[104,105,106,107],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"16"},{"label":"Loss as found","value":"3.43","tone":"bad"},{"label":"Loss as meant","value":"1.30","tone":"good"}]},{"caption":{"en":"After epoch 4 the last rate was 0.0016 as found and 0.0500 as meant; the losses are 3.32 and 0.56.","hi-Latn":"Epoch 4 ke baad aakhri rate mile hue mein 0.0016 aur sahi mein 0.0500 tha; losses 3.32 aur 0.56 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[24,108],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[109,110,111,112],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"20"},{"label":"Loss as found","value":"3.32","tone":"bad"},{"label":"Loss as meant","value":"0.56","tone":"good"}]},{"caption":{"en":"After epoch 5 the last rate was 0.0004 as found and 0.0500 as meant; the losses are 3.28 and 0.24.","hi-Latn":"Epoch 5 ke baad aakhri rate mile hue mein 0.0004 aur sahi mein 0.0500 tha; losses 3.28 aur 0.24 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[30,113],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[114,115,116,117],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"24"},{"label":"Loss as found","value":"3.28","tone":"bad"},{"label":"Loss as meant","value":"0.24","tone":"good"}]},{"caption":{"en":"After epoch 8 the last rate was 0.0000 as found and 0.0250 as meant; the losses are 3.26 and 0.07.","hi-Latn":"Epoch 8 ke baad aakhri rate mile hue mein 0.0000 aur sahi mein 0.0250 tha; losses 3.26 aur 0.07 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[36,118],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[119,120,121,122],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"36"},{"label":"Loss as found","value":"3.26","tone":"bad"},{"label":"Loss as meant","value":"0.07","tone":"good"}]},{"caption":{"en":"After epoch 11 the last rate was 0.0000 as found and 0.0125 as meant; the losses are 3.26 and 0.04.","hi-Latn":"Epoch 11 ke baad aakhri rate mile hue mein 0.0000 aur sahi mein 0.0125 tha; losses 3.26 aur 0.04 hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.06],"marks":[42,123],"xLabel":"epoch","yLabel":"rate","title":{"en":"Rate used (dashed: as found)","hi-Latn":"Use hua rate (dashed: mila hua)"}},{"type":"plot","x":[0,12.5],"y":[0,17],"marks":[124,125,126,127],"xLabel":"epochs done","yLabel":"loss","title":{"en":"Loss (cross: as found)","hi-Latn":"Loss (cross: mila hua)"}}],"readouts":[{"label":"Steps made","value":"48"},{"label":"Loss as found","value":"3.26","tone":"bad"},{"label":"Loss as meant","value":"0.04","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A schedule is counted in epochs. When is it read and when is it moved?",
+    "back": "Read the rate before the epoch's first step, use it for all batches, and move the schedule once after the last batch. Noting the used rates shows a slip at once."
+  },
+  "related": [
+    "ml-small-steps-that-vanish",
+    "ml-same-dice-every-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Training jo jaldi thak jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n`, `d`, `size`, `epochs`, ek line mein `base`, `warm`, `every`, `gamma`, aur ek line mein `d` shuruaati weights hain. Phir `n` lines, har ek mein din ke `d` features aur phir uska $y$.",
+      "output_format": "Har case ke liye ek line mein `d` aakhri weights aur ek line mein saare steps ke rates, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, the sum of n over all cases ≤ 5000`\n- `1 ≤ d ≤ 6, 1 ≤ size ≤ n, 1 ≤ epochs ≤ 30`\n- `the number of steps over all cases ≤ 20000`\n- `0 ≤ warm ≤ 10, 1 ≤ every ≤ 10, 0.1 ≤ gamma ≤ 1`\n- `|x| ≤ 3, |y| ≤ 100, |starting w| ≤ 10`\n- `0.0001 ≤ base ≤ 1, and base · (the sum of squares of a day's features) ≤ 1 for every day`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din aur ek epoch hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "4 din lo, 2 ke batches, do epochs. Likho ki plan kaunse chaar rates maangta hai, aur unke saamne wo rates jo program likhta hai.",
+        "Do cheezein alag hain: pehle kaunsa rate aata hai, aur rate kitni baar badalta hai. Sirf ek ko theek karne se kaam nahi chalega.",
+        "`Schedule` epochs mein sochta hai. Epoch ke saare batches ke dauraan use ruka rehna hai aur epoch ke aakhri batch ke baad ek baar aage badhna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har epoch ka rate seedhe plan ke formula se nikalo, bina kisi schedule object ke, aur har batch seedhe loops se karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Epoch ke shuru mein rate ek baar padho, uske saare batches mein wahi use karo, aur epoch khatam hone par schedule ko ek baar aage badhao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle step ka gradient -16 aur rate 0.5 hai, to w seedha 8 par jaata hai aur wahin rehta hai. Plan epoch 0 mein 0.5 aur epoch 1 mein 0.25 maangta hai, do do steps. Mila hua program 0.25, 0.125, 0.0625 aur 0.03125 use karta hai."
+            },
+            {
+              "explanation": "Case 1 mein do epochs ka warm-up hai: rates 0.2, 0.4, 0.4 w ko 0 se 4, 8.8 aur 9.76 tak laate hain. Mila hua program 0.4, 0.4, 0.2 use karta hai. Case 2 ke plan mein rate badalta hi nahi, isliye mila hua program wahan sahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Har step ne sach mein jo rate use kiya, mila hua aur sahi, epoch dar epoch banta hai, aur uske paas dono runs ka loss. Ek slider batata hai ki ek epoch mein kitne batches hain; zyada batches par mila hua run jaldi mar jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Schedule epochs mein gina jaata hai. Use kab padhna hai aur kab aage badhana hai?",
+        "back": "Epoch ke pehle step se pehle rate padho, saare batches mein wahi use karo, aur aakhri batch ke baad schedule ko ek baar badhao. Use hue rates likhne se galti turant dikhti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-changes-only-together",
+  "version": 1,
+  "title": "Two harmless changes, one broken run",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "experiments",
+      "search"
+    ],
+    "patterns": [
+      "binary-search",
+      "group-testing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of bisecting a release, changed to a fault that needs two changes at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with `n` and the two hidden numbers `a` and `b`. Only the program's own `ask` uses `a` and `b`.",
+  "output_format": "For every case one line: the two changes, the smaller number first.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 100000`\n- the sum of `n` over all cases is at most `200000`\n- `1 ≤ a < b ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000,
+      "note": "the sum over all cases is at most 200000"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 99999
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two changes and exactly one bad pair.",
+    "multiple_answers": "The pair is unique; it may be returned in any order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: when a half passes it goes on with the other half, although the pair may be split between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-assumes-the-two-at-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Sees that both halves pass but then names the two changes beside the cut without looking further."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-other-half-stays-loaded.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the whole other half loaded while it halves the first one, which is more than the machine can hold."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-three-questions-a-level.py"
+      },
+      "expect": "WA",
+      "why": "Halves both sides at once and tries the four crossings, which costs up to three questions for each halving."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-more-each-time.py"
+      },
+      "expect": "WA",
+      "why": "Finds the failing set but then lets the changes in one by one, which needs far too many questions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2 5\n",
+          "expected": "2 5\n",
+          "explanation": "One run may load 4 changes, and 9 questions are allowed. Loading 1, 2, 3 passes and so does 4, 5, 6: the pair is split. Loading 1, 2, 5, 6 fails, 1, 2, 5 fails too, and 2, 5 alone still fails. The program as found goes on with 4, 5, 6 after the first run and names 5 and 6."
+        },
+        {
+          "input": "3\n2 1 2\n8 3 4\n5 1 5\n",
+          "expected": "1 2\n3 4\n1 5\n",
+          "explanation": "With two changes there is only one pair. In the second case the two stand side by side and the program as found is right as well. In the third they are the first and the last of five; the program as found says 4 and 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n",
+          "note": "the smallest release"
+        },
+        {
+          "input": "3\n3 1 2\n3 1 3\n3 2 3\n",
+          "note": "all pairs of three changes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000 1 100000\n",
+          "note": "the largest release, first and last change"
+        },
+        {
+          "input": "2\n100000 50000 50001\n99999 25001 99999\n",
+          "note": "two large releases, the pair in the middle and at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n4 1 2\n4 1 3\n4 1 4\n4 2 3\n4 2 4\n4 3 4\n",
+          "note": "every pair of four changes"
+        },
+        {
+          "input": "6\n16 8 16\n17 9 17\n15 4 12\n33 9 33\n32 9 32\n31 16 17\n",
+          "note": "sizes around a power of two"
+        },
+        {
+          "input": "4\n40 39 40\n40 1 2\n41 32 41\n43 11 12\n",
+          "note": "both in the last quarter, both in the first"
+        },
+        {
+          "input": "5\n5 2 4\n6 3 4\n7 2 7\n9 3 6\n10 4 10\n",
+          "note": "sizes that four does not divide"
+        },
+        {
+          "input": "4\n1024 257 1024\n1025 512 1025\n4096 1025 4096\n1000 500 751\n",
+          "note": "the second and the last quarter: the last crossing to be tried"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          12,
+          "split"
+        ],
+        [
+          13,
+          60,
+          11,
+          "size"
+        ],
+        [
+          14,
+          60,
+          11,
+          "each"
+        ],
+        [
+          15,
+          60,
+          9,
+          "near"
+        ],
+        [
+          16,
+          60,
+          40,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          100000,
+          "worst"
+        ],
+        [
+          32,
+          60,
+          3000,
+          "worst"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 6 changes with the pair 2 and 5 and follow the tool on paper. After each answer, write down every pair that could still be the bad one.",
+    "A run that passes clears no single change. First look for a set that fails and still fits the machine: cut the changes into four groups and load two groups at a time.",
+    "With a failing set in hand, load longer and shorter starts of it: the shortest start that fails ends with one of the two. Keep that one loaded and do the same for the other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) questions",
+      "space": "O(1)",
+      "summary": "Load every pair of changes alone until one run fails, without counting the questions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n), with at most 2 · ceil(log2 n) + 3 questions",
+      "space": "O(n)",
+      "summary": "Load two of four groups at a time until a set of half the size fails, then find the end of its shortest failing start, and with that change kept loaded the shortest start for the other one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten changes and a triangle of all pairs of them. Each step shows which changes the tool loads and what the run does. Pairs that could still be the bad one stay coloured, and pairs that the tool no longer looks at are marked. The hidden pair can be chosen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pair","kind":"choice","label":{"en":"Hidden pair","hi-Latn":"Chhupa pair"},"values":["2 + 7","1 + 2","5 + 6"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Any of the 45 pairs could be the bad one. The real one is 2 and 7.","hi-Latn":"45 pairs mein se koi bhi kharaab ho sakta hai. Asli pair 2 aur 7 hai."},"panels":[{"type":"cells","rows":[["","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","","","","",""],["","","","","","","!","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,"main","main","main","main","main","main","main","main","main"],[null,null,"main","main","main","main","good","main","main","main"],[null,null,null,"main","main","main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main","main"],[null,null,null,null,null,"main","main","main","main","main"],[null,null,null,null,null,null,"main","main","main","main"],[null,null,null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"45","tone":"main"},{"label":"Not looked at","value":"0","tone":"bad"}]},{"caption":{"en":"Loaded: 1 to 5. The run passes. The tool goes on with 6 to 10.","hi-Latn":"Load: 1 se 5. Run pass hota hai. Tool 6 se 10 ke saath aage badhta hai."},"panels":[{"type":"cells","rows":[["on","on","on","on","on","","","","",""]],"tones":[["second","second","second","second","second",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","x","x","x","x","x"],["","","","","","x","x!","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","good","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,null,"main","main","main","main"],[null,null,null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"35","tone":"main"},{"label":"Not looked at","value":"25","tone":"bad"}]},{"caption":{"en":"Loaded: 6 to 7. The run passes. The tool goes on with 8 to 10.","hi-Latn":"Load: 6 se 7. Run pass hota hai. Tool 8 se 10 ke saath aage badhta hai."},"panels":[{"type":"cells","rows":[["","","","","","on","on","","",""]],"tones":[[null,null,null,null,null,"second","second",null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","x","x","x","x","x"],["","","","","","x","x!","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","good","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"34","tone":"main"},{"label":"Not looked at","value":"31","tone":"bad"}]},{"caption":{"en":"Loaded: 8. The run passes. The tool goes on with 9 to 10.","hi-Latn":"Load: 8. Run pass hota hai. Tool 9 se 10 ke saath aage badhta hai."},"panels":[{"type":"cells","rows":[["","","","","","","","on","",""]],"tones":[[null,null,null,null,null,null,null,"second",null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","x","x","x","x","x"],["","","","","","x","x!","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","","x","x"],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","good","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,null,"bad","bad"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"34","tone":"main"},{"label":"Not looked at","value":"33","tone":"bad"}]},{"caption":{"en":"The tool names 9 and 10. Loading only these two, the run passes: wrong pair.","hi-Latn":"Tool 9 aur 10 bolta hai. Sirf ye do load karo to run pass hota hai: galat pair."},"panels":[{"type":"cells","rows":[["","","","","","","","","on","on"]],"tones":[[null,null,null,null,null,null,null,null,"second","second"]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","x","x","x","x","x"],["","","","","","x","x!","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","","x","x"],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","good","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,null,"bad","bad"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"34","tone":"main"},{"label":"Not looked at","value":"33","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Any of the 45 pairs could be the bad one. The real one is 1 and 2.","hi-Latn":"45 pairs mein se koi bhi kharaab ho sakta hai. Asli pair 1 aur 2 hai."},"panels":[{"type":"cells","rows":[["","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","!","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,"good","main","main","main","main","main","main","main","main"],[null,null,"main","main","main","main","main","main","main","main"],[null,null,null,"main","main","main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main","main"],[null,null,null,null,null,"main","main","main","main","main"],[null,null,null,null,null,null,"main","main","main","main"],[null,null,null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"45","tone":"main"},{"label":"Not looked at","value":"0","tone":"bad"}]},{"caption":{"en":"Loaded: 1 to 5. The run fails. The tool goes on with 1 to 5.","hi-Latn":"Load: 1 se 5. Run fail hota hai. Tool 1 se 5 ke saath aage badhta hai."},"panels":[{"type":"cells","rows":[["on","on","on","on","on","","","","",""]],"tones":[["bad","bad","bad","bad","bad",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","!","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,"good","main","main","main",null,null,null,null,null],[null,null,"main","main","main",null,null,null,null,null],[null,null,null,"main","main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"10","tone":"main"},{"label":"Not looked at","value":"0","tone":"bad"}]},{"caption":{"en":"Loaded: 1 to 2. The run fails. The tool goes on with 1 to 2.","hi-Latn":"Load: 1 se 2. Run fail hota hai. Tool 1 se 2 ke saath aage badhta hai."},"panels":[{"type":"cells","rows":[["on","on","","","","","","","",""]],"tones":[["bad","bad",null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","!","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,"good",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"1","tone":"main"},{"label":"Not looked at","value":"0","tone":"bad"}]},{"caption":{"en":"The tool names 1 and 2. Loading only these two, the run fails: found.","hi-Latn":"Tool 1 aur 2 bolta hai. Sirf ye do load karo to run fail hota hai: mil gaya."},"panels":[{"type":"cells","rows":[["on","on","","","","","","","",""]],"tones":[["bad","bad",null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","!","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,"good",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"1","tone":"main"},{"label":"Not looked at","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Any of the 45 pairs could be the bad one. The real one is 5 and 6.","hi-Latn":"45 pairs mein se koi bhi kharaab ho sakta hai. Asli pair 5 aur 6 hai."},"panels":[{"type":"cells","rows":[["","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","!","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,"main","main","main","main","main","main","main","main","main"],[null,null,"main","main","main","main","main","main","main","main"],[null,null,null,"main","main","main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main","main"],[null,null,null,null,null,"good","main","main","main","main"],[null,null,null,null,null,null,"main","main","main","main"],[null,null,null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"45","tone":"main"},{"label":"Not looked at","value":"0","tone":"bad"}]},{"caption":{"en":"Loaded: 1 to 5. The run passes. The tool goes on with 6 to 10.","hi-Latn":"Load: 1 se 5. Run pass hota hai. Tool 6 se 10 ke saath aage badhta hai."},"panels":[{"type":"cells","rows":[["on","on","on","on","on","","","","",""]],"tones":[["second","second","second","second","second",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x!","x","x","x","x"],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"good","bad","bad","bad","bad"],[null,null,null,null,null,null,"main","main","main","main"],[null,null,null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"35","tone":"main"},{"label":"Not looked at","value":"25","tone":"bad"}]},{"caption":{"en":"Loaded: 6 to 7. The run passes. The tool goes on with 8 to 10.","hi-Latn":"Load: 6 se 7. Run pass hota hai. Tool 8 se 10 ke saath aage badhta hai."},"panels":[{"type":"cells","rows":[["","","","","","on","on","","",""]],"tones":[[null,null,null,null,null,"second","second",null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x!","x","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"good","bad","bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"34","tone":"main"},{"label":"Not looked at","value":"31","tone":"bad"}]},{"caption":{"en":"Loaded: 8. The run passes. The tool goes on with 9 to 10.","hi-Latn":"Load: 8. Run pass hota hai. Tool 9 se 10 ke saath aage badhta hai."},"panels":[{"type":"cells","rows":[["","","","","","","","on","",""]],"tones":[[null,null,null,null,null,null,null,"second",null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x!","x","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","","x","x"],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"good","bad","bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,null,"bad","bad"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"34","tone":"main"},{"label":"Not looked at","value":"33","tone":"bad"}]},{"caption":{"en":"The tool names 9 and 10. Loading only these two, the run passes: wrong pair.","hi-Latn":"Tool 9 aur 10 bolta hai. Sirf ye do load karo to run pass hota hai: galat pair."},"panels":[{"type":"cells","rows":[["","","","","","","","","on","on"]],"tones":[[null,null,null,null,null,null,null,null,"second","second"]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Loaded in this run","hi-Latn":"Is run mein load"}},{"type":"cells","rows":[["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x","x","x","x","x"],["","","","","","x!","x","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","x","x","x"],["","","","","","","","","x","x"],["","","","","","","","","",""],["","","","","","","","","",""]],"tones":[[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"bad","bad","bad","bad","bad"],[null,null,null,null,null,"good","bad","bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,"bad","bad","bad"],[null,null,null,null,null,null,null,null,"bad","bad"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Possible pairs (x: skipped, !: real)","hi-Latn":"Sambhav pairs (x: chhode, !: asli)"}}],"readouts":[{"label":"Pairs possible","value":"34","tone":"main"},{"label":"Not looked at","value":"33","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A run fails only when two unknown changes are in together. Why does plain bisecting go wrong, and what works?",
+    "back": "A passing half clears no change, since the pair may be split. Find a failing set first, then its shortest failing start; its last change is one of the two. Keep it loaded and repeat."
+  },
+  "related": [
+    "ml-half-the-pipeline-is-fine",
+    "ml-every-order-of-the-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do seedhe badlaav, ek toota run",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme `n` aur do chhupe numbers `a` aur `b` hain. `a` aur `b` ko sirf program ka apna `ask` istemaal karta hai.",
+      "output_format": "Har case ke liye ek line: dono badlaav, chhota number pehle.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 100000`\n- saare cases mein `n` ka sum zyada se zyada `200000`\n- `1 ≤ a < b ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do badlaav aur theek ek kharaab pair hamesha hota hai.",
+        "multiple_answers": "Pair ek hi hai; use kisi bhi order mein return kar sakte ho."
+      },
+      "hints": [
+        "6 badlaav lo jinka pair 2 aur 5 hai aur kaagaz par tool ke saath chalo. Har jawab ke baad har wo pair likho jo ab bhi kharaab ho sakta hai.",
+        "Pass hua run kisi akele badlaav ko bekasoor saabit nahi karta. Pehle aisa set dhoondo jo fail ho aur machine mein samaye: badlaav ko chaar groups mein baanto aur ek baar mein do groups load karo.",
+        "Fail hone wala set mil jaaye to uski lambi aur chhoti shuruaat load karo: sabse chhoti shuruaat jo fail ho, do mein se ek par khatam hoti hai. Use loaded rakho aur doosre ke liye wahi karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har do badlaav ko akele load karo jab tak koi run fail na ho, sawaal gine bina."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chaar mein se do groups ek baar mein load karo jab tak aadhe size ka set fail na ho, phir uski sabse chhoti fail hone wali shuruaat ka ant dhoondo, aur us badlaav ko loaded rakh kar doosre ke liye sabse chhoti shuruaat."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek run mein 4 badlaav load ho sakte hain, aur 9 sawaal milte hain. 1, 2, 3 load karo to pass, aur 4, 5, 6 bhi pass: pair banta hua hai. 1, 2, 5, 6 fail hota hai, 1, 2, 5 bhi fail, aur akele 2, 5 bhi fail. Mila hua program pehle run ke baad 4, 5, 6 ke saath aage badhta hai aur 5 aur 6 bolta hai."
+            },
+            {
+              "explanation": "Do badlaav ho to ek hi pair hai. Doosre case mein dono saath saath khade hain aur mila hua program bhi sahi hai. Teesre mein wo paanch mein pehla aur aakhri hain; mila hua program 4 aur 5 bolta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das badlaav aur unke saare pairs ka triangle. Har step dikhata hai ki tool kya load karta hai aur run ka kya hota hai. Jo pairs ab bhi kharaab ho sakte hain wo rangeen rehte hain, aur jinhe tool ab nahi dekhta unpar nishaan hai. Chhupa pair chuna ja sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Run tabhi fail hota hai jab do anjaan badlaav saath hon. Seedha bisect kyun galat hai, aur kya chalta hai?",
+        "back": "Pass hua half kisi badlaav ko bekasoor nahi thehrata, pair banta ho sakta hai. Pehle fail hone wala set dhoondo, phir uski sabse chhoti fail hone wali shuruaat; uska aakhri badlaav do mein se ek hai. Use loaded rakho aur dohrao."
+      }
+    }
+  }
+}

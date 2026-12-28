@@ -1,0 +1,9 @@
+Drone ki photo ek chhote feature map mein badal gayi hai, jismein ek cell `stride` × `stride` pixels ke barabar hai. Har car ke box ke liye agli layer ko tay size `out_h` × `out_w` ki table chahiye, box kitna bhi bada ho. Use bharne ke do tareeke hain. Ek poore cells tak round karta hai, doosra kabhi round nahi karta. Usi box par dono karo, taaki unki tulna ho sake.
+
+`fmap` ka shape `(C, H, W)` hai: channels, rows, columns. `boxes` ka shape `(R, 4)` hai, rows `x1, y1, x2, y2` **pixels** mein; `x` columns ke saath chalta hai aur `y` rows mein neeche. Map ki unit mein box ka kinara pixel value divide by `stride` hai, abhi bina rounding ke. Row $r$ ka cell $r$ se $r + 1$ tak ki jagah gherta hai, isliye uska beech $r + 0.5$ par hai; columns mein bhi yahi.
+
+**Pooled.** Box ko bahar ki taraf round karo: pehli row $\lfloor y_1 / \text{stride} \rfloor$, ant ki row $\lceil y_2 / \text{stride} \rceil$ (shaamil nahi), aur columns mein bhi yahi. Maan lo isse $h$ rows mili. `out_h` mein se bin $i$ pehli row se ginkar $\lfloor i \cdot h / \text{out\_h} \rfloor$ se $\lceil (i + 1) \cdot h / \text{out\_h} \rceil$ tak ki rows leta hai, aakhri shaamil nahi. Columns `out_w` ke saath isi tarah. Value bin ka **sabse bada** cell hai. Do bins mein ek hi cell aa sakta hai.
+
+**Aligned.** Bina round kiye box ko `out_h` × `out_w` barabar bins mein kaato. Har bin mein `s` × `s` points rakho: har side par wo bin ke $\frac{k + 0.5}{s}$ hisse par hain, $k = 0, \dots, s - 1$ ke liye. Point par map ki value uske aas paas ke chaar cells ke **beech** se aati hai, dono dishaon mein linear interpolation se. Jo point map ke kinare ke paas sabse baahar wale beech se bhi aage ho, use pehle us disha mein sabse paas wali beech ki line par le aao. Bin ki value uske `s` × `s` points ka **mean** hai.
+
+**`region_two_ways(fmap, boxes, stride, out_h, out_w, s)` likho** jo `pooled` aur `aligned` return kare, dono ka shape `(R, C, out_h, out_w)`. Inputs ko mat badalna.

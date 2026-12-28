@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-score-too-good-to-ship",
+  "version": 1,
+  "title": "The electricity model that shone only in the lab",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "cross-validation",
+      "ridge-regression"
+    ],
+    "patterns": [
+      "k-fold-validation",
+      "feature-selection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic slip of a cross-validation whose reported error is far too small.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: training code",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `k`, `keep` and `lam`. The next line holds the `n` fold numbers. Then come `n` lines, each with the `d` numbers of a row of `X` and its `y`.",
+  "output_format": "For every case one line: the returned error with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ n ≤ 1000, 1 ≤ d ≤ 200, 2 ≤ k ≤ 10`\n- The sum of `n · d` over all cases is at most `60000`\n- `1 ≤ keep ≤ min(d, 10), 0.1 ≤ lam ≤ 100`\n- `|x| ≤ 100, |y| ≤ 100`\n- Every fold has at least 1 row and leaves at least 3 known rows\n- No two different values of `|r|` at the edge of the pick are closer than `0.000000001`, and columns tied there give the same guesses",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 4,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of n times d over all cases is at most 60000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "fold",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every fold has at least one row, and every fold leaves at least three known rows.",
+    "ties": "With equal |r| the column with the smaller number is picked first.",
+    "floating": "The error is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: scaling and choice of columns are done once, with the unseen rows and their amounts inside."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-scaling-moved.py"
+      },
+      "expect": "WA",
+      "why": "Scales with the known rows but still picks the columns with the amounts of all rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-choice-moved.py"
+      },
+      "expect": "WA",
+      "why": "Picks the columns from the known rows but still scales with the mean and spread of all rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unseen-rows-scale-themselves.py"
+      },
+      "expect": "WA",
+      "why": "Scales the unseen rows with their own mean and spread, so a fold of high values looks like an average one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 1 2 1 3\n0 0 0 1 1 1\n1 2\n2 4\n3 6\n4 7\n5 9\n6 11\n",
+          "expected": "4.66666667\n",
+          "explanation": "With rows 4 to 6 known, the mean of x is 5 and of y is 9. The fitted slope would be 2, and lam = 3 beside 3 rows halves it to 1, so the guesses for x = 1, 2, 3 are 5, 6, 7: wrong by 3, 2, 1. With rows 1 to 3 known the guess is x + 2: 6, 7, 8 for 7, 9, 11, wrong by 1, 2, 3. The error is 28 / 6. The program as found prints another number."
+        },
+        {
+          "input": "1\n6 2 2 1 3\n0 0 0 1 1 1\n1 5 2\n2 1 4\n3 5 6\n4 1 7\n1 2 9\n4 3 11\n",
+          "expected": "35.66666667\n",
+          "explanation": "In rows 1 to 3 only column 1 follows y (its r is 1, the other's is 0); in rows 4 to 6 only column 2 does. So rows 1 to 3 are guessed from column 2, as x + 7: 12, 8, 12 for 2, 4, 6. Rows 4 to 6 are guessed from column 1, as x + 2: 6, 3, 6 for 7, 9, 11. The error is (100 + 16 + 36 + 1 + 36 + 25) / 6. The recipe is poor here, and an honest check says so; the program as found picks one column for both halves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 4 1 1\n0 1 2 3\n5 3\n1 2\n2 5\n3 4\n",
+          "note": "four rows, one row in each fold"
+        },
+        {
+          "input": "1\n5 2 5 1 0.1\n0 1 2 3 4\n1 9 3\n2 4 5\n4 7 6\n7 1 13\n8 3 11\n",
+          "note": "five rows, one row in each fold"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 3 2 100\n0 1 2 0 1 2\n100 -100 100\n-100 99 -100\n50 3 20\n-50 100 -90\n100 0 70\n0 -50 10\n",
+          "note": "largest numbers and strongest pull"
+        },
+        {
+          "input": "1\n7 3 2 3 0.1\n0 1 0 1 0 1 1\n1 0.5 9 2\n2 0.1 7 3\n3 0.9 8 5\n4 0.3 5 4\n5 0.2 6 8\n6 0.8 2 7\n7 0.4 1 9\n",
+          "note": "all columns kept, weakest pull"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 3 2 1\n0 1 1 2 2 1\n9 1 10\n2 3 4\n2 5 7\n2 2 5\n2 8 9\n2 4 4\n",
+          "note": "a column has one value in the known rows and another in the unseen row"
+        },
+        {
+          "input": "1\n6 2 2 1 1\n0 1 0 1 0 1\n1 5 4.3\n2 3 4.3\n3 8 4.3\n4 1 4.3\n5 2 4.3\n6 7 4.3\n",
+          "note": "every amount is the same"
+        },
+        {
+          "input": "1\n6 3 2 1 2\n0 1 0 1 1 0\n3 1 1 2\n1 2 2 5\n4 3 3 4\n1 4 4 9\n5 5 5 8\n9 6 6 12\n",
+          "note": "the same column twice: the smaller number, same guess"
+        },
+        {
+          "input": "1\n9 1 3 1 0.5\n0 0 0 1 1 1 2 2 2\n1 1\n2 3\n3 2\n11 12\n12 11\n13 14\n21 20\n22 23\n23 22\n",
+          "note": "folds in blocks of rising values"
+        },
+        {
+          "input": "1\n6 2 3 1 1\n1 0 1 1 2 2\n1 3 5\n90 -80 6\n2 1 7\n3 4 9\n4 1 8\n5 5 12\n",
+          "note": "one row fold with an extreme value, the rest calm"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          12,
+          "noise"
+        ],
+        [
+          13,
+          30,
+          12,
+          5,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          12,
+          4,
+          "blocks"
+        ],
+        [
+          15,
+          30,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          14,
+          20,
+          "noise"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          60,
+          "full"
+        ],
+        [
+          22,
+          1,
+          300,
+          200,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          16,
+          40,
+          "noise"
+        ],
+        [
+          32,
+          40,
+          30,
+          20,
+          "blocks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Change the `y` of one single row and look at the guess for that same row. May it change at all?",
+    "Go through the program number by number (means, spreads, correlations, picked columns, weights) and write beside each one which rows it was made from.",
+    "Nothing may be worked out once for all folds. Move every one of these numbers into the loop and make it from the known rows of that fold."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · n · d + k · keep^3)",
+      "space": "O(n · keep)",
+      "summary": "For every fold copy out the known rows, follow the recipe with plain sums, and solve the small system by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · n · d + k · keep^3)",
+      "space": "O(n · d)",
+      "summary": "Do the means, the spreads, the choice of columns and the fit inside the loop over the folds, each time from the known rows alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twenty hostels with columns of pure random numbers. A slider sets how many random columns there are. The plot shows the error that the check reports against the error on 400 new hostels, and a choice switches between the program as found and as meant.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"columns","kind":"slider","label":{"en":"Random columns","hi-Latn":"Random columns"},"values":["2","5","10","20","40","80","120","160","200"],"start":4},{"id":"program","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0}],"marks":[{"type":"line","points":[[2,114.6],[5,126.6],[10,134.7],[20,143.4],[40,150],[80,152.3],[120,151.7],[160,150.4],[200,152]],"tone":"second","dashed":true},{"type":"line","points":[[2,121.7],[5,126.4],[10,102.6],[20,87.35],[40,72.23],[80,58.78],[120,54.93],[160,54.33],[200,49.6]],"tone":"bad"},{"type":"dots","points":[[2,114.6]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,121.7]],"tone":"bad","big":true},{"type":"line","points":[[2,124.3],[5,149.7],[10,139.3],[20,160.1],[40,159.7],[80,150.2],[120,151.6],[160,163.3],[200,160.5]],"tone":"good"},{"type":"dots","points":[[2,124.3]],"tone":"good","big":true},{"type":"dots","points":[[5,126.6]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,126.4]],"tone":"bad","big":true},{"type":"dots","points":[[5,149.7]],"tone":"good","big":true},{"type":"dots","points":[[10,134.7]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[10,102.6]],"tone":"bad","big":true},{"type":"dots","points":[[10,139.3]],"tone":"good","big":true},{"type":"dots","points":[[20,143.4]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[20,87.35]],"tone":"bad","big":true},{"type":"dots","points":[[20,160.1]],"tone":"good","big":true},{"type":"dots","points":[[40,150]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[40,72.23]],"tone":"bad","big":true},{"type":"dots","points":[[40,159.7]],"tone":"good","big":true},{"type":"dots","points":[[80,152.3]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[80,58.78]],"tone":"bad","big":true},{"type":"dots","points":[[80,150.2]],"tone":"good","big":true},{"type":"dots","points":[[120,151.7]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[120,54.93]],"tone":"bad","big":true},{"type":"dots","points":[[120,151.6]],"tone":"good","big":true},{"type":"dots","points":[[160,150.4]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[160,54.33]],"tone":"bad","big":true},{"type":"dots","points":[[160,163.3]],"tone":"good","big":true},{"type":"dots","points":[[200,152]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[200,49.6]],"tone":"bad","big":true},{"type":"dots","points":[[200,160.5]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"2 columns of pure chance: the check reports 122, new hostels give 115 (mean of 20 tries).","hi-Latn":"2 random columns: jaanch 122 batati hai, naye hostels par 115 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,2,3],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[121.7,114.6],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"122","tone":"bad"},{"label":"New hostels","value":"115","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 columns of pure chance: the check reports 124, new hostels give 115 (mean of 20 tries).","hi-Latn":"2 random columns: jaanch 124 batati hai, naye hostels par 115 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,2,5],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[124.3,114.6],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"124","tone":"good"},{"label":"New hostels","value":"115","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 columns of pure chance: the check reports 126, new hostels give 127 (mean of 20 tries).","hi-Latn":"5 random columns: jaanch 126 batati hai, naye hostels par 127 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,6,7],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[126.4,126.6],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"126","tone":"bad"},{"label":"New hostels","value":"127","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 columns of pure chance: the check reports 150, new hostels give 127 (mean of 20 tries).","hi-Latn":"5 random columns: jaanch 150 batati hai, naye hostels par 127 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,6,8],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[149.7,126.6],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"150","tone":"good"},{"label":"New hostels","value":"127","tone":"second"}]}]},{"frames":[{"caption":{"en":"10 columns of pure chance: the check reports 103, new hostels give 135 (mean of 20 tries).","hi-Latn":"10 random columns: jaanch 103 batati hai, naye hostels par 135 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,9,10],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[102.6,134.7],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"103","tone":"bad"},{"label":"New hostels","value":"135","tone":"second"}]}]},{"frames":[{"caption":{"en":"10 columns of pure chance: the check reports 139, new hostels give 135 (mean of 20 tries).","hi-Latn":"10 random columns: jaanch 139 batati hai, naye hostels par 135 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,9,11],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[139.3,134.7],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"139","tone":"good"},{"label":"New hostels","value":"135","tone":"second"}]}]},{"frames":[{"caption":{"en":"20 columns of pure chance: the check reports 87, new hostels give 143 (mean of 20 tries).","hi-Latn":"20 random columns: jaanch 87 batati hai, naye hostels par 143 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,12,13],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[87.35,143.4],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"87","tone":"bad"},{"label":"New hostels","value":"143","tone":"second"}]}]},{"frames":[{"caption":{"en":"20 columns of pure chance: the check reports 160, new hostels give 143 (mean of 20 tries).","hi-Latn":"20 random columns: jaanch 160 batati hai, naye hostels par 143 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,12,14],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[160.1,143.4],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"160","tone":"good"},{"label":"New hostels","value":"143","tone":"second"}]}]},{"frames":[{"caption":{"en":"40 columns of pure chance: the check reports 72, new hostels give 150 (mean of 20 tries).","hi-Latn":"40 random columns: jaanch 72 batati hai, naye hostels par 150 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,15,16],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[72.23,150],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"72","tone":"bad"},{"label":"New hostels","value":"150","tone":"second"}]}]},{"frames":[{"caption":{"en":"40 columns of pure chance: the check reports 160, new hostels give 150 (mean of 20 tries).","hi-Latn":"40 random columns: jaanch 160 batati hai, naye hostels par 150 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,15,17],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[159.7,150],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"160","tone":"good"},{"label":"New hostels","value":"150","tone":"second"}]}]},{"frames":[{"caption":{"en":"80 columns of pure chance: the check reports 59, new hostels give 152 (mean of 20 tries).","hi-Latn":"80 random columns: jaanch 59 batati hai, naye hostels par 152 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,18,19],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[58.78,152.3],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"59","tone":"bad"},{"label":"New hostels","value":"152","tone":"second"}]}]},{"frames":[{"caption":{"en":"80 columns of pure chance: the check reports 150, new hostels give 152 (mean of 20 tries).","hi-Latn":"80 random columns: jaanch 150 batati hai, naye hostels par 152 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,18,20],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[150.2,152.3],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"150","tone":"good"},{"label":"New hostels","value":"152","tone":"second"}]}]},{"frames":[{"caption":{"en":"120 columns of pure chance: the check reports 55, new hostels give 152 (mean of 20 tries).","hi-Latn":"120 random columns: jaanch 55 batati hai, naye hostels par 152 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,21,22],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[54.93,151.7],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"55","tone":"bad"},{"label":"New hostels","value":"152","tone":"second"}]}]},{"frames":[{"caption":{"en":"120 columns of pure chance: the check reports 152, new hostels give 152 (mean of 20 tries).","hi-Latn":"120 random columns: jaanch 152 batati hai, naye hostels par 152 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,21,23],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[151.6,151.7],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"152","tone":"good"},{"label":"New hostels","value":"152","tone":"second"}]}]},{"frames":[{"caption":{"en":"160 columns of pure chance: the check reports 54, new hostels give 150 (mean of 20 tries).","hi-Latn":"160 random columns: jaanch 54 batati hai, naye hostels par 150 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,24,25],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[54.33,150.4],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"54","tone":"bad"},{"label":"New hostels","value":"150","tone":"second"}]}]},{"frames":[{"caption":{"en":"160 columns of pure chance: the check reports 163, new hostels give 150 (mean of 20 tries).","hi-Latn":"160 random columns: jaanch 163 batati hai, naye hostels par 150 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,24,26],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[163.3,150.4],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"163","tone":"good"},{"label":"New hostels","value":"150","tone":"second"}]}]},{"frames":[{"caption":{"en":"200 columns of pure chance: the check reports 50, new hostels give 152 (mean of 20 tries).","hi-Latn":"200 random columns: jaanch 50 batati hai, naye hostels par 152 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,1,27,28],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[49.6,152],"range":[0,260],"tones":["bad","second"]}],"readouts":[{"label":"Reported","value":"50","tone":"bad"},{"label":"New hostels","value":"152","tone":"second"}]}]},{"frames":[{"caption":{"en":"200 columns of pure chance: the check reports 161, new hostels give 152 (mean of 20 tries).","hi-Latn":"200 random columns: jaanch 161 batati hai, naye hostels par 152 aata hai (20 baar ka mean)."},"panels":[{"type":"plot","x":[0,205],"y":[0,260],"marks":[0,4,27,29],"xLabel":"random columns","yLabel":"mean squared error"},{"type":"bars","names":["reported","new hostels"],"values":[160.5,152],"range":[0,260],"tones":["good","second"]}],"readouts":[{"label":"Reported","value":"161","tone":"good"},{"label":"New hostels","value":"152","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A cross-validation reports a small error even on random columns. What went wrong?",
+    "back": "Something was made from all rows before the folds, such as the scaling or the choice of columns. Every step that learns belongs inside the loop."
+  },
+  "related": [
+    "ml-frozen-yet-it-moves",
+    "ml-answers-that-change-with-company"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli ka model jo sirf lab mein chamka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `d`, `k`, `keep` aur `lam`. Agli line mein `n` fold numbers hain. Phir `n` lines, har ek mein `X` ki ek row ke `d` numbers aur uska `y`.",
+      "output_format": "Har case ke liye ek line: return kiya hua error, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ n ≤ 1000, 1 ≤ d ≤ 200, 2 ≤ k ≤ 10`\n- Saare cases mein `n · d` ka sum zyada se zyada `60000` hai\n- `1 ≤ keep ≤ min(d, 10), 0.1 ≤ lam ≤ 100`\n- `|x| ≤ 100, |y| ≤ 100`\n- Har fold mein kam se kam 1 row hai aur uske baad kam se kam 3 known rows bachti hain\n- Chunaav ki had par `|r|` ki do alag values `0.000000001` se zyada paas nahi hain, aur wahan barabar wale columns se guess ek jaisa aata hai",
+      "statement_rules": {
+        "output_when_empty": "Har fold mein kam se kam ek row hoti hai, aur har fold ke baad kam se kam teen known rows bachti hain.",
+        "ties": "|r| barabar ho to chhote number wala column pehle chuna jaata hai.",
+        "floating": "Error 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Sirf ek row ka `y` badlo aur usi row ka guess dekho. Kya use badalna chahiye?",
+        "Program ke har number par jao (means, spreads, correlations, chune hue columns, weights) aur uske bagal mein likho ki wo kin rows se bana hai.",
+        "Kuch bhi saare folds ke liye ek saath nahi nikala ja sakta. In sab numbers ko loop ke andar le jao aur us fold ki known rows se banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har fold ke liye known rows ki copy banao, seedhe sums se recipe chalao, aur chhota system elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Means, spreads, columns ka chunaav aur fit, sab folds ke loop ke andar karo, har baar sirf known rows se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rows 4 se 6 known hon to x ka mean 5 aur y ka 9 hai. Fit ka slope 2 hota, aur 3 rows ke saath lam = 3 use aadha karke 1 kar deta hai, isliye x = 1, 2, 3 ke guess 5, 6, 7 hain: galti 3, 2, 1. Rows 1 se 3 known hon to guess x + 2 hai: 7, 9, 11 ke liye 6, 7, 8, galti 1, 2, 3. Error 28 / 6 hai. Mila hua program koi aur number print karta hai."
+            },
+            {
+              "explanation": "Rows 1 se 3 mein sirf column 1 y ke saath chalta hai (uska r 1 hai, doosre ka 0); rows 4 se 6 mein sirf column 2. Isliye rows 1 se 3 ka guess column 2 se hota hai, x + 7: 2, 4, 6 ke liye 12, 8, 12. Rows 4 se 6 ka guess column 1 se, x + 2: 7, 9, 11 ke liye 6, 3, 6. Error (100 + 16 + 36 + 1 + 36 + 25) / 6 hai. Recipe yahan kamzor hai, aur imaandaar jaanch yahi kehti hai; mila hua program dono hisson ke liye ek hi column chunta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bees hostel, jinke columns poore random numbers hain. Slider random columns ki ginti badalta hai. Plot mein jaanch ka bataya error aur 400 naye hostels par error dikhte hain, aur ek choice mile hue aur sahi program ke beech badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Cross-validation random columns par bhi chhota error batata hai. Kya galat hua?",
+        "back": "Folds se pehle kuch saari rows se bana, jaise scaling ya columns ka chunaav. Seekhne wala har kadam loop ke andar hona chahiye."
+      }
+    }
+  }
+}

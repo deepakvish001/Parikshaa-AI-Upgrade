@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chances-add-up-sideways",
+  "version": 1,
+  "title": "One more clip and every chance changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "softmax"
+    ],
+    "patterns": [
+      "axis-choice",
+      "softmax"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a softmax taken along the wrong side of a batch.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `c` and `bar`. Then come `n` lines with the `c` scores of a clip.",
+  "output_format": "For every clip one line: its `c` chances with 8 decimals and then its call. A difference up to `0.000001` is accepted in a chance.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `2 ≤ c ≤ 10`\n- `the sum of n over all cases ≤ 5000`\n- `-1000 ≤ score ≤ 1000, at most 2 decimals`\n- `0 < bar < 1, at most 3 decimals`\n- `no clip has a largest chance closer than 0.000001 to bar`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "bar",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one clip.",
+    "ties": "Among equally large chances the smallest language number is the call.",
+    "no_answer": "The call is -1 when the largest chance is below the bar.",
+    "floating": "The chances are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: the softmax runs down the clips, so each language adds up to 1 and not each clip."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-sum-turned.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the sum only; every language still loses its own largest score, which changes the scores inside a clip."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-scaled-afterwards.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the wrong softmax and scales each row to 1 afterwards; the sums look right and the chances are not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-total-for-the-batch.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the total of the whole table, so all clips share one sum of 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 0.6\n0 0\n3 0\n",
+          "expected": "0.50000000 0.50000000 -1\n0.95257413 0.04742587 0\n",
+          "explanation": "Clip 1 has equal scores: 0.5 each, below 0.6, so a person listens. Clip 2 has 1 / (1 + e^-3) = 0.95257413. The program as found prints 0.04742587 0.50000000 and 0.95257413 0.50000000."
+        },
+        {
+          "input": "2\n1 3 0.5\n2 1 0\n2 3 0.4\n1000 0 1000\n0 0 0\n",
+          "expected": "0.66524096 0.24472847 0.09003057 0\n0.50000000 0.00000000 0.50000000 0\n0.33333333 0.33333333 0.33333333 -1\n",
+          "explanation": "A clip alone still gets real chances, not 1.0 for all three. In case 2 the first clip has two equal largest chances, so the call is the smaller number 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 0.5\n1 0\n",
+          "note": "one clip, two languages"
+        },
+        {
+          "input": "1\n2 2 0.7\n1 0\n1 0\n",
+          "note": "two clips with the same scores"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 0.999\n1000 -1000 -1000\n-1000 -1000 -999\n999 1000 -1000\n",
+          "note": "largest and smallest scores"
+        },
+        {
+          "input": "2\n1 4 0.001\n1 2 3 4\n1 4 0.999\n1 2 3 4\n",
+          "note": "a very low and a very high bar"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 3 0.5\n4 1 0\n1 4 2\n0 2 4\n3 3 0.5\n4 1 0\n3 4 2\n0 2 4\n",
+          "note": "a symmetric square table: the broken program is right here, and wrong in the next case"
+        },
+        {
+          "input": "1\n3 3 0.5\n500 501 499\n1 3 2\n-400 -400 -398\n",
+          "note": "one clip has far larger scores than the others"
+        },
+        {
+          "input": "1\n4 3 0.3\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "all scores equal"
+        },
+        {
+          "input": "3\n1 4 0.45\n1.5 0.25 -1 0.5\n2 4 0.45\n1.5 0.25 -1 0.5\n0 0 2 0\n3 4 0.45\n1.5 0.25 -1 0.5\n0 0 2 0\n3 3 -3 1\n",
+          "note": "the same clip alone and in company"
+        },
+        {
+          "input": "1\n2 6 0.55\n9 1 2 0 1 1\n9 8 9 7 0 1\n",
+          "note": "more languages than clips, a language that is always high"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          6,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          6,
+          "shifted"
+        ],
+        [
+          15,
+          40,
+          6,
+          "square"
+        ],
+        [
+          16,
+          30,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          80,
+          "shifted"
+        ],
+        [
+          32,
+          60,
+          80,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Send in a batch of 2 clips and 3 languages. Add up the chances along each clip, and then along each language. Which sums come out as 1?",
+    "In a table of clips by languages, which numbers may take part in the chances of one clip? Check every line of the function that goes through the table for this.",
+    "Both the largest score that is taken off and the sum below the fraction must be taken along the languages, `axis=1`, with the length-1 axis kept so that the rows still line up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n c)",
+      "space": "O(c)",
+      "summary": "Handle every clip fully alone: take its own largest score off, add up its own exponentials and divide."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n c)",
+      "space": "O(n c)",
+      "summary": "Take the largest score and the sum along axis 1, keeping that axis, so every row is divided by its own total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of clips by languages with the chances as shades. Play lets one more clip join the batch each time, and bars show what the chances of each clip add up to. The choice switches between the program as found and as meant.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mode","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Clip 1 is alone. Its chances are 1.00, 1.00, 1.00 and add up to 3.00.","hi-Latn":"Clip 1 akeli hai. Uske chances 1.00, 1.00, 1.00 hain, jod 3.00."},"panels":[{"type":"cells","rows":[["1.00","1.00","1.00"]],"tones":[["main","main","main"]],"rowNames":["clip 1"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1"],"values":[3],"range":[0,3],"tones":["bad"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"1","tone":"mute"},{"label":"Sum of clip 1","value":"3.00","tone":"bad"}]},{"caption":{"en":"Clip 2 joins. Clip 1 has 0.88, 0.27, 0.38: changed. Its sum is 1.53.","hi-Latn":"Clip 2 judi. Clip 1 ke chances 0.88, 0.27, 0.38: badal gaye. Unka jod 1.53 hai."},"panels":[{"type":"cells","rows":[["0.88","0.27","0.38"],["0.12","0.73","0.62"]],"tones":[["main","main","main"],[null,null,null]],"rowNames":["clip 1","clip 2"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2"],"values":[1.527,1.473],"range":[0,3],"tones":["bad","bad"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"2","tone":"mute"},{"label":"Sum of clip 1","value":"1.53","tone":"bad"}]},{"caption":{"en":"Clip 3 joins. Clip 1 has 0.67, 0.19, 0.07: changed. Its sum is 0.92.","hi-Latn":"Clip 3 judi. Clip 1 ke chances 0.67, 0.19, 0.07: badal gaye. Unka jod 0.92 hai."},"panels":[{"type":"cells","rows":[["0.67","0.19","0.07"],["0.09","0.51","0.11"],["0.24","0.31","0.82"]],"tones":[["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["clip 1","clip 2","clip 3"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2","clip 3"],"values":[0.919,0.7077,1.373],"range":[0,3],"tones":["bad","bad","bad"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"3","tone":"mute"},{"label":"Sum of clip 1","value":"0.92","tone":"bad"}]},{"caption":{"en":"Clip 4 joins. Clip 1 has 0.24, 0.17, 0.06: changed. Its sum is 0.46.","hi-Latn":"Clip 4 judi. Clip 1 ke chances 0.24, 0.17, 0.06: badal gaye. Unka jod 0.46 hai."},"panels":[{"type":"cells","rows":[["0.24","0.17","0.06"],["0.03","0.46","0.09"],["0.09","0.28","0.69"],["0.64","0.10","0.15"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["clip 1","clip 2","clip 3","clip 4"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2","clip 3","clip 4"],"values":[0.4613,0.5811,1.057,0.9003],"range":[0,3],"tones":["bad","bad","bad","bad"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"4","tone":"mute"},{"label":"Sum of clip 1","value":"0.46","tone":"bad"}]},{"caption":{"en":"Clip 5 joins. Clip 1 has 0.22, 0.07, 0.05: changed. Its sum is 0.35.","hi-Latn":"Clip 5 judi. Clip 1 ke chances 0.22, 0.07, 0.05: badal gaye. Unka jod 0.35 hai."},"panels":[{"type":"cells","rows":[["0.22","0.07","0.05"],["0.03","0.20","0.09"],["0.08","0.12","0.66"],["0.61","0.05","0.15"],["0.05","0.55","0.05"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["clip 1","clip 2","clip 3","clip 4","clip 5"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2","clip 3","clip 4","clip 5"],"values":[0.3537,0.3228,0.8629,0.8035,0.6571],"range":[0,3],"tones":["bad","bad","bad","bad","bad"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"5","tone":"mute"},{"label":"Sum of clip 1","value":"0.35","tone":"bad"}]},{"caption":{"en":"Clip 6 joins. Clip 1 has 0.22, 0.07, 0.05: changed. Its sum is 0.33.","hi-Latn":"Clip 6 judi. Clip 1 ke chances 0.22, 0.07, 0.05: badal gaye. Unka jod 0.33 hai."},"panels":[{"type":"cells","rows":[["0.22","0.07","0.05"],["0.03","0.19","0.08"],["0.08","0.11","0.57"],["0.59","0.04","0.13"],["0.05","0.51","0.05"],["0.03","0.07","0.13"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["clip 1","clip 2","clip 3","clip 4","clip 5","clip 6"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2","clip 3","clip 4","clip 5","clip 6"],"values":[0.335,0.2963,0.7679,0.7636,0.6102,0.227],"range":[0,3],"tones":["bad","bad","bad","bad","bad","bad"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"6","tone":"mute"},{"label":"Sum of clip 1","value":"0.33","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Clip 1 is alone. Its chances are 0.74, 0.16, 0.10 and add up to 1.00.","hi-Latn":"Clip 1 akeli hai. Uske chances 0.74, 0.16, 0.10 hain, jod 1.00."},"panels":[{"type":"cells","rows":[["0.74","0.16","0.10"]],"tones":[["main","main","main"]],"rowNames":["clip 1"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1"],"values":[1],"range":[0,3],"tones":["good"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"1","tone":"mute"},{"label":"Sum of clip 1","value":"1.00","tone":"good"}]},{"caption":{"en":"Clip 2 joins. Clip 1 has 0.74, 0.16, 0.10: just as before. Its sum is 1.00.","hi-Latn":"Clip 2 judi. Clip 1 ke chances 0.74, 0.16, 0.10: pehle jaise. Unka jod 1.00 hai."},"panels":[{"type":"cells","rows":[["0.74","0.16","0.10"],["0.14","0.63","0.23"]],"tones":[["main","main","main"],[null,null,null]],"rowNames":["clip 1","clip 2"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2"],"values":[1,1],"range":[0,3],"tones":["good","good"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"2","tone":"mute"},{"label":"Sum of clip 1","value":"1.00","tone":"good"}]},{"caption":{"en":"Clip 3 joins. Clip 1 has 0.74, 0.16, 0.10: just as before. Its sum is 1.00.","hi-Latn":"Clip 3 judi. Clip 1 ke chances 0.74, 0.16, 0.10: pehle jaise. Unka jod 1.00 hai."},"panels":[{"type":"cells","rows":[["0.74","0.16","0.10"],["0.14","0.63","0.23"],["0.15","0.15","0.69"]],"tones":[["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["clip 1","clip 2","clip 3"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2","clip 3"],"values":[1,1,1],"range":[0,3],"tones":["good","good","good"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"3","tone":"mute"},{"label":"Sum of clip 1","value":"1.00","tone":"good"}]},{"caption":{"en":"Clip 4 joins. Clip 1 has 0.74, 0.16, 0.10: just as before. Its sum is 1.00.","hi-Latn":"Clip 4 judi. Clip 1 ke chances 0.74, 0.16, 0.10: pehle jaise. Unka jod 1.00 hai."},"panels":[{"type":"cells","rows":[["0.74","0.16","0.10"],["0.14","0.63","0.23"],["0.15","0.15","0.69"],["0.84","0.04","0.11"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["clip 1","clip 2","clip 3","clip 4"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2","clip 3","clip 4"],"values":[1,1,1,1],"range":[0,3],"tones":["good","good","good","good"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"4","tone":"mute"},{"label":"Sum of clip 1","value":"1.00","tone":"good"}]},{"caption":{"en":"Clip 5 joins. Clip 1 has 0.74, 0.16, 0.10: just as before. Its sum is 1.00.","hi-Latn":"Clip 5 judi. Clip 1 ke chances 0.74, 0.16, 0.10: pehle jaise. Unka jod 1.00 hai."},"panels":[{"type":"cells","rows":[["0.74","0.16","0.10"],["0.14","0.63","0.23"],["0.15","0.15","0.69"],["0.84","0.04","0.11"],["0.11","0.82","0.07"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["clip 1","clip 2","clip 3","clip 4","clip 5"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2","clip 3","clip 4","clip 5"],"values":[1,1,1,1,1],"range":[0,3],"tones":["good","good","good","good","good"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"5","tone":"mute"},{"label":"Sum of clip 1","value":"1.00","tone":"good"}]},{"caption":{"en":"Clip 6 joins. Clip 1 has 0.74, 0.16, 0.10: just as before. Its sum is 1.00.","hi-Latn":"Clip 6 judi. Clip 1 ke chances 0.74, 0.16, 0.10: pehle jaise. Unka jod 1.00 hai."},"panels":[{"type":"cells","rows":[["0.74","0.16","0.10"],["0.14","0.63","0.23"],["0.15","0.15","0.69"],["0.84","0.04","0.11"],["0.11","0.82","0.07"],["0.19","0.31","0.51"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["clip 1","clip 2","clip 3","clip 4","clip 5","clip 6"],"colNames":["Hindi","Tamil","Odia"],"title":{"en":"Chances, clip 1 marked","hi-Latn":"Chances, clip 1 par nishaan"}},{"type":"bars","names":["clip 1","clip 2","clip 3","clip 4","clip 5","clip 6"],"values":[1,1,1,1,1,1],"range":[0,3],"tones":["good","good","good","good","good","good"],"title":{"en":"Sum of the chances of a clip","hi-Latn":"Ek clip ke chances ka jod"}}],"readouts":[{"label":"Clips","value":"6","tone":"mute"},{"label":"Sum of clip 1","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The chances of a sample change when another sample joins the batch. Where do you look?",
+    "back": "At the axis of the softmax. In a (batch, class) table it must run along the classes, axis 1 or -1. A quick test: every row adds up to 1."
+  },
+  "related": [
+    "ml-last-class-steals-zero",
+    "ml-heads-that-mix-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek clip aur judi, aur saare chances badal gaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `c` aur `bar`. Phir `n` lines, har ek mein ek clip ke `c` scores.",
+      "output_format": "Har clip ke liye ek line: uske `c` chances 8 decimals ke saath aur phir uski call. Chance mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `2 ≤ c ≤ 10`\n- `the sum of n over all cases ≤ 5000`\n- `-1000 ≤ score ≤ 1000, at most 2 decimals`\n- `0 < bar < 1, at most 3 decimals`\n- `no clip has a largest chance closer than 0.000001 to bar`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek clip hamesha hoti hai.",
+        "ties": "Barabar bade chances mein sabse chhota bhasha number call hai.",
+        "no_answer": "Sabse bada chance bar se kam ho to call -1 hai.",
+        "floating": "Chances 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "2 clips aur 3 bhashaon ka batch bhejo. Chances ko pehle har clip ke saath jodo, phir har bhasha ke saath. Kaunse jod 1 aate hain?",
+        "Clips aur bhashaon ki table mein ek clip ke chances mein kaunse numbers aa sakte hain? Function ki har wo line jaancho jo is table par chalti hai.",
+        "Jo sabse bada score ghataya jaata hai wo bhi, aur fraction ke neeche ka sum bhi, bhashaon ke saath lena hai, `axis=1`, aur length 1 wala axis rakhna hai taaki rows aamne saamne rahen."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har clip ko bilkul akele dekho: uska apna sabse bada score ghatao, uske apne exponentials jodo aur divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bada score aur sum dono axis 1 par lo aur us axis ko rakho, taaki har row apne hi total se divide ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Clip 1 ke scores barabar hain: dono 0.5, jo 0.6 se kam hai, isliye insaan sunega. Clip 2 mein 1 / (1 + e^-3) = 0.95257413 hai. Abhi ka program 0.04742587 0.50000000 aur 0.95257413 0.50000000 print karta hai."
+            },
+            {
+              "explanation": "Akeli clip ko bhi asli chances milte hain, teeno ko 1.0 nahi. Case 2 ki pehli clip mein do sabse bade chances barabar hain, isliye call chhota number 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Clips aur bhashaon ki table jisme chances rang ki gehrai se dikhte hain. Play har baar ek aur clip batch mein laata hai, aur bars dikhate hain ki har clip ke chances ka jod kitna hai. Choice se abhi ka ya sahi program chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch mein ek aur sample aane se pehle sample ke chances badal jaate hain. Kahan dekhoge?",
+        "back": "Softmax ke axis par. (batch, class) table mein use classes ke saath chalna hai, axis 1 ya -1. Turant wala test: har row ka jod 1 ho."
+      }
+    }
+  }
+}
