@@ -1,0 +1,586 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-ledger-opening",
+  "version": 1,
+  "title": "The old ledger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "react",
+      "forms"
+    ],
+    "patterns": [
+      "use-state",
+      "lazy-initial-state"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own ledger desk, trip counter, books, checks and editorial; the public idea of a first state value worked out once is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "State and what follows from it",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which lines of the component run again when one key is typed? Look for the one that walks to the cupboard.",
+    "The old balance is needed once, when the desk starts. After that the page only has to remember it. Keep the added money apart from it.",
+    "State can be given a function for its first value. React calls it only at the start, and Rub out then only has to set the added money back."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "ledger.js",
+        "content": {
+          "$file": "start/ledger.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "ledger-desk.jsx",
+        "content": {
+          "$file": "start/ledger-desk.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "ledger-desk.jsx",
+      "content": {
+        "$file": "reference/ledger-desk.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "reads-at-each-draw",
+      "why": "Calls the reader and hands its result to `useState`. The first value is kept, but the call is made at each draw.",
+      "files": [
+        {
+          "path": "ledger-desk.jsx",
+          "content": {
+            "$file": "wrong/reads-at-each-draw/ledger-desk.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rub-out-reads-again",
+      "why": "Keeps only the balance, so Rub out has to walk to the cupboard again for the old one.",
+      "files": [
+        {
+          "path": "ledger-desk.jsx",
+          "content": {
+            "$file": "wrong/rub-out-reads-again/ledger-desk.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-means-not-read",
+      "why": "Takes ₹0 for a book that is not read yet, so it never stops reading a book whose old balance is 0.",
+      "files": [
+        {
+          "path": "ledger-desk.jsx",
+          "content": {
+            "$file": "wrong/zero-means-not-read/ledger-desk.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "adds",
+      "hidden": false,
+      "title": {
+        "en": "40 is added to the old balance",
+        "hg": "Purane balance me 40 judta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹860"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "40",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹860"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹900"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Amount"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "typing-no-trip",
+      "hidden": false,
+      "title": {
+        "en": "Typing makes no trip",
+        "hg": "Type karne se koi trip nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from zero"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "25"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Amount"
+          },
+          "is": "125"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#trips"
+          },
+          "is": "0",
+          "say": {
+            "en": "There should be no new trip to the cupboard",
+            "hg": "Cupboard tak koi naya trip nahi hona chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-book",
+      "hidden": false,
+      "title": {
+        "en": "The flour mill has its own balance",
+        "hg": "Flour mill ka apna balance hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Flour mill"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹415"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "35",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹450"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Seed shop"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹860"
+        }
+      ]
+    },
+    {
+      "id": "rub-out",
+      "hidden": true,
+      "title": {
+        "en": "Rub out goes back without a trip",
+        "hg": "Rub out bina trip ke wapas jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from zero"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "90",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹950"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "20",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹970"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Rub out"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹860"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "5",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹865"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#trips"
+          },
+          "is": "0",
+          "say": {
+            "en": "There should be no new trip to the cupboard",
+            "hg": "Cupboard tak koi naya trip nahi hona chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-book",
+      "hidden": true,
+      "title": {
+        "en": "A book whose old balance is ₹0",
+        "hg": "Aisi book jiska purana balance ₹0 hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tea stall"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹0"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "50",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹50"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Rub out"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹0"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "not-an-amount",
+      "hidden": true,
+      "title": {
+        "en": "Empty, 0 and -5 change nothing",
+        "hg": "Khaali, 0 aur -5 se kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹860"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹860"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "-5",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹860"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "7",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Amount"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#balance"
+          },
+          "is": "₹867"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "The first value of a state takes slow work. How do you do that work once?",
+    "back": "Give `useState` a function: `useState(() => slowWork())`. React calls it only when the component starts."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purana ledger",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek key type karne par component ki kaunsi lines phir chalti hain? Wo line dhoondho jo cupboard tak jaati hai.",
+        "Purana balance ek baar chahiye, jab desk shuru hoti hai. Uske baad page ko bas use yaad rakhna hai. Jode hue paise usse alag rakho.",
+        "State ko pehli value ke liye function diya ja sakta hai. React use sirf shuruaat me call karta hai, aur phir Rub out ko bas jode hue paise wapas set karne hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "State ki pehli value ke liye dheema kaam karna padta hai. Use ek hi baar kaise karoge?",
+        "back": "`useState` ko function do: `useState(() => slowWork())`. React use sirf component shuru hone par call karta hai."
+      }
+    }
+  }
+}
