@@ -44,7 +44,7 @@ w.lint = () => {
       }
     }
     for (const c of Array.from(q.querySelectorAll<HTMLElement>("td, th"))) if (c.scrollWidth > c.clientWidth + 1) out.push(`${at}: cell text wider than its cell "${c.textContent}"`);
-    for (const c of Array.from(q.querySelectorAll<HTMLElement>(".sc-cells, .sc-net"))) if (c.scrollWidth > c.clientWidth + 1) out.push(`${at}: scrolls sideways ${c.scrollWidth}>${c.clientWidth}`);
+    for (const c of Array.from(q.querySelectorAll<HTMLElement>(".sc-cells, .sc-scroll"))) if (c.scrollWidth > c.clientWidth + 1) out.push(`${at}: scrolls sideways ${c.scrollWidth}>${c.clientWidth}`);
   }
   return out;
 };
