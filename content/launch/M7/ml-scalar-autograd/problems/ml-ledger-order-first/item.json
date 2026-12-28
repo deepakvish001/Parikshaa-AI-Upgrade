@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ledger-order-first",
+  "version": 1,
+  "title": "Nobody runs before the baton arrives",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "graphs"
+    ],
+    "patterns": [
+      "topological-sort",
+      "iterative-dfs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own relay story, tape form and tests; the classic depth-first topological order of a graph.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A scalar autograd",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n` and `r`: the number of tape lines and the line of the root. Then `n` lines, each one of: `leaf`, `add i j`, `mul i j`, `tanh i`, where `i` and `j` are earlier lines.",
+  "output_format": "Two lines a case: how many entries the list has, then their tape line numbers in the order of the list.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- the sum of `n` over all cases is at most `50000`\n- `0 ≤ r < n`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 49999
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 49998
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 49998
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The list is never empty, it holds at least the root.",
+    "ties": "Parents are visited from left to right, so exactly one order is right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-calls-itself.py"
+      },
+      "expect": "RE",
+      "why": "Writes the rules as a function that calls itself, and Python stops it after about 1000 calls inside each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-first-turned-round.py"
+      },
+      "expect": "WA",
+      "why": "Collects entries by their distance from the root and turns the list round, so a parent with a short and a long way to the root can land after its child."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-parent-first.py"
+      },
+      "expect": "WA",
+      "why": "Lays the parents on the stack from left to right, so the right one is on top and is visited first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-through-a-list.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the visited entries in a list, so each question whether one was visited walks through all of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 5\nleaf\nleaf\nadd 1 0\nmul 2 1\ntanh 0\nadd 4 3\n3 2\nleaf\nleaf\nmul 1 0\n",
+          "expected": "6\n0 4 1 2 3 5\n3\n1 0 2\n",
+          "explanation": "From line 5 the left parent is 4, which needs 0 first: 0, 4. Then 3 needs 2, and 2 needs 1 and 0, where 0 is already there: 1, 2, 3, and at last 5. In case 2 the left parent is line 1."
+        },
+        {
+          "input": "1\n5 3\nleaf\nadd 0 0\nleaf\nmul 1 1\nadd 3 2\n",
+          "expected": "3\n0 1 3\n",
+          "explanation": "The root is line 3. It uses line 1 twice, and line 1 uses line 0 twice; each stands in the list once. Lines 2 and 4 are not behind line 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\nleaf\n",
+          "note": "one leaf"
+        },
+        {
+          "input": "1\n2 1\nleaf\ntanh 0\n",
+          "note": "one step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\nleaf\ntanh 0\nleaf\nadd 1 2\n",
+          "note": "the root is a leaf in the middle of the tape"
+        },
+        {
+          "input": "1\n3 0\nleaf\nleaf\nadd 0 1\n",
+          "note": "the root is the first line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 4\nleaf\ntanh 0\ntanh 1\ntanh 2\nadd 0 3\n",
+          "note": "a leaf is a parent of the root and also far behind it"
+        },
+        {
+          "input": "1\n5 4\nleaf\ntanh 0\ntanh 1\ntanh 2\nadd 3 0\n",
+          "note": "the same, with the leaf on the right"
+        },
+        {
+          "input": "1\n7 6\nleaf\ntanh 0\ntanh 0\nadd 2 1\ntanh 3\ntanh 3\nmul 4 5\n",
+          "note": "two diamonds on top of each other"
+        },
+        {
+          "input": "1\n6 5\nleaf\nleaf\nleaf\nadd 2 1\nadd 1 0\nmul 3 4\n",
+          "note": "the right parent has the smaller number"
+        },
+        {
+          "input": "1\n9 8\nleaf\nadd 0 0\nadd 1 1\nmul 2 2\nadd 3 3\nadd 4 4\nmul 5 5\nadd 6 6\nadd 7 7\n",
+          "note": "both parents are the same entry, eight times in a row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "near"
+        ],
+        [
+          13,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          12,
+          "near"
+        ],
+        [
+          15,
+          40,
+          10,
+          "ladder"
+        ],
+        [
+          16,
+          40,
+          7,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "chain"
+        ],
+        [
+          32,
+          1,
+          50000,
+          "ladder"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The three rules can be written word for word as a function that calls itself. What happens to it on a chain of 50000 entries?",
+    "Keep your own stack. An entry comes up twice there: once when you arrive at it, and once when all its parents are done.",
+    "On arrival, put the entry back with a mark \"done next\" and lay its parents on top, the right one first, so that the left one is taken first. Remember visited entries in a set, not in a list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Follow the three rules word for word with a function that calls itself, and look through the list each time to see whether an entry is in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Do the same visit with a stack of your own, where each entry is laid down once to open it and once to write it, and a set tells at once what was visited."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Runners joined by arrows from giver to taker. The walk starts at the last runner and goes back; a runner lights up when it is waiting and turns to its place in the list once all its givers are written.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"team","kind":"choice","label":{"en":"Team","hi-Latn":"Team"},"values":["crossing","bystander"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"F waits: it gets its baton from E and C, first the left one.","hi-Latn":"F intezaar mein hai: use baton E aur C se milti hai, pehle left wala."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A","tone":"mute"},{"id":"B","x":0.07,"y":0.8,"text":"B","tone":"mute"},{"id":"C","x":0.38,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.35,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"mute"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"C"},{"from":"B","to":"C"},{"from":"A","to":"D"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","","","","",""],["","","","","",""]],"tones":[["second",null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"1","tone":"second"},{"label":"In the list","value":"0","tone":"good"}]},{"caption":{"en":"E waits: it gets its baton from D and C, first the left one.","hi-Latn":"E intezaar mein hai: use baton D aur C se milti hai, pehle left wala."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A","tone":"mute"},{"id":"B","x":0.07,"y":0.8,"text":"B","tone":"mute"},{"id":"C","x":0.38,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.35,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"main"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C"},{"from":"B","to":"C"},{"from":"A","to":"D"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","E","","","",""],["","","","","",""]],"tones":[["second","second",null,null,null,null],[null,null,null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"2","tone":"second"},{"label":"In the list","value":"0","tone":"good"}]},{"caption":{"en":"D waits: it gets its baton from A, first the left one.","hi-Latn":"D intezaar mein hai: use baton A se milti hai, pehle left wala."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A","tone":"mute"},{"id":"B","x":0.07,"y":0.8,"text":"B","tone":"mute"},{"id":"C","x":0.38,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.35,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"second"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C"},{"from":"B","to":"C"},{"from":"A","to":"D"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","E","D","","",""],["","","","","",""]],"tones":[["second","second","second",null,null,null],[null,null,null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"3","tone":"second"},{"label":"In the list","value":"0","tone":"good"}]},{"caption":{"en":"Nobody hands to it, so A takes place 1 in the list.","hi-Latn":"Ise koi baton nahi deta, isliye A list mein jagah 1 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"main"},{"id":"B","x":0.07,"y":0.8,"text":"B","tone":"mute"},{"id":"C","x":0.38,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.35,"y":0.1,"text":"D","tone":"second"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"second"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C"},{"from":"B","to":"C"},{"from":"A","to":"D"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","E","D","","",""],["A","","","","",""]],"tones":[["second","second","second",null,null,null],["good",null,null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"3","tone":"second"},{"label":"In the list","value":"1","tone":"good"}]},{"caption":{"en":"All its givers are written, so D takes place 2 in the list.","hi-Latn":"Iske saare dene wale likhe ja chuke hain, isliye D list mein jagah 2 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"good"},{"id":"B","x":0.07,"y":0.8,"text":"B","tone":"mute"},{"id":"C","x":0.38,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.35,"y":0.1,"text":"D: 2","tone":"main"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"second"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C"},{"from":"B","to":"C"},{"from":"A","to":"D","tone":"good"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","E","","","",""],["A","D","","","",""]],"tones":[["second","second",null,null,null,null],["good","good",null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"2","tone":"second"},{"label":"In the list","value":"2","tone":"good"}]},{"caption":{"en":"C waits: it gets its baton from A and B, first the left one.","hi-Latn":"C intezaar mein hai: use baton A aur B se milti hai, pehle left wala."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"good"},{"id":"B","x":0.07,"y":0.8,"text":"B","tone":"mute"},{"id":"C","x":0.38,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.35,"y":0.1,"text":"D: 2","tone":"good"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"second"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C"},{"from":"B","to":"C"},{"from":"A","to":"D","tone":"good"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","E","C","","",""],["A","D","","","",""]],"tones":[["second","second","second",null,null,null],["good","good",null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"3","tone":"second"},{"label":"In the list","value":"2","tone":"good"}]},{"caption":{"en":"A is already in the list, so there is nothing to do for it.","hi-Latn":"A pehle se list mein hai, isliye uske liye kuch nahi karna."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"main"},{"id":"B","x":0.07,"y":0.8,"text":"B","tone":"mute"},{"id":"C","x":0.38,"y":0.75,"text":"C","tone":"second"},{"id":"D","x":0.35,"y":0.1,"text":"D: 2","tone":"good"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"second"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C"},{"from":"B","to":"C"},{"from":"A","to":"D","tone":"good"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","E","C","","",""],["A","D","","","",""]],"tones":[["second","second","second",null,null,null],["good","good",null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"3","tone":"second"},{"label":"In the list","value":"2","tone":"good"}]},{"caption":{"en":"Nobody hands to it, so B takes place 3 in the list.","hi-Latn":"Ise koi baton nahi deta, isliye B list mein jagah 3 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"good"},{"id":"B","x":0.07,"y":0.8,"text":"B: 3","tone":"main"},{"id":"C","x":0.38,"y":0.75,"text":"C","tone":"second"},{"id":"D","x":0.35,"y":0.1,"text":"D: 2","tone":"good"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"second"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C"},{"from":"B","to":"C"},{"from":"A","to":"D","tone":"good"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","E","C","","",""],["A","D","B","","",""]],"tones":[["second","second","second",null,null,null],["good","good","good",null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"3","tone":"second"},{"label":"In the list","value":"3","tone":"good"}]},{"caption":{"en":"All its givers are written, so C takes place 4 in the list.","hi-Latn":"Iske saare dene wale likhe ja chuke hain, isliye C list mein jagah 4 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"good"},{"id":"B","x":0.07,"y":0.8,"text":"B: 3","tone":"good"},{"id":"C","x":0.38,"y":0.75,"text":"C: 4","tone":"main"},{"id":"D","x":0.35,"y":0.1,"text":"D: 2","tone":"good"},{"id":"E","x":0.65,"y":0.3,"text":"E","tone":"second"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C","tone":"good"},{"from":"B","to":"C","tone":"good"},{"from":"A","to":"D","tone":"good"},{"from":"D","to":"E"},{"from":"C","to":"E"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","E","","","",""],["A","D","B","C","",""]],"tones":[["second","second",null,null,null,null],["good","good","good","good",null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"2","tone":"second"},{"label":"In the list","value":"4","tone":"good"}]},{"caption":{"en":"All its givers are written, so E takes place 5 in the list.","hi-Latn":"Iske saare dene wale likhe ja chuke hain, isliye E list mein jagah 5 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"good"},{"id":"B","x":0.07,"y":0.8,"text":"B: 3","tone":"good"},{"id":"C","x":0.38,"y":0.75,"text":"C: 4","tone":"good"},{"id":"D","x":0.35,"y":0.1,"text":"D: 2","tone":"good"},{"id":"E","x":0.65,"y":0.3,"text":"E: 5","tone":"main"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C","tone":"good"},{"from":"B","to":"C","tone":"good"},{"from":"A","to":"D","tone":"good"},{"from":"D","to":"E","tone":"good"},{"from":"C","to":"E","tone":"good"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","","","","",""],["A","D","B","C","E",""]],"tones":[["second",null,null,null,null,null],["good","good","good","good","good",null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"1","tone":"second"},{"label":"In the list","value":"5","tone":"good"}]},{"caption":{"en":"C is already in the list, so there is nothing to do for it.","hi-Latn":"C pehle se list mein hai, isliye uske liye kuch nahi karna."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"good"},{"id":"B","x":0.07,"y":0.8,"text":"B: 3","tone":"good"},{"id":"C","x":0.38,"y":0.75,"text":"C: 4","tone":"main"},{"id":"D","x":0.35,"y":0.1,"text":"D: 2","tone":"good"},{"id":"E","x":0.65,"y":0.3,"text":"E: 5","tone":"good"},{"id":"F","x":0.93,"y":0.6,"text":"F","tone":"second"}],"edges":[{"from":"A","to":"C","tone":"good"},{"from":"B","to":"C","tone":"good"},{"from":"A","to":"D","tone":"good"},{"from":"D","to":"E","tone":"good"},{"from":"C","to":"E","tone":"good"},{"from":"E","to":"F"},{"from":"C","to":"F"}]},{"type":"cells","rows":[["F","","","","",""],["A","D","B","C","E",""]],"tones":[["second",null,null,null,null,null],["good","good","good","good","good",null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"1","tone":"second"},{"label":"In the list","value":"5","tone":"good"}]},{"caption":{"en":"All its givers are written, so F takes place 6 in the list.","hi-Latn":"Iske saare dene wale likhe ja chuke hain, isliye F list mein jagah 6 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 1","tone":"good"},{"id":"B","x":0.07,"y":0.8,"text":"B: 3","tone":"good"},{"id":"C","x":0.38,"y":0.75,"text":"C: 4","tone":"good"},{"id":"D","x":0.35,"y":0.1,"text":"D: 2","tone":"good"},{"id":"E","x":0.65,"y":0.3,"text":"E: 5","tone":"good"},{"id":"F","x":0.93,"y":0.6,"text":"F: 6","tone":"main"}],"edges":[{"from":"A","to":"C","tone":"good"},{"from":"B","to":"C","tone":"good"},{"from":"A","to":"D","tone":"good"},{"from":"D","to":"E","tone":"good"},{"from":"C","to":"E","tone":"good"},{"from":"E","to":"F","tone":"good"},{"from":"C","to":"F","tone":"good"}]},{"type":"cells","rows":[["","","","","",""],["A","D","B","C","E","F"]],"tones":[[null,null,null,null,null,null],["good","good","good","good","good","good"]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"0","tone":"second"},{"label":"In the list","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"E waits: it gets its baton from C and C, first the left one.","hi-Latn":"E intezaar mein hai: use baton C aur C se milti hai, pehle left wala."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A","tone":"mute"},{"id":"B","x":0.07,"y":0.7,"text":"B","tone":"mute"},{"id":"C","x":0.42,"y":0.3,"text":"C","tone":"mute"},{"id":"D","x":0.42,"y":0.9,"text":"D","tone":"mute"},{"id":"E","x":0.85,"y":0.2,"text":"E","tone":"main"},{"id":"F","x":0.85,"y":0.75,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"C"},{"from":"A","to":"C"},{"from":"B","to":"D"},{"from":"C","to":"E"},{"from":"C","to":"F"},{"from":"D","to":"F"}]},{"type":"cells","rows":[["E","","","","",""],["","","","","",""]],"tones":[["second",null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"1","tone":"second"},{"label":"In the list","value":"0","tone":"good"}]},{"caption":{"en":"C waits: it gets its baton from B and A, first the left one.","hi-Latn":"C intezaar mein hai: use baton B aur A se milti hai, pehle left wala."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A","tone":"mute"},{"id":"B","x":0.07,"y":0.7,"text":"B","tone":"mute"},{"id":"C","x":0.42,"y":0.3,"text":"C","tone":"main"},{"id":"D","x":0.42,"y":0.9,"text":"D","tone":"mute"},{"id":"E","x":0.85,"y":0.2,"text":"E","tone":"second"},{"id":"F","x":0.85,"y":0.75,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"C"},{"from":"A","to":"C"},{"from":"B","to":"D"},{"from":"C","to":"E"},{"from":"C","to":"F"},{"from":"D","to":"F"}]},{"type":"cells","rows":[["E","C","","","",""],["","","","","",""]],"tones":[["second","second",null,null,null,null],[null,null,null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"2","tone":"second"},{"label":"In the list","value":"0","tone":"good"}]},{"caption":{"en":"Nobody hands to it, so B takes place 1 in the list.","hi-Latn":"Ise koi baton nahi deta, isliye B list mein jagah 1 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A","tone":"mute"},{"id":"B","x":0.07,"y":0.7,"text":"B: 1","tone":"main"},{"id":"C","x":0.42,"y":0.3,"text":"C","tone":"second"},{"id":"D","x":0.42,"y":0.9,"text":"D","tone":"mute"},{"id":"E","x":0.85,"y":0.2,"text":"E","tone":"second"},{"id":"F","x":0.85,"y":0.75,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"C"},{"from":"A","to":"C"},{"from":"B","to":"D"},{"from":"C","to":"E"},{"from":"C","to":"F"},{"from":"D","to":"F"}]},{"type":"cells","rows":[["E","C","","","",""],["B","","","","",""]],"tones":[["second","second",null,null,null,null],["good",null,null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"2","tone":"second"},{"label":"In the list","value":"1","tone":"good"}]},{"caption":{"en":"Nobody hands to it, so A takes place 2 in the list.","hi-Latn":"Ise koi baton nahi deta, isliye A list mein jagah 2 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 2","tone":"main"},{"id":"B","x":0.07,"y":0.7,"text":"B: 1","tone":"good"},{"id":"C","x":0.42,"y":0.3,"text":"C","tone":"second"},{"id":"D","x":0.42,"y":0.9,"text":"D","tone":"mute"},{"id":"E","x":0.85,"y":0.2,"text":"E","tone":"second"},{"id":"F","x":0.85,"y":0.75,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"C"},{"from":"A","to":"C"},{"from":"B","to":"D"},{"from":"C","to":"E"},{"from":"C","to":"F"},{"from":"D","to":"F"}]},{"type":"cells","rows":[["E","C","","","",""],["B","A","","","",""]],"tones":[["second","second",null,null,null,null],["good","good",null,null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"2","tone":"second"},{"label":"In the list","value":"2","tone":"good"}]},{"caption":{"en":"All its givers are written, so C takes place 3 in the list.","hi-Latn":"Iske saare dene wale likhe ja chuke hain, isliye C list mein jagah 3 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 2","tone":"good"},{"id":"B","x":0.07,"y":0.7,"text":"B: 1","tone":"good"},{"id":"C","x":0.42,"y":0.3,"text":"C: 3","tone":"main"},{"id":"D","x":0.42,"y":0.9,"text":"D","tone":"mute"},{"id":"E","x":0.85,"y":0.2,"text":"E","tone":"second"},{"id":"F","x":0.85,"y":0.75,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"C","tone":"good"},{"from":"A","to":"C","tone":"good"},{"from":"B","to":"D"},{"from":"C","to":"E"},{"from":"C","to":"F"},{"from":"D","to":"F"}]},{"type":"cells","rows":[["E","","","","",""],["B","A","C","","",""]],"tones":[["second",null,null,null,null,null],["good","good","good",null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"1","tone":"second"},{"label":"In the list","value":"3","tone":"good"}]},{"caption":{"en":"C is already in the list, so there is nothing to do for it.","hi-Latn":"C pehle se list mein hai, isliye uske liye kuch nahi karna."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 2","tone":"good"},{"id":"B","x":0.07,"y":0.7,"text":"B: 1","tone":"good"},{"id":"C","x":0.42,"y":0.3,"text":"C: 3","tone":"main"},{"id":"D","x":0.42,"y":0.9,"text":"D","tone":"mute"},{"id":"E","x":0.85,"y":0.2,"text":"E","tone":"second"},{"id":"F","x":0.85,"y":0.75,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"C","tone":"good"},{"from":"A","to":"C","tone":"good"},{"from":"B","to":"D"},{"from":"C","to":"E"},{"from":"C","to":"F"},{"from":"D","to":"F"}]},{"type":"cells","rows":[["E","","","","",""],["B","A","C","","",""]],"tones":[["second",null,null,null,null,null],["good","good","good",null,null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"1","tone":"second"},{"label":"In the list","value":"3","tone":"good"}]},{"caption":{"en":"All its givers are written, so E takes place 4 in the list.","hi-Latn":"Iske saare dene wale likhe ja chuke hain, isliye E list mein jagah 4 leta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.07,"y":0.2,"text":"A: 2","tone":"good"},{"id":"B","x":0.07,"y":0.7,"text":"B: 1","tone":"good"},{"id":"C","x":0.42,"y":0.3,"text":"C: 3","tone":"good"},{"id":"D","x":0.42,"y":0.9,"text":"D","tone":"mute"},{"id":"E","x":0.85,"y":0.2,"text":"E: 4","tone":"main"},{"id":"F","x":0.85,"y":0.75,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"C","tone":"good"},{"from":"A","to":"C","tone":"good"},{"from":"B","to":"D"},{"from":"C","to":"E","tone":"good"},{"from":"C","to":"F"},{"from":"D","to":"F"}]},{"type":"cells","rows":[["","","","","",""],["B","A","C","E","",""]],"tones":[[null,null,null,null,null,null],["good","good","good","good",null,null]],"rowNames":["waiting","list"],"colNames":["1","2","3","4","5","6"]}],"readouts":[{"label":"Waiting","value":"0","tone":"second"},{"label":"In the list","value":"4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In which order must the entries of a calculation stand before slopes are sent back?",
+    "back": "Every parent before its child; then walk the list from the end. A depth-first visit writes each entry after its parents. Use your own stack, since chains can be longer than Python's call limit."
+  },
+  "related": [
+    "ml-entry-that-remembers",
+    "ml-entry-used-twice-bug",
+    "ml-memory-kept-for-return"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baton aane se pehle koi nahi daudta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `r` se shuru hota hai: tape ki lines ki ginti aur root ki line. Phir `n` lines, har ek inmein se: `leaf`, `add i j`, `mul i j`, `tanh i`, jahan `i` aur `j` pehle ki lines hain.",
+      "output_format": "Har case ke liye do lines: list mein kitni entries hain, phir list ke kram mein unke tape line numbers.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- saare cases mein `n` ka jod zyada se zyada `50000`\n- `0 ≤ r < n`",
+      "statement_rules": {
+        "output_when_empty": "List kabhi khaali nahi hoti, usme kam se kam root hota hai.",
+        "ties": "Parents left se right visit hote hain, isliye theek ek hi kram sahi hai."
+      },
+      "hints": [
+        "Teeno rules ko seedhe ek aise function mein likha ja sakta hai jo khud ko bulata hai. 50000 entries ki chain par uska kya hoga?",
+        "Apna khud ka stack rakho. Wahan ek entry do baar aati hai: ek baar jab tum us tak pahunchte ho, aur ek baar jab uske saare parents ho chuke hon.",
+        "Pahunchne par entry ko \"ab likhna hai\" nishaan ke saath wapas rakho aur uske upar parents rakho, right wala pehle, taaki left wala pehle uthe. Visit hui entries ko set mein yaad rakho, list mein nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno rules ko shabd shabd ek khud ko bulane wale function se follow karo, aur har baar list mein dhoondho ki entry usme hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi visit apne stack se karo, jahan har entry ek baar kholne ke liye aur ek baar likhne ke liye rakhi jaati hai, aur set turant batata hai ki kya visit ho chuka hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 5 ka left parent 4 hai, jise pehle 0 chahiye: 0, 4. Phir 3 ko 2 chahiye, aur 2 ko 1 aur 0, jahan 0 pehle se hai: 1, 2, 3, aur ant mein 5. Case 2 mein left parent line 1 hai."
+            },
+            {
+              "explanation": "Root line 3 hai. Wo line 1 ko do baar leti hai, aur line 1 line 0 ko do baar; list mein har ek ek hi baar hai. Line 2 aur 4 line 3 ke peeche nahi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Runners arrows se jude hain, dene wale se lene wale tak. Safar aakhri runner se shuru hokar peeche jaata hai; runner intezaar mein chamakta hai aur saare dene wale likhe jaane par list mein apni jagah le leta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Slopes peeche bhejne se pehle hisaab ki entries kis kram mein honi chahiye?",
+        "back": "Har parent apne child se pehle; phir list par ant se chalo. Depth-first visit har entry ko uske parents ke baad likhta hai. Apna stack rakho, kyunki chain Python ki call limit se lambi ho sakti hai."
+      }
+    }
+  }
+}

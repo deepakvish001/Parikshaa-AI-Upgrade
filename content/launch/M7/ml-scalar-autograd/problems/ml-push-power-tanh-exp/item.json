@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-push-power-tanh-exp",
+  "version": 1,
+  "title": "Three curved steps and their slopes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "chain-rule",
+      "activations"
+    ],
+    "patterns": [
+      "chain-rule",
+      "reverse-replay"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own tape form, numbers and tests; the classic local derivatives of a power, tanh and the exponential.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A scalar autograd",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, the number of tape lines. Then `n` lines, each one of: `leaf v`, `add i j`, `mul i j`, `pow i p`, `tanh i`, `exp i`, where `i` and `j` are earlier lines and `p` is a plain number.",
+  "output_format": "One line a case: the value of the last tape line, then the slopes of all leaves in tape order, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- the sum of `n` over all cases is at most `20000`\n- `-100000 ≤ v ≤ 100000`, at most 3 decimals\n- `-3 ≤ p ≤ 6`, at most 1 decimal\n- `pow` on a negative value has a whole `p`; `pow` on 0 has `p` equal to 0 or at least 1\n- every value and every slope is at most `1000000` in size",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -100000,
+      "max": 100000
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": -3,
+      "max": 6
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 1998
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 1998
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tape always has at least one line, and the first line is a leaf.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-power-zero-at-zero.py"
+      },
+      "expect": "RE",
+      "why": "Uses the rule p times a to the p - 1 for p = 0 as well, which asks for 0 to the power -1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tanh-slope-from-the-input.py"
+      },
+      "expect": "WA",
+      "why": "Writes 1 - a squared with the input, although the formula needs the result of tanh."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tanh-slope-through-big-exponentials.py"
+      },
+      "expect": "RE",
+      "why": "Works out 4 over the square of two exponentials, which overflows for a far input although the slope is simply 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-passes-the-slope-unchanged.py"
+      },
+      "expect": "WA",
+      "why": "Hands the slope on as it is and forgets that the exponential grows as fast as its own value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\nleaf 2\npow 0 3\npow 0 0\nmul 1 2\n6\nleaf 0\ntanh 0\nexp 1\nleaf -3\npow 3 2\nmul 2 4\n",
+          "expected": "8.000000 12.000000\n9.000000 9.000000 -6.000000\n",
+          "explanation": "Case 1 is 8 times 1; the cube has slope 3 times 4 = 12 at 2 and the power 0 sends nothing. In case 2 tanh(0) = 0 has slope 1, its exponential is 1, and the square of -3 has slope -6."
+        },
+        {
+          "input": "1\n3\nleaf 4\npow 0 0.5\npow 1 -1\n",
+          "expected": "0.500000 -0.062500\n",
+          "explanation": "The square root of 4 is 2 and 1 over 2 is 0.5. Going back: -1 times 2 to the power -2 is -0.25, and the root has slope 0.25 at 4, together -0.0625."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nleaf 5\n",
+          "note": "one leaf alone: its own slope is 1"
+        },
+        {
+          "input": "1\n2\nleaf 0.5\ntanh 0\n",
+          "note": "one tanh"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\nleaf 100000\ntanh 0\n2\nleaf -2000\nexp 0\n",
+          "note": "the farthest inputs"
+        },
+        {
+          "input": "2\n2\nleaf 13\nexp 0\n2\nleaf -10\npow 0 6\n",
+          "note": "the largest results"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2\nleaf 0\npow 0 0\n2\nleaf 0\npow 0 1\n2\nleaf 0\npow 0 2\n",
+          "note": "powers 0, 1 and 2 of the value 0"
+        },
+        {
+          "input": "3\n2\nleaf -2\npow 0 3\n2\nleaf -2\npow 0 -1\n2\nleaf -2\npow 0 -2\n",
+          "note": "a negative base with whole powers"
+        },
+        {
+          "input": "2\n4\nleaf -800\ntanh 0\nexp 1\npow 2 2\n4\nleaf 20\ntanh 0\nleaf 3\nmul 1 2\n",
+          "note": "tanh far out on both sides, then more steps"
+        },
+        {
+          "input": "1\n3\nleaf -1500\nexp 0\npow 1 0\n",
+          "note": "an exponential that is 0 to the computer, then the power 0"
+        },
+        {
+          "input": "1\n6\nleaf 0.7\ntanh 0\nexp 0\npow 0 2\nadd 1 2\nmul 4 3\n",
+          "note": "one entry goes through all three curves and they meet"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "far"
+        ],
+        [
+          14,
+          40,
+          8,
+          "zero"
+        ],
+        [
+          15,
+          40,
+          12,
+          "chain"
+        ],
+        [
+          16,
+          60,
+          5,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "far"
+        ],
+        [
+          32,
+          60,
+          200,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each of the three has one parent, so each `push` is one line: the parent's slope grows by a local derivative times the slope of the result.",
+    "The derivative of $a^p$ is $p \\cdot a^{p-1}$. For the other two, look at the value you have just worked out: the derivative can be written with it alone.",
+    "With result $r$ the derivative of tanh is $1 - r^2$ and that of the exponential is $r$. What does your power rule compute when both `a` and `p` are 0?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · leaves)",
+      "space": "O(n)",
+      "summary": "For each leaf alone, walk the tape forwards and carry along how fast every line changes with that leaf."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Give each operation a push with its own local derivative, written with values that are already there; one walk back over the tape then gives the slopes of all leaves together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A curve of your choice with the line that just touches it at x, and below it the steepness of that line for every x. As x moves, the touching line tilts and the dot below follows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"curve","kind":"choice","label":{"en":"Curve","hi-Latn":"Curve"},"values":["x^2","x^3","tanh x","e^x"],"start":2}],"marks":[{"type":"line","points":[[-2.35,5.523],[-2.232,4.984],[-2.115,4.473],[-1.998,3.99],[-1.88,3.534],[-1.763,3.106],[-1.645,2.706],[-1.528,2.333],[-1.41,1.988],[-1.292,1.671],[-1.175,1.381],[-1.058,1.118],[-0.94,0.8836],[-0.8225,0.6765],[-0.705,0.497],[-0.5875,0.3452],[-0.47,0.2209],[-0.3525,0.1243],[-0.235,0.05522],[-0.1175,0.01381],[0,0],[0.1175,0.01381],[0.235,0.05522],[0.3525,0.1243],[0.47,0.2209],[0.5875,0.3452],[0.705,0.497],[0.8225,0.6765],[0.94,0.8836],[1.058,1.118],[1.175,1.381],[1.293,1.671],[1.41,1.988],[1.527,2.333],[1.645,2.706],[1.762,3.106],[1.88,3.534],[1.998,3.99],[2.115,4.473],[2.233,4.984],[2.35,5.523]],"tone":"second"},{"type":"line","points":[[-2.9,7.92],[-1.5,1.76]],"tone":"main"},{"type":"dots","points":[[-2.2,4.84]],"tone":"main","big":true},{"type":"segments","pairs":[[-3,0,3,0]],"tone":"mute"},{"type":"line","points":[[-2.2,-4.4],[-2.09,-4.18],[-1.98,-3.96],[-1.87,-3.74],[-1.76,-3.52],[-1.65,-3.3],[-1.54,-3.08],[-1.43,-2.86],[-1.32,-2.64],[-1.21,-2.42],[-1.1,-2.2],[-0.99,-1.98],[-0.88,-1.76],[-0.77,-1.54],[-0.66,-1.32],[-0.55,-1.1],[-0.44,-0.88],[-0.33,-0.66],[-0.22,-0.44],[-0.11,-0.22],[0,0],[0.11,0.22],[0.22,0.44],[0.33,0.66],[0.44,0.88],[0.55,1.1],[0.66,1.32],[0.77,1.54],[0.88,1.76],[0.99,1.98],[1.1,2.2],[1.21,2.42],[1.32,2.64],[1.43,2.86],[1.54,3.08],[1.65,3.3],[1.76,3.52],[1.87,3.74],[1.98,3.96],[2.09,4.18],[2.2,4.4]],"tone":"third","dashed":true},{"type":"dots","points":[[-2.2,-4.4]],"tone":"main","big":true},{"type":"line","points":[[-2.3,4.8],[-0.9,0.32]],"tone":"main"},{"type":"dots","points":[[-1.6,2.56]],"tone":"main","big":true},{"type":"dots","points":[[-1.6,-3.2]],"tone":"main","big":true},{"type":"line","points":[[-1.7,2.4],[-0.3,-0.4]],"tone":"main"},{"type":"dots","points":[[-1,1]],"tone":"main","big":true},{"type":"dots","points":[[-1,-2]],"tone":"main","big":true},{"type":"line","points":[[-1.2,0.95],[0.2,-0.45]],"tone":"main"},{"type":"dots","points":[[-0.5,0.25]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,-1]],"tone":"main","big":true},{"type":"line","points":[[-0.7,0],[0.7,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"line","points":[[-0.2,-0.45],[1.2,0.95]],"tone":"main"},{"type":"dots","points":[[0.5,0.25]],"tone":"main","big":true},{"type":"dots","points":[[0.5,1]],"tone":"main","big":true},{"type":"line","points":[[0.3,-0.4],[1.7,2.4]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"dots","points":[[1,2]],"tone":"main","big":true},{"type":"line","points":[[0.9,0.32],[2.3,4.8]],"tone":"main"},{"type":"dots","points":[[1.6,2.56]],"tone":"main","big":true},{"type":"dots","points":[[1.6,3.2]],"tone":"main","big":true},{"type":"line","points":[[1.5,1.76],[2.9,7.92]],"tone":"main"},{"type":"dots","points":[[2.2,4.84]],"tone":"main","big":true},{"type":"dots","points":[[2.2,4.4]],"tone":"main","big":true},{"type":"line","points":[[-2.35,-12.98],[-2.232,-11.13],[-2.115,-9.461],[-1.998,-7.97],[-1.88,-6.645],[-1.763,-5.475],[-1.645,-4.451],[-1.528,-3.564],[-1.41,-2.803],[-1.292,-2.159],[-1.175,-1.622],[-1.058,-1.183],[-0.94,-0.8306],[-0.8225,-0.5564],[-0.705,-0.3504],[-0.5875,-0.2028],[-0.47,-0.1038],[-0.3525,-0.0438],[-0.235,-0.01298],[-0.1175,-0.001622],[0,0],[0.1175,0.001622],[0.235,0.01298],[0.3525,0.0438],[0.47,0.1038],[0.5875,0.2028],[0.705,0.3504],[0.8225,0.5564],[0.94,0.8306],[1.058,1.183],[1.175,1.622],[1.293,2.159],[1.41,2.803],[1.527,3.564],[1.645,4.451],[1.762,5.475],[1.88,6.645],[1.998,7.97],[2.115,9.461],[2.233,11.13],[2.35,12.98]],"tone":"second"},{"type":"line","points":[[-2.441,-14.15],[-1.959,-7.148]],"tone":"main"},{"type":"dots","points":[[-2.2,-10.65]],"tone":"main","big":true},{"type":"line","points":[[-2.2,14.52],[-2.09,13.1],[-1.98,11.76],[-1.87,10.49],[-1.76,9.293],[-1.65,8.168],[-1.54,7.115],[-1.43,6.135],[-1.32,5.227],[-1.21,4.392],[-1.1,3.63],[-0.99,2.94],[-0.88,2.323],[-0.77,1.779],[-0.66,1.307],[-0.55,0.9075],[-0.44,0.5808],[-0.33,0.3267],[-0.22,0.1452],[-0.11,0.0363],[0,0],[0.11,0.0363],[0.22,0.1452],[0.33,0.3267],[0.44,0.5808],[0.55,0.9075],[0.66,1.307],[0.77,1.779],[0.88,2.323],[0.99,2.94],[1.1,3.63],[1.21,4.392],[1.32,5.227],[1.43,6.135],[1.54,7.115],[1.65,8.167],[1.76,9.293],[1.87,10.49],[1.98,11.76],[2.09,13.1],[2.2,14.52]],"tone":"third","dashed":true},{"type":"dots","points":[[-2.2,14.52]],"tone":"main","big":true},{"type":"line","points":[[-2.056,-7.596],[-1.144,-0.596]],"tone":"main"},{"type":"dots","points":[[-1.6,-4.096]],"tone":"main","big":true},{"type":"dots","points":[[-1.6,7.68]],"tone":"main","big":true},{"type":"line","points":[[-1.7,-3.1],[-0.3,1.1]],"tone":"main"},{"type":"dots","points":[[-1,-1]],"tone":"main","big":true},{"type":"dots","points":[[-1,3]],"tone":"main","big":true},{"type":"line","points":[[-1.2,-0.65],[0.2,0.4]],"tone":"main"},{"type":"dots","points":[[-0.5,-0.125]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,0.75]],"tone":"main","big":true},{"type":"line","points":[[-0.2,-0.4],[1.2,0.65]],"tone":"main"},{"type":"dots","points":[[0.5,0.125]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.75]],"tone":"main","big":true},{"type":"line","points":[[0.3,-1.1],[1.7,3.1]],"tone":"main"},{"type":"dots","points":[[1,3]],"tone":"main","big":true},{"type":"line","points":[[1.144,0.596],[2.056,7.596]],"tone":"main"},{"type":"dots","points":[[1.6,4.096]],"tone":"main","big":true},{"type":"dots","points":[[1.6,7.68]],"tone":"main","big":true},{"type":"line","points":[[1.959,7.148],[2.441,14.15]],"tone":"main"},{"type":"dots","points":[[2.2,10.65]],"tone":"main","big":true},{"type":"dots","points":[[2.2,14.52]],"tone":"main","big":true},{"type":"line","points":[[-2.35,-0.982],[-2.232,-0.9773],[-2.115,-0.9713],[-1.998,-0.9639],[-1.88,-0.9545],[-1.763,-0.9428],[-1.645,-0.9282],[-1.528,-0.91],[-1.41,-0.8875],[-1.292,-0.8598],[-1.175,-0.8259],[-1.058,-0.7847],[-0.94,-0.7352],[-0.8225,-0.6764],[-0.705,-0.6075],[-0.5875,-0.5281],[-0.47,-0.4382],[-0.3525,-0.3386],[-0.235,-0.2308],[-0.1175,-0.117],[0,0],[0.1175,0.117],[0.235,0.2308],[0.3525,0.3386],[0.47,0.4382],[0.5875,0.5281],[0.705,0.6075],[0.8225,0.6764],[0.94,0.7352],[1.058,0.7847],[1.175,0.8259],[1.293,0.8598],[1.41,0.8875],[1.527,0.91],[1.645,0.9282],[1.762,0.9428],[1.88,0.9545],[1.998,0.9639],[2.115,0.9713],[2.233,0.9773],[2.35,0.982]],"tone":"second"},{"type":"line","points":[[-2.9,-1.009],[-1.5,-0.9422]],"tone":"main"},{"type":"dots","points":[[-2.2,-0.9757]],"tone":"main","big":true},{"type":"line","points":[[-2.2,0.04793],[-2.09,0.05936],[-1.98,0.07343],[-1.87,0.09066],[-1.76,0.1117],[-1.65,0.1372],[-1.54,0.168],[-1.43,0.2049],[-1.32,0.2487],[-1.21,0.3],[-1.1,0.3592],[-0.99,0.4264],[-0.88,0.501],[-0.77,0.5815],[-0.66,0.6655],[-0.55,0.7495],[-0.44,0.8289],[-0.33,0.8985],[-0.22,0.9531],[-0.11,0.988],[0,1],[0.11,0.988],[0.22,0.9531],[0.33,0.8985],[0.44,0.8289],[0.55,0.7495],[0.66,0.6655],[0.77,0.5815],[0.88,0.501],[0.99,0.4264],[1.1,0.3592],[1.21,0.3],[1.32,0.2487],[1.43,0.2049],[1.54,0.168],[1.65,0.1372],[1.76,0.1117],[1.87,0.09066],[1.98,0.07343],[2.09,0.05936],[2.2,0.04793]],"tone":"third","dashed":true},{"type":"dots","points":[[-2.2,0.04793]],"tone":"main","big":true},{"type":"line","points":[[-2.3,-1.027],[-0.9,-0.8163]],"tone":"main"},{"type":"dots","points":[[-1.6,-0.9217]],"tone":"main","big":true},{"type":"dots","points":[[-1.6,0.1505]],"tone":"main","big":true},{"type":"line","points":[[-1.7,-1.056],[-0.3,-0.4676]],"tone":"main"},{"type":"dots","points":[[-1,-0.7616]],"tone":"main","big":true},{"type":"dots","points":[[-1,0.42]],"tone":"main","big":true},{"type":"line","points":[[-1.2,-1.013],[0.2,0.0884]],"tone":"main"},{"type":"dots","points":[[-0.5,-0.4621]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,0.7864]],"tone":"main","big":true},{"type":"line","points":[[-0.7,-0.7],[0.7,0.7]],"tone":"main"},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"line","points":[[-0.2,-0.0884],[1.2,1.013]],"tone":"main"},{"type":"dots","points":[[0.5,0.4621]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.7864]],"tone":"main","big":true},{"type":"line","points":[[0.3,0.4676],[1.7,1.056]],"tone":"main"},{"type":"dots","points":[[1,0.7616]],"tone":"main","big":true},{"type":"dots","points":[[1,0.42]],"tone":"main","big":true},{"type":"line","points":[[0.9,0.8163],[2.3,1.027]],"tone":"main"},{"type":"dots","points":[[1.6,0.9217]],"tone":"main","big":true},{"type":"dots","points":[[1.6,0.1505]],"tone":"main","big":true},{"type":"line","points":[[1.5,0.9422],[2.9,1.009]],"tone":"main"},{"type":"dots","points":[[2.2,0.9757]],"tone":"main","big":true},{"type":"dots","points":[[2.2,0.04793]],"tone":"main","big":true},{"type":"line","points":[[-2.35,0.09537],[-2.232,0.1073],[-2.115,0.1206],[-1.998,0.1357],[-1.88,0.1526],[-1.763,0.1716],[-1.645,0.193],[-1.528,0.2171],[-1.41,0.2441],[-1.292,0.2746],[-1.175,0.3088],[-1.058,0.3473],[-0.94,0.3906],[-0.8225,0.4393],[-0.705,0.4941],[-0.5875,0.5557],[-0.47,0.625],[-0.3525,0.7029],[-0.235,0.7906],[-0.1175,0.8891],[0,1],[0.1175,1.125],[0.235,1.265],[0.3525,1.423],[0.47,1.6],[0.5875,1.799],[0.705,2.024],[0.8225,2.276],[0.94,2.56],[1.058,2.879],[1.175,3.238],[1.293,3.642],[1.41,4.096],[1.527,4.607],[1.645,5.181],[1.762,5.827],[1.88,6.554],[1.998,7.371],[2.115,8.29],[2.233,9.323],[2.35,10.49]],"tone":"second"},{"type":"line","points":[[-2.9,0.03324],[-1.5,0.1884]],"tone":"main"},{"type":"dots","points":[[-2.2,0.1108]],"tone":"main","big":true},{"type":"line","points":[[-2.2,0.1108],[-2.09,0.1237],[-1.98,0.1381],[-1.87,0.1541],[-1.76,0.172],[-1.65,0.192],[-1.54,0.2144],[-1.43,0.2393],[-1.32,0.2671],[-1.21,0.2982],[-1.1,0.3329],[-0.99,0.3716],[-0.88,0.4148],[-0.77,0.463],[-0.66,0.5169],[-0.55,0.5769],[-0.44,0.644],[-0.33,0.7189],[-0.22,0.8025],[-0.11,0.8958],[0,1],[0.11,1.116],[0.22,1.246],[0.33,1.391],[0.44,1.553],[0.55,1.733],[0.66,1.935],[0.77,2.16],[0.88,2.411],[0.99,2.691],[1.1,3.004],[1.21,3.353],[1.32,3.743],[1.43,4.179],[1.54,4.665],[1.65,5.207],[1.76,5.812],[1.87,6.488],[1.98,7.243],[2.09,8.085],[2.2,9.025]],"tone":"third","dashed":true},{"type":"line","points":[[-2.3,0.06057],[-0.9,0.3432]],"tone":"main"},{"type":"dots","points":[[-1.6,0.2019]],"tone":"main","big":true},{"type":"line","points":[[-1.7,0.1104],[-0.3,0.6254]],"tone":"main"},{"type":"dots","points":[[-1,0.3679]],"tone":"main","big":true},{"type":"line","points":[[-1.2,0.182],[0.2,1.031]],"tone":"main"},{"type":"dots","points":[[-0.5,0.6065]],"tone":"main","big":true},{"type":"line","points":[[-0.7,0.3],[0.7,1.7]],"tone":"main"},{"type":"line","points":[[-0.2,0.4946],[1.2,2.803]],"tone":"main"},{"type":"dots","points":[[0.5,1.649]],"tone":"main","big":true},{"type":"line","points":[[0.3,0.8155],[1.7,4.621]],"tone":"main"},{"type":"dots","points":[[1,2.718]],"tone":"main","big":true},{"type":"line","points":[[0.9,1.486],[2.3,8.42]],"tone":"main"},{"type":"dots","points":[[1.6,4.953]],"tone":"main","big":true},{"type":"line","points":[[1.812,5.525],[2.588,12.53]],"tone":"main"},{"type":"dots","points":[[2.2,9.025]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"At x = -2.2 the curve stands at 4.84 and the touching line says: it falls 4.4 for each unit of x.","hi-Latn":"x = -2.2 par curve 4.84 par hai aur chhoone wali line kehti hai: x ke har unit par ye 4.4 girti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,1,2],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,5],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-2.2"},{"label":"Value","value":"4.84","tone":"second"},{"label":"Slope","value":"-4.4","tone":"main"}]},{"caption":{"en":"At x = -1.6 the curve stands at 2.56 and the touching line says: it falls 3.2 for each unit of x.","hi-Latn":"x = -1.6 par curve 2.56 par hai aur chhoone wali line kehti hai: x ke har unit par ye 3.2 girti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,6,7],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,8],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-1.6"},{"label":"Value","value":"2.56","tone":"second"},{"label":"Slope","value":"-3.2","tone":"main"}]},{"caption":{"en":"At x = -1 the curve stands at 1 and the touching line says: it falls 2 for each unit of x.","hi-Latn":"x = -1 par curve 1 par hai aur chhoone wali line kehti hai: x ke har unit par ye 2 girti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,9,10],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,11],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-1"},{"label":"Value","value":"1","tone":"second"},{"label":"Slope","value":"-2","tone":"main"}]},{"caption":{"en":"At x = -0.5 the curve stands at 0.25 and the touching line says: it falls 1 for each unit of x.","hi-Latn":"x = -0.5 par curve 0.25 par hai aur chhoone wali line kehti hai: x ke har unit par ye 1 girti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,12,13],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,14],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-0.5"},{"label":"Value","value":"0.25","tone":"second"},{"label":"Slope","value":"-1","tone":"main"}]},{"caption":{"en":"At x = 0 the curve stands at 0 and the touching line says: almost flat: moving x changes nearly nothing.","hi-Latn":"x = 0 par curve 0 par hai aur chhoone wali line kehti hai: lagbhag seedhi: x hilane se kuch khaas nahi badalta."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,15,16],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,16],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"0"},{"label":"Value","value":"0","tone":"second"},{"label":"Slope","value":"0","tone":"main"}]},{"caption":{"en":"At x = 0.5 the curve stands at 0.25 and the touching line says: it climbs 1 for each unit of x.","hi-Latn":"x = 0.5 par curve 0.25 par hai aur chhoone wali line kehti hai: x ke har unit par ye 1 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,17,18],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,19],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"0.5"},{"label":"Value","value":"0.25","tone":"second"},{"label":"Slope","value":"1","tone":"main"}]},{"caption":{"en":"At x = 1 the curve stands at 1 and the touching line says: it climbs 2 for each unit of x.","hi-Latn":"x = 1 par curve 1 par hai aur chhoone wali line kehti hai: x ke har unit par ye 2 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,20,21],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,22],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"1"},{"label":"Value","value":"1","tone":"second"},{"label":"Slope","value":"2","tone":"main"}]},{"caption":{"en":"At x = 1.6 the curve stands at 2.56 and the touching line says: it climbs 3.2 for each unit of x.","hi-Latn":"x = 1.6 par curve 2.56 par hai aur chhoone wali line kehti hai: x ke har unit par ye 3.2 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,23,24],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,25],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"1.6"},{"label":"Value","value":"2.56","tone":"second"},{"label":"Slope","value":"3.2","tone":"main"}]},{"caption":{"en":"At x = 2.2 the curve stands at 4.84 and the touching line says: it climbs 4.4 for each unit of x.","hi-Latn":"x = 2.2 par curve 4.84 par hai aur chhoone wali line kehti hai: x ke har unit par ye 4.4 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,8.5],"marks":[0,26,27],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-6,6],"marks":[3,4,28],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"2.2"},{"label":"Value","value":"4.84","tone":"second"},{"label":"Slope","value":"4.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"At x = -2.2 the curve stands at -10.6 and the touching line says: it climbs 14.5 for each unit of x.","hi-Latn":"x = -2.2 par curve -10.6 par hai aur chhoone wali line kehti hai: x ke har unit par ye 14.5 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,30,31],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,33],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-2.2"},{"label":"Value","value":"-10.6","tone":"second"},{"label":"Slope","value":"14.5","tone":"main"}]},{"caption":{"en":"At x = -1.6 the curve stands at -4.1 and the touching line says: it climbs 7.68 for each unit of x.","hi-Latn":"x = -1.6 par curve -4.1 par hai aur chhoone wali line kehti hai: x ke har unit par ye 7.68 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,34,35],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,36],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-1.6"},{"label":"Value","value":"-4.1","tone":"second"},{"label":"Slope","value":"7.68","tone":"main"}]},{"caption":{"en":"At x = -1 the curve stands at -1 and the touching line says: it climbs 3 for each unit of x.","hi-Latn":"x = -1 par curve -1 par hai aur chhoone wali line kehti hai: x ke har unit par ye 3 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,37,38],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,39],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-1"},{"label":"Value","value":"-1","tone":"second"},{"label":"Slope","value":"3","tone":"main"}]},{"caption":{"en":"At x = -0.5 the curve stands at -0.125 and the touching line says: it climbs 0.75 for each unit of x.","hi-Latn":"x = -0.5 par curve -0.125 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.75 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,40,41],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,42],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-0.5"},{"label":"Value","value":"-0.125","tone":"second"},{"label":"Slope","value":"0.75","tone":"main"}]},{"caption":{"en":"At x = 0 the curve stands at 0 and the touching line says: almost flat: moving x changes nearly nothing.","hi-Latn":"x = 0 par curve 0 par hai aur chhoone wali line kehti hai: lagbhag seedhi: x hilane se kuch khaas nahi badalta."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,15,16],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,16],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"0"},{"label":"Value","value":"0","tone":"second"},{"label":"Slope","value":"0","tone":"main"}]},{"caption":{"en":"At x = 0.5 the curve stands at 0.125 and the touching line says: it climbs 0.75 for each unit of x.","hi-Latn":"x = 0.5 par curve 0.125 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.75 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,43,44],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,45],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"0.5"},{"label":"Value","value":"0.125","tone":"second"},{"label":"Slope","value":"0.75","tone":"main"}]},{"caption":{"en":"At x = 1 the curve stands at 1 and the touching line says: it climbs 3 for each unit of x.","hi-Latn":"x = 1 par curve 1 par hai aur chhoone wali line kehti hai: x ke har unit par ye 3 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,46,21],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,47],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"1"},{"label":"Value","value":"1","tone":"second"},{"label":"Slope","value":"3","tone":"main"}]},{"caption":{"en":"At x = 1.6 the curve stands at 4.1 and the touching line says: it climbs 7.68 for each unit of x.","hi-Latn":"x = 1.6 par curve 4.1 par hai aur chhoone wali line kehti hai: x ke har unit par ye 7.68 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,48,49],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,50],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"1.6"},{"label":"Value","value":"4.1","tone":"second"},{"label":"Slope","value":"7.68","tone":"main"}]},{"caption":{"en":"At x = 2.2 the curve stands at 10.6 and the touching line says: it climbs 14.5 for each unit of x.","hi-Latn":"x = 2.2 par curve 10.6 par hai aur chhoone wali line kehti hai: x ke har unit par ye 14.5 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-15,15],"marks":[29,51,52],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,15],"marks":[3,32,53],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"2.2"},{"label":"Value","value":"10.6","tone":"second"},{"label":"Slope","value":"14.5","tone":"main"}]}]},{"frames":[{"caption":{"en":"At x = -2.2 the curve stands at -0.976 and the touching line says: almost flat: moving x changes nearly nothing.","hi-Latn":"x = -2.2 par curve -0.976 par hai aur chhoone wali line kehti hai: lagbhag seedhi: x hilane se kuch khaas nahi badalta."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,55,56],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,58],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-2.2"},{"label":"Value","value":"-0.976","tone":"second"},{"label":"Slope","value":"0.0479","tone":"main"}]},{"caption":{"en":"At x = -1.6 the curve stands at -0.922 and the touching line says: it climbs 0.151 for each unit of x.","hi-Latn":"x = -1.6 par curve -0.922 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.151 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,59,60],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,61],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-1.6"},{"label":"Value","value":"-0.922","tone":"second"},{"label":"Slope","value":"0.151","tone":"main"}]},{"caption":{"en":"At x = -1 the curve stands at -0.762 and the touching line says: it climbs 0.42 for each unit of x.","hi-Latn":"x = -1 par curve -0.762 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.42 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,62,63],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,64],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-1"},{"label":"Value","value":"-0.762","tone":"second"},{"label":"Slope","value":"0.42","tone":"main"}]},{"caption":{"en":"At x = -0.5 the curve stands at -0.462 and the touching line says: it climbs 0.786 for each unit of x.","hi-Latn":"x = -0.5 par curve -0.462 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.786 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,65,66],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,67],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-0.5"},{"label":"Value","value":"-0.462","tone":"second"},{"label":"Slope","value":"0.786","tone":"main"}]},{"caption":{"en":"At x = 0 the curve stands at 0 and the touching line says: it climbs 1 for each unit of x.","hi-Latn":"x = 0 par curve 0 par hai aur chhoone wali line kehti hai: x ke har unit par ye 1 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,68,16],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,69],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"0"},{"label":"Value","value":"0","tone":"second"},{"label":"Slope","value":"1","tone":"main"}]},{"caption":{"en":"At x = 0.5 the curve stands at 0.462 and the touching line says: it climbs 0.786 for each unit of x.","hi-Latn":"x = 0.5 par curve 0.462 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.786 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,70,71],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,72],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"0.5"},{"label":"Value","value":"0.462","tone":"second"},{"label":"Slope","value":"0.786","tone":"main"}]},{"caption":{"en":"At x = 1 the curve stands at 0.762 and the touching line says: it climbs 0.42 for each unit of x.","hi-Latn":"x = 1 par curve 0.762 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.42 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,73,74],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,75],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"1"},{"label":"Value","value":"0.762","tone":"second"},{"label":"Slope","value":"0.42","tone":"main"}]},{"caption":{"en":"At x = 1.6 the curve stands at 0.922 and the touching line says: it climbs 0.151 for each unit of x.","hi-Latn":"x = 1.6 par curve 0.922 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.151 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,76,77],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,78],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"1.6"},{"label":"Value","value":"0.922","tone":"second"},{"label":"Slope","value":"0.151","tone":"main"}]},{"caption":{"en":"At x = 2.2 the curve stands at 0.976 and the touching line says: almost flat: moving x changes nearly nothing.","hi-Latn":"x = 2.2 par curve 0.976 par hai aur chhoone wali line kehti hai: lagbhag seedhi: x hilane se kuch khaas nahi badalta."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.5,1.5],"marks":[54,79,80],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-0.1,1.2],"marks":[3,57,81],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"2.2"},{"label":"Value","value":"0.976","tone":"second"},{"label":"Slope","value":"0.0479","tone":"main"}]}]},{"frames":[{"caption":{"en":"At x = -2.2 the curve stands at 0.111 and the touching line says: it climbs 0.111 for each unit of x.","hi-Latn":"x = -2.2 par curve 0.111 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.111 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,83,84],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,84],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-2.2"},{"label":"Value","value":"0.111","tone":"second"},{"label":"Slope","value":"0.111","tone":"main"}]},{"caption":{"en":"At x = -1.6 the curve stands at 0.202 and the touching line says: it climbs 0.202 for each unit of x.","hi-Latn":"x = -1.6 par curve 0.202 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.202 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,86,87],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,87],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-1.6"},{"label":"Value","value":"0.202","tone":"second"},{"label":"Slope","value":"0.202","tone":"main"}]},{"caption":{"en":"At x = -1 the curve stands at 0.368 and the touching line says: it climbs 0.368 for each unit of x.","hi-Latn":"x = -1 par curve 0.368 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.368 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,88,89],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,89],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-1"},{"label":"Value","value":"0.368","tone":"second"},{"label":"Slope","value":"0.368","tone":"main"}]},{"caption":{"en":"At x = -0.5 the curve stands at 0.607 and the touching line says: it climbs 0.607 for each unit of x.","hi-Latn":"x = -0.5 par curve 0.607 par hai aur chhoone wali line kehti hai: x ke har unit par ye 0.607 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,90,91],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,91],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"-0.5"},{"label":"Value","value":"0.607","tone":"second"},{"label":"Slope","value":"0.607","tone":"main"}]},{"caption":{"en":"At x = 0 the curve stands at 1 and the touching line says: it climbs 1 for each unit of x.","hi-Latn":"x = 0 par curve 1 par hai aur chhoone wali line kehti hai: x ke har unit par ye 1 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,92,69],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,69],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"0"},{"label":"Value","value":"1","tone":"second"},{"label":"Slope","value":"1","tone":"main"}]},{"caption":{"en":"At x = 0.5 the curve stands at 1.65 and the touching line says: it climbs 1.65 for each unit of x.","hi-Latn":"x = 0.5 par curve 1.65 par hai aur chhoone wali line kehti hai: x ke har unit par ye 1.65 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,93,94],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,94],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"0.5"},{"label":"Value","value":"1.65","tone":"second"},{"label":"Slope","value":"1.65","tone":"main"}]},{"caption":{"en":"At x = 1 the curve stands at 2.72 and the touching line says: it climbs 2.72 for each unit of x.","hi-Latn":"x = 1 par curve 2.72 par hai aur chhoone wali line kehti hai: x ke har unit par ye 2.72 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,95,96],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,96],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"1"},{"label":"Value","value":"2.72","tone":"second"},{"label":"Slope","value":"2.72","tone":"main"}]},{"caption":{"en":"At x = 1.6 the curve stands at 4.95 and the touching line says: it climbs 4.95 for each unit of x.","hi-Latn":"x = 1.6 par curve 4.95 par hai aur chhoone wali line kehti hai: x ke har unit par ye 4.95 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,97,98],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,98],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"1.6"},{"label":"Value","value":"4.95","tone":"second"},{"label":"Slope","value":"4.95","tone":"main"}]},{"caption":{"en":"At x = 2.2 the curve stands at 9.03 and the touching line says: it climbs 9.03 for each unit of x.","hi-Latn":"x = 2.2 par curve 9.03 par hai aur chhoone wali line kehti hai: x ke har unit par ye 9.03 chadhti hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1,13],"marks":[82,99,100],"xLabel":"x","yLabel":"value"},{"type":"plot","x":[-3,3],"y":[-1,11],"marks":[3,85,100],"xLabel":"x","yLabel":"slope"}],"readouts":[{"label":"x","value":"2.2"},{"label":"Value","value":"9.03","tone":"second"},{"label":"Slope","value":"9.03","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the local derivatives of a power, tanh and the exponential, written the cheap way?",
+    "back": "Power p: p times a to the p - 1, and 0 when p is 0. tanh with result r: 1 - r squared. Exponential with result r: r itself."
+  },
+  "related": [
+    "ml-push-through-plus-times",
+    "ml-ledger-order-first",
+    "ml-slope-of-the-slope"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen mude hue kadam aur unke slopes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` se shuru hota hai, tape ki lines ki ginti. Phir `n` lines, har ek inmein se: `leaf v`, `add i j`, `mul i j`, `pow i p`, `tanh i`, `exp i`, jahan `i` aur `j` pehle ki lines hain aur `p` seedha number hai.",
+      "output_format": "Har case ke liye ek line: tape ki aakhri line ki value, phir saari leaves ke slopes tape ke kram mein, sab 6 decimals ke saath. `0.000001` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- saare cases mein `n` ka jod zyada se zyada `20000`\n- `-100000 ≤ v ≤ 100000`, zyada se zyada 3 decimals\n- `-3 ≤ p ≤ 6`, zyada se zyada 1 decimal\n- `pow` negative value par ho to `p` poora number hai; `pow` 0 par ho to `p` 0 hai ya kam se kam 1\n- har value aur har slope size mein zyada se zyada `1000000`",
+      "statement_rules": {
+        "output_when_empty": "Tape mein hamesha kam se kam ek line hoti hai, aur pehli line leaf hoti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedhi ya relative."
+      },
+      "hints": [
+        "Teeno ka ek hi parent hai, isliye har `push` ek line ka hai: parent ka slope local derivative times result ke slope se badhta hai.",
+        "$a^p$ ka derivative $p \\cdot a^{p-1}$ hai. Baaki do ke liye us value ko dekho jo abhi nikaali: derivative sirf usi se likha ja sakta hai.",
+        "Result $r$ ho to tanh ka derivative $1 - r^2$ hai aur exponential ka $r$. Jab `a` aur `p` dono 0 hon, to tumhara power rule kya nikalta hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har leaf ke liye alag se tape ko aage ki taraf chalo aur saath rakho ki har line us leaf ke saath kitni tezi se badalti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har operation ko uske apne local derivative wala push do, un values se likha hua jo pehle se maujood hain; phir tape par ek baar peeche chalne se saari leaves ke slopes ek saath milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 hai 8 times 1; 2 par cube ka slope 3 times 4 = 12 hai aur power 0 kuch nahi bhejti. Case 2 mein tanh(0) = 0 ka slope 1 hai, uska exponential 1 hai, aur -3 ke square ka slope -6 hai."
+            },
+            {
+              "explanation": "4 ka square root 2 hai aur 1 baata 2 hai 0.5. Peeche jaate hue: -1 times 2 ki power -2 hai -0.25, aur root ka slope 4 par 0.25 hai, milakar -0.0625."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Tumhari chuni hui curve aur wo line jo use x par bas chhooti hai, aur neeche har x ke liye us line ki dhalaan. x chalta hai to chhoone wali line jhukti hai aur neeche ka dot saath chalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Power, tanh aur exponential ke local derivative saste tareeke se kaise likhte hain?",
+        "back": "Power p: p times a ki power p - 1, aur p 0 ho to 0. tanh ka result r ho to 1 - r ka square. Exponential ka result r ho to khud r."
+      }
+    }
+  }
+}

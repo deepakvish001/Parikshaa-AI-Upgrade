@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-twin-numbers-forward-mode",
+  "version": 1,
+  "title": "Every number carries its own speed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "calculus"
+    ],
+    "patterns": [
+      "forward-mode",
+      "dual-numbers",
+      "jacobian"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own engine, numbers and tests; the classic ideas of dual numbers and of choosing forward or reverse mode.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A scalar autograd",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `m` and `k`. Then come the `k` lines of the tape, and one line with the `m` output nodes.",
+  "output_format": "For every case first the way and the number of passes, then `m` lines with `n` numbers each, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ k`, `1 ≤ m`\n- the sum of `k` over all cases is at most `10000`\n- the sum of `n · m` over all cases is at most `20000`\n- the sum of `min(n, m) · k` over all cases is at most `200000`\n- every leaf is from `-10` to `10`, and no value on the tape passes `1000` in size",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "at most k"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n times m is at most 20000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one input and one output.",
+    "ties": "When both ways need the same number of passes, go forward.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-slopes-in-the-next-row.py"
+      },
+      "expect": "WA",
+      "why": "Wipes only the inputs between two outputs, so the slopes left on the middle nodes are pushed down again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-inputs-move-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Gives every input the rate 1 in every pass, so each column holds the sum of a whole row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rates-are-multiplied.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the two rates in a product, as if it worked like a sum."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-power-zero-of-zero.py"
+      },
+      "expect": "RE",
+      "why": "Uses the power rule for the power 0 too and divides by zero when the base is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-constants-get-a-pass.py"
+      },
+      "expect": "WA",
+      "why": "Counts every leaf of the tape as an input when it chooses the way, so it goes back when forward is cheaper."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 3 5\nleaf 2\nleaf 3\nmul 0 1\npow 0 2\nadd 2 3\n2 3 4\n3 1 5\nleaf 1\nleaf 2\nleaf 3\nmul 0 1\nmul 3 2\n4\n",
+          "expected": "forward 1\n3.000000\n4.000000\n7.000000\nreverse 1\n6.000000 3.000000 2.000000\n",
+          "explanation": "Case 1 has one input x = 2 and the outputs 3x, x squared and their sum: slopes 3, 4 and 7. The leaf 3 is a constant. Case 2 has three inputs and one output, their product 6, so one reverse pass is enough."
+        },
+        {
+          "input": "1\n2 2 5\nleaf 0\nleaf 2\ntanh 0\nmul 2 1\nexp 3\n4 1\n",
+          "expected": "forward 2\n2.000000 0.000000\n0.000000 1.000000\n",
+          "explanation": "Two passes either way, so forward. At 0 the slope of tanh is 1 and exp(0) is 1, so the first output has the slope 2 for the first input and 0 for the second. The second output is an input itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\nleaf 5\n0\n",
+          "note": "the only node is input and output"
+        },
+        {
+          "input": "1\n1 1 2\nleaf -2\npow 0 3\n1\n",
+          "note": "one power"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2\nleaf 10\npow 0 3\n1 0\n",
+          "note": "largest leaf and a value of 1000"
+        },
+        {
+          "input": "1\n2 1 5\nleaf -10\nleaf 6\nexp 0\ntanh 1\nadd 2 3\n4\n",
+          "note": "smallest leaf, exp and tanh almost flat"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 5\nleaf 0\npow 0 0\npow 0 1\npow 0 2\nadd 1 2\n1 2 4\n",
+          "note": "power 0 of a base 0, forward"
+        },
+        {
+          "input": "1\n3 1 6\nleaf 0\nleaf 0\nleaf 4\npow 0 0\nmul 3 1\nadd 4 2\n5\n",
+          "note": "power 0 of a base 0, reverse"
+        },
+        {
+          "input": "1\n3 2 6\nleaf 1.5\nleaf -2\nleaf 0.5\nmul 0 1\nmul 3 3\nmul 4 2\n5 5\n",
+          "note": "the same output twice, reverse, with a shared middle node"
+        },
+        {
+          "input": "1\n1 2 6\nleaf 3\nleaf 2\nleaf 5\nleaf 7\nmul 0 1\nmul 4 2\n5 3\n",
+          "note": "many constants, one input: forward stays cheaper"
+        },
+        {
+          "input": "1\n2 3 5\nleaf 1\nleaf 2\nleaf 4\nexp 2\nmul 0 1\n2 0 4\n",
+          "note": "an output that no input reaches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          5,
+          10,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          3,
+          3,
+          8,
+          "zero"
+        ],
+        [
+          14,
+          25,
+          6,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          25,
+          2,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          8,
+          8,
+          30,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1,
+          5000,
+          10000,
+          "chain"
+        ],
+        [
+          22,
+          1,
+          4000,
+          1,
+          8000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20,
+          1000,
+          9000,
+          "mix"
+        ],
+        [
+          32,
+          1,
+          1000,
+          20,
+          8000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take $u$ with rate $p$ and $v$ with rate $q$. What does school calculus say about the rate of $u + v$ and of $u v$?",
+    "One forward pass answers one question: what happens when only input `j` moves? Give that input the rate 1, all the others 0, and read the rates of the outputs: that is column `j`.",
+    "For the reverse way run the tape once, then settle one output after the other. The slopes of all nodes must be back at 0 before the next output, not only those of the inputs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(n * k)",
+      "summary": "Keep for every node its slopes for all inputs in a list and join whole lists at each operation."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k * min(n, m))",
+      "space": "O(k + n * m)",
+      "summary": "Fill the table by columns with twins when there are at most as many inputs as outputs, else by rows with the reverse engine."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of twins, one row a node, is filled from top to bottom: each row gets its value and its rate from the rows above. Beside it the table of slopes gets one column for each direction in which the inputs move.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"dir","kind":"choice","label":{"en":"Input that moves","hi-Latn":"Kaunsa input chalta hai"},"values":["x1","x2","both"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Input x1 = 0.5 starts with rate 1.","hi-Latn":"Input x1 = 0.5 rate 1 se shuru hota hai."},"panels":[{"type":"cells","rows":[["0.50","1.00"],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x1"},{"label":"Pass","value":"1"}]},{"caption":{"en":"Input x2 = 1.6 starts with rate 0.","hi-Latn":"Input x2 = 1.6 rate 0 se shuru hota hai."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","0.00"],[null,null],[null,null],[null,null],[null,null]],"tones":[[null,null],["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x1"},{"label":"Pass","value":"1"}]},{"caption":{"en":"p is a product: its value is 0.80, and both inputs feed its rate, 1.60.","hi-Latn":"p ek product hai: value 0.80 hai, aur dono inputs uska rate banate hain, 1.60."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","0.00"],["0.80","1.60"],[null,null],[null,null],[null,null]],"tones":[["second","second"],["second","second"],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x1"},{"label":"Pass","value":"1"}]},{"caption":{"en":"s is a sum: value 1.30, and the rates of p and x1 add up to 2.60.","hi-Latn":"s ek sum hai: value 1.30, aur p aur x1 ke rates jud kar 2.60 hote hain."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","0.00"],["0.80","1.60"],["1.30","2.60"],[null,null],[null,null]],"tones":[["second","second"],[null,null],["second","second"],["main","main"],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x1"},{"label":"Pass","value":"1"}]},{"caption":{"en":"tanh is flatter here, so y1 = 0.66 changes more slowly than p: rate 0.89.","hi-Latn":"tanh yahan zyada flat hai, isliye y1 = 0.66 p se dheere badalta hai: rate 0.89."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","0.00"],["0.80","1.60"],["1.30","2.60"],["0.66","0.89"],[null,null]],"tones":[[null,null],[null,null],["second","second"],[null,null],["main","main"],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x1"},{"label":"Pass","value":"1"}]},{"caption":{"en":"The square y2 = 1.69 changes faster than s: rate 6.76.","hi-Latn":"Square y2 = 1.69 s se tez badalta hai: rate 6.76."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","0.00"],["0.80","1.60"],["1.30","2.60"],["0.66","0.89"],["1.69","6.76"]],"tones":[[null,null],[null,null],[null,null],["second","second"],[null,null],["main","main"]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x1"},{"label":"Pass","value":"1"}]},{"caption":{"en":"One pass is over: the rates 0.89 and 6.76 are the column for x1.","hi-Latn":"Ek pass poora: rates 0.89 aur 6.76 column x1 mein aate hain."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","0.00"],["0.80","1.60"],["1.30","2.60"],["0.66","0.89"],["1.69","6.76"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89",null,null],["6.76",null,null]],"tones":[["good",null,null],["good",null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x1"},{"label":"Pass","value":"1"}]}]},{"frames":[{"caption":{"en":"Input x1 = 0.5 starts with rate 0.","hi-Latn":"Input x1 = 0.5 rate 0 se shuru hota hai."},"panels":[{"type":"cells","rows":[["0.50","0.00"],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89",null,null],["6.76",null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x2"},{"label":"Pass","value":"2"}]},{"caption":{"en":"Input x2 = 1.6 starts with rate 1.","hi-Latn":"Input x2 = 1.6 rate 1 se shuru hota hai."},"panels":[{"type":"cells","rows":[["0.50","0.00"],["1.60","1.00"],[null,null],[null,null],[null,null],[null,null]],"tones":[[null,null],["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89",null,null],["6.76",null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x2"},{"label":"Pass","value":"2"}]},{"caption":{"en":"p is a product: its value is 0.80, and both inputs feed its rate, 0.50.","hi-Latn":"p ek product hai: value 0.80 hai, aur dono inputs uska rate banate hain, 0.50."},"panels":[{"type":"cells","rows":[["0.50","0.00"],["1.60","1.00"],["0.80","0.50"],[null,null],[null,null],[null,null]],"tones":[["second","second"],["second","second"],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89",null,null],["6.76",null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x2"},{"label":"Pass","value":"2"}]},{"caption":{"en":"s is a sum: value 1.30, and the rates of p and x1 add up to 0.50.","hi-Latn":"s ek sum hai: value 1.30, aur p aur x1 ke rates jud kar 0.50 hote hain."},"panels":[{"type":"cells","rows":[["0.50","0.00"],["1.60","1.00"],["0.80","0.50"],["1.30","0.50"],[null,null],[null,null]],"tones":[["second","second"],[null,null],["second","second"],["main","main"],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89",null,null],["6.76",null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x2"},{"label":"Pass","value":"2"}]},{"caption":{"en":"tanh is flatter here, so y1 = 0.66 changes more slowly than p: rate 0.28.","hi-Latn":"tanh yahan zyada flat hai, isliye y1 = 0.66 p se dheere badalta hai: rate 0.28."},"panels":[{"type":"cells","rows":[["0.50","0.00"],["1.60","1.00"],["0.80","0.50"],["1.30","0.50"],["0.66","0.28"],[null,null]],"tones":[[null,null],[null,null],["second","second"],[null,null],["main","main"],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89",null,null],["6.76",null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x2"},{"label":"Pass","value":"2"}]},{"caption":{"en":"The square y2 = 1.69 changes faster than s: rate 1.30.","hi-Latn":"Square y2 = 1.69 s se tez badalta hai: rate 1.30."},"panels":[{"type":"cells","rows":[["0.50","0.00"],["1.60","1.00"],["0.80","0.50"],["1.30","0.50"],["0.66","0.28"],["1.69","1.30"]],"tones":[[null,null],[null,null],[null,null],["second","second"],[null,null],["main","main"]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89",null,null],["6.76",null,null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x2"},{"label":"Pass","value":"2"}]},{"caption":{"en":"One pass is over: the rates 0.28 and 1.30 are the column for x2.","hi-Latn":"Ek pass poora: rates 0.28 aur 1.30 column x2 mein aate hain."},"panels":[{"type":"cells","rows":[["0.50","0.00"],["1.60","1.00"],["0.80","0.50"],["1.30","0.50"],["0.66","0.28"],["1.69","1.30"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89","0.28",null],["6.76","1.30",null]],"tones":[[null,"good",null],[null,"good",null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"x2"},{"label":"Pass","value":"2"}]}]},{"frames":[{"caption":{"en":"Input x1 = 0.5 starts with rate 1.","hi-Latn":"Input x1 = 0.5 rate 1 se shuru hota hai."},"panels":[{"type":"cells","rows":[["0.50","1.00"],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89","0.28",null],["6.76","1.30",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"both"},{"label":"Pass","value":"3"}]},{"caption":{"en":"Input x2 = 1.6 starts with rate 1.","hi-Latn":"Input x2 = 1.6 rate 1 se shuru hota hai."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","1.00"],[null,null],[null,null],[null,null],[null,null]],"tones":[[null,null],["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89","0.28",null],["6.76","1.30",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"both"},{"label":"Pass","value":"3"}]},{"caption":{"en":"p is a product: its value is 0.80, and both inputs feed its rate, 2.10.","hi-Latn":"p ek product hai: value 0.80 hai, aur dono inputs uska rate banate hain, 2.10."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","1.00"],["0.80","2.10"],[null,null],[null,null],[null,null]],"tones":[["second","second"],["second","second"],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89","0.28",null],["6.76","1.30",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"both"},{"label":"Pass","value":"3"}]},{"caption":{"en":"s is a sum: value 1.30, and the rates of p and x1 add up to 3.10.","hi-Latn":"s ek sum hai: value 1.30, aur p aur x1 ke rates jud kar 3.10 hote hain."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","1.00"],["0.80","2.10"],["1.30","3.10"],[null,null],[null,null]],"tones":[["second","second"],[null,null],["second","second"],["main","main"],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89","0.28",null],["6.76","1.30",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"both"},{"label":"Pass","value":"3"}]},{"caption":{"en":"tanh is flatter here, so y1 = 0.66 changes more slowly than p: rate 1.17.","hi-Latn":"tanh yahan zyada flat hai, isliye y1 = 0.66 p se dheere badalta hai: rate 1.17."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","1.00"],["0.80","2.10"],["1.30","3.10"],["0.66","1.17"],[null,null]],"tones":[[null,null],[null,null],["second","second"],[null,null],["main","main"],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89","0.28",null],["6.76","1.30",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"both"},{"label":"Pass","value":"3"}]},{"caption":{"en":"The square y2 = 1.69 changes faster than s: rate 8.06.","hi-Latn":"Square y2 = 1.69 s se tez badalta hai: rate 8.06."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","1.00"],["0.80","2.10"],["1.30","3.10"],["0.66","1.17"],["1.69","8.06"]],"tones":[[null,null],[null,null],[null,null],["second","second"],[null,null],["main","main"]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89","0.28",null],["6.76","1.30",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"both"},{"label":"Pass","value":"3"}]},{"caption":{"en":"Both inputs moved together: 1.17 and 8.06 are the sums of the two columns, not a column of the table.","hi-Latn":"Dono inputs saath chale: 1.17 aur 8.06 do columns ke sum hain, table ka column nahi."},"panels":[{"type":"cells","rows":[["0.50","1.00"],["1.60","1.00"],["0.80","2.10"],["1.30","3.10"],["0.66","1.17"],["1.69","8.06"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["x1","x2","p = x1 * x2","s = p + x1","y1 = tanh p","y2 = s ^ 2"],"colNames":["value","rate"],"title":{"en":"The twins","hi-Latn":"Twins"}},{"type":"cells","rows":[["0.89","0.28","1.17"],["6.76","1.30","8.06"]],"tones":[[null,null,"good"],[null,null,"good"]],"rowNames":["y1","y2"],"colNames":["x1","x2","both"],"title":{"en":"Slopes, one column a pass","hi-Latn":"Slopes, ek pass mein ek column"}}],"readouts":[{"label":"Moving","value":"both"},{"label":"Pass","value":"3"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When is forward mode cheaper than reverse mode?",
+    "back": "Forward gives one column a pass (one input moves), reverse one row a pass (one output). Few inputs: forward. Few outputs, like one loss: reverse."
+  },
+  "related": [
+    "ml-slope-of-the-slope",
+    "ml-push-power-tanh-exp",
+    "ml-wipe-before-next-round"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har number apni raftaar saath rakhe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `m` aur `k` se shuru hota hai. Phir tape ki `k` lines aati hain, aur ek line mein `m` output nodes.",
+      "output_format": "Har case ke liye pehle tareeka aur passes ki ginti, phir `m` lines, har ek mein `n` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ k`, `1 ≤ m`\n- saare cases ke `k` ka sum zyada se zyada `10000`\n- saare cases ke `n · m` ka sum zyada se zyada `20000`\n- saare cases ke `min(n, m) · k` ka sum zyada se zyada `200000`\n- har leaf `-10` se `10` tak hai, aur tape ki koi value size mein `1000` se aage nahi jaati",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek input aur ek output hamesha hota hai.",
+        "ties": "Dono tareekon ko barabar passes chahiye to forward jao.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Maan lo $u$ ka rate $p$ hai aur $v$ ka $q$. School ki calculus $u + v$ aur $u v$ ke rate ke baare mein kya kehti hai?",
+        "Ek forward pass ek sawaal ka jawab hai: sirf input `j` hile to kya hota hai? Us input ko rate 1 do, baaki sabko 0, aur outputs ke rates padho: yahi column `j` hai.",
+        "Reverse tareeke mein tape ek baar chalao, phir ek ke baad ek output ko settle karo. Agle output se pehle saare nodes ke slopes wapas 0 hone chahiye, sirf inputs ke nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har node ke liye saare inputs ke slopes ek list mein rakho aur har operation par poori lists jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Inputs outputs se zyada na hon to twins se table ko column dar column bharo, warna reverse engine se row dar row."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein ek input x = 2 hai aur outputs 3x, x ka square aur unka sum: slopes 3, 4 aur 7. Leaf 3 ek constant hai. Case 2 mein teen inputs aur ek output hai, unka product 6, isliye ek reverse pass kaafi hai."
+            },
+            {
+              "explanation": "Dono taraf do passes, isliye forward. 0 par tanh ka slope 1 hai aur exp(0) 1 hai, isliye pehle output ka slope pehle input ke liye 2 aur doosre ke liye 0 hai. Doosra output khud ek input hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Twins ki table, ek row mein ek node, upar se neeche bharti hai: har row ko apni value aur rate upar ki rows se milte hain. Saath mein slopes ki table hai, jisme inputs ke har disha mein chalne par ek column bharta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Forward mode reverse mode se sasta kab hota hai?",
+        "back": "Forward ek pass mein ek column deta hai (ek input chalta hai), reverse ek row (ek output). Inputs kam hon to forward. Outputs kam hon, jaise ek loss, to reverse."
+      }
+    }
+  }
+}
