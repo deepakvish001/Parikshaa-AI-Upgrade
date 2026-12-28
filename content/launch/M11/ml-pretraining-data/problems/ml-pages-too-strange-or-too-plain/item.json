@@ -1,0 +1,468 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pages-too-strange-or-too-plain",
+  "version": 1,
+  "title": "Pages too strange or too plain",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "language-model",
+      "data-filtering"
+    ],
+    "patterns": [
+      "bigram-model",
+      "perplexity",
+      "quantile-band"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of filtering training pages by the perplexity of a small language model.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `V`, `alpha`, `low`, `high` and a line `K`, `M`. Then come `K` trusted pages and `M` pages to be judged, one a line: the length `L`, then its `L` words.",
+  "output_format": "For every case two lines: the `M` perplexities with 9 decimals; then how many pages are kept and their numbers. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 2000`\n- `0.01 ≤ alpha ≤ 1000`\n- `0 ≤ low ≤ high ≤ 100, whole numbers`\n- `1 ≤ K, M ≤ 5000`\n- `1 ≤ L`\n- `the sum of all L over all cases ≤ 150000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 150000,
+      "note": "the sum over all pages of all cases is at most 150000"
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 1999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every page has at least one word, and at least one page is always kept.",
+    "ties": "A page on a line is kept, so pages with equal perplexity are kept or dropped together.",
+    "floating": "Perplexities are compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pairs-across-pages.py"
+      },
+      "expect": "WA",
+      "why": "Counts the last word of one trusted page and the first word of the next as neighbours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follow-counts-every-word.py"
+      },
+      "expect": "WA",
+      "why": "Divides by how often the word appears at all, though the last word of a page has nothing after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-only-the-strange.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the upper line, so pages that are too plain stay in."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 34 66\n1 4\n4 0 1 0 1\n2 0 1\n2 1 1\n2 2 2\n4 0 1 0 1\n",
+          "expected": "1.697749375 3.299831646 7.000000000 1.494209151\n2 0 1\n",
+          "explanation": "P1 is 3/7, 3/7 and 1/7. Page 0 has the chances 3/7 and 17/21, so its perplexity is 1.697749. The lines are at places 1 and 2 of the sorted values, so pages 0 and 1 stay."
+        },
+        {
+          "input": "1\n2 2 0 50\n2 3\n1 0\n2 1 0\n1 1\n1 0\n2 0 1\n",
+          "expected": "2.500000000 1.666666667 2.041241452\n2 1 2\n",
+          "explanation": "No word ever follows 0, so after 0 the chance of 1 is just P1(1) = 2/5. The upper line is at place 1 of the sorted values, 2.041241."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 100\n1 1\n1 0\n1 0\n",
+          "note": "one word in the language: every perplexity is 1"
+        },
+        {
+          "input": "1\n2 0.5 50 50\n1 1\n2 0 1\n3 1 1 0\n",
+          "note": "one page is always kept"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0.01 0 100\n1 2\n5 0 1 2 3 0\n4 0 0 0 0\n4 0 1 2 3\n",
+          "note": "smallest alpha, a pair never seen"
+        },
+        {
+          "input": "1\n3 1000 0 99\n2 3\n3 0 1 2\n2 2 2\n1 2\n3 2 2 2\n3 1 0 0\n",
+          "note": "largest alpha"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2.5 20 80\n3 4\n1 0\n1 0\n1 2\n2 0 2\n2 1 1\n1 0\n3 2 2 2\n",
+          "note": "trusted pages of one word: no pairs at all"
+        },
+        {
+          "input": "1\n3 1 40 60\n1 4\n3 0 1 2\n2 0 1\n2 0 1\n2 0 1\n2 0 1\n",
+          "note": "all judged pages are equal: all stay"
+        },
+        {
+          "input": "1\n3 0.5 10 90\n4 4\n2 0 1\n2 0 1\n2 2 1\n2 1 0\n2 1 0\n2 1 2\n3 0 1 0\n1 1\n",
+          "note": "the page's last word is common, it has few followers"
+        },
+        {
+          "input": "1\n2 1 50 50\n1 3\n4 0 0 1 0\n2 0 0\n2 1 1\n2 0 1\n",
+          "note": "low and high are the same place"
+        },
+        {
+          "input": "1\n4 1 26 74\n2 4\n4 0 1 2 3\n3 0 1 2\n3 0 1 2\n3 3 3 3\n2 1 2\n3 2 0 0\n",
+          "note": "lines between two places: lower goes down, upper goes up"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          6,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          6,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          3,
+          8,
+          5,
+          4,
+          "same"
+        ],
+        [
+          14,
+          40,
+          4,
+          7,
+          5,
+          6,
+          "narrow"
+        ],
+        [
+          15,
+          50,
+          6,
+          3,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          8,
+          20,
+          12,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          500,
+          150,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2500,
+          2500,
+          30,
+          800,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          5000,
+          2,
+          300,
+          "short"
+        ],
+        [
+          32,
+          60,
+          40,
+          40,
+          25,
+          30,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First build the two tables of counts. Which pairs of neighbours must not be counted when the pages are put end to end?",
+    "A table of size V by V holds the pair counts, and its row sums are exactly `f`. Then every chance of a page can be looked up at once by its previous word and its word.",
+    "Add the logarithms, divide by the number of words of this page and only then take the exponential. For the lines, sort a copy and read two whole-number places."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total · K + M^2)",
+      "space": "O(total)",
+      "summary": "Count words and pairs in dictionaries, one word at a time, and find each line by sorting the finished perplexities."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total + V^2 + M log M)",
+      "space": "O(total + V^2)",
+      "summary": "Count the neighbour pairs in one table of size V by V, look up the chances of a whole page together, and read the two lines from a sorted copy."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight pages are read one after another by a small word model. The top table shows each word with its chance, the lower plot puts the page on a perplexity axis, and at the end the two lines cut off both sides.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cut","kind":"choice","label":{"en":"Percent cut a side","hi-Latn":"Har taraf se percent"},"values":["0","15","30","43"],"start":1}],"marks":[{"type":"dots","points":[[2.607,0]],"tone":"main","big":true},{"type":"dots","points":[[2.607,0]],"tone":"mute"},{"type":"dots","points":[[28.37,1]],"tone":"main","big":true},{"type":"dots","points":[[2.607,0],[28.37,1]],"tone":"mute"},{"type":"dots","points":[[2.922,2]],"tone":"main","big":true},{"type":"dots","points":[[2.607,0],[28.37,1],[2.922,2]],"tone":"mute"},{"type":"dots","points":[[40.02,3]],"tone":"main","big":true},{"type":"dots","points":[[2.607,0],[28.37,1],[2.922,2],[40.02,3]],"tone":"mute"},{"type":"dots","points":[[2.922,4]],"tone":"main","big":true},{"type":"dots","points":[[2.607,0],[28.37,1],[2.922,2],[40.02,3],[2.922,4]],"tone":"mute"},{"type":"dots","points":[[18.08,5]],"tone":"main","big":true},{"type":"dots","points":[[2.607,0],[28.37,1],[2.922,2],[40.02,3],[2.922,4],[18.08,5]],"tone":"mute"},{"type":"dots","points":[[4.907,6]],"tone":"main","big":true},{"type":"dots","points":[[2.607,0],[28.37,1],[2.922,2],[40.02,3],[2.922,4],[18.08,5],[4.907,6]],"tone":"mute"},{"type":"dots","points":[[28.37,7]],"tone":"main","big":true},{"type":"rects","boxes":[[2.607,-1,40.02,8]],"tone":"mute"},{"type":"dots","points":[[2.607,0],[28.37,1],[2.922,2],[40.02,3],[2.922,4],[18.08,5],[4.907,6],[28.37,7]],"tone":"good","big":true},{"type":"rects","boxes":[[2.922,-1,28.37,8]],"tone":"mute"},{"type":"dots","points":[[28.37,1],[2.922,2],[2.922,4],[18.08,5],[4.907,6],[28.37,7]],"tone":"good","big":true},{"type":"dots","points":[[2.607,0],[40.02,3]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[4.907,-1,18.08,8]],"tone":"mute"},{"type":"dots","points":[[18.08,5],[4.907,6]],"tone":"good","big":true},{"type":"dots","points":[[2.607,0],[28.37,1],[2.922,2],[40.02,3],[2.922,4],[28.37,7]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Page 0: the least likely word is 'rain' with chance 0.09. The page's perplexity is 2.6.","hi-Latn":"Page 0: sabse kam chance wala word 'rain' hai, chance 0.09. Page ki perplexity 2.6 hai."},"panels":[{"type":"cells","rows":[["rain","fell","on","the","road"],["0.09","0.52","0.78","0.84","0.26"]],"tones":[[null,null,null,null,null],[null,"good","good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 0","hi-Latn":"Page 0"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[0],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.6","tone":"main"}]},{"caption":{"en":"Page 1: the least likely word is 'the' with chance 0.02. The page's perplexity is 28.4.","hi-Latn":"Page 1: sabse kam chance wala word 'the' hai, chance 0.02. Page ki perplexity 28.4 hai."},"panels":[{"type":"cells","rows":[["the","the","the","the","the"],["0.19","0.02","0.02","0.02","0.02"]],"tones":[[null,null,null,null,null],[null,"bad","bad","bad","bad"]],"rowNames":["word","chance"],"title":{"en":"Page 1","hi-Latn":"Page 1"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[1,2],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"28.4","tone":"main"}]},{"caption":{"en":"Page 2: the least likely word is 'the' with chance 0.19. The page's perplexity is 2.9.","hi-Latn":"Page 2: sabse kam chance wala word 'the' hai, chance 0.19. Page ki perplexity 2.9 hai."},"panels":[{"type":"cells","rows":[["the","bus","was","late",null],["0.19","0.26","0.36","0.77",null]],"tones":[[null,null,null,null,null],[null,null,"good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 2","hi-Latn":"Page 2"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[3,4],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.9","tone":"main"}]},{"caption":{"en":"Page 3: the least likely word is 'xq' with chance 0.01. The page's perplexity is 40.0.","hi-Latn":"Page 3: sabse kam chance wala word 'xq' hai, chance 0.01. Page ki perplexity 40.0 hai."},"panels":[{"type":"cells","rows":[["xq","zz","road","xq",null],["0.02","0.02","0.09","0.01",null]],"tones":[[null,null,null,null,null],["bad","bad",null,"bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 3","hi-Latn":"Page 3"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[5,6],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"40.0","tone":"main"}]},{"caption":{"en":"Page 4: the least likely word is 'on' with chance 0.12. The page's perplexity is 2.9.","hi-Latn":"Page 4: sabse kam chance wala word 'on' hai, chance 0.12. Page ki perplexity 2.9 hai."},"panels":[{"type":"cells","rows":[["on","the","city","bus",null],["0.12","0.84","0.39","0.36",null]],"tones":[[null,null,null,null,null],[null,"good","good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 4","hi-Latn":"Page 4"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[7,8],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.9","tone":"main"}]},{"caption":{"en":"Page 5: the least likely word is 'was' with chance 0.02. The page's perplexity is 18.1.","hi-Latn":"Page 5: sabse kam chance wala word 'was' hai, chance 0.02. Page ki perplexity 18.1 hai."},"panels":[{"type":"cells","rows":[["late","rain","was","the",null],["0.09","0.09","0.02","0.05",null]],"tones":[[null,null,null,null,null],[null,null,"bad","bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 5","hi-Latn":"Page 5"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[9,10],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"18.1","tone":"main"}]},{"caption":{"en":"Page 6: the least likely word is 'was' with chance 0.03. The page's perplexity is 4.9.","hi-Latn":"Page 6: sabse kam chance wala word 'was' hai, chance 0.03. Page ki perplexity 4.9 hai."},"panels":[{"type":"cells","rows":[["the","city","was","late",null],["0.19","0.39","0.03","0.77",null]],"tones":[[null,null,null,null,null],[null,"good","bad","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 6","hi-Latn":"Page 6"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[11,12],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"4.9","tone":"main"}]},{"caption":{"en":"Page 7: the least likely word is 'xq' with chance 0.01. The page's perplexity is 28.4.","hi-Latn":"Page 7: sabse kam chance wala word 'xq' hai, chance 0.01. Page ki perplexity 28.4 hai."},"panels":[{"type":"cells","rows":[["zz","fell","xq","zz","the"],["0.02","0.09","0.01","0.02","0.19"]],"tones":[[null,null,null,null,null],["bad",null,"bad","bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 7","hi-Latn":"Page 7"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[13,14],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"28.4","tone":"main"}]},{"caption":{"en":"Lines at 2.6 and 40.0: 8 pages stay. Left of the band is too plain, right of it too strange.","hi-Latn":"Lines 2.6 aur 40.0 par: 8 pages rehte hain. Patti ke baayein bahut seedhe, daayein bahut ajeeb."},"panels":[{"type":"cells","rows":[["2.6","28.4","2.9","40.0","2.9","18.1","4.9","28.4"],["keep","keep","keep","keep","keep","keep","keep","keep"]],"tones":[[null,null,null,null,null,null,null,null],["good","good","good","good","good","good","good","good"]],"rowNames":["ppl","verdict"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[15,16],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Kept","value":"8","tone":"good"},{"label":"Dropped","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Page 0: the least likely word is 'rain' with chance 0.09. The page's perplexity is 2.6.","hi-Latn":"Page 0: sabse kam chance wala word 'rain' hai, chance 0.09. Page ki perplexity 2.6 hai."},"panels":[{"type":"cells","rows":[["rain","fell","on","the","road"],["0.09","0.52","0.78","0.84","0.26"]],"tones":[[null,null,null,null,null],[null,"good","good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 0","hi-Latn":"Page 0"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[0],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.6","tone":"main"}]},{"caption":{"en":"Page 1: the least likely word is 'the' with chance 0.02. The page's perplexity is 28.4.","hi-Latn":"Page 1: sabse kam chance wala word 'the' hai, chance 0.02. Page ki perplexity 28.4 hai."},"panels":[{"type":"cells","rows":[["the","the","the","the","the"],["0.19","0.02","0.02","0.02","0.02"]],"tones":[[null,null,null,null,null],[null,"bad","bad","bad","bad"]],"rowNames":["word","chance"],"title":{"en":"Page 1","hi-Latn":"Page 1"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[1,2],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"28.4","tone":"main"}]},{"caption":{"en":"Page 2: the least likely word is 'the' with chance 0.19. The page's perplexity is 2.9.","hi-Latn":"Page 2: sabse kam chance wala word 'the' hai, chance 0.19. Page ki perplexity 2.9 hai."},"panels":[{"type":"cells","rows":[["the","bus","was","late",null],["0.19","0.26","0.36","0.77",null]],"tones":[[null,null,null,null,null],[null,null,"good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 2","hi-Latn":"Page 2"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[3,4],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.9","tone":"main"}]},{"caption":{"en":"Page 3: the least likely word is 'xq' with chance 0.01. The page's perplexity is 40.0.","hi-Latn":"Page 3: sabse kam chance wala word 'xq' hai, chance 0.01. Page ki perplexity 40.0 hai."},"panels":[{"type":"cells","rows":[["xq","zz","road","xq",null],["0.02","0.02","0.09","0.01",null]],"tones":[[null,null,null,null,null],["bad","bad",null,"bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 3","hi-Latn":"Page 3"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[5,6],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"40.0","tone":"main"}]},{"caption":{"en":"Page 4: the least likely word is 'on' with chance 0.12. The page's perplexity is 2.9.","hi-Latn":"Page 4: sabse kam chance wala word 'on' hai, chance 0.12. Page ki perplexity 2.9 hai."},"panels":[{"type":"cells","rows":[["on","the","city","bus",null],["0.12","0.84","0.39","0.36",null]],"tones":[[null,null,null,null,null],[null,"good","good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 4","hi-Latn":"Page 4"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[7,8],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.9","tone":"main"}]},{"caption":{"en":"Page 5: the least likely word is 'was' with chance 0.02. The page's perplexity is 18.1.","hi-Latn":"Page 5: sabse kam chance wala word 'was' hai, chance 0.02. Page ki perplexity 18.1 hai."},"panels":[{"type":"cells","rows":[["late","rain","was","the",null],["0.09","0.09","0.02","0.05",null]],"tones":[[null,null,null,null,null],[null,null,"bad","bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 5","hi-Latn":"Page 5"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[9,10],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"18.1","tone":"main"}]},{"caption":{"en":"Page 6: the least likely word is 'was' with chance 0.03. The page's perplexity is 4.9.","hi-Latn":"Page 6: sabse kam chance wala word 'was' hai, chance 0.03. Page ki perplexity 4.9 hai."},"panels":[{"type":"cells","rows":[["the","city","was","late",null],["0.19","0.39","0.03","0.77",null]],"tones":[[null,null,null,null,null],[null,"good","bad","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 6","hi-Latn":"Page 6"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[11,12],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"4.9","tone":"main"}]},{"caption":{"en":"Page 7: the least likely word is 'xq' with chance 0.01. The page's perplexity is 28.4.","hi-Latn":"Page 7: sabse kam chance wala word 'xq' hai, chance 0.01. Page ki perplexity 28.4 hai."},"panels":[{"type":"cells","rows":[["zz","fell","xq","zz","the"],["0.02","0.09","0.01","0.02","0.19"]],"tones":[[null,null,null,null,null],["bad",null,"bad","bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 7","hi-Latn":"Page 7"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[13,14],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"28.4","tone":"main"}]},{"caption":{"en":"Lines at 2.9 and 28.4: 6 pages stay. Left of the band is too plain, right of it too strange.","hi-Latn":"Lines 2.9 aur 28.4 par: 6 pages rehte hain. Patti ke baayein bahut seedhe, daayein bahut ajeeb."},"panels":[{"type":"cells","rows":[["2.6","28.4","2.9","40.0","2.9","18.1","4.9","28.4"],["drop","keep","keep","drop","keep","keep","keep","keep"]],"tones":[[null,null,null,null,null,null,null,null],["bad","good","good","bad","good","good","good","good"]],"rowNames":["ppl","verdict"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[17,18,19],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Kept","value":"6","tone":"good"},{"label":"Dropped","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Page 0: the least likely word is 'rain' with chance 0.09. The page's perplexity is 2.6.","hi-Latn":"Page 0: sabse kam chance wala word 'rain' hai, chance 0.09. Page ki perplexity 2.6 hai."},"panels":[{"type":"cells","rows":[["rain","fell","on","the","road"],["0.09","0.52","0.78","0.84","0.26"]],"tones":[[null,null,null,null,null],[null,"good","good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 0","hi-Latn":"Page 0"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[0],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.6","tone":"main"}]},{"caption":{"en":"Page 1: the least likely word is 'the' with chance 0.02. The page's perplexity is 28.4.","hi-Latn":"Page 1: sabse kam chance wala word 'the' hai, chance 0.02. Page ki perplexity 28.4 hai."},"panels":[{"type":"cells","rows":[["the","the","the","the","the"],["0.19","0.02","0.02","0.02","0.02"]],"tones":[[null,null,null,null,null],[null,"bad","bad","bad","bad"]],"rowNames":["word","chance"],"title":{"en":"Page 1","hi-Latn":"Page 1"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[1,2],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"28.4","tone":"main"}]},{"caption":{"en":"Page 2: the least likely word is 'the' with chance 0.19. The page's perplexity is 2.9.","hi-Latn":"Page 2: sabse kam chance wala word 'the' hai, chance 0.19. Page ki perplexity 2.9 hai."},"panels":[{"type":"cells","rows":[["the","bus","was","late",null],["0.19","0.26","0.36","0.77",null]],"tones":[[null,null,null,null,null],[null,null,"good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 2","hi-Latn":"Page 2"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[3,4],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.9","tone":"main"}]},{"caption":{"en":"Page 3: the least likely word is 'xq' with chance 0.01. The page's perplexity is 40.0.","hi-Latn":"Page 3: sabse kam chance wala word 'xq' hai, chance 0.01. Page ki perplexity 40.0 hai."},"panels":[{"type":"cells","rows":[["xq","zz","road","xq",null],["0.02","0.02","0.09","0.01",null]],"tones":[[null,null,null,null,null],["bad","bad",null,"bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 3","hi-Latn":"Page 3"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[5,6],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"40.0","tone":"main"}]},{"caption":{"en":"Page 4: the least likely word is 'on' with chance 0.12. The page's perplexity is 2.9.","hi-Latn":"Page 4: sabse kam chance wala word 'on' hai, chance 0.12. Page ki perplexity 2.9 hai."},"panels":[{"type":"cells","rows":[["on","the","city","bus",null],["0.12","0.84","0.39","0.36",null]],"tones":[[null,null,null,null,null],[null,"good","good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 4","hi-Latn":"Page 4"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[7,8],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.9","tone":"main"}]},{"caption":{"en":"Page 5: the least likely word is 'was' with chance 0.02. The page's perplexity is 18.1.","hi-Latn":"Page 5: sabse kam chance wala word 'was' hai, chance 0.02. Page ki perplexity 18.1 hai."},"panels":[{"type":"cells","rows":[["late","rain","was","the",null],["0.09","0.09","0.02","0.05",null]],"tones":[[null,null,null,null,null],[null,null,"bad","bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 5","hi-Latn":"Page 5"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[9,10],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"18.1","tone":"main"}]},{"caption":{"en":"Page 6: the least likely word is 'was' with chance 0.03. The page's perplexity is 4.9.","hi-Latn":"Page 6: sabse kam chance wala word 'was' hai, chance 0.03. Page ki perplexity 4.9 hai."},"panels":[{"type":"cells","rows":[["the","city","was","late",null],["0.19","0.39","0.03","0.77",null]],"tones":[[null,null,null,null,null],[null,"good","bad","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 6","hi-Latn":"Page 6"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[11,12],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"4.9","tone":"main"}]},{"caption":{"en":"Page 7: the least likely word is 'xq' with chance 0.01. The page's perplexity is 28.4.","hi-Latn":"Page 7: sabse kam chance wala word 'xq' hai, chance 0.01. Page ki perplexity 28.4 hai."},"panels":[{"type":"cells","rows":[["zz","fell","xq","zz","the"],["0.02","0.09","0.01","0.02","0.19"]],"tones":[[null,null,null,null,null],["bad",null,"bad","bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 7","hi-Latn":"Page 7"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[13,14],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"28.4","tone":"main"}]},{"caption":{"en":"Lines at 2.9 and 28.4: 6 pages stay. Left of the band is too plain, right of it too strange.","hi-Latn":"Lines 2.9 aur 28.4 par: 6 pages rehte hain. Patti ke baayein bahut seedhe, daayein bahut ajeeb."},"panels":[{"type":"cells","rows":[["2.6","28.4","2.9","40.0","2.9","18.1","4.9","28.4"],["drop","keep","keep","drop","keep","keep","keep","keep"]],"tones":[[null,null,null,null,null,null,null,null],["bad","good","good","bad","good","good","good","good"]],"rowNames":["ppl","verdict"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[17,18,19],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Kept","value":"6","tone":"good"},{"label":"Dropped","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Page 0: the least likely word is 'rain' with chance 0.09. The page's perplexity is 2.6.","hi-Latn":"Page 0: sabse kam chance wala word 'rain' hai, chance 0.09. Page ki perplexity 2.6 hai."},"panels":[{"type":"cells","rows":[["rain","fell","on","the","road"],["0.09","0.52","0.78","0.84","0.26"]],"tones":[[null,null,null,null,null],[null,"good","good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 0","hi-Latn":"Page 0"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[0],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.6","tone":"main"}]},{"caption":{"en":"Page 1: the least likely word is 'the' with chance 0.02. The page's perplexity is 28.4.","hi-Latn":"Page 1: sabse kam chance wala word 'the' hai, chance 0.02. Page ki perplexity 28.4 hai."},"panels":[{"type":"cells","rows":[["the","the","the","the","the"],["0.19","0.02","0.02","0.02","0.02"]],"tones":[[null,null,null,null,null],[null,"bad","bad","bad","bad"]],"rowNames":["word","chance"],"title":{"en":"Page 1","hi-Latn":"Page 1"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[1,2],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"28.4","tone":"main"}]},{"caption":{"en":"Page 2: the least likely word is 'the' with chance 0.19. The page's perplexity is 2.9.","hi-Latn":"Page 2: sabse kam chance wala word 'the' hai, chance 0.19. Page ki perplexity 2.9 hai."},"panels":[{"type":"cells","rows":[["the","bus","was","late",null],["0.19","0.26","0.36","0.77",null]],"tones":[[null,null,null,null,null],[null,null,"good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 2","hi-Latn":"Page 2"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[3,4],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.9","tone":"main"}]},{"caption":{"en":"Page 3: the least likely word is 'xq' with chance 0.01. The page's perplexity is 40.0.","hi-Latn":"Page 3: sabse kam chance wala word 'xq' hai, chance 0.01. Page ki perplexity 40.0 hai."},"panels":[{"type":"cells","rows":[["xq","zz","road","xq",null],["0.02","0.02","0.09","0.01",null]],"tones":[[null,null,null,null,null],["bad","bad",null,"bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 3","hi-Latn":"Page 3"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[5,6],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"40.0","tone":"main"}]},{"caption":{"en":"Page 4: the least likely word is 'on' with chance 0.12. The page's perplexity is 2.9.","hi-Latn":"Page 4: sabse kam chance wala word 'on' hai, chance 0.12. Page ki perplexity 2.9 hai."},"panels":[{"type":"cells","rows":[["on","the","city","bus",null],["0.12","0.84","0.39","0.36",null]],"tones":[[null,null,null,null,null],[null,"good","good","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 4","hi-Latn":"Page 4"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[7,8],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"2.9","tone":"main"}]},{"caption":{"en":"Page 5: the least likely word is 'was' with chance 0.02. The page's perplexity is 18.1.","hi-Latn":"Page 5: sabse kam chance wala word 'was' hai, chance 0.02. Page ki perplexity 18.1 hai."},"panels":[{"type":"cells","rows":[["late","rain","was","the",null],["0.09","0.09","0.02","0.05",null]],"tones":[[null,null,null,null,null],[null,null,"bad","bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 5","hi-Latn":"Page 5"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[9,10],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"18.1","tone":"main"}]},{"caption":{"en":"Page 6: the least likely word is 'was' with chance 0.03. The page's perplexity is 4.9.","hi-Latn":"Page 6: sabse kam chance wala word 'was' hai, chance 0.03. Page ki perplexity 4.9 hai."},"panels":[{"type":"cells","rows":[["the","city","was","late",null],["0.19","0.39","0.03","0.77",null]],"tones":[[null,null,null,null,null],[null,"good","bad","good",null]],"rowNames":["word","chance"],"title":{"en":"Page 6","hi-Latn":"Page 6"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[11,12],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"4.9","tone":"main"}]},{"caption":{"en":"Page 7: the least likely word is 'xq' with chance 0.01. The page's perplexity is 28.4.","hi-Latn":"Page 7: sabse kam chance wala word 'xq' hai, chance 0.01. Page ki perplexity 28.4 hai."},"panels":[{"type":"cells","rows":[["zz","fell","xq","zz","the"],["0.02","0.09","0.01","0.02","0.19"]],"tones":[[null,null,null,null,null],["bad",null,"bad","bad",null]],"rowNames":["word","chance"],"title":{"en":"Page 7","hi-Latn":"Page 7"}},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[13,14],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Perplexity","value":"28.4","tone":"main"}]},{"caption":{"en":"Lines at 4.9 and 18.1: 2 pages stay. Left of the band is too plain, right of it too strange.","hi-Latn":"Lines 4.9 aur 18.1 par: 2 pages rehte hain. Patti ke baayein bahut seedhe, daayein bahut ajeeb."},"panels":[{"type":"cells","rows":[["2.6","28.4","2.9","40.0","2.9","18.1","4.9","28.4"],["drop","drop","drop","drop","drop","keep","keep","drop"]],"tones":[[null,null,null,null,null,null,null,null],["bad","bad","bad","bad","bad","good","good","bad"]],"rowNames":["ppl","verdict"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"plot","x":[0,44.02],"y":[-1,8],"marks":[20,21,22],"xLabel":"perplexity","yLabel":"page"}],"readouts":[{"label":"Kept","value":"2","tone":"good"},{"label":"Dropped","value":"6","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a perplexity filter cut both ends, and how is perplexity worked out?",
+    "back": "It is the exponential of the mean of minus log chance per word. Very high means noise, very low means repeated or empty text; useful pages lie between."
+  },
+  "related": [
+    "ml-archive-page-quality-gate",
+    "ml-tell-language-from-letters",
+    "ml-many-notes-in-one-row"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut ajeeb ya bahut seedhe pages",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ek line `V`, `alpha`, `low`, `high` aur ek line `K`, `M` se shuru hota hai. Phir `K` trusted pages aur `M` jaanchne wale pages, ek line mein ek: lambai `L`, phir uske `L` words.",
+      "output_format": "Har case ke liye do lines: `M` perplexities 9 decimals ke saath; phir kitne pages rakhe gaye aur unke numbers. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 2000`\n- `0.01 ≤ alpha ≤ 1000`\n- `0 ≤ low ≤ high ≤ 100, whole numbers`\n- `1 ≤ K, M ≤ 5000`\n- `1 ≤ L`\n- `the sum of all L over all cases ≤ 150000`",
+      "statement_rules": {
+        "output_when_empty": "Har page mein kam se kam ek word hota hai, aur kam se kam ek page hamesha rakha jaata hai.",
+        "ties": "Line par pada page rakha jaata hai, isliye barabar perplexity wale pages saath rehte ya saath hatte hain.",
+        "floating": "Perplexities 0.000001 ki relative ya absolute chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Pehle ginti ki dono tables banao. Pages ko ek ke baad ek jodne par kaunse padosi pairs nahi ginne chahiye?",
+        "V by V ki table mein pair ki ginti aati hai, aur uski rows ka sum hi `f` hai. Phir page ke saare chance pichhle word aur is word se ek saath dekhe ja sakte hain.",
+        "Logarithm jodo, isi page ke words ki ginti se bhaag do, aur tab exponential lo. Lines ke liye ek copy sort karo aur do poore number wali jagah padho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Words aur pairs ko dictionary mein ek ek karke gino, aur taiyaar perplexities ko sort karke dono lines nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padosi pairs ko V by V ki ek table mein gino, poore page ke chance ek saath dekho, aur sorted copy se dono lines padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "P1 3/7, 3/7 aur 1/7 hai. Page 0 ke chance 3/7 aur 17/21 hain, isliye perplexity 1.697749 hai. Lines sorted values ki jagah 1 aur 2 par hain, isliye page 0 aur 1 rehte hain."
+            },
+            {
+              "explanation": "0 ke baad kabhi koi word nahi aata, isliye 0 ke baad 1 ka chance bas P1(1) = 2/5 hai. Upar ki line sorted values ki jagah 1 par hai, 2.041241."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota word model aath pages ko ek ke baad ek padhta hai. Upar ki table har word ka chance dikhati hai, neeche ka plot page ko perplexity axis par rakhta hai, aur ant mein do lines dono kinaare kaat deti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Perplexity filter dono kinaare kyun kaatta hai, aur perplexity kaise nikalti hai?",
+        "back": "Ye har word ke minus log chance ke mean ka exponential hai. Bahut zyada matlab shor, bahut kam matlab dohraya ya khaali text; kaam ke pages beech mein hote hain."
+      }
+    }
+  }
+}
