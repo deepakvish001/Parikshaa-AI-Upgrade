@@ -18,7 +18,7 @@ let web: WebSite;
 
 test.beforeAll(async ({ request }) => {
   test.setTimeout(180_000);
-  web = await seedWebSite(request, "W2", [SLUG]);
+  web = await seedWebSite(request, ["W2"], [SLUG]);
 });
 
 const open = async (page: Page) => {

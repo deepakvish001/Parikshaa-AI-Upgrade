@@ -39,7 +39,7 @@ export interface WebSite {
   readonly turn: (request: APIRequestContext, on: boolean) => Promise<void>;
 }
 
-export async function seedWebSite(request: APIRequestContext, stage: string, only: readonly string[]): Promise<WebSite> {
+export async function seedWebSite(request: APIRequestContext, stages: readonly string[], only: readonly string[]): Promise<WebSite> {
   const owner = await seedPrepOrganisation(hashPassword);
   const ok = async (response: Awaited<ReturnType<APIRequestContext["get"]>>) => {
     expect(response.ok(), `${response.url()} ${response.status()} ${await response.text()}`).toBe(true);
@@ -51,19 +51,22 @@ export async function seedWebSite(request: APIRequestContext, stage: string, onl
   await ok(await request.put("/api/practice-admin/site", { headers, data: { slug: site, title: "Web College", welcome: "", open: true } }));
   await turnOnTwoStep(request, signed.token as string, owner.password);
 
-  const manifest = readItem(join(LAUNCH, stage, "manifest.json"));
-  const items = itemsOf(stage).filter((i) => only.includes(i["slug"] as string));
-  expect(items).toHaveLength(only.length);
-  const uploaded = await ok(
-    await request.post("/api/practice-admin/content/uploads", { headers, data: { name: "web.json", file: Buffer.from(JSON.stringify({ ...manifest, items })).toString("base64") } }),
-  );
-  const id = uploaded.id as string;
-  let upload: any;
-  await expect
-    .poll(async () => (upload = await ok(await request.get(`/api/practice-admin/content/uploads/${id}`, { headers }))).state, { timeout: 120_000, intervals: [1_000] })
-    .toBe("done");
-  expect(upload.items.map((i: any) => [i.slug, i.status, i.problems])).toEqual(items.map((i) => [i["slug"], "passed", []]));
-  await ok(await request.post("/api/practice-admin/content/publish", { headers, data: { upload: id } }));
+  let found = 0;
+  for (const stage of stages) {
+    const manifest = readItem(join(LAUNCH, stage, "manifest.json"));
+    const items = itemsOf(stage).filter((i) => only.includes(i["slug"] as string));
+    found += items.length;
+    const { id } = await ok(
+      await request.post("/api/practice-admin/content/uploads", { headers, data: { name: "web.json", file: Buffer.from(JSON.stringify({ ...manifest, items })).toString("base64") } }),
+    );
+    let upload: Record<string, any> = {};
+    await expect
+      .poll(async () => (upload = await ok(await request.get(`/api/practice-admin/content/uploads/${id}`, { headers })))["state"], { timeout: 120_000, intervals: [1_000] })
+      .toBe("done");
+    expect(upload["items"].map((i: any) => [i.slug, i.status, i.problems])).toEqual(items.map((i) => [i["slug"], "passed", []]));
+    await ok(await request.post("/api/practice-admin/content/publish", { headers, data: { upload: id } }));
+  }
+  expect(found).toBe(only.length);
 
   const turn = async (request: APIRequestContext, on: boolean) => {
     const { config, version } = await ok(await request.get("/api/practice-admin/learn-config", { headers }));
