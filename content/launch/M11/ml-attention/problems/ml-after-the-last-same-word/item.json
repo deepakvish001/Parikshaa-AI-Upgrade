@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-after-the-last-same-word",
+  "version": 1,
+  "title": "What came after it last time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "induction-head",
+      "weight-design"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the idea is the induction head described in \"In-context Learning and Induction Heads\" (2022).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `words longest s`. Then come `s` texts, one a line: the length `n` and then its `n` words. Your function is called once for each case.",
+  "output_format": "For every text one line with its `n` guesses, one for each place.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ words ≤ 60`\n- `1 ≤ longest ≤ 300`\n- `1 ≤ s ≤ 20`\n- `1 ≤ n ≤ longest`\n- `the sum of n over all texts ≤ 6000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "longest",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "the sum over all texts is at most 6000"
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 59
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every text has at least one word, and the guess at place 0 is always the word itself.",
+    "ties": "The latest earlier place counts. If two numbers in a row of R are equal, the smaller column is taken."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-listens-to-the-same-word.py"
+      },
+      "expect": "WA",
+      "why": "Matches a place's own word and not its previous word, so every place finds itself and copies the word it already has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-old-places-together.py"
+      },
+      "expect": "WA",
+      "why": "Gives no bonus to later places, so all earlier places with the word vote together and the most common follower wins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bonus-beats-the-match.py"
+      },
+      "expect": "WA",
+      "why": "Gives the match a fixed worth of 20 steps, so in a long text a late place without a match has the higher score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bonus-too-weak.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the scores are divided by the root of d, so with many words the latest place is only a little heavier than the older ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 6 1\n6 1 2 3 1 0 1\n",
+          "expected": "1 2 3 2 0 0\n",
+          "explanation": "The words 1, 2, 3 and 0 are new when they first come, so they are guessed again. At place 3 the word 1 was last at place 0, and 2 came after it. At place 5 it was last at place 3, and 0 came after it."
+        },
+        {
+          "input": "1\n3 7 2\n4 2 2 1 2\n3 0 1 0\n",
+          "expected": "2 2 1 1\n0 1 1\n",
+          "explanation": "In the first text place 1 finds the word 2 at place 0, and the word after that is place 1 itself: 2. At place 3 the latest earlier 2 is at place 1, followed by 1. The same matrices serve the second text."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 0\n",
+          "note": "one word, one place"
+        },
+        {
+          "input": "1\n3 5 1\n1 2\n",
+          "note": "one text of one word, room for more"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 8 2\n8 0 0 0 0 0 0 0 0\n3 0 0 0\n",
+          "note": "only one word in the language"
+        },
+        {
+          "input": "1\n60 2 3\n2 59 59\n2 0 59\n1 30\n",
+          "note": "the largest language with a very short text"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 12 1\n12 0 1 0 1 0 1 0 1 0 2 0 2\n",
+          "note": "the old follower is more common than the latest one"
+        },
+        {
+          "input": "1\n8 8 1\n8 7 3 0 5 1 6 2 4\n",
+          "note": "every word is new"
+        },
+        {
+          "input": "1\n5 30 1\n30 4 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 4\n",
+          "note": "the match is at the very first place and far away"
+        },
+        {
+          "input": "1\n3 10 1\n10 1 1 1 1 0 1 1 2 1 1\n",
+          "note": "the same word many times in a row, then a change"
+        },
+        {
+          "input": "1\n2 300 2\n5 0 1 1 0 0\n4 1 0 1 1\n",
+          "note": "a short text when longer ones are possible"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          12,
+          4,
+          "runs"
+        ],
+        [
+          13,
+          20,
+          8,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          2,
+          10,
+          5,
+          "runs"
+        ],
+        [
+          15,
+          10,
+          12,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          60,
+          30,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60,
+          300,
+          20,
+          "zipf"
+        ],
+        [
+          22,
+          1,
+          40,
+          300,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60,
+          300,
+          20,
+          "far"
+        ],
+        [
+          32,
+          1,
+          60,
+          200,
+          20,
+          "vote"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The layer copies a word from the place it listens to. Which place holds the word you want to copy, and what does that place know about the word before it?",
+    "Listen to the places whose **previous** word equals your own word. The latest of them is the one you want, so later places need a small bonus in their score.",
+    "The match must be worth more than every possible bonus together, or an unrelated later place wins. One step of the bonus must still be clear after the division by $\\sqrt{d}$. With no match the bonus alone picks your own place, and that is the rule for a new word."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) for a text",
+      "space": "O(n)",
+      "summary": "Play the game itself: walk back from each place to the same word and read the word after it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(D · words) to fill the matrices",
+      "space": "O(D · words)",
+      "summary": "The query asks for places whose previous word is mine, the key adds a bonus that grows with the place, and the value carries the place's own word."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The words of a text stand in a row. At each step one word is said, and an arc runs back from it to the latest earlier place with the same word; dashed arcs go to older places. A table below fills with the guesses. A switch changes the text.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"Text","hi-Latn":"Text"},"values":["bat ball","rain rain","all new"],"start":0}],"marks":[{"type":"words","at":[0,-0.15],"text":{"en":"bat"},"tone":"main"},{"type":"words","at":[1,-0.15],"text":{"en":"?"},"tone":"mute"},{"type":"words","at":[2,-0.15],"text":{"en":"?"},"tone":"mute"},{"type":"words","at":[3,-0.15],"text":{"en":"?"},"tone":"mute"},{"type":"words","at":[4,-0.15],"text":{"en":"?"},"tone":"mute"},{"type":"words","at":[5,-0.15],"text":{"en":"?"},"tone":"mute"},{"type":"words","at":[6,-0.15],"text":{"en":"?"},"tone":"mute"},{"type":"words","at":[7,-0.15],"text":{"en":"?"},"tone":"mute"},{"type":"words","at":[8,-0.15],"text":{"en":"?"},"tone":"mute"},{"type":"words","at":[0,-0.15],"text":{"en":"bat"},"tone":"mute"},{"type":"words","at":[1,-0.15],"text":{"en":"ball"},"tone":"main"},{"type":"line","points":[[0,0.25],[0.01921,0.4256],[0.07612,0.5944],[0.1685,0.75],[0.2929,0.8864],[0.4444,0.9983],[0.6173,1.081],[0.8049,1.133],[1,1.15],[1.195,1.133],[1.383,1.081],[1.556,0.9983],[1.707,0.8864],[1.831,0.75],[1.924,0.5944],[1.981,0.4256],[2,0.25]],"tone":"main"},{"type":"rects","boxes":[[0.55,-0.45,1.45,0.2]],"tone":"good"},{"type":"words","at":[0,-0.15],"text":{"en":"bat"},"tone":"second"},{"type":"words","at":[1,-0.15],"text":{"en":"ball"},"tone":"mute"},{"type":"words","at":[2,-0.15],"text":{"en":"bat"},"tone":"main"},{"type":"words","at":[2,-0.15],"text":{"en":"bat"},"tone":"mute"},{"type":"words","at":[3,-0.15],"text":{"en":"run"},"tone":"main"},{"type":"line","points":[[0,0.25],[0.03843,0.5161],[0.1522,0.772],[0.3371,1.008],[0.5858,1.215],[0.8889,1.384],[1.235,1.51],[1.61,1.588],[2,1.614],[2.39,1.588],[2.765,1.51],[3.111,1.384],[3.414,1.215],[3.663,1.008],[3.848,0.772],[3.962,0.5161],[4,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[2,0.25],[2.019,0.4256],[2.076,0.5944],[2.169,0.75],[2.293,0.8864],[2.444,0.9983],[2.617,1.081],[2.805,1.133],[3,1.15],[3.195,1.133],[3.383,1.081],[3.556,0.9983],[3.707,0.8864],[3.831,0.75],[3.924,0.5944],[3.981,0.4256],[4,0.25]],"tone":"main"},{"type":"rects","boxes":[[2.55,-0.45,3.45,0.2]],"tone":"good"},{"type":"words","at":[2,-0.15],"text":{"en":"bat"},"tone":"second"},{"type":"words","at":[3,-0.15],"text":{"en":"run"},"tone":"mute"},{"type":"words","at":[4,-0.15],"text":{"en":"bat"},"tone":"main"},{"type":"line","points":[[1,0.25],[1.038,0.5161],[1.152,0.772],[1.337,1.008],[1.586,1.215],[1.889,1.384],[2.235,1.51],[2.61,1.588],[3,1.614],[3.39,1.588],[3.765,1.51],[4.111,1.384],[4.414,1.215],[4.663,1.008],[4.848,0.772],[4.962,0.5161],[5,0.25]],"tone":"main"},{"type":"rects","boxes":[[1.55,-0.45,2.45,0.2]],"tone":"good"},{"type":"words","at":[1,-0.15],"text":{"en":"ball"},"tone":"second"},{"type":"words","at":[4,-0.15],"text":{"en":"bat"},"tone":"mute"},{"type":"words","at":[5,-0.15],"text":{"en":"ball"},"tone":"main"},{"type":"line","points":[[3,0.25],[3.029,0.4739],[3.114,0.6893],[3.253,0.8877],[3.439,1.062],[3.667,1.204],[3.926,1.311],[4.207,1.376],[4.5,1.398],[4.793,1.376],[5.074,1.311],[5.333,1.204],[5.561,1.062],[5.747,0.8877],[5.886,0.6893],[5.971,0.4739],[6,0.25]],"tone":"main"},{"type":"rects","boxes":[[3.55,-0.45,4.45,0.2]],"tone":"good"},{"type":"words","at":[3,-0.15],"text":{"en":"run"},"tone":"second"},{"type":"words","at":[5,-0.15],"text":{"en":"ball"},"tone":"mute"},{"type":"words","at":[6,-0.15],"text":{"en":"run"},"tone":"main"},{"type":"line","points":[[0,0.25],[0.06725,0.6223],[0.2664,0.9803],[0.5899,1.31],[1.025,1.599],[1.556,1.837],[2.161,2.013],[2.817,2.122],[3.5,2.158],[4.183,2.122],[4.839,2.013],[5.444,1.837],[5.975,1.599],[6.41,1.31],[6.734,0.9803],[6.933,0.6223],[7,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[2,0.25],[2.048,0.5543],[2.19,0.8468],[2.421,1.116],[2.732,1.353],[3.111,1.547],[3.543,1.691],[4.012,1.78],[4.5,1.81],[4.988,1.78],[5.457,1.691],[5.889,1.547],[6.268,1.353],[6.579,1.116],[6.81,0.8468],[6.952,0.5543],[7,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[4,0.25],[4.029,0.4739],[4.114,0.6893],[4.253,0.8877],[4.439,1.062],[4.667,1.204],[4.926,1.311],[5.207,1.376],[5.5,1.398],[5.793,1.376],[6.074,1.311],[6.333,1.204],[6.561,1.062],[6.747,0.8877],[6.886,0.6893],[6.971,0.4739],[7,0.25]],"tone":"main"},{"type":"rects","boxes":[[4.55,-0.45,5.45,0.2]],"tone":"good"},{"type":"words","at":[4,-0.15],"text":{"en":"bat"},"tone":"second"},{"type":"words","at":[6,-0.15],"text":{"en":"run"},"tone":"mute"},{"type":"words","at":[7,-0.15],"text":{"en":"bat"},"tone":"main"},{"type":"words","at":[7,-0.15],"text":{"en":"bat"},"tone":"mute"},{"type":"words","at":[8,-0.15],"text":{"en":"out"},"tone":"main"},{"type":"words","at":[0,-0.15],"text":{"en":"rain"},"tone":"main"},{"type":"line","points":[[0,0.25],[0.009607,0.3658],[0.03806,0.4772],[0.08427,0.5799],[0.1464,0.6699],[0.2222,0.7437],[0.3087,0.7986],[0.4025,0.8324],[0.5,0.8438],[0.5975,0.8324],[0.6913,0.7986],[0.7778,0.7437],[0.8536,0.6699],[0.9157,0.5799],[0.9619,0.4772],[0.9904,0.3658],[1,0.25]],"tone":"main"},{"type":"words","at":[0,-0.15],"text":{"en":"rain"},"tone":"second"},{"type":"words","at":[1,-0.15],"text":{"en":"rain"},"tone":"main"},{"type":"words","at":[0,-0.15],"text":{"en":"rain"},"tone":"mute"},{"type":"words","at":[1,-0.15],"text":{"en":"rain"},"tone":"mute"},{"type":"words","at":[2,-0.15],"text":{"en":"go"},"tone":"main"},{"type":"line","points":[[0,0.25],[0.02882,0.4739],[0.1142,0.6893],[0.2528,0.8877],[0.4393,1.062],[0.6666,1.204],[0.926,1.311],[1.207,1.376],[1.5,1.398],[1.793,1.376],[2.074,1.311],[2.333,1.204],[2.561,1.062],[2.747,0.8877],[2.886,0.6893],[2.971,0.4739],[3,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[1,0.25],[1.019,0.4256],[1.076,0.5944],[1.169,0.75],[1.293,0.8864],[1.444,0.9983],[1.617,1.081],[1.805,1.133],[2,1.15],[2.195,1.133],[2.383,1.081],[2.556,0.9983],[2.707,0.8864],[2.831,0.75],[2.924,0.5944],[2.981,0.4256],[3,0.25]],"tone":"main"},{"type":"words","at":[1,-0.15],"text":{"en":"rain"},"tone":"second"},{"type":"words","at":[2,-0.15],"text":{"en":"go"},"tone":"mute"},{"type":"words","at":[3,-0.15],"text":{"en":"rain"},"tone":"main"},{"type":"line","points":[[1,0.25],[1.029,0.4739],[1.114,0.6893],[1.253,0.8877],[1.439,1.062],[1.667,1.204],[1.926,1.311],[2.207,1.376],[2.5,1.398],[2.793,1.376],[3.074,1.311],[3.333,1.204],[3.561,1.062],[3.747,0.8877],[3.886,0.6893],[3.971,0.4739],[4,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[3,0.25],[3.01,0.3658],[3.038,0.4772],[3.084,0.5799],[3.146,0.6699],[3.222,0.7437],[3.309,0.7986],[3.402,0.8324],[3.5,0.8438],[3.598,0.8324],[3.691,0.7986],[3.778,0.7437],[3.854,0.6699],[3.916,0.5799],[3.962,0.4772],[3.99,0.3658],[4,0.25]],"tone":"main"},{"type":"words","at":[3,-0.15],"text":{"en":"rain"},"tone":"second"},{"type":"words","at":[4,-0.15],"text":{"en":"rain"},"tone":"main"},{"type":"line","points":[[0,0.25],[0.04804,0.5543],[0.1903,0.8468],[0.4213,1.116],[0.7322,1.353],[1.111,1.547],[1.543,1.691],[2.012,1.78],[2.5,1.81],[2.988,1.78],[3.457,1.691],[3.889,1.547],[4.268,1.353],[4.579,1.116],[4.81,0.8468],[4.952,0.5543],[5,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[1,0.25],[1.038,0.5161],[1.152,0.772],[1.337,1.008],[1.586,1.215],[1.889,1.384],[2.235,1.51],[2.61,1.588],[3,1.614],[3.39,1.588],[3.765,1.51],[4.111,1.384],[4.414,1.215],[4.663,1.008],[4.848,0.772],[4.962,0.5161],[5,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[3,0.25],[3.019,0.4256],[3.076,0.5944],[3.169,0.75],[3.293,0.8864],[3.444,0.9983],[3.617,1.081],[3.805,1.133],[4,1.15],[4.195,1.133],[4.383,1.081],[4.556,0.9983],[4.707,0.8864],[4.831,0.75],[4.924,0.5944],[4.981,0.4256],[5,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[4,0.25],[4.01,0.3658],[4.038,0.4772],[4.084,0.5799],[4.146,0.6699],[4.222,0.7437],[4.309,0.7986],[4.402,0.8324],[4.5,0.8438],[4.598,0.8324],[4.691,0.7986],[4.778,0.7437],[4.854,0.6699],[4.916,0.5799],[4.962,0.4772],[4.99,0.3658],[5,0.25]],"tone":"main"},{"type":"words","at":[4,-0.15],"text":{"en":"rain"},"tone":"second"},{"type":"words","at":[5,-0.15],"text":{"en":"rain"},"tone":"main"},{"type":"words","at":[3,-0.15],"text":{"en":"rain"},"tone":"mute"},{"type":"words","at":[4,-0.15],"text":{"en":"rain"},"tone":"mute"},{"type":"words","at":[5,-0.15],"text":{"en":"rain"},"tone":"mute"},{"type":"words","at":[6,-0.15],"text":{"en":"stop"},"tone":"main"},{"type":"line","points":[[2,0.25],[2.048,0.5543],[2.19,0.8468],[2.421,1.116],[2.732,1.353],[3.111,1.547],[3.543,1.691],[4.012,1.78],[4.5,1.81],[4.988,1.78],[5.457,1.691],[5.889,1.547],[6.268,1.353],[6.579,1.116],[6.81,0.8468],[6.952,0.5543],[7,0.25]],"tone":"main"},{"type":"words","at":[2,-0.15],"text":{"en":"go"},"tone":"second"},{"type":"words","at":[6,-0.15],"text":{"en":"stop"},"tone":"mute"},{"type":"words","at":[7,-0.15],"text":{"en":"go"},"tone":"main"},{"type":"line","points":[[0,0.25],[0.07686,0.6534],[0.3045,1.041],[0.6741,1.399],[1.172,1.712],[1.778,1.969],[2.469,2.16],[3.22,2.278],[4,2.318],[4.78,2.278],[5.531,2.16],[6.222,1.969],[6.828,1.712],[7.326,1.399],[7.696,1.041],[7.923,0.6534],[8,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[1,0.25],[1.067,0.6223],[1.266,0.9803],[1.59,1.31],[2.025,1.599],[2.556,1.837],[3.161,2.013],[3.817,2.122],[4.5,2.158],[5.183,2.122],[5.839,2.013],[6.444,1.837],[6.975,1.599],[7.41,1.31],[7.734,0.9803],[7.933,0.6223],[8,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[3,0.25],[3.048,0.5543],[3.19,0.8468],[3.421,1.116],[3.732,1.353],[4.111,1.547],[4.543,1.691],[5.012,1.78],[5.5,1.81],[5.988,1.78],[6.457,1.691],[6.889,1.547],[7.268,1.353],[7.579,1.116],[7.81,0.8468],[7.952,0.5543],[8,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[4,0.25],[4.038,0.5161],[4.152,0.772],[4.337,1.008],[4.586,1.215],[4.889,1.384],[5.235,1.51],[5.61,1.588],[6,1.614],[6.39,1.588],[6.765,1.51],[7.111,1.384],[7.414,1.215],[7.663,1.008],[7.848,0.772],[7.962,0.5161],[8,0.25]],"tone":"mute","dashed":true},{"type":"line","points":[[5,0.25],[5.029,0.4739],[5.114,0.6893],[5.253,0.8877],[5.439,1.062],[5.667,1.204],[5.926,1.311],[6.207,1.376],[6.5,1.398],[6.793,1.376],[7.074,1.311],[7.333,1.204],[7.561,1.062],[7.747,0.8877],[7.886,0.6893],[7.971,0.4739],[8,0.25]],"tone":"main"},{"type":"rects","boxes":[[5.55,-0.45,6.45,0.2]],"tone":"good"},{"type":"words","at":[5,-0.15],"text":{"en":"rain"},"tone":"second"},{"type":"words","at":[7,-0.15],"text":{"en":"go"},"tone":"mute"},{"type":"words","at":[8,-0.15],"text":{"en":"rain"},"tone":"main"},{"type":"words","at":[0,-0.15],"text":{"en":"one"},"tone":"main"},{"type":"words","at":[0,-0.15],"text":{"en":"one"},"tone":"mute"},{"type":"words","at":[1,-0.15],"text":{"en":"two"},"tone":"main"},{"type":"words","at":[1,-0.15],"text":{"en":"two"},"tone":"mute"},{"type":"words","at":[2,-0.15],"text":{"en":"three"},"tone":"main"},{"type":"words","at":[2,-0.15],"text":{"en":"three"},"tone":"mute"},{"type":"words","at":[3,-0.15],"text":{"en":"four"},"tone":"main"},{"type":"words","at":[3,-0.15],"text":{"en":"four"},"tone":"mute"},{"type":"words","at":[4,-0.15],"text":{"en":"five"},"tone":"main"},{"type":"line","points":[[0,0.25],[0.04804,0.5543],[0.1903,0.8468],[0.4213,1.116],[0.7322,1.353],[1.111,1.547],[1.543,1.691],[2.012,1.78],[2.5,1.81],[2.988,1.78],[3.457,1.691],[3.889,1.547],[4.268,1.353],[4.579,1.116],[4.81,0.8468],[4.952,0.5543],[5,0.25]],"tone":"main"},{"type":"words","at":[0,-0.15],"text":{"en":"one"},"tone":"second"},{"type":"words","at":[4,-0.15],"text":{"en":"five"},"tone":"mute"},{"type":"words","at":[5,-0.15],"text":{"en":"one"},"tone":"main"},{"type":"words","at":[5,-0.15],"text":{"en":"one"},"tone":"mute"},{"type":"words","at":[6,-0.15],"text":{"en":"six"},"tone":"main"},{"type":"line","points":[[1,0.25],[1.058,0.5894],[1.228,0.9158],[1.506,1.217],[1.879,1.48],[2.333,1.697],[2.852,1.857],[3.415,1.956],[4,1.99],[4.585,1.956],[5.148,1.857],[5.667,1.697],[6.121,1.48],[6.494,1.217],[6.772,0.9158],[6.942,0.5894],[7,0.25]],"tone":"main"},{"type":"words","at":[1,-0.15],"text":{"en":"two"},"tone":"second"},{"type":"words","at":[6,-0.15],"text":{"en":"six"},"tone":"mute"},{"type":"words","at":[7,-0.15],"text":{"en":"two"},"tone":"main"},{"type":"line","points":[[4,0.25],[4.038,0.5161],[4.152,0.772],[4.337,1.008],[4.586,1.215],[4.889,1.384],[5.235,1.51],[5.61,1.588],[6,1.614],[6.39,1.588],[6.765,1.51],[7.111,1.384],[7.414,1.215],[7.663,1.008],[7.848,0.772],[7.962,0.5161],[8,0.25]],"tone":"main"},{"type":"words","at":[4,-0.15],"text":{"en":"five"},"tone":"second"},{"type":"words","at":[7,-0.15],"text":{"en":"two"},"tone":"mute"},{"type":"words","at":[8,-0.15],"text":{"en":"five"},"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Place 0: \"bat\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 0: \"bat\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat",null,null,null,null,null,null,null,null],["bat",null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"bat","tone":"good"},{"label":"Right so far","value":"0 of 0"}]},{"caption":{"en":"Place 1: \"ball\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 1: \"ball\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[9,10,2,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat","ball",null,null,null,null,null,null,null],["bat","ball",null,null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null,null],[null,"good",null,null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"ball","tone":"good"},{"label":"Right so far","value":"0 of 1"}]},{"caption":{"en":"Place 2: \"bat\" was last said at place 0. After it came \"ball\", so that is the guess.","hi-Latn":"Jagah 2: \"bat\" pichhli baar jagah 0 par tha. Uske baad \"ball\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[11,12,13,14,15,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat","ball","bat",null,null,null,null,null,null],["bat","ball","ball",null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"1","tone":"second"},{"label":"Guess","value":"ball","tone":"good"},{"label":"Right so far","value":"0 of 2"}]},{"caption":{"en":"Place 3: \"run\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 3: \"run\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[9,14,16,17,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat","ball","bat","run",null,null,null,null,null],["bat","ball","ball","run",null,null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null,null],[null,null,null,"good",null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"run","tone":"good"},{"label":"Right so far","value":"0 of 3"}]},{"caption":{"en":"Place 4: \"bat\" was last said at place 2. After it came \"run\", so that is the guess.","hi-Latn":"Jagah 4: \"bat\" pichhli baar jagah 2 par tha. Uske baad \"run\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[18,19,20,13,14,21,22,23,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat","ball","bat","run","bat",null,null,null,null],["bat","ball","ball","run","run",null,null,null,null]],"tones":[[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"good",null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"2","tone":"second"},{"label":"Guess","value":"run","tone":"good"},{"label":"Right so far","value":"0 of 4"}]},{"caption":{"en":"Place 5: \"ball\" was last said at place 1. After it came \"bat\", so that is the guess.","hi-Latn":"Jagah 5: \"ball\" pichhli baar jagah 1 par tha. Uske baad \"bat\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[24,25,9,26,16,22,27,28,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat","ball","bat","run","bat","ball",null,null,null],["bat","ball","ball","run","run","bat",null,null,null]],"tones":[[null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,"good",null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"1","tone":"second"},{"label":"Guess","value":"bat","tone":"good"},{"label":"Right so far","value":"0 of 5"}]},{"caption":{"en":"Place 6: \"run\" was last said at place 3. After it came \"bat\", so that is the guess.","hi-Latn":"Jagah 6: \"run\" pichhli baar jagah 3 par tha. Uske baad \"bat\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[29,30,9,14,16,31,27,32,33,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat","ball","bat","run","bat","ball","run",null,null],["bat","ball","ball","run","run","bat","bat",null,null]],"tones":[[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"good",null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"1","tone":"second"},{"label":"Guess","value":"bat","tone":"good"},{"label":"Right so far","value":"0 of 6"}]},{"caption":{"en":"Place 7: \"bat\" was last said at place 4. After it came \"ball\", so that is the guess.","hi-Latn":"Jagah 7: \"bat\" pichhli baar jagah 4 par tha. Uske baad \"ball\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[34,35,36,37,13,14,21,22,38,32,39,40,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat","ball","bat","run","bat","ball","run","bat",null],["bat","ball","ball","run","run","bat","bat","ball",null]],"tones":[[null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,"good",null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"3","tone":"second"},{"label":"Guess","value":"ball","tone":"good"},{"label":"Right so far","value":"1 of 7"}]},{"caption":{"en":"Place 8: \"out\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 8: \"out\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[9,14,16,22,27,32,39,41,42],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["bat","ball","bat","run","bat","ball","run","bat","out"],["bat","ball","ball","run","run","bat","bat","ball","out"]],"tones":[[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"good"]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"out","tone":"good"},{"label":"Right so far","value":"1 of 8"}]}]},{"frames":[{"caption":{"en":"Place 0: \"rain\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 0: \"rain\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[43,1,2,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain",null,null,null,null,null,null,null,null],["rain",null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"rain","tone":"good"},{"label":"Right so far","value":"0 of 0"}]},{"caption":{"en":"Place 1: \"rain\" was last said at place 0. After it came \"rain\", so that is the guess.","hi-Latn":"Jagah 1: \"rain\" pichhli baar jagah 0 par tha. Uske baad \"rain\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[44,12,45,46,2,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain","rain",null,null,null,null,null,null,null],["rain","rain",null,null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null,null],[null,"good",null,null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"1","tone":"second"},{"label":"Guess","value":"rain","tone":"good"},{"label":"Right so far","value":"1 of 1"}]},{"caption":{"en":"Place 2: \"go\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 2: \"go\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[47,48,49,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain","rain","go",null,null,null,null,null,null],["rain","rain","go",null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"go","tone":"good"},{"label":"Right so far","value":"1 of 2"}]},{"caption":{"en":"Place 3: \"rain\" was last said at place 1. After it came \"go\", so that is the guess.","hi-Latn":"Jagah 3: \"rain\" pichhli baar jagah 1 par tha. Uske baad \"go\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[50,51,25,45,52,53,54,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain","rain","go","rain",null,null,null,null,null],["rain","rain","go","go",null,null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null,null],[null,null,null,"good",null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"2","tone":"second"},{"label":"Guess","value":"go","tone":"good"},{"label":"Right so far","value":"1 of 3"}]},{"caption":{"en":"Place 4: \"rain\" was last said at place 3. After it came \"rain\", so that is the guess.","hi-Latn":"Jagah 4: \"rain\" pichhli baar jagah 3 par tha. Uske baad \"rain\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[18,55,56,30,45,52,53,57,58,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain","rain","go","rain","rain",null,null,null,null],["rain","rain","go","go","rain",null,null,null,null]],"tones":[[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"good",null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"3","tone":"second"},{"label":"Guess","value":"rain","tone":"good"},{"label":"Right so far","value":"1 of 4"}]},{"caption":{"en":"Place 5: \"rain\" was last said at place 4. After it came \"rain\", so that is the guess.","hi-Latn":"Jagah 5: \"rain\" pichhli baar jagah 4 par tha. Uske baad \"rain\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[59,60,61,62,37,45,52,53,57,63,64,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain","rain","go","rain","rain","rain",null,null,null],["rain","rain","go","go","rain","rain",null,null,null]],"tones":[[null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,"good",null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"4","tone":"second"},{"label":"Guess","value":"rain","tone":"good"},{"label":"Right so far","value":"2 of 5"}]},{"caption":{"en":"Place 6: \"stop\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 6: \"stop\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[47,48,53,65,66,67,68,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain","rain","go","rain","rain","rain","stop",null,null],["rain","rain","go","go","rain","rain","stop",null,null]],"tones":[[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"good",null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"stop","tone":"good"},{"label":"Right so far","value":"2 of 6"}]},{"caption":{"en":"Place 7: \"go\" was last said at place 2. After it came \"rain\", so that is the guess.","hi-Latn":"Jagah 7: \"go\" pichhli baar jagah 2 par tha. Uske baad \"rain\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[69,20,47,48,70,65,66,67,71,72,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain","rain","go","rain","rain","rain","stop","go",null],["rain","rain","go","go","rain","rain","stop","rain",null]],"tones":[[null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,"good",null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"1","tone":"second"},{"label":"Guess","value":"rain","tone":"good"},{"label":"Right so far","value":"2 of 7"}]},{"caption":{"en":"Place 8: \"rain\" was last said at place 5. After it came \"stop\", so that is the guess.","hi-Latn":"Jagah 8: \"rain\" pichhli baar jagah 5 par tha. Uske baad \"stop\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[73,74,75,76,77,78,45,52,53,57,63,79,71,80,81],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["rain","rain","go","rain","rain","rain","stop","go","rain"],["rain","rain","go","go","rain","rain","stop","rain","stop"]],"tones":[[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"good"]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"5","tone":"second"},{"label":"Guess","value":"stop","tone":"good"},{"label":"Right so far","value":"3 of 8"}]}]},{"frames":[{"caption":{"en":"Place 0: \"one\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 0: \"one\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[82,1,2,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one",null,null,null,null,null,null,null,null],["one",null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"one","tone":"good"},{"label":"Right so far","value":"0 of 0"}]},{"caption":{"en":"Place 1: \"two\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 1: \"two\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[83,84,2,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one","two",null,null,null,null,null,null,null],["one","two",null,null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null,null],[null,"good",null,null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"two","tone":"good"},{"label":"Right so far","value":"0 of 1"}]},{"caption":{"en":"Place 2: \"three\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 2: \"three\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[83,85,86,3,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one","two","three",null,null,null,null,null,null],["one","two","three",null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"three","tone":"good"},{"label":"Right so far","value":"0 of 2"}]},{"caption":{"en":"Place 3: \"four\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 3: \"four\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[83,85,87,88,4,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one","two","three","four",null,null,null,null,null],["one","two","three","four",null,null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null,null],[null,null,null,"good",null,null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"four","tone":"good"},{"label":"Right so far","value":"0 of 3"}]},{"caption":{"en":"Place 4: \"five\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 4: \"five\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[83,85,87,89,90,5,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one","two","three","four","five",null,null,null,null],["one","two","three","four","five",null,null,null,null]],"tones":[[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"good",null,null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"five","tone":"good"},{"label":"Right so far","value":"0 of 4"}]},{"caption":{"en":"Place 5: \"one\" was last said at place 0. After it came \"two\", so that is the guess.","hi-Latn":"Jagah 5: \"one\" pichhli baar jagah 0 par tha. Uske baad \"two\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[91,12,92,85,87,89,93,94,6,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one","two","three","four","five","one",null,null,null],["one","two","three","four","five","two",null,null,null]],"tones":[[null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,"good",null,null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"1","tone":"second"},{"label":"Guess","value":"two","tone":"good"},{"label":"Right so far","value":"0 of 5"}]},{"caption":{"en":"Place 6: \"six\" is new here, so the guess is the same word again.","hi-Latn":"Jagah 6: \"six\" yahan naya hai, isliye guess wahi word dobara hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[83,85,87,89,93,95,96,7,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one","two","three","four","five","one","six",null,null],["one","two","three","four","five","two","six",null,null]],"tones":[[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"good",null,null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"0","tone":"second"},{"label":"Guess","value":"six","tone":"good"},{"label":"Right so far","value":"0 of 6"}]},{"caption":{"en":"Place 7: \"two\" was last said at place 1. After it came \"three\", so that is the guess.","hi-Latn":"Jagah 7: \"two\" pichhli baar jagah 1 par tha. Uske baad \"three\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[97,25,83,98,87,89,93,95,99,100,8],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one","two","three","four","five","one","six","two",null],["one","two","three","four","five","two","six","three",null]],"tones":[[null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,"good",null]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"1","tone":"second"},{"label":"Guess","value":"three","tone":"good"},{"label":"Right so far","value":"0 of 7"}]},{"caption":{"en":"Place 8: \"five\" was last said at place 4. After it came \"one\", so that is the guess.","hi-Latn":"Jagah 8: \"five\" pichhli baar jagah 4 par tha. Uske baad \"one\" aaya tha, wahi guess hai."},"panels":[{"type":"plot","x":[-0.6,8.6],"y":[-0.6,2.6],"marks":[101,37,83,85,87,89,102,95,99,103,104],"xLabel":"place","title":{"en":"Back to the same word","hi-Latn":"Usi word tak peeche"}},{"type":"cells","rows":[["one","two","three","four","five","one","six","two","five"],["one","two","three","four","five","two","six","three","one"]],"tones":[[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"good"]],"rowNames":["word","guess"],"colNames":["0","1","2","3","4","5","6","7","8"]}],"readouts":[{"label":"Earlier places","value":"1","tone":"second"},{"label":"Guess","value":"one","tone":"good"},{"label":"Right so far","value":"0 of 8"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can one attention head guess the word that followed the same word last time?",
+    "back": "Each key carries the word before its place, the query asks for its own word, and the value carries the place's own word. A bonus that grows with the place picks the latest match."
+  },
+  "related": [
+    "ml-name-the-listening-head",
+    "ml-no-peeking-no-blanks",
+    "ml-loud-scores-calm-down"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhli baar iske baad kya aaya tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `words longest s` wali line se shuru hota hai. Phir `s` texts aate hain, har line mein ek: length `n` aur phir uske `n` words. Tumhara function har case ke liye ek baar chalta hai.",
+      "output_format": "Har text ke liye ek line, jisme uske `n` guesses hain, har jagah ke liye ek.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ words ≤ 60`\n- `1 ≤ longest ≤ 300`\n- `1 ≤ s ≤ 20`\n- `1 ≤ n ≤ longest`\n- `the sum of n over all texts ≤ 6000`",
+      "statement_rules": {
+        "output_when_empty": "Har text mein kam se kam ek word hai, aur jagah 0 par guess hamesha wahi word hai.",
+        "ties": "Sabse nazdeek ki pichhli jagah gini jaati hai. R ki row mein do numbers barabar hon to chhota column liya jaata hai."
+      },
+      "hints": [
+        "Layer jis jagah ko sunti hai wahan se word copy karti hai. Jo word tumhe copy karna hai wo kis jagah par hai, aur us jagah ko apne se pehle wale word ke baare mein kya pata hai?",
+        "Un jagahon ko suno jinka **pichhla** word tumhare apne word ke barabar hai. Unmein sabse baad wali chahiye, isliye baad wali jagahon ke score mein chhota bonus do.",
+        "Match ki keemat har mumkin bonus se zyada honi chahiye, warna koi baad wali bekaar jagah jeet jaayegi. Bonus ka ek kadam $\\sqrt{d}$ se divide hone ke baad bhi saaf dikhna chahiye. Match na ho to sirf bonus tumhari apni jagah chunta hai, aur naye word ka rule yahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khel ko seedha khelo: har jagah se peeche chalo jab tak wahi word na mile, aur uske baad wala word padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Query un jagahon ko maangti hai jinka pichhla word mera word hai, key jagah ke saath badhta bonus jodti hai, aur value us jagah ka apna word le jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Words 1, 2, 3 aur 0 jab pehli baar aate hain to naye hain, isliye wahi dobara guess hote hain. Jagah 3 par word 1 pichhli baar jagah 0 par tha, aur uske baad 2 aaya. Jagah 5 par wo pichhli baar jagah 3 par tha, aur uske baad 0 aaya."
+            },
+            {
+              "explanation": "Pehle text mein jagah 1 ko word 2 jagah 0 par milta hai, aur uske baad wala word khud jagah 1 hai: 2. Jagah 3 par sabse nazdeek pichhla 2 jagah 1 par hai, jiske baad 1 aaya. Yahi matrices doosre text ke liye bhi chalti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek text ke words ek line mein khade hain. Har step mein ek word bola jaata hai, aur usse ek arc peeche usi word ki sabse nazdeek jagah tak jaata hai; dashed arcs aur purani jagahon tak. Neeche ki table mein guesses bharte hain. Ek switch text badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek attention head wo word kaise guess kare jo pichhli baar isi word ke baad aaya tha?",
+        "back": "Har key apni jagah se pehle wala word rakhti hai, query apna word maangti hai, aur value us jagah ka apna word deti hai. Jagah ke saath badhta bonus sabse baad wala match chunta hai."
+      }
+    }
+  }
+}
