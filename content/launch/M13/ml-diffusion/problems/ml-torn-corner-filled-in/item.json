@@ -1,0 +1,483 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-torn-corner-filled-in",
+  "version": 1,
+  "title": "The torn corner of an old photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "inpainting",
+      "sampling"
+    ],
+    "patterns": [
+      "schedule-simulation",
+      "gaussian-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, timetable rule, numbers and tests; the classic idea is filling a hole with an untrained-for-it diffusion model by going back and forth in time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Diffusion",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `T J R B D M`. Then come: `T` values of `beta`; `D` values of `photo`; `D` values of `known` (1 known, 0 torn); `D` lines with `D` numbers each, the matrix `A`; `D` numbers `b`; and `M` lines of `B * D` numbers, the blocks of `noise` (try after try). The program around your function makes the model from them: `guess(x, t)` is `A` times each picture plus `t / T` times `b`.",
+  "output_format": "For every case first a line with the number of times `guess` was asked, then `B` lines with the `D` pixels of each try, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ J ≤ T ≤ 1000`\n- `1 ≤ R ≤ 20`\n- `1 ≤ B ≤ 2000`\n- `1 ≤ D ≤ 40`\n- `the sum of M * B * D over all cases ≤ 100000`\n- `0.0001 ≤ beta ≤ 0.5`\n- `-10 ≤ photo, A, b, noise ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "J",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum of M * B * D over all cases is at most 100000"
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.0001 to 0.5"
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one try, one pixel and one day; there may be no known or no torn pixel.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-known-part-a-day-behind.py"
+      },
+      "expect": "WA",
+      "why": "Noises the known pixels to the day the move leaves, so the two parts of the picture belong to different days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-up-by-one-day-of-noise.py"
+      },
+      "expect": "WA",
+      "why": "Uses the factor of a single day for an up move of J days, so the picture is cleaner than its day says."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-up-without-shrinking.py"
+      },
+      "expect": "WA",
+      "why": "Adds the noise on the way up but does not shrink the old picture, so the numbers grow with every repeat."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-up-as-if-from-clean.py"
+      },
+      "expect": "WA",
+      "why": "Goes up with the share of the day itself, as if the picture were clean, though it already carries the noise of day m."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-noise-on-the-last-day.py"
+      },
+      "expect": "WA",
+      "why": "Uses the root of beta as the size of the noise, so the finished corner still gets noise on the last move."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1 2 5\n0.36 0.4375\n1 9\n1 0\n0 0\n0.5 0\n0 0\n1 3\n0 0\n0 0\n0 0\n1 0\n",
+          "expected": "3\n1.000000 3.970833\n",
+          "explanation": "The days are 2, 1, 2, 1, 0, so the model is asked 3 times. The known pixel ends as the photo's 1, whatever the noise is. The torn one starts at 3 and becomes 3.635417, then 2.726563 on the way up, 3.416667 and at last 3.970833."
+        },
+        {
+          "input": "1\n3 2 5 2 1 4\n0.1 0.2 0.3\n9\n0\n0\n0\n1 -1\n0 0\n0 0\n0 0\n",
+          "expected": "3\n1.408590\n-1.408590\n",
+          "explanation": "From day 2 an up move would need day 4, which is not there, so `R` = 5 changes nothing: 3 moves down. The model always guesses 0, so each try is only divided by the root of 0.9 * 0.8 * 0.7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3 1 1 2\n0.3\n5\n0\n0.5\n1\n2\n7\n",
+          "note": "one day, torn pixel: no noise on the last move"
+        },
+        {
+          "input": "1\n1 1 1 1 1 2\n0.3\n5\n1\n0.5\n1\n2\n7\n",
+          "note": "one day, known pixel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 4 1 2 4\n0.5 0.0001 0.5\n2 -2\n0 1\n0.5 0.2\n0.1 0.5\n0.3 -0.3\n1 2\n0.5 -0.5\n1 -1\n2 2\n",
+          "note": "J equals T: never up"
+        },
+        {
+          "input": "1\n2 1 3 1 2 7\n0.5 0.5\n2 9\n1 0\n0.5 0.2\n0.6 0.5\n0.3 -0.3\n1 2\n0.5 -0.5\n1 -1\n2 2\n1 1\n-1 1\n0.5 2\n",
+          "note": "twice J is exactly T: up from J is allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 1 2 8\n0.5 0.1 0.4 0.05\n3 9\n1 0\n0.5 0.3\n0.7 0.5\n0 0.5\n1 -1\n0.5 1\n1 1\n2 -1\n0 1\n1 0.5\n-1 1\n3 3\n",
+          "note": "betas that do not grow, J of 2 days"
+        },
+        {
+          "input": "1\n2 1 1 2 2 3\n0.2 0.3\n1 9\n1 0\n0 1\n2 0\n0 0\n1 2 3 4\n0 1 1 0\n5 5 5 5\n",
+          "note": "as many tries as pixels: the matrix must act on the pixels"
+        },
+        {
+          "input": "1\n2 1 2 1 2 5\n0.2 0.3\n9 9\n0 0\n0.5 0.1\n0 0.5\n0 0\n1 2\n1 1\n1 -1\n0 1\n2 2\n",
+          "note": "nothing is known: the photo's values must not appear"
+        },
+        {
+          "input": "1\n2 1 2 1 2 5\n0.2 0.3\n1.5 -2\n1 1\n0.5 0.1\n0 0.5\n0 0\n1 2\n1 1\n1 -1\n0 1\n2 2\n",
+          "note": "everything is known: the photo comes back"
+        },
+        {
+          "input": "1\n5 2 2 1 1 9\n0.1 0.1 0.2 0.2 0.3\n9\n0\n0.6\n0.5\n1\n0.5\n-0.5\n1\n2\n-1\n1\n0.5\n4\n",
+          "note": "T is not a multiple of J"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          8,
+          3,
+          4,
+          600,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          9,
+          2,
+          4,
+          900,
+          "many"
+        ],
+        [
+          13,
+          20,
+          8,
+          3,
+          3,
+          600,
+          "mixed"
+        ],
+        [
+          14,
+          20,
+          6,
+          3,
+          4,
+          600,
+          "whole"
+        ],
+        [
+          15,
+          30,
+          12,
+          2,
+          3,
+          900,
+          "many"
+        ],
+        [
+          16,
+          30,
+          10,
+          3,
+          5,
+          900,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          4,
+          8,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40,
+          60,
+          8,
+          100000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          2,
+          5,
+          100000,
+          "full"
+        ],
+        [
+          32,
+          12,
+          60,
+          4,
+          6,
+          8000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "After a down move the whole picture must belong to one day. Which day's share do the known pixels need: that of `t` or that of `t - 1`?",
+    "Put two days of added noise together: what is the old picture multiplied by, and what is the variance of the noise? Two normal noises make one, and their variances add up.",
+    "Going up, the old picture is multiplied by the square root of the ratio of two shares, and the noise makes the variance full again. Keep one counter of up moves for each day."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(M B D^2)",
+      "space": "O(B D)",
+      "summary": "Follow the moves pixel by pixel; for an up move add the J days one at a time to a factor and a variance."
+    },
+    {
+      "name": "optimal",
+      "time": "O(M B D^2)",
+      "space": "O(M B D)",
+      "summary": "Keep the day, a counter of up moves for each day and the running product of the shares; every move is one line on the whole batch, and an up move needs only the ratio of two shares."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a path shows the day after each move: it falls from 6 to 0 and climbs back 2 days when a piece is walked again. On the right a small photo of 3 by 4 pixels with a torn corner of 4 pixels, whose values settle near the known ones.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"walks","kind":"choice","label":{"en":"Walks of a piece","hi-Latn":"Har tukda kitni baar"},"values":["1","2"],"start":1}],"marks":[{"type":"dots","points":[[0,6]],"tone":"main"},{"type":"dots","points":[[0,6]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5]],"tone":"main"},{"type":"dots","points":[[1,5]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4]],"tone":"main"},{"type":"dots","points":[[2,4]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,3]],"tone":"main"},{"type":"dots","points":[[3,3]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,3],[4,2]],"tone":"main"},{"type":"dots","points":[[4,2]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,3],[4,2],[5,1]],"tone":"main"},{"type":"dots","points":[[5,1]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,3],[4,2],[5,1],[6,0]],"tone":"main"},{"type":"dots","points":[[6,0]],"tone":"good","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6]],"tone":"main"},{"type":"dots","points":[[3,6]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5]],"tone":"main"},{"type":"dots","points":[[4,5]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5],[5,4]],"tone":"main"},{"type":"dots","points":[[5,4]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5],[5,4],[6,3]],"tone":"main"},{"type":"dots","points":[[6,3]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5],[5,4],[6,3],[7,2]],"tone":"main"},{"type":"dots","points":[[7,2]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5],[5,4],[6,3],[7,2],[8,4]],"tone":"main"},{"type":"dots","points":[[8,4]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5],[5,4],[6,3],[7,2],[8,4],[9,3]],"tone":"main"},{"type":"dots","points":[[9,3]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5],[5,4],[6,3],[7,2],[8,4],[9,3],[10,2]],"tone":"main"},{"type":"dots","points":[[10,2]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5],[5,4],[6,3],[7,2],[8,4],[9,3],[10,2],[11,1]],"tone":"main"},{"type":"dots","points":[[11,1]],"tone":"main","big":true},{"type":"line","points":[[0,6],[1,5],[2,4],[3,6],[4,5],[5,4],[6,3],[7,2],[8,4],[9,3],[10,2],[11,1],[12,0]],"tone":"main"},{"type":"dots","points":[[12,0]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Day 6: everything is noise. 6 moves will lead to day 0.","hi-Latn":"Din 6: sab kuch noise hai. 6 moves din 0 tak le jaayenge."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[0,1],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["-0.8","-1.3","-0.2","0.4"],["1.1","0.1","-0.6","-0.8"],["0.7","1.6","0.3","-1.2"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"6"},{"label":"Model asked","value":"0"},{"label":"Mean of the torn part","value":"-0.54","tone":"main"}]},{"caption":{"en":"Down to day 5: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 5 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[2,3],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["-0.1","2.3","0.9","-0.8"],["0.7","-0.4","-0.6","-0.6"],["0.2","1.3","0.7","-0.9"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"5"},{"label":"Model asked","value":"1"},{"label":"Mean of the torn part","value":"-0.75","tone":"main"}]},{"caption":{"en":"Down to day 4: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 4 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[4,5],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["1.4","1.8","-0.3","-0.1"],["0.3","0.8","-0.6","0.2"],["1.2","0.8","0.2","-0.2"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"4"},{"label":"Model asked","value":"2"},{"label":"Mean of the torn part","value":"-0.16","tone":"main"}]},{"caption":{"en":"Down to day 3: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 3 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[6,7],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["0.7","0.5","1.5","-0.0"],["2.2","1.8","-0.8","0.9"],["0.8","1.4","1.4","-0.6"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"3"},{"label":"Model asked","value":"3"},{"label":"Mean of the torn part","value":"-0.15","tone":"main"}]},{"caption":{"en":"Down to day 2: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 2 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[8,9],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["1.6","1.6","2.1","0.4"],["2.1","0.9","0.4","1.0"],["2.6","2.0","2.9","0.9"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"2"},{"label":"Model asked","value":"4"},{"label":"Mean of the torn part","value":"0.69","tone":"main"}]},{"caption":{"en":"Down to day 1: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 1 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[10,11],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["2.2","2.3","1.6","1.7"],["2.3","1.6","1.8","1.9"],["2.3","1.8","1.8","1.9"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"1"},{"label":"Model asked","value":"5"},{"label":"Mean of the torn part","value":"1.83","tone":"main"}]},{"caption":{"en":"Day 0: known pixels are the old photo again. The torn part has mean 2.08.","hi-Latn":"Din 0: known pixels phir purani photo hain. Phate hisse ka mean 2.08 hai."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[12,13],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["2.0","2.1","1.9","2.1"],["2.0","1.8","2.1","2.1"],["2.2","2.0","1.9","2.1"]],"tones":[["second","second","second","good"],["second","second","good","good"],["second","second","second","good"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"0"},{"label":"Model asked","value":"6"},{"label":"Mean of the torn part","value":"2.08","tone":"main"}]}]},{"frames":[{"caption":{"en":"Day 6: everything is noise. 12 moves will lead to day 0.","hi-Latn":"Din 6: sab kuch noise hai. 12 moves din 0 tak le jaayenge."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[0,1],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["-0.8","-1.3","-0.2","0.4"],["1.1","0.1","-0.6","-0.8"],["0.7","1.6","0.3","-1.2"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"6"},{"label":"Model asked","value":"0"},{"label":"Mean of the torn part","value":"-0.54","tone":"main"}]},{"caption":{"en":"Down to day 5: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 5 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[2,3],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["-0.1","2.3","0.9","-0.8"],["0.7","-0.4","-0.6","-0.6"],["0.2","1.3","0.7","-0.9"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"5"},{"label":"Model asked","value":"1"},{"label":"Mean of the torn part","value":"-0.75","tone":"main"}]},{"caption":{"en":"Down to day 4: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 4 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[4,5],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["1.4","1.8","-0.3","-0.1"],["0.3","0.8","-0.6","0.2"],["1.2","0.8","0.2","-0.2"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"4"},{"label":"Model asked","value":"2"},{"label":"Mean of the torn part","value":"-0.16","tone":"main"}]},{"caption":{"en":"Up to day 6 in one move: every pixel gets noise again, and this piece is walked once more.","hi-Latn":"Ek move mein upar din 6 par: har pixel mein phir noise, aur ye tukda ek baar aur chalega."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[14,15],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["-0.3","-0.4","0.1","-1.0"],["1.2","1.0","-2.0","0.4"],["-0.5","0.4","0.1","-1.9"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"6"},{"label":"Model asked","value":"2"},{"label":"Mean of the torn part","value":"-1.15","tone":"main"}]},{"caption":{"en":"Down to day 5: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 5 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[16,17],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["0.6","0.6","1.6","-1.3"],["1.5","-0.3","-1.2","-0.2"],["2.2","1.3","3.0","-0.4"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"5"},{"label":"Model asked","value":"3"},{"label":"Mean of the torn part","value":"-0.77","tone":"main"}]},{"caption":{"en":"Down to day 4: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 4 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[18,19],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["1.8","1.9","0.5","0.3"],["2.2","0.7","0.5","0.9"],["1.7","0.8","0.9","1.0"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"4"},{"label":"Model asked","value":"4"},{"label":"Mean of the torn part","value":"0.69","tone":"main"}]},{"caption":{"en":"Down to day 3: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 3 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[20,21],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["1.5","0.9","2.0","0.5"],["0.6","0.4","1.8","1.3"],["0.9","0.6","1.6","1.0"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"3"},{"label":"Model asked","value":"5"},{"label":"Mean of the torn part","value":"1.12","tone":"main"}]},{"caption":{"en":"Down to day 2: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 2 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[22,23],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["1.0","2.1","1.0","0.8"],["1.7","1.3","1.6","1.9"],["1.6","1.0","0.6","1.1"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"2"},{"label":"Model asked","value":"6"},{"label":"Mean of the torn part","value":"1.37","tone":"main"}]},{"caption":{"en":"Up to day 4 in one move: every pixel gets noise again, and this piece is walked once more.","hi-Latn":"Ek move mein upar din 4 par: har pixel mein phir noise, aur ye tukda ek baar aur chalega."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[24,25],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["0.4","1.6","0.3","0.2"],["0.5","0.4","1.1","1.0"],["1.1","2.1","0.8","-0.5"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"4"},{"label":"Model asked","value":"6"},{"label":"Mean of the torn part","value":"0.45","tone":"main"}]},{"caption":{"en":"Down to day 3: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 3 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[26,27],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["2.6","1.7","0.7","1.3"],["1.4","0.8","1.0","0.7"],["1.6","2.2","1.1","0.6"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"3"},{"label":"Model asked","value":"7"},{"label":"Mean of the torn part","value":"0.88","tone":"main"}]},{"caption":{"en":"Down to day 2: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 2 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[28,29],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["2.7","1.1","1.7","1.6"],["1.1","1.0","1.6","1.6"],["1.6","1.7","2.0","1.5"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"2"},{"label":"Model asked","value":"8"},{"label":"Mean of the torn part","value":"1.56","tone":"main"}]},{"caption":{"en":"Down to day 1: known pixels come from the old photo, torn ones from the model.","hi-Latn":"Neeche din 1 par: known pixels purani photo se, phate hue model se."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[30,31],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["2.2","2.1","2.0","2.3"],["2.1","1.7","2.0","1.6"],["2.0","2.1","2.0","2.2"]],"tones":[["second","second","second","main"],["second","second","main","main"],["second","second","second","main"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"1"},{"label":"Model asked","value":"9"},{"label":"Mean of the torn part","value":"2.01","tone":"main"}]},{"caption":{"en":"Day 0: known pixels are the old photo again. The torn part has mean 2.14.","hi-Latn":"Din 0: known pixels phir purani photo hain. Phate hisse ka mean 2.14 hai."},"panels":[{"type":"plot","x":[0,13],"y":[-0.5,6.5],"marks":[32,33],"xLabel":"move","yLabel":"day","title":{"en":"Day after each move","hi-Latn":"Har move ke baad ka din"}},{"type":"cells","rows":[["2.0","2.1","1.9","2.1"],["2.0","1.8","2.1","2.1"],["2.2","2.0","1.9","2.1"]],"tones":[["second","second","second","good"],["second","second","good","good"],["second","second","second","good"]],"title":{"en":"The photo on this day","hi-Latn":"Is din ki photo"}}],"readouts":[{"label":"Day","value":"0"},{"label":"Model asked","value":"10"},{"label":"Mean of the torn part","value":"2.14","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a diffusion model that never saw a torn photo fill a hole, and what is the one-move way from day m up to day m + J?",
+    "back": "After each step down, put the known pixels in from the photo, noised to the day just reached; then climb back and walk the piece again so both parts agree. Up: x times sqrt(k) plus noise times sqrt(1 - k), with k the later share divided by the earlier one."
+  },
+  "related": [
+    "ml-one-careful-step-back",
+    "ml-skip-straight-to-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani photo ka phata hua kona",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `T J R B D M` se shuru hota hai. Phir aate hain: `beta` ki `T` values; `photo` ki `D` values; `known` ki `D` values (1 known, 0 phata hua); `D` lines, har ek mein `D` numbers, yaani matrix `A`; `D` numbers `b`; aur `B * D` numbers ki `M` lines, `noise` ke blocks (ek ke baad ek koshish). Function ke aas paas ka program inse model banata hai: `guess(x, t)` har picture par `A` guna plus `t / T` guna `b` hai.",
+      "output_format": "Har case ke liye pehle ek line mein `guess` kitni baar poocha gaya, phir `B` lines mein har koshish ke `D` pixels, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ J ≤ T ≤ 1000`\n- `1 ≤ R ≤ 20`\n- `1 ≤ B ≤ 2000`\n- `1 ≤ D ≤ 40`\n- `the sum of M * B * D over all cases ≤ 100000`\n- `0.0001 ≤ beta ≤ 0.5`\n- `-10 ≤ photo, A, b, noise ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek koshish, ek pixel aur ek din hamesha hota hai; ho sakta hai koi known ya koi phata hua pixel na ho.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Neeche wale move ke baad poori picture ek hi din ki honi chahiye. Known pixels ko kis din ka share chahiye: `t` ka ya `t - 1` ka?",
+        "Noise jodne ke do din ek saath rakho: purani picture kisse guna hoti hai, aur noise ka variance kitna hai? Do normal noise milkar ek bante hain, aur unke variance judte hain.",
+        "Upar jaate waqt purani picture do shares ke ratio ke square root se guna hoti hai, aur noise variance ko phir se poora karta hai. Har din ke liye upar wale moves ka ek counter rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Moves ko pixel by pixel chalao; upar wale move ke liye J dinon ko ek ek karke factor aur variance mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Din, har din ke upar wale moves ka counter aur shares ka running product rakho; har move poore batch par ek line hai, aur upar wale move ko sirf do shares ka ratio chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 2, 1, 2, 1, 0 hain, isliye model se 3 baar poocha jaata hai. Known pixel aakhir mein photo ka 1 hi hai, noise jo bhi ho. Phata hua 3 se shuru hokar 3.635417 hota hai, phir upar jaate hue 2.726563, 3.416667 aur aakhir mein 3.970833."
+            },
+            {
+              "explanation": "Din 2 se upar jaane ke liye din 4 chahiye, jo hai hi nahi, isliye `R` = 5 se kuch nahi badalta: 3 moves neeche. Model hamesha 0 kehta hai, isliye har koshish bas 0.9 * 0.8 * 0.7 ke root se divide hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek raasta har move ke baad ka din dikhata hai: wo 6 se 0 tak girta hai aur koi tukda dobara chalna ho to 2 din upar chadhta hai. Daayein 3 by 4 pixels ki chhoti photo hai jiska 4 pixels ka kona phata hai; uski values known pixels ke paas aakar thehar jaati hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis diffusion model ne phati photo kabhi nahi dekhi, wo hole kaise bharta hai, aur din m se din m + J tak ek move mein kaise jaate hain?",
+        "back": "Har step neeche ke baad known pixels photo se daalo, us din tak noise karke jahan abhi pahunche; phir upar chadhkar tukda dobara chalo taaki dono hisse mel khaayen. Upar: x guna sqrt(k) plus noise guna sqrt(1 - k), jahan k baad ka share divided by pehle ka share hai."
+      }
+    }
+  }
+}

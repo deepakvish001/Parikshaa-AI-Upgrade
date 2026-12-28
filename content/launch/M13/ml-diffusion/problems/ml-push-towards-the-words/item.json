@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-push-towards-the-words",
+  "version": 1,
+  "title": "A push towards the words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "guidance",
+      "broadcasting"
+    ],
+    "patterns": [
+      "linear-extrapolation",
+      "per-sample-statistics"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules for the rows, numbers and tests; the classic idea is guidance without a classifier, with the spread of each answer put back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Diffusion",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `N C P mix`. Then come `N` blocks: a line with `mode` and `strength`, then three lines of `C * P` numbers, the rows of `words`, `empty` and `avoid` (channel after channel).",
+  "output_format": "For every print one line with the `C * P` numbers of the result, channel after channel, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, C, P ≤ 5000`\n- `the sum of N * C * P over all cases ≤ 24000`\n- `-10 ≤ each number of the answers ≤ 10`\n- `0 ≤ strength ≤ 20`\n- `0 ≤ mix ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of N * C * P over all cases is at most 24000"
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "mode",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "strength",
+      "type": "float",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "mix",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one print with at least one number.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-of-each-channel.py"
+      },
+      "expect": "WA",
+      "why": "Takes the spread channel by channel, so each colour is scaled by a different ratio and the balance of the colours changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-pushes-from-empty.py"
+      },
+      "expect": "WA",
+      "why": "Adds the push away from the avoided words to the empty answer instead of starting from the avoided one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rescales-the-wordless.py"
+      },
+      "expect": "WA",
+      "why": "Treats a print without words like the others, so it is pushed towards words nobody asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strength-counts-from-one.py"
+      },
+      "expect": "WA",
+      "why": "Adds the push on top of the answer with words, which is the other habit of counting the strength: one unit too strong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-spread-for-the-batch.py"
+      },
+      "expect": "WA",
+      "why": "Takes one spread over the whole batch, so a print's result depends on the other customers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2 0.50\n1 3.00\n2.00 0.00\n1.00 1.00\n5.00 5.00\n0 7.00\n1.00 2.00\n3.00 -1.00\n0.00 0.00\n",
+          "expected": "2.666667 -1.333333\n3.000000 -1.000000\n",
+          "explanation": "Print 1 starts from (1, 1) and goes 3 times the way to (2, 0): (4, -2). Its spread is 3, with words it is 1, so the scaled one is (4/3, -2/3); half of each gives (2.666667, -1.333333). Print 2 has no words, so `empty` comes back."
+        },
+        {
+          "input": "1\n1 2 1 1.00\n2 2.00\n1.00 3.00\n9.00 9.00\n0.00 4.00\n",
+          "expected": "2.000000 2.000000\n",
+          "explanation": "The start is the avoided answer (0, 4). 2 times the way to (1, 3) is (2, 2). Both numbers are equal, so there is no spread to bring back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.70\n1 4.00\n2.00\n1.00\n0.00\n",
+          "note": "one number: no spread at all"
+        },
+        {
+          "input": "1\n1 1 1 1.00\n0 4.00\n2.00\n-1.50\n7.00\n",
+          "note": "one number, no words"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 3 0.00\n2 20.00\n10.00 -10.00 10.00\n0.00 0.00 0.00\n-10.00 10.00 -10.00\n1 1 3 1.00\n2 20.00\n10.00 -10.00 10.00\n0.00 0.00 0.00\n-10.00 10.00 -10.00\n",
+          "note": "largest numbers and strength, nothing brought back, then everything"
+        },
+        {
+          "input": "1\n2 2 2 0.40\n1 0.00\n1.00 2.00 3.00 5.00\n4.00 0.00 1.00 1.00\n9.00 9.00 9.00 9.00\n2 1.00\n1.00 2.00 3.00 5.00\n4.00 0.00 1.00 1.00\n0.00 7.00 2.00 1.00\n",
+          "note": "strength 0 and strength 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 3 0.30\n1 1.00\n1.00 2.00 4.00\n0.00 1.00 0.00\n5.00 5.00 0.00\n1 5.00\n1.00 2.00 4.00\n0.00 1.00 0.00\n5.00 5.00 0.00\n2 9.00\n1.00 2.00 4.00\n0.00 1.00 0.00\n5.00 5.00 0.00\n",
+          "note": "a batch as large as the pixels: strength must follow the print"
+        },
+        {
+          "input": "1\n1 1 2 0.90\n1 2.00\n1.00 3.00\n0.00 4.00\n8.00 1.00\n",
+          "note": "flat pushed answer, spread with words"
+        },
+        {
+          "input": "1\n1 1 2 0.60\n1 3.00\n2.00 2.00\n0.00 4.00\n8.00 1.00\n",
+          "note": "the answer with words is flat: its spread is 0"
+        },
+        {
+          "input": "1\n1 2 3 1.00\n1 4.00\n1.00 1.00 1.00 0.00 2.00 5.00\n0.00 0.00 0.00 1.00 1.00 0.00\n3.00 3.00 3.00 3.00 3.00 3.00\n",
+          "note": "one channel is flat, the other is not"
+        },
+        {
+          "input": "1\n3 2 1 0.80\n0 6.00\n1.50 -0.50\n0.50 0.25\n-1.00 2.00\n1 6.00\n1.50 -0.50\n0.50 0.25\n-1.00 2.00\n2 6.00\n1.50 -0.50\n0.50 0.25\n-1.00 2.00\n",
+          "note": "all three modes on the same answers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          3,
+          4,
+          "flat"
+        ],
+        [
+          13,
+          30,
+          5,
+          2,
+          4,
+          "wordless"
+        ],
+        [
+          14,
+          30,
+          4,
+          3,
+          4,
+          "avoid"
+        ],
+        [
+          15,
+          30,
+          4,
+          3,
+          4,
+          "ends"
+        ],
+        [
+          16,
+          50,
+          5,
+          3,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          4,
+          30,
+          "full"
+        ],
+        [
+          22,
+          1,
+          6,
+          4,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          3,
+          2,
+          "full"
+        ],
+        [
+          32,
+          60,
+          8,
+          8,
+          6,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Pick the starting answer of every print first. After that, modes 1 and 2 are the same sum.",
+    "`mode` and `strength` have one number a print. Give them the shape `(N, 1, 1)`, so each one meets its own print and not a pixel.",
+    "Take the spread over the last two axes together and keep those axes. Put a 1 under the fraction where the spread is almost 0, and lay the rows of mode 0 over the result last of all."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N C P)",
+      "space": "O(C P)",
+      "summary": "Go print by print and number by number, with the mean and the spread worked out by plain sums."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N C P)",
+      "space": "O(N C P)",
+      "summary": "Choose the starting answer with a mask of shape (N, 1, 1), push all prints at once, and scale each by one ratio taken over its channels and pixels together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left, two pixels of a small print as a map: an arrow runs from the starting answer through the answer with words and goes past it as the strength grows. On the right, bars show the spread of the numbers with words, after the push and after the spread is brought back.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Start from","hi-Latn":"Kahan se shuru"},"values":["no words","words to avoid"],"start":0}],"marks":[{"type":"line","points":[[0.5,0.1],[3.5,3.1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5,0.1]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.1]],"tone":"third","big":true},{"type":"dots","points":[[1,0.6]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.8154,0.1631]],"tone":"good","big":true},{"type":"words","at":[3.4,-0.5],"text":{"en":"circle: start, square: words","hi-Latn":"gola: shuru, square: shabd"},"tone":"mute"},{"type":"arrows","pairs":[[0.5,0.1,0.75,0.35]],"tone":"main"},{"type":"dots","points":[[0.9272,0.4327]],"tone":"good","big":true},{"type":"arrows","pairs":[[0.5,0.1,1,0.6]],"tone":"main"},{"type":"dots","points":[[1,0.6]],"tone":"good","big":true},{"type":"arrows","pairs":[[0.5,0.1,1.25,0.85]],"tone":"main"},{"type":"dots","points":[[1.067,0.7254]],"tone":"good","big":true},{"type":"arrows","pairs":[[0.5,0.1,1.5,1.1]],"tone":"main"},{"type":"dots","points":[[1.134,0.8313]],"tone":"good","big":true},{"type":"arrows","pairs":[[0.5,0.1,2,1.6]],"tone":"main"},{"type":"dots","points":[[1.271,1.017]],"tone":"good","big":true},{"type":"arrows","pairs":[[0.5,0.1,2.5,2.1]],"tone":"main"},{"type":"dots","points":[[1.412,1.186]],"tone":"good","big":true},{"type":"arrows","pairs":[[0.5,0.1,3,2.6]],"tone":"main"},{"type":"dots","points":[[1.556,1.348]],"tone":"good","big":true},{"type":"arrows","pairs":[[0.5,0.1,3.5,3.1]],"tone":"main"},{"type":"dots","points":[[1.701,1.507]],"tone":"good","big":true},{"type":"line","points":[[1.2,-0.1],[2.22e-16,4.1]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.2,-0.1]],"tone":"main","big":true},{"type":"dots","points":[[1.2,-0.1]],"tone":"third","big":true},{"type":"dots","points":[[1.373,-0.1144]],"tone":"good","big":true},{"type":"arrows","pairs":[[1.2,-0.1,1.1,0.25]],"tone":"main"},{"type":"dots","points":[[1.253,0.2848]],"tone":"good","big":true},{"type":"arrows","pairs":[[1.2,-0.1,1,0.6]],"tone":"main"},{"type":"arrows","pairs":[[1.2,-0.1,0.9,0.95]],"tone":"main"},{"type":"dots","points":[[0.7681,0.8107]],"tone":"good","big":true},{"type":"arrows","pairs":[[1.2,-0.1,0.8,1.3]],"tone":"main"},{"type":"dots","points":[[0.5945,0.966]],"tone":"good","big":true},{"type":"arrows","pairs":[[1.2,-0.1,0.6,2]],"tone":"main"},{"type":"dots","points":[[0.3646,1.215]],"tone":"good","big":true},{"type":"arrows","pairs":[[1.2,-0.1,0.4,2.7]],"tone":"main"},{"type":"dots","points":[[0.2131,1.439]],"tone":"good","big":true},{"type":"arrows","pairs":[[1.2,-0.1,0.2,3.4]],"tone":"main"},{"type":"dots","points":[[0.0973,1.654]],"tone":"good","big":true},{"type":"arrows","pairs":[[1.2,-0.1,2.22e-16,4.1]],"tone":"main"},{"type":"dots","points":[[1.011e-16,1.867]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Strength 0 from the answer with no words: the spread is 0.33, against 0.64 with words. Brought back: 0.55.","hi-Latn":"Strength 0, shuruaat 'no words' se: failaav 0.33 hai, shabdon ke saath 0.64. Wapas laane par: 0.55."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,1,2,3,4,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.33,0.55],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"0"},{"label":"Pixel 1 pushed","value":"0.50","tone":"main"},{"label":"Pixel 1 result","value":"0.82","tone":"good"}]},{"caption":{"en":"Strength 0.5 from the answer with no words: the spread is 0.48, against 0.64 with words. Brought back: 0.59.","hi-Latn":"Strength 0.5, shuruaat 'no words' se: failaav 0.48 hai, shabdon ke saath 0.64. Wapas laane par: 0.59."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,6,2,3,7,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.48,0.59],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"0.5"},{"label":"Pixel 1 pushed","value":"0.75","tone":"main"},{"label":"Pixel 1 result","value":"0.93","tone":"good"}]},{"caption":{"en":"Strength 1 from the answer with no words: the spread is 0.64, against 0.64 with words. Brought back: 0.64.","hi-Latn":"Strength 1, shuruaat 'no words' se: failaav 0.64 hai, shabdon ke saath 0.64. Wapas laane par: 0.64."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,8,2,3,9,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.64,0.64],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"1"},{"label":"Pixel 1 pushed","value":"1.00","tone":"main"},{"label":"Pixel 1 result","value":"1.00","tone":"good"}]},{"caption":{"en":"Strength 1.5 from the answer with no words: the spread is 0.81, against 0.64 with words. Brought back: 0.69.","hi-Latn":"Strength 1.5, shuruaat 'no words' se: failaav 0.81 hai, shabdon ke saath 0.64. Wapas laane par: 0.69."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,10,2,3,11,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.81,0.69],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"1.5"},{"label":"Pixel 1 pushed","value":"1.25","tone":"main"},{"label":"Pixel 1 result","value":"1.07","tone":"good"}]},{"caption":{"en":"Strength 2 from the answer with no words: the spread is 0.98, against 0.64 with words. Brought back: 0.74.","hi-Latn":"Strength 2, shuruaat 'no words' se: failaav 0.98 hai, shabdon ke saath 0.64. Wapas laane par: 0.74."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,12,2,3,13,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.98,0.74],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"2"},{"label":"Pixel 1 pushed","value":"1.50","tone":"main"},{"label":"Pixel 1 result","value":"1.13","tone":"good"}]},{"caption":{"en":"Strength 3 from the answer with no words: the spread is 1.33, against 0.64 with words. Brought back: 0.84.","hi-Latn":"Strength 3, shuruaat 'no words' se: failaav 1.33 hai, shabdon ke saath 0.64. Wapas laane par: 0.84."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,14,2,3,15,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,1.33,0.84],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"3"},{"label":"Pixel 1 pushed","value":"2.00","tone":"main"},{"label":"Pixel 1 result","value":"1.27","tone":"good"}]},{"caption":{"en":"Strength 4 from the answer with no words: the spread is 1.68, against 0.64 with words. Brought back: 0.95.","hi-Latn":"Strength 4, shuruaat 'no words' se: failaav 1.68 hai, shabdon ke saath 0.64. Wapas laane par: 0.95."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,16,2,3,17,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,1.68,0.95],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"4"},{"label":"Pixel 1 pushed","value":"2.50","tone":"main"},{"label":"Pixel 1 result","value":"1.41","tone":"good"}]},{"caption":{"en":"Strength 5 from the answer with no words: the spread is 2.04, against 0.64 with words. Brought back: 1.06.","hi-Latn":"Strength 5, shuruaat 'no words' se: failaav 2.04 hai, shabdon ke saath 0.64. Wapas laane par: 1.06."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,18,2,3,19,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,2.04,1.06],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"5"},{"label":"Pixel 1 pushed","value":"3.00","tone":"main"},{"label":"Pixel 1 result","value":"1.56","tone":"good"}]},{"caption":{"en":"Strength 6 from the answer with no words: the spread is 2.40, against 0.64 with words. Brought back: 1.16.","hi-Latn":"Strength 6, shuruaat 'no words' se: failaav 2.40 hai, shabdon ke saath 0.64. Wapas laane par: 1.16."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[0,20,2,3,21,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,2.4,1.16],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"6"},{"label":"Pixel 1 pushed","value":"3.50","tone":"main"},{"label":"Pixel 1 result","value":"1.70","tone":"good"}]}]},{"frames":[{"caption":{"en":"Strength 0 from the answer with words to avoid: the spread is 0.53, against 0.64 with words. Brought back: 0.60.","hi-Latn":"Strength 0, shuruaat 'words to avoid' se: failaav 0.53 hai, shabdon ke saath 0.64. Wapas laane par: 0.60."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,23,24,3,25,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.53,0.6],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"0"},{"label":"Pixel 1 pushed","value":"1.20","tone":"main"},{"label":"Pixel 1 result","value":"1.37","tone":"good"}]},{"caption":{"en":"Strength 0.5 from the answer with words to avoid: the spread is 0.53, against 0.64 with words. Brought back: 0.61.","hi-Latn":"Strength 0.5, shuruaat 'words to avoid' se: failaav 0.53 hai, shabdon ke saath 0.64. Wapas laane par: 0.61."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,26,24,3,27,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.53,0.61],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"0.5"},{"label":"Pixel 1 pushed","value":"1.10","tone":"main"},{"label":"Pixel 1 result","value":"1.25","tone":"good"}]},{"caption":{"en":"Strength 1 from the answer with words to avoid: the spread is 0.64, against 0.64 with words. Brought back: 0.64.","hi-Latn":"Strength 1, shuruaat 'words to avoid' se: failaav 0.64 hai, shabdon ke saath 0.64. Wapas laane par: 0.64."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,28,24,3,9,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.64,0.64],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"1"},{"label":"Pixel 1 pushed","value":"1.00","tone":"main"},{"label":"Pixel 1 result","value":"1.00","tone":"good"}]},{"caption":{"en":"Strength 1.5 from the answer with words to avoid: the spread is 0.81, against 0.64 with words. Brought back: 0.69.","hi-Latn":"Strength 1.5, shuruaat 'words to avoid' se: failaav 0.81 hai, shabdon ke saath 0.64. Wapas laane par: 0.69."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,29,24,3,30,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,0.81,0.69],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"1.5"},{"label":"Pixel 1 pushed","value":"0.90","tone":"main"},{"label":"Pixel 1 result","value":"0.77","tone":"good"}]},{"caption":{"en":"Strength 2 from the answer with words to avoid: the spread is 1.01, against 0.64 with words. Brought back: 0.75.","hi-Latn":"Strength 2, shuruaat 'words to avoid' se: failaav 1.01 hai, shabdon ke saath 0.64. Wapas laane par: 0.75."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,31,24,3,32,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,1.01,0.75],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"2"},{"label":"Pixel 1 pushed","value":"0.80","tone":"main"},{"label":"Pixel 1 result","value":"0.59","tone":"good"}]},{"caption":{"en":"Strength 3 from the answer with words to avoid: the spread is 1.45, against 0.64 with words. Brought back: 0.88.","hi-Latn":"Strength 3, shuruaat 'words to avoid' se: failaav 1.45 hai, shabdon ke saath 0.64. Wapas laane par: 0.88."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,33,24,3,34,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,1.45,0.88],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"3"},{"label":"Pixel 1 pushed","value":"0.60","tone":"main"},{"label":"Pixel 1 result","value":"0.36","tone":"good"}]},{"caption":{"en":"Strength 4 from the answer with words to avoid: the spread is 1.91, against 0.64 with words. Brought back: 1.02.","hi-Latn":"Strength 4, shuruaat 'words to avoid' se: failaav 1.91 hai, shabdon ke saath 0.64. Wapas laane par: 1.02."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,35,24,3,36,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,1.91,1.02],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"4"},{"label":"Pixel 1 pushed","value":"0.40","tone":"main"},{"label":"Pixel 1 result","value":"0.21","tone":"good"}]},{"caption":{"en":"Strength 5 from the answer with words to avoid: the spread is 2.39, against 0.64 with words. Brought back: 1.16.","hi-Latn":"Strength 5, shuruaat 'words to avoid' se: failaav 2.39 hai, shabdon ke saath 0.64. Wapas laane par: 1.16."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,37,24,3,38,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,2.39,1.16],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"5"},{"label":"Pixel 1 pushed","value":"0.20","tone":"main"},{"label":"Pixel 1 result","value":"0.10","tone":"good"}]},{"caption":{"en":"Strength 6 from the answer with words to avoid: the spread is 2.87, against 0.64 with words. Brought back: 1.31.","hi-Latn":"Strength 6, shuruaat 'words to avoid' se: failaav 2.87 hai, shabdon ke saath 0.64. Wapas laane par: 1.31."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,5],"marks":[22,39,24,3,40,5],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Two pixels of the print","hi-Latn":"Print ke do pixel"}},{"type":"bars","names":["words","pushed","brought back"],"values":[0.64,2.87,1.31],"range":[0,3.5],"tones":["second","main","good"],"title":{"en":"Spread of all six pixels","hi-Latn":"Sabhi chhe pixel ka failaav"}}],"readouts":[{"label":"Strength","value":"6"},{"label":"Pixel 1 pushed","value":"0.00","tone":"main"},{"label":"Pixel 1 result","value":"0.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In guidance without a classifier, what does strength 1 give, and why bring the spread back?",
+    "back": "The result is start + strength * (words - start), so strength 1 is the plain answer with words. More than 1 goes past it and makes the numbers too wide; one ratio of spreads per picture repairs that. Words to avoid take the place of the empty start."
+  },
+  "related": [
+    "ml-which-noise-levels-count",
+    "ml-three-names-one-answer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shabdon ki taraf ek dhakka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `N C P mix` se shuru hota hai. Phir `N` block aate hain: ek line mein `mode` aur `strength`, phir `C * P` numbers ki teen lines, yaani `words`, `empty` aur `avoid` ki rows (ek ke baad ek channel).",
+      "output_format": "Har print ke liye ek line, result ke `C * P` numbers ke saath, ek ke baad ek channel, 6 decimals mein. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, C, P ≤ 5000`\n- `the sum of N * C * P over all cases ≤ 24000`\n- `-10 ≤ each number of the answers ≤ 10`\n- `0 ≤ strength ≤ 20`\n- `0 ≤ mix ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek print aur usmein ek number hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle har print ka shuruaati jawab chuno. Uske baad mode 1 aur 2 ka hisaab ek hi hai.",
+        "`mode` aur `strength` mein har print ka ek number hai. Unhe `(N, 1, 1)` shape do, taaki har number apne print se mile, kisi pixel se nahi.",
+        "Failaav aakhri do axes par ek saath nikaalo aur wo axes bachaye rakho. Jahan failaav lagbhag 0 ho, wahan fraction ke neeche 1 rakho, aur mode 0 ki rows sabse aakhir mein result par rakh do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek print aur ek ek number par jao, mean aur failaav seedhe sum se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "(N, 1, 1) shape ke mask se shuruaati jawab chuno, sab print ko ek saath dhakka do, aur har ek ko uske channels aur pixels par ek saath nikle ratio se scale karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Print 1 (1, 1) se shuru hokar (2, 0) ki taraf 3 guna jaata hai: (4, -2). Uska failaav 3 hai, shabdon ke saath 1 hai, isliye scale kiya hua (4/3, -2/3) hai; dono ka aadha aadha (2.666667, -1.333333) deta hai. Print 2 mein shabd nahi, isliye `empty` hi wapas aata hai."
+            },
+            {
+              "explanation": "Shuruaat bachne wale jawab (0, 4) se hai. (1, 3) ki taraf 2 guna jaane par (2, 2) milta hai. Dono numbers barabar hain, isliye wapas laane ko koi failaav nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein, chhote print ke do pixel ek map ki tarah: shuruaati jawab se ek arrow shabdon wale jawab se hokar guzarta hai aur strength badhne par uske aage nikal jaata hai. Daayein, bars mein numbers ka failaav hai: shabdon ke saath, dhakke ke baad, aur failaav wapas laane ke baad."
+        }
+      ],
+      "revision_card": {
+        "front": "Bina classifier wali guidance mein strength 1 kya deta hai, aur failaav wapas kyun laate hain?",
+        "back": "Result start + strength * (words - start) hai, isliye strength 1 seedha shabdon wala jawab hai. 1 se zyada uske aage jaata hai aur numbers ko zyada faila deta hai; har picture ka ek failaav ratio use theek karta hai. Bachne wale shabd khaali start ki jagah lete hain."
+      }
+    }
+  }
+}

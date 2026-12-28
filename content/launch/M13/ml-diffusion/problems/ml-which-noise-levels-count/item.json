@@ -1,0 +1,482 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-which-noise-levels-count",
+  "version": 1,
+  "title": "Which noise levels should count more",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "loss-weighting",
+      "noise-schedule"
+    ],
+    "patterns": [
+      "cumulative-product",
+      "change-of-target"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, wording, numbers and tests; the classic ideas are the cosine noise schedule and a loss weight capped by the signal-to-noise ratio.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Diffusion",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `T shift top cap kind N D`. The next line has the `N` days. Then come `N` lines with `D` guessed numbers each, and `N` lines with the `D` true numbers.",
+  "output_format": "For every case two lines: the `N` weights, then the loss of the batch, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 100000, the sum of T over all cases ≤ 200000`\n- `0 ≤ shift ≤ 0.1`\n- `0.01 ≤ top ≤ 0.999`\n- `0.1 ≤ cap ≤ 100`\n- `1 ≤ N, D, the sum of N * D over all cases ≤ 40000`\n- `-10 ≤ each guess and true number ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum of T over all cases is at most 200000"
+    },
+    {
+      "name": "shift",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.1"
+    },
+    {
+      "name": "top",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.01 to 0.999"
+    },
+    {
+      "name": "cap",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of N * D over all cases is at most 40000"
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo with at least one number.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-straight-from-f.py"
+      },
+      "expect": "WA",
+      "why": "Takes the share as f(t) / f(0), which is no longer true after the first day whose beta was cut down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-weight-for-every-form.py"
+      },
+      "expect": "WA",
+      "why": "Uses the capped ratio for every form, though an error in the noise is not an error in the clean photo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-velocity-like-noise.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the ratio for the velocity too, instead of by the ratio plus one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-day-late.py"
+      },
+      "expect": "WA",
+      "why": "Reads the running product at index t although it starts with day 1, so every photo gets the next day's share."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-weights.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the sum of the weights, so the loss is a weighted mean and not the mean over the photos."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 0.000 0.800 0.50 0 2 2\n1 2\n1.00 3.00\n0.00 2.00\n0.00 1.00\n0.00 0.00\n",
+          "expected": "0.500000000 1.000000000\n1.625000000\n",
+          "explanation": "Day 1 keeps the share 0.5 (ratio 1), day 2 is cut to `top` 0.8 and keeps 0.1 (ratio 1/9). The weights for the noise are 0.5/1 and 1. The mean squared errors are 2.5 and 2, so the loss is (1.25 + 2)/2."
+        },
+        {
+          "input": "2\n2 0.000 0.800 0.50 1 1 1\n1\n3.00\n1.00\n2 0.000 0.800 0.50 2 1 1\n1\n3.00\n1.00\n",
+          "expected": "0.500000000\n2.000000000\n0.250000000\n1.000000000\n",
+          "explanation": "The same day with share 0.5. For the clean photo the weight is min(1, 0.5) = 0.5. An error in the velocity moves the clean photo by only the root of 0.5 of it, so the weight is halved: 0.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0.000 0.999 5.00 0 1 1\n1\n1.00\n-1.00\n1 0.000 0.600 5.00 1 1 1\n1\n1.00\n-1.00\n1 0.000 0.600 5.00 2 1 1\n1\n1.00\n-1.00\n",
+          "note": "a single day: its beta is always cut"
+        },
+        {
+          "input": "1\n5 0.008 0.999 2.00 0 1 2\n2\n1.00 2.00\n1.00 2.00\n",
+          "note": "the guess is right: loss 0, the weight is not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000 0.000 0.999 100.00 0 2 1\n1 100000\n10.00\n-10.00\n-10.00\n10.00\n",
+          "note": "the first day of the longest schedule, largest cap"
+        },
+        {
+          "input": "1\n50 0.100 0.010 0.10 2 3 1\n1 25 50\n10.00\n10.00\n10.00\n-10.00\n-10.00\n-10.00\n",
+          "note": "the smallest top, so that every late day is cut, and the smallest cap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 0.010 0.900 1.50 1 3 3\n1 3 6\n5.00 0.00 0.00\n1.00 1.00 1.00\n0.00 0.00 2.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n",
+          "note": "as many photos as numbers in a photo: the mean must run over the right axis"
+        },
+        {
+          "input": "1\n8 0.008 0.999 1.00 0 4 1\n3 3 3 8\n1.00\n2.00\n3.00\n4.00\n0.00\n0.00\n0.00\n0.00\n",
+          "note": "the same day many times, noise form"
+        },
+        {
+          "input": "1\n10 0.000 0.300 2.00 1 5 1\n6 7 8 9 10\n4.00\n4.00\n4.00\n4.00\n4.00\n0.00\n0.00\n0.00\n0.00\n0.00\n",
+          "note": "the days after a cut"
+        },
+        {
+          "input": "1\n10 0.008 0.999 5.00 2 2 2\n10 1\n3.00 1.00\n3.00 1.00\n0.00 0.00\n0.00 0.00\n",
+          "note": "velocity on the first and on the last day"
+        },
+        {
+          "input": "1\n4 0.050 0.500 100.00 0 4 1\n1 2 3 4\n2.00\n2.00\n2.00\n2.00\n1.00\n1.00\n1.00\n1.00\n",
+          "note": "a cap far above every ratio"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          20,
+          5,
+          4,
+          "cut"
+        ],
+        [
+          13,
+          40,
+          15,
+          4,
+          3,
+          "last"
+        ],
+        [
+          14,
+          40,
+          30,
+          4,
+          3,
+          "ends"
+        ],
+        [
+          15,
+          50,
+          8,
+          6,
+          5,
+          "cut"
+        ],
+        [
+          16,
+          50,
+          60,
+          5,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          8000,
+          5,
+          "full"
+        ],
+        [
+          22,
+          2,
+          100000,
+          1000,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          100000,
+          20000,
+          1,
+          "full"
+        ],
+        [
+          32,
+          60,
+          3000,
+          40,
+          12,
+          "cut"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "When some $\\beta_t$ is cut down to `top`, is the share still $f(t) / f(0)$? Build it from the days you really have.",
+    "Take one photo with a known `x`. If the noise guess is wrong by `d`, by how much is the clean photo wrong? Subtract the two equations for `x`.",
+    "Squared errors differ only by a factor: clean = noise / SNR, and clean = velocity * (1 - share). Put these into the rule."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N T + N D)",
+      "space": "O(N)",
+      "summary": "For every photo walk through the days again, then turn each error into an error of the clean photo and use the rule as it stands."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T + N D)",
+      "space": "O(T + N D)",
+      "summary": "One running product gives the share of every day after the cut. The clean error is the noise error over the SNR, or the velocity error times (1 - share), so each form has its own weight."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the signal-to-noise ratio falls day by day on a log scale, with a flat cap line. On the right three curves give the weight of the same day for a model that guesses the clean photo, the noise or the velocity. The day moves from 1 to 10.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cap","kind":"choice","label":{"en":"Cap","hi-Latn":"Cap"},"values":["1.5","5"],"start":0}],"marks":[{"type":"segments","pairs":[[0,0.1761,11,0.1761]],"tone":"bad","dashed":true},{"type":"words","at":[8.5,0.5261],"text":{"en":"cap 1.5","hi-Latn":"cap 1.5"},"tone":"bad"},{"type":"line","points":[[1,1.469],[2,0.9097],[3,0.5419],[4,0.2451],[5,-0.02596],[6,-0.2995],[7,-0.6051],[8,-0.9944],[9,-1.618],[10,-2.325]],"tone":"mute"},{"type":"dots","points":[[1,1.469]],"tone":"main","big":true},{"type":"line","points":[[1,1.5],[2,1.5],[3,1.5],[4,1.5],[5,0.942],[6,0.5018],[7,0.2482],[8,0.1013],[9,0.02412],[10,0.004733]],"tone":"good"},{"type":"line","points":[[1,0.05094],[2,0.1847],[3,0.4307],[4,0.8532],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1]],"tone":"second"},{"type":"line","points":[[1,0.04927],[2,0.1644],[3,0.3346],[4,0.5438],[5,0.4851],[6,0.3341],[7,0.1989],[8,0.09199],[9,0.02355],[10,0.00471]],"tone":"third","dashed":true},{"type":"dots","points":[[1,1.5]],"tone":"good","big":true},{"type":"dots","points":[[1,0.05094]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,0.04927]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[2,0.9097]],"tone":"main","big":true},{"type":"dots","points":[[2,1.5]],"tone":"good","big":true},{"type":"dots","points":[[2,0.1847]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,0.1644]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[3,0.5419]],"tone":"main","big":true},{"type":"dots","points":[[3,1.5]],"tone":"good","big":true},{"type":"dots","points":[[3,0.4307]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,0.3346]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[4,0.2451]],"tone":"main","big":true},{"type":"dots","points":[[4,1.5]],"tone":"good","big":true},{"type":"dots","points":[[4,0.8532]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[4,0.5438]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[5,-0.02596]],"tone":"main","big":true},{"type":"dots","points":[[5,0.942]],"tone":"good","big":true},{"type":"dots","points":[[5,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,0.4851]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[6,-0.2995]],"tone":"main","big":true},{"type":"dots","points":[[6,0.5018]],"tone":"good","big":true},{"type":"dots","points":[[6,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[6,0.3341]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[7,-0.6051]],"tone":"main","big":true},{"type":"dots","points":[[7,0.2482]],"tone":"good","big":true},{"type":"dots","points":[[7,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[7,0.1989]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[8,-0.9944]],"tone":"main","big":true},{"type":"dots","points":[[8,0.1013]],"tone":"good","big":true},{"type":"dots","points":[[8,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[8,0.09199]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[9,-1.618]],"tone":"main","big":true},{"type":"dots","points":[[9,0.02412]],"tone":"good","big":true},{"type":"dots","points":[[9,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[9,0.02355]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[10,-2.325]],"tone":"main","big":true},{"type":"dots","points":[[10,0.004733]],"tone":"good","big":true},{"type":"dots","points":[[10,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[10,0.00471]],"tone":"third","shape":"cross","big":true},{"type":"segments","pairs":[[0,0.699,11,0.699]],"tone":"bad","dashed":true},{"type":"words","at":[8.5,1.049],"text":{"en":"cap 5","hi-Latn":"cap 5"},"tone":"bad"},{"type":"line","points":[[1,5],[2,5],[3,3.483],[4,1.758],[5,0.942],[6,0.5018],[7,0.2482],[8,0.1013],[9,0.02412],[10,0.004733]],"tone":"good"},{"type":"line","points":[[1,0.1698],[2,0.6156],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1]],"tone":"second"},{"type":"line","points":[[1,0.1642],[2,0.5481],[3,0.7769],[4,0.6374],[5,0.4851],[6,0.3341],[7,0.1989],[8,0.09199],[9,0.02355],[10,0.00471]],"tone":"third","dashed":true},{"type":"dots","points":[[1,5]],"tone":"good","big":true},{"type":"dots","points":[[1,0.1698]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,0.1642]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[2,5]],"tone":"good","big":true},{"type":"dots","points":[[2,0.6156]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,0.5481]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[3,3.483]],"tone":"good","big":true},{"type":"dots","points":[[3,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,0.7769]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[4,1.758]],"tone":"good","big":true},{"type":"dots","points":[[4,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[4,0.6374]],"tone":"third","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Day 1: the ratio is 29.4, cut down to the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 1: ratio 29.4 hai, cap 1.5 par kaata gaya. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,3],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,7,8,9],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"1.5","tone":"good"},{"label":"Noise","value":"0.0509","tone":"second"},{"label":"Velocity","value":"0.0493","tone":"third"}]},{"caption":{"en":"Day 2: the ratio is 8.12, cut down to the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 2: ratio 8.12 hai, cap 1.5 par kaata gaya. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,10],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,11,12,13],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"1.5","tone":"good"},{"label":"Noise","value":"0.185","tone":"second"},{"label":"Velocity","value":"0.164","tone":"third"}]},{"caption":{"en":"Day 3: the ratio is 3.48, cut down to the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 3: ratio 3.48 hai, cap 1.5 par kaata gaya. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,14],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,15,16,17],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"1.5","tone":"good"},{"label":"Noise","value":"0.431","tone":"second"},{"label":"Velocity","value":"0.335","tone":"third"}]},{"caption":{"en":"Day 4: the ratio is 1.76, cut down to the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 4: ratio 1.76 hai, cap 1.5 par kaata gaya. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,18],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,19,20,21],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"1.5","tone":"good"},{"label":"Noise","value":"0.853","tone":"second"},{"label":"Velocity","value":"0.544","tone":"third"}]},{"caption":{"en":"Day 5: the ratio is 0.942, under the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 5: ratio 0.942 hai, cap 1.5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,22],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,23,24,25],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.942","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.485","tone":"third"}]},{"caption":{"en":"Day 6: the ratio is 0.502, under the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 6: ratio 0.502 hai, cap 1.5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,26],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,27,28,29],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.502","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.334","tone":"third"}]},{"caption":{"en":"Day 7: the ratio is 0.248, under the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 7: ratio 0.248 hai, cap 1.5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,30],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,31,32,33],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.248","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.199","tone":"third"}]},{"caption":{"en":"Day 8: the ratio is 0.101, under the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 8: ratio 0.101 hai, cap 1.5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,34],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,35,36,37],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.101","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.092","tone":"third"}]},{"caption":{"en":"Day 9: the ratio is 0.0241, under the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 9: ratio 0.0241 hai, cap 1.5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,38],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,39,40,41],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.0241","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.0236","tone":"third"}]},{"caption":{"en":"Day 10: the ratio is 0.00473, under the cap 1.5. The same fair loss needs three different weights.","hi-Latn":"Din 10: ratio 0.00473 hai, cap 1.5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[0,1,2,42],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,1.65],"marks":[4,5,6,43,44,45],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.00473","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.00471","tone":"third"}]}]},{"frames":[{"caption":{"en":"Day 1: the ratio is 29.4, cut down to the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 1: ratio 29.4 hai, cap 5 par kaata gaya. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,3],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,51,52,53],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"5","tone":"good"},{"label":"Noise","value":"0.17","tone":"second"},{"label":"Velocity","value":"0.164","tone":"third"}]},{"caption":{"en":"Day 2: the ratio is 8.12, cut down to the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 2: ratio 8.12 hai, cap 5 par kaata gaya. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,10],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,54,55,56],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"5","tone":"good"},{"label":"Noise","value":"0.616","tone":"second"},{"label":"Velocity","value":"0.548","tone":"third"}]},{"caption":{"en":"Day 3: the ratio is 3.48, under the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 3: ratio 3.48 hai, cap 5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,14],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,57,58,59],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"3.48","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.777","tone":"third"}]},{"caption":{"en":"Day 4: the ratio is 1.76, under the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 4: ratio 1.76 hai, cap 5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,18],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,60,61,62],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"1.76","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.637","tone":"third"}]},{"caption":{"en":"Day 5: the ratio is 0.942, under the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 5: ratio 0.942 hai, cap 5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,22],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,23,24,25],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.942","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.485","tone":"third"}]},{"caption":{"en":"Day 6: the ratio is 0.502, under the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 6: ratio 0.502 hai, cap 5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,26],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,27,28,29],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.502","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.334","tone":"third"}]},{"caption":{"en":"Day 7: the ratio is 0.248, under the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 7: ratio 0.248 hai, cap 5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,30],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,31,32,33],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.248","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.199","tone":"third"}]},{"caption":{"en":"Day 8: the ratio is 0.101, under the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 8: ratio 0.101 hai, cap 5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,34],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,35,36,37],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.101","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.092","tone":"third"}]},{"caption":{"en":"Day 9: the ratio is 0.0241, under the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 9: ratio 0.0241 hai, cap 5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,38],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,39,40,41],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.0241","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.0236","tone":"third"}]},{"caption":{"en":"Day 10: the ratio is 0.00473, under the cap 5. The same fair loss needs three different weights.","hi-Latn":"Din 10: ratio 0.00473 hai, cap 5 se neeche. Ek hi barabar loss ke liye teen alag weights lagte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-3,3],"marks":[46,47,2,42],"xLabel":"day","yLabel":"log10 of the ratio","title":{"en":"Signal against noise","hi-Latn":"Signal aur noise ka ratio"}},{"type":"plot","x":[0,11],"y":[0,5.5],"marks":[48,49,50,43,44,45],"xLabel":"day","yLabel":"weight","title":{"en":"Weight of the day in each form","hi-Latn":"Har roop mein din ka weight"}}],"readouts":[{"label":"Clean photo","value":"0.00473","tone":"good"},{"label":"Noise","value":"1","tone":"second"},{"label":"Velocity","value":"0.00471","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The fair rule weights the clean photo's error by min(SNR, cap). What are the weights for the noise and for the velocity?",
+    "back": "min(SNR, cap) / SNR for the noise and min(SNR, cap) / (SNR + 1) for the velocity. The squared errors differ by just these factors because x is known."
+  },
+  "related": [
+    "ml-ink-added-each-day",
+    "ml-three-names-one-answer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse noise levels zyada gine jaayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `T shift top cap kind N D` se shuru hota hai. Agli line mein `N` din hain. Phir `N` lines mein `D` andaze wale numbers, aur `N` lines mein `D` sahi numbers.",
+      "output_format": "Har case ke liye do lines: `N` weights, phir batch ka loss, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 100000, the sum of T over all cases ≤ 200000`\n- `0 ≤ shift ≤ 0.1`\n- `0.01 ≤ top ≤ 0.999`\n- `0.1 ≤ cap ≤ 100`\n- `1 ≤ N, D, the sum of N * D over all cases ≤ 40000`\n- `-10 ≤ each guess and true number ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo aur usmein ek number hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Jab koi $\\beta_t$ `top` par kaata jaata hai, to kya share ab bhi $f(t) / f(0)$ hai? Use un dinon se banao jo sach mein hain.",
+        "Ek photo lo jiska `x` pata hai. Noise ka andaza `d` se galat ho to saaf photo kitni galat hogi? `x` ki dono equations ghatao.",
+        "Squared errors mein sirf ek factor ka farq hai: clean = noise / SNR, aur clean = velocity * (1 - share). Inhe niyam mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har photo ke liye din dobara chalo, phir har error ko saaf photo ke error mein badlo aur niyam ko waise hi lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek running product kaatne ke baad har din ka share deta hai. Saaf photo ka error noise error divided by SNR hai, ya velocity error guna (1 - share), isliye har roop ka apna weight hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 par share 0.5 bachta hai (ratio 1), din 2 `top` 0.8 par kaata jaata hai aur 0.1 bachta hai (ratio 1/9). Noise ke weights 0.5/1 aur 1 hain. Mean squared errors 2.5 aur 2 hain, isliye loss (1.25 + 2)/2 hai."
+            },
+            {
+              "explanation": "Wahi din, share 0.5. Saaf photo ke liye weight min(1, 0.5) = 0.5 hai. Velocity ka error saaf photo ko sirf 0.5 ke root jitna hilata hai, isliye weight aadha hai: 0.25."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein signal-to-noise ratio din ba din girta hai (log scale par), saath mein cap ki seedhi line. Daayein teen curves usi din ka weight dikhate hain: jab model saaf photo, noise ya velocity ka andaza lagaye. Din 1 se 10 tak chalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Niyam saaf photo ke error ko min(SNR, cap) weight deta hai. Noise aur velocity ke weights kya hain?",
+        "back": "Noise ke liye min(SNR, cap) / SNR aur velocity ke liye min(SNR, cap) / (SNR + 1). x pata hai, isliye squared errors mein bas inhi factors ka farq hai."
+      }
+    }
+  }
+}
