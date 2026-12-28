@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-children-every-day",
+  "version": 1,
+  "title": "Why is it always the same children?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "random-numbers",
+      "debugging"
+    ],
+    "patterns": [
+      "seeded-generator",
+      "one-stream"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story, numbers, broken program and tests; the classic idea of a random stream that must run on.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Randomness you can repeat",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line: `seed`, `days`, `n` and `k`.",
+  "output_format": "For every case one line with `seen`, then `days` lines with the `k` children of each day, in the order in which they were picked.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ seed ≤ 1000000000`\n- `1 ≤ days ≤ 2000`\n- `1 ≤ k ≤ n ≤ 1000`\n- `the sum of days · k over all cases ≤ 20000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of days times k over all cases is at most 20000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day and one helper."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-program-as-it-was.py"
+      },
+      "expect": "WA",
+      "why": "The broken program itself: a new generator every day starts the stream from the beginning again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-another-seed-each-day.py"
+      },
+      "expect": "WA",
+      "why": "Gives each day its own seed, seed plus day, so the days differ but they do not follow the one agreed stream."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-days-in-one-call.py"
+      },
+      "expect": "WA",
+      "why": "Takes the whole table in one call with putting back, so a child can be picked twice on the same day."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 5 2\n",
+          "expected": "5\n1 2\n0 3\n4 3\n",
+          "explanation": "The three days follow one stream: 1 2, then 0 3, then 4 3. Child 3 helps twice, and all 5 children help at least once."
+        },
+        {
+          "input": "2\n1 1 5 2\n4 3 5 2\n",
+          "expected": "2\n1 2\n4\n2 4\n2 4\n0 3\n",
+          "explanation": "Case 1 has only one day. In case 2 days 0 and 1 are equal by luck: that may happen in a right plan. Day 2 is different, and seen is 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1 1 1\n",
+          "note": "one day, one child"
+        },
+        {
+          "input": "2\n5 2 2 1\n6 2 2 1\n",
+          "note": "two days, one helper out of two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 4 6 2\n",
+          "note": "largest seed"
+        },
+        {
+          "input": "1\n17 5 1000 3\n",
+          "note": "most children, few helpers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9 4 5 5\n",
+          "note": "every child helps every day, only the order changes"
+        },
+        {
+          "input": "1\n3 6 1 1\n",
+          "note": "only one child: all days must be equal"
+        },
+        {
+          "input": "1\n21 30 7 1\n",
+          "note": "one helper a day for many days"
+        },
+        {
+          "input": "2\n42 4 9 3\n42 4 9 3\n",
+          "note": "the same case twice gives the same plan twice"
+        },
+        {
+          "input": "2\n8 2 10 4\n8 6 10 4\n",
+          "note": "a longer plan starts like the shorter one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          5,
+          6,
+          6,
+          "all"
+        ],
+        [
+          14,
+          20,
+          12,
+          9,
+          1,
+          "one"
+        ],
+        [
+          15,
+          30,
+          8,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          4,
+          5,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          1000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          4,
+          500,
+          60,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          300,
+          5,
+          "full"
+        ],
+        [
+          32,
+          60,
+          30,
+          10,
+          10,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow the program by hand for day 0 and day 1. What exactly is the same on both days, and what should be different?",
+    "The picks of a generator depend on its seed and on how much it has already given. How much has it given when day 1 starts?",
+    "Something in the program throws away the memory of the days before. It must happen once, not once a day."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(days^2 * k)",
+      "space": "O(days * k)",
+      "summary": "For each day start the stream from the beginning, skip the picks of all days before it, and keep the next picks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(days * n)",
+      "space": "O(days * k)",
+      "summary": "Make the generator once before the first day and let the same one pick for every day, so each day goes on where the last one stopped."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A calendar with one row for each day and one column for each of eight children. The broken program fills the same boxes every day; the agreed plan fills changing boxes. Bars count the turns of each child.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"which","kind":"choice","label":{"en":"Whose plan?","hi-Latn":"Kiska plan?"},"values":["the program","the agreed plan"],"start":0},{"id":"seed","kind":"slider","label":{"en":"Seed","hi-Latn":"Seed"},"values":["3","12"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Day 0: children 0, 1, 4. Still waiting for a first turn: 5.","hi-Latn":"Day 0: bachche 0, 1, 4. Pehli baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main",null,null,"main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1,1,0,0,1,0,0,0],"range":[0,6],"tones":["bad","bad","mute","mute","bad","mute","mute","mute"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"1 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 1: children 0, 1, 4, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 1: bachche 0, 1, 4, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["bad","bad",null,null,"bad",null,null,null],["main","main",null,null,"main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,2,0,0,2,0,0,0],"range":[0,6],"tones":["bad","bad","mute","mute","bad","mute","mute","mute"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"2 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 2: children 0, 1, 4, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 2: bachche 0, 1, 4, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["main","main",null,null,"main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3,3,0,0,3,0,0,0],"range":[0,6],"tones":["bad","bad","mute","mute","bad","mute","mute","mute"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"3 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 3: children 0, 1, 4, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 3: bachche 0, 1, 4, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["main","main",null,null,"main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[4,4,0,0,4,0,0,0],"range":[0,6],"tones":["bad","bad","mute","mute","bad","mute","mute","mute"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"4 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 4: children 0, 1, 4, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 4: bachche 0, 1, 4, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["main","main",null,null,"main",null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[5,5,0,0,5,0,0,0],"range":[0,6],"tones":["bad","bad","mute","mute","bad","mute","mute","mute"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"5 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 5: children 0, 1, 4, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 5: bachche 0, 1, 4, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null]],"tones":[["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["main","main",null,null,"main",null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[6,6,0,0,6,0,0,0],"range":[0,6],"tones":["bad","bad","mute","mute","bad","mute","mute","mute"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"6 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"After 6 days 3 of 8 children have helped, and 5 never had a turn.","hi-Latn":"6 din baad 3 bachche madad kar chuke hain, 8 mein se, aur 5 ki baari kabhi nahi aayi."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null],["x","x",null,null,"x",null,null,null]],"tones":[["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null],["bad","bad",null,null,"bad",null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[6,6,0,0,6,0,0,0],"range":[0,6],"tones":["bad","bad","mute","mute","bad","mute","mute","mute"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"6 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Day 0: children 1, 3, 7. Still waiting for a first turn: 5.","hi-Latn":"Day 0: bachche 1, 3, 7. Pehli baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"main",null,"main",null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,1,0,1,0,0,0,1],"range":[0,6],"tones":["mute","bad","mute","bad","mute","mute","mute","bad"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"1 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 1: children 1, 3, 7, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 1: bachche 1, 3, 7, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"bad",null,"bad",null,null,null,"bad"],[null,"main",null,"main",null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,2,0,2,0,0,0,2],"range":[0,6],"tones":["mute","bad","mute","bad","mute","mute","mute","bad"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"2 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 2: children 1, 3, 7, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 2: bachche 1, 3, 7, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"main",null,"main",null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,3,0,3,0,0,0,3],"range":[0,6],"tones":["mute","bad","mute","bad","mute","mute","mute","bad"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"3 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 3: children 1, 3, 7, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 3: bachche 1, 3, 7, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"main",null,"main",null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,4,0,4,0,0,0,4],"range":[0,6],"tones":["mute","bad","mute","bad","mute","mute","mute","bad"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"4 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 4: children 1, 3, 7, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 4: bachche 1, 3, 7, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,null,null,null,null,null,null,null]],"tones":[[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"main",null,"main",null,null,null,"main"],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,5,0,5,0,0,0,5],"range":[0,6],"tones":["mute","bad","mute","bad","mute","mute","mute","bad"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"5 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 5: children 1, 3, 7, the same as the day before. Still waiting for a turn: 5.","hi-Latn":"Day 5: bachche 1, 3, 7, wahi jo pichhle din the. Baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"]],"tones":[[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"main",null,"main",null,null,null,"main"]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,6,0,6,0,0,0,6],"range":[0,6],"tones":["mute","bad","mute","bad","mute","mute","mute","bad"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"6 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"After 6 days 3 of 8 children have helped, and 5 never had a turn.","hi-Latn":"6 din baad 3 bachche madad kar chuke hain, 8 mein se, aur 5 ki baari kabhi nahi aayi."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"],[null,"x",null,"x",null,null,null,"x"]],"tones":[[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"],[null,"bad",null,"bad",null,null,null,"bad"]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,6,0,6,0,0,0,6],"range":[0,6],"tones":["mute","bad","mute","bad","mute","mute","mute","bad"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"6 of 6","tone":"main"},{"label":"seen","value":"3","tone":"bad"},{"label":"No turn yet","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Day 0: children 0, 1, 4. Still waiting for a first turn: 5.","hi-Latn":"Day 0: bachche 0, 1, 4. Pehli baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main",null,null,"main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1,1,0,0,1,0,0,0],"range":[0,6],"tones":["good","good","mute","mute","good","mute","mute","mute"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"1 of 6","tone":"main"},{"label":"seen","value":"3","tone":"good"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 1: children 4, 6, 7. Still waiting for a first turn: 3.","hi-Latn":"Day 1: bachche 4, 6, 7. Pehli baari ka intezaar abhi bhi: 3."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],[null,null,null,null,"x",null,"x","x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,"good",null,null,null],[null,null,null,null,"main",null,"main","main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1,1,0,0,2,0,1,1],"range":[0,6],"tones":["good","good","mute","mute","good","mute","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"2 of 6","tone":"main"},{"label":"seen","value":"5","tone":"good"},{"label":"No turn yet","value":"3","tone":"bad"}]},{"caption":{"en":"Day 2: children 1, 3, 4. Still waiting for a first turn: 2.","hi-Latn":"Day 2: bachche 1, 3, 4. Pehli baari ka intezaar abhi bhi: 2."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],[null,null,null,null,"x",null,"x","x"],[null,"x",null,"x","x",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,"good",null,null,null],[null,null,null,null,"good",null,"good","good"],[null,"main",null,"main","main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1,2,0,1,3,0,1,1],"range":[0,6],"tones":["good","good","mute","good","good","mute","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"3 of 6","tone":"main"},{"label":"seen","value":"6","tone":"good"},{"label":"No turn yet","value":"2","tone":"bad"}]},{"caption":{"en":"Day 3: children 0, 4, 5. Still waiting for a first turn: 1.","hi-Latn":"Day 3: bachche 0, 4, 5. Pehli baari ka intezaar abhi bhi: 1."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],[null,null,null,null,"x",null,"x","x"],[null,"x",null,"x","x",null,null,null],["x",null,null,null,"x","x",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,"good",null,null,null],[null,null,null,null,"good",null,"good","good"],[null,"good",null,"good","good",null,null,null],["main",null,null,null,"main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,2,0,1,4,1,1,1],"range":[0,6],"tones":["good","good","mute","good","good","good","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"4 of 6","tone":"main"},{"label":"seen","value":"7","tone":"good"},{"label":"No turn yet","value":"1","tone":"bad"}]},{"caption":{"en":"Day 4: children 2, 6, 7. Still waiting for a first turn: 0.","hi-Latn":"Day 4: bachche 2, 6, 7. Pehli baari ka intezaar abhi bhi: 0."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],[null,null,null,null,"x",null,"x","x"],[null,"x",null,"x","x",null,null,null],["x",null,null,null,"x","x",null,null],[null,null,"x",null,null,null,"x","x"],[null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,"good",null,null,null],[null,null,null,null,"good",null,"good","good"],[null,"good",null,"good","good",null,null,null],["good",null,null,null,"good","good",null,null],[null,null,"main",null,null,null,"main","main"],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,2,1,1,4,1,2,2],"range":[0,6],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"5 of 6","tone":"main"},{"label":"seen","value":"8","tone":"good"},{"label":"No turn yet","value":"0","tone":"good"}]},{"caption":{"en":"Day 5: children 2, 4, 7. Still waiting for a first turn: 0.","hi-Latn":"Day 5: bachche 2, 4, 7. Pehli baari ka intezaar abhi bhi: 0."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],[null,null,null,null,"x",null,"x","x"],[null,"x",null,"x","x",null,null,null],["x",null,null,null,"x","x",null,null],[null,null,"x",null,null,null,"x","x"],[null,null,"x",null,"x",null,null,"x"]],"tones":[["good","good",null,null,"good",null,null,null],[null,null,null,null,"good",null,"good","good"],[null,"good",null,"good","good",null,null,null],["good",null,null,null,"good","good",null,null],[null,null,"good",null,null,null,"good","good"],[null,null,"main",null,"main",null,null,"main"]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,2,2,1,5,1,2,3],"range":[0,6],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"6 of 6","tone":"main"},{"label":"seen","value":"8","tone":"good"},{"label":"No turn yet","value":"0","tone":"good"}]},{"caption":{"en":"After 6 days 8 of 8 children have helped, and 0 never had a turn.","hi-Latn":"6 din baad 8 bachche madad kar chuke hain, 8 mein se, aur 0 ki baari kabhi nahi aayi."},"panels":[{"type":"cells","rows":[["x","x",null,null,"x",null,null,null],[null,null,null,null,"x",null,"x","x"],[null,"x",null,"x","x",null,null,null],["x",null,null,null,"x","x",null,null],[null,null,"x",null,null,null,"x","x"],[null,null,"x",null,"x",null,null,"x"]],"tones":[["good","good",null,null,"good",null,null,null],[null,null,null,null,"good",null,"good","good"],[null,"good",null,"good","good",null,null,null],["good",null,null,null,"good","good",null,null],[null,null,"good",null,null,null,"good","good"],[null,null,"good",null,"good",null,null,"good"]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,2,2,1,5,1,2,3],"range":[0,6],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"6 of 6","tone":"main"},{"label":"seen","value":"8","tone":"good"},{"label":"No turn yet","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 0: children 1, 3, 7. Still waiting for a first turn: 5.","hi-Latn":"Day 0: bachche 1, 3, 7. Pehli baari ka intezaar abhi bhi: 5."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"main",null,"main",null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,1,0,1,0,0,0,1],"range":[0,6],"tones":["mute","good","mute","good","mute","mute","mute","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"1 of 6","tone":"main"},{"label":"seen","value":"3","tone":"good"},{"label":"No turn yet","value":"5","tone":"bad"}]},{"caption":{"en":"Day 1: children 1, 6, 7. Still waiting for a first turn: 4.","hi-Latn":"Day 1: bachche 1, 6, 7. Pehli baari ka intezaar abhi bhi: 4."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,null,null,null,"x","x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"good",null,"good",null,null,null,"good"],[null,"main",null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,2,0,1,0,0,1,2],"range":[0,6],"tones":["mute","good","mute","good","mute","mute","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"2 of 6","tone":"main"},{"label":"seen","value":"4","tone":"good"},{"label":"No turn yet","value":"4","tone":"bad"}]},{"caption":{"en":"Day 2: children 1, 2, 7. Still waiting for a first turn: 3.","hi-Latn":"Day 2: bachche 1, 2, 7. Pehli baari ka intezaar abhi bhi: 3."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,null,null,null,"x","x"],[null,"x","x",null,null,null,null,"x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"good",null,"good",null,null,null,"good"],[null,"good",null,null,null,null,"good","good"],[null,"main","main",null,null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,3,1,1,0,0,1,3],"range":[0,6],"tones":["mute","good","good","good","mute","mute","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"3 of 6","tone":"main"},{"label":"seen","value":"5","tone":"good"},{"label":"No turn yet","value":"3","tone":"bad"}]},{"caption":{"en":"Day 3: children 0, 1, 7. Still waiting for a first turn: 2.","hi-Latn":"Day 3: bachche 0, 1, 7. Pehli baari ka intezaar abhi bhi: 2."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,null,null,null,"x","x"],[null,"x","x",null,null,null,null,"x"],["x","x",null,null,null,null,null,"x"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"good",null,"good",null,null,null,"good"],[null,"good",null,null,null,null,"good","good"],[null,"good","good",null,null,null,null,"good"],["main","main",null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1,4,1,1,0,0,1,4],"range":[0,6],"tones":["good","good","good","good","mute","mute","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"4 of 6","tone":"main"},{"label":"seen","value":"6","tone":"good"},{"label":"No turn yet","value":"2","tone":"bad"}]},{"caption":{"en":"Day 4: children 0, 3, 4. Still waiting for a first turn: 1.","hi-Latn":"Day 4: bachche 0, 3, 4. Pehli baari ka intezaar abhi bhi: 1."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,null,null,null,"x","x"],[null,"x","x",null,null,null,null,"x"],["x","x",null,null,null,null,null,"x"],["x",null,null,"x","x",null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,"good",null,"good",null,null,null,"good"],[null,"good",null,null,null,null,"good","good"],[null,"good","good",null,null,null,null,"good"],["good","good",null,null,null,null,null,"good"],["main",null,null,"main","main",null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,4,1,2,1,0,1,4],"range":[0,6],"tones":["good","good","good","good","good","mute","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"5 of 6","tone":"main"},{"label":"seen","value":"7","tone":"good"},{"label":"No turn yet","value":"1","tone":"bad"}]},{"caption":{"en":"Day 5: children 0, 2, 5. Still waiting for a first turn: 0.","hi-Latn":"Day 5: bachche 0, 2, 5. Pehli baari ka intezaar abhi bhi: 0."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,null,null,null,"x","x"],[null,"x","x",null,null,null,null,"x"],["x","x",null,null,null,null,null,"x"],["x",null,null,"x","x",null,null,null],["x",null,"x",null,null,"x",null,null]],"tones":[[null,"good",null,"good",null,null,null,"good"],[null,"good",null,null,null,null,"good","good"],[null,"good","good",null,null,null,null,"good"],["good","good",null,null,null,null,null,"good"],["good",null,null,"good","good",null,null,null],["main",null,"main",null,null,"main",null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3,4,2,2,1,1,1,4],"range":[0,6],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"6 of 6","tone":"main"},{"label":"seen","value":"8","tone":"good"},{"label":"No turn yet","value":"0","tone":"good"}]},{"caption":{"en":"After 6 days 8 of 8 children have helped, and 0 never had a turn.","hi-Latn":"6 din baad 8 bachche madad kar chuke hain, 8 mein se, aur 0 ki baari kabhi nahi aayi."},"panels":[{"type":"cells","rows":[[null,"x",null,"x",null,null,null,"x"],[null,"x",null,null,null,null,"x","x"],[null,"x","x",null,null,null,null,"x"],["x","x",null,null,null,null,null,"x"],["x",null,null,"x","x",null,null,null],["x",null,"x",null,null,"x",null,null]],"tones":[[null,"good",null,"good",null,null,null,"good"],[null,"good",null,null,null,null,"good","good"],[null,"good","good",null,null,null,null,"good"],["good","good",null,null,null,null,null,"good"],["good",null,null,"good","good",null,null,null],["good",null,"good",null,null,"good",null,null]],"rowNames":["day 0","day 1","day 2","day 3","day 4","day 5"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Who helps: x","hi-Latn":"Kaun madad karta hai: x"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3,4,2,2,1,1,1,4],"range":[0,6],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Turns of each child so far","hi-Latn":"Har bachche ki baari ab tak"}}],"readouts":[{"label":"Days planned","value":"6 of 6","tone":"main"},{"label":"seen","value":"8","tone":"good"},{"label":"No turn yet","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A loop makes np.random.default_rng(seed) in every turn. What goes wrong?",
+    "back": "Each turn starts the same stream from the beginning, so every turn gets the same random picks. Make one generator before the loop and use it in all turns."
+  },
+  "related": [
+    "ml-same-seed-same-duty-list",
+    "ml-lots-back-in-the-box",
+    "ml-average-of-redrawn-classes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har din wahi bachche kyun?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai: `seed`, `days`, `n` aur `k`.",
+      "output_format": "Har case ke liye ek line mein `seen`, phir `days` lines, har line mein us din ke `k` bachche, usi order mein jisme wo chune gaye.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ seed ≤ 1000000000`\n- `1 ≤ days ≤ 2000`\n- `1 ≤ k ≤ n ≤ 1000`\n- `the sum of days · k over all cases ≤ 20000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din aur ek helper hamesha hota hai."
+      },
+      "hints": [
+        "Program ko day 0 aur day 1 ke liye haath se chalao. Dono din kya bilkul same hai, aur kya alag hona chahiye?",
+        "Generator ke picks uske seed par aur is baat par depend karte hain ki wo ab tak kitna de chuka hai. Day 1 shuru hone par wo kitna de chuka hai?",
+        "Program mein kuch hai jo pichhle dinon ki yaad mita deta hai. Wo ek baar hona chahiye, har din nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har din ke liye stream ko shuru se chalao, pehle ke saare dinon ke picks chhodo, aur uske baad wale picks rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Generator ko pehle din se pehle ek hi baar banao aur har din usi se picks lo, taaki har din wahin se aage badhe jahan pichhla ruka tha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno din ek hi stream par chalte hain: 1 2, phir 0 3, phir 4 3. Bachcha 3 do baar madad karta hai, aur saare 5 bachche kam se kam ek baar."
+            },
+            {
+              "explanation": "Case 1 mein sirf ek din hai. Case 2 mein din 0 aur 1 kismat se barabar hain: sahi plan mein aisa ho sakta hai. Din 2 alag hai, aur seen 4 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek calendar jisme har din ki ek row aur aath bachchon mein se har ek ka column hai. Kharab program har din wahi box bharta hai; tay kiya hua plan badalte box bharta hai. Bars har bachche ki baari ginte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Loop har turn mein np.random.default_rng(seed) banata hai. Kya gadbad hoti hai?",
+        "back": "Har turn wahi stream shuru se chalata hai, isliye har turn ko same random picks milte hain. Loop se pehle ek generator banao aur har turn mein usi ko use karo."
+      }
+    }
+  }
+}
