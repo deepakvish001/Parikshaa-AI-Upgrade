@@ -62,3 +62,7 @@ export * from "./learn-public.js";
 // ---- end lanes ----
 export * from "./learn-notices.js";
 export * from "./learn-revision.js";
+// ---- Code Studio: a web problem's files and checks ----
+export * from "./web-project.js";
+export * from "./web-probe.js";
+export * from "./web-checks.js";
