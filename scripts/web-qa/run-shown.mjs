@@ -7,10 +7,14 @@
  *   npm ci && npm run build                          once
  *   node scripts/web-qa/run-shown.mjs content/launch/W2/web-tabs/problems/*
  *   node scripts/web-qa/run-shown.mjs --json out.json --jobs 2 <item folder or item.json>…
+ *   node scripts/web-qa/run-shown.mjs --repo /tmp/other-checkout …    Studio and judge of another built checkout
  *
  * One line for each problem, then a line for each difference: DIFF <problem> <solution> <check>: Run …, Submit ….
  * A difference is seen twice before it is told; one seen only once is told as FLAKY. A check with a `hover` step is left
  * to Submit by Studio itself: it is counted ("Submit only"), not a difference. Exit code 1 when anything differs.
+ *
+ * Studio must be at b40500916 or later (a `runChecks` that takes the compiled page). A project that needs Studio's compiler
+ * (React, TypeScript) is told as an error: this script does not build it.
  *
  * For our own content on a machine that can be thrown away: as root the judge uses a slot's uid, but there is no gVisor.
  * Chromium is found as the judge finds it (CHROMIUM_PATH when it is not found). The folders may lie outside the repo.
@@ -21,20 +25,21 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
 const option = (name) => {
   const at = args.indexOf(name);
   return at < 0 ? undefined : args.splice(at, 2)[1];
 };
 const jsonFile = option("--json");
+const root = resolve(option("--repo") ?? join(dirname(fileURLToPath(import.meta.url)), "../.."));
 const jobs = Number(option("--jobs") ?? 3);
 if (args.length === 0 || args.some((a) => a.startsWith("--")) || !Number.isInteger(jobs) || jobs < 1) {
-  process.stderr.write("usage: run-shown.mjs [--json file] [--jobs 3] <item folder or item.json>…\n");
+  process.stderr.write("usage: run-shown.mjs [--json file] [--jobs 3] [--repo folder] <item folder or item.json>…\n");
   process.exit(2);
 }
 
-const { encodeWebFiles } = await import(pathToFileURL(join(root, "packages/core/dist/index.js")).href);
+const { encodeWebFiles, needsBuild } = await import(pathToFileURL(join(root, "packages/core/dist/index.js")).href);
+if (needsBuild === undefined) throw new Error(`${root} has a Studio older than b40500916: name a newer checkout with --repo`);
 const { chromiumPath, webJudge } = await import(pathToFileURL(join(root, "packages/webjudge/dist/index.js")).href);
 const web = createRequire(join(root, "packages/web/package.json"));
 const { build } = await import(pathToFileURL(join(dirname(web.resolve("vite/package.json")), "dist/node/index.js")).href);
@@ -84,6 +89,7 @@ async function problem(path) {
   const reference = { ...starter, ...(await read(dir, item.reference)) };
   const solutions = [["reference", reference], ["starter", starter]];
   for (const w of item.wrong) solutions.push([`wrong/${w.id}`, { ...reference, ...(await read(dir, w.files)) }]);
+  if (solutions.some(([, files]) => needsBuild(files))) throw new Error("it needs Studio's compiler, which this script does not run");
   return { slug: item.slug, entry: item.setup.entry, shown: item.checks.filter((c) => !c.hidden), solutions };
 }
 
@@ -92,7 +98,7 @@ async function byRun(page, checks, files, entry) {
   const seen = await page.evaluate(
     async ([checks, files, entry]) => {
       const out = [];
-      await window.runChecks(checks, files, entry, (i, result) => (out[i] = result));
+      await window.runChecks(checks, files, { files, lines: {}, modules: [] }, entry, (i, result) => (out[i] = result));
       return out;
     },
     [checks, files, entry],
