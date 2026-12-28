@@ -328,6 +328,10 @@ Held to one CPU, as the container is, on a busy machine: 6.9 s that Submit, 2.0 
 held at the end, `{"orders": {"count": 3, "docs": […]}}`, at most 20 documents of a collection and 30 KB in all. A hidden check gives its verdict alone.
 `GET …/queue` says how many are before one sent now. Web projects wait in a queue of their own, so they never hold the code runner's slots.
 
+**To turn it on, on staging:** Actions → *Staging admin*, from `main`: `web-judge-status`, then `web-judge-servers-on` with the dry run ticked (the web judge must be on, and 1 GB of memory free: its container grows from 1 to
+1.5 GB, for a submission with a page, a server and a database was measured at 577 MB, and a hostile one may add 400), then unticked. It says on only when the judge does (`servers` in its `/health`), after it has tried a server and one
+with a database. Back: `web-judge-servers-off`. Later deploys keep it.
+
 **Switch:** `JUDGE_SERVERS=on` in the judge's container (`sudo WEB_JUDGE_SERVERS=on ./scripts/setup-server.sh`), off unless set. The judge tries one small server at start; if that fails it says so in its log, refuses servers (503) and judges
 pages as before. `webStudio` in Learn settings opens both kinds to learners: do not import W6 and later before this switch is on, or their Submit says the judge is not there.
 

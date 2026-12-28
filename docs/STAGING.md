@@ -472,6 +472,13 @@ jaise API use bulati hai; runner na aaye to deploy laal.
 bilkul service wali settings ke saath, `--self-test` se chalata hai. Wahan fail ho to deploy laal, aur API aur purana runner jaise the
 waise chalte rehte hain. Haath se: `sudo ./scripts/setup-server.sh --try-runner`.
 
+Ruke to *Deploy API (VM)* ke log me, isi kram me: `Trying the new code runner before it replaces the one that runs`; phir
+`The sandbox self-test failed at <kadam>: …` aur `Likely cause: …` (kadam: `unshare`, `room`, `prlimit`, `setpriv`, `seccomp`, `workdir`,
+`probe`, `timeout`); aakhir me `The new code runner cannot run a program (above), so nothing was replaced: the API and the runner from
+before still serve.` Site chalti rehti hai, `/api/health` me purana commit dikhta hai. Migrations lag chuki hoti hain (sirf jodti hain, purani API
+unke saath chalti hai). Kya karein: wajah wali line theek karke dobara deploy, ya wo commit revert. Jab tak deploy laal hai, content import na
+chalaiye: wo naye code ki image se chalta hai.
+
 **gVisor ka version:** runner ko 31 August 2026 (`20260831`) ya uske baad ka `runsc` chahiye; usse purane `/proc` me `NoNewPrivs` nahi
 dikhate, aur self-test mana kar deta hai. `setup-server.sh` `runsc` sirf pehli baar install karta hai, khud upgrade nahi karta. VM par
 upgrade: `sudo apt-get install --only-upgrade runsc`, phir deploy.
