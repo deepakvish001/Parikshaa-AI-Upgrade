@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { CONTEST_KINDS, PROBLEM_LEVELS, TEXT_LANGUAGES } from "@parikshaa/core";
+import { CONTEST_KINDS, PROBLEM_FAMILIES, PROBLEM_LEVELS, TEXT_LANGUAGES } from "@parikshaa/core";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
@@ -84,10 +84,10 @@ const courseHeadings = z
   .object({
     track: z.string(),
     total: z.number().int().describe("How many problems have a number."),
-    modules: z.array(z.object({ title: z.string(), stage: z.string().nullable(), lang: z.enum(TEXT_LANGUAGES) })).readonly().describe("In the course's order, each with its stage's title; `lang` is the language of the module's title."),
+    modules: z.array(z.object({ title: z.string(), stage: z.string().nullable(), lang: z.enum(TEXT_LANGUAGES), id: z.string().optional().describe("With `family` ml or web: its stage's short name (`M4`)."), track: z.string().optional().describe("With `family` ml or web: the track its stage is.") })).readonly().describe("In the course's order, each with its stage's title; `lang` is the language of the module's title."),
   })
   .optional()
-  .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off.");
+  .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off. With `family` ml or web: that page's stages and chapters, those with no problem yet too.");
 
 export const problemView = z.object({
   slug: z.string(),
@@ -201,8 +201,8 @@ const progress = z.object({
   solved: counts,
   available: counts,
   bySubject: z
-    .object({ dsa: subjectCounts, sql: subjectCounts, mcq: subjectCounts })
-    .describe("The same split by subject: dsa (code problems but SQL), sql (SQL problems), mcq (multiple choice, short and numeric answers, lesson quizzes included)."),
+    .object({ dsa: subjectCounts, sql: subjectCounts, mcq: subjectCounts, ml: subjectCounts, web: subjectCounts })
+    .describe("The same split by subject: dsa (code problems but SQL), sql (SQL problems), mcq (multiple choice, short and numeric answers, lesson quizzes included), ml (ML Problems), web (Web Problems)."),
   streak: z.number().describe("Consecutive days, ending today or yesterday (IST), with an accepted submission."),
   longestStreak: z.number(),
   activeDays: z.number(),
@@ -415,16 +415,16 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       schema: {
         tags: PRACTICE,
         summary: "The problem set",
-        description: "With `textLang`, each title in that language where the problem has one, and each problem's languages.",
+        description: "With `family`, one page's problems alone: `dsa` (DSA Problems: every one that is not of the others), `ml` (ML Problems) or `web` (Web Problems), the last two in their own order. Without, every problem. With `textLang`, each title in that language where the problem has one, and each problem's languages.",
         security: OPEN,
         params: siteParams,
-        querystring: readingQuery,
+        querystring: readingQuery.extend({ family: z.enum(PROBLEM_FAMILIES).optional() }),
         response: { 200: z.object({ problems: z.array(problemListItem).readonly(), course: courseHeadings }), 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return sendTagged(request, reply, await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }));
+      return sendTagged(request, reply, await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }, request.query.family));
     },
   );
 

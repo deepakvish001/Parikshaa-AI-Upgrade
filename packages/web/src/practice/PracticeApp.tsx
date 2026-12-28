@@ -562,7 +562,7 @@ type StatusFilter = "all" | "todo" | "attempted" | "solved";
 
 function ProblemsPage({ client, nav, learner, site, welcome }: Context & { readonly welcome: string }) {
   const { t, language } = usePreferences();
-  const problems = useQuery({ queryKey: ["practice", site, "problems", learner?.id ?? null], queryFn: () => client.problems() });
+  const problems = useQuery({ queryKey: ["practice", site, "problems", learner?.id ?? null], queryFn: () => client.problems({ family: "dsa" }) });
   const progress = useQuery({ queryKey: ["practice", site, "progress", learner?.id], queryFn: () => client.progress(), enabled: learner !== null });
   const [text, setText] = useState("");
   const [difficulty, setDifficulty] = useState<"all" | Difficulty>("all");

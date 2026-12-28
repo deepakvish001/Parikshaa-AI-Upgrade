@@ -13,6 +13,7 @@ import {
   similarPairs,
   checkPredict,
   DEFAULT_LEARN_CONFIG,
+  familyOf,
   EMPTY_PROBLEM_EXTRAS,
   publicExtras,
   socialProof,
@@ -32,6 +33,8 @@ import {
   type Question,
   type TextLanguage,
   topicsToRead,
+  type OwnFamily,
+  type ProblemFamily,
 } from "@parikshaa/core";
 import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult, type StopReason, type StopRule } from "@parikshaa/runner";
 import {
@@ -73,6 +76,7 @@ import {
   type VisualView,
 } from "./content-view.js";
 import { courseHeadings, type CourseHeadings } from "./course-problems.js";
+import { familyHeadings } from "./problem-families.js";
 import { publishedProblems, type PublishedProblems, type StampedCache } from "./published-content.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
@@ -454,10 +458,14 @@ export interface LevelCounts {
   readonly total: number;
 }
 
-/** Problems by subject: code but SQL, SQL, and the rest (multiple choice, short and numeric answers, lesson quizzes). */
-export const PROGRESS_SUBJECTS = ["dsa", "sql", "mcq"] as const;
+/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers, lesson quizzes), and the code problems of ML Problems and of Web Problems, which are never DSA's. */
+export const PROGRESS_SUBJECTS = ["dsa", "sql", "mcq", "ml", "web"] as const;
 export type ProgressSubject = (typeof PROGRESS_SUBJECTS)[number];
-export const subjectOf = (p: Pick<ProblemBrief, "kind" | "languages">): ProgressSubject => (p.kind !== "code" ? "mcq" : p.languages.includes("sql") ? "sql" : "dsa");
+export const subjectOf = (p: Pick<ProblemBrief, "slug" | "kind" | "languages">): ProgressSubject => {
+  if (p.kind !== "code") return "mcq";
+  const family = familyOf(p.slug);
+  return family === "dsa" && p.languages.includes("sql") ? "sql" : family;
+};
 
 export interface ProgressView {
   readonly solved: LevelCounts;
@@ -791,8 +799,11 @@ export class PracticeService {
    * The problem set. With a reading language (`textLang`, plan P21), each title in it where the problem has one, and
    * each problem's languages; without, every item exactly as before. While staff keep the course's order on, each of
    * the course's problems with its number, and the course's headings beside the list.
+   *
+   * `family`: one page's problems alone (core problem-families.ts), those of ML Problems and Web Problems numbered in
+   * their own order, with their stages' chapters as the headings. Without, every problem of the site.
    */
-  async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}): Promise<{ readonly problems: readonly ProblemListItem[]; readonly course?: CourseHeadings }> {
+  async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}, family?: ProblemFamily): Promise<{ readonly problems: readonly ProblemListItem[]; readonly course?: CourseHeadings }> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     // The published ones as briefs, kept while none has changed (published-content.ts); the counts, the learner's
     // standing and the companies they may see are read each time.
@@ -803,13 +814,15 @@ export class PracticeService {
       this.#companies(site, learner),
       this.#learnConfig(site.orgId),
     ]);
-    const course = config.features.courseOrder ? published.course : null;
+    const own = family === undefined || family === "dsa" ? null : published.families[family];
+    const course = own === null && config.features.courseOrder ? published.course : null;
+    const order = own ?? course;
     const want = reading.textLang;
     const titles = want === undefined ? null : published.titles;
     const statsOf = new Map(stats.map((s) => [s.problemId, s]));
     const solved = new Set(progress.solved.map((s) => s.problemId));
     const attempted = new Set(progress.attempted);
-    const problems = published.briefs.map((p): ProblemListItem => {
+    const problems = (family === undefined ? published.briefs : published.briefs.filter((p) => familyOf(p.slug) === family)).map((p): ProblemListItem => {
       const s = statsOf.get(p.id);
       const texts = titles?.get(p.id);
       return {
@@ -826,9 +839,10 @@ export class PracticeService {
         solvedBy: s?.solvedBy ?? 0,
         status: solved.has(p.id) ? "solved" : attempted.has(p.id) ? "attempted" : null,
         ...(want === undefined ? {} : { textLanguages: titleLanguages(texts) }),
-        ...course?.problems.get(p.id),
+        ...order?.problems.get(p.id),
       };
     });
+    if (own !== null) return { problems, course: familyHeadings(family as OwnFamily, own, want) };
     return course === null ? { problems } : { problems, course: courseHeadings(course, want) };
   }
 
@@ -995,7 +1009,9 @@ export class PracticeService {
   async #similar(site: PracticeSite, learner: Learner | null, problem: PracticeProblem, extras: ProblemExtras, want: TextLanguage | undefined, config: LearnConfig) {
     const { briefs, titles: every, slugs: slugsOf } = await this.#published.of(site.orgId);
     const titles = want === undefined ? null : every;
-    const others = briefs.filter((b) => b.id !== problem.id);
+    // Never across the pages: an ML problem beside an ML one, a DSA problem beside a DSA one.
+    const family = familyOf(problem.slug);
+    const others = briefs.filter((b) => b.id !== problem.id && familyOf(b.slug) === family);
     const bySlug = new Map(others.map((b) => [b.slug, b]));
     let picked = [...new Set(extras.related)].flatMap((slug) => {
       const b = bySlug.get(slug);

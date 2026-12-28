@@ -7,7 +7,7 @@ import { ApiError } from "../api.ts";
 import { PREP_ROLES, progressOf, type Level, type Plan, type PlanInput, type PlanTask, type PrepRole } from "../practice/client.ts";
 import { daysBetween, istDay, longDay, taskScreen } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useSettings, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useSettings, useTargets, useDsaTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Building2, CodeXml, Snowflake, Target } from "./icons.tsx";
 import { art, PageHead } from "./page-head.tsx";
 import { Board, Parts, Today } from "./prep-board.tsx";
@@ -402,7 +402,7 @@ function Questions() {
   const queryClient = useQueryClient();
   const me = useMe();
   const plan = usePlan();
-  const tracks = useTracks();
+  const tracks = useDsaTracks();
   const companies = useCompanies();
   const targets = useTargets();
   const today = todayInIndia();
