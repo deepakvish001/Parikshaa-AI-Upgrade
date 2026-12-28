@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-column-that-knows-answer",
+  "version": 1,
+  "title": "The column that knows too much",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "leakage",
+      "threshold"
+    ],
+    "patterns": [
+      "sort-and-sweep",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of scoring each feature alone with a one-split rule to find target leakage.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Finding leakage",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d p`: homes, columns and the percent. Then come `n` lines with `d` whole numbers each, and one line with the `n` values of `late`.",
+  "output_format": "For every case three lines: `base`; the `d` scores; the numbers of the suspicious columns, or `-1` if there are none. Shares have 6 decimals, and a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `1 ≤ d ≤ 1000`\n- `the sum of n · d over all cases ≤ 100000`\n- `-100000 ≤ value ≤ 100000`\n- `0 ≤ p ≤ 50, a whole number`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    },
+    {
+      "name": "late",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no column is suspicious, the third line is -1.",
+    "ties": "Homes with equal values are always on the same side of a cut.",
+    "floating": "Shares are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-between-equal-values.py"
+      },
+      "expect": "WA",
+      "why": "Reads the count after every single home, so homes with equal values land on both sides of a cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-large-means-late.py"
+      },
+      "expect": "WA",
+      "why": "Tries only the rule \"above the cut means 1\" and misses columns where the small values belong to the late homes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judges-the-plain-score.py"
+      },
+      "expect": "WA",
+      "why": "Compares the mistakes with all homes and not with the mistakes of the base, so with few late homes even a useless column looks suspicious."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 50\n30 50\n10 0\n20 50\n40 0\n20 10\n1 0 1 0 0\n",
+          "expected": "0.600000\n0.600000 1.000000\n1\n",
+          "explanation": "Three homes are on time, so the base is 0.6 with 2 mistakes. No cut of column 0 gets more than 3 homes right. In column 1 the cut 10 gets all 5 right: 0 mistakes, suspicious."
+        },
+        {
+          "input": "2\n4 1 20\n9\n7\n7\n1\n0 0 1 1\n3 1 50\n4\n5\n6\n1 1 1\n",
+          "expected": "0.500000\n0.750000\n-1\n1.000000\n1.000000\n-1\n",
+          "explanation": "Case 1: saying 1 up to the cut 1 gets 3 of 4 right. One mistake is half of the base's 2, more than 20 percent. Case 2: the base makes no mistake, so no column can be suspicious."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 50\n7\n0\n",
+          "note": "one home"
+        },
+        {
+          "input": "1\n2 2 0\n3 5\n4 5\n0 1\n",
+          "note": "two homes, one column that knows and one that does not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 50\n-100000 100000\n100000 -100000\n-100000 100000\n100000 -100000\n0 1 0 1\n",
+          "note": "values at both limits"
+        },
+        {
+          "input": "1\n5 2 0\n1 1\n2 2\n3 3\n4 5\n5 4\n0 0 0 0 1\n",
+          "note": "p is 0: only a perfect column counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 50\n4\n4\n4\n4\n4\n4\n0 0 1 0 1 1\n",
+          "note": "all homes hold the same value"
+        },
+        {
+          "input": "1\n6 2 34\n1 9\n2 1\n3 8\n7 2\n8 7\n9 3\n1 1 1 0 0 0\n",
+          "note": "small values belong to the late homes"
+        },
+        {
+          "input": "1\n6 1 50\n5\n5\n5\n8\n8\n8\n0 0 1 1 1 0\n",
+          "note": "equal values on both sides of the answer"
+        },
+        {
+          "input": "2\n8 1 25\n1\n2\n3\n4\n5\n6\n7\n8\n0 0 0 1 0 1 1 1\n8 1 24\n1\n2\n3\n4\n5\n6\n7\n8\n0 0 0 1 0 1 1 1\n",
+          "note": "exactly p percent of the base's mistakes, and just more"
+        },
+        {
+          "input": "1\n12 2 20\n1 0\n5 0\n2 0\n9 0\n4 0\n7 0\n3 0\n8 9\n6 0\n0 0\n11 0\n10 0\n0 0 0 0 0 0 0 1 0 0 0 0\n",
+          "note": "few late homes: a high score alone is no reason for doubt"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          5,
+          "rare"
+        ],
+        [
+          13,
+          40,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          10,
+          3,
+          "one"
+        ],
+        [
+          15,
+          50,
+          20,
+          3,
+          "rare"
+        ],
+        [
+          16,
+          40,
+          15,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          2,
+          "full"
+        ],
+        [
+          22,
+          1,
+          100,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          2,
+          "rarefull"
+        ],
+        [
+          32,
+          60,
+          50,
+          30,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two cuts between the same two neighbouring values give the same guesses. So how many different cuts are there at most?",
+    "Put a column in rising order and move the cut past one value at a time. The homes on the left that are 0 and the homes on the right that are 1 are right: running sums of `late` give both numbers for every place.",
+    "Read a place only when the next value is different. The opposite rule gets right what the first one gets wrong, and a cut outside all the values gives the two answers \"everybody 1\" and \"everybody 0\"."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · n^2)",
+      "space": "O(n)",
+      "summary": "For each column try every value of the column as the cut, and one cut below them all, and count the right guesses of both rules from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d · n log n)",
+      "space": "O(n · d)",
+      "summary": "Sort all columns at once, take running sums of `late`, read the number of right guesses after the last of each group of equal values, and keep the best of both rules."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten homes on a line by one column, late payers as crosses and the others as circles. A cut moves from left to right, and the plot below shows how many homes the rule gets right. A control swaps units used for the late fee.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"column","kind":"choice","label":{"en":"Column","hi-Latn":"Column"},"values":["units used","late fee"],"start":0}],"marks":[{"type":"rects","boxes":[[-5,-1,105,1]],"tone":"mute"},{"type":"dots","points":[[14,0.35],[35,0.35],[55,0.35],[74,0.35]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[8,-0.35],[22,-0.35],[27,-0.35],[48,-0.35],[63,-0.35],[90,-0.35]],"tone":"second","big":true},{"type":"segments","pairs":[[-5,-1,-5,1]],"tone":"main"},{"type":"segments","pairs":[[-10,6,105,6]],"tone":"mute","dashed":true},{"type":"words","at":[75,1.2],"text":{"en":"dashed: base 6","hi-Latn":"dashed: base 6"},"tone":"mute"},{"type":"dots","points":[[-5,4]],"tone":"main"},{"type":"dots","points":[[-5,4]],"tone":"main","big":true},{"type":"rects","boxes":[[11,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[11,-1,11,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5]],"tone":"main"},{"type":"dots","points":[[11,5]],"tone":"main","big":true},{"type":"rects","boxes":[[18,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[18,-1,18,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4]],"tone":"main"},{"type":"dots","points":[[18,4]],"tone":"main","big":true},{"type":"rects","boxes":[[24.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[24.5,-1,24.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4],[24.5,5]],"tone":"main"},{"type":"dots","points":[[24.5,5]],"tone":"main","big":true},{"type":"rects","boxes":[[31,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[31,-1,31,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4],[24.5,5],[31,6]],"tone":"main"},{"type":"dots","points":[[31,6]],"tone":"main","big":true},{"type":"rects","boxes":[[41.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[41.5,-1,41.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4],[24.5,5],[31,6],[41.5,5]],"tone":"main"},{"type":"dots","points":[[41.5,5]],"tone":"main","big":true},{"type":"rects","boxes":[[51.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[51.5,-1,51.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4],[24.5,5],[31,6],[41.5,5],[51.5,6]],"tone":"main"},{"type":"dots","points":[[51.5,6]],"tone":"main","big":true},{"type":"rects","boxes":[[59,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[59,-1,59,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4],[24.5,5],[31,6],[41.5,5],[51.5,6],[59,5]],"tone":"main"},{"type":"dots","points":[[59,5]],"tone":"main","big":true},{"type":"rects","boxes":[[68.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[68.5,-1,68.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4],[24.5,5],[31,6],[41.5,5],[51.5,6],[59,5],[68.5,6]],"tone":"main"},{"type":"dots","points":[[68.5,6]],"tone":"main","big":true},{"type":"rects","boxes":[[82,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[82,-1,82,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4],[24.5,5],[31,6],[41.5,5],[51.5,6],[59,5],[68.5,6],[82,5]],"tone":"main"},{"type":"dots","points":[[82,5]],"tone":"main","big":true},{"type":"rects","boxes":[[99,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[99,-1,99,1]],"tone":"main"},{"type":"line","points":[[-5,4],[11,5],[18,4],[24.5,5],[31,6],[41.5,5],[51.5,6],[59,5],[68.5,6],[82,5],[99,6]],"tone":"main"},{"type":"dots","points":[[99,6]],"tone":"main","big":true},{"type":"dots","points":[[52,0.35],[67,0.35],[81,0.35],[94,0.35]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,-0.35],[4,-0.35],[9,-0.35],[12,-0.35],[16,-0.35],[21,-0.35]],"tone":"second","big":true},{"type":"rects","boxes":[[2,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[2,-1,2,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5]],"tone":"main"},{"type":"dots","points":[[2,5]],"tone":"main","big":true},{"type":"rects","boxes":[[6.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[6.5,-1,6.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5],[6.5,6]],"tone":"main"},{"type":"dots","points":[[6.5,6]],"tone":"main","big":true},{"type":"rects","boxes":[[10.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[10.5,-1,10.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5],[6.5,6],[10.5,7]],"tone":"main"},{"type":"dots","points":[[10.5,7]],"tone":"good","big":true},{"type":"rects","boxes":[[14,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[14,-1,14,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5],[6.5,6],[10.5,7],[14,8]],"tone":"main"},{"type":"dots","points":[[14,8]],"tone":"good","big":true},{"type":"rects","boxes":[[18.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[18.5,-1,18.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5],[6.5,6],[10.5,7],[14,8],[18.5,9]],"tone":"main"},{"type":"dots","points":[[18.5,9]],"tone":"good","big":true},{"type":"rects","boxes":[[36.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[36.5,-1,36.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5],[6.5,6],[10.5,7],[14,8],[18.5,9],[36.5,10]],"tone":"main"},{"type":"dots","points":[[36.5,10]],"tone":"good","big":true},{"type":"rects","boxes":[[59.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[59.5,-1,59.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5],[6.5,6],[10.5,7],[14,8],[18.5,9],[36.5,10],[59.5,9]],"tone":"main"},{"type":"dots","points":[[59.5,9]],"tone":"good","big":true},{"type":"rects","boxes":[[74,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[74,-1,74,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5],[6.5,6],[10.5,7],[14,8],[18.5,9],[36.5,10],[59.5,9],[74,8]],"tone":"main"},{"type":"dots","points":[[74,8]],"tone":"good","big":true},{"type":"rects","boxes":[[87.5,-1,105,1]],"tone":"mute"},{"type":"segments","pairs":[[87.5,-1,87.5,1]],"tone":"main"},{"type":"line","points":[[-5,4],[2,5],[6.5,6],[10.5,7],[14,8],[18.5,9],[36.5,10],[59.5,9],[74,8],[87.5,7]],"tone":"main"},{"type":"dots","points":[[87.5,7]],"tone":"good","big":true},{"type":"line","points":[[-5,4],[2,5],[6.5,6],[10.5,7],[14,8],[18.5,9],[36.5,10],[59.5,9],[74,8],[87.5,7],[99,6]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Cut at -5.0: 4 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut -5.0 par: 10 mein se 4 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[0,1,2,3],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,6,7],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"4","tone":"main"},{"label":"Best so far","value":"4","tone":"second"}]},{"caption":{"en":"Cut at 11.0: 5 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 11.0 par: 10 mein se 5 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[8,1,2,9],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,10,11],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"5","tone":"main"},{"label":"Best so far","value":"5","tone":"second"}]},{"caption":{"en":"Cut at 18.0: 4 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 18.0 par: 10 mein se 4 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[12,1,2,13],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,14,15],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"4","tone":"main"},{"label":"Best so far","value":"5","tone":"second"}]},{"caption":{"en":"Cut at 24.5: 5 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 24.5 par: 10 mein se 5 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[16,1,2,17],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,18,19],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"5","tone":"main"},{"label":"Best so far","value":"5","tone":"second"}]},{"caption":{"en":"Cut at 31.0: 6 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 31.0 par: 10 mein se 6 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[20,1,2,21],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,22,23],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"6","tone":"main"},{"label":"Best so far","value":"6","tone":"second"}]},{"caption":{"en":"Cut at 41.5: 5 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 41.5 par: 10 mein se 5 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[24,1,2,25],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,26,27],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"5","tone":"main"},{"label":"Best so far","value":"6","tone":"second"}]},{"caption":{"en":"Cut at 51.5: 6 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 51.5 par: 10 mein se 6 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[28,1,2,29],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,30,31],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"6","tone":"main"},{"label":"Best so far","value":"6","tone":"second"}]},{"caption":{"en":"Cut at 59.0: 5 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 59.0 par: 10 mein se 5 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[32,1,2,33],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,34,35],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"5","tone":"main"},{"label":"Best so far","value":"6","tone":"second"}]},{"caption":{"en":"Cut at 68.5: 6 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 68.5 par: 10 mein se 6 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[36,1,2,37],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,38,39],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"6","tone":"main"},{"label":"Best so far","value":"6","tone":"second"}]},{"caption":{"en":"Cut at 82.0: 5 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 82.0 par: 10 mein se 5 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[40,1,2,41],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,42,43],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"5","tone":"main"},{"label":"Best so far","value":"6","tone":"second"}]},{"caption":{"en":"Cut at 99.0: 6 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 99.0 par: 10 mein se 6 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[44,1,2,45],"xLabel":"units used","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,46,47],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"6","tone":"main"},{"label":"Best so far","value":"6","tone":"second"}]}]},{"frames":[{"caption":{"en":"Cut at -5.0: 4 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut -5.0 par: 10 mein se 4 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[0,48,49,3],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,6,7],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"4","tone":"main"},{"label":"Best so far","value":"4","tone":"second"}]},{"caption":{"en":"Cut at 2.0: 5 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 2.0 par: 10 mein se 5 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[50,48,49,51],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,52,53],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"5","tone":"main"},{"label":"Best so far","value":"5","tone":"second"}]},{"caption":{"en":"Cut at 6.5: 6 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 6.5 par: 10 mein se 6 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[54,48,49,55],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,56,57],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"6","tone":"main"},{"label":"Best so far","value":"6","tone":"second"}]},{"caption":{"en":"Cut at 10.5: 7 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 10.5 par: 10 mein se 7 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[58,48,49,59],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,60,61],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"7","tone":"good"},{"label":"Best so far","value":"7","tone":"second"}]},{"caption":{"en":"Cut at 14.0: 8 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 14.0 par: 10 mein se 8 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[62,48,49,63],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,64,65],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"8","tone":"good"},{"label":"Best so far","value":"8","tone":"second"}]},{"caption":{"en":"Cut at 18.5: 9 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 18.5 par: 10 mein se 9 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[66,48,49,67],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,68,69],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"9","tone":"good"},{"label":"Best so far","value":"9","tone":"second"}]},{"caption":{"en":"Cut at 36.5: 10 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 36.5 par: 10 mein se 10 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[70,48,49,71],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,72,73],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"10","tone":"good"},{"label":"Best so far","value":"10","tone":"second"}]},{"caption":{"en":"Cut at 59.5: 9 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 59.5 par: 10 mein se 9 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[74,48,49,75],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,76,77],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"9","tone":"good"},{"label":"Best so far","value":"10","tone":"second"}]},{"caption":{"en":"Cut at 74.0: 8 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 74.0 par: 10 mein se 8 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[78,48,49,79],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,80,81],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"8","tone":"good"},{"label":"Best so far","value":"10","tone":"second"}]},{"caption":{"en":"Cut at 87.5: 7 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 87.5 par: 10 mein se 7 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[82,48,49,83],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,84,85],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"7","tone":"good"},{"label":"Best so far","value":"10","tone":"second"}]},{"caption":{"en":"Cut at 99.0: 6 of 10 homes right. Saying \"on time\" for all gets 6 right.","hi-Latn":"Cut 99.0 par: 10 mein se 6 ghar sahi. Sabko \"time par\" bolne se 6 sahi hote hain."},"panels":[{"type":"plot","x":[-10,105],"y":[-1,1],"marks":[44,48,49,45],"xLabel":"late fee","title":{"en":"Right of the cut: called late","hi-Latn":"Cut ke daayein: late bola gaya"}},{"type":"plot","x":[-10,105],"y":[0,10.5],"marks":[4,5,86,47],"xLabel":"cut","yLabel":"homes right"}],"readouts":[{"label":"Right","value":"6","tone":"main"},{"label":"Best so far","value":"10","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find a feature that secretly holds the answer?",
+    "back": "Let each column guess alone with its best single cut, in both directions, and compare its mistakes with those of the most common answer. A column that is nearly perfect alone must be asked: when was it filled in?"
+  },
+  "related": [
+    "ml-latest-price-known-by-then",
+    "ml-roll-number-carries-answer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo column zaroorat se zyada jaanta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d p` wali line se shuru hota hai: ghar, columns aur percent. Phir `n` lines aati hain, har ek mein `d` poore numbers, aur ek line mein `late` ki `n` values.",
+      "output_format": "Har case ke liye teen lines: `base`; `d` scores; shak wale columns ke numbers, ya `-1` agar koi nahi. Hisse 6 decimals ke saath hain, aur `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `1 ≤ d ≤ 1000`\n- `the sum of n · d over all cases ≤ 100000`\n- `-100000 ≤ value ≤ 100000`\n- `0 ≤ p ≤ 50, a whole number`",
+      "statement_rules": {
+        "output_when_empty": "Jab kisi column par shak na ho, teesri line -1 hoti hai.",
+        "ties": "Barabar value wale ghar hamesha cut ke ek hi taraf hote hain.",
+        "floating": "Hisse 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do padosi values ke beech ke saare cuts ek jaisa andaza dete hain. To alag alag cuts zyada se zyada kitne hain?",
+        "Column ko badhte kram mein rakho aur cut ko ek ek value aage badhao. Baayein ke 0 wale ghar aur daayein ke 1 wale ghar sahi hain: `late` ke running sum se har jagah ke dono numbers milte hain.",
+        "Jagah tabhi padho jab agli value alag ho. Ulta niyam wahi sahi batata hai jo pehla galat batata hai, aur saari values se bahar ka cut do jawab deta hai: \"sab 1\" aur \"sab 0\"."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column mein uski har value ko cut maano, aur ek cut sabse neeche, aur dono niyamon ke sahi andaze shuru se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare columns ek saath sort karo, `late` ka running sum lo, barabar values ke har group ke aakhri ke baad sahi andaze padho aur dono niyamon mein se sabse achha rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen ghar time par hain, to base 0.6 hai, 2 galtiyon ke saath. Column 0 ka koi cut 3 se zyada ghar sahi nahi batata. Column 1 mein cut 10 saare 5 sahi batata hai: 0 galti, shak hai."
+            },
+            {
+              "explanation": "Case 1: cut 1 tak 1 bolne se 4 mein se 3 sahi. Ek galti base ki 2 galtiyon ki aadhi hai, 20 percent se zyada. Case 2: base koi galti nahi karta, isliye kisi column par shak nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek column ke hisaab se das ghar ek line par, late bharne wale cross hain aur baaki gol. Cut baayein se daayein chalta hai, aur neeche ka plot dikhata hai ki niyam kitne ghar sahi batata hai. Control units aur late fee ke beech badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis feature mein jawab chhupa ho, use kaise dhoondte hain?",
+        "back": "Har column ko akele, uske sabse achhe ek cut se, dono dishaon mein andaza lagane do, aur uski galtiyan sabse aam jawab ki galtiyon se milao. Jo column akela lagbhag perfect ho, us se poochho: ye kab bhara gaya?"
+      }
+    }
+  }
+}
