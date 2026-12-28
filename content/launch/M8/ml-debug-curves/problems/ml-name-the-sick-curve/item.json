@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-name-the-sick-curve",
+  "version": 1,
+  "title": "The night board that trusts everyone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "training-logs",
+      "numerics"
+    ],
+    "patterns": [
+      "vectorised-checks",
+      "first-true-index"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the classic slip of checking a training log that holds values which are not numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `r` (runs), `n` (steps), `limit`, `jump` and `share`. Then come `r` lines, each with the `n` losses of a run: numbers, `inf` or `nan`.",
+  "output_format": "For every case `r` lines: the name of the run and its step.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r ≤ 2000, 2 ≤ n ≤ 2000`\n- `the sum of r · n over all cases ≤ 40000`\n- `0 ≤ loss ≤ 100000, or inf, or nan`\n- `1 ≤ limit ≤ 1000, 1 < jump ≤ 10, 0 < share < 1`\n- `every loss is a multiple of 1/64; jump and share are multiples of 1/8, so no comparison suffers from rounding`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 2000,
+      "note": "the sum of r * n over all cases is at most 40000"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "jump",
+      "type": "float",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "share",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "loss",
+      "type": "float",
+      "min": 0,
+      "max": 100000,
+      "note": "or inf, or nan"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one run with at least two steps.",
+    "ties": "A loss equal to the limit is not above it, and a loss of exactly jump times the one before is no spike."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: the largest value of a run that holds nan is nan, every comparison with it is false, and the run passes as ok."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-without-nan.py"
+      },
+      "expect": "WA",
+      "why": "Uses a maximum that skips nan, so the only sign of the trouble is thrown away and the run is judged by its healthy steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-name-wrong-step.py"
+      },
+      "expect": "WA",
+      "why": "Adds a nan test for the name, but the step is still searched with the comparison that nan never passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-last-step.py"
+      },
+      "expect": "WA",
+      "why": "Believes that a run with nan always ends with nan and looks at the last step only."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 5 100 2 0.25\n4 3 2 1.5 1\n4 3.5 nan nan nan\n2 1 3 0.5 0.25\n4 3.75 4 3.5 3.75\n",
+          "expected": "ok 0\nblown 3\nspiky 3\nflat 0\n",
+          "explanation": "Run 2 has no loss from step 3 on, so it is blown; the program as found calls it ok. Run 3 goes from 1 to 3, more than 2 times. Run 4 never comes down to 3, which is 0.75 of its first loss."
+        },
+        {
+          "input": "2\n2 3 50 4 0.5\n1 nan 0.25\n8 60 inf\n1 2 10 2 0.5\n1 2\n",
+          "expected": "blown 2\nblown 2\nflat 0\n",
+          "explanation": "A run that recovers after nan is still blown. In the second run 60 is a spike too, but blown comes first in the list. In case 2 the loss 2 is exactly 2 times 1, which is no spike, and nothing fell to 0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 5 2 0.5\n1 nan\nnan 1\nnan nan\n",
+          "note": "two steps: nan last, nan first, all nan"
+        },
+        {
+          "input": "1\n2 2 5 2 0.5\n1 0.5\n1 0.75\n",
+          "note": "two steps, healthy"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 10 2 0.5\n8 10 4\n8 10.015625 4\n8 9.984375 4\n",
+          "note": "equal to the limit is allowed, one step above is not"
+        },
+        {
+          "input": "1\n4 3 1000 10 0.875\n0 0 0\n0 0 0.015625\n100000 1 1\n1000 125 nan\n",
+          "note": "loss 0 and the largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 50 2 0.25\n1 4 1 nan 1\n1 4 1 1 1\n",
+          "note": "a spike before the nan: blown wins and its step is the later one"
+        },
+        {
+          "input": "1\n2 4 50 2 0.25\nnan 4 2 1\n4 nan 2 1\n",
+          "note": "nan first and then a clean fall"
+        },
+        {
+          "input": "1\n3 4 50 2 0.25\n2 nan inf 2\n2 inf nan 2\n2 60 nan inf\n",
+          "note": "nan and inf in one run, in both orders"
+        },
+        {
+          "input": "1\n3 3 50 2 0.25\n4 3 3.5\n4 3.015625 3.5\n4 2.984375 3.5\n",
+          "note": "the fall is exactly the share"
+        },
+        {
+          "input": "1\n5 4 20 3 0.5\n4 3 2 1\n4 4 4 4\n1 4 1 0.25\n4 3 2 nan\n4 3 2 21\n",
+          "note": "one row among many has the nan"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          6,
+          "nan"
+        ],
+        [
+          13,
+          40,
+          5,
+          5,
+          "few"
+        ],
+        [
+          14,
+          40,
+          6,
+          8,
+          "clean"
+        ],
+        [
+          15,
+          30,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          8,
+          2,
+          "nan"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1300,
+          30,
+          "nan"
+        ],
+        [
+          32,
+          60,
+          20,
+          30,
+          "nan"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print `L.max(axis=1)` and `L.min(axis=1)` for the run that got the wrong name. Are these numbers you can compare?",
+    "What does Python answer to `nan > 5`, and what to `nan <= 5`? One question asks for trouble, the other asks for health.",
+    "Mark every single loss that is not known to be fine, and only then ask each run whether it has a mark and where the first one is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · n)",
+      "space": "O(n)",
+      "summary": "Walk through each run once for every name, step by step, and stop at the first name that fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · n)",
+      "space": "O(r · n)",
+      "summary": "Mark each loss that is not at or under the limit, which also marks nan, and read the blown runs and their first step from these marks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss of one run, drawn step by step, with the limit as a dashed line. Below it a table shows the name given so far by the program as found and by the rules. A choice picks one of four runs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"run","kind":"choice","label":{"en":"Run","hi-Latn":"Run"},"values":["A","B","C","D"],"start":1}],"marks":[{"type":"segments","pairs":[[0.5,10,8.5,10]],"tone":"bad","dashed":true},{"type":"words","at":[1.4,11],"text":{"en":"limit","hi-Latn":"limit"},"tone":"bad"},{"type":"dots","points":[[1,6]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.2]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.2]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.2],[3,4.1]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.2],[3,4.1]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.2],[3,4.1],[4,3.3]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.2],[3,4.1],[4,3.3]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.2],[3,4.1],[4,3.3],[5,2.9]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.2],[3,4.1],[4,3.3],[5,2.9]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.2],[3,4.1],[4,3.3],[5,2.9],[6,2.2]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.2],[3,4.1],[4,3.3],[5,2.9],[6,2.2]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.2],[3,4.1],[4,3.3],[5,2.9],[6,2.2],[7,1.9]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.2],[3,4.1],[4,3.3],[5,2.9],[6,2.2],[7,1.9]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.2],[3,4.1],[4,3.3],[5,2.9],[6,2.2],[7,1.9],[8,1.6]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.2],[3,4.1],[4,3.3],[5,2.9],[6,2.2],[7,1.9],[8,1.6]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.1]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.1]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.1],[3,4.4]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.1],[3,4.4]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.1],[3,4.4],[4,3.9]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.1],[3,4.4],[4,3.9]],"tone":"main"},{"type":"dots","points":[[5,0.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,0.6],[6,0.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,0.6],[6,0.6],[7,0.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,0.6],[6,0.6],[7,0.6],[8,0.6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,6],[2,5.6]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.6]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.6],[3,4.2]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.6],[3,4.2]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.6],[3,4.2],[4,3]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.6],[3,4.2],[4,3]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.6],[3,4.2],[4,3],[6,2.6]],"tone":"main"},{"type":"line","points":[[6,2.6],[7,2.1]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.6],[3,4.2],[4,3],[6,2.6],[7,2.1]],"tone":"main"},{"type":"line","points":[[6,2.6],[7,2.1],[8,1.8]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.6],[3,4.2],[4,3],[6,2.6],[7,2.1],[8,1.8]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.4]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.4]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.4],[3,6.8]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.4],[3,6.8]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.4],[3,6.8],[4,8.1]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.4],[3,6.8],[4,8.1]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.4],[3,6.8],[4,8.1],[5,9.3]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.4],[3,6.8],[4,8.1],[5,9.3]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.4],[3,6.8],[4,8.1],[5,9.3],[6,11.5]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.4],[3,6.8],[4,8.1],[5,9.3],[6,11.5]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.4],[3,6.8],[4,8.1],[5,9.3],[6,11.5],[7,13]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.4],[3,6.8],[4,8.1],[5,9.3],[6,11.5],[7,13]],"tone":"main"},{"type":"line","points":[[1,6],[2,5.4],[3,6.8],[4,8.1],[5,9.3],[6,11.5],[7,13],[8,14]],"tone":"main"},{"type":"dots","points":[[1,6],[2,5.4],[3,6.8],[4,8.1],[5,9.3],[6,11.5],[7,13],[8,14]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Step 1: the loss is 6.0. The program as found says flat, the rules say flat.","hi-Latn":"Step 1: loss 6.0 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,2],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"6.0","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 2: the loss is 5.2. The program as found says flat, the rules say flat.","hi-Latn":"Step 2: loss 5.2 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,3,4],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"5.2","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 3: the loss is 4.1. The program as found says ok, the rules say ok.","hi-Latn":"Step 3: loss 4.1 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,5,6],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"4.1","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 4: the loss is 3.3. The program as found says ok, the rules say ok.","hi-Latn":"Step 4: loss 3.3 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,7,8],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"3.3","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 5: the loss is 2.9. The program as found says ok, the rules say ok.","hi-Latn":"Step 5: loss 2.9 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,9,10],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"2.9","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 6: the loss is 2.2. The program as found says ok, the rules say ok.","hi-Latn":"Step 6: loss 2.2 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,11,12],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"2.2","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 7: the loss is 1.9. The program as found says ok, the rules say ok.","hi-Latn":"Step 7: loss 1.9 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,13,14],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"1.9","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 8: the loss is 1.6. The program as found says ok, the rules say ok.","hi-Latn":"Step 8: loss 1.6 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,15,16],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"1.6","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1: the loss is 6.0. The program as found says flat, the rules say flat.","hi-Latn":"Step 1: loss 6.0 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,2],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"6.0","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 2: the loss is 5.1. The program as found says flat, the rules say flat.","hi-Latn":"Step 2: loss 5.1 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,17,18],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"5.1","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 3: the loss is 4.4. The program as found says ok, the rules say ok.","hi-Latn":"Step 3: loss 4.4 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,19,20],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"4.4","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 4: the loss is 3.9. The program as found says ok, the rules say ok.","hi-Latn":"Step 4: loss 3.9 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,21,22],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"3.9","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 5: the loss is nan. The program as found says ok, the rules say blown.","hi-Latn":"Step 5: loss nan hai. Mila hua program ok kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,21,22,23],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","blown"]],"tones":[["bad","good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"nan","tone":"main"},{"label":"Names agree","value":"no","tone":"bad"}]},{"caption":{"en":"Step 6: the loss is nan. The program as found says ok, the rules say blown.","hi-Latn":"Step 6: loss nan hai. Mila hua program ok kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,21,22,24],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","blown"]],"tones":[["bad","good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"nan","tone":"main"},{"label":"Names agree","value":"no","tone":"bad"}]},{"caption":{"en":"Step 7: the loss is nan. The program as found says ok, the rules say blown.","hi-Latn":"Step 7: loss nan hai. Mila hua program ok kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,21,22,25],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","blown"]],"tones":[["bad","good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"nan","tone":"main"},{"label":"Names agree","value":"no","tone":"bad"}]},{"caption":{"en":"Step 8: the loss is nan. The program as found says ok, the rules say blown.","hi-Latn":"Step 8: loss nan hai. Mila hua program ok kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,21,22,26],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","blown"]],"tones":[["bad","good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"nan","tone":"main"},{"label":"Names agree","value":"no","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1: the loss is 6.0. The program as found says flat, the rules say flat.","hi-Latn":"Step 1: loss 6.0 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,2],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"6.0","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 2: the loss is 5.6. The program as found says flat, the rules say flat.","hi-Latn":"Step 2: loss 5.6 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,27,28],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"5.6","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 3: the loss is 4.2. The program as found says ok, the rules say ok.","hi-Latn":"Step 3: loss 4.2 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,29,30],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"4.2","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 4: the loss is 3.0. The program as found says ok, the rules say ok.","hi-Latn":"Step 4: loss 3.0 hai. Mila hua program ok kehta hai, niyam ok kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,31,32],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","ok"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"3.0","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 5: the loss is nan. The program as found says ok, the rules say blown.","hi-Latn":"Step 5: loss nan hai. Mila hua program ok kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,31,32,23],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","blown"]],"tones":[["bad","good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"nan","tone":"main"},{"label":"Names agree","value":"no","tone":"bad"}]},{"caption":{"en":"Step 6: the loss is 2.6. The program as found says ok, the rules say blown.","hi-Latn":"Step 6: loss 2.6 hai. Mila hua program ok kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,31,33,23],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","blown"]],"tones":[["bad","good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"2.6","tone":"main"},{"label":"Names agree","value":"no","tone":"bad"}]},{"caption":{"en":"Step 7: the loss is 2.1. The program as found says ok, the rules say blown.","hi-Latn":"Step 7: loss 2.1 hai. Mila hua program ok kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,31,34,35,23],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","blown"]],"tones":[["bad","good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"2.1","tone":"main"},{"label":"Names agree","value":"no","tone":"bad"}]},{"caption":{"en":"Step 8: the loss is 1.8. The program as found says ok, the rules say blown.","hi-Latn":"Step 8: loss 1.8 hai. Mila hua program ok kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,31,36,37,23],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["ok","blown"]],"tones":[["bad","good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"1.8","tone":"main"},{"label":"Names agree","value":"no","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1: the loss is 6.0. The program as found says flat, the rules say flat.","hi-Latn":"Step 1: loss 6.0 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,2],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"6.0","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 2: the loss is 5.4. The program as found says flat, the rules say flat.","hi-Latn":"Step 2: loss 5.4 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,38,39],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"5.4","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 3: the loss is 6.8. The program as found says flat, the rules say flat.","hi-Latn":"Step 3: loss 6.8 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,40,41],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"6.8","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 4: the loss is 8.1. The program as found says flat, the rules say flat.","hi-Latn":"Step 4: loss 8.1 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,42,43],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"8.1","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 5: the loss is 9.3. The program as found says flat, the rules say flat.","hi-Latn":"Step 5: loss 9.3 hai. Mila hua program flat kehta hai, niyam flat kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,44,45],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["flat","flat"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"9.3","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 6: the loss is 11.5. The program as found says blown, the rules say blown.","hi-Latn":"Step 6: loss 11.5 hai. Mila hua program blown kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,46,47],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["blown","blown"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"11.5","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 7: the loss is 13.0. The program as found says blown, the rules say blown.","hi-Latn":"Step 7: loss 13.0 hai. Mila hua program blown kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,48,49],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["blown","blown"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"13.0","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]},{"caption":{"en":"Step 8: the loss is 14.0. The program as found says blown, the rules say blown.","hi-Latn":"Step 8: loss 14.0 hai. Mila hua program blown kehta hai, niyam blown kehte hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,15],"marks":[0,1,50,51],"xLabel":"step","yLabel":"loss","title":{"en":"Loss (cross: nan)","hi-Latn":"Loss (cross: nan)"}},{"type":"cells","rows":[["blown","blown"]],"tones":[[null,"good"]],"rowNames":["name"],"colNames":["as found","as meant"]}],"readouts":[{"label":"Loss now","value":"14.0","tone":"main"},{"label":"Names agree","value":"yes","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can a check such as `loss.max() > limit` call a run with nan healthy?",
+    "back": "Every comparison with nan is false, and the maximum of a row with nan is nan. Ask for health instead: a loss is bad unless `loss <= limit` is true."
+  },
+  "related": [
+    "ml-steps-that-keep-growing",
+    "ml-loss-that-will-not-sink",
+    "ml-stop-before-the-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ka board jo sab par bharosa karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `r` (runs), `n` (steps), `limit`, `jump` aur `share` se shuru hota hai. Phir `r` lines aati hain, har ek mein ek run ke `n` losses: numbers, `inf` ya `nan`.",
+      "output_format": "Har case ke liye `r` lines: run ka naam aur uska step.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r ≤ 2000, 2 ≤ n ≤ 2000`\n- `the sum of r · n over all cases ≤ 40000`\n- `0 ≤ loss ≤ 100000, or inf, or nan`\n- `1 ≤ limit ≤ 1000, 1 < jump ≤ 10, 0 < share < 1`\n- `every loss is a multiple of 1/64; jump and share are multiples of 1/8, so no comparison suffers from rounding`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do steps wala ek run hamesha hota hai.",
+        "ties": "Limit ke barabar loss uske upar nahi hai, aur pichhle loss ka theek jump guna spike nahi hai."
+      },
+      "hints": [
+        "Jis run ko galat naam mila, uska `L.max(axis=1)` aur `L.min(axis=1)` print karo. Kya in numbers ki tulna ho sakti hai?",
+        "`nan > 5` par Python kya jawab deta hai, aur `nan <= 5` par? Ek sawaal bimari poochhta hai, doosra sehat.",
+        "Har us loss par nishaan lagao jiska theek hona pakka nahi hai, aur uske baad hi har run se poochho ki nishaan hai ya nahi aur pehla kahan hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har run par har naam ke liye step by step chalo, aur jo pehla naam baithe wahin ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har us loss par nishaan lagao jo limit ke barabar ya neeche nahi hai, isse nan par bhi nishaan lagta hai, aur blown runs aur unka pehla step inhi nishaanon se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Run 2 mein step 3 se loss hai hi nahi, isliye wo blown hai; mila hua program use ok kehta hai. Run 3 1 se 3 par jaata hai, 2 guna se zyada. Run 4 kabhi 3 tak nahi aata, jo uske pehle loss ka 0.75 hai."
+            },
+            {
+              "explanation": "nan ke baad sambhalne wala run bhi blown hai. Doosre run mein 60 spike bhi hai, par list mein blown pehle aata hai. Case 2 mein loss 2 theek 1 ka 2 guna hai, jo spike nahi, aur kuch bhi 0.5 tak nahi gira."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek run ka loss step by step banta hai, limit dashed line hai. Neeche table dikhata hai ki ab tak mile hue program aur niyam ne kya naam diya. Ek choice se chaar runs mein se ek chuna jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "`loss.max() > limit` jaisi jaanch nan wale run ko theek kyun keh sakti hai?",
+        "back": "nan ke saath har tulna false hoti hai, aur nan wali row ka maximum bhi nan hai. Sehat poochho: jab tak `loss <= limit` true na ho, loss kharab hai."
+      }
+    }
+  }
+}
