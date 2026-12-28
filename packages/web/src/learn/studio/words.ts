@@ -24,6 +24,8 @@ export const SW = {
   entry: ["The page that opens"],
   badName: ["Small letters, numbers, - and _, with an ending: .html, .css, .js, .jsx, .ts, .tsx, .json, .svg or .txt. One folder at most."],
   badNameRuns: ["Small letters, numbers, - and _, with an ending such as .js or .json, in up to three folders."],
+  badNameNext: ["It goes in app/, components/, lib/ or public/, in small letters, with an ending such as .tsx, .ts or .css. In app/, folders like [id] and (shop) are fine."],
+  folderNote: ["With a folder before it, the folder is made too."],
   entryRuns: ["The file that starts"],
   taken: ["There is already a file with this name."],
   tooMany: ["A problem holds {n} files at most."],

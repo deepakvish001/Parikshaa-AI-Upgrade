@@ -4,6 +4,7 @@ import axe from "axe-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "../fake-api.tsx";
 import { WEB_PROBLEM } from "./fixture.ts";
+import { inFolders, nameProblem } from "./FileList.tsx";
 import { seenOf } from "./judged-run.ts";
 import { argsOf, askOf, docsText, firstAsk, headersOf } from "./Requests.tsx";
 
@@ -165,6 +166,52 @@ describe("a problem with a server side in Code Studio", () => {
     const list = screen.getByRole("navigation", { name: "Files" });
     expect([...list.querySelectorAll("li")].map((li) => li.className.split(" ")[0] === "sto-folder" ? li.textContent : "-")).toEqual(["-", "data/", "-", "-", "routes/", "-"]);
     for (const name of [/^data\/orders\.js$/, /^data\/orders\.json$/, /^routes\/orders\.js$/]) expect(within(list).getByRole("button", { name })).toBeTruthy();
+  });
+
+  it("adds, renames and deletes a file in a new folder, by keyboard alone, and says why a name will not do", async () => {
+    window.confirm = () => true;
+    const files = ["app/layout.tsx", "app/page.tsx", "lib/notes.ts"].map((path) => ({ path, content: "" }));
+    api.routes[`GET ${PATH}`] = () => ({ body: problem({ runs: "next", entry: "app/page.tsx", allowNew: true, files }) });
+    const { container } = renderLearn();
+    const add = await screen.findByRole("button", { name: "New file" }, { timeout: 15_000 });
+    const list = within(screen.getByRole("navigation", { name: "Files" }));
+    const names = () => list.getAllByRole("button").map((b) => b.dataset["path"]).filter((p) => p !== undefined);
+    add.focus();
+    await userEvent.keyboard("{Enter}");
+    const field = () => list.getByRole("textbox") as HTMLInputElement;
+    expect(document.activeElement).toBe(field());
+    expect(list.getByText("With a folder before it, the folder is made too.")).toBeTruthy();
+    for (const [name, why] of [["Route.ts{Enter}", /It goes in app\/, components\//], ["app/page.tsx{Enter}", /already a file/]] as const) {
+      await userEvent.clear(field());
+      await userEvent.keyboard(name);
+      expect(list.getByRole("alert").textContent).toMatch(why);
+      expect(document.activeElement).toBe(field());
+    }
+    expect(await violations(container)).toEqual([]);
+    await userEvent.clear(field());
+    await userEvent.keyboard("/app/api/notes/[[id]/route.ts{Enter}");
+    // Beside app/, not after lib/; open, with the focus on it.
+    expect(names()).toEqual(["app/layout.tsx", "app/page.tsx", "app/api/notes/[id]/route.ts", "lib/notes.ts"]);
+    await waitFor(() => expect(document.activeElement).toBe(list.getByRole("button", { name: "app/api/notes/[id]/route.ts" })));
+    expect(screen.getByRole("tab", { name: "app/api/notes/[id]/route.ts" }).getAttribute("aria-selected")).toBe("true");
+    await userEvent.tab();
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("Rename app/api/notes/[id]/route.ts");
+    await userEvent.keyboard("{Enter}");
+    await userEvent.clear(field());
+    await userEvent.keyboard("app/api/route.ts{Enter}");
+    expect(names()).toContain("app/api/route.ts");
+    // The page the problem opens on has neither.
+    expect(list.queryByRole("button", { name: /(Rename|Delete) app\/page\.tsx/ })).toBeNull();
+    list.getByRole("button", { name: "Delete app/api/route.ts" }).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(names()).toEqual(["app/layout.tsx", "app/page.tsx", "lib/notes.ts"]);
+  });
+
+  it("puts files by their folders, and knows each kind of project's names", () => {
+    expect(inFolders(["server.js", "lib/a.js", "public/x.css", "lib/b.js", "lib/deep/c.js", "new.js"])).toEqual(["server.js", "new.js", "lib/a.js", "lib/b.js", "lib/deep/c.js", "public/x.css"]);
+    expect(nameProblem("routes/v1/orders.js", {}, undefined, "server")).toBeNull();
+    expect(nameProblem("app/(shop)/[id]/page.tsx", {}, undefined, "next")).toBeNull();
+    for (const [name, runs] of [["app/page.tsx", "server"], ["pages/index.js", "next"], ["package.json", "next"], ["Dockerfile", undefined]] as const) expect(nameProblem(name, {}, undefined, runs), name).not.toBeNull();
   });
 
   it("has no Run for a Next.js site, and says so where Run's results would be", async () => {
