@@ -67,7 +67,7 @@ describe("a problem's family", () => {
     }
     expect(FAMILY_TRACKS.ml.map((t) => t.folder)).toEqual(Array.from({ length: 15 }, (_, i) => `M${i}`));
     // Web Problems starts with how the internet works, JavaScript problems on the ordinary judge.
-    expect(FAMILY_TRACKS.web.map((t) => t.folder).slice(0, 2)).toEqual(["W4", "W0"]);
+    expect(FAMILY_TRACKS.web.map((t) => t.folder).slice(0, 2)).toEqual(["W10", "W0"]);
   });
 
   it("puts a module staff added after the stage's own chapters, and numbers across the stages", () => {

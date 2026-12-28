@@ -976,21 +976,21 @@ describe("importing a folder of the Machine Learning path", () => {
     expect(again.stages[0]!.items.map((i) => [i.status, i.live])).toEqual([["skipped", true]]);
   });
 
-  it("puts a JavaScript problem of W4 live on Web Problems, for a learner too while Code Studio is off", { timeout: 120_000 }, async () => {
+  it("puts a JavaScript problem of W10 live on Web Problems, for a learner too while Code Studio is off", { timeout: 120_000 }, async () => {
     const { trackManifest } = (await import(pathToFileURL(fileURLToPath(new URL("../../../scripts/content-compact.mjs", import.meta.url))).href)) as { trackManifest(folder: string): { manifest: { generated_with: string; tracks: { modules: string[] }[] } } };
-    const manifest = trackManifest("W4");
+    const manifest = trackManifest("W10");
     // Its problems run on the runner, not on the web judge, and the manifest says so.
     expect(manifest.manifest.generated_with).not.toContain("web judge");
     expect(trackManifest("W0").manifest.generated_with).toContain("web judge");
     const module = manifest.manifest.tracks[0]!.modules[0]!;
-    const stage = join(tmp, "W4");
+    const stage = join(tmp, "W10");
     const at = join(stage, "web-net-addresses", "problems", "web-list-total");
     mkdirSync(at, { recursive: true });
     writeFileSync(join(stage, "manifest.json"), JSON.stringify({ ...manifest, manifest: { ...manifest.manifest, languages: ["en"] } }));
     const all = dsaItem();
     const item = dsaItem({
       slug: "web-list-total",
-      placement: [{ track: "web-w4", module, position: 1 }],
+      placement: [{ track: "web-w10", module, position: 1 }],
       languages: ["javascript"],
       starters: { javascript: (all.starters as Record<string, string>)["javascript"] },
       solutions: all.solutions.filter((x) => x.lang === "python" || x.lang === "javascript"),
@@ -1004,7 +1004,7 @@ describe("importing a folder of the Machine Learning path", () => {
     // The row policy of migration 0123 hides the language `web` alone; no site setting is saved here, so the switch is off.
     const seen = await practice.problems(practiceLearner(ORG, null));
     expect(seen.map((p) => p.slug)).toEqual(["web-list-total"]);
-    const track = (await prep.tracks(practiceStaff(ORG))).find((t) => t.slug === "web-w4")!;
+    const track = (await prep.tracks(practiceStaff(ORG))).find((t) => t.slug === "web-w10")!;
     expect(track.modules.filter((m) => m.items.length > 0).map((m) => [m.title, m.items.map((i) => i.problemId)])).toEqual([[module, [seen[0]!.id]]]);
   });
 });
