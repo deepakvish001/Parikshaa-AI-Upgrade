@@ -1,0 +1,521 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-blood-bag-orders",
+  "version": 1,
+  "title": "Ordered twice by an impatient thumb",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "forms"
+    ],
+    "patterns": [
+      "use-form-status",
+      "double-submit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Forms and server actions",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/order-form.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "components/order-form.tsx",
+        "content": {
+          "$file": "start/components/order-form.tsx"
+        }
+      },
+      {
+        "path": "app/actions.ts",
+        "content": {
+          "$file": "start/app/actions.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/orders.ts",
+        "content": {
+          "$file": "start/lib/orders.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "components/order-form.tsx",
+      "content": {
+        "$file": "reference/components/order-form.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "asks-in-the-wrong-place",
+      "why": "The hook stands in the component that draws the form. It looks for a form above itself, finds none, and is never pending.",
+      "files": [
+        {
+          "path": "components/order-form.tsx",
+          "content": {
+            "$file": "wrong/asks-in-the-wrong-place/components/order-form.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "both-say-sending",
+      "why": "Both buttons change their words, so nobody knows which of the two was pressed.",
+      "files": [
+        {
+          "path": "components/order-form.tsx",
+          "content": {
+            "$file": "wrong/both-say-sending/components/order-form.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "words-only",
+      "why": "The words change, but the button can still be pressed, and the order goes twice.",
+      "files": [
+        {
+          "path": "components/order-form.tsx",
+          "content": {
+            "$file": "wrong/words-only/components/order-form.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "set-by-the-click",
+      "why": "A state is set by the click. When the browser refuses the form, nothing is sent, and the button says so for ever.",
+      "files": [
+        {
+          "path": "components/order-form.tsx",
+          "content": {
+            "$file": "wrong/set-by-the-click/components/order-form.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sending",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "While the order runs, the button says so and cannot be pressed",
+        "hg": "Order chalte waqt button yahi kehta hai aur dabta nahi"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "O-"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Order now"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Sending…"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "O+: 12 bags (ordered)",
+            "O-: 3 bags (ordered)"
+          ]
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Order now"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Sending…"
+          }
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Two quick clicks are one order",
+        "hg": "Do jaldi clicks ek hi order hain"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "AB-"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "role": "button",
+            "name": "Order now"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "O+: 12 bags (ordered)",
+            "AB-: 2 bags (ordered)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Only the pressed button says Sending…, the other one waits",
+        "hg": "Sirf dabaya hua button Sending… kehta hai, doosra rukta hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "O+"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "5",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Order now"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Keep as draft"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "O+: 12 bags (ordered)",
+            "O+: 5 bags (ordered)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "The same for the draft",
+        "hg": "Draft ke liye bhi wahi"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "AB-"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Keep as draft"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "form button"
+          },
+          "are": [
+            "Order now",
+            "Sending…"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "O+: 12 bags (ordered)",
+            "AB-: 1 bags (draft)"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "form button"
+          },
+          "are": [
+            "Order now",
+            "Keep as draft"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "O-"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "4",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Order now"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "form button"
+          },
+          "are": [
+            "Sending…",
+            "Keep as draft"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "A form that the browser refuses is not being sent",
+        "hg": "Jise browser rok de wo form bheja nahi ja raha"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Order now"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Order now"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Sending…"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Keep as draft"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Blood group"
+          },
+          "value": "O-"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "7",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Order now"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Sending…"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "O+: 12 bags (ordered)",
+            "O-: 7 bags (ordered)"
+          ]
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "React knows when a form's action is running. A hook of react-dom tells it to whoever stands inside that form.",
+    "The hook looks upwards for a form. In the component that draws the form it finds nothing, so the button becomes a component of its own.",
+    "Besides pending, the hook gives the data that is being sent. The pressed button's name and value are in it."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Jaldbaaz ungli se do baar order",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Form ka action chal raha hai ya nahi, ye React jaanta hai. react-dom ka ek hook ye baat form ke andar khade component ko batata hai.",
+        "Hook upar ki taraf form dhoondhta hai. Jo component khud form banata hai use kuch nahi milta, isliye button ko apna alag component banao.",
+        "pending ke saath hook wo data bhi deta hai jo bheja ja raha hai. Dabaye hue button ka name aur value usme hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
