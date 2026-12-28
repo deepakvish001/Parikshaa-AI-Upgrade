@@ -6,7 +6,7 @@ There are $m$ frauds and $n$ honest transfers. For one model, give every transfe
 - the place of an honest transfer is the share of frauds with a **higher** score;
 - in both, an equal score on the other side counts as one half.
 
-The mean place of the frauds is the model's $AUC$. (The mean place of the honest transfers is the same number.)
+The mean place of the frauds is the model's $\text{AUC}$. (The mean place of the honest transfers is the same number.)
 
 Every fraud now has a pair of places, one from A and one from B. Let $F$ be the $2 \times 2$ covariance table of these $m$ pairs, dividing by $m - 1$. Let $H$ be the same table for the $n$ honest pairs, dividing by $n - 1$. Then
 

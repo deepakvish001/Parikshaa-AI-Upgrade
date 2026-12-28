@@ -13,4 +13,4 @@ Either of the two marks may be the larger one; the chance is never negative. If 
 
 Some marks lie far from the mean, where chances like `1e-150` are normal. **The first six digits** of such an answer must be right too: `0` is not accepted for it.
 
-You may use `math.erf` and `math.erfc`, which take one number at a time. For a bell with mean 0 and sd 1, the chance of a value from $-a$ to $a$ is `math.erf(a / math.sqrt(2))` for $a \ge 0$, and `math.erfc(y)` is $1 - $ `math.erf(y)`, worked out without rounding to 0.
+You may use `math.erf` and `math.erfc`, which take one number at a time. For a bell with mean 0 and sd 1, the chance of a value from $-a$ to $a$ is `math.erf(a / math.sqrt(2))` for $a \ge 0$, and `math.erfc(y)` is $1 - \text{erf}(y)$, worked out without rounding to 0.

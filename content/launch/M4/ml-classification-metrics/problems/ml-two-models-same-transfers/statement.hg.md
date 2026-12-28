@@ -6,7 +6,7 @@ $m$ fraud aur $n$ sahi transfer hain. Ek model ke liye har transfer ko 0 aur 1 k
 - sahi transfer ki jagah un frauds ka share hai jinka score **zyada** hai;
 - dono mein, doosri taraf ka barabar score aadha gina jaata hai.
 
-Frauds ki jagah ka mean model ka $AUC$ hai. (Sahi transfer ki jagah ka mean bhi yahi number hai.)
+Frauds ki jagah ka mean model ka $\text{AUC}$ hai. (Sahi transfer ki jagah ka mean bhi yahi number hai.)
 
 Ab har fraud ke paas jagah ka ek pair hai, ek A se aur ek B se. $F$ in $m$ pairs ki $2 \times 2$ covariance table hai, $m - 1$ se divide karke. $H$ wahi table $n$ sahi pairs ke liye hai, $n - 1$ se divide karke. Tab
 
