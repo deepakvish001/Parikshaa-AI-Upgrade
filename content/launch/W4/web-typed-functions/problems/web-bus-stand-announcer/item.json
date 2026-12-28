@@ -1,0 +1,721 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-bus-stand-announcer",
+  "version": 1,
+  "title": "An announcer for every gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "typescript",
+      "functions"
+    ],
+    "patterns": [
+      "rest-parameters",
+      "function-returning-function"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, rules, checks and editorial; the public idea of a function that makes a function is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Functions as values",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "`main.ts` opens a list of ticked names into separate arguments. Your type takes exactly one name.",
+    "Three dots before a parameter gather all the arguments into one list. Say in the type that this is a list of texts.",
+    "Keep the number in `announcer`, outside the function you give back. Handle the call with no names before the number goes up."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "announcer.ts",
+        "content": {
+          "$file": "start/announcer.ts"
+        }
+      },
+      {
+        "path": "gates.ts",
+        "content": {
+          "$file": "start/gates.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "announcer.ts",
+      "content": {
+        "$file": "reference/announcer.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-shared-number",
+      "why": "Keeps the number at the top of the file, so all gates share it and a new shift does not start at 1.",
+      "files": [
+        {
+          "path": "announcer.ts",
+          "content": {
+            "$file": "wrong/one-shared-number/announcer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-takes-number",
+      "why": "Counts before it looks whether there are names, so a call with no bus uses up a number.",
+      "files": [
+        {
+          "path": "announcer.ts",
+          "content": {
+            "$file": "wrong/empty-takes-number/announcer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "and-for-one",
+      "why": "Always writes `and`, so a single bus is announced as ` and Gokak`.",
+      "files": [
+        {
+          "path": "announcer.ts",
+          "content": {
+            "$file": "wrong/and-for-one/announcer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-names",
+      "why": "Takes `any[]`, so a whole list or a number goes through as if it were a route name.",
+      "files": [
+        {
+          "path": "announcer.ts",
+          "content": {
+            "$file": "wrong/any-names/announcer.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-then-again",
+      "hidden": false,
+      "title": {
+        "en": "Two buses, announced twice",
+        "hg": "Do buses, do baar announce"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Pune"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Satara"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 1, call 1: Pune and Satara"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 1, call 1: Pune and Satara",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 1, call 1: Pune and Satara"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 1, call 1: Pune and Satara",
+            "Gate 1, call 2: Pune and Satara"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 1, call 1: Pune and Satara | Gate 1, call 2: Pune and Satara",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 1, call 1: Pune and Satara | Gate 1, call 2: Pune and Satara"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "one-then-three",
+      "hidden": false,
+      "title": {
+        "en": "One bus, then three",
+        "hg": "Ek bus, phir teen"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Gokak"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 2"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 2, call 1: Gokak"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 2, call 1: Gokak",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 2, call 1: Gokak"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Belagavi"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Panaji"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 2"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 2, call 1: Gokak",
+            "Gate 2, call 2: Belagavi, Gokak and Panaji"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 2, call 1: Gokak | Gate 2, call 2: Belagavi, Gokak and Panaji",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 2, call 1: Gokak | Gate 2, call 2: Belagavi, Gokak and Panaji"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-bus",
+      "hidden": false,
+      "title": {
+        "en": "No bus is ticked",
+        "hg": "Koi bus tick nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 2"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 2: no bus now"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 2: no bus now",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 2: no bus now"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-takes-no-number",
+      "hidden": true,
+      "title": {
+        "en": "A call with no bus takes no number",
+        "hg": "Bina bus wali call number nahi leti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Nashik"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Nashik"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Sangli"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 1: no bus now",
+            "Gate 1, call 1: Nashik",
+            "Gate 1: no bus now",
+            "Gate 1, call 2: Sangli"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 1: no bus now | Gate 1, call 1: Nashik | Gate 1: no bus now | Gate 1, call 2: Sangli",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 1: no bus now | Gate 1, call 1: Nashik | Gate 1: no bus now | Gate 1, call 2: Sangli"
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-numbers",
+      "hidden": true,
+      "title": {
+        "en": "Every gate counts its own calls",
+        "hg": "Har gate apni calls ginta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Sangli"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Panaji"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 2"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 1, call 1: Sangli",
+            "Gate 1, call 2: Sangli",
+            "Gate 2, call 1: Panaji",
+            "Gate 1, call 3: Sangli"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 1, call 1: Sangli | Gate 1, call 2: Sangli | Gate 2, call 1: Panaji | Gate 1, call 3: Sangli",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 1, call 1: Sangli | Gate 1, call 2: Sangli | Gate 2, call 1: Panaji | Gate 1, call 3: Sangli"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-shift",
+      "hidden": true,
+      "title": {
+        "en": "After a change of shift the number is 1 again",
+        "hg": "Shift badalne par number phir 1"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Pune"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Satara"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Sangli"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Nashik"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change shift"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 1, call 1: Pune, Satara, Sangli and Nashik",
+            "Gate 1, call 1: Pune, Satara, Sangli and Nashik"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 1, call 1: Pune, Satara, Sangli and Nashik | Gate 1, call 1: Pune, Satara, Sangli and Nashik",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 1, call 1: Pune, Satara, Sangli and Nashik | Gate 1, call 1: Pune, Satara, Sangli and Nashik"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "Fits a phone, also with a long line",
+        "hg": "Phone par poora dikhta hai, lambi line ke saath bhi"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Pune"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Satara"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Sangli"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "checkbox",
+            "name": "Nashik"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Announce at Gate 1"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#said li"
+          },
+          "are": [
+            "Gate 1, call 1: Pune, Satara, Sangli and Nashik"
+          ],
+          "say": {
+            "en": "The loudspeaker should have said: Gate 1, call 1: Pune, Satara, Sangli and Nashik",
+            "hg": "Loudspeaker ko ye bolna tha: Gate 1, call 1: Pune, Satara, Sangli and Nashik"
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "announcer.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in announcer.ts: let the types show what is wrong.",
+            "hg": "announcer.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you type a function that takes any number of texts?",
+    "back": "`(...names: string[]) => string`. Inside, `names` is an ordinary list, empty when nothing was given. A list is handed over with `f(...list)`."
+  },
+  "related": [
+    "web-juice-stall-offers",
+    "web-mess-gong-helpers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har gate ka apna announcer",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`main.ts` tick kiye naamon ki list ko alag alag arguments me kholta hai. Tumhari type theek ek naam leti hai.",
+        "Parameter se pehle teen dots saare arguments ko ek list me jama kar dete hain. Type me batao ki ye texts ki list hai.",
+        "Number ko `announcer` me rakho, us function ke bahar jo tum wapas dete ho. Bina naam wali call ko number badhne se pehle nipta lo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Jo function kitne bhi texts le, uski type kaise likhte hain?",
+        "back": "`(...names: string[]) => string`. Andar `names` ek aam list hai, kuch na diya ho to khaali. List dene ke liye `f(...list)` likhte hain."
+      }
+    }
+  }
+}
