@@ -231,6 +231,27 @@ describe("the Courses page", () => {
     expect(cards()).toHaveLength(6);
   });
 
+  it("shows Machine Learning and AI as one path: its live parts numbered in order under one heading; each part's page says where it stands and links to those beside it", async () => {
+    at("/courses");
+    const { body: _b, faq: _f, sections: _s, langOnly: _l, ...card } = courseDetail("ml-m1");
+    const part = (n: number, title: string, live = true) => ({ ...card, slug: `ml-m${n - 1}`, track: `ml-m${n - 1}`, title, live, stats: { ...card.stats, problems: live ? 1 : 0 } });
+    api.routes["GET /practice/demo/catalog"] = () => ({
+      body: { hubs: [], sheets: [], default: "track-cpp", courses: [part(1, "Python and NumPy for ML"), part(2, "Vectors and matrices"), part(3, "Calculus", false), part(5, "Data and measuring")] },
+    });
+    const { container } = renderLearn(SITE, { launch: true });
+    await coursesReady();
+    expect(parts()).toEqual(["Machine Learning and AI"]);
+    expect(cardTitles()).toEqual(["Python and NumPy for ML", "Vectors and matrices", "Data and measuring"]);
+    expect([...container.querySelectorAll(".cat-part")].map((x) => x.textContent)).toEqual(["Part 1", "Part 2", "Part 5"]);
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(cards()[1]!);
+    const path = within(await screen.findByRole("navigation", { name: "Machine Learning and AI" }));
+    expect(path.getByText("Part 2 of 15 in Machine Learning and AI")).toBeInTheDocument();
+    expect(path.getByRole("link", { name: "Before: Python and NumPy for ML" })).toHaveAttribute("href", `/practice/${SITE}/course/ml-m0`);
+    // The part between them has nothing published: the next one that has.
+    expect(path.getByRole("link", { name: "After: Data and measuring" })).toHaveAttribute("href", `/practice/${SITE}/course/ml-m4`);
+  });
+
   it("offers the staff's own groups and code languages to filter by, in the catalog's order", async () => {
     at("/courses");
     const base = courseDetail("cpp", TRACK);
