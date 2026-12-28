@@ -17,8 +17,10 @@ const STOP_MS = 3_000;
 const CHECK_MS = 25_000;
 /** How long what a program left behind may still write once it has ended. */
 const LEFT_MS = 300;
-/** Of each text a learner is shown. */
-const SHOWN = 4_000;
+/** Of each text a learner is shown; less of each when all of a check's together are too long. */
+const SHOWN = [4_000, 1_000, 200] as const;
+const SHOWN_BYTES = 150_000;
+const HEADER = 300;
 
 /** What a process wrote, up to a limit; past it `over` is called once. */
 class Written {
@@ -165,13 +167,24 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   return { outcome, log: log.text() + note };
 }
 
-const short = (s: string): string => (s.length > SHOWN ? `${s.slice(0, SHOWN)}…` : s);
-const tail = (s: string): string => (s.length > 2 * SHOWN ? `…${s.slice(-2 * SHOWN)}` : s);
-/** What a learner is shown, short enough to keep with the submission. */
-const brief = (s: ServerSeen): ServerSeen =>
+const cut = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n)}…` : s);
+const brief = (s: ServerSeen, n: number): ServerSeen =>
   "ran" in s
-    ? { ...s, run: { ...s.run, stdin: short(s.run.stdin) }, ran: { ...s.ran, stdout: short(s.ran.stdout), stderr: short(s.ran.stderr) } }
-    : { ...s, request: { ...s.request, ...(s.request.body === undefined ? {} : { body: short(s.request.body) }) }, ...(s.answer === undefined ? {} : { answer: { ...s.answer, headers: s.answer.headers.slice(0, 40).map(([n, v]) => [n, short(v)] as const), body: short(s.answer.body) } }) };
+    ? { ...s, run: { ...s.run, stdin: cut(s.run.stdin, n) }, ran: { ...s.ran, stdout: cut(s.ran.stdout, n), stderr: cut(s.ran.stderr, n) } }
+    : {
+        ...s,
+        request: { ...s.request, ...(s.request.body === undefined ? {} : { body: cut(s.request.body, n) }) },
+        ...(s.answer === undefined ? {} : { answer: { ...s.answer, headers: s.answer.headers.slice(0, 40).map(([name, v]) => [name, cut(v, HEADER)] as const), body: cut(s.answer.body, n) } }),
+      };
+/** What a learner is shown of a check: why it failed, each request and its answer, and the end of the log. */
+function shown({ message, step, seen }: ServerOutcome, log: string): string {
+  let text = "";
+  for (const n of SHOWN) {
+    text = JSON.stringify({ ...(message === undefined ? {} : { message }), ...(step === undefined ? {} : { step }), seen: seen.slice(0, 40).map((s) => brief(s, n)), log: log.length > 2 * n ? `…${log.slice(-2 * n)}` : log });
+    if (text.length <= SHOWN_BYTES) break;
+  }
+  return text;
+}
 
 export async function judgeServer(files: WebFiles, run: ServerRun, request: RunRequest, options: SandboxOptions, stageOf: (options: SandboxOptions) => Promise<Stage>): Promise<RunResult> {
   const stage = await stageOf(options);
@@ -196,7 +209,7 @@ async function judgeAll(files: WebFiles, run: ServerRun, request: RunRequest, st
     if (check === null) found = result("checker_error", "", "This check could not be read.");
     else {
       const { outcome, log } = await judgeCheck(check, files, run, stage);
-      found = result(outcome.ok ? "passed" : "wrong_answer", JSON.stringify({ ...(outcome.message === undefined ? {} : { message: outcome.message }), ...(outcome.step === undefined ? {} : { step: outcome.step }), seen: outcome.seen.slice(0, 40).map(brief), log: tail(log) }));
+      found = result(outcome.ok ? "passed" : "wrong_answer", shown(outcome, log));
     }
     tests.push(found);
     stop.record(index, found.status);

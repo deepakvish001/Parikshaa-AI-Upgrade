@@ -300,6 +300,22 @@ export function readServerCheck(text: string): ServerCheck | null {
   }
 }
 
+/** The steps a learner may ask for in one go, in the Requests panel. */
+export const OWN_STEPS = 10;
+/**
+ * A learner's own requests (or runs) as a check the judge can do, or what is wrong with them. `ask` is a check's form with
+ * its deeds alone: `{"cookies": true, "steps": [{"do": "request", "path": "/orders"}]}`; what an answer saves works in it too.
+ */
+export function ownServerCheck(ask: unknown, runs: ServerRuns): ServerCheck | { readonly problems: readonly string[] } {
+  if (!isRecord(ask) || !Array.isArray(ask["steps"]) || ask["steps"].length === 0 || ask["steps"].length > OWN_STEPS) return { problems: [`steps: 1 to ${OWN_STEPS}`] };
+  if (Object.keys(ask).some((k) => k !== "steps" && k !== "cookies")) return { problems: ["only cookies and steps"] };
+  if (!ask["steps"].every((s) => isRecord(s) && "do" in s && !("say" in s))) return { problems: ["steps: only what is to be done"] };
+  // A check wants something expected: that nothing out there can fail.
+  const check = { ...ask, title: { en: "Your request", hg: "Aapki request" }, steps: [...(ask["steps"] as unknown[]), runs === "server" ? { expect: "log", lacks: "\u0000\u0000" } : { expect: "exit", not: 256 }] };
+  const problems = serverCheckProblems(check, runs);
+  return problems.length > 0 ? { problems } : (check as unknown as ServerCheck);
+}
+
 // --- running one -----------------------------------------------------------------------------------------------------
 
 /** A request ready to be sent: nothing left to fill in, nothing of what is expected. */
