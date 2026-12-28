@@ -1,0 +1,554 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-parcel-api-image-review",
+  "version": 1,
+  "title": "Seven notes on the parcel API's image",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "deploy"
+    ],
+    "patterns": [
+      "multi-stage-build",
+      "image-hardening"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, project, review notes, reader, checks and editorial; the common practice of a build stage and a small image to run is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Dockerfile and CI",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the image that runs and ask of each thing in it: does the running server need this? What only the building needs can live in an image that is thrown away.",
+    "A second FROM begins with a clean image. Nothing comes along by itself: neither files, nor variables, nor the user. COPY can take a folder from an earlier stage by the stage's name.",
+    "In both stages, bring the package files and install before anything that comes from src. Then look at the health check: slim images hold few programs, but one that can ask an address is surely there, since it runs your server."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "image.js",
+    "start": "node image.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "Dockerfile",
+        "content": {
+          "$file": "start/Dockerfile"
+        }
+      },
+      {
+        "path": ".dockerignore",
+        "content": {
+          "$file": "start/dockerignore.txt"
+        }
+      },
+      {
+        "path": "project.js",
+        "content": {
+          "$file": "start/project.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "image.js",
+        "content": {
+          "$file": "start/image.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "dockerfile.js",
+        "content": {
+          "$file": "start/dockerfile.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "Dockerfile",
+      "content": {
+        "$file": "reference/Dockerfile"
+      }
+    },
+    {
+      "path": ".dockerignore",
+      "content": {
+        "$file": "reference/dockerignore.txt"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "whole-folder-taken",
+      "why": "Takes the whole folder from the build stage, so the sources and the dev packages are in the image that runs.",
+      "files": [
+        {
+          "path": "Dockerfile",
+          "content": {
+            "$file": "wrong/whole-folder-taken/Dockerfile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "user-in-the-first-stage",
+      "why": "Sets the user in the build stage. The last stage begins anew, so the server still runs as root.",
+      "files": [
+        {
+          "path": "Dockerfile",
+          "content": {
+            "$file": "wrong/user-in-the-first-stage/Dockerfile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dist-before-packages",
+      "why": "Copies dist before the packages are installed in the last stage, so every change in src installs them again.",
+      "files": [
+        {
+          "path": "Dockerfile",
+          "content": {
+            "$file": "wrong/dist-before-packages/Dockerfile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ignores-only-the-top",
+      "why": "Its patterns hold only for the top folder, so the .env of a folder inside is still given to Docker.",
+      "files": [
+        {
+          "path": ".dockerignore",
+          "content": {
+            "$file": "wrong/ignores-only-the-top/dockerignore.txt"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "still-starts",
+      "hidden": false,
+      "title": {
+        "en": "The image is built and starts dist/server.js",
+        "hg": "Image banti hai aur dist/server.js shuru hota hai"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\ninstalled with: npm ci\n",
+          "say": {
+            "en": "The packages are not installed with npm ci while the image is built.",
+            "hg": "Image bante waqt packages npm ci se install nahi hote."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nport: 4300",
+          "say": {
+            "en": "Port 4300 is not exposed.",
+            "hg": "Port 4300 exposed nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "but the server listens"
+        },
+        {
+          "expect": "output",
+          "has": "/dist/server.js\nstop signal",
+          "say": {
+            "en": "node is not started with a dist/server.js that is in the image.",
+            "hg": "node us dist/server.js se shuru nahi hota jo image me hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-what-runs",
+      "hidden": false,
+      "title": {
+        "en": "Note 1: only what runs is in the image",
+        "hg": "Note 1: image me wahi hai jo chalta hai"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "stages: 1\n",
+          "say": {
+            "en": "There is only one stage.",
+            "hg": "Stage ek hi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npackages: production\n",
+          "say": {
+            "en": "The image does not hold just the production packages.",
+            "hg": "Image me sirf production packages nahi hain."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "the dev packages",
+          "say": {
+            "en": "The dev packages are still in an older layer.",
+            "hg": "Dev packages ab bhi ek purani layer me hain."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "/src/",
+          "say": {
+            "en": "src/ is in the image, or in an older layer of it.",
+            "hg": "src/ image me hai, ya uski kisi purani layer me."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "/test/",
+          "say": {
+            "en": "test/ is in the image, or in an older layer of it.",
+            "hg": "test/ image me hai, ya uski kisi purani layer me."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "/tsconfig.json",
+          "say": {
+            "en": "tsconfig.json is in the image, or in an older layer of it.",
+            "hg": "tsconfig.json image me hai, ya uski kisi purani layer me."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "/README.md",
+          "say": {
+            "en": "README.md is in the image, or in an older layer of it.",
+            "hg": "README.md image me hai, ya uski kisi purani layer me."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "/Dockerfile",
+          "say": {
+            "en": "Dockerfile is in the image, or in an older layer of it.",
+            "hg": "Dockerfile image me hai, ya uski kisi purani layer me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-and-user",
+      "hidden": false,
+      "title": {
+        "en": "Notes 3 and 4: production, and not root",
+        "hg": "Notes 3 aur 4: production, aur root nahi"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nNODE_ENV: production\n",
+          "say": {
+            "en": "NODE_ENV is not production in the image that runs.",
+            "hg": "Chalne wali image me NODE_ENV production nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "\nruns as: root\n",
+          "say": {
+            "en": "The server runs as root.",
+            "hg": "Server root ban kar chalta hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "nobody made this user",
+          "say": {
+            "en": "The image has no such user, so the container cannot start.",
+            "hg": "Image me aisa koi user nahi hai, isliye container shuru hi nahi hoga."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-secret",
+      "hidden": false,
+      "title": {
+        "en": "Notes 5 and 7: no secret inside, and .env stays out",
+        "hg": "Notes 5 aur 7: andar koi secret nahi, aur .env bahar"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nsecrets inside: none\n",
+          "say": {
+            "en": "A secret can be read from the image.",
+            "hg": "Image se ek secret padha ja sakta hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": ".env",
+          "say": {
+            "en": ".env is still given to Docker.",
+            "hg": ".env ab bhi Docker ko diya jaata hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "hidden": false,
+      "title": {
+        "en": "Note 6: the health check can really ask",
+        "hg": "Note 6: health check sach me pooch sakta hai"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "asks for /health",
+          "say": {
+            "en": "The health check cannot ask /health. The line health says why.",
+            "hg": "Health check /health se nahi pooch sakta. health wali line batati hai kyun."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-folder-more",
+      "hidden": true,
+      "title": {
+        "en": "The same two files in a bigger project",
+        "hg": "Wahi do files, bade project me"
+      },
+      "files": {
+        "project.js": "// What lies in the folder of the parcel API. The reader knows only this list.\nexport const project = {\n  files: [\n    \"package.json\", \"package-lock.json\", \"tsconfig.json\", \"src/server.ts\", \"src/routes/bookings.ts\", \"src/labels/print.ts\", \"test/bookings.test.ts\",\n    \"README.md\", \".env\", \".git/HEAD\", \"node_modules/express/index.js\", \"jobs/night.js\", \"jobs/.env\", \"jobs/node_modules/pdfkit/index.js\",\n  ],\n  secret: [\".env\", \"jobs/.env\"],\n  port: 4300,\n  health: \"/health\",\n  scripts: { build: \"tsc\", start: \"node dist/server.js\", test: \"node --test\" },\n  // What npm run build needs beside the dev packages, and what it makes from what.\n  build: {\n    needs: [\"tsconfig.json\"],\n    makes: [\n      [\"src/server.ts\", \"dist/server.js\"],\n      [\"src/routes/bookings.ts\", \"dist/routes/bookings.js\"],\n      [\"src/labels/print.ts\", \"dist/labels/print.js\"],\n    ],\n  },\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "/dist/labels/print.js\n",
+          "say": {
+            "en": "A new file of src is not in dist in the image.",
+            "hg": "src ki nayi file image ke dist me nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "node_modules",
+          "say": {
+            "en": "node_modules from one of the folders is still given to Docker.",
+            "hg": "Kisi ek folder ka node_modules ab bhi Docker ko diya jaata hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": ".git",
+          "say": {
+            "en": ".git from one of the folders is still given to Docker.",
+            "hg": "Kisi ek folder ka .git ab bhi Docker ko diya jaata hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": ".env",
+          "say": {
+            "en": ".env from one of the folders is still given to Docker.",
+            "hg": "Kisi ek folder ka .env ab bhi Docker ko diya jaata hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "/jobs/",
+          "say": {
+            "en": "Something that the API does not need is in the image.",
+            "hg": "Image me kuch aisa hai jo API ko nahi chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nsecrets inside: none\n"
+        }
+      ]
+    },
+    {
+      "id": "src-changed",
+      "hidden": true,
+      "title": {
+        "en": "Note 2: a change in src installs nothing",
+        "hg": "Note 2: src me badlav se kuch install nahi hota"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "change",
+            "src/routes/bookings.ts"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "built again: nothing"
+        },
+        {
+          "expect": "output",
+          "has": "\npackages: kept from the last build",
+          "say": {
+            "en": "A change in src installs packages again, in at least one stage.",
+            "hg": "src me badlav se kam se kam ek stage me packages dobara install hote hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stop-signal",
+      "hidden": true,
+      "title": {
+        "en": "The stop signal still reaches node",
+        "hg": "Stop signal ab bhi node tak pahunchta hai"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nstop signal goes to: node\n",
+          "say": {
+            "en": "Something else than node was started first, and it gets the stop signal.",
+            "hg": "node se pehle kuch aur shuru hua, aur stop signal usi ko milta hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-tracking-server-image",
+    "web-courier-tests-and-deploy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel API ki image par saat notes",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo image chalti hai uski har cheez se poocho: kya chalte hue server ko ye chahiye? Jo sirf banane ke kaam ka hai, wo aisi image me rah sakta hai jo baad me phenk di jaati hai.",
+        "Doosra FROM saaf image se shuru hota hai. Apne aap kuch saath nahi aata: na files, na variables, na user. COPY pichli stage se us stage ke naam se folder le sakta hai.",
+        "Dono stages me package files laao aur install karo, src se aane wali har cheez se pehle. Phir health check dekho: slim image me kam programs hote hain, par ek jo address se pooch sakta hai zaroor hai, kyunki wahi aapka server chalata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

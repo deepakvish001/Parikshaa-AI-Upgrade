@@ -1,4 +1,4 @@
-A courier company starts the same program in every branch. Only the settings differ, and they come from the environment. Last week the Ujjain branch opened with a wrong setting, and nobody saw it until the evening. **Finish `readSettings` in `settings.js`, and `env-example.txt`.** `office.js` calls it first, then opens the office.
+A courier company starts the same program in every branch. Only the settings differ, and they come from the environment. Last week the Ujjain branch opened with a wrong setting, and nobody saw it until the evening. **Finish `readSettings` in `settings.js`, and `.env.example`.** `office.js` calls it first, then opens the office.
 
 | Setting | Right when | If not given |
 |---|---|---|
@@ -20,4 +20,4 @@ COUNTERS: must be a whole number from 1 to 20
 
 Then end the program with exit code **1**. Do not name a setting that is right, and show no stack of errors. `SMS_KEY` is a secret and `DATABASE_URL` holds a password, so **never print the value** of these two, even a wrong one.
 
-**`env-example.txt`** is the one file of settings that goes to Git, for the next branch to copy. Give all five names a line of the form `NAME=value`. The real key and the real password of Indore must not be in it.
+**`.env.example`** is the one file of settings that goes to Git, for the next branch to copy. Give all five names a line of the form `NAME=value`. The real key and the real password of Indore must not be in it.

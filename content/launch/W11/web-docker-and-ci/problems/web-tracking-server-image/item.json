@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tracking-server-image",
+  "version": 1,
+  "title": "The same tracking server in every branch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "deploy"
+    ],
+    "patterns": [
+      "dockerfile-layers"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, project, reader, checks and editorial; the common way to put a small Node server in an image is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Dockerfile and CI",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Docker does your lines from top to bottom, and each one starts with what the lines before it have left. Before a command can work, what must already lie in the folder?",
+    "Docker keeps the result of a step from the last build until it meets a step whose files have changed. From there on, everything is done again. So what changes rarely belongs above what changes every day.",
+    "The start of a container can be written in two forms. One is a plain line of text, the other a list of words in double quotes. Look in the output at who gets the stop signal with each of them."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "image.js",
+    "start": "node image.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "Dockerfile",
+        "content": {
+          "$file": "start/Dockerfile"
+        }
+      },
+      {
+        "path": ".dockerignore",
+        "content": {
+          "$file": "start/dockerignore.txt"
+        }
+      },
+      {
+        "path": "project.js",
+        "content": {
+          "$file": "start/project.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "image.js",
+        "content": {
+          "$file": "start/image.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "dockerfile.js",
+        "content": {
+          "$file": "start/dockerfile.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "Dockerfile",
+      "content": {
+        "$file": "reference/Dockerfile"
+      }
+    },
+    {
+      "path": ".dockerignore",
+      "content": {
+        "$file": "reference/dockerignore.txt"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "copies-everything-first",
+      "why": "Copies the whole folder before the packages are installed, so every small change in the code installs all of them again.",
+      "files": [
+        {
+          "path": "Dockerfile",
+          "content": {
+            "$file": "wrong/copies-everything-first/Dockerfile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "start-as-plain-text",
+      "why": "Writes the start as plain text, so a shell is started first and gets the stop signal in place of node.",
+      "files": [
+        {
+          "path": "Dockerfile",
+          "content": {
+            "$file": "wrong/start-as-plain-text/Dockerfile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "names-each-folder",
+      "why": "Copies today's files by name, so next month's folder is missing in the image.",
+      "files": [
+        {
+          "path": "Dockerfile",
+          "content": {
+            "$file": "wrong/names-each-folder/Dockerfile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-big-number",
+      "why": "Fixes only the first number of the version, so next month the same file gives another Node.",
+      "files": [
+        {
+          "path": "Dockerfile",
+          "content": {
+            "$file": "wrong/only-the-big-number/Dockerfile"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "starts-server",
+      "hidden": false,
+      "title": {
+        "en": "The image holds the packages and starts server.js",
+        "hg": "Image me packages hain aur server.js shuru hota hai"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nfolder: /app\n",
+          "say": {
+            "en": "The working folder is not /app.",
+            "hg": "Kaam ka folder /app nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\ninstalled with: npm ci\n",
+          "say": {
+            "en": "The packages are not installed with npm ci while the image is built.",
+            "hg": "Image bante waqt packages npm ci se install nahi hote."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "packages: none",
+          "say": {
+            "en": "The server finds no packages in the image.",
+            "hg": "Server ko image me koi packages nahi milte."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "packages: from the laptop",
+          "say": {
+            "en": "The packages of the laptop lie over those that npm ci installed.",
+            "hg": "Laptop ke packages npm ci wale packages ke upar aa gaye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nprogram: /app/server.js\n",
+          "say": {
+            "en": "node is not started with a server.js that is in the image.",
+            "hg": "node us server.js se shuru nahi hota jo image me hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "version-and-port",
+      "hidden": false,
+      "title": {
+        "en": "A fixed version, and port 4100",
+        "hg": "Fixed version, aur port 4100"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nfixed version: yes\n",
+          "say": {
+            "en": "The base image can be another one next month. Give the version two numbers or more.",
+            "hg": "Base image agle mahine doosri ho sakti hai. Version me do ya zyada numbers do."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nport: 4100",
+          "say": {
+            "en": "Port 4100 is not exposed.",
+            "hg": "Port 4100 exposed nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "but the server listens"
+        }
+      ]
+    },
+    {
+      "id": "code-changed",
+      "hidden": false,
+      "title": {
+        "en": "Only server.js changed: the packages stay",
+        "hg": "Sirf server.js badla: packages wahi rahte hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "change",
+            "server.js"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "built again: nothing",
+          "say": {
+            "en": "server.js is not copied into the image.",
+            "hg": "server.js image me copy nahi hota."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npackages: kept from the last build",
+          "say": {
+            "en": "A small change in the code installs all packages again.",
+            "hg": "Code me chhota badlav saare packages dobara install karata hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "left-out",
+      "hidden": false,
+      "title": {
+        "en": "node_modules, .git and .env stay on the laptop",
+        "hg": "node_modules, .git aur .env laptop par hi rahte hain"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "node_modules",
+          "say": {
+            "en": "node_modules is still given to Docker.",
+            "hg": "node_modules ab bhi Docker ko diya jaata hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": ".git",
+          "say": {
+            "en": ".git is still given to Docker.",
+            "hg": ".git ab bhi Docker ko diya jaata hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": ".env",
+          "say": {
+            "en": ".env is still given to Docker.",
+            "hg": ".env ab bhi Docker ko diya jaata hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-month",
+      "hidden": true,
+      "title": {
+        "en": "New folders are in the image, with the same Dockerfile",
+        "hg": "Naye folders image me hain, Dockerfile wahi"
+      },
+      "files": {
+        "project.js": "// What lies in the folder of the tracking server. The reader knows only this list.\nexport const project = {\n  files: [\n    \"package.json\", \"package-lock.json\", \"server.js\", \"routes/parcels.js\", \"labels/print.js\", \"public/index.html\", \"test/parcels.test.js\", \"README.md\",\n    \".env\", \".git/HEAD\", \"node_modules/express/index.js\",\n  ],\n  secret: [\".env\"],\n  port: 4100,\n  scripts: { start: \"node server.js\", test: \"node --test\" },\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "/app/routes/parcels.js\n",
+          "say": {
+            "en": "Next month's folder is not in the image.",
+            "hg": "Agle mahine ka folder image me nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "/app/labels/print.js\n",
+          "say": {
+            "en": "Next month's folder is not in the image.",
+            "hg": "Agle mahine ka folder image me nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "/app/public/index.html\n",
+          "say": {
+            "en": "Next month's folder is not in the image.",
+            "hg": "Agle mahine ka folder image me nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch-closes",
+      "hidden": true,
+      "title": {
+        "en": "The stop signal reaches node",
+        "hg": "Stop signal node tak pahunchta hai"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nstop signal goes to: node\n",
+          "say": {
+            "en": "Something else than node was started first, and it gets the stop signal.",
+            "hg": "node se pehle kuch aur shuru hua, aur stop signal usi ko milta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-changes",
+      "hidden": true,
+      "title": {
+        "en": "A route changed, then the lock file",
+        "hg": "Pehle ek route badla, phir lock file"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "change",
+            "routes/parcels.js"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npackages: kept from the last build",
+          "say": {
+            "en": "A small change in a route installs all packages again.",
+            "hg": "Route me chhota badlav saare packages dobara install karata hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "change",
+            "package-lock.json"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The build stops. The log says at which line, and why.",
+            "hg": "Build ruk jaati hai. Log batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\npackages: installed again",
+          "say": {
+            "en": "The lock file has changed, but no packages are installed again.",
+            "hg": "Lock file badli hai, par packages dobara install nahi hote."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-parcel-api-image-review",
+    "web-courier-repo-workflow"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har branch me wahi tracking server",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Docker aapki lines upar se neeche karta hai, aur har line wahan se shuru hoti hai jahan pichli lines chhod gayi. Koi command chale, uske pehle folder me kya pada hona chahiye?",
+        "Docker pichli build ka har step sambhal kar rakhta hai, jab tak aisa step na aaye jiski files badli hon. Wahan se aage sab dobara hota hai. Isliye jo kam badalta hai, use roz badalne wali cheez ke upar rakho.",
+        "Container ka start do roop me likha ja sakta hai. Ek seedhi text line hai, doosra double quotes me words ki list. Output me dekho ki dono me stop signal kise milta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

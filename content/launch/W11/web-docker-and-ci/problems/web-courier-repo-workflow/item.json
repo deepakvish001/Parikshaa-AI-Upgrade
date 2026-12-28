@@ -1,0 +1,592 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-courier-repo-workflow",
+  "version": 1,
+  "title": "Checks before main",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "deploy",
+      "testing"
+    ],
+    "patterns": [
+      "ci-workflow"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, reader, checks and editorial; the common way to check a Node project on GitHub Actions is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Dockerfile and CI",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The machine that runs your steps is empty when it begins. Before `npm ci` can work, what must lie on it already, and what does npm itself run on?",
+    "Events stand under `on` as keys, side by side. One of the two needs a filter for its branch. Ask of the other whether it needs any at all.",
+    "You need not say anywhere that a red step stops the rest: GitHub does so by itself. You can only spoil it. Give each of the four commands its own entry in the list, and play the run once with each of them red."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "ci.js",
+    "start": "node ci.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "ci.yml",
+        "content": {
+          "$file": "start/ci.yml"
+        }
+      },
+      {
+        "path": "ci.js",
+        "content": {
+          "$file": "start/ci.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "package.json",
+        "content": {
+          "$file": "start/package.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "workflow.js",
+        "content": {
+          "$file": "start/workflow.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shell.js",
+        "content": {
+          "$file": "start/shell.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "yaml.js",
+        "content": {
+          "$file": "start/yaml.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "ci.yml",
+      "content": {
+        "$file": "reference/ci.yml"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-big-step",
+      "why": "Puts all four commands into one step. It stops at the right place, but the list does not say which command was red.",
+      "files": [
+        {
+          "path": "ci.yml",
+          "content": {
+            "$file": "wrong/one-big-step/ci.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "types-may-be-red",
+      "why": "Lets the run go on, and stay green, when the types are wrong.",
+      "files": [
+        {
+          "path": "ci.yml",
+          "content": {
+            "$file": "wrong/types-may-be-red/ci.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-into-main",
+      "why": "Starts only for pull requests into main; one into another branch is never checked.",
+      "files": [
+        {
+          "path": "ci.yml",
+          "content": {
+            "$file": "wrong/only-into-main/ci.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-push",
+      "why": "Starts at a push to any branch, so a pull request is checked twice.",
+      "files": [
+        {
+          "path": "ci.yml",
+          "content": {
+            "$file": "wrong/every-push/ci.yml"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "push-to-main",
+      "hidden": false,
+      "title": {
+        "en": "A push to main: all four commands, on Node 22",
+        "hg": "main par push: chaaron commands, Node 22 par"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "the workflow does not start",
+          "say": {
+            "en": "For this event the workflow must start, and it does not.",
+            "hg": "Is event par workflow shuru hona chahiye, par nahi hota."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm ci: green\n",
+          "say": {
+            "en": "npm ci did not run and go well.",
+            "hg": "npm ci chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run types: green\n",
+          "say": {
+            "en": "npm run types did not run and go well.",
+            "hg": "npm run types chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: green\n",
+          "say": {
+            "en": "npm test did not run and go well.",
+            "hg": "npm test chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run build: green\n",
+          "say": {
+            "en": "npm run build did not run and go well.",
+            "hg": "npm run build chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nNode: 22\n",
+          "say": {
+            "en": "The commands do not run on Node 22, all of them.",
+            "hg": "Saari commands Node 22 par nahi chalti."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: green",
+          "say": {
+            "en": "Every command went well, and the run is not green.",
+            "hg": "Har command theek gayi, phir bhi run green nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pull-request",
+      "hidden": false,
+      "title": {
+        "en": "A pull request into main: the same",
+        "hg": "main me jaane wala pull request: wahi sab"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pull_request",
+            "main"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "the workflow does not start",
+          "say": {
+            "en": "For this event the workflow must start, and it does not.",
+            "hg": "Is event par workflow shuru hona chahiye, par nahi hota."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm ci: green\n",
+          "say": {
+            "en": "npm ci did not run and go well.",
+            "hg": "npm ci chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run types: green\n",
+          "say": {
+            "en": "npm run types did not run and go well.",
+            "hg": "npm run types chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: green\n",
+          "say": {
+            "en": "npm test did not run and go well.",
+            "hg": "npm test chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run build: green\n",
+          "say": {
+            "en": "npm run build did not run and go well.",
+            "hg": "npm run build chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nNode: 22\n",
+          "say": {
+            "en": "The commands do not run on Node 22, all of them.",
+            "hg": "Saari commands Node 22 par nahi chalti."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tests-red",
+      "hidden": false,
+      "title": {
+        "en": "The tests are red: no build, and one step that says so",
+        "hg": "Tests red hain: build nahi, aur ek step jo ye batata hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main",
+            "npm test"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: red\n",
+          "say": {
+            "en": "npm test did not run.",
+            "hg": "npm test chala hi nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run build: did not run\n",
+          "say": {
+            "en": "Something before it was red, and the build ran all the same.",
+            "hg": "Usse pehle kuch red tha, phir bhi build chala."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: red",
+          "say": {
+            "en": "A step went wrong, and the whole run is still green.",
+            "hg": "Ek step galat gaya, phir bhi poora run green hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nin the red step: npm test\n",
+          "say": {
+            "en": "The red step holds more than one of the commands, so the list does not say which one it was.",
+            "hg": "Red step me ek se zyada commands hain, isliye list nahi batati ki kaunsi thi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "types-red",
+      "hidden": true,
+      "title": {
+        "en": "Another red day",
+        "hg": "Ek aur red din"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pull_request",
+            "main",
+            "npm run types"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run types: red\n",
+          "say": {
+            "en": "npm run types did not run.",
+            "hg": "npm run types chala hi nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run build: did not run\n",
+          "say": {
+            "en": "Something before it was red, and the build ran all the same.",
+            "hg": "Usse pehle kuch red tha, phir bhi build chala."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: red",
+          "say": {
+            "en": "A step went wrong, and the whole run is still green.",
+            "hg": "Ek step galat gaya, phir bhi poora run green hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nin the red step: npm run types\n",
+          "say": {
+            "en": "The red step holds more than one of the commands, so the list does not say which one it was.",
+            "hg": "Red step me ek se zyada commands hain, isliye list nahi batati ki kaunsi thi."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main",
+            "npm run build"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run build: red\n",
+          "say": {
+            "en": "npm run build did not run.",
+            "hg": "npm run build chala hi nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: red",
+          "say": {
+            "en": "A step went wrong, and the whole run is still green.",
+            "hg": "Ek step galat gaya, phir bhi poora run green hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nin the red step: npm run build\n",
+          "say": {
+            "en": "The red step holds more than one of the commands, so the list does not say which one it was.",
+            "hg": "Red step me ek se zyada commands hain, isliye list nahi batati ki kaunsi thi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-pull-request",
+      "hidden": true,
+      "title": {
+        "en": "A pull request into another branch",
+        "hg": "Kisi doosri branch me jaane wala pull request"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pull_request",
+            "old-counters"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "the workflow does not start",
+          "say": {
+            "en": "For this event the workflow must start, and it does not.",
+            "hg": "Is event par workflow shuru hona chahiye, par nahi hota."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm ci: green\n",
+          "say": {
+            "en": "npm ci did not run and go well.",
+            "hg": "npm ci chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run types: green\n",
+          "say": {
+            "en": "npm run types did not run and go well.",
+            "hg": "npm run types chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: green\n",
+          "say": {
+            "en": "npm test did not run and go well.",
+            "hg": "npm test chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run build: green\n",
+          "say": {
+            "en": "npm run build did not run and go well.",
+            "hg": "npm run build chala nahi, ya theek nahi gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-push",
+      "hidden": true,
+      "title": {
+        "en": "A push to another branch",
+        "hg": "Kisi doosri branch par push"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "new-slip"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "the workflow does not start",
+          "say": {
+            "en": "A push to a branch other than main started the workflow.",
+            "hg": "main ke alawa kisi branch par push se workflow shuru ho gaya."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main-door"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "the workflow does not start",
+          "say": {
+            "en": "A push to a branch other than main started the workflow.",
+            "hg": "main ke alawa kisi branch par push se workflow shuru ho gaya."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-courier-tests-and-deploy",
+    "web-release-night-courier",
+    "web-tracking-server-image"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "main se pehle jaanch",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo machine aapke steps chalati hai, wo shuru me khaali hoti hai. `npm ci` chal sake, usse pehle us par kya hona chahiye, aur khud npm kis par chalta hai?",
+        "Events `on` ke neeche keys ki tarah saath-saath khade hote hain. Do me se ek ko apni branch ka filter chahiye. Doosre ke baare me poocho ki use koi filter chahiye bhi ya nahi.",
+        "Red step baaki sab rok de, ye kahin likhna nahi padta: GitHub khud karta hai. Aap ise sirf bigaad sakte ho. Chaaron commands ko list me apni alag entry do, aur har ek ko ek baar red karke run khel kar dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
