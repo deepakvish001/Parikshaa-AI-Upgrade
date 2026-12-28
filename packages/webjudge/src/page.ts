@@ -1,4 +1,5 @@
 import { WEB_CONTENT_TYPE, webFileKind, webProbeSource, type WebAction, type WebFiles, type WebHost, type WebProbeAnswer, type WebProbeOp } from "@parikshaa/core";
+import type { Project } from "./build.js";
 import { CdpTimeout, PageHung, type Cdp } from "./cdp.js";
 
 /**
@@ -55,11 +56,25 @@ const keyOf = (name: string) => {
   return { key: name, code: letter ? `Key${upper}` : digit ? `Digit${name}` : "", vk: letter || digit ? upper.charCodeAt(0) : 0, text: name };
 };
 
+/** Where our own modules are served from: a name no project's file can have. */
+const MODULES = "~kit/";
+/** The project as it is served: with React's modules beside it, and the page's import map naming them, first in its head. */
+function served(project: Project, entry: string): WebFiles {
+  if (project.modules.length === 0) return project.files;
+  const at = (i: number) => `${MODULES}${i}.js`;
+  const map = JSON.stringify({ imports: Object.fromEntries(project.modules.map(([name], i) => [name, `/${at(i)}`])) });
+  const page = project.files[entry]!;
+  const head = /<head\b[^>]*>/i.exec(page) ?? /<html\b[^>]*>/i.exec(page) ?? /<!doctype[^>]*>/i.exec(page);
+  const from = head === null ? 0 : head.index + head[0].length;
+  return { ...project.files, ...Object.fromEntries(project.modules.map(([, text], i) => [at(i), text])), [entry]: `${page.slice(0, from)}<script type="importmap">${map}</script>${page.slice(from)}` };
+}
+
 export interface OpenPage extends WebHost {
   close(): Promise<void>;
 }
 
-export async function openPage(cdp: Cdp, files: WebFiles, entry: string, size: { readonly width: number; readonly height: number }): Promise<OpenPage> {
+export async function openPage(cdp: Cdp, project: Project, entry: string, size: { readonly width: number; readonly height: number }): Promise<OpenPage> {
+  const files = served(project, entry);
   const { browserContextId } = await cdp.send("Target.createBrowserContext", { disposeOnDetach: true });
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId, width: size.width, height: size.height });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
@@ -94,7 +109,7 @@ export async function openPage(cdp: Cdp, files: WebFiles, entry: string, size: {
           requestId,
           responseCode: 200,
           responseHeaders: [
-            { name: "content-type", value: WEB_CONTENT_TYPE[webFileKind(path)] },
+            { name: "content-type", value: path.startsWith(MODULES) ? WEB_CONTENT_TYPE.js : WEB_CONTENT_TYPE[webFileKind(path)] },
             { name: "content-security-policy", value: CSP },
             { name: "x-content-type-options", value: "nosniff" },
             { name: "cache-control", value: "no-store" },
@@ -114,7 +129,9 @@ export async function openPage(cdp: Cdp, files: WebFiles, entry: string, size: {
       if (errors.length >= MAX_ERRORS) return;
       const about = d as { text?: string; exception?: { description?: string; value?: unknown }; url?: string; lineNumber?: number };
       const what = (about.exception?.description ?? String(about.exception?.value ?? about.text ?? "error")).split("\n")[0]!;
-      const file = (about.url ?? "").startsWith(ORIGIN) ? ` (${about.url!.slice(ORIGIN.length + 1) || entry}:${(about.lineNumber ?? 0) + 1})` : "";
+      const path = (about.url ?? "").startsWith(ORIGIN) ? about.url!.slice(ORIGIN.length + 1) || entry : "";
+      // Not of an error thrown inside React: the learner has no such file.
+      const file = path === "" || path.startsWith(MODULES) ? "" : ` (${path}:${project.line(path, (about.lineNumber ?? 0) + 1)})`;
       errors.push(`${what}${file}`.slice(0, 300));
     })),
     cdp.on("Runtime.executionContextsCleared", mine(() => (world = null))),

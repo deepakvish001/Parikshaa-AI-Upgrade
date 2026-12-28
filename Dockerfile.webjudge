@@ -15,11 +15,15 @@ COPY packages/web/package.json      packages/web/
 COPY packages/console/package.json  packages/console/
 COPY packages/runner/package.json   packages/runner/
 COPY packages/webjudge/package.json packages/webjudge/
+COPY packages/studio-kit/package.json packages/studio-kit/
 RUN npm ci
 COPY packages/core packages/core
 COPY packages/runner packages/runner
+COPY packages/studio-kit packages/studio-kit
 COPY packages/webjudge packages/webjudge
+# The compiler and React it serves are made here, from the versions in the lock file (packages/studio-kit/build.mjs).
 RUN npx tsc -b packages/webjudge \
+ && node packages/studio-kit/build.mjs \
  && npm prune --omit=dev
 
 # Bookworm, as the runner: a newer util-linux's `unshare` wants pidfd_open, which older gVisor releases do not have.
@@ -36,6 +40,9 @@ COPY --from=build /app/packages/core/dist ./packages/core/dist
 COPY --from=build /app/packages/core/package.json ./packages/core/package.json
 COPY --from=build /app/packages/runner/dist ./packages/runner/dist
 COPY --from=build /app/packages/runner/package.json ./packages/runner/package.json
+COPY --from=build /app/packages/studio-kit/dist ./packages/studio-kit/dist
+COPY --from=build /app/packages/studio-kit/kit ./packages/studio-kit/kit
+COPY --from=build /app/packages/studio-kit/package.json ./packages/studio-kit/package.json
 COPY --from=build /app/packages/webjudge/dist ./packages/webjudge/dist
 COPY --from=build /app/packages/webjudge/package.json ./packages/webjudge/package.json
 ENV NODE_ENV=production RUNNER_WORKDIR=/tmp/parikshaa-web PORT=4000

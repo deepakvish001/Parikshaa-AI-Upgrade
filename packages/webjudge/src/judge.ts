@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFileKind, type WebFiles } from "@parikshaa/core";
 import { StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
+import { buildProject } from "./build.js";
 import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
 import { openPage } from "./page.js";
 
@@ -30,8 +31,11 @@ export function webJudge(chromium: string): (request: RunRequest, options: Sandb
   return async (request, options) => {
     const files = decodeWebFiles(request.source);
     const entry = files === null ? undefined : entryOf(files);
-    if (files === null || entry === undefined) return { compiled: false, compileOutput: "The project could not be read: it needs an index.html, and only html, css, js, json, svg and txt files." };
+    if (files === null || entry === undefined) return { compiled: false, compileOutput: "The project could not be read: it needs an index.html, and only html, css, js, jsx, ts, tsx, json, svg and txt files." };
     if (options.slot !== null) await chmod(options.workRoot, 0o711);
+    // Built once, before any check: a project that does not build is judged by that alone, as a program that does not compile.
+    const built = await buildProject(files, options);
+    if ("errors" in built) return { compiled: false, compileOutput: built.errors };
 
     const tests: TestResult[] = [];
     const stop = new StopTracker({ ...request.stop, wallMs: Math.min(request.stop?.wallMs ?? WALL_MS, WALL_MS) }, () => performance.now(), { testMs: 3_000 });
@@ -66,7 +70,7 @@ export function webJudge(chromium: string): (request: RunRequest, options: Sandb
           // A browser that does not start is the judge's fault: it is thrown, and the learner is told to try again.
           const { cdp } = await start();
           try {
-            const page = await openPage(cdp, files, entry, { width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
+            const page = await openPage(cdp, built.project, entry, { width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
             try {
               const outcome = await runWebCheck(check, page, files);
               found = outcome.ok ? result("passed") : result("wrong_answer", JSON.stringify({ message: outcome.message, step: outcome.step }));

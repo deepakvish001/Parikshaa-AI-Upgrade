@@ -316,7 +316,7 @@ const uncommented = (path: string, text: string): string => {
   const kind = webFileKind(path);
   if (kind === "html" || kind === "svg") return text.replace(/<!--[\s\S]*?-->/g, " ");
   const block = text.replace(/\/\*[\s\S]*?\*\//g, " ");
-  return kind === "js" ? block.replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1") : block;
+  return ["js", "jsx", "ts", "tsx"].includes(kind) ? block.replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1") : block;
 };
 
 const A11Y: Readonly<Record<WebA11yRule, WebWords>> = {

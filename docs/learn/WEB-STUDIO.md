@@ -88,3 +88,44 @@ Naya domain isi web build ko serve kare (bas `/studio-preview.html` chahiye). Ph
 3. `STUDIO_SITE_ORIGIN=https://<site>`: preview wale domain ke headers par (`frame-ancestors`).
 
 Khaali chhodne par sab isi site par chalta hai. Galat value (origin nahi) par server ka page aur build error dete hain, chup nahi rehte.
+
+## Part two: TypeScript and React (design, 28 Dec 2026)
+
+A web problem's files may also end in `.ts`, `.tsx` and `.jsx`. Nothing else about a problem changes: same item, same checks, same switch. A project with
+none of them never loads any of what follows.
+
+**One compiler, one version.** TypeScript **6.0.3** (Apache 2.0), the last release that is plain JavaScript (7 is a native program and does not run in a browser), pinned as
+`typescript-js` in `packages/studio-kit`. The same `compile()` runs in the Studio (a web worker) and beside the judge (a process of its own), so what builds here
+builds there. It answers three things: each file as a plain ES module, the errors with file, line and column, and for each line it wrote, the line it came from.
+
+- **JSX** becomes `react/jsx-runtime` calls. **Imports** of another file become that file's path (`./util` finds `util.ts`, `util.tsx`, `util.js`…). The only packages are `react`,
+  `react-dom` and `react-dom/client`; any other name is an error that says so. A style sheet is linked in `index.html`, not imported.
+- **`strict` is on.** `.ts` and `.tsx` are type-checked; `.js` and `.jsx` are read for syntax alone.
+- **A syntax or import error** stops the page: there is nothing right to run. **A type error** does not stop the preview (as with every dev server), but Submit does not pass with
+  one: in a TypeScript problem the types are the work. The verdict is "did not build", with the lines.
+
+**React** is ours: 19.3.1, the production build, made once from the packages in our lock file by `packages/studio-kit/build.mjs` (rolldown) and served by us. It reaches the page as
+project files do, by an import map: a blob in the preview, a file served from memory on the judge. Never the network.
+
+**What it weighs** (gzipped, fetched only when a problem needs it, then cached for good by its hash):
+
+| | |
+|---|---|
+| The compiler | 1.0 MB, once |
+| Type declarations of the language and the DOM (comments taken out) | 0.13 MB, once, after the preview is already up |
+| React, and its types | 67 KB and 48 KB |
+
+On a phone the page and the editor open first; the first build waits for the compiler and says so; the type check comes after the preview. A later build takes 10 to 50 ms, a type check 0.3 to 1 s on a laptop.
+
+**On the judge**, a submission with such files is built first: `packages/webjudge` starts `node compile-child.js` in the sandbox every browser gets (own uid, no network, no capability, seccomp),
+hands it the files on standard input and takes modules or errors from its output. Then the checks run as before on what came out. About a second more a submission.
+
+**What a hostile file could do at compile time.** The compiler reads text; it never runs it, and here it has no plugins, no `tsconfig` of the learner's, no `extends`, no file system:
+
+| It tries to | What stops it |
+|---|---|
+| Spin the type checker (deep recursive types) or fill the memory | In the browser the worker is ended after 15 s; on the judge the process has 12 s of processor time, a 512 MB heap and its uid's limits, and a build that does not end is the learner's "did not build", never the judge's crash |
+| Read a file of the machine (`/// <reference path>`, `import "/etc/passwd"`, `import "../../x"`) | The host given to the compiler knows the project's files and our declarations, and nothing else |
+| Break out through a bug in the compiler | It finds the slot's empty uid in an empty network: the checks and the token are in the parent's process |
+| Hand back something other than modules | The parent takes only the names it sent, as text, within sizes; what comes back is still a hostile page, and is treated as one |
+| Pass by switching checking off (`any`, `@ts-ignore`) | It is TypeScript, so it builds. A problem that cares says so and holds it with a `source` check |
