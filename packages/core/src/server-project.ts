@@ -1,0 +1,95 @@
+import type { WebFiles, WebSetup } from "./web-project.js";
+
+/**
+ * A web problem with a server side (docs/content/SERVER-PROBLEM.md): its setup says it `runs` a server or a program, and
+ * the web judge starts that in Node in place of opening a page. Everything else about the problem is a web problem's.
+ */
+export type ServerRuns = "server" | "program";
+
+/** The packages a learner's code may import, by the versions in the lock file (packages/webjudge/package.json). */
+export const SERVER_PACKAGES = ["express", "zod", "jsonwebtoken", "cookie-parser", "mongodb"] as const;
+export type ServerPackage = (typeof SERVER_PACKAGES)[number];
+
+/** Documents by collection, in MongoDB's extended JSON (`{"$oid": …}`, `{"$date": …}`). */
+export type ServerSeed = Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>;
+
+/** What of a setup is about running it. */
+export interface ServerRun {
+  readonly runs: ServerRuns;
+  /** `node`, its options, and the entry: `node server.js`. */
+  readonly start: string;
+  readonly packages: readonly ServerPackage[];
+  readonly env?: Readonly<Record<string, string>>;
+  /** With one, the problem has a database: its address is in `MONGO_URL`, and it holds this when a check starts. */
+  readonly seed?: ServerSeed;
+}
+
+export const SERVER_LIMITS = { env: 20, envValue: 500, seedBytes: 100_000, collections: 12, documents: 2_000 } as const;
+/** Names the judge sets itself, and those that would change Node or the loader under it. */
+const OWN_ENV = /^(?:PORT|MONGO_URL|HOME|PATH|TMPDIR|LANG|TZ|NODE_OPTIONS|NODE_PATH|LD_.*)$/;
+const START = /^node(?: --?[a-z][a-z0-9-]*(?:=[\w./-]+)?)*(?: [\w./-]+)+$/;
+/** What a server problem's files may end in. TypeScript is not run yet. */
+const ENDINGS = /\.(?:js|json|txt|html|css|svg)$/;
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+export function envProblems(env: unknown): string[] {
+  if (!isRecord(env)) return ["env: an object of name to text"];
+  const out: string[] = [];
+  if (Object.keys(env).length > SERVER_LIMITS.env) out.push(`env: at most ${SERVER_LIMITS.env}`);
+  for (const [name, value] of Object.entries(env)) {
+    if (!/^[A-Z][A-Z0-9_]{0,40}$/.test(name)) out.push(`env.${name.slice(0, 40)}: capitals, digits and _`);
+    else if (OWN_ENV.test(name)) out.push(`env.${name}: the judge's own`);
+    if (typeof value !== "string" || value.length > SERVER_LIMITS.envValue || value.includes("\0")) out.push(`env.${name.slice(0, 40)}: text, at most ${SERVER_LIMITS.envValue}`);
+  }
+  return out;
+}
+
+export function seedProblems(seed: unknown): string[] {
+  if (!isRecord(seed)) return ["seed: an object of collection to a list of documents"];
+  const out: string[] = [];
+  if (Object.keys(seed).length === 0 || Object.keys(seed).length > SERVER_LIMITS.collections) out.push(`seed: 1 to ${SERVER_LIMITS.collections} collections`);
+  let documents = 0;
+  for (const [name, list] of Object.entries(seed)) {
+    if (!/^[a-zA-Z][\w-]{0,60}$/.test(name)) out.push(`seed.${name.slice(0, 60)}: not a collection's name`);
+    if (!Array.isArray(list) || !list.every(isRecord)) out.push(`seed.${name.slice(0, 60)}: a list of documents`);
+    else documents += list.length;
+  }
+  if (documents > SERVER_LIMITS.documents) out.push(`seed: over ${SERVER_LIMITS.documents} documents`);
+  if (JSON.stringify(seed).length > SERVER_LIMITS.seedBytes) out.push(`seed: over ${SERVER_LIMITS.seedBytes / 1000} KB`);
+  return out;
+}
+
+/** What is wrong with the running of a setup; the files themselves are web-project.ts's to read. */
+export function serverRunProblems(run: unknown, entry: unknown, paths: readonly string[]): string[] {
+  if (!isRecord(run)) return ["an object"];
+  const out: string[] = [];
+  if (run["runs"] !== "server" && run["runs"] !== "program") out.push('runs: "server" or "program"');
+  if (typeof entry !== "string" || !entry.endsWith(".js") || !paths.includes(entry)) out.push("entry: a .js file of the list");
+  const start = run["start"];
+  if (typeof start !== "string" || start.length > 200 || !START.test(start) || !start.split(" ").includes(String(entry))) out.push("start: node, then the entry, as in: node server.js");
+  const packages = run["packages"];
+  if (!Array.isArray(packages) || new Set(packages).size !== packages.length || !packages.every((p) => (SERVER_PACKAGES as readonly unknown[]).includes(p))) out.push(`packages: a list out of ${SERVER_PACKAGES.join(", ")}`);
+  if (run["env"] !== undefined) out.push(...envProblems(run["env"]));
+  if (run["seed"] !== undefined) {
+    out.push(...seedProblems(run["seed"]));
+    if (Array.isArray(packages) && !packages.includes("mongodb")) out.push("seed: a database needs the package mongodb");
+  }
+  for (const p of paths) if (!ENDINGS.test(p)) out.push(`${p}: a server problem's files end in .js, .json, .txt, .html, .css or .svg`);
+  return out;
+}
+
+/** The running part of a setup, or null for a page's. */
+export const serverRunOf = (setup: WebSetup): ServerRun | null =>
+  setup.runs === undefined
+    ? null
+    : { runs: setup.runs, start: setup.start!, packages: setup.packages!, ...(setup.env === undefined ? {} : { env: setup.env }), ...(setup.seed === undefined ? {} : { seed: setup.seed }) };
+
+/** What the judge is sent for a project: its files, and for one with a server side how it runs (the problem's word, never the learner's). */
+export const encodeProject = (files: WebFiles, run: ServerRun | null): string => JSON.stringify(run === null ? { files } : { files, run });
+
+/** The running part of what the judge was sent; null for a page's project. */
+export function decodeRun(source: string): ServerRun | null {
+  const parsed: unknown = JSON.parse(source);
+  return isRecord(parsed) && isRecord(parsed["run"]) ? (parsed["run"] as unknown as ServerRun) : null;
+}

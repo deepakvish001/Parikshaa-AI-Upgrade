@@ -1,4 +1,5 @@
 import type { CodeQuestion } from "./domain.js";
+import { serverRunProblems, type ServerPackage, type ServerRuns, type ServerSeed } from "./server-project.js";
 
 /**
  * A web problem's files (Code Studio, docs/learn/CODE-STUDIO.md).
@@ -45,11 +46,17 @@ export interface WebStartFile {
 
 /** What a learner starts from. */
 export interface WebSetup {
-  /** The page that opens: always `index.html`. */
+  /** The page that opens: always `index.html`. With `runs`, the script that is started. */
   readonly entry: string;
   readonly files: readonly WebStartFile[];
   /** Whether files may be added, renamed and deleted. The entry, and a read-only file, never. */
   readonly allowNew: boolean;
+  /** A server side (server-project.ts): these fields, and checks of its own (server-checks.ts). Absent for a page. */
+  readonly runs?: ServerRuns;
+  readonly start?: string;
+  readonly packages?: readonly ServerPackage[];
+  readonly env?: Readonly<Record<string, string>>;
+  readonly seed?: ServerSeed;
 }
 
 /** A learner's files, by path. */
@@ -104,6 +111,7 @@ export function webSetupProblems(setup: unknown): string[] {
   const out = webFilesProblems(Object.fromEntries(list.map((f) => [f.path, f.content])));
   if (new Set(list.map((f) => f.path)).size !== list.length) out.push("files: a path repeats");
   if (typeof setup["allowNew"] !== "boolean") out.push("allowNew: true or false");
+  if (setup["runs"] !== undefined) return [...out, ...serverRunProblems(setup, setup["entry"], list.map((f) => f.path))];
   // One name for every project: the judge is given the files alone.
   if (setup["entry"] !== "index.html" || !list.some((f) => f.path === "index.html")) out.push("entry: index.html, a file of the list");
   return out;

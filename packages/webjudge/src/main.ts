@@ -4,6 +4,7 @@ import { encodeWebFiles, type WebCheck } from "@parikshaa/core";
 import { buildRunnerServer, explainSelfTest, sandboxSelfTest } from "@parikshaa/runner";
 import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
+import { localStage } from "./server/stage.js";
 
 /**
  * Start the web judge, by the code runner's own rules (packages/runner/src/main.ts): `RUNNER_ISOLATION` says where it
@@ -41,7 +42,8 @@ if (isolation === "gvisor") {
   if (!result.ok) fail(explainSelfTest(result, slots[0]!, workRoot));
 }
 
-const judge = webJudge(chromiumPath());
+const chromium = chromiumPath();
+const judge = webJudge(() => chromium, isolation === "unsafe-none" ? localStage : undefined);
 // One page judged before anything is served: a judge whose browser cannot start would answer /health and fail every learner.
 const check: WebCheck = {
   title: { en: "Self-test", hg: "Self-test" },
