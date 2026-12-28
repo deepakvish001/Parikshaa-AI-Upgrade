@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-entry-that-remembers",
+  "version": 1,
+  "title": "A number that knows its own past",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "graphs"
+    ],
+    "patterns": [
+      "operator-overloading",
+      "expression-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own accounts-book story, names, numbers and tests; the classic idea of a value that records the operation that made it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A scalar autograd",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, the number of tape lines. Then come `n` lines, each one of: `leaf v` (a typed number), `add i j` and `mul i j` (made from lines `i` and `j`), `addn i v` and `muln i v` (line `i` with the plain number `v` on its right).",
+  "output_format": "Two lines a case, both about the last tape line. First its value with 6 decimals, its `how` and the number of different entries behind it; then the written-out text. A value may be off by `0.000001`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `0 ≤ i, j`, and both are smaller than the number of the line itself\n- `-100 ≤ v ≤ 100`, at most 3 decimals\n- every value on the tape is at most `1000000` in size\n- the written-out text has at most `5000` characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 198
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 198
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tape always has at least one line, and the first line is a leaf.",
+    "floating": "Values are compared with a tolerance of 0.000001. The text must match exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-copies-of-the-parents.py"
+      },
+      "expect": "WA",
+      "why": "Stores fresh leaves with the parents' values, so the past of each parent is lost and a shared entry is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-entry-only-once.py"
+      },
+      "expect": "RE",
+      "why": "Puts the parents through a set, so `a * a` is left with one parent and the second factor is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-brackets.py"
+      },
+      "expect": "WA",
+      "why": "Joins the texts without brackets, so a sum that is multiplied later reads as a different calculation."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-number-first.py"
+      },
+      "expect": "WA",
+      "why": "Puts the plain number in front of the entry, so left and right change places."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5\nleaf 4\nleaf 2.5\nadd 0 1\nmuln 2 3\nmul 3 0\n2\nleaf -1.5\nmul 0 0\n",
+          "expected": "78.000000 mul 6\n(((4 + 2.5) * 3) * 4)\n2.250000 mul 2\n(-1.5 * -1.5)\n",
+          "explanation": "In case 1 the plain 3 becomes a leaf of its own, so 5 tape lines give 6 entries: 4, 2.5, 6.5, 3, 19.5 and 78. In case 2 one leaf is both parents, so only 2 entries are there."
+        },
+        {
+          "input": "1\n4\nleaf 7\nleaf 9\naddn 0 0.5\nadd 2 0\n",
+          "expected": "14.500000 add 4\n((7 + 0.5) + 7)\n",
+          "explanation": "The leaf 9 is on the tape but nothing uses it, so it is not behind the last entry. The leaf 7 is used twice and counted once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nleaf 0\n",
+          "note": "one leaf alone"
+        },
+        {
+          "input": "1\n2\nleaf 1\naddn 0 1\n",
+          "note": "one plain number added"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\nleaf 100\nleaf -100\nmul 0 1\nmuln 2 -100\n",
+          "note": "the largest value by squares"
+        },
+        {
+          "input": "1\n3\nleaf 0.001\nleaf -0.001\nadd 0 1\n",
+          "note": "smallest steps, three decimals"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\nleaf 3\nmul 0 0\nadd 1 1\n",
+          "note": "the same entry on both sides, twice in a row"
+        },
+        {
+          "input": "1\n3\nleaf 5\nleaf 5\nadd 0 1\n",
+          "note": "two leaves with the same value are two entries"
+        },
+        {
+          "input": "1\n5\nleaf 2\nleaf 3\nadd 0 1\nadd 1 0\nmul 2 3\n",
+          "note": "a sum times a sum: the brackets matter"
+        },
+        {
+          "input": "1\n4\nleaf 8\nmuln 0 2\nadd 1 0\nleaf -6.25\n",
+          "note": "the last line is a leaf that nothing touches"
+        },
+        {
+          "input": "2\n4\nleaf 2\nmuln 0 2\naddn 1 2\nmul 2 1\n2\nleaf 0\nmuln 0 -3\n",
+          "note": "plain numbers on the right only, one of them equal to a leaf"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "small"
+        ],
+        [
+          12,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "twice"
+        ],
+        [
+          14,
+          40,
+          5,
+          "small"
+        ],
+        [
+          15,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          10,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          20,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          "chain"
+        ],
+        [
+          32,
+          60,
+          60,
+          "twice"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Python runs `a.__add__(b)` for `a + b`. What does that method have to hand back so that nothing is forgotten?",
+    "Hand back a new `Entry` with the summed value, the pair of entries and the word. A plain number has no `value`, so wrap it before you use it.",
+    "For the text, ask each of the two parents for its own text and join them with the sign inside brackets. A leaf is where the asking stops."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · L)",
+      "space": "O(n · L)",
+      "summary": "Use no class: for every tape line keep its value, its finished text and the set of line numbers behind it. L is the length of a text."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + L)",
+      "space": "O(n + L)",
+      "summary": "Each operation makes one new entry that points at its two parents, so nothing is copied; the text of length L is only built when somebody asks for it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A pottery bill grows entry by entry as boxes joined by arrows, next to its page in the accounts book. At the end the walk goes back from the total to the numbers it came from.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pots","kind":"choice","label":{"en":"Pots","hi-Latn":"Bartan"},"values":["3","5"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Line 0: the number 3 is typed in. It has no parents: a leaf.","hi-Latn":"Line 0: number 3 haath se likha gaya. Iske parents nahi hain: ye leaf hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"main"}],"edges":[]},{"type":"cells","rows":[[0,"leaf","3","-"]],"tones":[["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"3","tone":"main"},{"label":"Entries","value":"1"}]},{"caption":{"en":"Line 1: the number 40 is typed in. It has no parents: a leaf.","hi-Latn":"Line 1: number 40 haath se likha gaya. Iske parents nahi hain: ye leaf hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"main"}],"edges":[]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"]],"tones":[[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"40","tone":"main"},{"label":"Entries","value":"2"}]},{"caption":{"en":"Line 2: 3 x 40 = 120. It keeps the result and that it came from lines 0 and 1.","hi-Latn":"Line 2: 3 x 40 = 120. Ye result rakhti hai, aur ye bhi ki wo line 0 aur 1 se aaya."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"main"},{"from":"n1","to":"n2","text":"x","tone":"main"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"120","tone":"main"},{"label":"Entries","value":"3"}]},{"caption":{"en":"Line 3: the number 15 is typed in. It has no parents: a leaf.","hi-Latn":"Line 3: number 15 haath se likha gaya. Iske parents nahi hain: ye leaf hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"],[3,"leaf","15","-"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"15","tone":"main"},{"label":"Entries","value":"4"}]},{"caption":{"en":"Line 4: 120 + 15 = 135. It keeps the result and that it came from lines 2 and 3.","hi-Latn":"Line 4: 120 + 15 = 135. Ye result rakhti hai, aur ye bhi ki wo line 2 aur 3 se aaya."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"135","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"main"},{"from":"n3","to":"n4","text":"+","tone":"main"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"],[3,"leaf","15","-"],[4,"add","135","2 3"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"135","tone":"main"},{"label":"Entries","value":"5"}]},{"caption":{"en":"Line 5: the number 2 is typed in. It has no parents: a leaf.","hi-Latn":"Line 5: number 2 haath se likha gaya. Iske parents nahi hain: ye leaf hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"135","tone":"mute"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"],[3,"leaf","15","-"],[4,"add","135","2 3"],[5,"leaf","2","-"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"2","tone":"main"},{"label":"Entries","value":"6"}]},{"caption":{"en":"Line 6: 135 x 2 = 270. It keeps the result and that it came from lines 4 and 5.","hi-Latn":"Line 6: 135 x 2 = 270. Ye result rakhti hai, aur ye bhi ki wo line 4 aur 5 se aaya."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"135","tone":"mute"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"mute"},{"id":"n6","x":0.92,"y":0.35,"text":"270","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"main"},{"from":"n5","to":"n6","text":"x","tone":"main"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"],[3,"leaf","15","-"],[4,"add","135","2 3"],[5,"leaf","2","-"],[6,"mul","270","4 5"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"270","tone":"main"},{"label":"Entries","value":"7"}]},{"caption":{"en":"Going back: line 6. The next parents are lines 4, 5.","hi-Latn":"Peeche ki taraf: line 6. Agle parents line 4, 5 hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"135","tone":"mute"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"mute"},{"id":"n6","x":0.92,"y":0.35,"text":"270","tone":"good"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"mute"},{"from":"n5","to":"n6","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"],[3,"leaf","15","-"],[4,"add","135","2 3"],[5,"leaf","2","-"],[6,"mul","270","4 5"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["good","good","good","good"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Found","value":"1 of 7","tone":"good"}]},{"caption":{"en":"Going back: lines 4, 5. The next parents are lines 2, 3.","hi-Latn":"Peeche ki taraf: line 4, 5. Agle parents line 2, 3 hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"135","tone":"good"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"good"},{"id":"n6","x":0.92,"y":0.35,"text":"270","tone":"good"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"mute"},{"from":"n5","to":"n6","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"],[3,"leaf","15","-"],[4,"add","135","2 3"],[5,"leaf","2","-"],[6,"mul","270","4 5"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Found","value":"3 of 7","tone":"good"}]},{"caption":{"en":"Going back: lines 2, 3. The next parents are lines 0, 1.","hi-Latn":"Peeche ki taraf: line 2, 3. Agle parents line 0, 1 hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"good"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"good"},{"id":"n4","x":0.64,"y":0.55,"text":"135","tone":"good"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"good"},{"id":"n6","x":0.92,"y":0.35,"text":"270","tone":"good"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"mute"},{"from":"n5","to":"n6","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"],[3,"leaf","15","-"],[4,"add","135","2 3"],[5,"leaf","2","-"],[6,"mul","270","4 5"]],"tones":[[null,null,null,null],[null,null,null,null],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Found","value":"5 of 7","tone":"good"}]},{"caption":{"en":"Going back: lines 0, 1. Only leaves are left, so the walk ends.","hi-Latn":"Peeche ki taraf: line 0, 1. Sirf leaves bachi hain, isliye safar khatam."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"3","tone":"good"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"good"},{"id":"n2","x":0.36,"y":0.35,"text":"120","tone":"good"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"good"},{"id":"n4","x":0.64,"y":0.55,"text":"135","tone":"good"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"good"},{"id":"n6","x":0.92,"y":0.35,"text":"270","tone":"good"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"mute"},{"from":"n5","to":"n6","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","3","-"],[1,"leaf","40","-"],[2,"mul","120","0 1"],[3,"leaf","15","-"],[4,"add","135","2 3"],[5,"leaf","2","-"],[6,"mul","270","4 5"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Found","value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Line 0: the number 5 is typed in. It has no parents: a leaf.","hi-Latn":"Line 0: number 5 haath se likha gaya. Iske parents nahi hain: ye leaf hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"main"}],"edges":[]},{"type":"cells","rows":[[0,"leaf","5","-"]],"tones":[["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"5","tone":"main"},{"label":"Entries","value":"1"}]},{"caption":{"en":"Line 1: the number 40 is typed in. It has no parents: a leaf.","hi-Latn":"Line 1: number 40 haath se likha gaya. Iske parents nahi hain: ye leaf hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"main"}],"edges":[]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"]],"tones":[[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"40","tone":"main"},{"label":"Entries","value":"2"}]},{"caption":{"en":"Line 2: 5 x 40 = 200. It keeps the result and that it came from lines 0 and 1.","hi-Latn":"Line 2: 5 x 40 = 200. Ye result rakhti hai, aur ye bhi ki wo line 0 aur 1 se aaya."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"main"},{"from":"n1","to":"n2","text":"x","tone":"main"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"200","tone":"main"},{"label":"Entries","value":"3"}]},{"caption":{"en":"Line 3: the number 15 is typed in. It has no parents: a leaf.","hi-Latn":"Line 3: number 15 haath se likha gaya. Iske parents nahi hain: ye leaf hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"],[3,"leaf","15","-"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"15","tone":"main"},{"label":"Entries","value":"4"}]},{"caption":{"en":"Line 4: 200 + 15 = 215. It keeps the result and that it came from lines 2 and 3.","hi-Latn":"Line 4: 200 + 15 = 215. Ye result rakhti hai, aur ye bhi ki wo line 2 aur 3 se aaya."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"215","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"main"},{"from":"n3","to":"n4","text":"+","tone":"main"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"],[3,"leaf","15","-"],[4,"add","215","2 3"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"215","tone":"main"},{"label":"Entries","value":"5"}]},{"caption":{"en":"Line 5: the number 2 is typed in. It has no parents: a leaf.","hi-Latn":"Line 5: number 2 haath se likha gaya. Iske parents nahi hain: ye leaf hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"215","tone":"mute"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"],[3,"leaf","15","-"],[4,"add","215","2 3"],[5,"leaf","2","-"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"2","tone":"main"},{"label":"Entries","value":"6"}]},{"caption":{"en":"Line 6: 215 x 2 = 430. It keeps the result and that it came from lines 4 and 5.","hi-Latn":"Line 6: 215 x 2 = 430. Ye result rakhti hai, aur ye bhi ki wo line 4 aur 5 se aaya."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"215","tone":"mute"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"mute"},{"id":"n6","x":0.92,"y":0.35,"text":"430","tone":"main"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"main"},{"from":"n5","to":"n6","text":"x","tone":"main"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"],[3,"leaf","15","-"],[4,"add","215","2 3"],[5,"leaf","2","-"],[6,"mul","430","4 5"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Value","value":"430","tone":"main"},{"label":"Entries","value":"7"}]},{"caption":{"en":"Going back: line 6. The next parents are lines 4, 5.","hi-Latn":"Peeche ki taraf: line 6. Agle parents line 4, 5 hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"215","tone":"mute"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"mute"},{"id":"n6","x":0.92,"y":0.35,"text":"430","tone":"good"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"mute"},{"from":"n5","to":"n6","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"],[3,"leaf","15","-"],[4,"add","215","2 3"],[5,"leaf","2","-"],[6,"mul","430","4 5"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["good","good","good","good"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Found","value":"1 of 7","tone":"good"}]},{"caption":{"en":"Going back: lines 4, 5. The next parents are lines 2, 3.","hi-Latn":"Peeche ki taraf: line 4, 5. Agle parents line 2, 3 hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"mute"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"mute"},{"id":"n4","x":0.64,"y":0.55,"text":"215","tone":"good"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"good"},{"id":"n6","x":0.92,"y":0.35,"text":"430","tone":"good"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"mute"},{"from":"n5","to":"n6","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"],[3,"leaf","15","-"],[4,"add","215","2 3"],[5,"leaf","2","-"],[6,"mul","430","4 5"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Found","value":"3 of 7","tone":"good"}]},{"caption":{"en":"Going back: lines 2, 3. The next parents are lines 0, 1.","hi-Latn":"Peeche ki taraf: line 2, 3. Agle parents line 0, 1 hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"mute"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"mute"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"good"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"good"},{"id":"n4","x":0.64,"y":0.55,"text":"215","tone":"good"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"good"},{"id":"n6","x":0.92,"y":0.35,"text":"430","tone":"good"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"mute"},{"from":"n5","to":"n6","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"],[3,"leaf","15","-"],[4,"add","215","2 3"],[5,"leaf","2","-"],[6,"mul","430","4 5"]],"tones":[[null,null,null,null],[null,null,null,null],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Found","value":"5 of 7","tone":"good"}]},{"caption":{"en":"Going back: lines 0, 1. Only leaves are left, so the walk ends.","hi-Latn":"Peeche ki taraf: line 0, 1. Sirf leaves bachi hain, isliye safar khatam."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.15,"text":"5","tone":"good"},{"id":"n1","x":0.08,"y":0.55,"text":"40","tone":"good"},{"id":"n2","x":0.36,"y":0.35,"text":"200","tone":"good"},{"id":"n3","x":0.36,"y":0.85,"text":"15","tone":"good"},{"id":"n4","x":0.64,"y":0.55,"text":"215","tone":"good"},{"id":"n5","x":0.64,"y":0.1,"text":"2","tone":"good"},{"id":"n6","x":0.92,"y":0.35,"text":"430","tone":"good"}],"edges":[{"from":"n0","to":"n2","text":"x","tone":"mute"},{"from":"n1","to":"n2","text":"x","tone":"mute"},{"from":"n2","to":"n4","text":"+","tone":"mute"},{"from":"n3","to":"n4","text":"+","tone":"mute"},{"from":"n4","to":"n6","text":"x","tone":"mute"},{"from":"n5","to":"n6","text":"x","tone":"mute"}]},{"type":"cells","rows":[[0,"leaf","5","-"],[1,"leaf","40","-"],[2,"mul","200","0 1"],[3,"leaf","15","-"],[4,"add","215","2 3"],[5,"leaf","2","-"],[6,"mul","430","4 5"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"colNames":["line","how","value","parents"]}],"readouts":[{"label":"Found","value":"7 of 7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must a number keep so that its slopes can be worked out later?",
+    "back": "Its value, the entries it was made from (the same objects, in order, a repeated one twice) and which operation made it. A leaf has no parents."
+  },
+  "related": [
+    "ml-push-through-plus-times",
+    "ml-ledger-order-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Number jise apna ateet yaad hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` se shuru hota hai, tape ki lines ki ginti. Phir `n` lines aati hain, har ek inmein se: `leaf v` (likha hua number), `add i j` aur `mul i j` (line `i` aur `j` se bani), `addn i v` aur `muln i v` (line `i` aur uske right mein seedha number `v`).",
+      "output_format": "Har case ke liye do lines, dono tape ki aakhri line ke baare mein. Pehle uski value 6 decimals ke saath, uska `how` aur uske peeche ki alag alag entries ki ginti; phir likha hua text. Value mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `0 ≤ i, j`, aur dono khud us line ke number se chhote\n- `-100 ≤ v ≤ 100`, zyada se zyada 3 decimals\n- tape ki har value size mein zyada se zyada `1000000`\n- likhe hue text mein zyada se zyada `5000` characters",
+      "statement_rules": {
+        "output_when_empty": "Tape mein hamesha kam se kam ek line hoti hai, aur pehli line leaf hoti hai.",
+        "floating": "Values 0.000001 ki chhoot ke saath dekhi jaati hain. Text bilkul same hona chahiye."
+      },
+      "hints": [
+        "`a + b` ke liye Python `a.__add__(b)` chalata hai. Wo method kya wapas de taaki kuch bhi bhoole nahi?",
+        "Ek nayi `Entry` wapas do jisme judi hui value, dono entries ki jodi aur shabd ho. Seedhe number ke paas `value` nahi hoti, isliye use pehle lapet lo.",
+        "Text ke liye dono parents se unka apna text maango aur brackets ke andar sign ke saath jodo. Leaf par ye maangna ruk jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi class nahi: har tape line ke liye uski value, bana hua text aur uske peeche ki line numbers ka set rakho. L text ki lambai hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har operation ek nayi entry banata hai jo apne do parents ki taraf ishaara karti hai, isliye kuch copy nahi hota; L lambai ka text tabhi banta hai jab koi maange."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein seedha 3 apni khud ki leaf ban jaata hai, isliye 5 tape lines se 6 entries banti hain: 4, 2.5, 6.5, 3, 19.5 aur 78. Case 2 mein ek hi leaf dono parents hai, isliye sirf 2 entries hain."
+            },
+            {
+              "explanation": "Leaf 9 tape par hai par use koi istemal nahi karta, isliye wo aakhri entry ke peeche nahi hai. Leaf 7 do baar lagi hai aur ek baar gini gayi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Mitti ke bartan ka bill ek ek entry karke badhta hai, arrows se jude boxes mein, aur saath mein accounts book ka panna hai. Ant mein total se peeche un numbers tak chala jaata hai jinse wo bana."
+        }
+      ],
+      "revision_card": {
+        "front": "Number ko kya yaad rakhna chahiye taaki baad mein uske slopes nikal sakein?",
+        "back": "Apni value, wo entries jinse wo bana (wahi objects, kram mein, dohrayi gayi do baar) aur kaunse operation ne banaya. Leaf ke parents nahi hote."
+      }
+    }
+  }
+}

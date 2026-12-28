@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stop-when-patience-ends",
+  "version": 1,
+  "title": "The coach who waits only so long",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "early-stopping",
+      "training-loop"
+    ],
+    "patterns": [
+      "running-best",
+      "snapshot-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own relay-coach story, numbers and tests; the classic idea of early stopping with patience and the best weights restored.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `d`, `epochs`, `patience` and `least`, and a line with the `d` first values of `weights`. Then come `epochs` lines: the loss of that epoch, then the `d` numbers its training adds to `weights`. The `one_epoch` of the starter plays these lines one after another.",
+  "output_format": "For every case one line: how many times `one_epoch` was called, `best_epoch`, `best_loss` (or `inf`), then the values of `weights` at the end. Decimals have 6 places; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 8`\n- `1 ≤ epochs, patience ≤ 5000`, and the sum of `epochs` over all cases is at most `10000`\n- `0 ≤ least ≤ 100`\n- `0 ≤ loss ≤ 1000`, or `nan`\n- `loss` and `least` are multiples of `0.0625`, so comparing them is exact\n- the numbers for `weights` lie from `-100` to `100`, with at most `2` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "epochs",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "patience",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "least",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "loss",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no epoch is better, return 0 and infinity and put the first values back.",
+    "ties": "A loss exactly equal to the best loss minus `least` is not better; the earlier epoch stays the best.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-a-name-not-a-copy.py"
+      },
+      "expect": "WA",
+      "why": "Saves a second name for the same array instead of a copy, so the best weights go on changing with every epoch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nan-looks-better.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether the epoch is worse, and that is false for nan, so a broken epoch is taken as the new best."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-restores-only-after-a-stop.py"
+      },
+      "expect": "WA",
+      "why": "Puts the best weights back only when patience ran out, and keeps the last weights when the epochs ran out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-gains-move-the-best.py"
+      },
+      "expect": "WA",
+      "why": "Lowers the best loss after every small gain too, so slow progress never adds up to a better epoch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 6 2 0.25\n1 0\n2 1 1\n1.5 1 1\n1.25 1 1\n1.25 1 1\n0.5 1 1\n0.25 1 1\n",
+          "expected": "4 2 1.500000 3.000000 2.000000\n",
+          "explanation": "Epoch 2 is better: 1.5 is less than 2 - 0.25. Epoch 3 has 1.25, equal to 1.5 - 0.25 and so not better, and epoch 4 is tired too. Patience 2 is used up after 4 calls. After epoch 2 the weights were 3 and 2."
+        },
+        {
+          "input": "2\n1 3 5 0\n10\n4 1\nnan 1\n5 1\n1 2 2 0\n7\nnan 1\nnan 1\n",
+          "expected": "3 1 4.000000 11.000000\n2 0 inf 7.000000\n",
+          "explanation": "In case 1 the epochs run out before patience does, and the weights still go back to epoch 1: 10 + 1 = 11. In case 2 no epoch is better, so the first value 7 comes back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0\n0.5\n3 1.5\n",
+          "note": "one epoch"
+        },
+        {
+          "input": "1\n2 1 1 0\n0.5 -1\nnan 1.5 2\n",
+          "note": "one epoch and it is nan"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 5000 0\n100\n1000 -1\n999 -2\n999.5 -3\n999.75 -4\n",
+          "note": "the largest patience is never used up"
+        },
+        {
+          "input": "1\n1 3 2 100\n0\n0 1\n0 1\n0 1\n",
+          "note": "the largest least gain, a first loss of 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 4 0.25\n0\n2 1\n1.875 1\n1.75 1\n1.6875 1\n1.625 1\n",
+          "note": "small gains add up to a real one"
+        },
+        {
+          "input": "1\n1 8 2 0\n0\n3 1\n4 1\n2 1\n2.5 1\n1 1\n1 1\n1 1\n0 1\n",
+          "note": "the count of tired epochs starts again after a better one"
+        },
+        {
+          "input": "1\n2 5 3 0\n1 1\n0.5 1 0\n0.5 0 1\n0.5 1 1\n0.5 2 2\n0.25 3 3\n",
+          "note": "the same loss again is not better"
+        },
+        {
+          "input": "1\n1 6 2 0\n5\nnan 1\n2 1\nnan 1\nnan 1\n1 1\n0 1\n",
+          "note": "nan first, then a good epoch, then nan until patience ends"
+        },
+        {
+          "input": "2\n1 4 1 0\n0\n4 0.5\n3 0.5\n2 0.5\n1 0.5\n1 4 1 0\n0\n4 0.5\n4 0.5\n2 0.5\n1 0.5\n",
+          "note": "the best epoch is the last one, and patience 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          12,
+          "nan"
+        ],
+        [
+          14,
+          30,
+          10,
+          "allnan"
+        ],
+        [
+          15,
+          30,
+          20,
+          "creep"
+        ],
+        [
+          16,
+          40,
+          12,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "creep"
+        ],
+        [
+          32,
+          60,
+          40,
+          "nan"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After every epoch you need four things in memory: the best loss, its epoch, the weights of that moment and the number of tired epochs in a row.",
+    "`weights` goes on changing after the best epoch. What do you really hold if you only write `best = weights`?",
+    "Ask \"is it better?\" and treat everything else as tired: then `nan` falls on the right side by itself. After the loop write the saved values into the old array, not into a new name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(epochs^2 + epochs * d)",
+      "space": "O(epochs * d)",
+      "summary": "For every epoch replay the whole list of losses from the start to find the last better epoch, then build the weights again from the first values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(epochs * d)",
+      "space": "O(d)",
+      "summary": "Keep the best loss, its epoch, a copy of its weights and a counter of tired epochs; a better epoch renews all four, and at the end the copy is written back into the same array."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The validation loss falls, wobbles and climbs over fourteen epochs. A dashed level shows the loss that must be beaten. Bars show how much patience is used. When it is used up, the run stops and the best epoch is ringed as the one to go back to.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"patience","kind":"choice","label":{"en":"Patience","hi-Latn":"Patience"},"values":["1","2","3"],"start":1},{"id":"least","kind":"choice","label":{"en":"Least gain","hi-Latn":"Kam se kam sudhaar"},"values":["0","0.125"],"start":0}],"marks":[{"type":"dots","points":[[1,2]],"tone":"good","big":true},{"type":"segments","pairs":[[0,2,15,2]],"tone":"second","dashed":true},{"type":"line","points":[[1,2],[2,1.5]],"tone":"mute"},{"type":"dots","points":[[2,1.5]],"tone":"good","big":true},{"type":"segments","pairs":[[0,1.5,15,1.5]],"tone":"second","dashed":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25]],"tone":"mute"},{"type":"dots","points":[[3,1.25]],"tone":"good","big":true},{"type":"segments","pairs":[[0,1.25,15,1.25]],"tone":"second","dashed":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188]],"tone":"mute"},{"type":"dots","points":[[4,1.188]],"tone":"good","big":true},{"type":"segments","pairs":[[0,1.188,15,1.188]],"tone":"second","dashed":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312]],"tone":"mute"},{"type":"dots","points":[[5,1.312]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0,1.875,15,1.875]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0,1.375,15,1.375]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0,1.125,15,1.125]],"tone":"second","dashed":true},{"type":"dots","points":[[4,1.188]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312],[6,1.125]],"tone":"mute"},{"type":"dots","points":[[6,1.125]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312],[6,1.125],[7,1]],"tone":"mute"},{"type":"dots","points":[[7,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0,1,15,1]],"tone":"second","dashed":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312],[6,1.125],[7,1],[8,1.062]],"tone":"mute"},{"type":"dots","points":[[8,1.062]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312],[6,1.125],[7,1],[8,1.062],[9,1.125]],"tone":"mute"},{"type":"dots","points":[[9,1.125]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312],[6,1.125],[7,1],[8,1.062],[9,1.125],[10,0.9375]],"tone":"mute"},{"type":"dots","points":[[10,0.9375]],"tone":"good","big":true},{"type":"segments","pairs":[[0,0.9375,15,0.9375]],"tone":"second","dashed":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312],[6,1.125],[7,1],[8,1.062],[9,1.125],[10,0.9375],[11,1.125]],"tone":"mute"},{"type":"dots","points":[[11,1.125]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312],[6,1.125],[7,1],[8,1.062],[9,1.125],[10,0.9375],[11,1.125],[12,1.25]],"tone":"mute"},{"type":"dots","points":[[12,1.25]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,2],[2,1.5],[3,1.25],[4,1.188],[5,1.312],[6,1.125],[7,1],[8,1.062],[9,1.125],[10,0.9375],[11,1.125],[12,1.25],[13,1.438]],"tone":"mute"},{"type":"dots","points":[[13,1.438]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6,1.125]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Epoch 1: loss 2.0000 is better. The weights are saved.","hi-Latn":"Epoch 1: loss 2.0000 behtar hai. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[0],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"1","tone":"good"},{"label":"Best loss","value":"2.0000","tone":"good"},{"label":"Tired","value":"0 of 1","tone":"mute"}]},{"caption":{"en":"Epoch 2: loss 1.5000 is better than 2.0000. The weights are saved.","hi-Latn":"Epoch 2: loss 1.5000 behtar hai, 2.0000 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[1,2,3],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"2","tone":"good"},{"label":"Best loss","value":"1.5000","tone":"good"},{"label":"Tired","value":"0 of 1","tone":"mute"}]},{"caption":{"en":"Epoch 3: loss 1.2500 is better than 1.5000. The weights are saved.","hi-Latn":"Epoch 3: loss 1.2500 behtar hai, 1.5000 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[4,5,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"0 of 1","tone":"mute"}]},{"caption":{"en":"Epoch 4: loss 1.1875 is better than 1.2500. The weights are saved.","hi-Latn":"Epoch 4: loss 1.1875 behtar hai, 1.2500 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[7,8,9],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"4","tone":"good"},{"label":"Best loss","value":"1.1875","tone":"good"},{"label":"Tired","value":"0 of 1","tone":"mute"}]},{"caption":{"en":"Epoch 5: loss 1.3125 is not under 1.1875. Tired epochs: 1 of 1. Stop and go back to epoch 4.","hi-Latn":"Epoch 5: loss 1.3125, 1.1875 se neeche nahi. Thake epochs: 1, 1 mein se. Ruko aur epoch 4 par lauto."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[10,11,12,9],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"4","tone":"good"},{"label":"Best loss","value":"1.1875","tone":"good"},{"label":"Tired","value":"1 of 1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Epoch 1: loss 2.0000 is better. The weights are saved.","hi-Latn":"Epoch 1: loss 2.0000 behtar hai. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[0],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"1","tone":"good"},{"label":"Best loss","value":"2.0000","tone":"good"},{"label":"Tired","value":"0 of 1","tone":"mute"}]},{"caption":{"en":"Epoch 2: loss 1.5000 is better than 1.8750. The weights are saved.","hi-Latn":"Epoch 2: loss 1.5000 behtar hai, 1.8750 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[13,2,3],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"2","tone":"good"},{"label":"Best loss","value":"1.5000","tone":"good"},{"label":"Tired","value":"0 of 1","tone":"mute"}]},{"caption":{"en":"Epoch 3: loss 1.2500 is better than 1.3750. The weights are saved.","hi-Latn":"Epoch 3: loss 1.2500 behtar hai, 1.3750 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[14,5,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"0 of 1","tone":"mute"}]},{"caption":{"en":"Epoch 4: loss 1.1875 is not under 1.1250. Tired epochs: 1 of 1. Stop and go back to epoch 3.","hi-Latn":"Epoch 4: loss 1.1875, 1.1250 se neeche nahi. Thake epochs: 1, 1 mein se. Ruko aur epoch 3 par lauto."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[15,8,16,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,1],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"1 of 1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Epoch 1: loss 2.0000 is better. The weights are saved.","hi-Latn":"Epoch 1: loss 2.0000 behtar hai. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[0],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"1","tone":"good"},{"label":"Best loss","value":"2.0000","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 2: loss 1.5000 is better than 2.0000. The weights are saved.","hi-Latn":"Epoch 2: loss 1.5000 behtar hai, 2.0000 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[1,2,3],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"2","tone":"good"},{"label":"Best loss","value":"1.5000","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 3: loss 1.2500 is better than 1.5000. The weights are saved.","hi-Latn":"Epoch 3: loss 1.2500 behtar hai, 1.5000 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[4,5,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 4: loss 1.1875 is better than 1.2500. The weights are saved.","hi-Latn":"Epoch 4: loss 1.1875 behtar hai, 1.2500 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[7,8,9],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"4","tone":"good"},{"label":"Best loss","value":"1.1875","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 5: loss 1.3125 is not under 1.1875. Tired epochs: 1 of 2.","hi-Latn":"Epoch 5: loss 1.3125, 1.1875 se neeche nahi. Thake epochs: 1, 2 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[10,11,12,9],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"4","tone":"good"},{"label":"Best loss","value":"1.1875","tone":"good"},{"label":"Tired","value":"1 of 2","tone":"bad"}]},{"caption":{"en":"Epoch 6: loss 1.1250 is better than 1.1875. The weights are saved.","hi-Latn":"Epoch 6: loss 1.1250 behtar hai, 1.1875 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[10,17,18],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"6","tone":"good"},{"label":"Best loss","value":"1.1250","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 7: loss 1.0000 is better than 1.1250. The weights are saved.","hi-Latn":"Epoch 7: loss 1.0000 behtar hai, 1.1250 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[15,19,20],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"7","tone":"good"},{"label":"Best loss","value":"1.0000","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 8: loss 1.0625 is not under 1.0000. Tired epochs: 1 of 2.","hi-Latn":"Epoch 8: loss 1.0625, 1.0000 se neeche nahi. Thake epochs: 1, 2 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[21,22,23,20],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"7","tone":"good"},{"label":"Best loss","value":"1.0000","tone":"good"},{"label":"Tired","value":"1 of 2","tone":"bad"}]},{"caption":{"en":"Epoch 9: loss 1.1250 is not under 1.0000. Tired epochs: 2 of 2. Stop and go back to epoch 7.","hi-Latn":"Epoch 9: loss 1.1250, 1.0000 se neeche nahi. Thake epochs: 2, 2 mein se. Ruko aur epoch 7 par lauto."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[21,24,25,20],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[2,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"7","tone":"good"},{"label":"Best loss","value":"1.0000","tone":"good"},{"label":"Tired","value":"2 of 2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Epoch 1: loss 2.0000 is better. The weights are saved.","hi-Latn":"Epoch 1: loss 2.0000 behtar hai. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[0],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"1","tone":"good"},{"label":"Best loss","value":"2.0000","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 2: loss 1.5000 is better than 1.8750. The weights are saved.","hi-Latn":"Epoch 2: loss 1.5000 behtar hai, 1.8750 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[13,2,3],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"2","tone":"good"},{"label":"Best loss","value":"1.5000","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 3: loss 1.2500 is better than 1.3750. The weights are saved.","hi-Latn":"Epoch 3: loss 1.2500 behtar hai, 1.3750 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[14,5,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"0 of 2","tone":"mute"}]},{"caption":{"en":"Epoch 4: loss 1.1875 is not under 1.1250. Tired epochs: 1 of 2.","hi-Latn":"Epoch 4: loss 1.1875, 1.1250 se neeche nahi. Thake epochs: 1, 2 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[15,8,16,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"1 of 2","tone":"bad"}]},{"caption":{"en":"Epoch 5: loss 1.3125 is not under 1.1250. Tired epochs: 2 of 2. Stop and go back to epoch 3.","hi-Latn":"Epoch 5: loss 1.3125, 1.1250 se neeche nahi. Thake epochs: 2, 2 mein se. Ruko aur epoch 3 par lauto."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[15,11,12,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[2,2],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"2 of 2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Epoch 1: loss 2.0000 is better. The weights are saved.","hi-Latn":"Epoch 1: loss 2.0000 behtar hai. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[0],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"1","tone":"good"},{"label":"Best loss","value":"2.0000","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 2: loss 1.5000 is better than 2.0000. The weights are saved.","hi-Latn":"Epoch 2: loss 1.5000 behtar hai, 2.0000 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[1,2,3],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"2","tone":"good"},{"label":"Best loss","value":"1.5000","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 3: loss 1.2500 is better than 1.5000. The weights are saved.","hi-Latn":"Epoch 3: loss 1.2500 behtar hai, 1.5000 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[4,5,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 4: loss 1.1875 is better than 1.2500. The weights are saved.","hi-Latn":"Epoch 4: loss 1.1875 behtar hai, 1.2500 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[7,8,9],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"4","tone":"good"},{"label":"Best loss","value":"1.1875","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 5: loss 1.3125 is not under 1.1875. Tired epochs: 1 of 3.","hi-Latn":"Epoch 5: loss 1.3125, 1.1875 se neeche nahi. Thake epochs: 1, 3 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[10,11,12,9],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"4","tone":"good"},{"label":"Best loss","value":"1.1875","tone":"good"},{"label":"Tired","value":"1 of 3","tone":"bad"}]},{"caption":{"en":"Epoch 6: loss 1.1250 is better than 1.1875. The weights are saved.","hi-Latn":"Epoch 6: loss 1.1250 behtar hai, 1.1875 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[10,17,18],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"6","tone":"good"},{"label":"Best loss","value":"1.1250","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 7: loss 1.0000 is better than 1.1250. The weights are saved.","hi-Latn":"Epoch 7: loss 1.0000 behtar hai, 1.1250 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[15,19,20],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"7","tone":"good"},{"label":"Best loss","value":"1.0000","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 8: loss 1.0625 is not under 1.0000. Tired epochs: 1 of 3.","hi-Latn":"Epoch 8: loss 1.0625, 1.0000 se neeche nahi. Thake epochs: 1, 3 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[21,22,23,20],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"7","tone":"good"},{"label":"Best loss","value":"1.0000","tone":"good"},{"label":"Tired","value":"1 of 3","tone":"bad"}]},{"caption":{"en":"Epoch 9: loss 1.1250 is not under 1.0000. Tired epochs: 2 of 3.","hi-Latn":"Epoch 9: loss 1.1250, 1.0000 se neeche nahi. Thake epochs: 2, 3 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[21,24,25,20],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[2,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"7","tone":"good"},{"label":"Best loss","value":"1.0000","tone":"good"},{"label":"Tired","value":"2 of 3","tone":"bad"}]},{"caption":{"en":"Epoch 10: loss 0.9375 is better than 1.0000. The weights are saved.","hi-Latn":"Epoch 10: loss 0.9375 behtar hai, 1.0000 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[21,26,27],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"10","tone":"good"},{"label":"Best loss","value":"0.9375","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 11: loss 1.1250 is not under 0.9375. Tired epochs: 1 of 3.","hi-Latn":"Epoch 11: loss 1.1250, 0.9375 se neeche nahi. Thake epochs: 1, 3 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[28,29,30,27],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"10","tone":"good"},{"label":"Best loss","value":"0.9375","tone":"good"},{"label":"Tired","value":"1 of 3","tone":"bad"}]},{"caption":{"en":"Epoch 12: loss 1.2500 is not under 0.9375. Tired epochs: 2 of 3.","hi-Latn":"Epoch 12: loss 1.2500, 0.9375 se neeche nahi. Thake epochs: 2, 3 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[28,31,32,27],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[2,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"10","tone":"good"},{"label":"Best loss","value":"0.9375","tone":"good"},{"label":"Tired","value":"2 of 3","tone":"bad"}]},{"caption":{"en":"Epoch 13: loss 1.4375 is not under 0.9375. Tired epochs: 3 of 3. Stop and go back to epoch 10.","hi-Latn":"Epoch 13: loss 1.4375, 0.9375 se neeche nahi. Thake epochs: 3, 3 mein se. Ruko aur epoch 10 par lauto."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[28,33,34,27],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[3,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"10","tone":"good"},{"label":"Best loss","value":"0.9375","tone":"good"},{"label":"Tired","value":"3 of 3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Epoch 1: loss 2.0000 is better. The weights are saved.","hi-Latn":"Epoch 1: loss 2.0000 behtar hai. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[0],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"1","tone":"good"},{"label":"Best loss","value":"2.0000","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 2: loss 1.5000 is better than 1.8750. The weights are saved.","hi-Latn":"Epoch 2: loss 1.5000 behtar hai, 1.8750 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[13,2,3],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"2","tone":"good"},{"label":"Best loss","value":"1.5000","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 3: loss 1.2500 is better than 1.3750. The weights are saved.","hi-Latn":"Epoch 3: loss 1.2500 behtar hai, 1.3750 se kam. Weights save ho gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[14,5,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[0,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"0 of 3","tone":"mute"}]},{"caption":{"en":"Epoch 4: loss 1.1875 is not under 1.1250. Tired epochs: 1 of 3.","hi-Latn":"Epoch 4: loss 1.1875, 1.1250 se neeche nahi. Thake epochs: 1, 3 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[15,8,16,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[1,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"1 of 3","tone":"bad"}]},{"caption":{"en":"Epoch 5: loss 1.3125 is not under 1.1250. Tired epochs: 2 of 3.","hi-Latn":"Epoch 5: loss 1.3125, 1.1250 se neeche nahi. Thake epochs: 2, 3 mein se."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[15,11,12,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[2,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"2 of 3","tone":"bad"}]},{"caption":{"en":"Epoch 6: loss 1.1250 is not under 1.1250. Tired epochs: 3 of 3. Stop and go back to epoch 3.","hi-Latn":"Epoch 6: loss 1.1250, 1.1250 se neeche nahi. Thake epochs: 3, 3 mein se. Ruko aur epoch 3 par lauto."},"panels":[{"type":"plot","x":[0,15],"y":[0.5,2.2],"marks":[15,17,35,6],"xLabel":"epoch","yLabel":"validation loss","title":{"en":"Loss on the validation rows","hi-Latn":"Validation rows par loss"}},{"type":"bars","names":["tired","patience"],"values":[3,3],"range":[0,5],"tones":["bad","mute"],"title":{"en":"Tired epochs in a row","hi-Latn":"Lagataar thake epochs"}}],"readouts":[{"label":"Best epoch","value":"3","tone":"good"},{"label":"Best loss","value":"1.2500","tone":"good"},{"label":"Tired","value":"3 of 3","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must early stopping remember, and what must it do at the end?",
+    "back": "The best loss, its epoch, a copy of its weights and the tired epochs in a row. At the end it writes the copy back, also when the epochs simply ran out."
+  },
+  "related": [
+    "ml-epoch-loss-not-mean-of-means",
+    "ml-read-the-two-curves",
+    "ml-stop-tonight-resume-tomorrow"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Coach jo bas itna hi intezaar karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `d`, `epochs`, `patience` aur `least`, aur ek line mein `weights` ki pehli `d` values. Phir `epochs` lines: us epoch ka loss, phir wo `d` numbers jo uski training `weights` mein jodti hai. Starter ka `one_epoch` in lines ko ek ke baad ek chalata hai.",
+      "output_format": "Har case ke liye ek line: `one_epoch` kitni baar bulaya gaya, `best_epoch`, `best_loss` (ya `inf`), phir ant mein `weights` ki values. Decimals 6 jagah tak hain; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 8`\n- `1 ≤ epochs, patience ≤ 5000`, aur saare cases ke `epochs` ka sum zyada se zyada `10000`\n- `0 ≤ least ≤ 100`\n- `0 ≤ loss ≤ 1000`, ya `nan`\n- `loss` aur `least` `0.0625` ke multiples hain, isliye unki tulna exact hai\n- `weights` ke numbers `-100` se `100` tak hain, zyada se zyada `2` decimals",
+      "statement_rules": {
+        "output_when_empty": "Koi epoch behtar na ho to 0 aur infinity return karo aur pehli values wapas rakho.",
+        "ties": "Jo loss best loss minus `least` ke bilkul barabar ho wo behtar nahi hai; pehle wala epoch hi best rehta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har epoch ke baad chaar cheezein yaad rakhni hain: best loss, uska epoch, us waqt ke weights aur lagataar thake epochs ki ginti.",
+        "Best epoch ke baad bhi `weights` badalta rehta hai. Sirf `best = weights` likho to tumhare paas asal mein kya hai?",
+        "Poocho \"kya ye behtar hai?\" aur baaki sab ko thaka hua maano: tab `nan` apne aap sahi taraf jaata hai. Loop ke baad saved values purane array mein likho, naye naam mein nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har epoch ke liye losses ki poori list shuru se dobara chalao aur aakhri behtar epoch dhoondho, phir weights ko pehli values se dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Best loss, uska epoch, uske weights ki copy aur thake epochs ka counter rakho; behtar epoch chaaron ko naya karta hai, aur ant mein copy usi array mein wapas likhi jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Epoch 2 behtar hai: 1.5, 2 - 0.25 se kam hai. Epoch 3 ka 1.25, 1.5 - 0.25 ke barabar hai, isliye behtar nahi, aur epoch 4 bhi thaka hua hai. Patience 2, 4 calls ke baad khatam. Epoch 2 ke baad weights 3 aur 2 the."
+            },
+            {
+              "explanation": "Case 1 mein patience se pehle epochs khatam ho jaate hain, phir bhi weights epoch 1 par lautte hain: 10 + 1 = 11. Case 2 mein koi epoch behtar nahi, isliye pehli value 7 wapas aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Validation loss chaudah epochs mein girta hai, hilta hai aur phir chadhta hai. Ek dashed level wo loss dikhata hai jise harana hai. Bars dikhate hain ki kitna patience kharch hua. Khatam hone par run rukta hai aur best epoch par lautna hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Early stopping ko kya yaad rakhna hota hai, aur ant mein kya karna hota hai?",
+        "back": "Best loss, uska epoch, uske weights ki copy aur lagataar thake epochs. Ant mein wo copy wapas likhta hai, tab bhi jab epochs bas khatam ho gaye hon."
+      }
+    }
+  }
+}

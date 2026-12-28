@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-cut-the-ledger-line",
+  "version": 1,
+  "title": "Learn from the next guess, do not bend it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "training"
+    ],
+    "patterns": [
+      "stop-gradient",
+      "bootstrapped-target"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own engine, story, numbers and tests; the classic idea of a training target that is held constant.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A scalar autograd",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`; the values of `a w b`; the `n` numbers $x_i$; the `n` numbers $m_i$.",
+  "output_format": "For every case one line: the loss and the slopes of `a`, `w` and `b`, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n ≤ 5000`\n- `the sum of n over all cases ≤ 5000`\n- `-20 ≤ a ≤ 20`\n- `-3 ≤ w, b, x ≤ 3`\n- `0 ≤ m ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "m",
+      "type": "float",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one leg.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-target-learns-too.py"
+      },
+      "expect": "WA",
+      "why": "Never cuts, so half of the slope goes into bending the target towards the guess; the loss is right and the slopes are not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-old-entry.py"
+      },
+      "expect": "WA",
+      "why": "Lets the old entry itself forget its parents, so every guess after the first stops learning in its own place too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-wrong-side.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the guess that should learn and leaves the target on the ledger, so the target runs after the guess."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2\n2 0 0\n1 2\n3 1\n",
+          "expected": "5.000000 0.000000 -10.000000 -8.000000\n",
+          "explanation": "Both guesses are 0, the targets are 3 + 0 and 1, so the loss is (9 + 1) / 2 = 5. A guess has slope 2x for w and 2 for b. For w: (2 * -3 * 2 + 2 * -1 * 4) / 2 = -10. For b: (2 * -3 * 2 + 2 * -1 * 2) / 2 = -8."
+        },
+        {
+          "input": "2\n1\n4 0 0\n3\n5\n2\n1 0 0.5\n1 -1\n2 1\n",
+          "expected": "25.000000 0.000000 -120.000000 -40.000000\n2.144659 -1.172799 -1.149879 -1.995912\n",
+          "explanation": "In case 1 there is only the last leg, so the target is 5 and nothing needs a cut. In case 2 both guesses are 0.462117; the misses are -2 and -0.537883."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1 1 1\n1\n0\n",
+          "note": "one leg of 0 minutes"
+        },
+        {
+          "input": "1\n2\n0 1 1\n1 -1\n4 2\n",
+          "note": "a is 0, so all guesses are 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n20 3 3\n3 -3 0\n20 0 20\n",
+          "note": "a at its largest, tanh almost flat"
+        },
+        {
+          "input": "1\n3\n-20 -3 0.5\n0.1 -0.1 0.3\n0 0 0\n",
+          "note": "a at its smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n5 0.5 0.2\n1 1 1 1\n2 2 2 2\n",
+          "note": "the same x in every place"
+        },
+        {
+          "input": "1\n2\n3 0 0\n1 2\n0 6\n",
+          "note": "the first guess already equals its target"
+        },
+        {
+          "input": "1\n3\n4 2 0.4\n0 0 0\n3 2 1\n",
+          "note": "x is 0 everywhere: w cannot learn"
+        },
+        {
+          "input": "1\n5\n6 0.7 -0.3\n1 0.5 0 -0.5 -1\n0 0 0 0 9\n",
+          "note": "minutes of 0 between legs"
+        },
+        {
+          "input": "2\n2\n10 0.4 0.1\n2 1\n4.5 5.5\n1\n10 0.4 0.1\n2\n4.5\n",
+          "note": "two cases one after the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "small"
+        ],
+        [
+          13,
+          40,
+          6,
+          "same"
+        ],
+        [
+          14,
+          40,
+          6,
+          "flat"
+        ],
+        [
+          15,
+          40,
+          10,
+          "steep"
+        ],
+        [
+          16,
+          50,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          100,
+          "mix"
+        ],
+        [
+          32,
+          50,
+          2,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In the engine slopes travel only from an entry to its `parents`. What does an entry without parents do with the slope that reaches it?",
+    "Each guess except the first has two jobs: it is judged in its own place and it is part of the target before it. Only the second job needs a copy.",
+    "Make all the guesses first. The target of place `i` is `minutes[i]` plus the cut of the next guess; the square uses the uncut guess of place `i`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "First work out all targets as plain numbers, then use the hand-made slopes of a squared miss, row by row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Build every guess once, use it uncut in its own square and as a fresh leaf in the target before it, and let the engine do the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small ledger drawn as a net: one weight w makes two guesses, and the second guess is part of the target of the first. Values go forward, then slopes come back. With the cut the slope stops at the target; without it, it also runs down the second path to w.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"line","kind":"choice","label":{"en":"Line guess 2 to target","hi-Latn":"Line guess 2 se target"},"values":["cut","not cut"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The weight w = 0.5 makes guess 1 = 4w = 2 and guess 2 = 2w = 1.","hi-Latn":"Weight w = 0.5 se guess 1 = 4w = 2 aur guess 2 = 2w = 1 bante hain."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"main"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"main"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"main"},{"id":"leg","x":0.44,"y":0.48,"text":"leg","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap","tone":"mute"},{"id":"loss","x":0.92,"y":0.62,"text":"loss","tone":"mute"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"Values go forward","hi-Latn":"Values aage jaati hain"}}],"readouts":[{"label":"Loss","value":"?"}]},{"caption":{"en":"The target is the leg of 3 minutes plus guess 2: 4.","hi-Latn":"Target hai 3 minute ki leg plus guess 2: 4."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"mute"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"main"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"main"},{"id":"gap","x":0.72,"y":0.24,"text":"gap","tone":"mute"},{"id":"loss","x":0.92,"y":0.62,"text":"loss","tone":"mute"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"Values go forward","hi-Latn":"Values aage jaati hain"}}],"readouts":[{"label":"Loss","value":"?"}]},{"caption":{"en":"The gap is guess 1 minus target: -2. The loss is its square, 4.","hi-Latn":"Gap hai guess 1 minus target: -2. Loss uska square hai, 4."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"mute"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"main"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"main"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"Values go forward","hi-Latn":"Values aage jaati hain"}}],"readouts":[{"label":"Loss","value":"4"}]},{"caption":{"en":"The way back starts at the loss with slope 1.","hi-Latn":"Wapasi loss se slope 1 ke saath shuru hoti hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"mute"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"mute"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"main"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"?"}]},{"caption":{"en":"The gap gets 2 times gap: slope -4.","hi-Latn":"Gap ko 2 guna gap milta hai: slope -4."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"mute"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"main"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"second"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss","text":"-4","tone":"main"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"?"}]},{"caption":{"en":"Guess 1 gets -4. The target was subtracted, so it gets 4.","hi-Latn":"Guess 1 ko -4 milta hai. Target ghataya gaya tha, isliye use 4 milta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"main"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"main"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"second"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"second"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap","text":"-4","tone":"main"},{"from":"target","to":"gap","text":"4","tone":"main"},{"from":"gap","to":"loss","text":"-4","tone":"second"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"?"}]},{"caption":{"en":"The line behind the target is cut: nothing reaches guess 2 from here.","hi-Latn":"Target ke peeche ki line cut hai: yahan se guess 2 tak kuch nahi pahunchta."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"second"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"main"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"second"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"second"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap","text":"-4","tone":"second"},{"from":"target","to":"gap","text":"4","tone":"main"},{"from":"gap","to":"loss","text":"-4","tone":"second"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"?"}]},{"caption":{"en":"w hears only guess 1: 4 times -4 is -16.","hi-Latn":"w ko sirf guess 1 se khabar milti hai: 4 guna -4 hai -16."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"main"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"second"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"second"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"second"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"second"}],"edges":[{"from":"w","to":"guess 1","text":"-16","tone":"main"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap","text":"-4","tone":"second"},{"from":"target","to":"gap","text":"4","tone":"second"},{"from":"gap","to":"loss","text":"-4","tone":"second"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"-16","tone":"main"}]},{"caption":{"en":"One step with rate 0.02: w becomes 0.82, guess 1 goes from 2 to 3.28.","hi-Latn":"Rate 0.02 se ek step: w 0.82 ho jaata hai, guess 1 2 se 3.28 par jaata hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.82","tone":"main"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 3.28","tone":"main"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1.64","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4.64","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -1.36","tone":"mute"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 1.85","tone":"mute"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"cut","tone":"bad"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"After one step","hi-Latn":"Ek step ke baad"}}],"readouts":[{"label":"Slope of w","value":"-16","tone":"main"},{"label":"New w","value":"0.82","tone":"good"}]}]},{"frames":[{"caption":{"en":"The weight w = 0.5 makes guess 1 = 4w = 2 and guess 2 = 2w = 1.","hi-Latn":"Weight w = 0.5 se guess 1 = 4w = 2 aur guess 2 = 2w = 1 bante hain."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"main"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"main"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"main"},{"id":"leg","x":0.44,"y":0.48,"text":"leg","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap","tone":"mute"},{"id":"loss","x":0.92,"y":0.62,"text":"loss","tone":"mute"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"Values go forward","hi-Latn":"Values aage jaati hain"}}],"readouts":[{"label":"Loss","value":"?"}]},{"caption":{"en":"The target is the leg of 3 minutes plus guess 2: 4.","hi-Latn":"Target hai 3 minute ki leg plus guess 2: 4."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"mute"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"main"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"main"},{"id":"gap","x":0.72,"y":0.24,"text":"gap","tone":"mute"},{"id":"loss","x":0.92,"y":0.62,"text":"loss","tone":"mute"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"Values go forward","hi-Latn":"Values aage jaati hain"}}],"readouts":[{"label":"Loss","value":"?"}]},{"caption":{"en":"The gap is guess 1 minus target: -2. The loss is its square, 4.","hi-Latn":"Gap hai guess 1 minus target: -2. Loss uska square hai, 4."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"mute"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"main"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"main"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"Values go forward","hi-Latn":"Values aage jaati hain"}}],"readouts":[{"label":"Loss","value":"4"}]},{"caption":{"en":"The way back starts at the loss with slope 1.","hi-Latn":"Wapasi loss se slope 1 ke saath shuru hoti hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"mute"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"mute"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"main"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"?"}]},{"caption":{"en":"The gap gets 2 times gap: slope -4.","hi-Latn":"Gap ko 2 guna gap milta hai: slope -4."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"mute"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"main"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"second"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss","text":"-4","tone":"main"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"?"}]},{"caption":{"en":"Guess 1 gets -4. The target was subtracted, so it gets 4.","hi-Latn":"Guess 1 ko -4 milta hai. Target ghataya gaya tha, isliye use 4 milta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"main"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"main"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"second"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"second"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap","text":"-4","tone":"main"},{"from":"target","to":"gap","text":"4","tone":"main"},{"from":"gap","to":"loss","text":"-4","tone":"second"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"?"}]},{"caption":{"en":"Nothing is cut, so the slope 4 goes on to guess 2.","hi-Latn":"Kuch cut nahi hai, isliye slope 4 aage guess 2 tak jaata hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"mute"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"second"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"main"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"second"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"second"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"second"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target","text":"4","tone":"main"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap","text":"-4","tone":"second"},{"from":"target","to":"gap","text":"4","tone":"second"},{"from":"gap","to":"loss","text":"-4","tone":"second"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"?"}]},{"caption":{"en":"w hears both paths: -16 + 8 = -8. The target pulls the other way.","hi-Latn":"w ko dono raston se khabar milti hai: -16 + 8 = -8. Target ulti taraf kheenchta hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.5","tone":"main"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2","tone":"second"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1","tone":"second"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4","tone":"second"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -2","tone":"second"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 4","tone":"second"}],"edges":[{"from":"w","to":"guess 1","text":"-16","tone":"main"},{"from":"w","to":"guess 2","text":"8","tone":"main"},{"from":"guess 2","to":"target","text":"4","tone":"second"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap","text":"-4","tone":"second"},{"from":"target","to":"gap","text":"4","tone":"second"},{"from":"gap","to":"loss","text":"-4","tone":"second"}],"title":{"en":"Slopes come back","hi-Latn":"Slopes wapas aate hain"}}],"readouts":[{"label":"Slope of w","value":"-8","tone":"main"}]},{"caption":{"en":"One step with rate 0.02: w becomes 0.66, guess 1 goes from 2 to 2.64.","hi-Latn":"Rate 0.02 se ek step: w 0.66 ho jaata hai, guess 1 2 se 2.64 par jaata hai."},"panels":[{"type":"net","nodes":[{"id":"w","x":0.08,"y":0.45,"text":"w: 0.66","tone":"main"},{"id":"guess 1","x":0.3,"y":0.1,"text":"guess 1: 2.64","tone":"main"},{"id":"guess 2","x":0.26,"y":0.86,"text":"guess 2: 1.32","tone":"mute"},{"id":"leg","x":0.44,"y":0.48,"text":"leg: 3","tone":"mute"},{"id":"target","x":0.68,"y":0.86,"text":"target: 4.32","tone":"mute"},{"id":"gap","x":0.72,"y":0.24,"text":"gap: -1.68","tone":"mute"},{"id":"loss","x":0.92,"y":0.62,"text":"loss: 2.82","tone":"mute"}],"edges":[{"from":"w","to":"guess 1"},{"from":"w","to":"guess 2"},{"from":"guess 2","to":"target"},{"from":"leg","to":"target"},{"from":"guess 1","to":"gap"},{"from":"target","to":"gap"},{"from":"gap","to":"loss"}],"title":{"en":"After one step","hi-Latn":"Ek step ke baad"}}],"readouts":[{"label":"Slope of w","value":"-8","tone":"main"},{"label":"New w","value":"0.66","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you use a model's own output as a training target?",
+    "back": "Take its value into a new leaf without parents. The loss still sees the number, but no slope flows back through it. The original stays on the ledger for its own loss."
+  },
+  "related": [
+    "ml-wipe-before-next-round",
+    "ml-ledger-order-first",
+    "ml-warm-teacher-soft-student"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agle guess se seekho, use mat jhukao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`; `a w b` ki values; `n` numbers $x_i$; `n` numbers $m_i$.",
+      "output_format": "Har case ke liye ek line: loss aur `a`, `w`, `b` ke slopes, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n ≤ 5000`\n- `the sum of n over all cases ≤ 5000`\n- `-20 ≤ a ≤ 20`\n- `-3 ≤ w, b, x ≤ 3`\n- `0 ≤ m ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek leg hamesha hoti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Engine mein slopes sirf ek entry se uske `parents` tak jaate hain. Jis entry ke parents nahi hain, wo apne tak aaye slope ka kya karti hai?",
+        "Pehle ko chhod kar har guess ke do kaam hain: apni jagah par uski jaanch hoti hai aur wo apne se pehle wale target ka hissa hai. Copy sirf doosre kaam ke liye chahiye.",
+        "Pehle saare guesses bana lo. Jagah `i` ka target `minutes[i]` plus agle guess ka cut hai; square mein jagah `i` ka bina cut wala guess aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle saare targets plain numbers ke roop mein nikaalo, phir squared miss ke haath se nikale slopes row dar row lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har guess ek baar banao, apne square mein use bina cut ke lo aur apne se pehle wale target mein ek nayi leaf ke roop mein; baaki engine karega."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono guesses 0 hain, targets 3 + 0 aur 1 hain, isliye loss (9 + 1) / 2 = 5 hai. Ek guess ka slope w ke liye 2x aur b ke liye 2 hai. w ke liye: (2 * -3 * 2 + 2 * -1 * 4) / 2 = -10. b ke liye: (2 * -3 * 2 + 2 * -1 * 2) / 2 = -8."
+            },
+            {
+              "explanation": "Case 1 mein sirf aakhri leg hai, isliye target 5 hai aur kuch cut nahi karna. Case 2 mein dono guesses 0.462117 hain; misses -2 aur -0.537883 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota khata net ke roop mein: ek weight w do guesses banata hai, aur doosra guess pehle ke target ka hissa hai. Values aage jaati hain, phir slopes wapas aate hain. Cut ho to slope target par ruk jaata hai; na ho to wo doosre raste se bhi w tak pahunchta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Model ke apne output ko training target kaise banate hain?",
+        "back": "Uski value ko bina parents wali nayi leaf mein lo. Loss ko number dikhta hai, par uske raste koi slope wapas nahi jaata. Original apne loss ke liye khate mein rehta hai."
+      }
+    }
+  }
+}

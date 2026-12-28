@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-parts-inside-parts-count",
+  "version": 1,
+  "title": "Every weight once, every name in the file",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "modules",
+      "parameters",
+      "model-state"
+    ],
+    "patterns": [
+      "tree-walk",
+      "identity-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small classes, rules, numbers and tests; the classic idea of a module tree with named parameters and saved state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `s`, `p` and `m`. Then come `s` lines, the sheets 0 to s − 1: the number of dimensions and then the dimensions. One line holds `p` values 0 or 1: whether the parts 0 to p − 1 are frozen; part 0 is the root. Then `m` lines are done in order: `weight P name S` hangs sheet `S` in part `P` as a weight, `note P name S` as a note, and `inner P name Q` hangs part `Q` in part `P`.",
+  "output_format": "For every case first a line with the number of weight sheets, the sum of their values and the learning values. Then one line `name count` for each weight sheet. Then a line with the number of names in the file, and those names, one a line.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s, p, m ≤ 1000` in each case\n- `0` to `4` dimensions, each from `1` to `4096`\n- `Q > P` in every `inner` line, and every part is reached from the root\n- a sheet is used as a weight or as a note, never as both\n- a name has `1` to `8` letters `a-z`; the names inside one part are all different\n- at most `30` parts from the root down, the root included\n- the file lists of all cases together hold at most `5000` names",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "dimension",
+      "type": "int",
+      "min": 1,
+      "max": 4096
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A model may have no weights at all; then the first list is empty and 0 values learn.",
+    "ties": "A shared weight takes the first full name in the order of the walk."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-shared-sheets-twice.py"
+      },
+      "expect": "WA",
+      "why": "Remembers weights by their full name, so a sheet that hangs at two places is counted as two sets of numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-place-decides-frozen.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether a sheet is frozen only at its first place and misses a frozen place that comes later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-frozen-does-not-reach-down.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the part that holds the weight, so a frozen part does not freeze the parts inside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-file-forgets-second-names.py"
+      },
+      "expect": "WA",
+      "why": "Writes a shared sheet to the file only under its first name, so loading by the other name finds nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 6\n2 3 2\n1 2\n1 2\n0\n0 0 1\nweight 0 scale 3\ninner 0 first 1\ninner 0 second 2\nweight 1 w 0\nnote 1 mean 1\nweight 2 b 2\n",
+          "expected": "3 9 7\nscale 1\nfirst.w 6\nsecond.b 2\n4\nscale\nfirst.w\nfirst.mean\nsecond.b\n",
+          "explanation": "The shape `()` holds 1 value, so the weights have 1 + 6 + 2 = 9 values. The part `second` is frozen, so 7 learn. The note `first.mean` is only in the file."
+        },
+        {
+          "input": "1\n2 3 4\n2 4 5\n2 4 5\n0 0 1\ninner 0 read 1\ninner 0 say 2\nweight 1 table 0\nweight 2 table 0\n",
+          "expected": "1 20 0\nread.table 20\n2\nread.table\nsay.table\n",
+          "explanation": "Both parts hold the same sheet, so it is counted once, under its first name, but the file has both names. It hangs in the frozen part `say` too, so none of its 20 values learn. Sheet 1 is not used."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 7\n0\nweight 0 w 0\n",
+          "note": "one weight in the root"
+        },
+        {
+          "input": "1\n1 1 1\n0\n0\nnote 0 seen 0\n",
+          "note": "only a note: no weights at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n4 4096 4096 4096 256\n0\nweight 0 huge 0\n",
+          "note": "the largest shape: more than 32 bits of values"
+        },
+        {
+          "input": "1\n2 2 3\n2 3 3\n0\n1 0\ninner 0 body 1\nweight 1 w 0\nweight 0 s 1\n",
+          "note": "the root itself is frozen"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n2 3 4\n2 3 4\n0 0\nweight 0 a 0\ninner 0 b 1\nweight 1 a 1\n",
+          "note": "two different sheets with the same shape are two sheets"
+        },
+        {
+          "input": "1\n2 3 5\n2 2 5\n1 5\n0 0 1\ninner 0 left 2\nweight 0 top 1\ninner 0 right 1\ninner 1 deep 2\nweight 2 w 0\n",
+          "note": "one part hangs at two places, the second one inside a frozen part"
+        },
+        {
+          "input": "1\n2 4 5\n2 6 2\n1 3\n0 1 0 0\ninner 0 a 1\ninner 1 b 2\ninner 2 c 3\nweight 3 w 0\nweight 0 z 1\n",
+          "note": "a frozen part high above the weight"
+        },
+        {
+          "input": "1\n3 2 5\n2 2 2\n0\n1 9\n0 0\ninner 0 low 1\nweight 1 q 1\nweight 0 k 0\nnote 1 n 2\nweight 0 v 0\n",
+          "note": "one sheet twice in the same part, inner parts added before the weights"
+        },
+        {
+          "input": "1\n2 3 6\n1 10\n1 4\n0 0 1\ninner 0 a 1\ninner 0 b 2\nweight 1 x 0\nweight 1 y 1\nweight 2 x 0\nweight 0 r 1\n",
+          "note": "a shared sheet that is free first and frozen later"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "tied"
+        ],
+        [
+          14,
+          30,
+          6,
+          "plain"
+        ],
+        [
+          15,
+          30,
+          5,
+          "bare"
+        ],
+        [
+          16,
+          40,
+          7,
+          "warm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          250,
+          "full"
+        ],
+        [
+          22,
+          1,
+          300,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          12,
+          "tied"
+        ],
+        [
+          32,
+          40,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the walk first: a function that gets a part, the name so far and whether something above is frozen, and that calls itself for the inner parts.",
+    "The file wants every name, the count wants every sheet once. So the walk goes everywhere, and a separate memory of sheets already seen decides about the count. What tells two sheets with the same shape apart?",
+    "Remember sheets by their identity, `id(sheet)`. Whether a sheet is frozen is known only after the whole walk, because a later place can still freeze it. So collect the frozen ones and add up at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N^2) for N names",
+      "space": "O(N)",
+      "summary": "First write down every place of the model as one flat list; then for each weight look through the whole list for its other places."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N) for N names",
+      "space": "O(N)",
+      "summary": "One walk carries the name and the frozen flag down, writes every name for the file, keeps each weight sheet by its identity the first time and marks the frozen ones; the sum comes after the walk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small model drawn as a tree of parts with sheets at the ends. The walk lights up one sheet after another. The table sheet hangs at two places: the second time its name goes to the file, but the total does not grow.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cold","kind":"choice","label":{"en":"Frozen part","hi-Latn":"Frozen part"},"values":["nothing","read","mix","say"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"read.table is a new weight sheet with 24 values. The total is now 24.","hi-Latn":"read.table nayi weight sheet hai, 24 values wali. Total ab 24 hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"main"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"mute"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"mute"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"main"},{"from":"mix","to":"s1","tone":"mute"},{"from":"mix","to":"s2","tone":"mute"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"1"},{"label":"Values","value":"24","tone":"main"},{"label":"Learning","value":"24","tone":"good"},{"label":"Names in the file","value":"1","tone":"second"}]},{"caption":{"en":"mix.w is a new weight sheet with 16 values. The total is now 40.","hi-Latn":"mix.w nayi weight sheet hai, 16 values wali. Total ab 40 hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"main"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"mute"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"main"},{"from":"mix","to":"s2","tone":"mute"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"2"},{"label":"Values","value":"40","tone":"main"},{"label":"Learning","value":"40","tone":"good"},{"label":"Names in the file","value":"2","tone":"second"}]},{"caption":{"en":"mix.b is a new weight sheet with 4 values. The total is now 44.","hi-Latn":"mix.b nayi weight sheet hai, 4 values wali. Total ab 44 hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"main"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"main"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"44","tone":"good"},{"label":"Names in the file","value":"3","tone":"second"}]},{"caption":{"en":"mix.mean is a note: its name goes to the file, but training never changes it.","hi-Latn":"mix.mean ek note hai: naam file mein jaata hai, par training use kabhi nahi badalti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"good"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"main"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"good"},{"from":"mix","to":"s3","tone":"main"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"44","tone":"good"},{"label":"Names in the file","value":"4","tone":"second"}]},{"caption":{"en":"say.table is the same sheet as read.table: one more name in the file, no new values.","hi-Latn":"say.table wahi sheet hai jo read.table hai: file mein ek naam aur, par koi nayi value nahi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"good"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"third"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"main"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"good"},{"from":"mix","to":"s3","tone":"third"},{"from":"say","to":"s4","tone":"main"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"44","tone":"good"},{"label":"Names in the file","value":"5","tone":"second"}]}]},{"frames":[{"caption":{"en":"read.table is a new weight sheet with 24 values. The total is now 24. It is frozen.","hi-Latn":"read.table nayi weight sheet hai, 24 values wali. Total ab 24 hai. Ye frozen hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read *","tone":"second"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"main"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"mute"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"mute"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"main"},{"from":"mix","to":"s1","tone":"mute"},{"from":"mix","to":"s2","tone":"mute"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"1"},{"label":"Values","value":"24","tone":"main"},{"label":"Learning","value":"0","tone":"good"},{"label":"Names in the file","value":"1","tone":"second"}]},{"caption":{"en":"mix.w is a new weight sheet with 16 values. The total is now 40.","hi-Latn":"mix.w nayi weight sheet hai, 16 values wali. Total ab 40 hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read *","tone":"second"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"main"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"mute"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"main"},{"from":"mix","to":"s2","tone":"mute"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"2"},{"label":"Values","value":"40","tone":"main"},{"label":"Learning","value":"16","tone":"good"},{"label":"Names in the file","value":"2","tone":"second"}]},{"caption":{"en":"mix.b is a new weight sheet with 4 values. The total is now 44.","hi-Latn":"mix.b nayi weight sheet hai, 4 values wali. Total ab 44 hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read *","tone":"second"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"main"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"main"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"20","tone":"good"},{"label":"Names in the file","value":"3","tone":"second"}]},{"caption":{"en":"mix.mean is a note: its name goes to the file, but training never changes it.","hi-Latn":"mix.mean ek note hai: naam file mein jaata hai, par training use kabhi nahi badalti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read *","tone":"second"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"good"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"main"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"good"},{"from":"mix","to":"s3","tone":"main"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"20","tone":"good"},{"label":"Names in the file","value":"4","tone":"second"}]},{"caption":{"en":"say.table is the same sheet as read.table: one more name in the file, no new values.","hi-Latn":"say.table wahi sheet hai jo read.table hai: file mein ek naam aur, par koi nayi value nahi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read *","tone":"second"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"good"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"third"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"main"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"good"},{"from":"mix","to":"s3","tone":"third"},{"from":"say","to":"s4","tone":"main"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"20","tone":"good"},{"label":"Names in the file","value":"5","tone":"second"}]}]},{"frames":[{"caption":{"en":"read.table is a new weight sheet with 24 values. The total is now 24.","hi-Latn":"read.table nayi weight sheet hai, 24 values wali. Total ab 24 hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix *","tone":"second"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"main"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"mute"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"mute"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"main"},{"from":"mix","to":"s1","tone":"mute"},{"from":"mix","to":"s2","tone":"mute"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"1"},{"label":"Values","value":"24","tone":"main"},{"label":"Learning","value":"24","tone":"good"},{"label":"Names in the file","value":"1","tone":"second"}]},{"caption":{"en":"mix.w is a new weight sheet with 16 values. The total is now 40. It is frozen.","hi-Latn":"mix.w nayi weight sheet hai, 16 values wali. Total ab 40 hai. Ye frozen hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix *","tone":"second"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"main"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"mute"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"main"},{"from":"mix","to":"s2","tone":"mute"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"2"},{"label":"Values","value":"40","tone":"main"},{"label":"Learning","value":"24","tone":"good"},{"label":"Names in the file","value":"2","tone":"second"}]},{"caption":{"en":"mix.b is a new weight sheet with 4 values. The total is now 44. It is frozen.","hi-Latn":"mix.b nayi weight sheet hai, 4 values wali. Total ab 44 hai. Ye frozen hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix *","tone":"second"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"main"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"main"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"24","tone":"good"},{"label":"Names in the file","value":"3","tone":"second"}]},{"caption":{"en":"mix.mean is a note: its name goes to the file, but training never changes it.","hi-Latn":"mix.mean ek note hai: naam file mein jaata hai, par training use kabhi nahi badalti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix *","tone":"second"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"good"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"main"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"good"},{"from":"mix","to":"s3","tone":"main"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"24","tone":"good"},{"label":"Names in the file","value":"4","tone":"second"}]},{"caption":{"en":"say.table is the same sheet as read.table: one more name in the file, no new values.","hi-Latn":"say.table wahi sheet hai jo read.table hai: file mein ek naam aur, par koi nayi value nahi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix *","tone":"second"},{"id":"say","x":0.86,"y":0.62,"text":"say","tone":"mute"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"good"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"third"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"main"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"good"},{"from":"mix","to":"s3","tone":"third"},{"from":"say","to":"s4","tone":"main"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"24","tone":"good"},{"label":"Names in the file","value":"5","tone":"second"}]}]},{"frames":[{"caption":{"en":"read.table is a new weight sheet with 24 values. The total is now 24. It is frozen by its place in say.","hi-Latn":"read.table nayi weight sheet hai, 24 values wali. Total ab 24 hai. Ye frozen hai, say wali jagah ki wajah se."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say *","tone":"second"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"main"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"mute"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"mute"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"main"},{"from":"mix","to":"s1","tone":"mute"},{"from":"mix","to":"s2","tone":"mute"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"1"},{"label":"Values","value":"24","tone":"main"},{"label":"Learning","value":"0","tone":"good"},{"label":"Names in the file","value":"1","tone":"second"}]},{"caption":{"en":"mix.w is a new weight sheet with 16 values. The total is now 40.","hi-Latn":"mix.w nayi weight sheet hai, 16 values wali. Total ab 40 hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say *","tone":"second"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"main"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"mute"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"main"},{"from":"mix","to":"s2","tone":"mute"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"2"},{"label":"Values","value":"40","tone":"main"},{"label":"Learning","value":"16","tone":"good"},{"label":"Names in the file","value":"2","tone":"second"}]},{"caption":{"en":"mix.b is a new weight sheet with 4 values. The total is now 44.","hi-Latn":"mix.b nayi weight sheet hai, 4 values wali. Total ab 44 hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say *","tone":"second"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"main"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"mute"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"main"},{"from":"mix","to":"s3","tone":"mute"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"20","tone":"good"},{"label":"Names in the file","value":"3","tone":"second"}]},{"caption":{"en":"mix.mean is a note: its name goes to the file, but training never changes it.","hi-Latn":"mix.mean ek note hai: naam file mein jaata hai, par training use kabhi nahi badalti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say *","tone":"second"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"good"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"main"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"mute"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"good"},{"from":"mix","to":"s3","tone":"main"},{"from":"say","to":"s4","tone":"mute"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"20","tone":"good"},{"label":"Names in the file","value":"4","tone":"second"}]},{"caption":{"en":"say.table is the same sheet as read.table: one more name in the file, no new values.","hi-Latn":"say.table wahi sheet hai jo read.table hai: file mein ek naam aur, par koi nayi value nahi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.5,"y":0.92,"text":"root","tone":"mute"},{"id":"read","x":0.14,"y":0.62,"text":"read","tone":"mute"},{"id":"mix","x":0.5,"y":0.62,"text":"mix","tone":"mute"},{"id":"say","x":0.86,"y":0.62,"text":"say *","tone":"second"},{"id":"s0","x":0.14,"y":0.2,"text":"table 24","tone":"good"},{"id":"s1","x":0.36,"y":0.2,"text":"w 16","tone":"good"},{"id":"s2","x":0.5,"y":0.2,"text":"b 4","tone":"good"},{"id":"s3","x":0.65,"y":0.2,"text":"mean 4","tone":"third"},{"id":"s4","x":0.86,"y":0.2,"text":"table 24","tone":"main"}],"edges":[{"from":"root","to":"read"},{"from":"root","to":"mix"},{"from":"root","to":"say"},{"from":"read","to":"s0","tone":"good"},{"from":"mix","to":"s1","tone":"good"},{"from":"mix","to":"s2","tone":"good"},{"from":"mix","to":"s3","tone":"third"},{"from":"say","to":"s4","tone":"main"}],"title":{"en":"Parts and their sheets (* frozen)","hi-Latn":"Parts aur unki sheets (* frozen)"}}],"readouts":[{"label":"Weight sheets","value":"3"},{"label":"Values","value":"44","tone":"main"},{"label":"Learning","value":"20","tone":"good"},{"label":"Names in the file","value":"5","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the difference between the parameters of a model and its saved state?",
+    "back": "Parameters are the weights, each shared one once. The state holds every name of every weight and also the notes, such as running means, that training does not change by slopes."
+  },
+  "related": [
+    "ml-stop-tonight-resume-tomorrow",
+    "ml-learn-one-batch-by-heart"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har weight ek baar, har naam file mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `s`, `p` aur `m`. Phir `s` lines, sheets 0 se s − 1: dimensions ki ginti aur phir dimensions. Ek line mein `p` values 0 ya 1: parts 0 se p − 1 frozen hain ya nahi; part 0 root hai. Phir `m` lines order mein ki jaati hain: `weight P name S` sheet `S` ko part `P` mein weight ki tarah latkata hai, `note P name S` note ki tarah, aur `inner P name Q` part `Q` ko part `P` mein latkata hai.",
+      "output_format": "Har case ke liye pehle ek line: weight sheets ki ginti, unki values ka sum aur learning values. Phir har weight sheet ki ek line `name count`. Phir ek line mein file ke naamon ki ginti, aur wo naam, har line mein ek.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- har case mein `1 ≤ s, p, m ≤ 1000`\n- `0` se `4` dimensions, har ek `1` se `4096`\n- har `inner` line mein `Q > P`, aur har part tak root se pahuncha jaata hai\n- ek sheet ya to weight hai ya note, dono kabhi nahi\n- naam mein `1` se `8` letters `a-z`; ek part ke andar saare naam alag hain\n- root se neeche tak zyada se zyada `30` parts, root ko gin kar\n- saare cases ki file lists mein milakar zyada se zyada `5000` naam",
+      "statement_rules": {
+        "output_when_empty": "Model mein ek bhi weight na ho, ye ho sakta hai; tab pehli list khaali hai aur 0 values seekhti hain.",
+        "ties": "Shared weight walk ke order mein mila pehla poora naam leta hai."
+      },
+      "hints": [
+        "Pehle walk likho: ek function jo part, ab tak ka naam aur ye leta hai ki upar kuch frozen hai ya nahi, aur inner parts ke liye khud ko bulata hai.",
+        "File ko har naam chahiye, ginti ko har sheet ek baar. Isliye walk har jagah jaati hai, aur dekhi hui sheets ki alag yaad ginti ka faisla karti hai. Ek jaisi shape wali do sheets mein farq kisse pata chalta hai?",
+        "Sheets ko unki pehchaan `id(sheet)` se yaad rakho. Sheet frozen hai ya nahi, ye poori walk ke baad hi pata chalta hai, kyunki baad ki koi jagah bhi use freeze kar sakti hai. Isliye frozen wali ikattha karo aur ant mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle model ki har jagah ek seedhi list mein likho; phir har weight ke liye uski baaki jagah poori list mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek walk naam aur frozen flag ko neeche le jaati hai, file ke liye har naam likhti hai, har weight sheet ko pehli baar uski pehchaan se rakhti hai aur frozen wali par nishaan lagati hai; sum walk ke baad hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shape `()` mein 1 value hai, isliye weights mein 1 + 6 + 2 = 9 values hain. Part `second` frozen hai, isliye 7 seekhti hain. Note `first.mean` sirf file mein hai."
+            },
+            {
+              "explanation": "Dono parts ke paas wahi sheet hai, isliye wo ek baar gini jaati hai, pehle naam se, par file mein dono naam hain. Wo frozen part `say` mein bhi latki hai, isliye uski 20 values mein se koi nahi seekhti. Sheet 1 use nahi hui."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota model parts ke tree ki tarah bana hai, sire par sheets hain. Walk ek ke baad ek sheet ko roshan karti hai. Table wali sheet do jagah latki hai: doosri baar uska naam file mein jaata hai, par total nahi badhta."
+        }
+      ],
+      "revision_card": {
+        "front": "Model ke parameters aur uske saved state mein kya farq hai?",
+        "back": "Parameters matlab weights, har shared weight ek baar. State mein har weight ka har naam hai aur notes bhi, jaise running means, jinhe training slopes se nahi badalti."
+      }
+    }
+  }
+}

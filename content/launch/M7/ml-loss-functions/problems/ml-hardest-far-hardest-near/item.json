@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hardest-far-hardest-near",
+  "version": 1,
+  "title": "The worst friend and the closest stranger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "loss-functions",
+      "embeddings"
+    ],
+    "patterns": [
+      "distance-matrix",
+      "hard-mining",
+      "scatter-add"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the triplet loss with the hardest positive and negative of the batch (Hermans and others, 2017).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Loss functions",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `dim` and `margin`. Then comes one line with the `n` runner numbers, and `n` lines with `dim` whole numbers each.",
+  "output_format": "For every case one line with the loss (8 decimals) and the number of anchors not skipped, then `n` lines with the `dim` slopes, 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1200`\n- `1 ≤ dim ≤ 16`\n- `the sum of n over all cases ≤ 1200`\n- `0.1 ≤ margin ≤ 100, at most 2 decimals`\n- `-1000 ≤ each coordinate ≤ 1000, whole numbers`\n- `0 ≤ runner number ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1200,
+      "note": "the sum over all cases is at most 1200"
+    },
+    {
+      "name": "dim",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "margin",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "runner",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one picture. If every anchor is skipped, the loss, the count and all slopes are 0.",
+    "ties": "The smallest index among equally far friends and among equally near strangers.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-anchor-is-its-own-friend.py"
+      },
+      "expect": "WA",
+      "why": "Lets a picture be its own friend, so a runner with a single picture is not skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-the-paying-ones.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the anchors that still pay and not by all that were not skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-anchor-moves.py"
+      },
+      "expect": "WA",
+      "why": "Gives a slope to the anchor alone and forgets that friend and stranger move too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-stranger-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds with a repeated index, so a picture that is the stranger of many anchors gets only one share."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-friend.py"
+      },
+      "expect": "WA",
+      "why": "Takes the nearest picture of the same runner, which is the easy friend and not the hard one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1.00\n7 7 9\n0 0\n3 4\n3 0\n",
+          "expected": "2.50000000 2\n-0.10000000 -0.80000000\n0.60000000 0.30000000\n-0.50000000 0.50000000\n",
+          "explanation": "Picture 0 has its friend at 5 and its stranger at 3: it costs 3. Picture 1 has them at 5 and 4: it costs 2. Picture 2 has no friend and is skipped, so the mean is 5 / 2."
+        },
+        {
+          "input": "2\n4 1 1.00\n1 1 2 2\n0\n4\n6\n7\n3 1 2.00\n5 5 8\n0\n0\n0\n",
+          "expected": "0.75000000 4\n-0.25000000\n0.50000000\n-0.25000000\n0.00000000\n2.00000000 2\n0.00000000\n0.00000000\n0.00000000\n",
+          "explanation": "In case 1 only picture 1 pays: friend at 4, stranger at 2, cost 3. The mean is over all four anchors. In case 2 everything lies on one point: each of the two anchors pays the margin and there is no slope."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1.00\n3\n5 5\n",
+          "note": "one picture: skipped"
+        },
+        {
+          "input": "1\n2 1 1.00\n3 4\n0\n1\n",
+          "note": "two pictures of two runners: nobody has a friend"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 100.00\n0 1000000000 0 1000000000\n-1000 -1000\n1000 1000\n1000 -1000\n-1000 1000\n",
+          "note": "opposite corners and the largest margin"
+        },
+        {
+          "input": "1\n4 1 0.10\n1 2 1 2\n0\n1\n2\n3\n",
+          "note": "the smallest margin"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2.00\n6 6 6 6\n0 0\n1 0\n0 1\n5 5\n",
+          "note": "all pictures show one runner: nobody has a stranger"
+        },
+        {
+          "input": "1\n6 2 3.00\n1 1 1 2 2 2\n0 0\n2 0\n-2 0\n0 1\n0 -1\n1 0\n",
+          "note": "equally far friends and equally near strangers: the smallest index counts"
+        },
+        {
+          "input": "1\n4 1 1.00\n1 1 2 2\n0\n1\n3\n4\n",
+          "note": "exactly at the margin: cost 0 and no slope"
+        },
+        {
+          "input": "1\n4 2 1.00\n1 1 2 2\n0 0\n3 4\n0 0\n6 8\n",
+          "note": "a stranger on the same point as the anchor"
+        },
+        {
+          "input": "1\n5 2 4.00\n1 1 1 1 2\n3 0\n0 3\n-3 0\n0 -3\n0 0\n",
+          "note": "one stranger is the nearest for everybody"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          2,
+          2,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          2,
+          "alone"
+        ],
+        [
+          14,
+          25,
+          6,
+          3,
+          1,
+          "one"
+        ],
+        [
+          15,
+          30,
+          8,
+          4,
+          3,
+          "far"
+        ],
+        [
+          16,
+          30,
+          12,
+          2,
+          4,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          16,
+          60,
+          "full"
+        ],
+        [
+          22,
+          4,
+          300,
+          16,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1200,
+          12,
+          40,
+          "hub"
+        ],
+        [
+          32,
+          60,
+          20,
+          3,
+          4,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One table holds everything you need: the squared distance of every picture to every other. With whole numbers it is exact, so ties are real ties.",
+    "Hide the cells that may not be chosen: minus infinity for non-friends before taking the largest, plus infinity for the same runner before taking the smallest. The anchor's own cell belongs to neither group.",
+    "For the slope, each paying anchor sends one unit vector along $a - f$ and one along $a - s$. Three pictures receive something, and one picture can be friend or stranger to many anchors, so repeated rows must all be added."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · dim)",
+      "space": "O(n · dim)",
+      "summary": "For each anchor look at every other picture, remember the farthest friend and the nearest stranger, and add its slopes by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 · dim)",
+      "space": "O(n^2)",
+      "summary": "Build the table of squared distances with one matrix product, mask it twice to choose friend and stranger for all anchors at once, and scatter the unit vectors back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of distances between eight pictures of four runners. Each step takes one row as the anchor and lights up its farthest friend and its nearest stranger. Below, the same distances stand on a line, with the stretch the anchor must pay for.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"margin","kind":"choice","label":{"en":"Margin","hi-Latn":"Margin"},"values":["0.5","4"],"start":0}],"marks":[{"type":"dots","points":[[6,0.35],[8.544,0.35],[6.708,0.35],[8.944,0.35],[12.73,0.35]],"tone":"third","shape":"cross"},{"type":"dots","points":[[6,0.35]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[4.123,0.65],[3.162,0.65]],"tone":"second"},{"type":"dots","points":[[4.123,0.65]],"tone":"second","big":true},{"type":"segments","pairs":[[4.623,0,4.623,1]],"tone":"main","dashed":true},{"type":"dots","points":[[2.236,0.35],[4.472,0.35],[5.099,0.35],[7,0.35],[9.434,0.35]],"tone":"third","shape":"cross"},{"type":"dots","points":[[2.236,0.35]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[4.123,0.65],[3.606,0.65]],"tone":"second"},{"type":"rects","boxes":[[2.236,0.05,4.623,0.2]],"tone":"bad"},{"type":"dots","points":[[5.831,0.35],[7,0.35],[3.606,0.35],[5.831,0.35],[10,0.35]],"tone":"third","shape":"cross"},{"type":"dots","points":[[3.606,0.35]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[3.162,0.65],[3.606,0.65]],"tone":"second"},{"type":"dots","points":[[3.606,0.65]],"tone":"second","big":true},{"type":"segments","pairs":[[4.106,0,4.106,1]],"tone":"main","dashed":true},{"type":"rects","boxes":[[3.606,0.05,4.106,0.2]],"tone":"bad"},{"type":"dots","points":[[6,0.35],[2.236,0.35],[5.831,0.35],[6.708,0.35],[8.246,0.35],[9.487,0.35]],"tone":"third","shape":"cross"},{"type":"dots","points":[[3.606,0.65]],"tone":"second"},{"type":"rects","boxes":[[2.236,0.05,4.106,0.2]],"tone":"bad"},{"type":"dots","points":[[8.544,0.35],[4.472,0.35],[7,0.35],[5.831,0.35],[6.403,0.35],[6.083,0.35]],"tone":"third","shape":"cross"},{"type":"dots","points":[[4.472,0.35]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[6.708,0.35],[5.099,0.35],[3.606,0.35],[6.708,0.35],[5.831,0.35],[6.708,0.35]],"tone":"third","shape":"cross"},{"type":"dots","points":[[2.236,0.65]],"tone":"second"},{"type":"dots","points":[[2.236,0.65]],"tone":"second","big":true},{"type":"segments","pairs":[[2.736,0,2.736,1]],"tone":"main","dashed":true},{"type":"dots","points":[[8.944,0.35],[7,0.35],[5.831,0.35],[8.246,0.35],[6.403,0.35],[5.099,0.35]],"tone":"third","shape":"cross"},{"type":"dots","points":[[5.099,0.35]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[12.73,0.35],[9.434,0.35],[10,0.35],[9.487,0.35],[6.083,0.35],[6.708,0.35],[5.099,0.35]],"tone":"third","shape":"cross"},{"type":"segments","pairs":[[8.123,0,8.123,1]],"tone":"main","dashed":true},{"type":"rects","boxes":[[6,0.05,8.123,0.2]],"tone":"bad"},{"type":"rects","boxes":[[2.236,0.05,8.123,0.2]],"tone":"bad"},{"type":"segments","pairs":[[7.606,0,7.606,1]],"tone":"main","dashed":true},{"type":"rects","boxes":[[3.606,0.05,7.606,0.2]],"tone":"bad"},{"type":"rects","boxes":[[2.236,0.05,7.606,0.2]],"tone":"bad"},{"type":"rects","boxes":[[4.472,0.05,7.606,0.2]],"tone":"bad"},{"type":"segments","pairs":[[6.236,0,6.236,1]],"tone":"main","dashed":true},{"type":"rects","boxes":[[3.606,0.05,6.236,0.2]],"tone":"bad"},{"type":"rects","boxes":[[5.099,0.05,6.236,0.2]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"A1: farthest friend A2 at 4.12, nearest stranger B1 at 6.00. With margin 0.5 it pays 0.00.","hi-Latn":"A1: sabse door friend A2 4.12 par, sabse paas stranger B1 6.00 par. Margin 0.5 ke saath cost 0.00."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[["mute","main","second","main","third","third","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[0,1,2,3,4],"xLabel":"distance from A1","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"0.00","tone":"good"},{"label":"Mean so far","value":"0.000","tone":"main"},{"label":"Anchors","value":"1"}]},{"caption":{"en":"A2: farthest friend A1 at 4.12, nearest stranger B1 at 2.24. With margin 0.5 it pays 2.39.","hi-Latn":"A2: sabse door friend A1 4.12 par, sabse paas stranger B1 2.24 par. Margin 0.5 ke saath cost 2.39."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","second","main","third","third","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[5,6,7,3,4,8],"xLabel":"distance from A2","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"2.39","tone":"bad"},{"label":"Mean so far","value":"1.194","tone":"main"},{"label":"Anchors","value":"2"}]},{"caption":{"en":"A3: farthest friend A2 at 3.61, nearest stranger C1 at 3.61. With margin 0.5 it pays 0.50.","hi-Latn":"A3: sabse door friend A2 3.61 par, sabse paas stranger C1 3.61 par. Margin 0.5 ke saath cost 0.50."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second","main","mute","third","third","main","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[9,10,11,12,13,14],"xLabel":"distance from A3","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"0.50","tone":"bad"},{"label":"Mean so far","value":"0.962","tone":"main"},{"label":"Anchors","value":"3"}]},{"caption":{"en":"B1: farthest friend B2 at 3.61, nearest stranger A2 at 2.24. With margin 0.5 it pays 1.87.","hi-Latn":"B1: sabse door friend B2 3.61 par, sabse paas stranger A2 2.24 par. Margin 0.5 ke saath cost 1.87."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","main","third","mute","main","third","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[15,6,16,12,13,17],"xLabel":"distance from B1","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"1.87","tone":"bad"},{"label":"Mean so far","value":"1.189","tone":"main"},{"label":"Anchors","value":"4"}]},{"caption":{"en":"B2: farthest friend B1 at 3.61, nearest stranger A2 at 4.47. With margin 0.5 it pays 0.00.","hi-Latn":"B2: sabse door friend B1 3.61 par, sabse paas stranger A2 4.47 par. Margin 0.5 ke saath cost 0.00."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","main","third","main","mute","third","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[18,19,16,12,13],"xLabel":"distance from B2","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"0.00","tone":"good"},{"label":"Mean so far","value":"0.951","tone":"main"},{"label":"Anchors","value":"5"}]},{"caption":{"en":"C1: farthest friend C2 at 2.24, nearest stranger A3 at 3.61. With margin 0.5 it pays 0.00.","hi-Latn":"C1: sabse door friend C2 2.24 par, sabse paas stranger A3 3.61 par. Margin 0.5 ke saath cost 0.00."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","third","main","third","third","mute","main","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[20,10,21,22,23],"xLabel":"distance from C1","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"0.00","tone":"good"},{"label":"Mean so far","value":"0.793","tone":"main"},{"label":"Anchors","value":"6"}]},{"caption":{"en":"C2: farthest friend C1 at 2.24, nearest stranger D1 at 5.10. With margin 0.5 it pays 0.00.","hi-Latn":"C2: sabse door friend C1 2.24 par, sabse paas stranger D1 5.10 par. Margin 0.5 ke saath cost 0.00."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","third","third","third","third","main","mute","main"],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[24,25,21,22,23],"xLabel":"distance from C2","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"0.00","tone":"good"},{"label":"Mean so far","value":"0.680","tone":"main"},{"label":"Anchors","value":"7"}]},{"caption":{"en":"D1 is the only picture of its runner. It has no friend, so it is skipped: the mean stays over 7 anchors.","hi-Latn":"D1 apne runner ki akeli picture hai. Iska koi friend nahi, isliye skip: mean 7 anchors par hi rehta hai."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","third","third","third","third","third","third","mute"]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[26,25],"xLabel":"distance from D1","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"skipped","tone":"good"},{"label":"Mean so far","value":"0.680","tone":"main"},{"label":"Anchors","value":"7"}]}]},{"frames":[{"caption":{"en":"A1: farthest friend A2 at 4.12, nearest stranger B1 at 6.00. With margin 4 it pays 2.12.","hi-Latn":"A1: sabse door friend A2 4.12 par, sabse paas stranger B1 6.00 par. Margin 4 ke saath cost 2.12."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[["mute","main","second","main","third","third","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[0,1,2,3,27,28],"xLabel":"distance from A1","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"2.12","tone":"bad"},{"label":"Mean so far","value":"2.123","tone":"main"},{"label":"Anchors","value":"1"}]},{"caption":{"en":"A2: farthest friend A1 at 4.12, nearest stranger B1 at 2.24. With margin 4 it pays 5.89.","hi-Latn":"A2: sabse door friend A1 4.12 par, sabse paas stranger B1 2.24 par. Margin 4 ke saath cost 5.89."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","second","main","third","third","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[5,6,7,3,27,29],"xLabel":"distance from A2","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"5.89","tone":"bad"},{"label":"Mean so far","value":"4.005","tone":"main"},{"label":"Anchors","value":"2"}]},{"caption":{"en":"A3: farthest friend A2 at 3.61, nearest stranger C1 at 3.61. With margin 4 it pays 4.00.","hi-Latn":"A3: sabse door friend A2 3.61 par, sabse paas stranger C1 3.61 par. Margin 4 ke saath cost 4.00."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second","main","mute","third","third","main","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[9,10,11,12,30,31],"xLabel":"distance from A3","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"4.00","tone":"bad"},{"label":"Mean so far","value":"4.003","tone":"main"},{"label":"Anchors","value":"3"}]},{"caption":{"en":"B1: farthest friend B2 at 3.61, nearest stranger A2 at 2.24. With margin 4 it pays 5.37.","hi-Latn":"B1: sabse door friend B2 3.61 par, sabse paas stranger A2 2.24 par. Margin 4 ke saath cost 5.37."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","main","third","mute","main","third","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[15,6,16,12,30,32],"xLabel":"distance from B1","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"5.37","tone":"bad"},{"label":"Mean so far","value":"4.345","tone":"main"},{"label":"Anchors","value":"4"}]},{"caption":{"en":"B2: farthest friend B1 at 3.61, nearest stranger A2 at 4.47. With margin 4 it pays 3.13.","hi-Latn":"B2: sabse door friend B1 3.61 par, sabse paas stranger A2 4.47 par. Margin 4 ke saath cost 3.13."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","main","third","main","mute","third","third","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[18,19,16,12,30,33],"xLabel":"distance from B2","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"3.13","tone":"bad"},{"label":"Mean so far","value":"4.103","tone":"main"},{"label":"Anchors","value":"5"}]},{"caption":{"en":"C1: farthest friend C2 at 2.24, nearest stranger A3 at 3.61. With margin 4 it pays 2.63.","hi-Latn":"C1: sabse door friend C2 2.24 par, sabse paas stranger A3 3.61 par. Margin 4 ke saath cost 2.63."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","third","main","third","third","mute","main","third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[20,10,21,22,34,35],"xLabel":"distance from C1","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"2.63","tone":"bad"},{"label":"Mean so far","value":"3.857","tone":"main"},{"label":"Anchors","value":"6"}]},{"caption":{"en":"C2: farthest friend C1 at 2.24, nearest stranger D1 at 5.10. With margin 4 it pays 1.14.","hi-Latn":"C2: sabse door friend C1 2.24 par, sabse paas stranger D1 5.10 par. Margin 4 ke saath cost 1.14."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","third","third","third","third","main","mute","main"],[null,null,null,null,null,null,null,null]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[24,25,21,22,34,36],"xLabel":"distance from C2","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"1.14","tone":"bad"},{"label":"Mean so far","value":"3.469","tone":"main"},{"label":"Anchors","value":"7"}]},{"caption":{"en":"D1 is the only picture of its runner. It has no friend, so it is skipped: the mean stays over 7 anchors.","hi-Latn":"D1 apne runner ki akeli picture hai. Iska koi friend nahi, isliye skip: mean 7 anchors par hi rehta hai."},"panels":[{"type":"cells","rows":[["0.0","4.1","3.2","6.0","8.5","6.7","8.9","12.7"],["4.1","0.0","3.6","2.2","4.5","5.1","7.0","9.4"],["3.2","3.6","0.0","5.8","7.0","3.6","5.8","10.0"],["6.0","2.2","5.8","0.0","3.6","6.7","8.2","9.5"],["8.5","4.5","7.0","3.6","0.0","5.8","6.4","6.1"],["6.7","5.1","3.6","6.7","5.8","0.0","2.2","6.7"],["8.9","7.0","5.8","8.2","6.4","2.2","0.0","5.1"],["12.7","9.4","10.0","9.5","6.1","6.7","5.1","0.0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["third","third","third","third","third","third","third","mute"]],"rowNames":["A1","A2","A3","B1","B2","C1","C2","D1"],"colNames":["A1","A2","A3","B1","B2","C1","C2","D1"]},{"type":"plot","x":[0,16],"y":[0,1],"marks":[26,25],"xLabel":"distance from D1","title":{"en":"Circles: friends. Crosses: strangers","hi-Latn":"Gol: friends. Cross: strangers"}}],"readouts":[{"label":"This anchor","value":"skipped","tone":"good"},{"label":"Mean so far","value":"3.469","tone":"main"},{"label":"Anchors","value":"7"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the hardest friend and the hardest stranger for all anchors of a batch at once?",
+    "back": "Make the n by n table of distances. Put minus infinity where there is no friend (the diagonal too) and take each row's argmax; put plus infinity on the same label and take the argmin. Skip rows without a friend or a stranger."
+  },
+  "related": [
+    "ml-pull-pairs-push-pairs",
+    "ml-right-partner-in-the-batch",
+    "ml-margin-or-pay"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse door ka dost aur sabse paas ka ajnabi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `dim` aur `margin` ki line se shuru hota hai. Phir ek line mein `n` runner numbers, aur `n` lines mein `dim` whole numbers hain.",
+      "output_format": "Har case ke liye ek line mein loss (8 decimals) aur skip na hue anchors ki ginti, phir `n` lines mein `dim` slopes, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1200`\n- `1 ≤ dim ≤ 16`\n- `the sum of n over all cases ≤ 1200`\n- `0.1 ≤ margin ≤ 100, at most 2 decimals`\n- `-1000 ≤ each coordinate ≤ 1000, whole numbers`\n- `0 ≤ runner number ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek picture hamesha hoti hai. Saare anchors skip ho jaayen to loss, ginti aur saare slopes 0 hain.",
+        "ties": "Barabar door friends mein aur barabar paas strangers mein sabse chhota index.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek table mein sab kuch hai: har picture ki har doosri picture se squared distance. Whole numbers ke saath ye exact hai, isliye ties asli ties hain.",
+        "Jo cells chuni nahi ja sakti unhe chhupa do: sabse bada lene se pehle non-friends par minus infinity, sabse chhota lene se pehle same runner par plus infinity. Anchor ki apni cell dono groups se baahar hai.",
+        "Slope ke liye har cost wala anchor ek unit vector $a - f$ ki taraf aur ek $a - s$ ki taraf bhejta hai. Teen pictures ko kuch milta hai, aur ek picture kai anchors ki friend ya stranger ho sakti hai, isliye dohrayi rows ke saare hisse judne chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har anchor ke liye har doosri picture dekho, sabse door friend aur sabse paas stranger yaad rakho, aur uske slopes haath se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product se squared distances ki table banao, use do baar mask karke saare anchors ke friend aur stranger ek saath chuno, aur unit vectors wapas baanto."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Picture 0 ka friend 5 par aur stranger 3 par hai: cost 3. Picture 1 ke liye 5 aur 4: cost 2. Picture 2 ka koi friend nahi, wo skip hoti hai, isliye mean 5 / 2 hai."
+            },
+            {
+              "explanation": "Case 1 mein sirf picture 1 deti hai: friend 4 par, stranger 2 par, cost 3. Mean chaaron anchors par hai. Case 2 mein sab ek hi point par hai: dono anchors margin dete hain aur slope nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar runners ki aath pictures ke beech ki distances ki table. Har step ek row ko anchor leta hai aur uske sabse door friend aur sabse paas stranger ko roshan karta hai. Neeche wahi distances ek line par hain, us hisse ke saath jiska anchor ko dena padta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch ke saare anchors ke liye sabse mushkil friend aur stranger ek saath kaise milte hain?",
+        "back": "Distances ki n by n table banao. Jahan friend nahi (diagonal bhi) wahan minus infinity rakho aur har row ka argmax lo; same label par plus infinity rakho aur argmin lo. Jin rows ka friend ya stranger nahi, unhe skip karo."
+      }
+    }
+  }
+}

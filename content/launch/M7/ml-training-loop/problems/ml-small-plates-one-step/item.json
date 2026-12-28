@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-plates-one-step",
+  "version": 1,
+  "title": "Small plates, one big step",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "training",
+      "debugging"
+    ],
+    "patterns": [
+      "gradient-accumulation",
+      "weighted-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken program, story, numbers and tests; the classic idea of building a big batch's step from smaller pieces.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `d`, `m`, `group`, `epochs` and `rate`. The next line has the `d` starting weights, the next one the `m` plate sizes, whose sum is `n`. Then come `n` lines, each with the `d` values of a row and its `y`.",
+  "output_format": "For every case one line: the `d` final weights with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m ≤ n ≤ 10000`\n- `the sum of n over all cases ≤ 10000`\n- `1 ≤ d ≤ 5`\n- `1 ≤ group ≤ 100`\n- `the sum of m * epochs over all cases ≤ 20000`\n- `-2 ≤ x ≤ 2, -9 ≤ y, w ≤ 9`\n- `0.001 ≤ rate ≤ 0.25, and rate * d ≤ 0.25`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum of m * epochs is at most 20000"
+    },
+    {
+      "name": "group",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "epochs",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.25"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one plate, and every plate has at least one row.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leftover-plates-wait.py"
+      },
+      "expect": "WA",
+      "why": "Weighs the rows rightly but never closes the last short group, so its slopes spill into the next epoch or are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-plate-counts-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Closes the last group but takes the mean of the plates' means, so a row on a small plate counts more than one on a large plate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leftover-divided-by-a-full-group.py"
+      },
+      "expect": "WA",
+      "why": "Steps on the leftover plates but divides by a full group's size, so the epoch's last step is too short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leftover-thrown-away.py"
+      },
+      "expect": "WA",
+      "why": "Wipes the held slopes at the start of each epoch without stepping on them, so the last rows never teach anything."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2 2 1 0.1\n0\n3 1\n1 1\n1 1\n1 1\n1 5\n",
+          "expected": "0.400000\n",
+          "explanation": "As one batch of four rows the misses are -1, -1, -1 and -5. The slope is 2 times their mean -2, so -4, and `w` moves from 0 to 0.4."
+        },
+        {
+          "input": "1\n3 1 3 2 2 0.25\n0\n1 1 1\n1 1\n1 3\n1 4\n",
+          "expected": "3.125000\n",
+          "explanation": "Epoch 1: rows 1 and 2 give slope -4 and `w` = 1, row 3 alone gives slope -6 and `w` = 2.5. Epoch 2: the slopes are 1 and -3.5, so `w` goes to 2.25 and then to 3.125."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0.25\n2\n1\n2 1\n",
+          "note": "one row, one plate, one step"
+        },
+        {
+          "input": "1\n2 1 1 3 2 0.1\n0\n2\n1 1\n1 2\n",
+          "note": "one plate and a group of 3 that never fills"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5 2 100 3 0.05\n9 -9 0 1 2\n1 2\n2 -2 1 0 0.5 9\n-2 2 0 1 1 -9\n0.5 0 -1 2 2 3\n",
+          "note": "largest group, five weights"
+        },
+        {
+          "input": "1\n3 2 3 2 400 0.001\n0 0\n1 1 1\n1 0.5 3\n-1 1 2\n0.5 2 -4\n",
+          "note": "the smallest rate, one row a plate, many epochs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 4 2 3 0.1\n0\n1 1 1 1\n1 1\n1 3\n1 2\n2 5\n",
+          "note": "equal plates in full groups: the broken program is right here"
+        },
+        {
+          "input": "1\n4 2 2 1 2 0.1\n0 1\n3 1\n1 0 2\n0 1 1\n1 1 4\n-1 1 -3\n",
+          "note": "every plate is its own group"
+        },
+        {
+          "input": "1\n6 1 3 2 3 0.1\n1\n2 2 2\n1 2\n1 3\n1 -1\n1 0\n1 6\n1 8\n",
+          "note": "equal plates, one plate left over at the end of each epoch"
+        },
+        {
+          "input": "1\n6 2 4 2 2 0.1\n0 0\n2 1 1 2\n1 1 3\n1 -1 1\n2 0.5 -4\n0.5 2 6\n1 0 -1\n0 1 2\n",
+          "note": "full groups, a large and a small plate in each"
+        },
+        {
+          "input": "2\n3 1 3 2 1 0.2\n0\n1 1 1\n1 1\n1 1\n1 9\n2 1 2 2 1 0.2\n0\n1 1\n1 1\n1 3\n",
+          "note": "a case after a case whose last group is short: nothing may be carried over"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          30,
+          "equal"
+        ],
+        [
+          14,
+          40,
+          20,
+          "beyond"
+        ],
+        [
+          15,
+          30,
+          40,
+          "lopsided"
+        ],
+        [
+          16,
+          40,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          10000,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          2000,
+          "lopsided"
+        ],
+        [
+          32,
+          1,
+          10000,
+          "lopsided"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The good runs have something in common that both bad runs lack. Take sample 1 on paper, once as one batch and once plate by plate, and compare how much each row counts.",
+    "There is more than one fault. For the second report, follow what is held in memory from the end of epoch 1 into epoch 2.",
+    "Hold the sum over the rows, not the mean of a plate, and count the rows held. Step when the group is full or when the plate was the epoch's last one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(epochs * n * d)",
+      "space": "O(n)",
+      "summary": "Forget the plates: join the rows of each group into one list and take the big batch's step on it, in plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(epochs * n * d)",
+      "space": "O(d) beside the plate",
+      "summary": "Hold the sum of the slopes over rows and the number of rows; divide once, at the step, and close the group at the end of each epoch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two walks over the plane of two weights: the big batch and the friend's program with small plates. With equal plates in full groups they lie on each other; in the two other runs the gap opens. A second plot shows the gap after each epoch.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"plates","kind":"choice","label":{"en":"Rows on each plate","hi-Latn":"Har plate ki rows"},"values":["3 3 3 3","5 1 1 5","4 4 4"],"start":1}],"marks":[{"type":"dots","points":[[-0.8,-0.6]],"tone":"mute","big":true},{"type":"dots","points":[[-0.8,-0.6]],"tone":"good","big":true},{"type":"dots","points":[[-0.8,-0.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"dots","points":[[-0.2249,-0.2612]],"tone":"good","big":true},{"type":"dots","points":[[-0.2249,-0.2612]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17]],"tone":"main"},{"type":"dots","points":[[1,7.85e-17]],"tone":"main","big":true},{"type":"dots","points":[[0.2397,-0.0127]],"tone":"good","big":true},{"type":"dots","points":[[0.2397,-0.0127]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17],[2,1.18e-16]],"tone":"main"},{"type":"dots","points":[[2,1.18e-16]],"tone":"main","big":true},{"type":"dots","points":[[0.6138,0.1718]],"tone":"good","big":true},{"type":"dots","points":[[0.6138,0.1718]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17],[2,1.18e-16],[3,2.483e-16]],"tone":"main"},{"type":"dots","points":[[3,2.483e-16]],"tone":"main","big":true},{"type":"dots","points":[[0.9141,0.3103]],"tone":"good","big":true},{"type":"dots","points":[[0.9141,0.3103]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17],[2,1.18e-16],[3,2.483e-16],[4,2.289e-16]],"tone":"main"},{"type":"dots","points":[[4,2.289e-16]],"tone":"main","big":true},{"type":"dots","points":[[1.155,0.4153]],"tone":"good","big":true},{"type":"dots","points":[[1.155,0.4153]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17],[2,1.18e-16],[3,2.483e-16],[4,2.289e-16],[5,2.289e-16]],"tone":"main"},{"type":"dots","points":[[5,2.289e-16]],"tone":"main","big":true},{"type":"dots","points":[[1.347,0.4956]],"tone":"good","big":true},{"type":"dots","points":[[1.347,0.4956]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153],[1.347,0.4956]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153],[1.347,0.4956]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17],[2,1.18e-16],[3,2.483e-16],[4,2.289e-16],[5,2.289e-16],[6,2.22e-16]],"tone":"main"},{"type":"dots","points":[[6,2.22e-16]],"tone":"main","big":true},{"type":"dots","points":[[1.501,0.5573]],"tone":"good","big":true},{"type":"dots","points":[[1.501,0.5573]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153],[1.347,0.4956],[1.501,0.5573]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153],[1.347,0.4956],[1.501,0.5573]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17],[2,1.18e-16],[3,2.483e-16],[4,2.289e-16],[5,2.289e-16],[6,2.22e-16],[7,2.22e-16]],"tone":"main"},{"type":"dots","points":[[7,2.22e-16]],"tone":"main","big":true},{"type":"dots","points":[[1.624,0.6052]],"tone":"good","big":true},{"type":"dots","points":[[1.624,0.6052]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153],[1.347,0.4956],[1.501,0.5573],[1.624,0.6052]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153],[1.347,0.4956],[1.501,0.5573],[1.624,0.6052]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17],[2,1.18e-16],[3,2.483e-16],[4,2.289e-16],[5,2.289e-16],[6,2.22e-16],[7,2.22e-16],[8,0]],"tone":"main"},{"type":"dots","points":[[8,0]],"tone":"main","big":true},{"type":"dots","points":[[1.721,0.6425]],"tone":"good","big":true},{"type":"dots","points":[[1.721,0.6425]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153],[1.347,0.4956],[1.501,0.5573],[1.624,0.6052],[1.721,0.6425]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.2249,-0.2612],[0.2397,-0.0127],[0.6138,0.1718],[0.9141,0.3103],[1.155,0.4153],[1.347,0.4956],[1.501,0.5573],[1.624,0.6052],[1.721,0.6425]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7.85e-17],[2,1.18e-16],[3,2.483e-16],[4,2.289e-16],[5,2.289e-16],[6,2.22e-16],[7,2.22e-16],[8,0],[9,0]],"tone":"main"},{"type":"dots","points":[[9,0]],"tone":"main","big":true},{"type":"dots","points":[[-0.4855,-0.1522]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824]],"tone":"main"},{"type":"dots","points":[[1,0.2824]],"tone":"main","big":true},{"type":"dots","points":[[-0.1857,0.1453]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522],[-0.1857,0.1453]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824],[2,0.4538]],"tone":"main"},{"type":"dots","points":[[2,0.4538]],"tone":"main","big":true},{"type":"dots","points":[[0.09044,0.3491]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522],[-0.1857,0.1453],[0.09044,0.3491]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824],[2,0.4538],[3,0.5525]],"tone":"main"},{"type":"dots","points":[[3,0.5525]],"tone":"main","big":true},{"type":"dots","points":[[0.3396,0.4937]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522],[-0.1857,0.1453],[0.09044,0.3491],[0.3396,0.4937]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824],[2,0.4538],[3,0.5525],[4,0.603]],"tone":"main"},{"type":"dots","points":[[4,0.603]],"tone":"main","big":true},{"type":"dots","points":[[0.5615,0.5998]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522],[-0.1857,0.1453],[0.09044,0.3491],[0.3396,0.4937],[0.5615,0.5998]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824],[2,0.4538],[3,0.5525],[4,0.603],[5,0.6212]],"tone":"main"},{"type":"dots","points":[[5,0.6212]],"tone":"main","big":true},{"type":"dots","points":[[0.7574,0.6804]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522],[-0.1857,0.1453],[0.09044,0.3491],[0.3396,0.4937],[0.5615,0.5998],[0.7574,0.6804]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824],[2,0.4538],[3,0.5525],[4,0.603],[5,0.6212],[6,0.618]],"tone":"main"},{"type":"dots","points":[[6,0.618]],"tone":"main","big":true},{"type":"dots","points":[[0.9294,0.7435]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522],[-0.1857,0.1453],[0.09044,0.3491],[0.3396,0.4937],[0.5615,0.5998],[0.7574,0.6804],[0.9294,0.7435]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824],[2,0.4538],[3,0.5525],[4,0.603],[5,0.6212],[6,0.618],[7,0.601]],"tone":"main"},{"type":"dots","points":[[7,0.601]],"tone":"main","big":true},{"type":"dots","points":[[1.08,0.7941]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522],[-0.1857,0.1453],[0.09044,0.3491],[0.3396,0.4937],[0.5615,0.5998],[0.7574,0.6804],[0.9294,0.7435],[1.08,0.7941]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824],[2,0.4538],[3,0.5525],[4,0.603],[5,0.6212],[6,0.618],[7,0.601],[8,0.5756]],"tone":"main"},{"type":"dots","points":[[8,0.5756]],"tone":"main","big":true},{"type":"dots","points":[[1.211,0.8356]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.4855,-0.1522],[-0.1857,0.1453],[0.09044,0.3491],[0.3396,0.4937],[0.5615,0.5998],[0.7574,0.6804],[0.9294,0.7435],[1.08,0.7941],[1.211,0.8356]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.2824],[2,0.4538],[3,0.5525],[4,0.603],[5,0.6212],[6,0.618],[7,0.601],[8,0.5756],[9,0.5457]],"tone":"main"},{"type":"dots","points":[[9,0.5457]],"tone":"main","big":true},{"type":"dots","points":[[-0.2641,-0.4593]],"tone":"good","big":true},{"type":"dots","points":[[-0.4318,-0.2016]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075]],"tone":"main"},{"type":"dots","points":[[1,0.3075]],"tone":"main","big":true},{"type":"dots","points":[[0.1721,-0.3221]],"tone":"good","big":true},{"type":"dots","points":[[-0.03318,-0.01657]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593],[0.1721,-0.3221]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016],[-0.03318,-0.01657]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075],[2,0.3681]],"tone":"main"},{"type":"dots","points":[[2,0.3681]],"tone":"main","big":true},{"type":"dots","points":[[0.5288,-0.1957]],"tone":"good","big":true},{"type":"dots","points":[[0.3031,0.1324]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593],[0.1721,-0.3221],[0.5288,-0.1957]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016],[-0.03318,-0.01657],[0.3031,0.1324]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075],[2,0.3681],[3,0.3982]],"tone":"main"},{"type":"dots","points":[[3,0.3982]],"tone":"main","big":true},{"type":"dots","points":[[0.8216,-0.08294]],"tone":"good","big":true},{"type":"dots","points":[[0.5863,0.253]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593],[0.1721,-0.3221],[0.5288,-0.1957],[0.8216,-0.08294]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016],[-0.03318,-0.01657],[0.3031,0.1324],[0.5863,0.253]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075],[2,0.3681],[3,0.3982],[4,0.4102]],"tone":"main"},{"type":"dots","points":[[4,0.4102]],"tone":"main","big":true},{"type":"dots","points":[[1.063,0.01543]],"tone":"good","big":true},{"type":"dots","points":[[0.8248,0.3513]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593],[0.1721,-0.3221],[0.5288,-0.1957],[0.8216,-0.08294],[1.063,0.01543]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016],[-0.03318,-0.01657],[0.3031,0.1324],[0.5863,0.253],[0.8248,0.3513]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075],[2,0.3681],[3,0.3982],[4,0.4102],[5,0.4116]],"tone":"main"},{"type":"dots","points":[[5,0.4116]],"tone":"main","big":true},{"type":"dots","points":[[1.262,0.1]],"tone":"good","big":true},{"type":"dots","points":[[1.025,0.4316]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593],[0.1721,-0.3221],[0.5288,-0.1957],[0.8216,-0.08294],[1.063,0.01543],[1.262,0.1]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016],[-0.03318,-0.01657],[0.3031,0.1324],[0.5863,0.253],[0.8248,0.3513],[1.025,0.4316]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075],[2,0.3681],[3,0.3982],[4,0.4102],[5,0.4116],[6,0.4072]],"tone":"main"},{"type":"dots","points":[[6,0.4072]],"tone":"main","big":true},{"type":"dots","points":[[1.426,0.1721]],"tone":"good","big":true},{"type":"dots","points":[[1.194,0.4975]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593],[0.1721,-0.3221],[0.5288,-0.1957],[0.8216,-0.08294],[1.063,0.01543],[1.262,0.1],[1.426,0.1721]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016],[-0.03318,-0.01657],[0.3031,0.1324],[0.5863,0.253],[0.8248,0.3513],[1.025,0.4316],[1.194,0.4975]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075],[2,0.3681],[3,0.3982],[4,0.4102],[5,0.4116],[6,0.4072],[7,0.3998]],"tone":"main"},{"type":"dots","points":[[7,0.3998]],"tone":"main","big":true},{"type":"dots","points":[[1.562,0.2331]],"tone":"good","big":true},{"type":"dots","points":[[1.335,0.5518]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593],[0.1721,-0.3221],[0.5288,-0.1957],[0.8216,-0.08294],[1.063,0.01543],[1.262,0.1],[1.426,0.1721],[1.562,0.2331]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016],[-0.03318,-0.01657],[0.3031,0.1324],[0.5863,0.253],[0.8248,0.3513],[1.025,0.4316],[1.194,0.4975],[1.335,0.5518]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075],[2,0.3681],[3,0.3982],[4,0.4102],[5,0.4116],[6,0.4072],[7,0.3998],[8,0.3912]],"tone":"main"},{"type":"dots","points":[[8,0.3912]],"tone":"main","big":true},{"type":"dots","points":[[1.675,0.2844]],"tone":"good","big":true},{"type":"dots","points":[[1.454,0.5967]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-0.8,-0.6],[-0.2641,-0.4593],[0.1721,-0.3221],[0.5288,-0.1957],[0.8216,-0.08294],[1.063,0.01543],[1.262,0.1],[1.426,0.1721],[1.562,0.2331],[1.675,0.2844]],"tone":"good"},{"type":"line","points":[[-0.8,-0.6],[-0.4318,-0.2016],[-0.03318,-0.01657],[0.3031,0.1324],[0.5863,0.253],[0.8248,0.3513],[1.025,0.4316],[1.194,0.4975],[1.335,0.5518],[1.454,0.5967]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.3075],[2,0.3681],[3,0.3982],[4,0.4102],[5,0.4116],[6,0.4072],[7,0.3998],[8,0.3912],[9,0.3823]],"tone":"main"},{"type":"dots","points":[[9,0.3823]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Plates of 3 3 3 3 rows, two plates a step. Both walks start at the same point.","hi-Latn":"3 3 3 3 rows ki plates, har step do plates ka. Dono chaalein ek hi jagah se shuru hoti hain."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[0,1,2],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[3,4],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"0"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 1 the big batch is at (-0.22, -0.26), the small plates at (-0.22, -0.26).","hi-Latn":"Epoch 1 ke baad bada batch (-0.22, -0.26) par hai, chhoti plates (-0.22, -0.26) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[7,8,0,5,6],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[9,10],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"1"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 2 the big batch is at (0.24, -0.01), the small plates at (0.24, -0.01).","hi-Latn":"Epoch 2 ke baad bada batch (0.24, -0.01) par hai, chhoti plates (0.24, -0.01) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[13,14,0,11,12],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[15,16],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"2"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 3 the big batch is at (0.61, 0.17), the small plates at (0.61, 0.17).","hi-Latn":"Epoch 3 ke baad bada batch (0.61, 0.17) par hai, chhoti plates (0.61, 0.17) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[19,20,0,17,18],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[21,22],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"3"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 4 the big batch is at (0.91, 0.31), the small plates at (0.91, 0.31).","hi-Latn":"Epoch 4 ke baad bada batch (0.91, 0.31) par hai, chhoti plates (0.91, 0.31) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[25,26,0,23,24],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[27,28],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"4"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 5 the big batch is at (1.15, 0.42), the small plates at (1.15, 0.42).","hi-Latn":"Epoch 5 ke baad bada batch (1.15, 0.42) par hai, chhoti plates (1.15, 0.42) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[31,32,0,29,30],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[33,34],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"5"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 6 the big batch is at (1.35, 0.50), the small plates at (1.35, 0.50).","hi-Latn":"Epoch 6 ke baad bada batch (1.35, 0.50) par hai, chhoti plates (1.35, 0.50) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[37,38,0,35,36],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[39,40],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"6"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 7 the big batch is at (1.50, 0.56), the small plates at (1.50, 0.56).","hi-Latn":"Epoch 7 ke baad bada batch (1.50, 0.56) par hai, chhoti plates (1.50, 0.56) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[43,44,0,41,42],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[45,46],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"7"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 8 the big batch is at (1.62, 0.61), the small plates at (1.62, 0.61).","hi-Latn":"Epoch 8 ke baad bada batch (1.62, 0.61) par hai, chhoti plates (1.62, 0.61) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[49,50,0,47,48],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[51,52],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"8"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 9 the big batch is at (1.72, 0.64), the small plates at (1.72, 0.64).","hi-Latn":"Epoch 9 ke baad bada batch (1.72, 0.64) par hai, chhoti plates (1.72, 0.64) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[55,56,0,53,54],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[57,58],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"9"},{"label":"Gap","value":"0.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Plates of 5 1 1 5 rows, two plates a step. Both walks start at the same point.","hi-Latn":"5 1 1 5 rows ki plates, har step do plates ka. Dono chaalein ek hi jagah se shuru hoti hain."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[0,1,2],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[3,4],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"0"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 1 the big batch is at (-0.22, -0.26), the small plates at (-0.49, -0.15).","hi-Latn":"Epoch 1 ke baad bada batch (-0.22, -0.26) par hai, chhoti plates (-0.49, -0.15) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[7,60,0,5,59],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[61,62],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"1"},{"label":"Gap","value":"0.282","tone":"bad"}]},{"caption":{"en":"After epoch 2 the big batch is at (0.24, -0.01), the small plates at (-0.19, 0.15).","hi-Latn":"Epoch 2 ke baad bada batch (0.24, -0.01) par hai, chhoti plates (-0.19, 0.15) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[13,64,0,11,63],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[65,66],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"2"},{"label":"Gap","value":"0.454","tone":"bad"}]},{"caption":{"en":"After epoch 3 the big batch is at (0.61, 0.17), the small plates at (0.09, 0.35).","hi-Latn":"Epoch 3 ke baad bada batch (0.61, 0.17) par hai, chhoti plates (0.09, 0.35) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[19,68,0,17,67],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[69,70],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"3"},{"label":"Gap","value":"0.553","tone":"bad"}]},{"caption":{"en":"After epoch 4 the big batch is at (0.91, 0.31), the small plates at (0.34, 0.49).","hi-Latn":"Epoch 4 ke baad bada batch (0.91, 0.31) par hai, chhoti plates (0.34, 0.49) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[25,72,0,23,71],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[73,74],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"4"},{"label":"Gap","value":"0.603","tone":"bad"}]},{"caption":{"en":"After epoch 5 the big batch is at (1.15, 0.42), the small plates at (0.56, 0.60).","hi-Latn":"Epoch 5 ke baad bada batch (1.15, 0.42) par hai, chhoti plates (0.56, 0.60) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[31,76,0,29,75],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[77,78],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"5"},{"label":"Gap","value":"0.621","tone":"bad"}]},{"caption":{"en":"After epoch 6 the big batch is at (1.35, 0.50), the small plates at (0.76, 0.68).","hi-Latn":"Epoch 6 ke baad bada batch (1.35, 0.50) par hai, chhoti plates (0.76, 0.68) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[37,80,0,35,79],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[81,82],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"6"},{"label":"Gap","value":"0.618","tone":"bad"}]},{"caption":{"en":"After epoch 7 the big batch is at (1.50, 0.56), the small plates at (0.93, 0.74).","hi-Latn":"Epoch 7 ke baad bada batch (1.50, 0.56) par hai, chhoti plates (0.93, 0.74) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[43,84,0,41,83],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[85,86],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"7"},{"label":"Gap","value":"0.601","tone":"bad"}]},{"caption":{"en":"After epoch 8 the big batch is at (1.62, 0.61), the small plates at (1.08, 0.79).","hi-Latn":"Epoch 8 ke baad bada batch (1.62, 0.61) par hai, chhoti plates (1.08, 0.79) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[49,88,0,47,87],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[89,90],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"8"},{"label":"Gap","value":"0.576","tone":"bad"}]},{"caption":{"en":"After epoch 9 the big batch is at (1.72, 0.64), the small plates at (1.21, 0.84).","hi-Latn":"Epoch 9 ke baad bada batch (1.72, 0.64) par hai, chhoti plates (1.21, 0.84) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[55,92,0,53,91],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[93,94],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"9"},{"label":"Gap","value":"0.546","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Plates of 4 4 4 rows, two plates a step. Both walks start at the same point.","hi-Latn":"4 4 4 rows ki plates, har step do plates ka. Dono chaalein ek hi jagah se shuru hoti hain."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[0,1,2],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[3,4],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"0"},{"label":"Gap","value":"0.000","tone":"good"}]},{"caption":{"en":"After epoch 1 the big batch is at (-0.26, -0.46), the small plates at (-0.43, -0.20).","hi-Latn":"Epoch 1 ke baad bada batch (-0.26, -0.46) par hai, chhoti plates (-0.43, -0.20) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[97,98,0,95,96],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[99,100],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"1"},{"label":"Gap","value":"0.307","tone":"bad"}]},{"caption":{"en":"After epoch 2 the big batch is at (0.17, -0.32), the small plates at (-0.03, -0.02).","hi-Latn":"Epoch 2 ke baad bada batch (0.17, -0.32) par hai, chhoti plates (-0.03, -0.02) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[103,104,0,101,102],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[105,106],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"2"},{"label":"Gap","value":"0.368","tone":"bad"}]},{"caption":{"en":"After epoch 3 the big batch is at (0.53, -0.20), the small plates at (0.30, 0.13).","hi-Latn":"Epoch 3 ke baad bada batch (0.53, -0.20) par hai, chhoti plates (0.30, 0.13) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[109,110,0,107,108],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[111,112],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"3"},{"label":"Gap","value":"0.398","tone":"bad"}]},{"caption":{"en":"After epoch 4 the big batch is at (0.82, -0.08), the small plates at (0.59, 0.25).","hi-Latn":"Epoch 4 ke baad bada batch (0.82, -0.08) par hai, chhoti plates (0.59, 0.25) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[115,116,0,113,114],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[117,118],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"4"},{"label":"Gap","value":"0.410","tone":"bad"}]},{"caption":{"en":"After epoch 5 the big batch is at (1.06, 0.02), the small plates at (0.82, 0.35).","hi-Latn":"Epoch 5 ke baad bada batch (1.06, 0.02) par hai, chhoti plates (0.82, 0.35) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[121,122,0,119,120],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[123,124],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"5"},{"label":"Gap","value":"0.412","tone":"bad"}]},{"caption":{"en":"After epoch 6 the big batch is at (1.26, 0.10), the small plates at (1.03, 0.43).","hi-Latn":"Epoch 6 ke baad bada batch (1.26, 0.10) par hai, chhoti plates (1.03, 0.43) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[127,128,0,125,126],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[129,130],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"6"},{"label":"Gap","value":"0.407","tone":"bad"}]},{"caption":{"en":"After epoch 7 the big batch is at (1.43, 0.17), the small plates at (1.19, 0.50).","hi-Latn":"Epoch 7 ke baad bada batch (1.43, 0.17) par hai, chhoti plates (1.19, 0.50) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[133,134,0,131,132],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[135,136],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"7"},{"label":"Gap","value":"0.400","tone":"bad"}]},{"caption":{"en":"After epoch 8 the big batch is at (1.56, 0.23), the small plates at (1.34, 0.55).","hi-Latn":"Epoch 8 ke baad bada batch (1.56, 0.23) par hai, chhoti plates (1.34, 0.55) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[139,140,0,137,138],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[141,142],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"8"},{"label":"Gap","value":"0.391","tone":"bad"}]},{"caption":{"en":"After epoch 9 the big batch is at (1.67, 0.28), the small plates at (1.45, 0.60).","hi-Latn":"Epoch 9 ke baad bada batch (1.67, 0.28) par hai, chhoti plates (1.45, 0.60) par."},"panels":[{"type":"plot","x":[-1,2.4],"y":[-1,2],"marks":[145,146,0,143,144],"xLabel":"w1","yLabel":"w2","title":{"en":"Circle: big batch, cross: small plates","hi-Latn":"Gol: bada batch, cross: chhoti plates"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[147,148],"xLabel":"epoch","yLabel":"gap"}],"readouts":[{"label":"Epoch","value":"9"},{"label":"Gap","value":"0.382","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Slopes are gathered over unequal micro-batches. How do you get exactly the big batch's step?",
+    "back": "Add up slopes over rows (a plate's mean times its rows), count the rows, divide by that count at the step. Close the last short group at the end of the epoch, then wipe."
+  },
+  "related": [
+    "ml-wipe-before-next-round",
+    "ml-batches-and-the-leftover",
+    "ml-crash-inside-accumulation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti plates, ek bada step",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `m`, `group`, `epochs` aur `rate` se shuru hota hai. Agli line mein `d` starting weights hain, uske baad wali mein `m` plate sizes, jinka sum `n` hai. Phir `n` lines hain, har ek mein ek row ki `d` values aur uska `y`.",
+      "output_format": "Har case ke liye ek line: `d` final weights, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m ≤ n ≤ 10000`\n- `the sum of n over all cases ≤ 10000`\n- `1 ≤ d ≤ 5`\n- `1 ≤ group ≤ 100`\n- `the sum of m * epochs over all cases ≤ 20000`\n- `-2 ≤ x ≤ 2, -9 ≤ y, w ≤ 9`\n- `0.001 ≤ rate ≤ 0.25, and rate * d ≤ 0.25`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek plate hamesha hoti hai, aur har plate par kam se kam ek row hoti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Achhe runs mein kuch common hai jo dono kharab runs mein nahi hai. Sample 1 ko kagaz par karo, ek baar ek batch ki tarah aur ek baar plate dar plate, aur dekho ki har row kitni ginti mein aati hai.",
+        "Fault ek se zyada hain. Doosri report ke liye dekho ki epoch 1 ke ant se epoch 2 mein memory mein kya pada rehta hai.",
+        "Plate ka mean nahi, rows ka sum rakho, aur rakhi hui rows gino. Step tab lo jab group bhar jaaye ya jab plate epoch ki aakhri ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plates ko bhool jao: har group ki rows ek list mein jodo aur us par bade batch ka step lo, seedhe loops se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows par slopes ka sum aur rows ki ginti rakho; step par ek hi baar divide karo, aur har epoch ke ant mein group band karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar rows ke ek batch mein misses -1, -1, -1 aur -5 hain. Slope unke mean -2 ka 2 guna hai, yaani -4, aur `w` 0 se 0.4 par jaata hai."
+            },
+            {
+              "explanation": "Epoch 1: rows 1 aur 2 ka slope -4 hai aur `w` = 1, akeli row 3 ka slope -6 hai aur `w` = 2.5. Epoch 2: slopes 1 aur -3.5 hain, isliye `w` 2.25 aur phir 3.125 par jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do weights ke plane par do chaalein: bada batch, aur dost ka program chhoti plates ke saath. Barabar plates aur poore groups mein dono ek doosre par hain; baaki do runs mein farq khulta hai. Doosra plot har epoch ke baad ka gap dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Slopes alag alag size ke micro-batches par jode ja rahe hain. Bade batch ka bilkul wahi step kaise mile?",
+        "back": "Rows par slopes jodo (plate ka mean guna uski rows), rows gino, step par usi ginti se divide karo. Epoch ke ant mein aakhri chhota group band karo, phir wipe karo."
+      }
+    }
+  }
+}

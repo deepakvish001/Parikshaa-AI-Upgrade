@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-batches-and-the-leftover",
+  "version": 1,
+  "title": "Load the kiln, shelf by shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mini-batches",
+      "training-loop"
+    ],
+    "patterns": [
+      "fancy-indexing",
+      "slicing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own pottery story, numbers and tests; the classic idea of cutting shuffled rows into mini-batches.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `size` and `keep_last` (1 or 0). Then come `n` lines with the `d` values of a row of `x`, one line with the `n` values of `y`, and one line with the `n` numbers of `order`.",
+  "output_format": "For every case first a line with the number of batches. Then one line for each batch: its number of rows, the mean of each column of `xb`, the first value of `yb` and the last value of `yb`, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`, and the sum of `n` over all cases is at most `5000`\n- `1 ≤ d ≤ 5`\n- `1 ≤ size ≤ 10000`\n- `-1000 ≤ x, y ≤ 1000`, at most `2` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "keep_last",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 0,
+      "max": 4999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no batch, return an empty list; the program prints 0.",
+    "ties": "Nothing can tie; the batches follow the given order.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-targets-stay-in-old-order.py"
+      },
+      "expect": "WA",
+      "why": "Mixes the rows of x but cuts y in its old order, so every row gets the target of another row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-drops-one-batch.py"
+      },
+      "expect": "WA",
+      "why": "Drops the last batch even when it is full, because it takes the last batch for a leftover every time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-keeps-the-leftover.py"
+      },
+      "expect": "WA",
+      "why": "Counts the batches with whole division only, so the short batch is lost even when it is wanted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 2 1\n1 10\n2 20\n3 30\n4 40\n5 50\n7 1 9 4 6\n4 2 0 1 3\n",
+          "expected": "3\n2 4.000000 40.000000 6.000000 9.000000\n2 1.500000 15.000000 7.000000 1.000000\n1 4.000000 40.000000 4.000000 4.000000\n",
+          "explanation": "Rows 4 and 2 make the first batch: the column means are 4 and 40, the targets 6 and 9. Rows 0 and 1 come next. Row 3 is left over and makes a batch of one row."
+        },
+        {
+          "input": "2\n3 1 2 0\n5\n-1\n8\n0.5 2 3\n2 0 1\n1 1 4 0\n6\n9\n0\n",
+          "expected": "1\n2 6.500000 3.000000 0.500000\n0\n",
+          "explanation": "In case 1 rows 2 and 0 fill one batch and row 1 is left out. In case 2 one row cannot fill a batch of 4, so there is no batch at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n3.5\n-2\n0\n",
+          "note": "one row, kept"
+        },
+        {
+          "input": "1\n1 2 5 1\n3.5 -1\n4\n0\n",
+          "note": "one row, a bigger size, kept as a short batch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 10000 1\n1000 -1000 1000 -1000 0\n-1000 -1000 1000 1000 0\n-1000 1000\n1 0\n",
+          "note": "the largest values and the largest size"
+        },
+        {
+          "input": "1\n4 1 4 0\n1\n2\n3\n9\n10 20 30 40\n3 1 2 0\n",
+          "note": "size equal to n, leftover not kept: the full batch stays"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 3 0\n1 0\n2 0\n3 5\n4 0\n5 0\n6 7\n1 2 3 4 5 6\n5 0 3 2 4 1\n",
+          "note": "rows divide evenly and the leftover is not wanted: nothing is lost"
+        },
+        {
+          "input": "1\n4 1 2 1\n1\n2\n3\n4\n5 6 7 8\n2 3 0 1\n",
+          "note": "rows divide evenly and the leftover is kept: no empty batch at the end"
+        },
+        {
+          "input": "1\n3 3 1 0\n1 2 3\n4 5 6\n7 8 9\n0.1 0.2 0.3\n1 2 0\n",
+          "note": "batches of one row"
+        },
+        {
+          "input": "2\n4 2 3 0\n1 1\n2 2\n3 3\n4 5\n9 8 7 6\n3 2 1 0\n4 2 3 1\n1 1\n2 2\n3 3\n4 5\n9 8 7 6\n3 2 1 0\n",
+          "note": "a leftover of one row, dropped in one case and kept in the other"
+        },
+        {
+          "input": "1\n5 1 2 0\n1\n2\n4\n8\n16\n1 2 3 4 5\n0 1 2 3 4\n",
+          "note": "the order is not mixed at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "exact"
+        ],
+        [
+          14,
+          30,
+          5,
+          "one"
+        ],
+        [
+          15,
+          40,
+          9,
+          "drop"
+        ],
+        [
+          16,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          40,
+          "exact"
+        ],
+        [
+          32,
+          50,
+          60,
+          "drop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At which places of `order` does each batch begin? Write them down for 7 rows and a size of 3.",
+    "The batches begin at 0, `size`, `2 * size` and so on. A piece of `order` holds the row numbers of one batch, and an array can be read with an array of row numbers.",
+    "Use the same piece of `order` for `x` and for `y`. To leave out the leftover, let the starts run only up to the largest multiple of `size` that is not above `n`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d)",
+      "space": "O(n * d)",
+      "summary": "Walk through the order, put one row at a time on the open shelf and close the shelf when it is full."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d)",
+      "space": "O(n * d)",
+      "summary": "Cut the order into pieces of the batch size and read the rows of x and y with each piece; stop at the last full multiple when the leftover is not wanted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eleven pots stand in a mixed order. Load after load, the next pots of the row light up and move to the kiln shelf below. At the end the leftover pots are either fired as a short load or left out.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"slider","label":{"en":"Pots in a load","hi-Latn":"Ek load mein pots"},"values":["3","4","5"],"start":1},{"id":"last","kind":"choice","label":{"en":"The leftover is","hi-Latn":"Bache pots"},"values":["kept","left out"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"11 pots stand in a mixed order. One load takes 3 pots.","hi-Latn":"11 pots mile-jule order mein khade hain. Ek load mein 3 pots aate hain."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Pots used","value":"0"}]},{"caption":{"en":"Load 1 starts at place 0 of the order and takes 3 pots.","hi-Latn":"Load 1 order ki jagah 0 se shuru hota hai aur 3 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["main","main","main",null,null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 6","pot 2","pot 9"]],"tones":[["main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"1"},{"label":"Pots used","value":"3","tone":"main"}]},{"caption":{"en":"Load 2 starts at place 3 of the order and takes 3 pots.","hi-Latn":"Load 2 order ki jagah 3 se shuru hota hai aur 3 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","main","main","main",null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 0","pot 10","pot 4"]],"tones":[["main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"2"},{"label":"Pots used","value":"6","tone":"main"}]},{"caption":{"en":"Load 3 starts at place 6 of the order and takes 3 pots.","hi-Latn":"Load 3 order ki jagah 6 se shuru hota hai aur 3 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","third","main","main","main",null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 7","pot 1","pot 8"]],"tones":[["main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"3"},{"label":"Pots used","value":"9","tone":"main"}]},{"caption":{"en":"Load 4 starts at place 9 of the order and takes 2 pots, a short load.","hi-Latn":"Load 4 order ki jagah 9 se shuru hota hai aur 2 pots leta hai, chhota load."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","third","third","third","third","good","good"]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 3","pot 5",null]],"tones":[["good","good",null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"4"},{"label":"Pots used","value":"11","tone":"good"}]}]},{"frames":[{"caption":{"en":"11 pots stand in a mixed order. One load takes 3 pots.","hi-Latn":"11 pots mile-jule order mein khade hain. Ek load mein 3 pots aate hain."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Pots used","value":"0"}]},{"caption":{"en":"Load 1 starts at place 0 of the order and takes 3 pots.","hi-Latn":"Load 1 order ki jagah 0 se shuru hota hai aur 3 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["main","main","main",null,null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 6","pot 2","pot 9"]],"tones":[["main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"1"},{"label":"Pots used","value":"3","tone":"main"}]},{"caption":{"en":"Load 2 starts at place 3 of the order and takes 3 pots.","hi-Latn":"Load 2 order ki jagah 3 se shuru hota hai aur 3 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","main","main","main",null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 0","pot 10","pot 4"]],"tones":[["main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"2"},{"label":"Pots used","value":"6","tone":"main"}]},{"caption":{"en":"Load 3 starts at place 6 of the order and takes 3 pots.","hi-Latn":"Load 3 order ki jagah 6 se shuru hota hai aur 3 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","third","main","main","main",null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 7","pot 1","pot 8"]],"tones":[["main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"3"},{"label":"Pots used","value":"9","tone":"main"}]},{"caption":{"en":"Only 2 of 3 places would be filled, so what is left stays out this time.","hi-Latn":"2 hi jagah bharti, 3 mein se, isliye jo bacha hai wo is baar bahar rehta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","third","third","third","third","bad","bad"]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 3","pot 5",null]],"tones":[["bad","bad",null]],"title":{"en":"Left out","hi-Latn":"Chhode gaye"}}],"readouts":[{"label":"Loads","value":"3"},{"label":"Pots used","value":"9","tone":"bad"}]}]},{"frames":[{"caption":{"en":"11 pots stand in a mixed order. One load takes 4 pots.","hi-Latn":"11 pots mile-jule order mein khade hain. Ek load mein 4 pots aate hain."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Pots used","value":"0"}]},{"caption":{"en":"Load 1 starts at place 0 of the order and takes 4 pots.","hi-Latn":"Load 1 order ki jagah 0 se shuru hota hai aur 4 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["main","main","main","main",null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 6","pot 2","pot 9","pot 0"]],"tones":[["main","main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"1"},{"label":"Pots used","value":"4","tone":"main"}]},{"caption":{"en":"Load 2 starts at place 4 of the order and takes 4 pots.","hi-Latn":"Load 2 order ki jagah 4 se shuru hota hai aur 4 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","main","main","main","main",null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 10","pot 4","pot 7","pot 1"]],"tones":[["main","main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"2"},{"label":"Pots used","value":"8","tone":"main"}]},{"caption":{"en":"Load 3 starts at place 8 of the order and takes 3 pots, a short load.","hi-Latn":"Load 3 order ki jagah 8 se shuru hota hai aur 3 pots leta hai, chhota load."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","third","third","third","good","good","good"]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 8","pot 3","pot 5",null]],"tones":[["good","good","good",null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"3"},{"label":"Pots used","value":"11","tone":"good"}]}]},{"frames":[{"caption":{"en":"11 pots stand in a mixed order. One load takes 4 pots.","hi-Latn":"11 pots mile-jule order mein khade hain. Ek load mein 4 pots aate hain."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Pots used","value":"0"}]},{"caption":{"en":"Load 1 starts at place 0 of the order and takes 4 pots.","hi-Latn":"Load 1 order ki jagah 0 se shuru hota hai aur 4 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["main","main","main","main",null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 6","pot 2","pot 9","pot 0"]],"tones":[["main","main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"1"},{"label":"Pots used","value":"4","tone":"main"}]},{"caption":{"en":"Load 2 starts at place 4 of the order and takes 4 pots.","hi-Latn":"Load 2 order ki jagah 4 se shuru hota hai aur 4 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","main","main","main","main",null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 10","pot 4","pot 7","pot 1"]],"tones":[["main","main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"2"},{"label":"Pots used","value":"8","tone":"main"}]},{"caption":{"en":"Only 3 of 4 places would be filled, so what is left stays out this time.","hi-Latn":"3 hi jagah bharti, 4 mein se, isliye jo bacha hai wo is baar bahar rehta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","third","third","third","bad","bad","bad"]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 8","pot 3","pot 5",null]],"tones":[["bad","bad","bad",null]],"title":{"en":"Left out","hi-Latn":"Chhode gaye"}}],"readouts":[{"label":"Loads","value":"2"},{"label":"Pots used","value":"8","tone":"bad"}]}]},{"frames":[{"caption":{"en":"11 pots stand in a mixed order. One load takes 5 pots.","hi-Latn":"11 pots mile-jule order mein khade hain. Ek load mein 5 pots aate hain."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[[null,null,null,null,null]],"tones":[[null,null,null,null,null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Pots used","value":"0"}]},{"caption":{"en":"Load 1 starts at place 0 of the order and takes 5 pots.","hi-Latn":"Load 1 order ki jagah 0 se shuru hota hai aur 5 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["main","main","main","main","main",null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 6","pot 2","pot 9","pot 0","pot 10"]],"tones":[["main","main","main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"1"},{"label":"Pots used","value":"5","tone":"main"}]},{"caption":{"en":"Load 2 starts at place 5 of the order and takes 5 pots.","hi-Latn":"Load 2 order ki jagah 5 se shuru hota hai aur 5 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","main","main","main","main","main",null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 4","pot 7","pot 1","pot 8","pot 3"]],"tones":[["main","main","main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"2"},{"label":"Pots used","value":"10","tone":"main"}]},{"caption":{"en":"Load 3 starts at place 10 of the order and takes 1 pot, a short load.","hi-Latn":"Load 3 order ki jagah 10 se shuru hota hai aur 1 pot leta hai, chhota load."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","third","third","third","third","third","good"]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 5",null,null,null,null]],"tones":[["good",null,null,null,null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"3"},{"label":"Pots used","value":"11","tone":"good"}]}]},{"frames":[{"caption":{"en":"11 pots stand in a mixed order. One load takes 5 pots.","hi-Latn":"11 pots mile-jule order mein khade hain. Ek load mein 5 pots aate hain."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[[null,null,null,null,null]],"tones":[[null,null,null,null,null]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Pots used","value":"0"}]},{"caption":{"en":"Load 1 starts at place 0 of the order and takes 5 pots.","hi-Latn":"Load 1 order ki jagah 0 se shuru hota hai aur 5 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["main","main","main","main","main",null,null,null,null,null,null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 6","pot 2","pot 9","pot 0","pot 10"]],"tones":[["main","main","main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"1"},{"label":"Pots used","value":"5","tone":"main"}]},{"caption":{"en":"Load 2 starts at place 5 of the order and takes 5 pots.","hi-Latn":"Load 2 order ki jagah 5 se shuru hota hai aur 5 pots leta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","main","main","main","main","main",null]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 4","pot 7","pot 1","pot 8","pot 3"]],"tones":[["main","main","main","main","main"]],"title":{"en":"On the shelf","hi-Latn":"Shelf par"}}],"readouts":[{"label":"Loads","value":"2"},{"label":"Pots used","value":"10","tone":"main"}]},{"caption":{"en":"Only 1 of 5 places would be filled, so what is left stays out this time.","hi-Latn":"1 hi jagah bharti, 5 mein se, isliye jo bacha hai wo is baar bahar rehta hai."},"panels":[{"type":"cells","rows":[["6","2","9","0","10","4","7","1","8","3","5"]],"tones":[["third","third","third","third","third","third","third","third","third","third","bad"]],"title":{"en":"The mixed order","hi-Latn":"Mila-jula order"}},{"type":"cells","rows":[["pot 5",null,null,null,null]],"tones":[["bad",null,null,null,null]],"title":{"en":"Left out","hi-Latn":"Chhode gaye"}}],"readouts":[{"label":"Loads","value":"2"},{"label":"Pots used","value":"10","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you cut shuffled rows into mini-batches, and what happens to the last ones?",
+    "back": "Read `x` and `y` with the same piece of the order, `size` places at a time. Keep the short last batch, or stop at the largest multiple of `size` that fits in `n`."
+  },
+  "related": [
+    "ml-epoch-loss-not-mean-of-means",
+    "ml-small-plates-one-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bhatti bharo, shelf dar shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `d`, `size` aur `keep_last` (1 ya 0). Phir `n` lines mein `x` ki ek-ek row ki `d` values, ek line mein `y` ki `n` values, aur ek line mein `order` ke `n` numbers.",
+      "output_format": "Har case ke liye pehle ek line mein batches ki ginti. Phir har batch ki ek line: uski rows ki ginti, `xb` ke har column ka mean, `yb` ki pehli value aur `yb` ki aakhri value, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`, aur saare cases ke `n` ka sum zyada se zyada `5000`\n- `1 ≤ d ≤ 5`\n- `1 ≤ size ≤ 10000`\n- `-1000 ≤ x, y ≤ 1000`, zyada se zyada `2` decimals",
+      "statement_rules": {
+        "output_when_empty": "Koi batch na bane to khaali list return karo; program 0 print karta hai.",
+        "ties": "Yahan tie hota hi nahi; batches diye gaye order mein hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`order` ki kis jagah se har batch shuru hota hai? 7 rows aur size 3 ke liye likh kar dekho.",
+        "Batches 0, `size`, `2 * size` aur aise hi aage shuru hote hain. `order` ka ek tukda ek batch ke row numbers rakhta hai, aur array ko row numbers ke array se padha ja sakta hai.",
+        "`x` aur `y` dono ke liye `order` ka wahi tukda lo. Bachi rows chhodni hon to starts ko sirf `size` ke us sabse bade multiple tak chalao jo `n` se upar na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order par chalo, ek-ek row khuli shelf par rakho aur shelf bhar jaaye to use band kar do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Order ko batch size ke tukdon mein kaato aur har tukde se x aur y ki rows padho; bachi rows nahi chahiye to aakhri poore multiple par ruk jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rows 4 aur 2 se pehla batch banta hai: columns ke mean 4 aur 40, targets 6 aur 9. Phir rows 0 aur 1. Row 3 bachti hai aur ek row ka batch banati hai."
+            },
+            {
+              "explanation": "Case 1 mein rows 2 aur 0 ek batch bharti hain aur row 1 chhod di jaati hai. Case 2 mein ek row 4 ka batch nahi bhar sakti, isliye koi batch nahi banta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gyarah pots mile-jule order mein khade hain. Load dar load, line ke agle pots chamakte hain aur neeche bhatti ki shelf par jaate hain. Ant mein bache pots ya to chhote load mein pakte hain ya chhod diye jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Shuffle ki hui rows ko mini-batches mein kaise kaatte hain, aur aakhri rows ka kya hota hai?",
+        "back": "`x` aur `y` ko order ke ek hi tukde se padho, ek baar mein `size` jagah. Chhota aakhri batch rakho, ya `size` ke us sabse bade multiple par ruko jo `n` mein aata hai."
+      }
+    }
+  }
+}

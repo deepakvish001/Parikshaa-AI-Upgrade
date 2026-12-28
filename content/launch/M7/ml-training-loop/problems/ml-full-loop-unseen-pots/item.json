@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-full-loop-unseen-pots",
+  "version": 1,
+  "title": "Which pots will crack?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "training",
+      "neural-networks"
+    ],
+    "patterns": [
+      "training-loop",
+      "early-stopping",
+      "feature-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hidden rules, data, story and bar; the classic whole training loop of a small two-layer network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the number of the kiln (only a name, your function does not get it), `n`, `v` and `m`. Then come `n` training pots and `v` validation pots, each with its heat, its water and its label, and `m` new pots with heat and water only.",
+  "output_format": "For every case one line with `m` values 0 or 1, in the order of the new pots. Every output that reaches the bar in all cases is accepted.",
+  "constraints": "- `1 ≤ t ≤ 5`\n- `12 ≤ n ≤ 600, 6 ≤ v ≤ 300, 1 ≤ m ≤ 1000`\n- the sum of `n` over all cases is at most `1500`\n- heat from `900` to `1200`, water from `3` to `27`\n- with `n < 200` the pots lie in a few clear heaps and no label is wrong",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 12,
+      "max": 600,
+      "note": "the sum over all cases is at most 1500"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 6,
+      "max": 300
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "heat",
+      "type": "float",
+      "min": 900,
+      "max": 1200
+    },
+    {
+      "name": "water",
+      "type": "float",
+      "min": 3,
+      "max": 27
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one new pot.",
+    "multiple_answers": "Any predictions with at least 82 percent right in every case are accepted.",
+    "no_answer": "In a kiln without cracked pots the right answer is 0 for all."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-straight-line.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the hidden layer's bend out, so the whole network is one straight line, and no line parts a middle from its two sides."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Feeds the heat of about 1050 straight into the layer, where every tanh is flat and nothing can be learned."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-pots-not-scaled.py"
+      },
+      "expect": "WA",
+      "why": "Scales the training and validation pots but forgets the new ones, so good weights see numbers they have never met."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-weights-from-zero.py"
+      },
+      "expect": "WA",
+      "why": "Starts all weights at zero, so no slope ever reaches the first layer and only the last constant learns."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 12 6 5\n952.7 7.46 1\n1150.2 8.16 0\n1150.2 22.86 1\n946.6 21.38 0\n971.1 7.51 1\n1132.5 8.35 0\n1130.5 23.08 1\n967.9 21.17 0\n958.3 6.92 1\n1125.2 8.46 0\n1130.0 21.40 1\n951.0 23.10 0\n950.5 8.92 1\n1154.0 7.52 0\n1137.4 23.25 1\n955.0 22.96 0\n962.9 8.30 1\n1135.7 7.33 0\n950.5 7.73\n1132.7 8.85\n1135.7 21.97\n957.6 21.90\n958.6 8.30\n",
+          "expected": "1 0 1 0 1\n",
+          "explanation": "In this kiln a pot cracks when it is hot and wet, or cool and dry; the four heaps show it. No straight line parts them. Five new pots, so all 5 must be right here: 4 of 5 is only 80 percent."
+        },
+        {
+          "input": "1\n2 12 6 6\n1063.4 14.75 1\n939.6 20.03 0\n1182.3 8.32 0\n1047.5 14.38 1\n916.8 21.16 0\n1173.9 9.20 0\n1052.6 13.92 1\n931.7 20.12 0\n1171.2 9.17 0\n1055.5 14.05 1\n920.6 20.03 0\n1171.9 9.29 0\n1051.0 15.67 1\n942.7 20.67 0\n1160.4 9.67 0\n1044.0 14.99 1\n928.5 21.26 0\n1170.4 8.20 0\n1063.0 14.81\n917.3 21.14\n1179.6 8.62\n1049.9 15.71\n917.8 20.45\n1156.9 9.55\n",
+          "expected": "1 0 0 1 0 0\n",
+          "explanation": "Here the pots in the middle heap crack, and those on both sides are safe. With 6 new pots one mistake is allowed: 5 of 6 is 83 percent."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          12,
+          1,
+          "heaps"
+        ],
+        [
+          2,
+          1,
+          20,
+          3,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          3,
+          1,
+          600,
+          1000,
+          "each"
+        ],
+        [
+          4,
+          5,
+          12,
+          40,
+          "heaps"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          5,
+          1,
+          40,
+          30,
+          "flat"
+        ],
+        [
+          6,
+          1,
+          30,
+          200,
+          "calm"
+        ],
+        [
+          7,
+          3,
+          60,
+          100,
+          "heaps"
+        ],
+        [
+          8,
+          1,
+          400,
+          300,
+          "each"
+        ],
+        [
+          9,
+          2,
+          24,
+          50,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1,
+          280,
+          150,
+          "each"
+        ],
+        [
+          12,
+          1,
+          280,
+          150,
+          "each"
+        ],
+        [
+          13,
+          1,
+          400,
+          200,
+          "each"
+        ],
+        [
+          14,
+          1,
+          240,
+          200,
+          "each"
+        ],
+        [
+          15,
+          1,
+          260,
+          200,
+          "each"
+        ],
+        [
+          16,
+          1,
+          300,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          300,
+          1000,
+          "each"
+        ],
+        [
+          22,
+          3,
+          500,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          300,
+          500,
+          "each"
+        ],
+        [
+          32,
+          4,
+          350,
+          400,
+          "each"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Put 1050 into `tanh` and look at its slope. What has to happen to both numbers before the first layer sees them, and with whose mean and spread?",
+    "The loop: shuffle, take a batch, go forward, go back, step. After each epoch look at the validation loss, keep a copy of the best weights and stop after a long time without a better one.",
+    "About 16 hidden units, random starting weights near size 1, batches of 16, rate 0.1 with momentum 0.9 and a patience of some 50 epochs pass the bar with room to spare."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(epochs * n * hidden)",
+      "space": "O(n + hidden)",
+      "summary": "The same kind of network in plain Python, one pot at a time, with fewer hidden units and its own simple random numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(epochs * n * hidden)",
+      "space": "O(n * hidden)",
+      "summary": "Scale by the training pots, train whole batches as arrays with momentum, watch the validation loss, and predict with the best epoch's weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Pots as dots on a map of heat and water, cracked ones as crosses. The area where the network says cracked is shaded and changes from epoch to epoch, while a second plot draws the training and validation loss. A choice sets the number of hidden units.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"units","kind":"choice","label":{"en":"Hidden units","hi-Latn":"Hidden units"},"values":["1","3","12"],"start":2}],"marks":[{"type":"dots","points":[[1145,11.75],[1146,15.37],[1183,22.49],[1194,10.96],[945.5,8.978],[1200,10.35],[934.9,6.616],[1138,14.81],[923.2,21.55],[940.8,7.695],[1162,16.22],[1168,24.28],[950.8,13.4],[1141,25.67],[1164,16.95],[1150,14.93],[1191,19.95],[1036,6.887],[917.2,3.412],[1152,20.27],[917.7,4.397],[950,19.62],[1188,18.64],[911.6,9.326],[1093,20.95],[1124,20.66],[1121,24.65],[924,10.02],[1122,24.46],[1154,13.77],[1140,17.11],[931.9,23.26],[1023,3.336],[962,8.375],[918.4,26.07]],"tone":"second"},{"type":"dots","points":[[1095,11.96],[983.1,18.53],[1111,13.22],[999.7,15.34],[965.6,24.75],[980.2,19.46],[1109,5.275],[1119,5.072],[1056,9.134],[1053,15.19],[1174,4.429],[1006,22.45],[1042,23.9],[982,20.29],[1031,14.2]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[900,7,925,9],[900,9,950,11],[900,11,975,13],[900,13,1025,15],[900,15,1050,17],[900,17,1075,19],[900,19,1100,21],[900,21,1150,23],[900,23,1175,25],[900,25,1200,27]],"tone":"main"},{"type":"dots","points":[[0,0.6836]],"tone":"main","big":true},{"type":"dots","points":[[0,0.6798]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[900,9,925,11],[900,11,975,13],[900,13,1000,15],[900,15,1025,17],[900,17,1075,19],[900,19,1100,21],[900,21,1125,23],[900,23,1175,25],[900,25,1200,27]],"tone":"main"},{"type":"line","points":[[0,0.6836],[3,0.6747]],"tone":"main"},{"type":"line","points":[[0,0.6798],[3,0.649]],"tone":"second","dashed":true},{"type":"dots","points":[[3,0.6747]],"tone":"main","big":true},{"type":"dots","points":[[3,0.649]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[900,9,925,11],[900,11,950,13],[900,13,1000,15],[900,15,1025,17],[900,17,1075,19],[900,19,1100,21],[900,21,1150,23],[900,23,1175,25],[900,25,1200,27]],"tone":"main"},{"type":"line","points":[[0,0.6836],[3,0.6747],[8,0.6714]],"tone":"main"},{"type":"line","points":[[0,0.6798],[3,0.649],[8,0.6493]],"tone":"second","dashed":true},{"type":"dots","points":[[8,0.6714]],"tone":"main","big":true},{"type":"dots","points":[[8,0.6493]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[900,11,925,13],[900,13,975,15],[900,15,1025,17],[900,17,1075,19],[900,19,1125,21],[900,21,1150,23],[900,23,1200,25],[900,25,1200,27]],"tone":"main"},{"type":"line","points":[[0,0.6836],[3,0.6747],[8,0.6714],[15,0.6688]],"tone":"main"},{"type":"line","points":[[0,0.6798],[3,0.649],[8,0.6493],[15,0.6428]],"tone":"second","dashed":true},{"type":"dots","points":[[15,0.6688]],"tone":"main","big":true},{"type":"dots","points":[[15,0.6428]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[900,13,975,15],[900,15,1025,17],[900,17,1075,19],[900,19,1150,21],[900,21,1200,23],[900,23,1200,25],[900,25,1200,27]],"tone":"main"},{"type":"line","points":[[0,0.6836],[3,0.6747],[8,0.6714],[15,0.6688],[30,0.6666]],"tone":"main"},{"type":"line","points":[[0,0.6798],[3,0.649],[8,0.6493],[15,0.6428],[30,0.662]],"tone":"second","dashed":true},{"type":"dots","points":[[30,0.6666]],"tone":"main","big":true},{"type":"dots","points":[[30,0.662]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[900,13,925,15],[900,15,1000,17],[900,17,1050,19],[900,19,1125,21],[900,21,1200,23],[900,23,1200,25],[900,25,1200,27]],"tone":"main"},{"type":"line","points":[[0,0.6836],[3,0.6747],[8,0.6714],[15,0.6688],[30,0.6666],[60,0.6648]],"tone":"main"},{"type":"line","points":[[0,0.6798],[3,0.649],[8,0.6493],[15,0.6428],[30,0.662],[60,0.6581]],"tone":"second","dashed":true},{"type":"dots","points":[[60,0.6648]],"tone":"main","big":true},{"type":"dots","points":[[60,0.6581]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[900,13,925,15],[900,15,975,17],[900,17,1050,19],[900,19,1125,21],[900,21,1200,23],[900,23,1200,25],[900,25,1200,27]],"tone":"main"},{"type":"line","points":[[0,0.6836],[3,0.6747],[8,0.6714],[15,0.6688],[30,0.6666],[60,0.6648],[120,0.6651]],"tone":"main"},{"type":"line","points":[[0,0.6798],[3,0.649],[8,0.6493],[15,0.6428],[30,0.662],[60,0.6581],[120,0.6728]],"tone":"second","dashed":true},{"type":"dots","points":[[120,0.6651]],"tone":"main","big":true},{"type":"dots","points":[[120,0.6728]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6836],[3,0.6747],[8,0.6714],[15,0.6688],[30,0.6666],[60,0.6648],[120,0.6651],[200,0.6648]],"tone":"main"},{"type":"line","points":[[0,0.6798],[3,0.649],[8,0.6493],[15,0.6428],[30,0.662],[60,0.6581],[120,0.6728],[200,0.6765]],"tone":"second","dashed":true},{"type":"dots","points":[[200,0.6648]],"tone":"main","big":true},{"type":"dots","points":[[200,0.6765]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1100,3,1200,5],[1100,5,1200,7],[1125,7,1200,9],[1125,9,1200,11],[1125,11,1200,13],[1125,13,1200,15],[1150,15,1200,17],[1150,17,1200,19],[1150,19,1200,21],[1150,21,1200,23],[1175,23,1200,25],[1175,25,1200,27]],"tone":"main"},{"type":"dots","points":[[0,0.804]],"tone":"main","big":true},{"type":"dots","points":[[0,0.7287]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.804],[3,0.6941]],"tone":"main"},{"type":"line","points":[[0,0.7287],[3,0.6644]],"tone":"second","dashed":true},{"type":"dots","points":[[3,0.6941]],"tone":"main","big":true},{"type":"dots","points":[[3,0.6644]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,7,1100,9],[1050,9,1100,11],[1050,11,1125,13],[1050,13,1125,15],[1025,15,1125,17],[1025,17,1150,19],[1025,19,1150,21],[1025,21,1150,23],[1000,23,1175,25],[1000,25,1175,27]],"tone":"main"},{"type":"line","points":[[0,0.804],[3,0.6941],[8,0.6552]],"tone":"main"},{"type":"line","points":[[0,0.7287],[3,0.6644],[8,0.6606]],"tone":"second","dashed":true},{"type":"dots","points":[[8,0.6552]],"tone":"main","big":true},{"type":"dots","points":[[8,0.6606]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1050,3,1150,5],[1050,5,1150,7],[1025,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[1000,13,1125,15],[975,15,1125,17],[975,17,1125,19],[950,19,1100,21],[950,21,1100,23],[925,23,1100,25],[925,25,1075,27]],"tone":"main"},{"type":"line","points":[[0,0.804],[3,0.6941],[8,0.6552],[15,0.4152]],"tone":"main"},{"type":"line","points":[[0,0.7287],[3,0.6644],[8,0.6606],[15,0.42]],"tone":"second","dashed":true},{"type":"dots","points":[[15,0.4152]],"tone":"main","big":true},{"type":"dots","points":[[15,0.42]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,3,1175,5],[1050,5,1175,7],[1025,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[975,13,1125,15],[975,15,1100,17],[950,17,1100,19],[925,19,1075,21],[925,21,1075,23],[900,23,1050,25],[900,25,1050,27]],"tone":"main"},{"type":"line","points":[[0,0.804],[3,0.6941],[8,0.6552],[15,0.4152],[30,0.1342]],"tone":"main"},{"type":"line","points":[[0,0.7287],[3,0.6644],[8,0.6606],[15,0.42],[30,0.2659]],"tone":"second","dashed":true},{"type":"dots","points":[[30,0.1342]],"tone":"main","big":true},{"type":"dots","points":[[30,0.2659]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,3,1175,5],[1050,5,1175,7],[1050,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[975,13,1125,15],[975,15,1100,17],[950,17,1100,19],[925,19,1075,21],[925,21,1075,23],[900,23,1050,25],[900,25,1050,27]],"tone":"main"},{"type":"line","points":[[0,0.804],[3,0.6941],[8,0.6552],[15,0.4152],[30,0.1342],[60,0.05637]],"tone":"main"},{"type":"line","points":[[0,0.7287],[3,0.6644],[8,0.6606],[15,0.42],[30,0.2659],[60,0.2699]],"tone":"second","dashed":true},{"type":"dots","points":[[60,0.05637]],"tone":"main","big":true},{"type":"dots","points":[[60,0.2699]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.804],[3,0.6941],[8,0.6552],[15,0.4152],[30,0.1342],[60,0.05637],[120,0.02538]],"tone":"main"},{"type":"line","points":[[0,0.7287],[3,0.6644],[8,0.6606],[15,0.42],[30,0.2659],[60,0.2699],[120,0.3192]],"tone":"second","dashed":true},{"type":"dots","points":[[120,0.02538]],"tone":"main","big":true},{"type":"dots","points":[[120,0.3192]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,3,1175,5],[1050,5,1175,7],[1050,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[1000,13,1125,15],[975,15,1100,17],[950,17,1100,19],[925,19,1075,21],[925,21,1075,23],[900,23,1050,25],[900,25,1050,27]],"tone":"main"},{"type":"line","points":[[0,0.804],[3,0.6941],[8,0.6552],[15,0.4152],[30,0.1342],[60,0.05637],[120,0.02538],[200,0.01466]],"tone":"main"},{"type":"line","points":[[0,0.7287],[3,0.6644],[8,0.6606],[15,0.42],[30,0.2659],[60,0.2699],[120,0.3192],[200,0.3513]],"tone":"second","dashed":true},{"type":"dots","points":[[200,0.01466]],"tone":"main","big":true},{"type":"dots","points":[[200,0.3513]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[900,3,1050,5],[900,5,1050,7],[900,7,1050,9],[900,9,1075,11],[900,11,1075,13],[900,13,1075,15],[900,15,1075,17],[900,17,1075,19],[900,19,1100,21],[900,21,1100,23],[900,23,1100,25],[900,25,1125,27]],"tone":"main"},{"type":"dots","points":[[0,0.7106]],"tone":"main","big":true},{"type":"dots","points":[[0,0.7313]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1000,7,1100,9],[1000,9,1100,11],[1000,11,1100,13],[975,13,1100,15],[975,15,1100,17],[950,17,1100,19],[900,19,1100,21],[900,21,1125,23],[900,23,1125,25],[900,25,1150,27]],"tone":"main"},{"type":"line","points":[[0,0.7106],[3,0.5585]],"tone":"main"},{"type":"line","points":[[0,0.7313],[3,0.5837]],"tone":"second","dashed":true},{"type":"dots","points":[[3,0.5585]],"tone":"main","big":true},{"type":"dots","points":[[3,0.5837]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,3,1175,5],[1050,5,1175,7],[1025,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[1000,13,1125,15],[975,15,1100,17],[950,17,1100,19],[925,19,1075,21],[900,21,1075,23],[900,23,1050,25],[900,25,1050,27]],"tone":"main"},{"type":"line","points":[[0,0.7106],[3,0.5585],[8,0.289]],"tone":"main"},{"type":"line","points":[[0,0.7313],[3,0.5837],[8,0.3185]],"tone":"second","dashed":true},{"type":"dots","points":[[8,0.289]],"tone":"main","big":true},{"type":"dots","points":[[8,0.3185]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,3,1175,5],[1050,5,1175,7],[1025,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[975,13,1125,15],[975,15,1100,17],[950,17,1100,19],[925,19,1075,21],[900,21,1075,23],[900,23,1050,25],[900,25,1025,27]],"tone":"main"},{"type":"line","points":[[0,0.7106],[3,0.5585],[8,0.289],[15,0.1353]],"tone":"main"},{"type":"line","points":[[0,0.7313],[3,0.5837],[8,0.3185],[15,0.2704]],"tone":"second","dashed":true},{"type":"dots","points":[[15,0.1353]],"tone":"main","big":true},{"type":"dots","points":[[15,0.2704]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,3,1175,5],[1050,5,1175,7],[1050,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[1000,13,1125,15],[975,15,1100,17],[950,17,1100,19],[925,19,1075,21],[900,21,1075,23],[900,23,1050,25],[900,25,1025,27]],"tone":"main"},{"type":"line","points":[[0,0.7106],[3,0.5585],[8,0.289],[15,0.1353],[30,0.06368]],"tone":"main"},{"type":"line","points":[[0,0.7313],[3,0.5837],[8,0.3185],[15,0.2704],[30,0.3157]],"tone":"second","dashed":true},{"type":"dots","points":[[30,0.06368]],"tone":"main","big":true},{"type":"dots","points":[[30,0.3157]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,3,1175,5],[1050,5,1175,7],[1050,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[1000,13,1125,15],[975,15,1100,17],[950,17,1100,19],[925,19,1075,21],[900,21,1050,23],[900,23,1050,25],[900,25,1025,27]],"tone":"main"},{"type":"line","points":[[0,0.7106],[3,0.5585],[8,0.289],[15,0.1353],[30,0.06368],[60,0.03454]],"tone":"main"},{"type":"line","points":[[0,0.7313],[3,0.5837],[8,0.3185],[15,0.2704],[30,0.3157],[60,0.3567]],"tone":"second","dashed":true},{"type":"dots","points":[[60,0.03454]],"tone":"main","big":true},{"type":"dots","points":[[60,0.3567]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7106],[3,0.5585],[8,0.289],[15,0.1353],[30,0.06368],[60,0.03454],[120,0.01727]],"tone":"main"},{"type":"line","points":[[0,0.7313],[3,0.5837],[8,0.3185],[15,0.2704],[30,0.3157],[60,0.3567],[120,0.417]],"tone":"second","dashed":true},{"type":"dots","points":[[120,0.01727]],"tone":"main","big":true},{"type":"dots","points":[[120,0.417]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1075,3,1175,5],[1050,5,1175,7],[1050,7,1150,9],[1025,9,1150,11],[1000,11,1125,13],[1000,13,1125,15],[975,15,1100,17],[950,17,1100,19],[925,19,1075,21],[925,21,1075,23],[900,23,1050,25],[900,25,1025,27]],"tone":"main"},{"type":"line","points":[[0,0.7106],[3,0.5585],[8,0.289],[15,0.1353],[30,0.06368],[60,0.03454],[120,0.01727],[200,0.01059]],"tone":"main"},{"type":"line","points":[[0,0.7313],[3,0.5837],[8,0.3185],[15,0.2704],[30,0.3157],[60,0.3567],[120,0.417],[200,0.4571]],"tone":"second","dashed":true},{"type":"dots","points":[[200,0.01059]],"tone":"main","big":true},{"type":"dots","points":[[200,0.4571]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Epoch 0, hidden units 1: 30 of 50 validation pots are right, validation loss 0.68.","hi-Latn":"Epoch 0, hidden units 1: 50 mein se 30 validation matke sahi, validation loss 0.68."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[2,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[3,4],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"0"},{"label":"Training loss","value":"0.68","tone":"main"},{"label":"Validation loss","value":"0.68","tone":"second"},{"label":"Right","value":"60%","tone":"bad"}]},{"caption":{"en":"Epoch 3, hidden units 1: 30 of 50 validation pots are right, validation loss 0.65.","hi-Latn":"Epoch 3, hidden units 1: 50 mein se 30 validation matke sahi, validation loss 0.65."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[5,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[6,7,8,9],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"3"},{"label":"Training loss","value":"0.67","tone":"main"},{"label":"Validation loss","value":"0.65","tone":"second"},{"label":"Right","value":"60%","tone":"bad"}]},{"caption":{"en":"Epoch 8, hidden units 1: 32 of 50 validation pots are right, validation loss 0.65.","hi-Latn":"Epoch 8, hidden units 1: 50 mein se 32 validation matke sahi, validation loss 0.65."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[10,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[11,12,13,14],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"8"},{"label":"Training loss","value":"0.67","tone":"main"},{"label":"Validation loss","value":"0.65","tone":"second"},{"label":"Right","value":"64%","tone":"bad"}]},{"caption":{"en":"Epoch 15, hidden units 1: 31 of 50 validation pots are right, validation loss 0.64.","hi-Latn":"Epoch 15, hidden units 1: 50 mein se 31 validation matke sahi, validation loss 0.64."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[15,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[16,17,18,19],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"15"},{"label":"Training loss","value":"0.67","tone":"main"},{"label":"Validation loss","value":"0.64","tone":"second"},{"label":"Right","value":"62%","tone":"bad"}]},{"caption":{"en":"Epoch 30, hidden units 1: 31 of 50 validation pots are right, validation loss 0.66.","hi-Latn":"Epoch 30, hidden units 1: 50 mein se 31 validation matke sahi, validation loss 0.66."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[20,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[21,22,23,24],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"30"},{"label":"Training loss","value":"0.67","tone":"main"},{"label":"Validation loss","value":"0.66","tone":"second"},{"label":"Right","value":"62%","tone":"bad"}]},{"caption":{"en":"Epoch 60, hidden units 1: 30 of 50 validation pots are right, validation loss 0.66.","hi-Latn":"Epoch 60, hidden units 1: 50 mein se 30 validation matke sahi, validation loss 0.66."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[25,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[26,27,28,29],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"60"},{"label":"Training loss","value":"0.66","tone":"main"},{"label":"Validation loss","value":"0.66","tone":"second"},{"label":"Right","value":"60%","tone":"bad"}]},{"caption":{"en":"Epoch 120, hidden units 1: 30 of 50 validation pots are right, validation loss 0.67.","hi-Latn":"Epoch 120, hidden units 1: 50 mein se 30 validation matke sahi, validation loss 0.67."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[30,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[31,32,33,34],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"120"},{"label":"Training loss","value":"0.67","tone":"main"},{"label":"Validation loss","value":"0.67","tone":"second"},{"label":"Right","value":"60%","tone":"bad"}]},{"caption":{"en":"Epoch 200, hidden units 1: 30 of 50 validation pots are right, validation loss 0.68.","hi-Latn":"Epoch 200, hidden units 1: 50 mein se 30 validation matke sahi, validation loss 0.68."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[30,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[35,36,37,38],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"200"},{"label":"Training loss","value":"0.66","tone":"main"},{"label":"Validation loss","value":"0.68","tone":"second"},{"label":"Right","value":"60%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Epoch 0, hidden units 3: 26 of 50 validation pots are right, validation loss 0.73.","hi-Latn":"Epoch 0, hidden units 3: 50 mein se 26 validation matke sahi, validation loss 0.73."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[39,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[40,41],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"0"},{"label":"Training loss","value":"0.80","tone":"main"},{"label":"Validation loss","value":"0.73","tone":"second"},{"label":"Right","value":"52%","tone":"bad"}]},{"caption":{"en":"Epoch 3, hidden units 3: 35 of 50 validation pots are right, validation loss 0.66.","hi-Latn":"Epoch 3, hidden units 3: 50 mein se 35 validation matke sahi, validation loss 0.66."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[42,43,44,45],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"3"},{"label":"Training loss","value":"0.69","tone":"main"},{"label":"Validation loss","value":"0.66","tone":"second"},{"label":"Right","value":"70%","tone":"bad"}]},{"caption":{"en":"Epoch 8, hidden units 3: 31 of 50 validation pots are right, validation loss 0.66.","hi-Latn":"Epoch 8, hidden units 3: 50 mein se 31 validation matke sahi, validation loss 0.66."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[46,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[47,48,49,50],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"8"},{"label":"Training loss","value":"0.66","tone":"main"},{"label":"Validation loss","value":"0.66","tone":"second"},{"label":"Right","value":"62%","tone":"bad"}]},{"caption":{"en":"Epoch 15, hidden units 3: 47 of 50 validation pots are right, validation loss 0.42.","hi-Latn":"Epoch 15, hidden units 3: 50 mein se 47 validation matke sahi, validation loss 0.42."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[51,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[52,53,54,55],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"15"},{"label":"Training loss","value":"0.42","tone":"main"},{"label":"Validation loss","value":"0.42","tone":"second"},{"label":"Right","value":"94%","tone":"good"}]},{"caption":{"en":"Epoch 30, hidden units 3: 45 of 50 validation pots are right, validation loss 0.27.","hi-Latn":"Epoch 30, hidden units 3: 50 mein se 45 validation matke sahi, validation loss 0.27."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[56,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[57,58,59,60],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"30"},{"label":"Training loss","value":"0.13","tone":"main"},{"label":"Validation loss","value":"0.27","tone":"second"},{"label":"Right","value":"90%","tone":"good"}]},{"caption":{"en":"Epoch 60, hidden units 3: 46 of 50 validation pots are right, validation loss 0.27.","hi-Latn":"Epoch 60, hidden units 3: 50 mein se 46 validation matke sahi, validation loss 0.27."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[61,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[62,63,64,65],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"60"},{"label":"Training loss","value":"0.06","tone":"main"},{"label":"Validation loss","value":"0.27","tone":"second"},{"label":"Right","value":"92%","tone":"good"}]},{"caption":{"en":"Epoch 120, hidden units 3: 46 of 50 validation pots are right, validation loss 0.32.","hi-Latn":"Epoch 120, hidden units 3: 50 mein se 46 validation matke sahi, validation loss 0.32."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[61,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[66,67,68,69],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"120"},{"label":"Training loss","value":"0.03","tone":"main"},{"label":"Validation loss","value":"0.32","tone":"second"},{"label":"Right","value":"92%","tone":"good"}]},{"caption":{"en":"Epoch 200, hidden units 3: 47 of 50 validation pots are right, validation loss 0.35.","hi-Latn":"Epoch 200, hidden units 3: 50 mein se 47 validation matke sahi, validation loss 0.35."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[70,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[71,72,73,74],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"200"},{"label":"Training loss","value":"0.01","tone":"main"},{"label":"Validation loss","value":"0.35","tone":"second"},{"label":"Right","value":"94%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Epoch 0, hidden units 12: 29 of 50 validation pots are right, validation loss 0.73.","hi-Latn":"Epoch 0, hidden units 12: 50 mein se 29 validation matke sahi, validation loss 0.73."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[75,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[76,77],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"0"},{"label":"Training loss","value":"0.71","tone":"main"},{"label":"Validation loss","value":"0.73","tone":"second"},{"label":"Right","value":"58%","tone":"bad"}]},{"caption":{"en":"Epoch 3, hidden units 12: 38 of 50 validation pots are right, validation loss 0.58.","hi-Latn":"Epoch 3, hidden units 12: 50 mein se 38 validation matke sahi, validation loss 0.58."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[78,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[79,80,81,82],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"3"},{"label":"Training loss","value":"0.56","tone":"main"},{"label":"Validation loss","value":"0.58","tone":"second"},{"label":"Right","value":"76%","tone":"bad"}]},{"caption":{"en":"Epoch 8, hidden units 12: 46 of 50 validation pots are right, validation loss 0.32.","hi-Latn":"Epoch 8, hidden units 12: 50 mein se 46 validation matke sahi, validation loss 0.32."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[83,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[84,85,86,87],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"8"},{"label":"Training loss","value":"0.29","tone":"main"},{"label":"Validation loss","value":"0.32","tone":"second"},{"label":"Right","value":"92%","tone":"good"}]},{"caption":{"en":"Epoch 15, hidden units 12: 46 of 50 validation pots are right, validation loss 0.27.","hi-Latn":"Epoch 15, hidden units 12: 50 mein se 46 validation matke sahi, validation loss 0.27."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[88,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[89,90,91,92],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"15"},{"label":"Training loss","value":"0.14","tone":"main"},{"label":"Validation loss","value":"0.27","tone":"second"},{"label":"Right","value":"92%","tone":"good"}]},{"caption":{"en":"Epoch 30, hidden units 12: 46 of 50 validation pots are right, validation loss 0.32.","hi-Latn":"Epoch 30, hidden units 12: 50 mein se 46 validation matke sahi, validation loss 0.32."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[93,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[94,95,96,97],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"30"},{"label":"Training loss","value":"0.06","tone":"main"},{"label":"Validation loss","value":"0.32","tone":"second"},{"label":"Right","value":"92%","tone":"good"}]},{"caption":{"en":"Epoch 60, hidden units 12: 46 of 50 validation pots are right, validation loss 0.36.","hi-Latn":"Epoch 60, hidden units 12: 50 mein se 46 validation matke sahi, validation loss 0.36."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[98,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[99,100,101,102],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"60"},{"label":"Training loss","value":"0.03","tone":"main"},{"label":"Validation loss","value":"0.36","tone":"second"},{"label":"Right","value":"92%","tone":"good"}]},{"caption":{"en":"Epoch 120, hidden units 12: 46 of 50 validation pots are right, validation loss 0.42.","hi-Latn":"Epoch 120, hidden units 12: 50 mein se 46 validation matke sahi, validation loss 0.42."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[93,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[103,104,105,106],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"120"},{"label":"Training loss","value":"0.02","tone":"main"},{"label":"Validation loss","value":"0.42","tone":"second"},{"label":"Right","value":"92%","tone":"good"}]},{"caption":{"en":"Epoch 200, hidden units 12: 46 of 50 validation pots are right, validation loss 0.46.","hi-Latn":"Epoch 200, hidden units 12: 50 mein se 46 validation matke sahi, validation loss 0.46."},"panels":[{"type":"plot","x":[900,1200],"y":[3,27],"marks":[107,0,1],"xLabel":"heat","yLabel":"water","title":{"en":"Validation pots; shaded: said to crack","hi-Latn":"Validation matke; rang wala: chatkega"}},{"type":"plot","x":[0,200],"y":[0,1],"marks":[108,109,110,111],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Epoch","value":"200"},{"label":"Training loss","value":"0.01","tone":"main"},{"label":"Validation loss","value":"0.46","tone":"second"},{"label":"Right","value":"92%","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Name the parts of a complete training loop for a small network.",
+    "back": "Scale with the training rows' mean and spread, random start, shuffle, batch, forward, backward, step, validation loss after each epoch, keep the best weights, stop on patience, predict with the best ones."
+  },
+  "related": [
+    "ml-learn-one-batch-by-heart",
+    "ml-stop-when-patience-ends",
+    "ml-read-the-two-curves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse matke chatkenge?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case bhatti ke number (sirf ek naam, tumhare function ko nahi milta), `n`, `v` aur `m` se shuru hota hai. Phir `n` training matke aur `v` validation matke hain, har ek apni garmi, paani aur label ke saath, aur `m` naye matke sirf garmi aur paani ke saath.",
+      "output_format": "Har case ke liye ek line, `m` values 0 ya 1 ke saath, naye matkon ke kram mein. Jo output har case mein bar tak pahunche, wo accept hota hai.",
+      "constraints": "- `1 ≤ t ≤ 5`\n- `12 ≤ n ≤ 600, 6 ≤ v ≤ 300, 1 ≤ m ≤ 1000`\n- saare cases mein `n` ka sum zyada se zyada `1500`\n- garmi `900` se `1200` tak, paani `3` se `27` tak\n- `n < 200` ho to matke kuch saaf dheron mein hain aur koi label galat nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naya matka hamesha hota hai.",
+        "multiple_answers": "Har case mein kam se kam 82 percent sahi wali koi bhi predictions accept hoti hain.",
+        "no_answer": "Jis bhatti mein koi matka nahi chatakta, wahan sabke liye sahi jawab 0 hai."
+      },
+      "hints": [
+        "1050 ko `tanh` mein daalo aur uska slope dekho. Pehli layer tak pahunchne se pehle dono numbers ke saath kya hona chahiye, aur kiske mean aur spread se?",
+        "Loop: shuffle, batch lo, aage jao, peeche aao, step lo. Har epoch ke baad validation loss dekho, best weights ki copy rakho aur lambe samay tak behtar na mile to ruk jao.",
+        "Lagbhag 16 hidden units, size 1 ke aas paas random starting weights, 16 ke batches, rate 0.1 momentum 0.9 ke saath aur kareeb 50 epochs ki patience bar ko aaraam se paar kar dete hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Waisa hi network plain Python mein, ek baar mein ek matka, kam hidden units aur apne simple random numbers ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Training matkon se scale karo, poore batches ko arrays ki tarah momentum ke saath train karo, validation loss dekhte raho, aur best epoch ke weights se predict karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Is bhatti mein matka tab chatakta hai jab garmi aur paani dono zyada hon, ya dono kam; chaar dher yahi dikhate hain. Koi seedhi line unhe alag nahi karti. Naye matke 5 hain, isliye yahan paanchon sahi chahiye: 5 mein se 4 sirf 80 percent hai."
+            },
+            {
+              "explanation": "Yahan beech wale dher ke matke chatakte hain, aur dono taraf wale safe hain. 6 naye matkon mein ek galti chalti hai: 6 mein se 5, 83 percent hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Matke garmi aur paani ke naksh par dots hain, chatke hue cross hain. Jis area mein network chatka kehta hai wo rang mein hai aur epoch dar epoch badalta hai, aur doosra plot training aur validation loss banata hai. Choice se hidden units ki ginti chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Chhote network ke poore training loop ke hisse batao.",
+        "back": "Training rows ke mean aur spread se scale, random shuruaat, shuffle, batch, forward, backward, step, har epoch ke baad validation loss, best weights rakhna, patience par rukna, best weights se predict karna."
+      }
+    }
+  }
+}

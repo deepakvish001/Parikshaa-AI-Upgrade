@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-softened-target-class-weights",
+  "version": 1,
+  "title": "Never ask for a full hundred percent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "loss-functions",
+      "cross-entropy"
+    ],
+    "patterns": [
+      "log-softmax",
+      "closed-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are label smoothing and class weights in cross-entropy, with the least reachable loss worked out by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Loss functions",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `k` and `soft`. Then come one line with the `k` weights, one line with the `n` labels, and `n` lines with `k` logits each.",
+  "output_format": "For every case one line: the loss and the floor, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `2 ≤ k ≤ 50`\n- `the sum of n · k over all cases ≤ 100000`\n- `0 ≤ soft < 1`\n- `0.1 ≤ weight ≤ 20`\n- `-1000 ≤ logit ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 50,
+      "note": "the sum of n times k over all cases is at most 100000"
+    },
+    {
+      "name": "soft",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "below 1"
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": 0,
+      "max": 20,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 49,
+      "note": "below k"
+    },
+    {
+      "name": "logit",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pot.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-among-the-others.py"
+      },
+      "expect": "WA",
+      "why": "Spreads the soft part over the other k - 1 glazes only and gives the labelled one nothing of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-rows.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of pots and not by the sum of the weights of their labels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-without-weights.py"
+      },
+      "expect": "WA",
+      "why": "Thinks the best chances are the softened target itself and forgets that the weights pull them too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-rounded-chance.py"
+      },
+      "expect": "WA",
+      "why": "Makes the chances first and takes their log after, so a chance that rounds to 0 gives an infinite loss."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2 0.20\n1.00 3.00\n0\n0.00 0.00\n2 3 0.00\n2.00 1.00 5.00\n0 2\n0.00 0.00 0.00\n4.00 4.00 4.00\n",
+          "expected": "0.831777 0.674802\n1.098612 0.000000\n",
+          "explanation": "In case 1 the target is 0.9 and 0.1, so with weights the parts are 0.9 and 0.3. Equal logits give 1.2 · log 2 = 0.831777. The best chances are 0.75 and 0.25, which cost 0.674802. In case 2 nothing is softened and all chances are 1/3."
+        },
+        {
+          "input": "1\n2 3 0.30\n1.00 2.00 1.00\n0 1\n0.00 0.00 0.00\n1000.00 0.00 0.00\n",
+          "expected": "567.069491 0.534010\n",
+          "explanation": "Pot 1 costs 1.1 · log 3 = 1.208473. Pot 2 is very sure of the wrong glaze and costs (1.6 + 0.1) · 1000 = 1700. The label weights 1 + 2 = 3 divide the sum."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 0.00\n1.00 1.00\n1\n0.50 2.00\n",
+          "note": "one pot, two glazes, no softening"
+        },
+        {
+          "input": "1\n1 2 0.40\n2.00 0.50\n0\n1.00 -1.00\n",
+          "note": "one pot, two glazes, softened"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0.10\n20.00 0.10 1.00\n0 1\n-1000.00 1000.00 0.00\n1000.00 -1000.00 -1000.00\n",
+          "note": "the largest logits on the wrong side, the largest and smallest weights"
+        },
+        {
+          "input": "1\n2 4 0.99\n0.10 20.00 3.00 1.00\n3 1\n2.00 1.00 0.00 -1.00\n0.00 0.00 5.00 0.00\n",
+          "note": "almost everything is softened"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 0.20\n4.00 4.00 4.00\n0 1 2\n1.00 0.00 0.00\n0.00 3.00 1.00\n2.00 2.00 0.00\n",
+          "note": "equal weights: they must cancel"
+        },
+        {
+          "input": "1\n2 3 0.00\n1.00 2.00 3.00\n0 2\n1000.00 -1000.00 0.00\n-900.00 -900.00 900.00\n",
+          "note": "no softening and a very sure right answer: a loss of 0 without nan"
+        },
+        {
+          "input": "1\n2 2 0.10\n1.00 5.00\n0 1\n1000.00 999.00\n-1000.00 -999.00\n",
+          "note": "the same large number added to all logits changes nothing"
+        },
+        {
+          "input": "1\n4 3 0.30\n1.00 1.00 15.00\n2 2 2 2\n0.00 1.00 2.00\n0.00 0.00 0.00\n3.00 0.00 1.00\n-1.00 -2.00 4.00\n",
+          "note": "every pot has the rarest glaze"
+        },
+        {
+          "input": "1\n1 7 0.35\n1.00 2.00 3.00 4.00 5.00 6.00 7.00\n4\n0.10 0.20 0.30 0.40 0.50 0.60 0.70\n",
+          "note": "more glazes than pots"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          "hard"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          "even"
+        ],
+        [
+          15,
+          30,
+          5,
+          4,
+          "far"
+        ],
+        [
+          16,
+          40,
+          1,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          5,
+          "full"
+        ],
+        [
+          22,
+          4,
+          500,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          40,
+          20,
+          "far"
+        ],
+        [
+          32,
+          50,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one pot, put the weight and the softened target together: $a_c = w_c q_c$. The cost is then $-\\sum a_c \\log p_c$, with chances $p$ that add up to 1.",
+    "Which chances make that sum smallest? The more $a_c$ a glaze has, the more chance it should get. Try chances in proportion to $a_c$.",
+    "With $A = \\sum a_c$ the best chances are $a_c / A$. Put them into the cost for each pot, count a term with $a_c = 0$ as 0, and divide by the same sum of label weights."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(k)",
+      "summary": "Build the softened target of every pot as a list, and add up its cost and its lowest possible cost one glaze at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · k)",
+      "space": "O(n · k)",
+      "summary": "Take stable log-chances for the whole table, multiply by the table of weighted soft targets, and get the floor from the entropy of that table's rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss of one pot as the logit of its labelled glaze rises above the other three. Without softening the curve keeps falling; with softening it reaches a lowest point and climbs again. A table compares the softened target with the model's chances.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"soft","kind":"choice","label":{"en":"Softened part","hi-Latn":"Soften kiya hissa"},"values":["0","0.1","0.3"],"start":1}],"marks":[{"type":"line","points":[[0,1.386],[0.2167,1.228],[0.4333,1.08],[0.65,0.9424],[0.8667,0.8158],[1.083,0.7008],[1.3,0.5975],[1.517,0.5058],[1.733,0.4253],[1.95,0.3554],[2.167,0.2954],[2.383,0.2443],[2.6,0.2012],[2.817,0.165],[3.033,0.1349],[3.25,0.11],[3.467,0.08953],[3.683,0.07271],[3.9,0.05895],[4.117,0.04774],[4.333,0.03862],[4.55,0.03121],[4.767,0.02521],[4.983,0.02035],[5.2,0.01641],[5.417,0.01324],[5.633,0.01067],[5.85,0.008603],[6.067,0.006933],[6.283,0.005586],[6.5,0.0045]],"tone":"mute","dashed":true},{"type":"line","points":[[0,1.386],[0.2167,1.228],[0.4333,1.08],[0.65,0.9424],[0.8667,0.8158],[1.083,0.7008],[1.3,0.5975],[1.517,0.5058],[1.733,0.4253],[1.95,0.3554],[2.167,0.2954],[2.383,0.2443],[2.6,0.2012],[2.817,0.165],[3.033,0.1349],[3.25,0.11],[3.467,0.08953],[3.683,0.07271],[3.9,0.05895],[4.117,0.04774],[4.333,0.03862],[4.55,0.03121],[4.767,0.02521],[4.983,0.02035],[5.2,0.01641],[5.417,0.01324],[5.633,0.01067],[5.85,0.008603],[6.067,0.006933],[6.283,0.005586],[6.5,0.0045]],"tone":"second"},{"type":"dots","points":[[0,1.386]],"tone":"main","big":true},{"type":"dots","points":[[0.5,1.037]],"tone":"main","big":true},{"type":"dots","points":[[1,0.7437]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.5125]],"tone":"main","big":true},{"type":"dots","points":[[2,0.3408]],"tone":"main","big":true},{"type":"dots","points":[[2.5,0.2201]],"tone":"main","big":true},{"type":"dots","points":[[3,0.1392]],"tone":"main","big":true},{"type":"dots","points":[[3.5,0.08672]],"tone":"main","big":true},{"type":"dots","points":[[4,0.05349]],"tone":"main","big":true},{"type":"dots","points":[[4.5,0.03278]],"tone":"main","big":true},{"type":"dots","points":[[5,0.02001]],"tone":"main","big":true},{"type":"dots","points":[[5.5,0.01219]],"tone":"main","big":true},{"type":"dots","points":[[6,0.007409]],"tone":"main","big":true},{"type":"dots","points":[[6.5,0.0045]],"tone":"main","big":true},{"type":"line","points":[[0,1.386],[0.2167,1.245],[0.4333,1.113],[0.65,0.9912],[0.8667,0.8808],[1.083,0.7821],[1.3,0.695],[1.517,0.6196],[1.733,0.5553],[1.95,0.5017],[2.167,0.4579],[2.383,0.4231],[2.6,0.3962],[2.817,0.3763],[3.033,0.3624],[3.25,0.3538],[3.467,0.3495],[3.683,0.349],[3.9,0.3515],[4.117,0.3565],[4.333,0.3636],[4.55,0.3725],[4.767,0.3827],[4.983,0.3941],[5.2,0.4064],[5.417,0.4195],[5.633,0.4332],[5.85,0.4474],[6.067,0.4619],[6.283,0.4768],[6.5,0.492]],"tone":"second"},{"type":"segments","pairs":[[3.611,0,3.611,0.3488]],"tone":"good","dashed":true},{"type":"dots","points":[[0.5,1.074]],"tone":"main","big":true},{"type":"dots","points":[[1,0.8187]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.625]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4908]],"tone":"main","big":true},{"type":"dots","points":[[2.5,0.4076]],"tone":"main","big":true},{"type":"dots","points":[[3,0.3642]],"tone":"main","big":true},{"type":"dots","points":[[3.5,0.3492]],"tone":"main","big":true},{"type":"dots","points":[[4,0.3535]],"tone":"main","big":true},{"type":"dots","points":[[4.5,0.3703]],"tone":"main","big":true},{"type":"dots","points":[[5,0.395]],"tone":"main","big":true},{"type":"dots","points":[[5.5,0.4247]],"tone":"main","big":true},{"type":"dots","points":[[6,0.4574]],"tone":"main","big":true},{"type":"dots","points":[[6.5,0.492]],"tone":"main","big":true},{"type":"line","points":[[0,1.386],[0.2167,1.277],[0.4333,1.178],[0.65,1.089],[0.8667,1.011],[1.083,0.9446],[1.3,0.89],[1.517,0.8471],[1.733,0.8153],[1.95,0.7942],[2.167,0.7829],[2.383,0.7806],[2.6,0.7862],[2.817,0.7988],[3.033,0.8174],[3.25,0.8413],[3.467,0.8695],[3.683,0.9015],[3.9,0.9365],[4.117,0.974],[4.333,1.014],[4.55,1.055],[4.767,1.098],[4.983,1.142],[5.2,1.186],[5.417,1.232],[5.633,1.278],[5.85,1.325],[6.067,1.372],[6.283,1.419],[6.5,1.467]],"tone":"second"},{"type":"segments","pairs":[[2.335,0,2.335,0.7804]],"tone":"good","dashed":true},{"type":"dots","points":[[0.5,1.149]],"tone":"main","big":true},{"type":"dots","points":[[1,0.9687]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.85]],"tone":"main","big":true},{"type":"dots","points":[[2,0.7908]],"tone":"main","big":true},{"type":"dots","points":[[2.5,0.7826]],"tone":"main","big":true},{"type":"dots","points":[[3,0.8142]],"tone":"main","big":true},{"type":"dots","points":[[3.5,0.8742]],"tone":"main","big":true},{"type":"dots","points":[[4,0.9535]],"tone":"main","big":true},{"type":"dots","points":[[4.5,1.045]],"tone":"main","big":true},{"type":"dots","points":[[5,1.145]],"tone":"main","big":true},{"type":"dots","points":[[5.5,1.25]],"tone":"main","big":true},{"type":"dots","points":[[6,1.357]],"tone":"main","big":true},{"type":"dots","points":[[6.5,1.467]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"All logits are equal: every glaze has the chance 0.25 and the loss is 1.386.","hi-Latn":"Saare logits barabar hain: har glaze ka chance 0.25 hai aur loss 1.386 hai."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,2],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.250","0.250","0.250","0.250"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.386","tone":"main"},{"label":"Chance","value":"0.250","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 0.5: the chance of the label is 0.355, its target 1.000. The loss fell from 1.386 to 1.037.","hi-Latn":"Gap 0.5: label ka chance 0.355 hai, uska target 1.000. Loss 1.386 se 1.037 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,3],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.355","0.215","0.215","0.215"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.037","tone":"main"},{"label":"Chance","value":"0.355","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 1.0: the chance of the label is 0.475, its target 1.000. The loss fell from 1.037 to 0.744.","hi-Latn":"Gap 1.0: label ka chance 0.475 hai, uska target 1.000. Loss 1.037 se 0.744 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,4],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.475","0.175","0.175","0.175"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.744","tone":"main"},{"label":"Chance","value":"0.475","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 1.5: the chance of the label is 0.599, its target 1.000. The loss fell from 0.744 to 0.512.","hi-Latn":"Gap 1.5: label ka chance 0.599 hai, uska target 1.000. Loss 0.744 se 0.512 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,5],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.599","0.134","0.134","0.134"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.512","tone":"main"},{"label":"Chance","value":"0.599","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 2.0: the chance of the label is 0.711, its target 1.000. The loss fell from 0.512 to 0.341.","hi-Latn":"Gap 2.0: label ka chance 0.711 hai, uska target 1.000. Loss 0.512 se 0.341 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,6],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.711","0.096","0.096","0.096"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.341","tone":"main"},{"label":"Chance","value":"0.711","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 2.5: the chance of the label is 0.802, its target 1.000. The loss fell from 0.341 to 0.220.","hi-Latn":"Gap 2.5: label ka chance 0.802 hai, uska target 1.000. Loss 0.341 se 0.220 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,7],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.802","0.066","0.066","0.066"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.220","tone":"main"},{"label":"Chance","value":"0.802","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 3.0: the chance of the label is 0.870, its target 1.000. The loss fell from 0.220 to 0.139.","hi-Latn":"Gap 3.0: label ka chance 0.870 hai, uska target 1.000. Loss 0.220 se 0.139 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,8],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.870","0.043","0.043","0.043"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.139","tone":"main"},{"label":"Chance","value":"0.870","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 3.5: the chance of the label is 0.917, its target 1.000. The loss fell from 0.139 to 0.087.","hi-Latn":"Gap 3.5: label ka chance 0.917 hai, uska target 1.000. Loss 0.139 se 0.087 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,9],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.917","0.028","0.028","0.028"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.087","tone":"main"},{"label":"Chance","value":"0.917","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 4.0: the chance of the label is 0.948, its target 1.000. The loss fell from 0.087 to 0.053.","hi-Latn":"Gap 4.0: label ka chance 0.948 hai, uska target 1.000. Loss 0.087 se 0.053 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,10],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.948","0.017","0.017","0.017"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.053","tone":"main"},{"label":"Chance","value":"0.948","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 4.5: the chance of the label is 0.968, its target 1.000. The loss fell from 0.053 to 0.033.","hi-Latn":"Gap 4.5: label ka chance 0.968 hai, uska target 1.000. Loss 0.053 se 0.033 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,11],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.968","0.011","0.011","0.011"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.033","tone":"main"},{"label":"Chance","value":"0.968","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 5.0: the chance of the label is 0.980, its target 1.000. The loss fell from 0.033 to 0.020.","hi-Latn":"Gap 5.0: label ka chance 0.980 hai, uska target 1.000. Loss 0.033 se 0.020 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,12],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.980","0.007","0.007","0.007"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.020","tone":"main"},{"label":"Chance","value":"0.980","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 5.5: the chance of the label is 0.988, its target 1.000. The loss fell from 0.020 to 0.012.","hi-Latn":"Gap 5.5: label ka chance 0.988 hai, uska target 1.000. Loss 0.020 se 0.012 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,13],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.988","0.004","0.004","0.004"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.012","tone":"main"},{"label":"Chance","value":"0.988","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 6.0: the chance of the label is 0.993, its target 1.000. The loss fell from 0.012 to 0.007.","hi-Latn":"Gap 6.0: label ka chance 0.993 hai, uska target 1.000. Loss 0.012 se 0.007 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,14],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.993","0.002","0.002","0.002"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.007","tone":"main"},{"label":"Chance","value":"0.993","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]},{"caption":{"en":"Gap 6.5: the chance of the label is 0.996, its target 1.000. The loss fell from 0.007 to 0.005.","hi-Latn":"Gap 6.5: label ka chance 0.996 hai, uska target 1.000. Loss 0.007 se 0.005 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,1,15],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["1.000","0.000","0.000","0.000"],["0.996","0.001","0.001","0.001"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.005","tone":"main"},{"label":"Chance","value":"0.996","tone":"main"},{"label":"Target","value":"1.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"All logits are equal: every glaze has the chance 0.25 and the loss is 1.386.","hi-Latn":"Saare logits barabar hain: har glaze ka chance 0.25 hai aur loss 1.386 hai."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,2],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.250","0.250","0.250","0.250"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.386","tone":"main"},{"label":"Chance","value":"0.250","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 0.5: the chance of the label is 0.355, its target 0.925. The loss fell from 1.386 to 1.074.","hi-Latn":"Gap 0.5: label ka chance 0.355 hai, uska target 0.925. Loss 1.386 se 1.074 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,18],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.355","0.215","0.215","0.215"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.074","tone":"main"},{"label":"Chance","value":"0.355","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 1.0: the chance of the label is 0.475, its target 0.925. The loss fell from 1.074 to 0.819.","hi-Latn":"Gap 1.0: label ka chance 0.475 hai, uska target 0.925. Loss 1.074 se 0.819 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,19],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.475","0.175","0.175","0.175"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.819","tone":"main"},{"label":"Chance","value":"0.475","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 1.5: the chance of the label is 0.599, its target 0.925. The loss fell from 0.819 to 0.625.","hi-Latn":"Gap 1.5: label ka chance 0.599 hai, uska target 0.925. Loss 0.819 se 0.625 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,20],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.599","0.134","0.134","0.134"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.625","tone":"main"},{"label":"Chance","value":"0.599","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 2.0: the chance of the label is 0.711, its target 0.925. The loss fell from 0.625 to 0.491.","hi-Latn":"Gap 2.0: label ka chance 0.711 hai, uska target 0.925. Loss 0.625 se 0.491 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,21],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.711","0.096","0.096","0.096"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.491","tone":"main"},{"label":"Chance","value":"0.711","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 2.5: the chance of the label is 0.802, its target 0.925. The loss fell from 0.491 to 0.408.","hi-Latn":"Gap 2.5: label ka chance 0.802 hai, uska target 0.925. Loss 0.491 se 0.408 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,22],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.802","0.066","0.066","0.066"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.408","tone":"main"},{"label":"Chance","value":"0.802","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 3.0: the chance of the label is 0.870, its target 0.925. The loss fell from 0.408 to 0.364.","hi-Latn":"Gap 3.0: label ka chance 0.870 hai, uska target 0.925. Loss 0.408 se 0.364 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,23],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.870","0.043","0.043","0.043"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.364","tone":"main"},{"label":"Chance","value":"0.870","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 3.5: the chance of the label is 0.917, its target 0.925. The loss fell from 0.364 to 0.349.","hi-Latn":"Gap 3.5: label ka chance 0.917 hai, uska target 0.925. Loss 0.364 se 0.349 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,24],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.917","0.028","0.028","0.028"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.349","tone":"main"},{"label":"Chance","value":"0.917","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 4.0: the chance 0.948 is above the target 0.925. Too sure: the loss is 0.353, over its lowest 0.349.","hi-Latn":"Gap 4.0: chance 0.948 target 0.925 se upar hai. Zyada sure: loss 0.353 hai, sabse kam 0.349 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,25],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.948","0.017","0.017","0.017"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.353","tone":"bad"},{"label":"Chance","value":"0.948","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 4.5: the chance 0.968 is above the target 0.925. Too sure: the loss is 0.370, over its lowest 0.349.","hi-Latn":"Gap 4.5: chance 0.968 target 0.925 se upar hai. Zyada sure: loss 0.370 hai, sabse kam 0.349 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,26],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.968","0.011","0.011","0.011"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.370","tone":"bad"},{"label":"Chance","value":"0.968","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 5.0: the chance 0.980 is above the target 0.925. Too sure: the loss is 0.395, over its lowest 0.349.","hi-Latn":"Gap 5.0: chance 0.980 target 0.925 se upar hai. Zyada sure: loss 0.395 hai, sabse kam 0.349 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,27],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.980","0.007","0.007","0.007"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.395","tone":"bad"},{"label":"Chance","value":"0.980","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 5.5: the chance 0.988 is above the target 0.925. Too sure: the loss is 0.425, over its lowest 0.349.","hi-Latn":"Gap 5.5: chance 0.988 target 0.925 se upar hai. Zyada sure: loss 0.425 hai, sabse kam 0.349 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,28],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.988","0.004","0.004","0.004"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.425","tone":"bad"},{"label":"Chance","value":"0.988","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 6.0: the chance 0.993 is above the target 0.925. Too sure: the loss is 0.457, over its lowest 0.349.","hi-Latn":"Gap 6.0: chance 0.993 target 0.925 se upar hai. Zyada sure: loss 0.457 hai, sabse kam 0.349 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,29],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.993","0.002","0.002","0.002"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.457","tone":"bad"},{"label":"Chance","value":"0.993","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]},{"caption":{"en":"Gap 6.5: the chance 0.996 is above the target 0.925. Too sure: the loss is 0.492, over its lowest 0.349.","hi-Latn":"Gap 6.5: chance 0.996 target 0.925 se upar hai. Zyada sure: loss 0.492 hai, sabse kam 0.349 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,16,17,30],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.925","0.025","0.025","0.025"],["0.996","0.001","0.001","0.001"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.492","tone":"bad"},{"label":"Chance","value":"0.996","tone":"main"},{"label":"Target","value":"0.925","tone":"second"}]}]},{"frames":[{"caption":{"en":"All logits are equal: every glaze has the chance 0.25 and the loss is 1.386.","hi-Latn":"Saare logits barabar hain: har glaze ka chance 0.25 hai aur loss 1.386 hai."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,2],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.250","0.250","0.250","0.250"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.386","tone":"main"},{"label":"Chance","value":"0.250","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 0.5: the chance of the label is 0.355, its target 0.775. The loss fell from 1.386 to 1.149.","hi-Latn":"Gap 0.5: label ka chance 0.355 hai, uska target 0.775. Loss 1.386 se 1.149 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,33],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.355","0.215","0.215","0.215"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.149","tone":"main"},{"label":"Chance","value":"0.355","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 1.0: the chance of the label is 0.475, its target 0.775. The loss fell from 1.149 to 0.969.","hi-Latn":"Gap 1.0: label ka chance 0.475 hai, uska target 0.775. Loss 1.149 se 0.969 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,34],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.475","0.175","0.175","0.175"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.969","tone":"main"},{"label":"Chance","value":"0.475","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 1.5: the chance of the label is 0.599, its target 0.775. The loss fell from 0.969 to 0.850.","hi-Latn":"Gap 1.5: label ka chance 0.599 hai, uska target 0.775. Loss 0.969 se 0.850 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,35],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.599","0.134","0.134","0.134"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.850","tone":"main"},{"label":"Chance","value":"0.599","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 2.0: the chance of the label is 0.711, its target 0.775. The loss fell from 0.850 to 0.791.","hi-Latn":"Gap 2.0: label ka chance 0.711 hai, uska target 0.775. Loss 0.850 se 0.791 par aaya."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,36],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.711","0.096","0.096","0.096"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.791","tone":"main"},{"label":"Chance","value":"0.711","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 2.5: the chance 0.802 is above the target 0.775. Too sure: the loss is 0.783, over its lowest 0.780.","hi-Latn":"Gap 2.5: chance 0.802 target 0.775 se upar hai. Zyada sure: loss 0.783 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,37],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.802","0.066","0.066","0.066"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.783","tone":"bad"},{"label":"Chance","value":"0.802","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 3.0: the chance 0.870 is above the target 0.775. Too sure: the loss is 0.814, over its lowest 0.780.","hi-Latn":"Gap 3.0: chance 0.870 target 0.775 se upar hai. Zyada sure: loss 0.814 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,38],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.870","0.043","0.043","0.043"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.814","tone":"bad"},{"label":"Chance","value":"0.870","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 3.5: the chance 0.917 is above the target 0.775. Too sure: the loss is 0.874, over its lowest 0.780.","hi-Latn":"Gap 3.5: chance 0.917 target 0.775 se upar hai. Zyada sure: loss 0.874 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,39],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.917","0.028","0.028","0.028"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.874","tone":"bad"},{"label":"Chance","value":"0.917","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 4.0: the chance 0.948 is above the target 0.775. Too sure: the loss is 0.953, over its lowest 0.780.","hi-Latn":"Gap 4.0: chance 0.948 target 0.775 se upar hai. Zyada sure: loss 0.953 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,40],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.948","0.017","0.017","0.017"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"0.953","tone":"bad"},{"label":"Chance","value":"0.948","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 4.5: the chance 0.968 is above the target 0.775. Too sure: the loss is 1.045, over its lowest 0.780.","hi-Latn":"Gap 4.5: chance 0.968 target 0.775 se upar hai. Zyada sure: loss 1.045 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,41],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.968","0.011","0.011","0.011"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.045","tone":"bad"},{"label":"Chance","value":"0.968","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 5.0: the chance 0.980 is above the target 0.775. Too sure: the loss is 1.145, over its lowest 0.780.","hi-Latn":"Gap 5.0: chance 0.980 target 0.775 se upar hai. Zyada sure: loss 1.145 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,42],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.980","0.007","0.007","0.007"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.145","tone":"bad"},{"label":"Chance","value":"0.980","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 5.5: the chance 0.988 is above the target 0.775. Too sure: the loss is 1.250, over its lowest 0.780.","hi-Latn":"Gap 5.5: chance 0.988 target 0.775 se upar hai. Zyada sure: loss 1.250 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,43],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.988","0.004","0.004","0.004"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.250","tone":"bad"},{"label":"Chance","value":"0.988","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 6.0: the chance 0.993 is above the target 0.775. Too sure: the loss is 1.357, over its lowest 0.780.","hi-Latn":"Gap 6.0: chance 0.993 target 0.775 se upar hai. Zyada sure: loss 1.357 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,44],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.993","0.002","0.002","0.002"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.357","tone":"bad"},{"label":"Chance","value":"0.993","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]},{"caption":{"en":"Gap 6.5: the chance 0.996 is above the target 0.775. Too sure: the loss is 1.467, over its lowest 0.780.","hi-Latn":"Gap 6.5: chance 0.996 target 0.775 se upar hai. Zyada sure: loss 1.467 hai, sabse kam 0.780 se upar."},"panels":[{"type":"plot","x":[0,6.5],"y":[0,2.6],"marks":[0,31,32,45],"xLabel":"logit gap","yLabel":"loss"},{"type":"cells","rows":[["0.775","0.075","0.075","0.075"],["0.996","0.001","0.001","0.001"]],"tones":[["second","second","second","second"],["main","main","main","main"]],"rowNames":["target","chance"],"colNames":["label","B","C","D"]}],"readouts":[{"label":"Loss","value":"1.467","tone":"bad"},{"label":"Chance","value":"0.996","tone":"main"},{"label":"Target","value":"0.775","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the lowest loss that cross-entropy with a softened, weighted target can reach?",
+    "back": "Put a = weight times target. The best chances are a divided by its sum A, and the cost there is the sum of a · log(A / a). It is 0 only when nothing is softened."
+  },
+  "related": [
+    "ml-class-loss-skip-the-blanks",
+    "ml-yes-no-loss-from-logit",
+    "ml-loss-that-eyes-hard-ones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poora sau percent kabhi mat maango",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `k` aur `soft` ki line se shuru hota hai. Phir ek line mein `k` weights, ek line mein `n` labels, aur `n` lines mein `k` logits hain.",
+      "output_format": "Har case ke liye ek line: loss aur floor, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `2 ≤ k ≤ 50`\n- `the sum of n · k over all cases ≤ 100000`\n- `0 ≤ soft < 1`\n- `0.1 ≤ weight ≤ 20`\n- `-1000 ≤ logit ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pot hamesha hota hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek pot ke liye weight aur softened target ko saath rakho: $a_c = w_c q_c$. Tab cost $-\\sum a_c \\log p_c$ hai, jahan chances $p$ ka sum 1 hai.",
+        "Kaunse chances is sum ko sabse chhota karte hain? Jis glaze ka $a_c$ jitna zyada, use utna zyada chance milna chahiye. $a_c$ ke anupaat mein chances lekar dekho.",
+        "$A = \\sum a_c$ ho to sabse achhe chances $a_c / A$ hain. Inhe har pot ki cost mein daalo, $a_c = 0$ wale term ko 0 gino, aur label weights ke usi sum se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pot ka softened target list ki tarah banao, aur uski cost aur sabse kam sambhav cost ek ek glaze karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori table ke stable log-chances lo, unhe weighted soft targets ki table se guna karo, aur floor usi table ki rows ki entropy se nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein target 0.9 aur 0.1 hai, isliye weights ke saath hisse 0.9 aur 0.3 hain. Barabar logits se 1.2 · log 2 = 0.831777 aata hai. Sabse achhe chances 0.75 aur 0.25 hain, jinki cost 0.674802 hai. Case 2 mein kuch soften nahi hua aur saare chances 1/3 hain."
+            },
+            {
+              "explanation": "Pot 1 ki cost 1.1 · log 3 = 1.208473 hai. Pot 2 galat glaze par bahut sure hai aur uski cost (1.6 + 0.1) · 1000 = 1700 hai. Sum ko label weights 1 + 2 = 3 divide karte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek pot ka loss, jab uske label wale glaze ka logit baaki teen se upar uthta hai. Bina soften kiye curve girta hi rehta hai; soften karne par wo sabse neeche tak jaakar phir chadhta hai. Table softened target aur model ke chances ko saath dikhati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Softened aur weighted target wale cross-entropy ka loss kam se kam kitna ho sakta hai?",
+        "back": "a = weight guna target lo. Sabse achhe chances a ko uske sum A se divide karke milte hain, aur wahan cost a · log(A / a) ka sum hai. Ye 0 tabhi hai jab kuch soften na ho."
+      }
+    }
+  }
+}

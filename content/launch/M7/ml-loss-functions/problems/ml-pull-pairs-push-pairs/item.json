@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pull-pairs-push-pairs",
+  "version": 1,
+  "title": "Three odd notes from the training room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "loss-functions",
+      "embeddings"
+    ],
+    "patterns": [
+      "find-the-bug",
+      "scatter-add"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tests and faulty program; the classic idea is the contrastive loss on pairs with a margin (Hadsell and others, 2006).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Loss functions",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `dim`, `m` and `gap`. Then come `n` lines with `dim` numbers each, and `m` lines with one pair each: `i`, `j` and `same`. Rows are numbered from 0.",
+  "output_format": "For every case one line with the loss, then `n` lines with the `dim` slopes of each row, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 2000`\n- `1 ≤ dim ≤ 16`\n- `1 ≤ m ≤ 40000`\n- `the sum of n · dim ≤ 20000, the sum of m ≤ 40000`\n- `0.5 ≤ gap ≤ 50`\n- `-100 ≤ each coordinate ≤ 100, at most 2 decimals`\n- `i ≠ j`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "dim",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "gap",
+      "type": "float",
+      "min": 0,
+      "max": 50,
+      "note": "at least 0.5"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 1999,
+      "note": "below n"
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 1999,
+      "note": "below n and not i"
+    },
+    {
+      "name": "same",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-rows-lost.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the first two notes but still adds with a repeated index, where only one addition per row survives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-far-pairs-pulled-back.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the shortage without its lower limit 0 in the slope, so far pairs get a slope that pulls them together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-little-added-to-the-distance.py"
+      },
+      "expect": "WA",
+      "why": "Stops the division by zero by adding 0.001 to every distance, which shifts the loss and the slopes of all pairs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-divides-by-zero.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the other two notes but still divides by the distance of two photos at the same point."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 3 6.00\n0.00 0.00\n3.00 4.00\n0.00 0.00\n0.00 10.00\n0 1 1\n0 2 0\n2 3 0\n",
+          "expected": "20.33333333\n-2.00000000 -2.66666667\n2.00000000 2.66666667\n0.00000000 0.00000000\n0.00000000 0.00000000\n",
+          "explanation": "The same pot at distance 5 costs 25. Two pots at one point cost 36 and give no slope. The last pair is 10 apart, more than 6, and costs nothing. The mean is 61 / 3."
+        },
+        {
+          "input": "1\n3 2 2 6.00\n0.00 0.00\n3.00 4.00\n1.00 0.00\n0 1 0\n0 2 1\n",
+          "expected": "1.00000000\n-0.40000000 0.80000000\n-0.60000000 -0.80000000\n1.00000000 0.00000000\n",
+          "explanation": "Row 0 is in both pairs. The first gives it (1.2, 1.6) and the second (-2, 0); their sum divided by the 2 pairs is (-0.4, 0.8)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1.00\n0.00\n2.00\n0 1 1\n",
+          "note": "one pair of the same pot"
+        },
+        {
+          "input": "1\n2 1 1 3.00\n0.00\n2.00\n1 0 0\n",
+          "note": "one pair of different pots inside the gap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 5.00\n0.00 0.00\n3.00 4.00\n0 1 0\n",
+          "note": "exactly at the gap"
+        },
+        {
+          "input": "1\n3 2 3 50.00\n-100.00 -100.00\n100.00 100.00\n-100.00 -99.99\n0 1 0\n0 2 0\n1 2 1\n",
+          "note": "corners of the space, the widest gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 3 2.00\n1.00 1.00 1.00\n1.00 1.00 1.00\n1.00 1.00 1.00\n0 1 0\n1 2 0\n0 2 0\n",
+          "note": "all photos at one point, different pots"
+        },
+        {
+          "input": "1\n2 2 2 2.00\n4.00 -4.00\n4.00 -4.00\n0 1 1\n1 0 1\n",
+          "note": "all photos at one point, same pot"
+        },
+        {
+          "input": "1\n3 1 3 1.00\n0.00\n10.00\n20.00\n0 1 0\n1 2 0\n2 0 0\n",
+          "note": "only far pairs of different pots: nothing moves"
+        },
+        {
+          "input": "1\n3 2 3 6.00\n1.00 0.00\n0.00 2.00\n50.00 50.00\n0 1 0\n0 1 0\n0 1 0\n",
+          "note": "the same pair written three times, and one photo in no pair"
+        },
+        {
+          "input": "1\n4 1 6 3.00\n0.00\n1.00\n-1.00\n2.00\n0 1 0\n0 2 0\n0 3 0\n1 0 1\n2 0 1\n3 0 1\n",
+          "note": "one photo in every pair, on both sides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          2,
+          6,
+          "same"
+        ],
+        [
+          13,
+          30,
+          5,
+          3,
+          6,
+          "far"
+        ],
+        [
+          14,
+          30,
+          6,
+          2,
+          8,
+          "hub"
+        ],
+        [
+          15,
+          30,
+          6,
+          4,
+          8,
+          "wide"
+        ],
+        [
+          16,
+          30,
+          10,
+          5,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          10,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          300,
+          10,
+          8000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          20,
+          8,
+          700,
+          "hub"
+        ],
+        [
+          32,
+          50,
+          20,
+          8,
+          700,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each note has its own cause. Build one tiny input for each: two equal rows, two rows far apart, one row in three pairs.",
+    "The loss uses a maximum with 0. Look for the place where the slope should use the same quantity and does not. And ask what is divided by the distance when that is 0.",
+    "`G[i] += g` with a repeated index in `i` keeps only one of the additions. Look for the NumPy call that adds all of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · dim)",
+      "space": "O(n · dim)",
+      "summary": "Walk through the pairs one at a time and add each pair's slope to its two rows by plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · dim)",
+      "space": "O((n + m) · dim)",
+      "summary": "Use the clipped shortage in the slope too, divide by a distance that is never 0, and add the pair slopes with an unbuffered add."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "What a pair costs at each distance: a rising curve for photos of the same pot and a falling one that ends at the gap for different pots. Six pairs sit on the curves and slide down step by step until they rest. A second plot shows the whole loss.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gap","kind":"choice","label":{"en":"Wanted gap","hi-Latn":"Kitna gap chahiye"},"values":["1","2","3"],"start":1}],"marks":[{"type":"line","points":[[0,0],[0.1017,0.01034],[0.2033,0.04134],[0.305,0.09302],[0.4067,0.1654],[0.5083,0.2584],[0.61,0.3721],[0.7117,0.5065],[0.8133,0.6615],[0.915,0.8372],[1.017,1.034],[1.118,1.251],[1.22,1.488],[1.322,1.747],[1.423,2.026],[1.525,2.326],[1.627,2.646],[1.728,2.987],[1.83,3.349],[1.932,3.731],[2.033,4.134],[2.135,4.558],[2.237,5.003],[2.338,5.468],[2.44,5.954],[2.542,6.46],[2.643,6.987],[2.745,7.535],[2.847,8.104],[2.948,8.693],[3.05,9.302]],"tone":"second"},{"type":"line","points":[[0,1],[0.1333,0.7511],[0.2667,0.5378],[0.4,0.36],[0.5333,0.2178],[0.6667,0.1111],[0.8,0.04],[0.9333,0.004444],[1.067,0],[1.2,0],[1.333,0],[1.467,0],[1.6,0],[1.733,0],[1.867,0],[2,0],[2.133,0],[2.267,0],[2.4,0],[2.533,0],[2.667,0],[2.8,0],[2.933,0],[3.067,0],[3.2,0],[3.333,0],[3.467,0],[3.6,0],[3.733,0],[3.867,0],[4,0]],"tone":"third","dashed":true},{"type":"segments","pairs":[[1,0,1,9.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[2.6,6.76],[1.7,2.89],[0.8,0.64]],"tone":"second","big":true},{"type":"dots","points":[[0.3,0.49],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[0,1.797]],"tone":"main"},{"type":"dots","points":[[0,1.797]],"tone":"main","big":true},{"type":"dots","points":[[1.976,3.905],[1.292,1.669],[0.608,0.3697]],"tone":"second","big":true},{"type":"dots","points":[[0.468,0.283],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038]],"tone":"main"},{"type":"dots","points":[[1,1.038]],"tone":"main","big":true},{"type":"dots","points":[[1.502,2.255],[0.9819,0.9642],[0.4621,0.2135]],"tone":"second","big":true},{"type":"dots","points":[[0.5957,0.1635],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994]],"tone":"main"},{"type":"dots","points":[[2,0.5994]],"tone":"main","big":true},{"type":"dots","points":[[1.141,1.303],[0.7463,0.5569],[0.3512,0.1233]],"tone":"second","big":true},{"type":"dots","points":[[0.6927,0.09442],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462]],"tone":"main"},{"type":"dots","points":[[3,0.3462]],"tone":"main","big":true},{"type":"dots","points":[[0.8674,0.7524],[0.5672,0.3217],[0.2669,0.07123]],"tone":"second","big":true},{"type":"dots","points":[[0.7665,0.05454],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462],[4,0.2]],"tone":"main"},{"type":"dots","points":[[4,0.2]],"tone":"main","big":true},{"type":"dots","points":[[0.6592,0.4346],[0.431,0.1858],[0.2028,0.04114]],"tone":"second","big":true},{"type":"dots","points":[[0.8225,0.0315],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462],[4,0.2],[5,0.1155]],"tone":"main"},{"type":"dots","points":[[5,0.1155]],"tone":"main","big":true},{"type":"dots","points":[[0.501,0.251],[0.3276,0.1073],[0.1542,0.02377]],"tone":"second","big":true},{"type":"dots","points":[[0.8651,0.0182],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462],[4,0.2],[5,0.1155],[6,0.06672]],"tone":"main"},{"type":"dots","points":[[6,0.06672]],"tone":"main","big":true},{"type":"dots","points":[[0.3808,0.145],[0.249,0.06199],[0.1172,0.01373]],"tone":"second","big":true},{"type":"dots","points":[[0.8975,0.01051],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462],[4,0.2],[5,0.1155],[6,0.06672],[7,0.03854]],"tone":"main"},{"type":"dots","points":[[7,0.03854]],"tone":"main","big":true},{"type":"dots","points":[[0.2894,0.08375],[0.1892,0.0358],[0.08904,0.007929]],"tone":"second","big":true},{"type":"dots","points":[[0.9221,0.00607],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462],[4,0.2],[5,0.1155],[6,0.06672],[7,0.03854],[8,0.02226]],"tone":"main"},{"type":"dots","points":[[8,0.02226]],"tone":"main","big":true},{"type":"dots","points":[[0.2199,0.04837],[0.1438,0.02068],[0.06767,0.00458]],"tone":"second","big":true},{"type":"dots","points":[[0.9408,0.003506],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462],[4,0.2],[5,0.1155],[6,0.06672],[7,0.03854],[8,0.02226],[9,0.01286]],"tone":"main"},{"type":"dots","points":[[9,0.01286]],"tone":"main","big":true},{"type":"dots","points":[[0.1672,0.02794],[0.1093,0.01194],[0.05143,0.002645]],"tone":"second","big":true},{"type":"dots","points":[[0.955,0.002025],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462],[4,0.2],[5,0.1155],[6,0.06672],[7,0.03854],[8,0.02226],[9,0.01286],[10,0.007426]],"tone":"main"},{"type":"dots","points":[[10,0.007426]],"tone":"main","big":true},{"type":"dots","points":[[0.127,0.01614],[0.08306,0.006899],[0.03909,0.001528]],"tone":"second","big":true},{"type":"dots","points":[[0.9658,0.00117],[1.2,0],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,1.797],[1,1.038],[2,0.5994],[3,0.3462],[4,0.2],[5,0.1155],[6,0.06672],[7,0.03854],[8,0.02226],[9,0.01286],[10,0.007426],[11,0.004289]],"tone":"main"},{"type":"dots","points":[[11,0.004289]],"tone":"main","big":true},{"type":"line","points":[[0,4],[0.1333,3.484],[0.2667,3.004],[0.4,2.56],[0.5333,2.151],[0.6667,1.778],[0.8,1.44],[0.9333,1.138],[1.067,0.8711],[1.2,0.64],[1.333,0.4444],[1.467,0.2844],[1.6,0.16],[1.733,0.07111],[1.867,0.01778],[2,0],[2.133,0],[2.267,0],[2.4,0],[2.533,0],[2.667,0],[2.8,0],[2.933,0],[3.067,0],[3.2,0],[3.333,0],[3.467,0],[3.6,0],[3.733,0],[3.867,0],[4,0]],"tone":"third","dashed":true},{"type":"segments","pairs":[[2,0,2,9.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3,2.89],[1.2,0.64],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[0,2.303]],"tone":"main"},{"type":"dots","points":[[0,2.303]],"tone":"main","big":true},{"type":"dots","points":[[0.708,1.669],[1.392,0.3697],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33]],"tone":"main"},{"type":"dots","points":[[1,1.33]],"tone":"main","big":true},{"type":"dots","points":[[1.018,0.9642],[1.538,0.2135],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684]],"tone":"main"},{"type":"dots","points":[[2,0.7684]],"tone":"main","big":true},{"type":"dots","points":[[1.254,0.5569],[1.649,0.1233],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439]],"tone":"main"},{"type":"dots","points":[[3,0.4439]],"tone":"main","big":true},{"type":"dots","points":[[1.433,0.3217],[1.733,0.07123],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439],[4,0.2564]],"tone":"main"},{"type":"dots","points":[[4,0.2564]],"tone":"main","big":true},{"type":"dots","points":[[1.569,0.1858],[1.797,0.04114],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439],[4,0.2564],[5,0.1481]],"tone":"main"},{"type":"dots","points":[[5,0.1481]],"tone":"main","big":true},{"type":"dots","points":[[1.672,0.1073],[1.846,0.02377],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439],[4,0.2564],[5,0.1481],[6,0.08553]],"tone":"main"},{"type":"dots","points":[[6,0.08553]],"tone":"main","big":true},{"type":"dots","points":[[1.751,0.06199],[1.883,0.01373],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439],[4,0.2564],[5,0.1481],[6,0.08553],[7,0.0494]],"tone":"main"},{"type":"dots","points":[[7,0.0494]],"tone":"main","big":true},{"type":"dots","points":[[1.811,0.0358],[1.911,0.007929],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439],[4,0.2564],[5,0.1481],[6,0.08553],[7,0.0494],[8,0.02853]],"tone":"main"},{"type":"dots","points":[[8,0.02853]],"tone":"main","big":true},{"type":"dots","points":[[1.856,0.02068],[1.932,0.00458],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439],[4,0.2564],[5,0.1481],[6,0.08553],[7,0.0494],[8,0.02853],[9,0.01648]],"tone":"main"},{"type":"dots","points":[[9,0.01648]],"tone":"main","big":true},{"type":"dots","points":[[1.891,0.01194],[1.949,0.002645],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439],[4,0.2564],[5,0.1481],[6,0.08553],[7,0.0494],[8,0.02853],[9,0.01648],[10,0.00952]],"tone":"main"},{"type":"dots","points":[[10,0.00952]],"tone":"main","big":true},{"type":"dots","points":[[1.917,0.006899],[1.961,0.001528],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,2.303],[1,1.33],[2,0.7684],[3,0.4439],[4,0.2564],[5,0.1481],[6,0.08553],[7,0.0494],[8,0.02853],[9,0.01648],[10,0.00952],[11,0.005499]],"tone":"main"},{"type":"dots","points":[[11,0.005499]],"tone":"main","big":true},{"type":"line","points":[[0,9],[0.1333,8.218],[0.2667,7.471],[0.4,6.76],[0.5333,6.084],[0.6667,5.444],[0.8,4.84],[0.9333,4.271],[1.067,3.738],[1.2,3.24],[1.333,2.778],[1.467,2.351],[1.6,1.96],[1.733,1.604],[1.867,1.284],[2,1],[2.133,0.7511],[2.267,0.5378],[2.4,0.36],[2.533,0.2178],[2.667,0.1111],[2.8,0.04],[2.933,0.004444],[3.067,0],[3.2,0],[3.333,0],[3.467,0],[3.6,0],[3.733,0],[3.867,0],[4,0]],"tone":"third","dashed":true},{"type":"segments","pairs":[[3,0,3,9.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3,7.29],[1.2,3.24],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[0,3.47]],"tone":"main"},{"type":"dots","points":[[0,3.47]],"tone":"main","big":true},{"type":"dots","points":[[0.948,4.211],[1.632,1.871],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004]],"tone":"main"},{"type":"dots","points":[[1,2.004]],"tone":"main","big":true},{"type":"dots","points":[[1.44,2.432],[1.96,1.081],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158]],"tone":"main"},{"type":"dots","points":[[2,1.158]],"tone":"main","big":true},{"type":"dots","points":[[1.815,1.405],[2.21,0.6243],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687]],"tone":"main"},{"type":"dots","points":[[3,0.6687]],"tone":"main","big":true},{"type":"dots","points":[[2.099,0.8114],[2.399,0.3606],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687],[4,0.3862]],"tone":"main"},{"type":"dots","points":[[4,0.3862]],"tone":"main","big":true},{"type":"dots","points":[[2.315,0.4687],[2.544,0.2083],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687],[4,0.3862],[5,0.2231]],"tone":"main"},{"type":"dots","points":[[5,0.2231]],"tone":"main","big":true},{"type":"dots","points":[[2.48,0.2707],[2.653,0.1203],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687],[4,0.3862],[5,0.2231],[6,0.1289]],"tone":"main"},{"type":"dots","points":[[6,0.1289]],"tone":"main","big":true},{"type":"dots","points":[[2.605,0.1564],[2.736,0.06949],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687],[4,0.3862],[5,0.2231],[6,0.1289],[7,0.07443]],"tone":"main"},{"type":"dots","points":[[7,0.07443]],"tone":"main","big":true},{"type":"dots","points":[[2.699,0.09031],[2.8,0.04014],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687],[4,0.3862],[5,0.2231],[6,0.1289],[7,0.07443],[8,0.04299]],"tone":"main"},{"type":"dots","points":[[8,0.04299]],"tone":"main","big":true},{"type":"dots","points":[[2.772,0.05216],[2.848,0.02318],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687],[4,0.3862],[5,0.2231],[6,0.1289],[7,0.07443],[8,0.04299],[9,0.02483]],"tone":"main"},{"type":"dots","points":[[9,0.02483]],"tone":"main","big":true},{"type":"dots","points":[[2.826,0.03013],[2.884,0.01339],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687],[4,0.3862],[5,0.2231],[6,0.1289],[7,0.07443],[8,0.04299],[9,0.02483],[10,0.01434]],"tone":"main"},{"type":"dots","points":[[10,0.01434]],"tone":"main","big":true},{"type":"dots","points":[[2.868,0.0174],[2.912,0.007735],[3.4,0]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[0,3.47],[1,2.004],[2,1.158],[3,0.6687],[4,0.3862],[5,0.2231],[6,0.1289],[7,0.07443],[8,0.04299],[9,0.02483],[10,0.01434],[11,0.008284]],"tone":"main"},{"type":"dots","points":[[11,0.008284]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start: same pots (circles) are up to 2.6 apart. 1 of 3 pairs of different pots (crosses) are inside the gap 1.","hi-Latn":"Shuruaat: same pots (gol) 2.6 tak door hain. Alag pots (cross) ke 3 mein se 1 pairs gap 1 ke andar hain."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,3,4],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[5,6],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"1.797","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 1: the widest same pair is at 1.98, the closest different pair at 0.47. The pair at 3.4 never moves.","hi-Latn":"Step 1: sabse chauda same pair 1.98 par, sabse paas alag pair 0.47 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,7,8],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[9,10],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"1.038","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 2: the widest same pair is at 1.50, the closest different pair at 0.60. The pair at 3.4 never moves.","hi-Latn":"Step 2: sabse chauda same pair 1.50 par, sabse paas alag pair 0.60 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,11,12],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[13,14],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.599","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 3: the widest same pair is at 1.14, the closest different pair at 0.69. The pair at 3.4 never moves.","hi-Latn":"Step 3: sabse chauda same pair 1.14 par, sabse paas alag pair 0.69 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,15,16],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[17,18],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.346","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 4: the widest same pair is at 0.87, the closest different pair at 0.77. The pair at 3.4 never moves.","hi-Latn":"Step 4: sabse chauda same pair 0.87 par, sabse paas alag pair 0.77 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,19,20],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[21,22],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.200","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 5: the widest same pair is at 0.66, the closest different pair at 0.82. The pair at 3.4 never moves.","hi-Latn":"Step 5: sabse chauda same pair 0.66 par, sabse paas alag pair 0.82 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,23,24],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[25,26],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.116","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 6: the widest same pair is at 0.50, the closest different pair at 0.87. The pair at 3.4 never moves.","hi-Latn":"Step 6: sabse chauda same pair 0.50 par, sabse paas alag pair 0.87 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,27,28],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[29,30],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.067","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 7: the widest same pair is at 0.38, the closest different pair at 0.90. The pair at 3.4 never moves.","hi-Latn":"Step 7: sabse chauda same pair 0.38 par, sabse paas alag pair 0.90 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,31,32],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[33,34],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.039","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 8: the widest same pair is at 0.29, the closest different pair at 0.92. The pair at 3.4 never moves.","hi-Latn":"Step 8: sabse chauda same pair 0.29 par, sabse paas alag pair 0.92 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,35,36],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[37,38],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.022","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 9: the widest same pair is at 0.22, the closest different pair at 0.94. The pair at 3.4 never moves.","hi-Latn":"Step 9: sabse chauda same pair 0.22 par, sabse paas alag pair 0.94 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,39,40],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[41,42],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.013","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 10: the widest same pair is at 0.17, the closest different pair at 0.95. The pair at 3.4 never moves.","hi-Latn":"Step 10: sabse chauda same pair 0.17 par, sabse paas alag pair 0.95 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,43,44],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[45,46],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.007","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]},{"caption":{"en":"Step 11: the widest same pair is at 0.13, the closest different pair at 0.97. The pair at 3.4 never moves.","hi-Latn":"Step 11: sabse chauda same pair 0.13 par, sabse paas alag pair 0.97 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,1,2,47,48],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[49,50],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.004","tone":"main"},{"label":"Inside the gap","value":"1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Start: same pots (circles) are up to 2.6 apart. 2 of 3 pairs of different pots (crosses) are inside the gap 2.","hi-Latn":"Shuruaat: same pots (gol) 2.6 tak door hain. Alag pots (cross) ke 3 mein se 2 pairs gap 2 ke andar hain."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,3,53],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[54,55],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.303","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 1: the widest same pair is at 1.98, the closest different pair at 0.71. The pair at 3.4 never moves.","hi-Latn":"Step 1: sabse chauda same pair 1.98 par, sabse paas alag pair 0.71 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,7,56],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[57,58],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"1.330","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 2: the widest same pair is at 1.50, the closest different pair at 1.02. The pair at 3.4 never moves.","hi-Latn":"Step 2: sabse chauda same pair 1.50 par, sabse paas alag pair 1.02 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,11,59],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[60,61],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.768","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 3: the widest same pair is at 1.14, the closest different pair at 1.25. The pair at 3.4 never moves.","hi-Latn":"Step 3: sabse chauda same pair 1.14 par, sabse paas alag pair 1.25 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,15,62],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[63,64],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.444","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 4: the widest same pair is at 0.87, the closest different pair at 1.43. The pair at 3.4 never moves.","hi-Latn":"Step 4: sabse chauda same pair 0.87 par, sabse paas alag pair 1.43 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,19,65],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[66,67],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.256","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 5: the widest same pair is at 0.66, the closest different pair at 1.57. The pair at 3.4 never moves.","hi-Latn":"Step 5: sabse chauda same pair 0.66 par, sabse paas alag pair 1.57 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,23,68],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[69,70],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.148","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 6: the widest same pair is at 0.50, the closest different pair at 1.67. The pair at 3.4 never moves.","hi-Latn":"Step 6: sabse chauda same pair 0.50 par, sabse paas alag pair 1.67 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,27,71],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[72,73],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.086","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 7: the widest same pair is at 0.38, the closest different pair at 1.75. The pair at 3.4 never moves.","hi-Latn":"Step 7: sabse chauda same pair 0.38 par, sabse paas alag pair 1.75 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,31,74],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[75,76],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.049","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 8: the widest same pair is at 0.29, the closest different pair at 1.81. The pair at 3.4 never moves.","hi-Latn":"Step 8: sabse chauda same pair 0.29 par, sabse paas alag pair 1.81 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,35,77],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[78,79],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.029","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 9: the widest same pair is at 0.22, the closest different pair at 1.86. The pair at 3.4 never moves.","hi-Latn":"Step 9: sabse chauda same pair 0.22 par, sabse paas alag pair 1.86 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,39,80],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[81,82],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.016","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 10: the widest same pair is at 0.17, the closest different pair at 1.89. The pair at 3.4 never moves.","hi-Latn":"Step 10: sabse chauda same pair 0.17 par, sabse paas alag pair 1.89 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,43,83],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[84,85],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.010","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 11: the widest same pair is at 0.13, the closest different pair at 1.92. The pair at 3.4 never moves.","hi-Latn":"Step 11: sabse chauda same pair 0.13 par, sabse paas alag pair 1.92 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,51,52,47,86],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[87,88],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.005","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]}]},{"frames":[{"caption":{"en":"Start: same pots (circles) are up to 2.6 apart. 2 of 3 pairs of different pots (crosses) are inside the gap 3.","hi-Latn":"Shuruaat: same pots (gol) 2.6 tak door hain. Alag pots (cross) ke 3 mein se 2 pairs gap 3 ke andar hain."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,3,91],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[92,93],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"3.470","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 1: the widest same pair is at 1.98, the closest different pair at 0.95. The pair at 3.4 never moves.","hi-Latn":"Step 1: sabse chauda same pair 1.98 par, sabse paas alag pair 0.95 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,7,94],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[95,96],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"2.004","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 2: the widest same pair is at 1.50, the closest different pair at 1.44. The pair at 3.4 never moves.","hi-Latn":"Step 2: sabse chauda same pair 1.50 par, sabse paas alag pair 1.44 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,11,97],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[98,99],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"1.158","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 3: the widest same pair is at 1.14, the closest different pair at 1.81. The pair at 3.4 never moves.","hi-Latn":"Step 3: sabse chauda same pair 1.14 par, sabse paas alag pair 1.81 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,15,100],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[101,102],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.669","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 4: the widest same pair is at 0.87, the closest different pair at 2.10. The pair at 3.4 never moves.","hi-Latn":"Step 4: sabse chauda same pair 0.87 par, sabse paas alag pair 2.10 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,19,103],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[104,105],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.386","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 5: the widest same pair is at 0.66, the closest different pair at 2.32. The pair at 3.4 never moves.","hi-Latn":"Step 5: sabse chauda same pair 0.66 par, sabse paas alag pair 2.32 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,23,106],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[107,108],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.223","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 6: the widest same pair is at 0.50, the closest different pair at 2.48. The pair at 3.4 never moves.","hi-Latn":"Step 6: sabse chauda same pair 0.50 par, sabse paas alag pair 2.48 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,27,109],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[110,111],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.129","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 7: the widest same pair is at 0.38, the closest different pair at 2.60. The pair at 3.4 never moves.","hi-Latn":"Step 7: sabse chauda same pair 0.38 par, sabse paas alag pair 2.60 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,31,112],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[113,114],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.074","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 8: the widest same pair is at 0.29, the closest different pair at 2.70. The pair at 3.4 never moves.","hi-Latn":"Step 8: sabse chauda same pair 0.29 par, sabse paas alag pair 2.70 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,35,115],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[116,117],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.043","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 9: the widest same pair is at 0.22, the closest different pair at 2.77. The pair at 3.4 never moves.","hi-Latn":"Step 9: sabse chauda same pair 0.22 par, sabse paas alag pair 2.77 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,39,118],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[119,120],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.025","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 10: the widest same pair is at 0.17, the closest different pair at 2.83. The pair at 3.4 never moves.","hi-Latn":"Step 10: sabse chauda same pair 0.17 par, sabse paas alag pair 2.83 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,43,121],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[122,123],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.014","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]},{"caption":{"en":"Step 11: the widest same pair is at 0.13, the closest different pair at 2.87. The pair at 3.4 never moves.","hi-Latn":"Step 11: sabse chauda same pair 0.13 par, sabse paas alag pair 2.87 par. 3.4 wala pair kabhi nahi hilta."},"panels":[{"type":"plot","x":[0,4],"y":[0,9.5],"marks":[0,89,90,47,124],"xLabel":"distance of the pair","yLabel":"cost"},{"type":"plot","x":[0,11],"y":[0,4.5],"marks":[125,126],"xLabel":"step","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"0.008","tone":"main"},{"label":"Inside the gap","value":"2","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Three classic faults in the slope of a pair loss with a margin?",
+    "back": "A division by the distance when it is 0; a slope that is not cut off beyond the margin although the loss is; and `G[i] += g` with repeated rows, which keeps one addition. Use `np.add.at`."
+  },
+  "related": [
+    "ml-margin-or-pay",
+    "ml-hardest-far-hardest-near",
+    "ml-right-partner-in-the-batch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Training room se teen ajeeb notes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `dim`, `m` aur `gap` ki line se shuru hota hai. Phir `n` lines mein `dim` numbers hain, aur `m` lines mein ek ek pair: `i`, `j` aur `same`. Rows 0 se gini jaati hain.",
+      "output_format": "Har case ke liye ek line mein loss, phir `n` lines mein har row ke `dim` slopes, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 2000`\n- `1 ≤ dim ≤ 16`\n- `1 ≤ m ≤ 40000`\n- `the sum of n · dim ≤ 20000, the sum of m ≤ 40000`\n- `0.5 ≤ gap ≤ 50`\n- `-100 ≤ each coordinate ≤ 100, at most 2 decimals`\n- `i ≠ j`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair hamesha hota hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har note ki apni wajah hai. Har ek ke liye chhota sa input banao: do barabar rows, do bahut door rows, teen pairs mein ek row.",
+        "Loss mein 0 ke saath maximum hai. Wo jagah dhoondho jahan slope ko wahi cheez leni chahiye par nahi leta. Aur socho ki doori 0 ho to usse kya divide ho raha hai.",
+        "`i` mein koi index dobara aaye to `G[i] += g` sirf ek jod rakhta hai. Wo NumPy call dhoondho jo sab jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pairs par ek ek karke chalo aur har pair ka slope uski do rows mein plain loops se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Slope mein bhi clip ki hui kami lo, aisi doori se divide karo jo kabhi 0 na ho, aur pair ke slopes `np.add.at` jaise poore jod se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doori 5 par same pot ki cost 25 hai. Ek hi point par do pots ki cost 36 hai aur slope nahi milta. Aakhri pair 10 door hai, 6 se zyada, isliye cost kuch nahi. Mean 61 / 3 hai."
+            },
+            {
+              "explanation": "Row 0 dono pairs mein hai. Pehla use (1.2, 1.6) deta hai aur doosra (-2, 0); unka sum 2 pairs se divide hokar (-0.4, 0.8) hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Har doori par pair ki cost: same pot ki photos ke liye chadhta curve, aur alag pots ke liye girta curve jo gap par khatm hota hai. Chhe pairs curves par baithe hain aur step by step neeche sarakte hain, jab tak ruk na jaayen. Doosra plot poora loss dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Margin wale pair loss ke slope mein teen aam galtiyan kaunsi hain?",
+        "back": "Doori 0 ho tab usse divide karna; margin ke baahar slope ko na kaatna jabki loss kat jaata hai; aur dobara aayi rows ke saath `G[i] += g`, jo ek hi jod rakhta hai. `np.add.at` lo."
+      }
+    }
+  }
+}

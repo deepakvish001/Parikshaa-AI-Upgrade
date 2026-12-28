@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-own-op-own-push",
+  "version": 1,
+  "title": "Two steps the plain chain rule spoils",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "numerical-stability",
+      "quantization"
+    ],
+    "patterns": [
+      "custom-backward",
+      "log-sum-exp",
+      "straight-through"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic ideas of a stable log-sum-exp and of rounding with a straight-through slope, each written as one op.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A tensor autograd",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, then come `n` lines, numbered from 0, each making one sheet: `leaf r c` and its `r · c` values; `add a b`, `mul a b` (two sheets of equal shape, number by number); `scale a k`; `tanh a`; `top a` (your `soft_top`); `snap a step lo hi`. Here `a` and `b` are numbers of earlier lines. The last line is the result.",
+  "output_format": "For every case one line with the numbers of the last sheet, then one line of slopes for each leaf, in the order of the lines. All numbers have 6 decimals; a difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30`\n- `1 ≤ r, c, and all leaves of the input hold at most 60000 numbers`\n- `-1000 ≤ leaf value ≤ 1000, at most 2 decimals`\n- `step is 0.25, 0.5, 1 or 2; lo < hi are multiples of it, from -1000 to 1000`\n- `every number of the graph stays under 1000000 in size`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A row always holds at least one number; with one number the smooth maximum is that number.",
+    "ties": "A number halfway between two grid points goes to the larger one.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-then-log.py"
+      },
+      "expect": "WA",
+      "why": "Follows the formula as written, so values near 1000 give infinity and rows near -1000 give the log of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-slope-of-the-stairs.py"
+      },
+      "expect": "WA",
+      "why": "Uses the real derivative of rounding, which is 0, so no slope ever comes through the snap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-passes-everywhere.py"
+      },
+      "expect": "WA",
+      "why": "Lets the slope through for numbers outside the range too, where the result no longer moves with the number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-range-checked-after-snapping.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the snapped number, so a number just outside the range that rounds onto its edge still gets slope."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-goes-to-even.py"
+      },
+      "expect": "WA",
+      "why": "np.round sends halves to the even neighbour, not to the larger one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2\nleaf 3 2 0 0 1000 1000 -1000 -1000\ntop 0\n",
+          "expected": "0.693147 1000.693147 -999.306853\n0.500000 0.500000 0.500000 0.500000 0.500000 0.500000\n",
+          "explanation": "Two equal numbers x give x + log 2, and log 2 is 0.693147. Each of the two is half of the sum, so it gets the slope 0.5, whatever its size."
+        },
+        {
+          "input": "1\n4\nleaf 1 4 0.5 -0.5 2.2 1.4\nleaf 1 4 3 3 3 3\nsnap 0 1 -2 2\nmul 2 1\n",
+          "expected": "3.000000 0.000000 6.000000 3.000000\n3.000000 3.000000 0.000000 3.000000\n1.000000 0.000000 2.000000 1.000000\n",
+          "explanation": "The snapped numbers are 1, 0, 2 and 1: halves go up. The slope 3 of the product passes back, but not to 2.2, which lies above hi = 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\nleaf 1 1 -7.5\ntop 0\n",
+          "note": "one number: its smooth maximum is itself"
+        },
+        {
+          "input": "1\n1\nleaf 1 2 3 -4\n",
+          "note": "the last line is a leaf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\nleaf 2 3 1000 -1000 999 -1000 -1000 -1000\ntop 0\nscale 1 2\n",
+          "note": "the largest and smallest values in one row"
+        },
+        {
+          "input": "1\n2\nleaf 1 5 -2 2 -2.01 2.01 0\nsnap 0 0.5 -2 2\n",
+          "note": "numbers exactly on lo and hi pass the slope"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\nleaf 1 4 1.1 0.9 -1.1 -1.3\nsnap 0 1 -1 1\n",
+          "note": "just outside the range but rounding onto its edge: no slope"
+        },
+        {
+          "input": "1\n4\nleaf 1 6 0.5 1.5 2.5 -0.5 -1.5 -2.5\nsnap 0 1 -4 4\nsnap 0 0.25 -4 4\nadd 1 2\n",
+          "note": "halves of both signs on two grids"
+        },
+        {
+          "input": "1\n4\nleaf 2 2 1.25 -0.75 3.5 0.25\nsnap 0 0.5 -2 3\nsnap 1 2 -2 2\nmul 1 2\n",
+          "note": "a sheet used twice and a snap after a snap"
+        },
+        {
+          "input": "2\n2\nleaf 1 5 1 2 3 4 5\ntop 0\n2\nleaf 5 1 1 2 3 4 5\ntop 0\n",
+          "note": "one row wide, one column tall"
+        },
+        {
+          "input": "1\n6\nleaf 2 3 -745 -746 -747 700 710 720\ntop 0\nleaf 2 1 0.01 -0.01\nmul 1 2\ntanh 3\nmul 4 2\n",
+          "note": "the smooth maximum of far rows feeding a tanh and a product"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          6,
+          "half"
+        ],
+        [
+          13,
+          40,
+          3,
+          5,
+          "far"
+        ],
+        [
+          14,
+          50,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          3,
+          6,
+          "half"
+        ],
+        [
+          16,
+          30,
+          4,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          450,
+          12,
+          "big"
+        ],
+        [
+          22,
+          1,
+          450,
+          20,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5,
+          6,
+          "far"
+        ],
+        [
+          32,
+          60,
+          5,
+          8,
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Adding the same amount to every number of a row moves the smooth maximum by exactly that amount. Which amount makes `exp` safe?",
+    "Take the largest number of the row out first; every exponent is then 0 or less, and at least one is 0. Now differentiate the formula by hand: the slope on a number is its part of the sum of the exponentials.",
+    "For `snap`, decide in the forward step, from the numbers before snapping, where the slope may pass. The push is then only a product with that yes-or-no array."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(leaf numbers · graph)",
+      "space": "O(graph)",
+      "summary": "No push at all: for each leaf number send a pair (value, rate) forward through the whole tape; snap passes the rate inside its range, and the smooth maximum mixes the rates of its row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(numbers of the graph)",
+      "space": "O(numbers of the graph)",
+      "summary": "Take the row maximum out before the exponentials, keep the parts of the sum for the push, and let snap remember a yes-or-no array of the numbers inside its range."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A staircase that rounds a number to whole steps, and a dot that tries to reach the step at height 3. With the real slope of the stairs, 0, the dot never moves. With the pretended slope it walks up the stairs and the miss falls to 0.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"Going back use","hi-Latn":"Wapsi mein lo"},"values":["real slope","pretended slope"],"start":1}],"marks":[{"type":"segments","pairs":[[-2.5,-2,-1.5,-2],[-1.5,-1,-0.5,-1],[-0.5,0,0.5,0],[0.5,1,1.5,1],[1.5,2,2.5,2],[2.5,3,3.5,3],[3.5,4,4.5,4]],"tone":"second"},{"type":"segments","pairs":[[-2,-2,4,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[-2.5,3,4.5,3]],"tone":"good","dashed":true},{"type":"words","at":[-2.3,4.1],"text":{"en":"goal: height 3","hi-Latn":"goal: height 3"},"tone":"good"},{"type":"dots","points":[[-1.2,-1]],"tone":"main","big":true},{"type":"dots","points":[[0,16]],"tone":"bad"},{"type":"dots","points":[[0,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16]],"tone":"bad"},{"type":"dots","points":[[1,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16]],"tone":"bad"},{"type":"dots","points":[[2,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16]],"tone":"bad"},{"type":"dots","points":[[3,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16],[4,16]],"tone":"bad"},{"type":"dots","points":[[4,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]],"tone":"bad"},{"type":"dots","points":[[5,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16],[6,16]],"tone":"bad"},{"type":"dots","points":[[6,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16],[6,16],[7,16]],"tone":"bad"},{"type":"dots","points":[[7,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16],[6,16],[7,16],[8,16]],"tone":"bad"},{"type":"dots","points":[[8,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16],[6,16],[7,16],[8,16],[9,16]],"tone":"bad"},{"type":"dots","points":[[9,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16],[6,16],[7,16],[8,16],[9,16],[10,16]],"tone":"bad"},{"type":"dots","points":[[10,16]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1],[-1.2,-1]],"tone":"mute"},{"type":"line","points":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16],[6,16],[7,16],[8,16],[9,16],[10,16],[11,16]],"tone":"bad"},{"type":"dots","points":[[11,16]],"tone":"bad","big":true},{"type":"dots","points":[[-0.24,0]],"tone":"main","big":true},{"type":"line","points":[[0,16],[1,9]],"tone":"bad"},{"type":"dots","points":[[1,9]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0]],"tone":"mute"},{"type":"dots","points":[[0.48,0]],"tone":"main","big":true},{"type":"line","points":[[0,16],[1,9],[2,9]],"tone":"bad"},{"type":"dots","points":[[2,9]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0]],"tone":"mute"},{"type":"dots","points":[[1.2,1]],"tone":"main","big":true},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4]],"tone":"bad"},{"type":"dots","points":[[3,4]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0],[1.2,1]],"tone":"mute"},{"type":"dots","points":[[1.68,2]],"tone":"main","big":true},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4],[4,1]],"tone":"bad"},{"type":"dots","points":[[4,1]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0],[1.2,1],[1.68,2]],"tone":"mute"},{"type":"dots","points":[[1.92,2]],"tone":"main","big":true},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4],[4,1],[5,1]],"tone":"bad"},{"type":"dots","points":[[5,1]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0],[1.2,1],[1.68,2],[1.92,2]],"tone":"mute"},{"type":"dots","points":[[2.16,2]],"tone":"main","big":true},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4],[4,1],[5,1],[6,1]],"tone":"bad"},{"type":"dots","points":[[6,1]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0],[1.2,1],[1.68,2],[1.92,2],[2.16,2]],"tone":"mute"},{"type":"dots","points":[[2.4,2]],"tone":"main","big":true},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4],[4,1],[5,1],[6,1],[7,1]],"tone":"bad"},{"type":"dots","points":[[7,1]],"tone":"bad","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0],[1.2,1],[1.68,2],[1.92,2],[2.16,2],[2.4,2]],"tone":"mute"},{"type":"dots","points":[[2.64,3]],"tone":"good","big":true},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4],[4,1],[5,1],[6,1],[7,1],[8,0]],"tone":"bad"},{"type":"dots","points":[[8,0]],"tone":"good","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0],[1.2,1],[1.68,2],[1.92,2],[2.16,2],[2.4,2],[2.64,3]],"tone":"mute"},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4],[4,1],[5,1],[6,1],[7,1],[8,0],[9,0]],"tone":"bad"},{"type":"dots","points":[[9,0]],"tone":"good","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0],[1.2,1],[1.68,2],[1.92,2],[2.16,2],[2.4,2],[2.64,3],[2.64,3]],"tone":"mute"},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4],[4,1],[5,1],[6,1],[7,1],[8,0],[9,0],[10,0]],"tone":"bad"},{"type":"dots","points":[[10,0]],"tone":"good","big":true},{"type":"dots","points":[[-1.2,-1],[-0.24,0],[0.48,0],[1.2,1],[1.68,2],[1.92,2],[2.16,2],[2.4,2],[2.64,3],[2.64,3],[2.64,3]],"tone":"mute"},{"type":"line","points":[[0,16],[1,9],[2,9],[3,4],[4,1],[5,1],[6,1],[7,1],[8,0],[9,0],[10,0],[11,0]],"tone":"bad"},{"type":"dots","points":[[11,0]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 0: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,3,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[5,6],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 1: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 1: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,7,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[8,9],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 2: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 2: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,10,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[11,12],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 3: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 3: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,13,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[14,15],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 4: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 4: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,16,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[17,18],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 5: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 5: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,19,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[20,21],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 6: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 6: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,22,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[23,24],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 7: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 7: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,25,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[26,27],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 8: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 8: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,28,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[29,30],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 9: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 9: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,31,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[32,33],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 10: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 10: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,34,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[35,36],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 11: the stair is flat under the dot, slope 0. x stays at -1.20 and the miss at 16.","hi-Latn":"Step 11: dot ke neeche seedhi sapaat hai, slope 0. x -1.20 par hi hai aur miss 16 par."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,37,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[38,39],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0: x = -1.20 snaps to -1. The pretended slope -8 moves x by 0.96.","hi-Latn":"Step 0: x = -1.20 snap hokar -1 hai. Dikhawe ka slope -8 x ko 0.96 se hilata hai."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,3,4],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[5,6],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-1.20","tone":"main"},{"label":"Slope used","value":"-8","tone":"second"},{"label":"Miss","value":"16","tone":"bad"}]},{"caption":{"en":"Step 1: x = -0.24 snaps to 0. The pretended slope -6 moves x by 0.72.","hi-Latn":"Step 1: x = -0.24 snap hokar 0 hai. Dikhawe ka slope -6 x ko 0.72 se hilata hai."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,7,40],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[41,42],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"-0.24","tone":"main"},{"label":"Slope used","value":"-6","tone":"second"},{"label":"Miss","value":"9","tone":"bad"}]},{"caption":{"en":"Step 2: x = 0.48 snaps to 0. The pretended slope -6 moves x by 0.72.","hi-Latn":"Step 2: x = 0.48 snap hokar 0 hai. Dikhawe ka slope -6 x ko 0.72 se hilata hai."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,43,44],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[45,46],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"0.48","tone":"main"},{"label":"Slope used","value":"-6","tone":"second"},{"label":"Miss","value":"9","tone":"bad"}]},{"caption":{"en":"Step 3: x = 1.20 snaps to 1. The pretended slope -4 moves x by 0.48.","hi-Latn":"Step 3: x = 1.20 snap hokar 1 hai. Dikhawe ka slope -4 x ko 0.48 se hilata hai."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,47,48],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[49,50],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"1.20","tone":"main"},{"label":"Slope used","value":"-4","tone":"second"},{"label":"Miss","value":"4","tone":"bad"}]},{"caption":{"en":"Step 4: x = 1.68 snaps to 2. The pretended slope -2 moves x by 0.24.","hi-Latn":"Step 4: x = 1.68 snap hokar 2 hai. Dikhawe ka slope -2 x ko 0.24 se hilata hai."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,51,52],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[53,54],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"1.68","tone":"main"},{"label":"Slope used","value":"-2","tone":"second"},{"label":"Miss","value":"1","tone":"bad"}]},{"caption":{"en":"Step 5: x = 1.92 snaps to 2. The pretended slope -2 moves x by 0.24.","hi-Latn":"Step 5: x = 1.92 snap hokar 2 hai. Dikhawe ka slope -2 x ko 0.24 se hilata hai."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,55,56],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[57,58],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"1.92","tone":"main"},{"label":"Slope used","value":"-2","tone":"second"},{"label":"Miss","value":"1","tone":"bad"}]},{"caption":{"en":"Step 6: x = 2.16 snaps to 2. The pretended slope -2 moves x by 0.24.","hi-Latn":"Step 6: x = 2.16 snap hokar 2 hai. Dikhawe ka slope -2 x ko 0.24 se hilata hai."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,59,60],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[61,62],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"2.16","tone":"main"},{"label":"Slope used","value":"-2","tone":"second"},{"label":"Miss","value":"1","tone":"bad"}]},{"caption":{"en":"Step 7: x = 2.40 snaps to 2. The pretended slope -2 moves x by 0.24.","hi-Latn":"Step 7: x = 2.40 snap hokar 2 hai. Dikhawe ka slope -2 x ko 0.24 se hilata hai."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,63,64],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[65,66],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"2.40","tone":"main"},{"label":"Slope used","value":"-2","tone":"second"},{"label":"Miss","value":"1","tone":"bad"}]},{"caption":{"en":"Step 8: x = 2.64 snaps to 3. The miss is 0 and so is the slope: done.","hi-Latn":"Step 8: x = 2.64 snap hokar 3 hai. Miss 0 hai aur slope bhi 0: kaam poora."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,67,68],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[69,70],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"2.64","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"0","tone":"bad"}]},{"caption":{"en":"Step 9: x = 2.64 snaps to 3. The miss is 0 and so is the slope: done.","hi-Latn":"Step 9: x = 2.64 snap hokar 3 hai. Miss 0 hai aur slope bhi 0: kaam poora."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,71,68],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[72,73],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"2.64","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"0","tone":"bad"}]},{"caption":{"en":"Step 10: x = 2.64 snaps to 3. The miss is 0 and so is the slope: done.","hi-Latn":"Step 10: x = 2.64 snap hokar 3 hai. Miss 0 hai aur slope bhi 0: kaam poora."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,74,68],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[75,76],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"2.64","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"0","tone":"bad"}]},{"caption":{"en":"Step 11: x = 2.64 snaps to 3. The miss is 0 and so is the slope: done.","hi-Latn":"Step 11: x = 2.64 snap hokar 3 hai. Miss 0 hai aur slope bhi 0: kaam poora."},"panels":[{"type":"plot","x":[-2.5,4.5],"y":[-2.5,4.8],"marks":[0,1,2,77,68],"xLabel":"x","yLabel":"snapped x"},{"type":"plot","x":[0,11],"y":[-1,18],"marks":[78,79],"xLabel":"step","yLabel":"miss"}],"readouts":[{"label":"x","value":"2.64","tone":"main"},{"label":"Slope used","value":"0","tone":"second"},{"label":"Miss","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why give log-sum-exp and rounding their own push?",
+    "back": "Log-sum-exp step by step overflows: take the maximum out first, and the slope is each number's part of the sum. Rounding has slope 0: pass the slope unchanged inside the range, 0 outside."
+  },
+  "related": [
+    "ml-max-push-shares-ties",
+    "ml-overwritten-sheet-stamp",
+    "ml-push-power-tanh-exp"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do kadam jo seedhi chain rule bigaad deti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `n` se shuru hota hai, phir `n` lines, 0 se number ki hui, har ek ek sheet banati hai: `leaf r c` aur uski `r · c` values; `add a b`, `mul a b` (barabar shape ki do sheets, number dar number); `scale a k`; `tanh a`; `top a` (tumhara `soft_top`); `snap a step lo hi`. Yahan `a` aur `b` pehle ki lines ke number hain. Aakhri line result hai.",
+      "output_format": "Har case ke liye ek line aakhri sheet ke numbers ki, phir har leaf ke slopes ki ek line, lines ke kram mein. Saare numbers 6 decimals ke saath; `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30`\n- `1 ≤ r, c, and all leaves of the input hold at most 60000 numbers`\n- `-1000 ≤ leaf value ≤ 1000, at most 2 decimals`\n- `step is 0.25, 0.5, 1 or 2; lo < hi are multiples of it, from -1000 to 1000`\n- `every number of the graph stays under 1000000 in size`",
+      "statement_rules": {
+        "output_when_empty": "Row mein hamesha kam se kam ek number hota hai; ek hi number ho to smooth maximum wahi number hai.",
+        "ties": "Do grid points ke theek beech ka number bade wale par jaata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Row ke har number mein ek hi maatra jodne se smooth maximum theek utna hi khisakta hai. Kaunsi maatra `exp` ko surakshit banati hai?",
+        "Pehle row ka sabse bada number bahar nikaalo; tab har exponent 0 ya usse kam hota hai, aur kam se kam ek 0. Ab formula ka derivative haath se nikaalo: ek number ka slope, exponentials ke sum mein uska hissa hai.",
+        "`snap` ke liye aage jaate waqt hi, snap se pehle ke numbers se, tay karo ki slope kahan guzar sakta hai. Phir push sirf us haan-ya-na array se guna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi push nahi: har leaf number ke liye (value, rate) ka joda poore tape mein aage bhejo; snap apni range mein rate guzarne deta hai, aur smooth maximum apni row ke rates milata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Exponentials se pehle row ka maximum bahar nikaalo, sum ke hisse push ke liye rakho, aur snap ko range ke andar wale numbers ka haan-ya-na array yaad rakhne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do barabar numbers x milkar x + log 2 dete hain, aur log 2 = 0.693147. Dono sum ka aadha hissa hain, isliye har ek ko slope 0.5 milta hai, chahe value kitni bhi badi ho."
+            },
+            {
+              "explanation": "Snap ke baad numbers 1, 0, 2 aur 1 hain: aadhe upar jaate hain. Product ka slope 3 wapas guzarta hai, par 2.2 tak nahi, jo hi = 2 se upar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek seedhi jo number ko poore steps par round karti hai, aur ek dot jo height 3 wale step tak pahunchna chahta hai. Seedhi ke asli slope 0 ke saath dot kabhi nahi hilta. Dikhawe ke slope ke saath wo seedhi chadhta hai aur miss 0 ho jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Log-sum-exp aur rounding ko apna push kyun dete hain?",
+        "back": "Kadam kadam log-sum-exp overflow karta hai: pehle maximum bahar nikaalo, aur slope har number ka sum mein hissa hai. Rounding ka slope 0 hai: range ke andar slope bina badle guzaro, bahar 0."
+      }
+    }
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-push-through-plus-times",
+  "version": 1,
+  "title": "One step back through plus and times",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "chain-rule"
+    ],
+    "patterns": [
+      "chain-rule",
+      "closures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own names, story, numbers and tests; the classic idea of passing a slope back through a sum and a product.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A scalar autograd",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line with `n` and `m`; the `n` values of the entries; the `n` slopes they already hold; then `m` lines `add i j s` or `mul i j s`: the result of entries `i` and `j` (numbered from 0), whose slope is set to `s`.",
+  "output_format": "Two lines a case: the `m` values of the results, then the `n` slopes of the entries after every `push`, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50`\n- `1 ≤ m ≤ 1000`\n- `0 ≤ i, j < n`\n- every value, every slope and `s` is from `-1000` to `1000`, at most 3 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "slope",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one entry and one result.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-over-the-old-slope.py"
+      },
+      "expect": "WA",
+      "why": "Sets the parents' slopes instead of adding, so whatever another result sent before is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-a-share-of-x-times-x.py"
+      },
+      "expect": "WA",
+      "why": "Works out both new slopes first and stores them afterwards, so when both parents are one entry the second store wipes out the first share."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-gets-its-own-value.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies by the parent's own value instead of the other one's."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-slope-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Copies the slope of the result when the result is made, when it is still 0, so nothing is ever sent."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n5 -2\n0 0\nmul 0 1 1\nadd 0 0 3\n",
+          "expected": "-10.000000 10.000000\n4.000000 5.000000\n",
+          "explanation": "The product sends -2 times 1 to the first entry and 5 times 1 to the second. The sum 5 + 5 sends 3 to the first entry twice: -2 + 3 + 3 = 4."
+        },
+        {
+          "input": "1\n3 1\n1.5 2 4\n0.5 0 1\nmul 0 0 2\n",
+          "expected": "2.250000\n6.500000 0.000000 1.000000\n",
+          "explanation": "The entry 1.5 is both factors, so it gets 1.5 times 2 twice, which is 6, on top of the 0.5 it had. The others keep their slopes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n3\n0\nadd 0 0 1\n",
+          "note": "one entry added to itself"
+        },
+        {
+          "input": "1\n2 1\n2 7\n0 0\nmul 0 1 1\n",
+          "note": "one product of two entries"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000 -1000\n1000 -1000\nmul 0 1 1000\nmul 1 1 -1000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n2 2\n0.001 -0.001\n0.001 0\nmul 0 1 0.001\nadd 0 1 0.001\n",
+          "note": "the smallest steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n4 5\n1.5 -2.5\nmul 0 1 0\nadd 1 0 0\n",
+          "note": "the slope of the result is 0: nothing may change"
+        },
+        {
+          "input": "1\n2 1\n0 6\n0 0\nmul 0 1 2\n",
+          "note": "a factor of 0 sends nothing to the other side but still receives"
+        },
+        {
+          "input": "1\n2 4\n2 3\n0 0\nmul 0 1 1\nmul 0 1 1\nadd 0 1 10\nmul 1 0 -1\n",
+          "note": "the same pair used by several results"
+        },
+        {
+          "input": "1\n2 2\n2 -2\n5 5\nmul 0 0 1\nmul 1 0 2\n",
+          "note": "shares that cancel out"
+        },
+        {
+          "input": "2\n1 1\n-4\n7\nmul 0 0 0.5\n1 2\n-4\n0\nmul 0 0 1\nmul 0 0 1\n",
+          "note": "the square of a negative entry with an old slope"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          4,
+          "small"
+        ],
+        [
+          12,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          3,
+          5,
+          "twice"
+        ],
+        [
+          14,
+          40,
+          5,
+          8,
+          "clean"
+        ],
+        [
+          15,
+          40,
+          2,
+          6,
+          "twice"
+        ],
+        [
+          16,
+          40,
+          6,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          50,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          50,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          200,
+          "twice"
+        ],
+        [
+          32,
+          60,
+          10,
+          200,
+          "clean"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Raise only `a` by a tiny amount. By how much does `a + b` rise, and by how much does `a * b` rise?",
+    "In a sum each parent gets the full slope of the result. In a product each parent gets it times the value of the other one.",
+    "Make the result first, then define `push` inside the method, so that it can read `out.slope` when it is called. Add to one parent, then to the other, in two separate steps."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "No class: for every entry go over all results and add what each side of each result sends to it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Every result carries a small function that knows its two parents; calling it costs two additions, so all pushes together cost O(m)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A product is drawn as a rectangle, a sum as a strip. One side is made longer by a nudge that shrinks from step to step, and the growth of the result divided by the nudge is shown.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"Calculation","hi-Latn":"Hisaab"},"values":["a + b","a times b","x times x"],"start":1}],"marks":[{"type":"rects","boxes":[[0,1,3,2]],"tone":"second","labels":["a = 3"]},{"type":"rects","boxes":[[4,1,6,2]],"tone":"third","labels":["b = 2"]},{"type":"rects","boxes":[[3,1,4,2]],"tone":"main"},{"type":"rects","boxes":[[3.8,1,5.8,2]],"tone":"third","labels":["b = 2"]},{"type":"rects","boxes":[[3,1,3.8,2]],"tone":"main"},{"type":"rects","boxes":[[3.6,1,5.6,2]],"tone":"third","labels":["b = 2"]},{"type":"rects","boxes":[[3,1,3.6,2]],"tone":"main"},{"type":"rects","boxes":[[3.4,1,5.4,2]],"tone":"third","labels":["b = 2"]},{"type":"rects","boxes":[[3,1,3.4,2]],"tone":"main"},{"type":"rects","boxes":[[3.2,1,5.2,2]],"tone":"third","labels":["b = 2"]},{"type":"rects","boxes":[[3,1,3.2,2]],"tone":"main"},{"type":"rects","boxes":[[3.1,1,5.1,2]],"tone":"third","labels":["b = 2"]},{"type":"rects","boxes":[[3,1,3.1,2]],"tone":"main"},{"type":"rects","boxes":[[3.05,1,5.05,2]],"tone":"third","labels":["b = 2"]},{"type":"rects","boxes":[[3,1,3.05,2]],"tone":"main"},{"type":"rects","boxes":[[3.01,1,5.01,2]],"tone":"third","labels":["b = 2"]},{"type":"rects","boxes":[[3,1,3.01,2]],"tone":"main"},{"type":"rects","boxes":[[0,0,3,2]],"tone":"second","labels":["3 x 2 = 6"]},{"type":"rects","boxes":[[3,0,4,2]],"tone":"main"},{"type":"rects","boxes":[[3,0,3.8,2]],"tone":"main"},{"type":"rects","boxes":[[3,0,3.6,2]],"tone":"main"},{"type":"rects","boxes":[[3,0,3.4,2]],"tone":"main"},{"type":"rects","boxes":[[3,0,3.2,2]],"tone":"main"},{"type":"rects","boxes":[[3,0,3.1,2]],"tone":"main"},{"type":"rects","boxes":[[3,0,3.05,2]],"tone":"main"},{"type":"rects","boxes":[[3,0,3.01,2]],"tone":"main"},{"type":"rects","boxes":[[0,0,3,3]],"tone":"second","labels":["3 x 3 = 9"]},{"type":"rects","boxes":[[3,0,4,3]],"tone":"main"},{"type":"rects","boxes":[[0,3,3,4]],"tone":"main"},{"type":"rects","boxes":[[3,3,4,4]],"tone":"third"},{"type":"rects","boxes":[[3,0,3.8,3]],"tone":"main"},{"type":"rects","boxes":[[0,3,3,3.8]],"tone":"main"},{"type":"rects","boxes":[[3,3,3.8,3.8]],"tone":"third"},{"type":"rects","boxes":[[3,0,3.6,3]],"tone":"main"},{"type":"rects","boxes":[[0,3,3,3.6]],"tone":"main"},{"type":"rects","boxes":[[3,3,3.6,3.6]],"tone":"third"},{"type":"rects","boxes":[[3,0,3.4,3]],"tone":"main"},{"type":"rects","boxes":[[0,3,3,3.4]],"tone":"main"},{"type":"rects","boxes":[[3,3,3.4,3.4]],"tone":"third"},{"type":"rects","boxes":[[3,0,3.2,3]],"tone":"main"},{"type":"rects","boxes":[[0,3,3,3.2]],"tone":"main"},{"type":"rects","boxes":[[3,3,3.2,3.2]],"tone":"third"},{"type":"rects","boxes":[[3,0,3.1,3]],"tone":"main"},{"type":"rects","boxes":[[0,3,3,3.1]],"tone":"main"},{"type":"rects","boxes":[[3,3,3.1,3.1]],"tone":"third"},{"type":"rects","boxes":[[3,0,3.05,3]],"tone":"main"},{"type":"rects","boxes":[[0,3,3,3.05]],"tone":"main"},{"type":"rects","boxes":[[3,3,3.05,3.05]],"tone":"third"},{"type":"rects","boxes":[[3,0,3.01,3]],"tone":"main"},{"type":"rects","boxes":[[0,3,3,3.01]],"tone":"main"},{"type":"rects","boxes":[[3,3,3.01,3.01]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"a grows by 1, the strip grows by 1 as well. Growth per unit of nudge: 1.","hi-Latn":"a 1 badha, patti bhi 1 badhi. Har unit par badhat: 1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[0,1,2],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"1"},{"label":"Result","value":"6","tone":"second"},{"label":"Growth / nudge","value":"1","tone":"main"}]},{"caption":{"en":"a grows by 0.8, the strip grows by 0.8 as well. Growth per unit of nudge: 1.","hi-Latn":"a 0.8 badha, patti bhi 0.8 badhi. Har unit par badhat: 1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[0,3,4],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.8"},{"label":"Result","value":"5.8","tone":"second"},{"label":"Growth / nudge","value":"1","tone":"main"}]},{"caption":{"en":"a grows by 0.6, the strip grows by 0.6 as well. Growth per unit of nudge: 1.","hi-Latn":"a 0.6 badha, patti bhi 0.6 badhi. Har unit par badhat: 1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[0,5,6],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.6"},{"label":"Result","value":"5.6","tone":"second"},{"label":"Growth / nudge","value":"1","tone":"main"}]},{"caption":{"en":"a grows by 0.4, the strip grows by 0.4 as well. Growth per unit of nudge: 1.","hi-Latn":"a 0.4 badha, patti bhi 0.4 badhi. Har unit par badhat: 1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[0,7,8],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.4"},{"label":"Result","value":"5.4","tone":"second"},{"label":"Growth / nudge","value":"1","tone":"main"}]},{"caption":{"en":"a grows by 0.2, the strip grows by 0.2 as well. Growth per unit of nudge: 1.","hi-Latn":"a 0.2 badha, patti bhi 0.2 badhi. Har unit par badhat: 1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[0,9,10],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.2"},{"label":"Result","value":"5.2","tone":"second"},{"label":"Growth / nudge","value":"1","tone":"main"}]},{"caption":{"en":"a grows by 0.1, the strip grows by 0.1 as well. Growth per unit of nudge: 1.","hi-Latn":"a 0.1 badha, patti bhi 0.1 badhi. Har unit par badhat: 1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[0,11,12],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.1"},{"label":"Result","value":"5.1","tone":"second"},{"label":"Growth / nudge","value":"1","tone":"main"}]},{"caption":{"en":"a grows by 0.05, the strip grows by 0.05 as well. Growth per unit of nudge: 1.","hi-Latn":"a 0.05 badha, patti bhi 0.05 badhi. Har unit par badhat: 1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[0,13,14],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.05"},{"label":"Result","value":"5.05","tone":"second"},{"label":"Growth / nudge","value":"1","tone":"main"}]},{"caption":{"en":"a grows by 0.01, the strip grows by 0.01 as well. Growth per unit of nudge: 1.","hi-Latn":"a 0.01 badha, patti bhi 0.01 badhi. Har unit par badhat: 1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[0,15,16],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.01"},{"label":"Result","value":"5.01","tone":"second"},{"label":"Growth / nudge","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"a grows by 1: a new slice as tall as b = 2, area 2. Growth per unit of nudge: 2.","hi-Latn":"a 1 badha: b = 2 jitna ooncha naya tukda, area 2. Har unit par badhat: 2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[17,18],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"1"},{"label":"Result","value":"8","tone":"second"},{"label":"Growth / nudge","value":"2","tone":"main"}]},{"caption":{"en":"a grows by 0.8: a new slice as tall as b = 2, area 1.6. Growth per unit of nudge: 2.","hi-Latn":"a 0.8 badha: b = 2 jitna ooncha naya tukda, area 1.6. Har unit par badhat: 2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[17,19],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.8"},{"label":"Result","value":"7.6","tone":"second"},{"label":"Growth / nudge","value":"2","tone":"main"}]},{"caption":{"en":"a grows by 0.6: a new slice as tall as b = 2, area 1.2. Growth per unit of nudge: 2.","hi-Latn":"a 0.6 badha: b = 2 jitna ooncha naya tukda, area 1.2. Har unit par badhat: 2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[17,20],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.6"},{"label":"Result","value":"7.2","tone":"second"},{"label":"Growth / nudge","value":"2","tone":"main"}]},{"caption":{"en":"a grows by 0.4: a new slice as tall as b = 2, area 0.8. Growth per unit of nudge: 2.","hi-Latn":"a 0.4 badha: b = 2 jitna ooncha naya tukda, area 0.8. Har unit par badhat: 2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[17,21],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.4"},{"label":"Result","value":"6.8","tone":"second"},{"label":"Growth / nudge","value":"2","tone":"main"}]},{"caption":{"en":"a grows by 0.2: a new slice as tall as b = 2, area 0.4. Growth per unit of nudge: 2.","hi-Latn":"a 0.2 badha: b = 2 jitna ooncha naya tukda, area 0.4. Har unit par badhat: 2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[17,22],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.2"},{"label":"Result","value":"6.4","tone":"second"},{"label":"Growth / nudge","value":"2","tone":"main"}]},{"caption":{"en":"a grows by 0.1: a new slice as tall as b = 2, area 0.2. Growth per unit of nudge: 2.","hi-Latn":"a 0.1 badha: b = 2 jitna ooncha naya tukda, area 0.2. Har unit par badhat: 2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[17,23],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.1"},{"label":"Result","value":"6.2","tone":"second"},{"label":"Growth / nudge","value":"2","tone":"main"}]},{"caption":{"en":"a grows by 0.05: a new slice as tall as b = 2, area 0.1. Growth per unit of nudge: 2.","hi-Latn":"a 0.05 badha: b = 2 jitna ooncha naya tukda, area 0.1. Har unit par badhat: 2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[17,24],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.05"},{"label":"Result","value":"6.1","tone":"second"},{"label":"Growth / nudge","value":"2","tone":"main"}]},{"caption":{"en":"a grows by 0.01: a new slice as tall as b = 2, area 0.02. Growth per unit of nudge: 2.","hi-Latn":"a 0.01 badha: b = 2 jitna ooncha naya tukda, area 0.02. Har unit par badhat: 2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[17,25],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.01"},{"label":"Result","value":"6.02","tone":"second"},{"label":"Growth / nudge","value":"2","tone":"main"}]}]},{"frames":[{"caption":{"en":"x grows by 1 and both sides move: two slices and a tiny corner, area 7. Growth per unit of nudge: 7.","hi-Latn":"x 1 badha aur dono sides hile: do tukde aur ek chhota kona, area 7. Har unit par badhat: 7."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[26,27,28,29],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"1"},{"label":"Result","value":"16","tone":"second"},{"label":"Growth / nudge","value":"7","tone":"main"}]},{"caption":{"en":"x grows by 0.8 and both sides move: two slices and a tiny corner, area 5.44. Growth per unit of nudge: 6.8.","hi-Latn":"x 0.8 badha aur dono sides hile: do tukde aur ek chhota kona, area 5.44. Har unit par badhat: 6.8."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[26,30,31,32],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.8"},{"label":"Result","value":"14.44","tone":"second"},{"label":"Growth / nudge","value":"6.8","tone":"main"}]},{"caption":{"en":"x grows by 0.6 and both sides move: two slices and a tiny corner, area 3.96. Growth per unit of nudge: 6.6.","hi-Latn":"x 0.6 badha aur dono sides hile: do tukde aur ek chhota kona, area 3.96. Har unit par badhat: 6.6."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[26,33,34,35],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.6"},{"label":"Result","value":"12.96","tone":"second"},{"label":"Growth / nudge","value":"6.6","tone":"main"}]},{"caption":{"en":"x grows by 0.4 and both sides move: two slices and a tiny corner, area 2.56. Growth per unit of nudge: 6.4.","hi-Latn":"x 0.4 badha aur dono sides hile: do tukde aur ek chhota kona, area 2.56. Har unit par badhat: 6.4."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[26,36,37,38],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.4"},{"label":"Result","value":"11.56","tone":"second"},{"label":"Growth / nudge","value":"6.4","tone":"main"}]},{"caption":{"en":"x grows by 0.2 and both sides move: two slices and a tiny corner, area 1.24. Growth per unit of nudge: 6.2.","hi-Latn":"x 0.2 badha aur dono sides hile: do tukde aur ek chhota kona, area 1.24. Har unit par badhat: 6.2."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[26,39,40,41],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.2"},{"label":"Result","value":"10.24","tone":"second"},{"label":"Growth / nudge","value":"6.2","tone":"main"}]},{"caption":{"en":"x grows by 0.1 and both sides move: two slices and a tiny corner, area 0.61. Growth per unit of nudge: 6.1.","hi-Latn":"x 0.1 badha aur dono sides hile: do tukde aur ek chhota kona, area 0.61. Har unit par badhat: 6.1."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[26,42,43,44],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.1"},{"label":"Result","value":"9.61","tone":"second"},{"label":"Growth / nudge","value":"6.1","tone":"main"}]},{"caption":{"en":"x grows by 0.05 and both sides move: two slices and a tiny corner, area 0.3025. Growth per unit of nudge: 6.05.","hi-Latn":"x 0.05 badha aur dono sides hile: do tukde aur ek chhota kona, area 0.3025. Har unit par badhat: 6.05."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[26,45,46,47],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.05"},{"label":"Result","value":"9.3025","tone":"second"},{"label":"Growth / nudge","value":"6.05","tone":"main"}]},{"caption":{"en":"x grows by 0.01 and both sides move: two slices and a tiny corner, area 0.0601. Growth per unit of nudge: 6.01.","hi-Latn":"x 0.01 badha aur dono sides hile: do tukde aur ek chhota kona, area 0.0601. Har unit par badhat: 6.01."},"panels":[{"type":"plot","x":[0,6.2],"y":[0,4.2],"marks":[26,48,49,50],"xLabel":"first side","equal":true}],"readouts":[{"label":"Nudge","value":"0.01"},{"label":"Result","value":"9.0601","tone":"second"},{"label":"Growth / nudge","value":"6.01","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a slope pass back through `a + b` and through `a * b`?",
+    "back": "The sum hands its slope to both parents unchanged. The product hands each parent its slope times the value of the other. Always add; one entry on both sides gets both shares."
+  },
+  "related": [
+    "ml-entry-that-remembers",
+    "ml-push-power-tanh-exp",
+    "ml-entry-used-twice-bug"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plus aur times se ek kadam peeche",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case: ek line mein `n` aur `m`; entries ki `n` values; unke `n` slopes jo pehle se hain; phir `m` lines `add i j s` ya `mul i j s`: entries `i` aur `j` (ginti 0 se) ka result, jiska slope `s` rakha jaata hai.",
+      "output_format": "Har case ke liye do lines: results ki `m` values, phir saare `push` ke baad entries ke `n` slopes, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50`\n- `1 ≤ m ≤ 1000`\n- `0 ≤ i, j < n`\n- har value, har slope aur `s` `-1000` se `1000` tak, zyada se zyada 3 decimals",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek entry aur ek result hota hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sirf `a` ko zara sa badhao. `a + b` kitna badhta hai, aur `a * b` kitna badhta hai?",
+        "Jod mein har parent ko result ka poora slope milta hai. Guna mein har parent ko wo doosre ki value se guna hokar milta hai.",
+        "Pehle result banao, phir method ke andar `push` likho, taaki wo bulaye jaane par `out.slope` padh sake. Ek parent mein jodo, phir doosre mein, do alag steps mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi class nahi: har entry ke liye saare results dekho aur har result ka har side jo bhejta hai use jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har result ke saath ek chhota function hota hai jo uske dono parents ko jaanta hai; use bulane mein do jod lagte hain, isliye saare push milkar O(m) hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guna pehli entry ko -2 times 1 aur doosri ko 5 times 1 bhejta hai. Jod 5 + 5 pehli entry ko 3 do baar bhejta hai: -2 + 3 + 3 = 4."
+            },
+            {
+              "explanation": "Entry 1.5 dono factor hai, isliye use 1.5 times 2 do baar milta hai, yaani 6, uske pehle ke 0.5 ke upar. Baaki apne slopes rakhte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Guna ek rectangle hai aur jod ek patti. Ek side ko thoda lamba kiya jaata hai, ye badhat har step mein chhoti hoti hai, aur result ki badhat ko us badhat se baant kar dikhaya jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Slope `a + b` aur `a * b` se peeche kaise jaata hai?",
+        "back": "Jod apna slope dono parents ko waisa hi deta hai. Guna har parent ko apna slope doosre ki value se guna karke deta hai. Hamesha jodo; dono side par ek hi entry ho to use dono hisse milte hain."
+      }
+    }
+  }
+}

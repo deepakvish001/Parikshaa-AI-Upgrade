@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-few-checkpoints-least-memory",
+  "version": 1,
+  "title": "A short shelf for a long way back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "memory",
+      "checkpointing"
+    ],
+    "patterns": [
+      "activation-checkpointing",
+      "binary-search-on-answer",
+      "dynamic-programming",
+      "heap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, memory rules, numbers and tests; the classic idea of trading recomputation for memory by keeping only some activations of a chain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A tensor autograd",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, then the `n` sizes.",
+  "output_format": "For every case two lines: the peak and the number of sheets made again; then the numbers of the kept sheets, rising, starting with 0.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `1 ≤ sizes[i] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always sheet 0, and it is always kept.",
+    "multiple_answers": "Any choice with the smallest peak is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-evenly-spaced.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every k-th sheet for the best k, which is right only when all sheets have one size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-far-as-it-fits.py"
+      },
+      "expect": "WA",
+      "why": "Always makes the longest stretch that fits and keeps the sheet after it, however large that sheet is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-sheet-in-reach.py"
+      },
+      "expect": "WA",
+      "why": "From each kept sheet goes to the smallest sheet it can reach, without looking at what the later stretches need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-older-kept-ones.py"
+      },
+      "expect": "WA",
+      "why": "Counts for a stretch only the kept sheet right in front of it, not all the kept sheets still on the shelf."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6\n4 3 5 2 6 1\n",
+          "expected": "12 3\n0 3 5\n",
+          "explanation": "Keep 0, 3 and 5. The stretches need 4 + 3 + 5 = 12, then 4 + 2 + 6 = 12, then 4 + 2 + 1 = 7 with nothing after sheet 5. Sheets 1, 2 and 4 are made again. Keeping all would need 21."
+        },
+        {
+          "input": "2\n1\n7\n4\n10 1 1 1\n",
+          "expected": "7 0\n0\n12 1\n0 2\n",
+          "explanation": "One sheet needs its own 7 places. In case 2 keeping 0 and 2 needs 11 and then 12; keeping 0 and 3 also gives 12 and is accepted as well."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one sheet of one place"
+        },
+        {
+          "input": "1\n2\n5 9\n",
+          "note": "two sheets: both are on the shelf whatever you choose"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n1000000 1000000 1000000\n",
+          "note": "the largest sizes"
+        },
+        {
+          "input": "1\n3\n1 1 1\n",
+          "note": "three small sheets, the middle one can go"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10\n2 2 2 2 2 2 2 2 2 2\n",
+          "note": "equal sizes"
+        },
+        {
+          "input": "1\n9\n1 4 4 4 30 1 4 4 4\n",
+          "note": "a huge sheet right at the edge of every long stretch"
+        },
+        {
+          "input": "1\n11\n2 20 1 20 1 20 1 20 1 20 1\n",
+          "note": "tiny sheets between large ones: more kept sheets than usual are cheap"
+        },
+        {
+          "input": "1\n7\n3 3 3 3 3 3 40\n",
+          "note": "the last sheet is the largest"
+        },
+        {
+          "input": "1\n8\n20 16 12 9 7 5 3 1\n",
+          "note": "falling sizes: an early kept sheet is dear for all later stretches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "small"
+        ],
+        [
+          12,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          9,
+          "teeth"
+        ],
+        [
+          14,
+          40,
+          10,
+          "trap"
+        ],
+        [
+          15,
+          40,
+          11,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          12,
+          "trap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "fullsmall"
+        ],
+        [
+          22,
+          4,
+          10000,
+          "fullteeth"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          "fullteeth"
+        ],
+        [
+          32,
+          1,
+          40000,
+          "fullfall"
+        ],
+        [
+          33,
+          60,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the question round: if the shelf has `M` places, can the way back be done at all? A longer shelf never hurts, so the smallest `M` can be found by halving.",
+    "For a fixed `M`, walk along the chain and note for each sheet the smallest total of kept sheets, itself included, with which it can be the newest kept one. Only this one number matters for everything that comes later.",
+    "A sheet `i` can be the kept one before `j` if its total plus everything between them fits in `M`. The space between only grows as `j` moves on, so an `i` that fails once has failed for good."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of kept sheets that holds sheet 0 and work out its peak from the rules."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n log S)",
+      "space": "O(n)",
+      "summary": "Halve on the shelf length; for one length walk the chain once, with a heap of the possible newest kept sheets by their smallest total, throwing away for good those whose stretch no longer fits. S is the sum of the sizes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve sheets of different sizes as bars, and below them the load of the shelf. The way back runs from the last sheet to the first. Kept sheets, rebuilt ones and used ones have different tones, and the dashed line marks the highest load so far.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"name","kind":"choice","label":{"en":"Kept sheets","hi-Latn":"Rakhi hui sheets"},"values":["keep all","every 4th","a least peak"],"start":1}],"marks":[{"type":"dots","points":[[0,55]],"tone":"main"},{"type":"dots","points":[[0,55]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.5,55,11.5,55]],"tone":"bad","dashed":true},{"type":"line","points":[[0,55],[1,50]],"tone":"main"},{"type":"dots","points":[[1,50]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44]],"tone":"main"},{"type":"dots","points":[[2,44]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42]],"tone":"main"},{"type":"dots","points":[[3,42]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42],[4,38]],"tone":"main"},{"type":"dots","points":[[4,38]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42],[4,38],[5,30]],"tone":"main"},{"type":"dots","points":[[5,30]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42],[4,38],[5,30],[6,29]],"tone":"main"},{"type":"dots","points":[[6,29]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42],[4,38],[5,30],[6,29],[7,23]],"tone":"main"},{"type":"dots","points":[[7,23]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42],[4,38],[5,30],[6,29],[7,23],[8,16]],"tone":"main"},{"type":"dots","points":[[8,16]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42],[4,38],[5,30],[6,29],[7,23],[8,16],[9,14]],"tone":"main"},{"type":"dots","points":[[9,14]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42],[4,38],[5,30],[6,29],[7,23],[8,16],[9,14],[10,9]],"tone":"main"},{"type":"dots","points":[[10,9]],"tone":"main","big":true},{"type":"line","points":[[0,55],[1,50],[2,44],[3,42],[4,38],[5,30],[6,29],[7,23],[8,16],[9,14],[10,9],[11,3]],"tone":"main"},{"type":"dots","points":[[11,3]],"tone":"main","big":true},{"type":"dots","points":[[0,27]],"tone":"main"},{"type":"dots","points":[[0,27]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.5,27,11.5,27]],"tone":"bad","dashed":true},{"type":"line","points":[[0,27],[1,22]],"tone":"main"},{"type":"dots","points":[[1,22]],"tone":"main","big":true},{"type":"line","points":[[0,27],[1,22],[2,16]],"tone":"main"},{"type":"dots","points":[[2,16]],"tone":"main","big":true},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14]],"tone":"main"},{"type":"dots","points":[[3,14]],"tone":"main","big":true},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14],[4,25]],"tone":"main"},{"type":"dots","points":[[4,25]],"tone":"main","big":true},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14],[4,25],[5,17]],"tone":"main"},{"type":"dots","points":[[5,17]],"tone":"main","big":true},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14],[4,25],[5,17],[6,16]],"tone":"main"},{"type":"dots","points":[[6,16]],"tone":"main","big":true},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14],[4,25],[5,17],[6,16],[7,10]],"tone":"main"},{"type":"dots","points":[[7,10]],"tone":"main","big":true},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14],[4,25],[5,17],[6,16],[7,10],[8,16]],"tone":"main"},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14],[4,25],[5,17],[6,16],[7,10],[8,16],[9,14]],"tone":"main"},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14],[4,25],[5,17],[6,16],[7,10],[8,16],[9,14],[10,9]],"tone":"main"},{"type":"line","points":[[0,27],[1,22],[2,16],[3,14],[4,25],[5,17],[6,16],[7,10],[8,16],[9,14],[10,9],[11,3]],"tone":"main"},{"type":"dots","points":[[0,15]],"tone":"main"},{"type":"dots","points":[[0,15]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.5,15,11.5,15]],"tone":"bad","dashed":true},{"type":"line","points":[[0,15],[1,18]],"tone":"main"},{"type":"dots","points":[[1,18]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.5,18,11.5,18]],"tone":"bad","dashed":true},{"type":"line","points":[[0,15],[1,18],[2,12]],"tone":"main"},{"type":"dots","points":[[2,12]],"tone":"main","big":true},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10]],"tone":"main"},{"type":"dots","points":[[3,10]],"tone":"main","big":true},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10],[4,14]],"tone":"main"},{"type":"dots","points":[[4,14]],"tone":"main","big":true},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10],[4,14],[5,6]],"tone":"main"},{"type":"dots","points":[[5,6]],"tone":"main","big":true},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10],[4,14],[5,6],[6,18]],"tone":"main"},{"type":"dots","points":[[6,18]],"tone":"main","big":true},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10],[4,14],[5,6],[6,18],[7,12]],"tone":"main"},{"type":"dots","points":[[7,12]],"tone":"main","big":true},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10],[4,14],[5,6],[6,18],[7,12],[8,5]],"tone":"main"},{"type":"dots","points":[[8,5]],"tone":"main","big":true},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10],[4,14],[5,6],[6,18],[7,12],[8,5],[9,14]],"tone":"main"},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10],[4,14],[5,6],[6,18],[7,12],[8,5],[9,14],[10,9]],"tone":"main"},{"type":"line","points":[[0,15],[1,18],[2,12],[3,10],[4,14],[5,6],[6,18],[7,12],[8,5],[9,14],[10,9],[11,3]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Sheet 11 was kept. It is used now: the load is 55.","hi-Latn":"Sheet 11 rakhi hui thi. Ab kaam aati hai: load 55 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","good","good","good","good","good","good","good","good","main"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[0,1,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"55","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 10 was kept. It is used now: the load is 50.","hi-Latn":"Sheet 10 rakhi hui thi. Ab kaam aati hai: load 50 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","good","good","good","good","good","good","good","main","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[3,4,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"50","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 9 was kept. It is used now: the load is 44.","hi-Latn":"Sheet 9 rakhi hui thi. Ab kaam aati hai: load 44 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","good","good","good","good","good","good","main","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[5,6,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"44","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 8 was kept. It is used now: the load is 42.","hi-Latn":"Sheet 8 rakhi hui thi. Ab kaam aati hai: load 42 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","good","good","good","good","good","main","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[7,8,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"42","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 7 was kept. It is used now: the load is 38.","hi-Latn":"Sheet 7 rakhi hui thi. Ab kaam aati hai: load 38 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","good","good","good","good","main","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[9,10,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"38","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 6 was kept. It is used now: the load is 30.","hi-Latn":"Sheet 6 rakhi hui thi. Ab kaam aati hai: load 30 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","good","good","good","main","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[11,12,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"30","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 5 was kept. It is used now: the load is 29.","hi-Latn":"Sheet 5 rakhi hui thi. Ab kaam aati hai: load 29 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","good","good","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[13,14,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"29","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 4 was kept. It is used now: the load is 23.","hi-Latn":"Sheet 4 rakhi hui thi. Ab kaam aati hai: load 23 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","good","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[15,16,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"23","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 3 was kept. It is used now: the load is 16.","hi-Latn":"Sheet 3 rakhi hui thi. Ab kaam aati hai: load 16 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","good","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[17,18,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"16","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 2 was kept. It is used now: the load is 14.","hi-Latn":"Sheet 2 rakhi hui thi. Ab kaam aati hai: load 14 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","good","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[19,20,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"14","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 1 was kept. It is used now: the load is 9.","hi-Latn":"Sheet 1 rakhi hui thi. Ab kaam aati hai: load 9 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[21,22,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"9","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 0 was kept. It is used now: the load is 3.","hi-Latn":"Sheet 0 rakhi hui thi. Ab kaam aati hai: load 3 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[23,24,2],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"3","tone":"main"},{"label":"Peak so far","value":"55","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]}]},{"frames":[{"caption":{"en":"Sheet 11 is on the shelf and is used now: the load is 27.","hi-Latn":"Sheet 11 shelf par hai aur ab kaam aati hai: load 27 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","mute","good","mute","mute","mute","good","second","second","main"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[25,26,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"27","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 10 is on the shelf and is used now: the load is 22.","hi-Latn":"Sheet 10 shelf par hai aur ab kaam aati hai: load 22 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","mute","good","mute","mute","mute","good","second","main","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[28,29,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"22","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 9 is on the shelf and is used now: the load is 16.","hi-Latn":"Sheet 9 shelf par hai aur ab kaam aati hai: load 16 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","mute","good","mute","mute","mute","good","main","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[30,31,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"16","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheet 8 was kept. It is used now: the load is 14.","hi-Latn":"Sheet 8 rakhi hui thi. Ab kaam aati hai: load 14 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","mute","good","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[32,33,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"14","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheets 5 to 7 are made again from sheet 4: the load is 25.","hi-Latn":"Sheet 5 se 7 tak sheet 4 se dobara banti hain: load 25 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","mute","good","second","second","main","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[34,35,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"25","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"3","tone":"second"}]},{"caption":{"en":"Sheet 6 is on the shelf and is used now: the load is 17.","hi-Latn":"Sheet 6 shelf par hai aur ab kaam aati hai: load 17 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","mute","good","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[36,37,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"17","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"3","tone":"second"}]},{"caption":{"en":"Sheet 5 is on the shelf and is used now: the load is 16.","hi-Latn":"Sheet 5 shelf par hai aur ab kaam aati hai: load 16 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","mute","good","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[38,39,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"16","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"3","tone":"second"}]},{"caption":{"en":"Sheet 4 was kept. It is used now: the load is 10.","hi-Latn":"Sheet 4 rakhi hui thi. Ab kaam aati hai: load 10 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[40,41,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"10","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"3","tone":"second"}]},{"caption":{"en":"Sheets 1 to 3 are made again from sheet 0: the load is 16.","hi-Latn":"Sheet 1 se 3 tak sheet 0 se dobara banti hain: load 16 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[42,18,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"16","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"6","tone":"second"}]},{"caption":{"en":"Sheet 2 is on the shelf and is used now: the load is 14.","hi-Latn":"Sheet 2 shelf par hai aur ab kaam aati hai: load 14 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[43,20,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"14","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"6","tone":"second"}]},{"caption":{"en":"Sheet 1 is on the shelf and is used now: the load is 9.","hi-Latn":"Sheet 1 shelf par hai aur ab kaam aati hai: load 9 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[44,22,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"9","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"6","tone":"second"}]},{"caption":{"en":"Sheet 0 was kept. It is used now: the load is 3.","hi-Latn":"Sheet 0 rakhi hui thi. Ab kaam aati hai: load 3 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[45,24,27],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"3","tone":"main"},{"label":"Peak so far","value":"27","tone":"bad"},{"label":"Made again","value":"6","tone":"second"}]}]},{"frames":[{"caption":{"en":"Sheet 11 was kept. It is used now: the load is 15.","hi-Latn":"Sheet 11 rakhi hui thi. Ab kaam aati hai: load 15 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","good","mute","mute","good","mute","good","mute","mute","main"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[46,47,48],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"15","tone":"main"},{"label":"Peak so far","value":"15","tone":"bad"},{"label":"Made again","value":"0","tone":"second"}]},{"caption":{"en":"Sheets 9 to 10 are made again from sheet 8: the load is 18.","hi-Latn":"Sheet 9 se 10 tak sheet 8 se dobara banti hain: load 18 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","good","mute","mute","good","mute","good","second","main","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[49,50,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"18","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"2","tone":"second"}]},{"caption":{"en":"Sheet 9 is on the shelf and is used now: the load is 12.","hi-Latn":"Sheet 9 shelf par hai aur ab kaam aati hai: load 12 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","good","mute","mute","good","mute","good","main","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[52,53,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"12","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"2","tone":"second"}]},{"caption":{"en":"Sheet 8 was kept. It is used now: the load is 10.","hi-Latn":"Sheet 8 rakhi hui thi. Ab kaam aati hai: load 10 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","good","mute","mute","good","mute","main","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[54,55,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"10","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"2","tone":"second"}]},{"caption":{"en":"Sheet 7 is made again from sheet 6: the load is 14.","hi-Latn":"Sheet 7, sheet 6 se dobara banti hai: load 14 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","good","mute","mute","good","main","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[56,57,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"14","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"3","tone":"second"}]},{"caption":{"en":"Sheet 6 was kept. It is used now: the load is 6.","hi-Latn":"Sheet 6 rakhi hui thi. Ab kaam aati hai: load 6 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","good","mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[58,59,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"6","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"3","tone":"second"}]},{"caption":{"en":"Sheets 4 to 5 are made again from sheet 3: the load is 18.","hi-Latn":"Sheet 4 se 5 tak sheet 3 se dobara banti hain: load 18 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","good","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[60,61,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"18","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"5","tone":"second"}]},{"caption":{"en":"Sheet 4 is on the shelf and is used now: the load is 12.","hi-Latn":"Sheet 4 shelf par hai aur ab kaam aati hai: load 12 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","good","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[62,63,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"12","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"5","tone":"second"}]},{"caption":{"en":"Sheet 3 was kept. It is used now: the load is 5.","hi-Latn":"Sheet 3 rakhi hui thi. Ab kaam aati hai: load 5 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","mute","mute","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[64,65,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"5","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"5","tone":"second"}]},{"caption":{"en":"Sheets 1 to 2 are made again from sheet 0: the load is 14.","hi-Latn":"Sheet 1 se 2 tak sheet 0 se dobara banti hain: load 14 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[66,20,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"14","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"7","tone":"second"}]},{"caption":{"en":"Sheet 1 is on the shelf and is used now: the load is 9.","hi-Latn":"Sheet 1 shelf par hai aur ab kaam aati hai: load 9 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["good","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[67,22,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"9","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"7","tone":"second"}]},{"caption":{"en":"Sheet 0 was kept. It is used now: the load is 3.","hi-Latn":"Sheet 0 rakhi hui thi. Ab kaam aati hai: load 3 hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3,6,5,2,7,6,1,8,4,2,6,5],"range":[0,9],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Size of each sheet","hi-Latn":"Har sheet ka size"}},{"type":"plot","x":[-0.5,11.5],"y":[0,60],"marks":[68,24,51],"xLabel":"step of the way back","yLabel":"shelf load"}],"readouts":[{"label":"Load","value":"3","tone":"main"},{"label":"Peak so far","value":"18","tone":"bad"},{"label":"Made again","value":"7","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find which activations of a chain to keep so that the peak memory is least?",
+    "back": "Halve on the memory `M`. For a fixed `M` store for each sheet the least total of kept sheets with it as the newest; a stretch that no longer fits never fits again, so a heap gives the best one before it."
+  },
+  "related": [
+    "ml-memory-kept-for-return",
+    "ml-ledger-order-first",
+    "ml-whole-sheet-engine-run"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi wapsi ke liye chhoti shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, phir `n` sizes.",
+      "output_format": "Har case ke liye do lines: peak aur dobara bani sheets ki ginti; phir rakhi hui sheets ke number, badhte kram mein, 0 se shuru.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `1 ≤ sizes[i] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Sheet 0 hamesha hoti hai, aur hamesha rakhi jaati hai.",
+        "multiple_answers": "Sabse chhote peak wala koi bhi chunaav chalega."
+      },
+      "hints": [
+        "Sawaal ko ulto: agar shelf mein `M` jagah hain, to kya wapsi ho bhi sakti hai? Lambi shelf kabhi nuksaan nahi karti, isliye sabse chhota `M` aadha karte hue mil jaata hai.",
+        "Ek tay `M` ke liye chain par chalo aur har sheet ke liye rakhi sheets ka sabse chhota total likho, use milakar, jisse wo sabse nayi rakhi sheet ban sake. Aage ki har baat ke liye sirf yahi ek number maayne rakhta hai.",
+        "Sheet `i`, `j` se pehle ki rakhi sheet tab ho sakti hai jab uska total aur beech ka sab kuch milkar `M` mein samaye. `j` aage badhne par beech ka hissa sirf badhta hai, isliye jo `i` ek baar fail hua wo hamesha ke liye fail hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sheet 0 wale rakhi sheets ke har set ko aazmao aur niyamon se uska peak nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shelf ki lambaai par aadha karte jao; ek lambaai ke liye chain par ek baar chalo, sabse nayi rakhi sheet ke ummeedwaar heap mein apne sabse chhote total ke hisaab se, aur jinka tukda ab nahi samata unhe hamesha ke liye hatao. S sizes ka sum hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0, 3 aur 5 rakho. Tukdon ko 4 + 3 + 5 = 12, phir 4 + 2 + 6 = 12, phir 4 + 2 + 1 = 7 chahiye, sheet 5 ke baad kuch nahi. Sheets 1, 2 aur 4 dobara banti hain. Sab rakhne par 21 lagta."
+            },
+            {
+              "explanation": "Ek sheet ko apni 7 jagah chahiye. Case 2 mein 0 aur 2 rakhne par 11 aur phir 12 chahiye; 0 aur 3 rakhne par bhi 12 aata hai aur wo bhi chalega."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Alag alag size ki baarah sheets bars ki tarah, aur neeche shelf ka load. Wapsi aakhri sheet se pehli tak chalti hai. Rakhi, dobara bani aur kaam aa chuki sheets ke tone alag hain, aur dashed line ab tak ka sabse zyada load dikhati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Chain ki kaunsi activations rakhein ki peak memory sabse kam ho, ye kaise milta hai?",
+        "back": "Memory `M` par aadha karte jao. Tay `M` ke liye har sheet ka rakhi sheets ka sabse chhota total rakho, jab wo sabse nayi ho; jo tukda ek baar nahi samata wo phir kabhi nahi samata, isliye heap usse pehle ki best sheet deta hai."
+      }
+    }
+  }
+}
