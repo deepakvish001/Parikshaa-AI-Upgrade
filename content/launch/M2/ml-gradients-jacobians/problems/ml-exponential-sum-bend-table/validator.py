@@ -51,6 +51,6 @@ for _ in range(t):
     x = reals(d)
     for _ in range(n):
         need(abs(sum(a * b for a, b in zip(reals(d), x))) <= 10.000001, "a dot product is from -10 to 10")
-need(total <= 60000 and square <= 40000, "the sums are too large")
+need(total <= 100000 and square <= 40000, "the sums are too large")
 
 need(AT == len(DATA), "extra lines at the end")

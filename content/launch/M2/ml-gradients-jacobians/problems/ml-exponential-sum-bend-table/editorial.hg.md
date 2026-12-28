@@ -36,7 +36,7 @@ Rows (1, 1) aur (2, 0) lo, weights 1 aur -1, x = 0 par. Sizes 1 aur -1 hain. Peh
 
 ### Brute force
 
-d · d entries mein se har ek ko n terms ke loop se bharo. 300 terms aur 200 inputs par ye Python mein 12 million steps hain.
+d · d entries mein se har ek ko n terms ke loop se bharo. 500 terms aur 200 inputs par ye Python mein 20 million steps hain.
 
 ### Optimal
 

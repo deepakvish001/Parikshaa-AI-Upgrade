@@ -10,6 +10,6 @@ So gauge $r$ shows the sum of $J_{rc}$ over the opened valves $c$. Trials cost w
 
 **Write `read_slopes(m, n, rows, cols, limit, probe)`.** `rows` and `cols` are integer arrays of length $p$: the entry number $i$ is at row `rows[i]` and column `cols[i]`, both counted from 0. No place is listed twice, and the places come in any order. Call `probe(v)` with a NumPy array of shape `(n,)`; it returns an array of shape `(m,)`. Return an array of the $p$ values, in the order of the list. A listed value may turn out to be 0.
 
-`limit` is chosen fairly: a plan that goes through the valves once, from valve 0 to valve $n - 1$, and settles each valve at once always manages with it.
+`limit` is chosen fairly: there is a simple plan that goes through the valves once, from valve 0 to valve $n - 1$, never changes an earlier decision, and always manages with it. You need not find the smallest possible number of trials.
 
 One trial too many ends the program with `Too many trials`. A vector with anything but 0 and 1 ends it with `Bad trial`.

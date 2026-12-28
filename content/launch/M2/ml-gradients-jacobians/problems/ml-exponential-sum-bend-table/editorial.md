@@ -36,7 +36,7 @@ Take rows (1, 1) and (2, 0), weights 1 and -1, at x = 0. The sizes are 1 and -1.
 
 ### Brute force
 
-Fill each of the d · d entries by a loop over the n terms. With 300 terms and 200 inputs that is 12 million steps in Python.
+Fill each of the d · d entries by a loop over the n terms. With 500 terms and 200 inputs that is 20 million steps in Python.
 
 ### Optimal
 

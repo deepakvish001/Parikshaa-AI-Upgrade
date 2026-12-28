@@ -10,6 +10,6 @@ Yaani gauge $r$ khule valves $c$ par $J_{rc}$ ka sum dikhata hai. Trials mein pa
 
 **`read_slopes(m, n, rows, cols, limit, probe)` likho.** `rows` aur `cols` $p$ lambai ke integer arrays hain: entry number $i$ row `rows[i]` aur column `cols[i]` par hai, dono 0 se gine hue. Koi jagah do baar nahi aati, aur jagahein kisi bhi kram mein aati hain. `probe(v)` ko `(n,)` shape ke NumPy array ke saath call karo; wo `(m,)` shape ka array deta hai. $p$ values ka array list ke kram mein return karo. List ki koi value 0 bhi nikal sakti hai.
 
-`limit` sahi soch kar rakha gaya hai: jo plan valves par ek baar chalta hai, valve 0 se valve $n - 1$ tak, aur har valve ka faisla turant karta hai, uska kaam isme hamesha ho jaata hai.
+`limit` sahi soch kar rakha gaya hai: ek seedha plan hai jo valves par ek baar chalta hai, valve 0 se valve $n - 1$ tak, pehle liya hua faisla kabhi nahi badalta, aur uska kaam isme hamesha ho jaata hai. Trials ki sabse chhoti ginti dhoondhna zaroori nahi.
 
 Ek bhi trial zyada hua to program `Too many trials` ke saath ruk jaata hai. Vector mein 0 aur 1 ke alawa kuch ho to `Bad trial` ke saath.
