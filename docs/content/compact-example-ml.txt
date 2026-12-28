@@ -1,0 +1,391 @@
+=== meta
+n: 7
+slug: ml-upi-alarm-cheapest-line
+title: The alarm line that costs least
+title_hg: Sabse kam nuksaan wali alarm line
+level: L2
+rating: 1500
+topics: threshold, cost
+patterns: sort-and-sweep, cumulative-sum
+fn: cheapest_line
+related: ml-scooter-late-fine-line, ml-hostel-gate-alert-budget
+origin: Our own story, numbers and tests; the classic idea of choosing a classifier's threshold by its cost.
+checker: 0.000001
+
+=== statement.en
+A payment app gives every transfer a **risk score** from 0 to 1. After a week the team knows which transfers were really fraud. Now they want one alarm line: a transfer is stopped when its score is **at least** the line.
+
+A fraud that is not stopped costs `miss` rupees. An honest transfer that is stopped costs `noise` rupees.
+
+$$\text{cost}(line) = \text{miss} \cdot \#\{\text{fraud},\ s < line\} + \text{noise} \cdot \#\{\text{honest},\ s \ge line\}$$
+
+**Write `cheapest_line(scores, fraud, miss, noise)`.** `scores` is a 1-D float array and `fraud` a 1-D array of 0 and 1. The line is one of the scores, or `2.0`, which stops nothing. Return the line with the smallest cost and that cost. If several lines cost the same, return the **largest** of them. Do not change the inputs.
+
+The program around your function reads the cases and prints the results.
+
+=== statement.hg
+Ek payment app har transfer ko 0 se 1 tak ka **risk score** deta hai. Ek hafte baad team ko pata chal jaata hai ki kaunse transfer sach mein fraud the. Ab unhe ek alarm line chahiye: jis transfer ka score line ke **barabar ya zyada** ho, wo rok diya jaata hai.
+
+Jo fraud nahi ruka, uska nuksaan `miss` rupaye hai. Jo sahi transfer ruk gaya, uska nuksaan `noise` rupaye hai.
+
+$$\text{cost}(line) = \text{miss} \cdot \#\{\text{fraud},\ s < line\} + \text{noise} \cdot \#\{\text{honest},\ s \ge line\}$$
+
+**`cheapest_line(scores, fraud, miss, noise)` likho.** `scores` 1-D float array hai aur `fraud` 0 aur 1 ka 1-D array. Line in scores mein se koi ek hai, ya `2.0`, jo kuch nahi rokti. Sabse kam cost wali line aur wo cost return karo. Agar kai lines ki cost barabar ho, to unmein se **sabse badi** return karo. Inputs ko mat badalna.
+
+Function ke aas paas ka program cases padhta hai aur result print karta hai.
+
+=== input.en
+The first line holds `t`, the number of cases. Each case has three lines: `n`, `miss` and `noise`; then the `n` scores; then the `n` values of `fraud`.
+
+=== input.hg
+Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `miss` aur `noise`; phir `n` scores; phir `fraud` ki `n` values.
+
+=== output.en
+For every case one line: the chosen line and its cost, both with 6 decimals. A difference up to `0.000001` is accepted.
+
+=== output.hg
+Har case ke liye ek line: chuni hui line aur uski cost, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.
+
+=== constraints
+- `1 ≤ t ≤ 60`
+- `1 ≤ n ≤ 50000`
+- `the sum of n over all cases ≤ 50000`
+- `0 ≤ score ≤ 1, at most 4 decimals`
+- `1 ≤ miss, noise ≤ 10000, whole numbers`
+
+=== vars
+t int 1 60
+n int 1 50000 # the sum over all cases is at most 50000
+score float 0 1
+fraud int 0 1
+miss int 1 10000
+noise int 1 10000
+
+=== rules.en
+output_when_empty: There is always at least one transfer.
+ties: The largest line with the smallest cost.
+floating: Both numbers are compared with a tolerance of 0.000001.
+
+=== rules.hg
+output_when_empty: Kam se kam ek transfer hamesha hota hai.
+ties: Sabse kam cost wali lines mein sabse badi.
+floating: Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain.
+
+=== hints.en
+- Start with a line that stops nothing. What is its cost, and what changes when the line comes down past one transfer?
+- Put the scores in falling order. Each fraud you pass takes `miss` off the cost, each honest transfer adds `noise`: a running sum gives every cost at once.
+- Transfers with the same score are stopped together, so only the last place of each group of equal scores is a real line. The first smallest cost in falling order is the largest line.
+
+=== hints.hg
+- Aisi line se shuru karo jo kuch nahi rokti. Uski cost kya hai, aur line ek transfer se neeche aaye to kya badalta hai?
+- Scores ko ghatte kram mein rakho. Har fraud ke paar jaane par cost se `miss` ghatta hai, har sahi transfer par `noise` judta hai: running sum se saari cost ek saath mil jaati hain.
+- Barabar score wale transfer ek saath rukte hain, isliye barabar scores ke group ki sirf aakhri jagah asli line hai. Ghatte kram mein pehli sabse kam cost hi sabse badi line hai.
+
+=== brute
+time: O(n^2)
+space: O(1)
+en: Try every score as the line and count both kinds of mistake from the start each time.
+hg: Har score ko line maan kar dono tarah ki galtiyan har baar shuru se gino.
+code:
+def cheapest_line(scores, fraud, miss, noise):
+    best = (miss * sum(fraud), 2.0)
+    for line in sorted(set(scores), reverse=True):
+        cost = 0
+        for s, f in zip(scores, fraud):
+            if f == 1 and s < line:
+                cost += miss
+            elif f == 0 and s >= line:
+                cost += noise
+        if cost < best[0]:
+            best = (cost, line)
+    return best[1], best[0]
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        n, miss, noise = int(data[at]), int(data[at + 1]), int(data[at + 2])
+        at += 3
+        scores = [float(x) for x in data[at:at + n]]
+        at += n
+        fraud = [int(x) for x in data[at:at + n]]
+        at += n
+        line, cost = cheapest_line(scores, fraud, miss, noise)
+        print("%.6f %.6f" % (line, cost))
+
+
+main()
+
+=== optimal
+time: O(n log n)
+space: O(n)
+en: Sort the scores in falling order and turn each transfer into a change of the cost; the running sum, read at the end of each group of equal scores, is the cost of every line.
+hg: Scores ko ghatte kram mein lagao aur har transfer ko cost ke badlaav mein badlo; barabar scores ke har group ke ant par running sum hi us line ki cost hai.
+
+=== py
+import numpy as np
+
+
+def cheapest_line(scores, fraud, miss, noise):
+    #> pass
+    order = np.argsort(-scores, kind="stable")
+    s = scores[order]
+    change = np.where(fraud[order] == 1, -miss, noise)
+    cost = miss * int(fraud.sum()) + np.cumsum(change)
+    last = np.append(s[1:] != s[:-1], True)
+    lines = np.concatenate(([2.0], s[last]))
+    costs = np.concatenate(([miss * int(fraud.sum())], cost[last]))
+    best = int(np.argmin(costs))
+    return lines[best], costs[best]
+    #<
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        n, miss, noise = int(data[at]), int(data[at + 1]), int(data[at + 2])
+        at += 3
+        scores = np.array(data[at:at + n], dtype=np.float64)
+        at += n
+        fraud = np.array(data[at:at + n], dtype=np.int64)
+        at += n
+        line, cost = cheapest_line(scores, fraud, miss, noise)
+        print("%.6f %.6f" % (line, cost))
+
+
+main()
+
+=== wrong splits-equal-scores py WA
+why: Reads the cost after every single transfer, so a line may stop only some of the transfers with the same score.
+<<<
+    last = np.append(s[1:] != s[:-1], True)
+---
+    last = np.ones(len(s), dtype=bool)
+>>>
+
+=== wrong never-tries-nothing py WA
+why: Forgets the line that stops nothing, so it stops an honest transfer even when that only costs money.
+<<<
+    best = int(np.argmin(costs))
+---
+    best = 1 + int(np.argmin(costs[1:]))
+>>>
+
+=== wrong smallest-line-on-a-tie py WA
+why: Takes the last smallest cost, which is the smallest line and not the largest one.
+<<<
+    best = int(np.argmin(costs))
+---
+    best = len(costs) - 1 - int(np.argmin(costs[::-1]))
+>>>
+
+=== gen
+seed, t, n, kind = A[0], A[1], A[2], A[3]
+out = [str(t)]
+for _ in range(t):
+    m = n if kind == "full" else rng.randint(1, n)
+    top = 10000 if kind in ("full", "real") else rng.choice([1, 2, 4])
+    fraud, scores = [], []
+    for _ in range(m):
+        f = 1 if rng.random() < (0.02 if kind in ("full", "real") else 0.5) else 0
+        if kind == "none":
+            f = 0
+        if kind == "all":
+            f = 1
+        v = min(1.0, max(0.0, rng.gauss(0.7 if f else 0.3, 0.2))) if top == 10000 else rng.random()
+        fraud.append(f)
+        scores.append(round(round(v * top) / top, 4))
+    if kind == "tie":
+        miss = noise = rng.randint(1, 3)
+    else:
+        miss, noise = rng.randint(1, 10000), rng.randint(1, 200)
+    out += ["%d %d %d" % (m, miss, noise), " ".join("%.4f" % x for x in scores), " ".join(map(str, fraud))]
+print("\n".join(out))
+
+=== valid
+t = ints(1, 1, 60)[0]
+total = 0
+for _ in range(t):
+    n, miss, noise = ints(3, 1, 50000)
+    need(miss <= 10000 and noise <= 10000, "a cost is at most 10000")
+    total += n
+    row = line().split()
+    need(len(row) == n and all(0 <= float(x) <= 1 for x in row), "n scores from 0 to 1")
+    ints(n, 0, 1)
+need(total <= 50000, "the sum of n is at most 50000")
+
+=== viz
+alt_en: Ten transfers on a line by their risk score, fraud as crosses and honest ones as circles. The alarm line moves from right to left, and a second plot shows how the cost falls and then climbs.
+alt_hg: Das transfer apne risk score ke hisaab se ek line par hain, fraud cross hain aur sahi wale gol. Alarm line daayein se baayein chalti hai, aur doosra plot dikhata hai ki cost pehle girti hai aur phir badhti hai.
+S = [0.12, 0.2, 0.31, 0.38, 0.45, 0.52, 0.6, 0.71, 0.8, 0.93]
+F = [0, 0, 0, 1, 0, 0, 1, 0, 1, 1]
+LINES = [1.0] + S[::-1]
+
+
+def cost(line, miss, noise):
+    return sum(miss for s, f in zip(S, F) if f and s < line) + sum(noise for s, f in zip(S, F) if not f and s >= line)
+
+
+def frames(price):
+    miss, noise = 500, int(price)
+    costs = [cost(l, miss, noise) for l in LINES]
+    low = min(costs)
+    for i, l in enumerate(LINES):
+        missed = sum(1 for s, f in zip(S, F) if f and s < l)
+        noisy = sum(1 for s, f in zip(S, F) if not f and s >= l)
+        top = plot((0, 1.05), (-1, 1), [
+            rects([(l, -1, 1.05, 1)], MUTE),
+            dots([(s, 0) for s, f in zip(S, F) if not f], SECOND, big=True),
+            dots([(s, 0) for s, f in zip(S, F) if f], BAD, shape="cross", big=True),
+            segments([(l, -1, l, 1)], MAIN),
+        ], x_label="risk score", title=("Stopped: everything right of the line", "Ruke: line ke daayein sab"))
+        below = plot((0, 1.05), (0, max(costs) * 1.1), [
+            line(list(zip(LINES, costs)), MUTE, dashed=True),
+            line(list(zip(LINES[:i + 1], costs[:i + 1])), MAIN) if i else dots([(LINES[0], costs[0])], MAIN),
+            dots([(l, costs[i])], GOOD if costs[i] == low else MAIN, big=True),
+        ], x_label="line", y_label="cost")
+        en = "The line is at %.2f: %d fraud missed, %d honest stopped." % (l, missed, noisy)
+        hg = "Line %.2f par hai: %d fraud chhoot gaye, %d sahi transfer ruke." % (l, missed, noisy)
+        yield frame(en, hg, [top, below], [("Cost", "Rs %d" % costs[i], GOOD if costs[i] == low else MAIN), ("Missed", str(missed), BAD), ("Stopped by mistake", str(noisy), SECOND)])
+
+
+scene(frames, choice("noise", "Cost of a wrong stop", "Galat rokne ka kharch", ["50", "200", "600"], 1))
+
+=== sample
+2
+4 100 10
+0.9000 0.4000 0.7000 0.2000
+1 1 0 0
+2 5 50
+0.8000 0.3000
+0 1
+->
+0.400000 10.000000
+2.000000 5.000000
+en: In case 1 the line 0.4 stops both frauds and one honest transfer: cost 10. In case 2 stopping the fraud would also stop the honest transfer, 50 rupees, so missing it for 5 is cheaper.
+hg: Case 1 mein line 0.4 dono fraud aur ek sahi transfer rokti hai: cost 10. Case 2 mein fraud rokne par sahi transfer bhi rukega, 50 rupaye, isliye 5 dekar use chhodna sasta hai.
+
+=== sample
+1
+3 7 7
+0.5000 0.5000 0.5000
+1 0 1
+->
+0.500000 7.000000
+en: All three share one score, so they are stopped together: one honest transfer costs 7, less than the 14 of stopping nothing.
+hg: Teeno ka score ek hi hai, isliye saath rukte hain: ek sahi transfer ki cost 7, kuch na rokne ke 14 se kam.
+
+=== tests minimal
+# one fraud
+1
+1 3 4
+0.0000
+1
+---
+# one honest transfer
+1
+1 3 4
+1.0000
+0
+
+=== tests boundary
+# largest costs, scores at both ends
+1
+4 10000 10000
+0.0000 1.0000 0.0000 1.0000
+1 0 0 1
+---
+# smallest costs
+1
+3 1 1
+0.0000 0.5000 1.0000
+0 1 0
+
+=== tests edge
+# a tie between stopping nothing and stopping one of each: the larger line
+1
+2 5 5
+0.6000 0.6000
+1 0
+---
+# no fraud at all
+1
+5 9 1
+0.1000 0.9000 0.5000 0.5000 0.3000
+0 0 0 0 0
+---
+# only fraud, equal scores at the bottom
+1
+4 2 9
+0.2000 0.2000 0.2000 0.8000
+1 1 1 1
+---
+# equal scores with fraud first and honest after
+1
+5 10 9
+0.7000 0.7000 0.7000 0.1000 0.1000
+1 0 0 1 0
+---
+# the cheapest cost comes twice
+1
+4 5 5
+0.9000 0.8000 0.7000 0.6000
+1 0 1 0
+
+=== args random_small
+11 30 6 mix
+12 30 6 tie
+13 30 8 none
+14 30 8 all
+15 40 5 tie
+16 40 12 real
+
+=== args random_large nobrute
+21 1 50000 full
+22 10 5000 full
+
+=== args anti nobrute
+31 60 800 mix
+32 60 800 tie
+
+=== card.en
+front: How do you find the cheapest threshold of a classifier without counting again for each one?
+back: Sort by score, falling. Each item passed changes the cost by a fixed amount, so a running sum gives all costs. Read it only at the end of a group of equal scores.
+
+=== card.hg
+front: Classifier ki sabse sasti threshold har baar dobara gine bina kaise milti hai?
+back: Score ke ghatte kram mein lagao. Har item cost ko ek tay maatra se badalta hai, isliye running sum se saari cost milti hain. Use barabar scores ke group ke ant par hi padho.
+
+=== editorial.en
+task: Choose the score line that makes missed fraud and wrongly stopped transfers cost the least together.
+sample: At 0.4 both frauds are stopped and only one honest transfer with them, so the cost is 10; stopping nothing would cost 200.
+points:
+- A transfer is stopped when its score is equal to the line too.
+- The line `2.0` is above every score: it stops nothing.
+- With equal costs the largest line wins, so fewer people are stopped.
+note: Accuracy is the wrong goal here. With one fraud in a thousand transfers, stopping nothing is right 99.9 percent of the time and loses the most money.
+example: a small shop's evening
+walk: Scores 0.9 (honest), 0.6 (fraud), 0.5 (honest), miss 30, noise 20. Stopping nothing costs 30. Line 0.9 adds 20: 50. Line 0.6 takes 30 off: 20. Line 0.5 adds 20: 40. The answer is 0.6 with cost 20.
+why: It shows the cost going up first and down later, so stopping at the first rise would be wrong.
+brute: For each score, count the missed frauds and the wrong stops again. With 50,000 scores that is 2.5 billion steps, far too slow.
+optimal: When the line comes down past one transfer, only that transfer changes sides. A fraud takes `miss` off the cost and an honest transfer adds `noise`. Sort by falling score, start from the cost of stopping nothing and add up the changes. Equal scores change sides together, so keep only the last sum of each group. The first smallest value is the largest line.
+mistake: Reading the sum in the middle of a group of equal scores. No line can stop one of them and not the other.
+last: Sort once, then let every line pay only for what it changes.
+
+=== editorial.hg
+task: Aisi score line chuno jisse chhoote hue fraud aur galat ruke transfer ka kul kharch sabse kam ho.
+sample: 0.4 par dono fraud ruk jaate hain aur unke saath sirf ek sahi transfer, isliye cost 10 hai; kuch na rokne par 200 lagta.
+points:
+- Score line ke barabar ho tab bhi transfer rukta hai.
+- Line `2.0` har score se upar hai: wo kuch nahi rokti.
+- Cost barabar ho to sabse badi line jeetti hai, taaki kam log ruken.
+note: Yahan accuracy galat lakshya hai. Hazaar transfer mein ek fraud ho to kuch na rokna 99.9 percent baar sahi hai aur sabse zyada paisa dubata hai.
+example: chhoti dukaan ki ek shaam
+walk: Scores 0.9 (sahi), 0.6 (fraud), 0.5 (sahi), miss 30, noise 20. Kuch na rokne ki cost 30. Line 0.9 par 20 judta hai: 50. Line 0.6 par 30 ghatta hai: 20. Line 0.5 par 20 judta hai: 40. Jawab 0.6 hai, cost 20.
+why: Isme cost pehle badhti hai aur baad mein girti hai, isliye pehli badhat par rukna galat hota.
+brute: Har score ke liye chhoote fraud aur galat rok dobara gino. 50,000 scores par ye 2.5 billion steps hain, bahut dheema.
+optimal: Line ek transfer se neeche aati hai to sirf wahi transfer paala badalta hai. Fraud cost se `miss` ghatata hai aur sahi transfer `noise` jodta hai. Ghatte score ke kram mein lagao, kuch na rokne ki cost se shuru karo aur badlaav jodte jao. Barabar scores ek saath paala badalte hain, isliye har group ka sirf aakhri sum rakho. Pehli sabse kam value hi sabse badi line hai.
+mistake: Barabar scores ke group ke beech mein sum padh lena. Koi line unmein se ek ko rok kar doosre ko nahi chhod sakti.
+last: Ek baar sort karo, phir har line sirf apne badlaav ka hisaab de.

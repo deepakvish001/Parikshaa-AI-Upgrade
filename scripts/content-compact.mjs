@@ -510,6 +510,33 @@ function runPython(source, input, where) {
   return r.stdout.replace(/\s+$/, "") + "\n";
 }
 
+/** The page's own guard: in packages/core/dist once `npm run build` has run; only a `=== viz` part needs it. */
+const { guardScene } = await import("../packages/core/dist/scene.js").catch(() => ({ guardScene: () => bad("viz: run `npm run build` once first") }));
+/** Where the scene goes in item.json: on one line, or its thousands of numbers would each have their own. */
+const SCENE_PLACE = "@@scene@@";
+const SCENE_KIT = readFileSync(join(ROOT, "docs", "content", "tools", "scene_kit.py"), "utf8");
+
+/**
+ * The interactive picture under the statement: `=== viz` is Python on top of the scene kit, run here and checked by the
+ * guard the page uses (packages/core/src/scene.ts). Its first lines are `alt_en:` and `alt_hg:`, what it shows in words.
+ */
+function sceneOf(body, library) {
+  const m = /^alt_en: (.+)\nalt_hg: (.+)\n([\s\S]+)$/.exec(body) ?? bad('viz: the first two lines are "alt_en: ..." and "alt_hg: ...", then the program');
+  for (const alt of [m[1], m[2]]) if (alt.trim().length < 40) bad("viz: an alt says in a sentence or two what the picture shows and what moves (40 letters or more)");
+  if (/\brandom\b/.test(m[3]) && !/seed|default_rng\(\d/.test(m[3])) bad("viz: random numbers need a fixed seed");
+  const r = spawnSync("python3", ["-c", `${SCENE_KIT}\n${library === "numpy" ? "import numpy as np\n" : ""}${m[3]}\n`], { encoding: "utf8", timeout: 60_000, maxBuffer: 1 << 24 });
+  if (r.status !== 0) bad(`viz: ${(r.stderr || String(r.error ?? "")).trim().split("\n").slice(-3).join(" ")}`);
+  let doc;
+  try {
+    doc = JSON.parse(r.stdout);
+  } catch {
+    bad("viz: call scene(...) once and print nothing else");
+  }
+  const checked = guardScene(doc);
+  if (!checked.ok) bad(`viz: ${checked.error}`);
+  return { json: JSON.stringify(doc), en: m[1].trim(), hg: m[2].trim() };
+}
+
 const LAYERS = ["array", "stack", "queue", "map", "grid", "tree", "graph", "list"];
 
 /**
@@ -575,7 +602,7 @@ export function make(text, place, { runSamples = true } = {}) {
     if (found.length === 0 && !optional) bad(`no "=== ${name}" part`);
     return found[0]?.body ?? null;
   };
-  const known = new Set(["meta", "statement.en", "statement.hg", "input.en", "input.hg", "output.en", "output.hg", "constraints", "constraints.hg", "vars", "rules.en", "rules.hg", "hints.en", "hints.hg", "brute", "optimal", "card.en", "card.hg", "editorial.en", "editorial.hg", "py", "cpp", "java", "c", "js", "sh", "wrong", "gen", "valid", "checker", "dry", "sample", "tests", "args"]);
+  const known = new Set(["meta", "viz", "statement.en", "statement.hg", "input.en", "input.hg", "output.en", "output.hg", "constraints", "constraints.hg", "vars", "rules.en", "rules.hg", "hints.en", "hints.hg", "brute", "optimal", "card.en", "card.hg", "editorial.en", "editorial.hg", "py", "cpp", "java", "c", "js", "sh", "wrong", "gen", "valid", "checker", "dry", "sample", "tests", "args"]);
   for (const p of parts) if (!known.has(p.name)) bad(`"=== ${p.name}" is not a part of the format`);
 
   const meta = keyed(one("meta"), "meta");
@@ -694,6 +721,10 @@ export function make(text, place, { runSamples = true } = {}) {
   const related = meta.related === "auto" ? relatedOf(chapters.length > 0 ? chapters : bad('meta: "related: auto" needs "chapters:"'), meta.level) : list(meta.related);
   const steps = one("dry", place.language !== undefined);
   const visual = steps === null ? null : dryRun(steps, `${meta.slug.slice(0, 30).replace(/-+$/, "")}-run`);
+  const drawn = one("viz", place.of?.family !== "ml");
+  const picture = drawn === null ? null : sceneOf(drawn, place.library);
+  const visuals = [...(visual === null ? [] : [visual.en]), ...(picture === null ? [] : [{ id: "scene", kind: "scene", alt: picture.en, data: SCENE_PLACE }])];
+  const visualsHg = [...(visual === null ? [] : [visual.hg]), ...(picture === null ? [] : [{ id: "scene", alt: picture.hg }])];
   const cost = { time: optimal.time, space: optimal.space };
   files["statement.md"] = block(one("statement.en"));
   files["statement.hg.md"] = block(one("statement.hg"));
@@ -736,7 +767,7 @@ export function make(text, place, { runSamples = true } = {}) {
     ],
     editorial: { $file: "editorial.md" },
     editorial_length: { form: "standard", target_words: TARGET_WORDS },
-    ...(visual === null ? {} : { visuals: [visual.en] }),
+    ...(visuals.length === 0 ? {} : { visuals }),
     revision_card: revision("en"),
     related,
     translations: {
@@ -754,12 +785,12 @@ export function make(text, place, { runSamples = true } = {}) {
         ],
         editorial: { $file: "editorial.hg.md" },
         test_plan: [{ group: "samples", tests: samples.map((s) => ({ explanation: s.hg })) }],
-        ...(visual === null ? {} : { visuals: [visual.hg] }),
+        ...(visualsHg.length === 0 ? {} : { visuals: visualsHg }),
         revision_card: revision("hg"),
       },
     },
   };
-  files["item.json"] = `${JSON.stringify(item, null, 2)}\n`;
+  files["item.json"] = `${JSON.stringify(item, null, 2).replace(JSON.stringify(SCENE_PLACE), () => picture.json)}\n`;
   return { slug: meta.slug, n, chapters, files };
 }
 
@@ -786,6 +817,22 @@ export function manifest(stage, curriculum = JSON.parse(readFileSync(join(ROOT, 
 
 // ---------------------------------------------------------------------------------------------------------------
 
+/** The manifest of a track of language-tracks.json that has a folder to itself (`manifest M0`), in the shape of NumPy's. */
+export function trackManifest(folder) {
+  const track = readCurriculum(LANGUAGE_TRACKS).tracks.find((t) => t.folder === folder) ?? bad(`no track ${folder}`);
+  const like = JSON.parse(readFileSync(join(ROOT, "content", "launch", "NUMPY", "manifest.json"), "utf8"));
+  return {
+    ...like,
+    manifest: {
+      ...like.manifest,
+      bundle_id: track.slug,
+      title: track.title,
+      created_on: "2026-12-28",
+      tracks: [{ slug: track.slug, title: track.title, description: track.description, modules: track.modules.map((m) => m.title), translations: { "hi-Latn": { title: track.title_hg, description: track.description_hg, modules: track.modules.map((m) => m.title_hg) } } }],
+    },
+  };
+}
+
 function sources(path) {
   if (!existsSync(path)) bad(`${path} is not there`);
   if (!statSync(path).isDirectory()) return [path];
@@ -801,7 +848,7 @@ function main(argv) {
     const file = join(ROOT, "content", "launch", rest[0], "manifest.json");
     mkdirSync(dirname(file), { recursive: true });
     try {
-      writeFileSync(file, `${JSON.stringify(manifest(rest[0]), null, 2)}\n`, { flag: "wx" });
+      writeFileSync(file, `${JSON.stringify(/^S\d+$/.test(rest[0]) ? manifest(rest[0]) : trackManifest(rest[0]), null, 2)}\n`, { flag: "wx" });
     } catch (e) {
       if (e.code !== "EEXIST") throw e;
       return void console.log(`${file} is there already`);

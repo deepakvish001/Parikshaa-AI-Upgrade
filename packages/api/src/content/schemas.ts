@@ -1183,7 +1183,8 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
               "table",
               "dry-run",
               "mermaid",
-              "timeline"
+              "timeline",
+              "scene"
             ]
           },
           "alt": {
