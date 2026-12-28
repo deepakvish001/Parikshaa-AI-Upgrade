@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-best-possible-inspector",
+  "version": 1,
+  "title": "The best inspector there can be",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gan",
+      "probability"
+    ],
+    "patterns": [
+      "optimal-discriminator",
+      "zero-times-log-zero"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the best discriminator for fixed data and its value are a classic result of the generative adversarial networks paper (2014).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "GANs and flows",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `w` and `K`. Then come `w` lines with the `K` counts of the real prints, then `w` lines with the `K` counts of the fakes.",
+  "output_format": "For every workshop of every case two lines: the `K` values of the best $d$; then $V$ and $\\sqrt{J}$. All with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ w, K ≤ 40000`\n- `the sum of w · K over all cases ≤ 40000`\n- `0 ≤ count ≤ 1000, whole numbers`\n- `every row has at least one print`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of w times K over all cases is at most 40000"
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every row holds at least one print; a bin empty on both sides gets 0.5.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-are-not-shares.py"
+      },
+      "expect": "WA",
+      "why": "Compares raw counts, so the side with more prints in total looks more likely in every bin."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-times-minus-infinity.py"
+      },
+      "expect": "WA",
+      "why": "Takes the logarithm of 0 in a bin that one side never uses, and 0 times minus infinity is not a number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-total-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the total of the whole table, so with several workshops the shares of a row do not sum to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-bin-gets-zero.py"
+      },
+      "expect": "WA",
+      "why": "Leaves 0 in a bin that is empty on both sides, though the task asks for 0.5 there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n3 1 0\n1 1 2\n1 1 2\n2 2 4\n",
+          "expected": "0.750000 0.500000 0.000000\n-0.908909 0.488562\n0.500000 0.500000 0.500000\n-1.386294 0.000000\n",
+          "explanation": "Workshop 1 has shares 0.75, 0.25, 0 against 0.25, 0.25, 0.5; a print from bin 3 is surely fake. In workshop 2 the shares are equal though the counts are not, so the best inspector can only say 0.5."
+        },
+        {
+          "input": "1\n1 4\n5 5 0 0\n0 0 1 0\n",
+          "expected": "1.000000 1.000000 0.000000 0.500000\n0.000000 0.832555\n",
+          "explanation": "No bin holds both kinds, so the inspector is always right: the value is 0, the largest possible. Bin 4 is empty on both sides and gets 0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n4\n9\n",
+          "note": "one bin holds everything"
+        },
+        {
+          "input": "1\n1 2\n1 0\n0 1\n",
+          "note": "two bins, one print a side"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n1000 0 1000\n1000 1000 1\n",
+          "note": "largest counts"
+        },
+        {
+          "input": "1\n4 1\n1\n1000\n7\n3\n2\n1\n1000\n5\n",
+          "note": "one bin only, many workshops"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4\n1 2 3 4\n100 200 300 400\n",
+          "note": "very different totals, same shares"
+        },
+        {
+          "input": "1\n2 6\n0 0 3 0 0 0\n0 1 0 0 0 0\n0 0 1 0 0 0\n0 0 0 0 0 1\n",
+          "note": "most bins empty on both sides"
+        },
+        {
+          "input": "1\n1 5\n10 20 30 20 10\n0 0 1 0 0\n",
+          "note": "the fake side has one print only"
+        },
+        {
+          "input": "1\n5 2\n1 9\n2 8\n3 7\n4 6\n5 5\n9 1\n8 2\n7 3\n6 4\n5 5\n",
+          "note": "more workshops than bins"
+        },
+        {
+          "input": "1\n2 4\n5 5 0 0\n0 3 0 3\n1 1 1 1\n2 2 2 2\n",
+          "note": "the real side misses half the bins"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          7,
+          "holes"
+        ],
+        [
+          13,
+          30,
+          3,
+          6,
+          "apart"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          "same"
+        ],
+        [
+          15,
+          40,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          2,
+          9,
+          "holes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1,
+          40000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          30,
+          30,
+          "same"
+        ],
+        [
+          32,
+          40,
+          30,
+          30,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The bins do not disturb each other: the best $d_k$ depends on $p_k$ and $q_k$ only. So it is a question about one number.",
+    "Set the slope of $p \\log d + q \\log(1 - d)$ to zero and solve for $d$. Turn counts into shares first, each row by its own total.",
+    "Replace the share inside a logarithm by 1 wherever the share in front is 0: then the term is 0 and no warning appears. Put the best $d$ into $V$ and compare with $J$: they differ by a constant and a factor."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w K)",
+      "space": "O(K)",
+      "summary": "Walk over the bins of each workshop, skip every term whose share is 0, and add up the value and the distance straight from their definitions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w K)",
+      "space": "O(w K)",
+      "summary": "Turn each row into shares, take p / (p + q) with safe divisions and logarithms, and get the distance from the value reached: J = (V + log 4) / 2."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars show the share of real and fake prints in four bins. For the chosen bin the inspector tries one belief after another, and a curve draws the score that bin gives; the best belief so far is marked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bin","kind":"choice","label":{"en":"Bin","hi-Latn":"Bin"},"values":["1","2","3","4"],"start":1}],"marks":[{"type":"rects","boxes":[[0.55,0,1.45,0.47]],"tone":"mute"},{"type":"rects","boxes":[[0.65,0,0.97,0.4],[1.65,0,1.97,0.3],[2.65,0,2.97,0.2],[3.65,0,3.97,0.1]],"tone":"second"},{"type":"rects","boxes":[[1.03,0,1.35,0.1],[2.03,0,2.35,0.2],[3.03,0,3.35,0.3],[4.03,0,4.35,0.4]],"tone":"third"},{"type":"dots","points":[[0.1,-0.9316]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.9316],[0.2,-0.6661]],"tone":"main"},{"type":"dots","points":[[0.2,-0.6661]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.9316],[0.2,-0.6661],[0.3,-0.5173]],"tone":"main"},{"type":"dots","points":[[0.3,-0.5173]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.9316],[0.2,-0.6661],[0.3,-0.5173],[0.4,-0.4176]],"tone":"main"},{"type":"dots","points":[[0.4,-0.4176]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.9316],[0.2,-0.6661],[0.3,-0.5173],[0.4,-0.4176],[0.5,-0.3466]],"tone":"main"},{"type":"dots","points":[[0.5,-0.3466]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.9316],[0.2,-0.6661],[0.3,-0.5173],[0.4,-0.4176],[0.5,-0.3466],[0.6,-0.296]],"tone":"main"},{"type":"dots","points":[[0.6,-0.296]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.9316],[0.2,-0.6661],[0.3,-0.5173],[0.4,-0.4176],[0.5,-0.3466],[0.6,-0.296],[0.7,-0.2631]],"tone":"main"},{"type":"dots","points":[[0.7,-0.2631]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.9316],[0.2,-0.6661],[0.3,-0.5173],[0.4,-0.4176],[0.5,-0.3466],[0.6,-0.296],[0.7,-0.2631],[0.8,-0.2502]],"tone":"main"},{"type":"dots","points":[[0.8,-0.2502]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.9316],[0.2,-0.6661],[0.3,-0.5173],[0.4,-0.4176],[0.5,-0.3466],[0.6,-0.296],[0.7,-0.2631],[0.8,-0.2502],[0.9,-0.2724]],"tone":"main"},{"type":"dots","points":[[0.9,-0.2724]],"tone":"main","big":true},{"type":"rects","boxes":[[1.55,0,2.45,0.47]],"tone":"mute"},{"type":"dots","points":[[0.1,-0.7118]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.7118],[0.2,-0.5275]],"tone":"main"},{"type":"dots","points":[[0.2,-0.5275]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.7118],[0.2,-0.5275],[0.3,-0.4325]],"tone":"main"},{"type":"dots","points":[[0.3,-0.4325]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.7118],[0.2,-0.5275],[0.3,-0.4325],[0.4,-0.3771]],"tone":"main"},{"type":"dots","points":[[0.4,-0.3771]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.7118],[0.2,-0.5275],[0.3,-0.4325],[0.4,-0.3771],[0.5,-0.3466]],"tone":"main"},{"type":"line","points":[[0.1,-0.7118],[0.2,-0.5275],[0.3,-0.4325],[0.4,-0.3771],[0.5,-0.3466],[0.6,-0.3365]],"tone":"main"},{"type":"dots","points":[[0.6,-0.3365]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.7118],[0.2,-0.5275],[0.3,-0.4325],[0.4,-0.3771],[0.5,-0.3466],[0.6,-0.3365],[0.7,-0.3478]],"tone":"main"},{"type":"dots","points":[[0.7,-0.3478]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.7118],[0.2,-0.5275],[0.3,-0.4325],[0.4,-0.3771],[0.5,-0.3466],[0.6,-0.3365],[0.7,-0.3478],[0.8,-0.3888]],"tone":"main"},{"type":"dots","points":[[0.8,-0.3888]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.7118],[0.2,-0.5275],[0.3,-0.4325],[0.4,-0.3771],[0.5,-0.3466],[0.6,-0.3365],[0.7,-0.3478],[0.8,-0.3888],[0.9,-0.4921]],"tone":"main"},{"type":"dots","points":[[0.9,-0.4921]],"tone":"main","big":true},{"type":"rects","boxes":[[2.55,0,3.45,0.47]],"tone":"mute"},{"type":"dots","points":[[0.1,-0.4921]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.4921],[0.2,-0.3888]],"tone":"main"},{"type":"dots","points":[[0.2,-0.3888]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.4921],[0.2,-0.3888],[0.3,-0.3478]],"tone":"main"},{"type":"dots","points":[[0.3,-0.3478]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.4921],[0.2,-0.3888],[0.3,-0.3478],[0.4,-0.3365]],"tone":"main"},{"type":"dots","points":[[0.4,-0.3365]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.4921],[0.2,-0.3888],[0.3,-0.3478],[0.4,-0.3365],[0.5,-0.3466]],"tone":"main"},{"type":"dots","points":[[0.5,-0.3466]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.4921],[0.2,-0.3888],[0.3,-0.3478],[0.4,-0.3365],[0.5,-0.3466],[0.6,-0.3771]],"tone":"main"},{"type":"dots","points":[[0.6,-0.3771]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.4921],[0.2,-0.3888],[0.3,-0.3478],[0.4,-0.3365],[0.5,-0.3466],[0.6,-0.3771],[0.7,-0.4325]],"tone":"main"},{"type":"dots","points":[[0.7,-0.4325]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.4921],[0.2,-0.3888],[0.3,-0.3478],[0.4,-0.3365],[0.5,-0.3466],[0.6,-0.3771],[0.7,-0.4325],[0.8,-0.5275]],"tone":"main"},{"type":"dots","points":[[0.8,-0.5275]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.4921],[0.2,-0.3888],[0.3,-0.3478],[0.4,-0.3365],[0.5,-0.3466],[0.6,-0.3771],[0.7,-0.4325],[0.8,-0.5275],[0.9,-0.7118]],"tone":"main"},{"type":"dots","points":[[0.9,-0.7118]],"tone":"main","big":true},{"type":"rects","boxes":[[3.55,0,4.45,0.47]],"tone":"mute"},{"type":"dots","points":[[0.1,-0.2724]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.2724],[0.2,-0.2502]],"tone":"main"},{"type":"dots","points":[[0.2,-0.2502]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0.1,-0.2724],[0.2,-0.2502],[0.3,-0.2631]],"tone":"main"},{"type":"dots","points":[[0.3,-0.2631]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.2724],[0.2,-0.2502],[0.3,-0.2631],[0.4,-0.296]],"tone":"main"},{"type":"dots","points":[[0.4,-0.296]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.2724],[0.2,-0.2502],[0.3,-0.2631],[0.4,-0.296],[0.5,-0.3466]],"tone":"main"},{"type":"line","points":[[0.1,-0.2724],[0.2,-0.2502],[0.3,-0.2631],[0.4,-0.296],[0.5,-0.3466],[0.6,-0.4176]],"tone":"main"},{"type":"dots","points":[[0.6,-0.4176]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.2724],[0.2,-0.2502],[0.3,-0.2631],[0.4,-0.296],[0.5,-0.3466],[0.6,-0.4176],[0.7,-0.5173]],"tone":"main"},{"type":"dots","points":[[0.7,-0.5173]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.2724],[0.2,-0.2502],[0.3,-0.2631],[0.4,-0.296],[0.5,-0.3466],[0.6,-0.4176],[0.7,-0.5173],[0.8,-0.6661]],"tone":"main"},{"type":"dots","points":[[0.8,-0.6661]],"tone":"main","big":true},{"type":"line","points":[[0.1,-0.2724],[0.2,-0.2502],[0.3,-0.2631],[0.4,-0.296],[0.5,-0.3466],[0.6,-0.4176],[0.7,-0.5173],[0.8,-0.6661],[0.9,-0.9316]],"tone":"main"},{"type":"dots","points":[[0.9,-0.9316]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Bin 1, belief 0.1: 0.4 log 0.1 + 0.1 log 0.9 = -0.932, the best so far.","hi-Latn":"Bin 1, bharosa 0.1: 0.4 log 0.1 + 0.1 log 0.9 = -0.932, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[3],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.1","tone":"good"}]},{"caption":{"en":"Bin 1, belief 0.2: 0.4 log 0.2 + 0.1 log 0.8 = -0.666, the best so far.","hi-Latn":"Bin 1, bharosa 0.2: 0.4 log 0.2 + 0.1 log 0.8 = -0.666, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[4,5],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 1, belief 0.3: 0.4 log 0.3 + 0.1 log 0.7 = -0.517, the best so far.","hi-Latn":"Bin 1, bharosa 0.3: 0.4 log 0.3 + 0.1 log 0.7 = -0.517, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[6,7],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.3","tone":"good"}]},{"caption":{"en":"Bin 1, belief 0.4: 0.4 log 0.4 + 0.1 log 0.6 = -0.418, the best so far.","hi-Latn":"Bin 1, bharosa 0.4: 0.4 log 0.4 + 0.1 log 0.6 = -0.418, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[8,9],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.4","tone":"good"}]},{"caption":{"en":"Bin 1, belief 0.5: 0.4 log 0.5 + 0.1 log 0.5 = -0.347, the best so far.","hi-Latn":"Bin 1, bharosa 0.5: 0.4 log 0.5 + 0.1 log 0.5 = -0.347, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[10,11],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.5","tone":"good"}]},{"caption":{"en":"Bin 1, belief 0.6: 0.4 log 0.6 + 0.1 log 0.4 = -0.296, the best so far.","hi-Latn":"Bin 1, bharosa 0.6: 0.4 log 0.6 + 0.1 log 0.4 = -0.296, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[12,13],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.6","tone":"good"}]},{"caption":{"en":"Bin 1, belief 0.7: 0.4 log 0.7 + 0.1 log 0.3 = -0.263, the best so far.","hi-Latn":"Bin 1, bharosa 0.7: 0.4 log 0.7 + 0.1 log 0.3 = -0.263, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[14,15],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.7","tone":"good"}]},{"caption":{"en":"Bin 1, belief 0.8: 0.4 log 0.8 + 0.1 log 0.2 = -0.250, the best so far.","hi-Latn":"Bin 1, bharosa 0.8: 0.4 log 0.8 + 0.1 log 0.2 = -0.250, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[16,17],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.8","tone":"good"}]},{"caption":{"en":"Bin 1, belief 0.9: 0.4 log 0.9 + 0.1 log 0.1 = -0.272, worse than at 0.8.","hi-Latn":"Bin 1, bharosa 0.9: 0.4 log 0.9 + 0.1 log 0.1 = -0.272, 0.8 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[0,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[18,17,19],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.4","tone":"second"},{"label":"Fake share","value":"0.1","tone":"third"},{"label":"Best belief so far","value":"0.8","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bin 2, belief 0.1: 0.3 log 0.1 + 0.2 log 0.9 = -0.712, the best so far.","hi-Latn":"Bin 2, bharosa 0.1: 0.3 log 0.1 + 0.2 log 0.9 = -0.712, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[21],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.1","tone":"good"}]},{"caption":{"en":"Bin 2, belief 0.2: 0.3 log 0.2 + 0.2 log 0.8 = -0.527, the best so far.","hi-Latn":"Bin 2, bharosa 0.2: 0.3 log 0.2 + 0.2 log 0.8 = -0.527, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[22,23],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 2, belief 0.3: 0.3 log 0.3 + 0.2 log 0.7 = -0.433, the best so far.","hi-Latn":"Bin 2, bharosa 0.3: 0.3 log 0.3 + 0.2 log 0.7 = -0.433, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[24,25],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.3","tone":"good"}]},{"caption":{"en":"Bin 2, belief 0.4: 0.3 log 0.4 + 0.2 log 0.6 = -0.377, the best so far.","hi-Latn":"Bin 2, bharosa 0.4: 0.3 log 0.4 + 0.2 log 0.6 = -0.377, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[26,27],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.4","tone":"good"}]},{"caption":{"en":"Bin 2, belief 0.5: 0.3 log 0.5 + 0.2 log 0.5 = -0.347, the best so far.","hi-Latn":"Bin 2, bharosa 0.5: 0.3 log 0.5 + 0.2 log 0.5 = -0.347, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[28,11],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.5","tone":"good"}]},{"caption":{"en":"Bin 2, belief 0.6: 0.3 log 0.6 + 0.2 log 0.4 = -0.337, the best so far.","hi-Latn":"Bin 2, bharosa 0.6: 0.3 log 0.6 + 0.2 log 0.4 = -0.337, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[29,30],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.6","tone":"good"}]},{"caption":{"en":"Bin 2, belief 0.7: 0.3 log 0.7 + 0.2 log 0.3 = -0.348, worse than at 0.6.","hi-Latn":"Bin 2, bharosa 0.7: 0.3 log 0.7 + 0.2 log 0.3 = -0.348, 0.6 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[31,30,32],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.6","tone":"good"}]},{"caption":{"en":"Bin 2, belief 0.8: 0.3 log 0.8 + 0.2 log 0.2 = -0.389, worse than at 0.6.","hi-Latn":"Bin 2, bharosa 0.8: 0.3 log 0.8 + 0.2 log 0.2 = -0.389, 0.6 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[33,30,34],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.6","tone":"good"}]},{"caption":{"en":"Bin 2, belief 0.9: 0.3 log 0.9 + 0.2 log 0.1 = -0.492, worse than at 0.6.","hi-Latn":"Bin 2, bharosa 0.9: 0.3 log 0.9 + 0.2 log 0.1 = -0.492, 0.6 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[20,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[35,30,36],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.3","tone":"second"},{"label":"Fake share","value":"0.2","tone":"third"},{"label":"Best belief so far","value":"0.6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bin 3, belief 0.1: 0.2 log 0.1 + 0.3 log 0.9 = -0.492, the best so far.","hi-Latn":"Bin 3, bharosa 0.1: 0.2 log 0.1 + 0.3 log 0.9 = -0.492, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[38],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.1","tone":"good"}]},{"caption":{"en":"Bin 3, belief 0.2: 0.2 log 0.2 + 0.3 log 0.8 = -0.389, the best so far.","hi-Latn":"Bin 3, bharosa 0.2: 0.2 log 0.2 + 0.3 log 0.8 = -0.389, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[39,40],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 3, belief 0.3: 0.2 log 0.3 + 0.3 log 0.7 = -0.348, the best so far.","hi-Latn":"Bin 3, bharosa 0.3: 0.2 log 0.3 + 0.3 log 0.7 = -0.348, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[41,42],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.3","tone":"good"}]},{"caption":{"en":"Bin 3, belief 0.4: 0.2 log 0.4 + 0.3 log 0.6 = -0.337, the best so far.","hi-Latn":"Bin 3, bharosa 0.4: 0.2 log 0.4 + 0.3 log 0.6 = -0.337, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[43,44],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.4","tone":"good"}]},{"caption":{"en":"Bin 3, belief 0.5: 0.2 log 0.5 + 0.3 log 0.5 = -0.347, worse than at 0.4.","hi-Latn":"Bin 3, bharosa 0.5: 0.2 log 0.5 + 0.3 log 0.5 = -0.347, 0.4 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[45,44,46],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.4","tone":"good"}]},{"caption":{"en":"Bin 3, belief 0.6: 0.2 log 0.6 + 0.3 log 0.4 = -0.377, worse than at 0.4.","hi-Latn":"Bin 3, bharosa 0.6: 0.2 log 0.6 + 0.3 log 0.4 = -0.377, 0.4 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[47,44,48],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.4","tone":"good"}]},{"caption":{"en":"Bin 3, belief 0.7: 0.2 log 0.7 + 0.3 log 0.3 = -0.433, worse than at 0.4.","hi-Latn":"Bin 3, bharosa 0.7: 0.2 log 0.7 + 0.3 log 0.3 = -0.433, 0.4 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[49,44,50],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.4","tone":"good"}]},{"caption":{"en":"Bin 3, belief 0.8: 0.2 log 0.8 + 0.3 log 0.2 = -0.527, worse than at 0.4.","hi-Latn":"Bin 3, bharosa 0.8: 0.2 log 0.8 + 0.3 log 0.2 = -0.527, 0.4 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[51,44,52],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.4","tone":"good"}]},{"caption":{"en":"Bin 3, belief 0.9: 0.2 log 0.9 + 0.3 log 0.1 = -0.712, worse than at 0.4.","hi-Latn":"Bin 3, bharosa 0.9: 0.2 log 0.9 + 0.3 log 0.1 = -0.712, 0.4 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[37,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[53,44,54],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.2","tone":"second"},{"label":"Fake share","value":"0.3","tone":"third"},{"label":"Best belief so far","value":"0.4","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bin 4, belief 0.1: 0.1 log 0.1 + 0.4 log 0.9 = -0.272, the best so far.","hi-Latn":"Bin 4, bharosa 0.1: 0.1 log 0.1 + 0.4 log 0.9 = -0.272, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[56],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.1","tone":"good"}]},{"caption":{"en":"Bin 4, belief 0.2: 0.1 log 0.2 + 0.4 log 0.8 = -0.250, the best so far.","hi-Latn":"Bin 4, bharosa 0.2: 0.1 log 0.2 + 0.4 log 0.8 = -0.250, ab tak sabse achha."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[57,58],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 4, belief 0.3: 0.1 log 0.3 + 0.4 log 0.7 = -0.263, worse than at 0.2.","hi-Latn":"Bin 4, bharosa 0.3: 0.1 log 0.3 + 0.4 log 0.7 = -0.263, 0.2 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[59,58,60],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 4, belief 0.4: 0.1 log 0.4 + 0.4 log 0.6 = -0.296, worse than at 0.2.","hi-Latn":"Bin 4, bharosa 0.4: 0.1 log 0.4 + 0.4 log 0.6 = -0.296, 0.2 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[61,58,62],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 4, belief 0.5: 0.1 log 0.5 + 0.4 log 0.5 = -0.347, worse than at 0.2.","hi-Latn":"Bin 4, bharosa 0.5: 0.1 log 0.5 + 0.4 log 0.5 = -0.347, 0.2 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[63,58,46],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 4, belief 0.6: 0.1 log 0.6 + 0.4 log 0.4 = -0.418, worse than at 0.2.","hi-Latn":"Bin 4, bharosa 0.6: 0.1 log 0.6 + 0.4 log 0.4 = -0.418, 0.2 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[64,58,65],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 4, belief 0.7: 0.1 log 0.7 + 0.4 log 0.3 = -0.517, worse than at 0.2.","hi-Latn":"Bin 4, bharosa 0.7: 0.1 log 0.7 + 0.4 log 0.3 = -0.517, 0.2 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[66,58,67],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 4, belief 0.8: 0.1 log 0.8 + 0.4 log 0.2 = -0.666, worse than at 0.2.","hi-Latn":"Bin 4, bharosa 0.8: 0.1 log 0.8 + 0.4 log 0.2 = -0.666, 0.2 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[68,58,69],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]},{"caption":{"en":"Bin 4, belief 0.9: 0.1 log 0.9 + 0.4 log 0.1 = -0.932, worse than at 0.2.","hi-Latn":"Bin 4, bharosa 0.9: 0.1 log 0.9 + 0.4 log 0.1 = -0.932, 0.2 wale se kharab."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[0,0.5],"marks":[55,1,2],"xLabel":"bin","yLabel":"share","title":{"en":"Left bar real, right bar fake","hi-Latn":"Baayan bar asli, daayan nakli"}},{"type":"plot","x":[0,1],"y":[-1,0],"marks":[70,58,71],"xLabel":"belief d","yLabel":"score of this bin","title":{"en":"Square: best so far","hi-Latn":"Square: ab tak sabse achha"}}],"readouts":[{"label":"Real share","value":"0.1","tone":"second"},{"label":"Fake share","value":"0.4","tone":"third"},{"label":"Best belief so far","value":"0.2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "For fixed real shares p and fake shares q, what is the best discriminator and what value does it reach?",
+    "back": "D = p / (p + q) in each bin. Its value is V = 2 J - log 4, where J is the Jensen-Shannon divergence. Equal shares give D = 0.5 and V = -log 4; shares that never meet give V = 0."
+  },
+  "related": [
+    "ml-forger-two-ways-to-learn",
+    "ml-shift-one-heap-to-another"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse achha inspector jo ho sakta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `w` aur `K` se shuru hota hai. Phir `w` lines mein asli prints ki `K` ginti, phir `w` lines mein nakli prints ki `K` ginti.",
+      "output_format": "Har case ki har workshop ke liye do lines: sabse achhe $d$ ki `K` values; phir $V$ aur $\\sqrt{J}$. Sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ w, K ≤ 40000`\n- `the sum of w · K over all cases ≤ 40000`\n- `0 ≤ count ≤ 1000, whole numbers`\n- `every row has at least one print`",
+      "statement_rules": {
+        "output_when_empty": "Har row mein kam se kam ek print hai; jo bin dono taraf khaali hai use 0.5 milta hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Bins ek doosre ko nahi chhedte: sabse achha $d_k$ sirf $p_k$ aur $q_k$ par nirbhar hai. Isliye sawaal ek number ka hai.",
+        "$p \\log d + q \\log(1 - d)$ ka slope zero rakho aur $d$ nikalo. Pehle ginti ko hisse mein badlo, har row ko uske apne total se.",
+        "Jahan aage wala hissa 0 hai wahan logarithm ke andar 1 rakh do: term 0 ho jaata hai aur koi warning nahi aati. Sabse achha $d$ ko $V$ mein daalo aur $J$ se milao: dono mein ek constant aur ek factor ka farq hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har workshop ke bins par chalo, 0 hisse wala har term chhodo, aur value aur doori ko seedha unki definition se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ko hisson mein badlo, surakshit division aur logarithm ke saath p / (p + q) lo, aur doori mili hui value se nikalo: J = (V + log 4) / 2."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Workshop 1 ke hisse 0.75, 0.25, 0 hain aur saamne 0.25, 0.25, 0.5; bin 3 ka print pakka nakli hai. Workshop 2 mein ginti alag hai par hisse barabar hain, isliye sabse achha inspector bhi sirf 0.5 keh sakta hai."
+            },
+            {
+              "explanation": "Kisi bin mein dono tarah ke prints nahi hain, isliye inspector hamesha sahi hai: value 0 hai, sabse badi mumkin. Bin 4 dono taraf khaali hai aur use 0.5 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bars chaar bins mein asli aur nakli prints ka hissa dikhate hain. Chune hue bin ke liye inspector ek ke baad ek bharosa aazmata hai, aur ek curve us bin ka score banati hai; ab tak ka sabse achha bharosa mark hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Asli hisse p aur nakli hisse q fixed hon to sabse achha discriminator kya hai aur uski value kitni hai?",
+        "back": "Har bin mein D = p / (p + q). Uski value V = 2 J - log 4 hai, jahan J Jensen-Shannon divergence hai. Barabar hisse D = 0.5 aur V = -log 4 dete hain; jo hisse kabhi nahi milte wo V = 0 dete hain."
+      }
+    }
+  }
+}

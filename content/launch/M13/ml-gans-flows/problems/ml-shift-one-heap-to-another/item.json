@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shift-one-heap-to-another",
+  "version": 1,
+  "title": "Shift one heap onto another",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimal-transport",
+      "gan"
+    ],
+    "patterns": [
+      "quantile-function",
+      "merge-breakpoints"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the Wasserstein distance on a line by matching quantiles is a classic result.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "GANs and flows",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `n` and `m`; the `n` positions `x`; the `n` weights `a`; the `m` positions `y`; the `m` weights `b`.",
+  "output_format": "For every case one line: $W_1$ and $W_2$, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 25000`\n- `the sum of n and the sum of m over all cases are each ≤ 25000`\n- `-1000 ≤ position ≤ 1000, at most 3 decimals`\n- `0 ≤ weight ≤ 1000, whole numbers; each side has a total above 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 25000,
+      "note": "the sum over all cases is at most 25000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 25000,
+      "note": "the sum over all cases is at most 25000"
+    },
+    {
+      "name": "position",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Each side always has some weight.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-stay-behind.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the positions but leaves the weights in the old order, so every heap gets some other heap's weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-means.py"
+      },
+      "expect": "WA",
+      "why": "Takes the distance between the two means, which is 0 for heaps with the same middle and a different width."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-heap-counts-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Ignores the weights and treats all heaps of a side as equally heavy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slides-between-heaps.py"
+      },
+      "expect": "WA",
+      "why": "Draws straight lines between the steps of the running sums, as if powder also lay between two heaps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2\n5.000 1.000\n1 3\n6.000 2.000\n1 1\n2 1\n0.000 2.000\n1 1\n1.000\n5\n",
+          "expected": "2.000000 2.645751\n1.000000 1.000000\n",
+          "explanation": "In case 1 the heap at 1 holds 0.75. Of it 0.5 goes to 2 and 0.25 to 6; the 0.25 at 5 goes to 6. W1 = 0.5 + 1.25 + 0.25 = 2, and W2 is the root of 0.5 + 6.25 + 0.25 = 7. In case 2 both halves move by 1."
+        },
+        {
+          "input": "1\n3 1\n3.000 3.000 -4.000\n2 5 0\n3.000\n1\n",
+          "expected": "0.000000 0.000000\n",
+          "explanation": "The heap at -4 has weight 0, so all powder already lies at 3. Nothing has to move."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n2.500\n3\n-1.000\n7\n",
+          "note": "one heap each"
+        },
+        {
+          "input": "1\n1 2\n0.000\n1\n-1.000 3.000\n1 1\n",
+          "note": "one heap onto two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n-1000.000 -1000.000\n1000 1000\n1000.000\n1\n",
+          "note": "from one end of the table to the other"
+        },
+        {
+          "input": "1\n3 2\n-1000.000 0.000 1000.000\n1000 1 1000\n1000.000 -1000.000\n1 1000\n",
+          "note": "largest and smallest weights side by side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n-1.000 1.000\n1 1\n10.000 -10.000\n1 1\n",
+          "note": "the same middle, a different width: the means say 0"
+        },
+        {
+          "input": "1\n3 3\n4.000 1.000 2.000\n3 1 2\n1.000 2.000 4.000\n10 20 30\n",
+          "note": "the same pattern, other order, other totals"
+        },
+        {
+          "input": "1\n5 1\n2.000 2.000 2.000 2.000 7.000\n1 1 1 1 4\n2.000\n9\n",
+          "note": "many heaps at one position against one heap"
+        },
+        {
+          "input": "1\n4 3\n-9.000 1.000 9.000 2.000\n0 2 0 1\n-50.000 5.000 50.000\n0 3 0\n",
+          "note": "the weight 0 heaps lie first and last after sorting"
+        },
+        {
+          "input": "1\n4 4\n1.000 2.000 3.000 4.000\n4 3 2 1\n4.000 3.000 2.000 1.000\n7 1 1 1\n",
+          "note": "sorted heavy to light against light to heavy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "whole"
+        ],
+        [
+          12,
+          30,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          "zeros"
+        ],
+        [
+          14,
+          30,
+          8,
+          "middle"
+        ],
+        [
+          15,
+          40,
+          5,
+          "whole"
+        ],
+        [
+          16,
+          40,
+          9,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          25000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          400,
+          "middle"
+        ],
+        [
+          32,
+          50,
+          400,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two grains whose paths cross: the left one goes to the right target and the right one to the left target. What happens to both prices when they swap targets?",
+    "So no paths cross in a best plan, and the powder keeps its order from left to right. The first 10 percent of one side goes to the first 10 percent of the other. That fixes the plan, for both prices.",
+    "Sort each side and add up its shares. The places where either running sum steps cut the range from 0 to 1 into pieces; inside a piece one $x$ goes to one $y$. `np.searchsorted` finds both. Whole-number cuts avoid rounding: multiply each running sum by the other side's total."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L log L) for a common total L",
+      "space": "O(L)",
+      "summary": "Break both sides into equal tiny grains, as many on each side, sort the grains and pair them in order."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log(n + m))",
+      "space": "O(n + m)",
+      "summary": "Sort both sides, merge the steps of the two running sums into cuts, and let each piece between two cuts go from its x to its y."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six blocks of powder on the upper shelf move one at a time to six places on the lower shelf. An arrow shows the current move and bars show how far each block went. Three plans can be compared by their total distance.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"plan","kind":"choice","label":{"en":"Plan","hi-Latn":"Plan"},"values":["plan 1","plan 2","plan 3"],"start":0}],"marks":[{"type":"segments","pairs":[[-0.6,4,9.6,4],[-0.6,0,9.6,0]],"tone":"mute"},{"type":"rects","boxes":[[1.6,0,2.4,0.8],[2.6,0,3.4,0.8],[2.6,0.8,3.4,1.6],[3.6,0,4.4,0.8],[5.6,0,6.4,0.8],[6.6,0,7.4,0.8]],"tone":"mute"},{"type":"rects","boxes":[[-0.4,4,0.4,4.8],[0.6,4,1.4,4.8],[0.6,4.8,1.4,5.6],[4.6,4,5.4,4.8],[7.6,4,8.4,4.8],[8.6,4,9.4,4.8]],"tone":"second"},{"type":"rects","boxes":[[0.6,4,1.4,4.8],[0.6,4.8,1.4,5.6],[4.6,4,5.4,4.8],[7.6,4,8.4,4.8],[8.6,4,9.4,4.8]],"tone":"second"},{"type":"rects","boxes":[[6.6,0,7.4,0.8]],"tone":"main"},{"type":"arrows","pairs":[[0,4,7,0.8]],"tone":"main"},{"type":"rects","boxes":[[0.6,4.8,1.4,5.6],[4.6,4,5.4,4.8],[7.6,4,8.4,4.8],[8.6,4,9.4,4.8]],"tone":"second"},{"type":"rects","boxes":[[6.6,0,7.4,0.8]],"tone":"third"},{"type":"rects","boxes":[[5.6,0,6.4,0.8]],"tone":"main"},{"type":"arrows","pairs":[[1,4,6,0.8]],"tone":"main"},{"type":"rects","boxes":[[4.6,4,5.4,4.8],[7.6,4,8.4,4.8],[8.6,4,9.4,4.8]],"tone":"second"},{"type":"rects","boxes":[[6.6,0,7.4,0.8],[5.6,0,6.4,0.8]],"tone":"third"},{"type":"rects","boxes":[[3.6,0,4.4,0.8]],"tone":"main"},{"type":"arrows","pairs":[[1,4,4,0.8]],"tone":"main"},{"type":"rects","boxes":[[7.6,4,8.4,4.8],[8.6,4,9.4,4.8]],"tone":"second"},{"type":"rects","boxes":[[6.6,0,7.4,0.8],[5.6,0,6.4,0.8],[3.6,0,4.4,0.8]],"tone":"third"},{"type":"rects","boxes":[[2.6,0.8,3.4,1.6]],"tone":"main"},{"type":"arrows","pairs":[[5,4,3,1.6]],"tone":"main"},{"type":"rects","boxes":[[8.6,4,9.4,4.8]],"tone":"second"},{"type":"rects","boxes":[[6.6,0,7.4,0.8],[5.6,0,6.4,0.8],[3.6,0,4.4,0.8],[2.6,0.8,3.4,1.6]],"tone":"third"},{"type":"rects","boxes":[[2.6,0,3.4,0.8]],"tone":"main"},{"type":"arrows","pairs":[[8,4,3,0.8]],"tone":"main"},{"type":"rects","boxes":[[6.6,0,7.4,0.8],[5.6,0,6.4,0.8],[3.6,0,4.4,0.8],[2.6,0.8,3.4,1.6],[2.6,0,3.4,0.8]],"tone":"third"},{"type":"rects","boxes":[[1.6,0,2.4,0.8]],"tone":"main"},{"type":"arrows","pairs":[[9,4,2,0.8]],"tone":"main"},{"type":"arrows","pairs":[[0,4,4,0.8]],"tone":"main"},{"type":"rects","boxes":[[3.6,0,4.4,0.8]],"tone":"third"},{"type":"arrows","pairs":[[1,4,7,0.8]],"tone":"main"},{"type":"rects","boxes":[[3.6,0,4.4,0.8],[6.6,0,7.4,0.8]],"tone":"third"},{"type":"arrows","pairs":[[1,4,2,0.8]],"tone":"main"},{"type":"rects","boxes":[[3.6,0,4.4,0.8],[6.6,0,7.4,0.8],[1.6,0,2.4,0.8]],"tone":"third"},{"type":"arrows","pairs":[[5,4,3,0.8]],"tone":"main"},{"type":"rects","boxes":[[3.6,0,4.4,0.8],[6.6,0,7.4,0.8],[1.6,0,2.4,0.8],[2.6,0,3.4,0.8]],"tone":"third"},{"type":"arrows","pairs":[[8,4,3,1.6]],"tone":"main"},{"type":"rects","boxes":[[3.6,0,4.4,0.8],[6.6,0,7.4,0.8],[1.6,0,2.4,0.8],[2.6,0,3.4,0.8],[2.6,0.8,3.4,1.6]],"tone":"third"},{"type":"arrows","pairs":[[9,4,6,0.8]],"tone":"main"},{"type":"arrows","pairs":[[0,4,2,0.8]],"tone":"main"},{"type":"rects","boxes":[[1.6,0,2.4,0.8]],"tone":"third"},{"type":"arrows","pairs":[[1,4,3,0.8]],"tone":"main"},{"type":"rects","boxes":[[1.6,0,2.4,0.8],[2.6,0,3.4,0.8]],"tone":"third"},{"type":"arrows","pairs":[[1,4,3,1.6]],"tone":"main"},{"type":"rects","boxes":[[1.6,0,2.4,0.8],[2.6,0,3.4,0.8],[2.6,0.8,3.4,1.6]],"tone":"third"},{"type":"arrows","pairs":[[5,4,4,0.8]],"tone":"main"},{"type":"rects","boxes":[[1.6,0,2.4,0.8],[2.6,0,3.4,0.8],[2.6,0.8,3.4,1.6],[3.6,0,4.4,0.8]],"tone":"third"},{"type":"arrows","pairs":[[8,4,6,0.8]],"tone":"main"},{"type":"rects","boxes":[[1.6,0,2.4,0.8],[2.6,0,3.4,0.8],[2.6,0.8,3.4,1.6],[3.6,0,4.4,0.8],[5.6,0,6.4,0.8]],"tone":"third"},{"type":"arrows","pairs":[[9,4,7,0.8]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Six equal blocks wait on the upper shelf. The grey places below must be filled.","hi-Latn":"Chhe barabar blocks upar ki shelf par hain. Neeche ki grey jagahein bharni hain."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,2],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0,0,0,0,0,0],"range":[0,10],"tones":["third","third","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"0 of 6"},{"label":"Total distance","value":"0","tone":"main"},{"label":"Total / 6","value":"0.000"}]},{"caption":{"en":"Plan 1: block 1 goes from 0 to 7, distance 7. Total so far 7.","hi-Latn":"Plan 1: block 1 position 0 se 7 par jaata hai, doori 7. Ab tak total 7."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,3,4,5],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,0,0,0,0,0],"range":[0,10],"tones":["main","third","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"1 of 6"},{"label":"Total distance","value":"7","tone":"main"},{"label":"Total / 6","value":"1.167"}]},{"caption":{"en":"Plan 1: block 2 goes from 1 to 6, distance 5. Total so far 12.","hi-Latn":"Plan 1: block 2 position 1 se 6 par jaata hai, doori 5. Ab tak total 12."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,6,7,8,9],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,5,0,0,0,0],"range":[0,10],"tones":["third","main","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"2 of 6"},{"label":"Total distance","value":"12","tone":"main"},{"label":"Total / 6","value":"2.000"}]},{"caption":{"en":"Plan 1: block 3 goes from 1 to 4, distance 3. Total so far 15.","hi-Latn":"Plan 1: block 3 position 1 se 4 par jaata hai, doori 3. Ab tak total 15."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,10,11,12,13],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,5,3,0,0,0],"range":[0,10],"tones":["third","third","main","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"3 of 6"},{"label":"Total distance","value":"15","tone":"main"},{"label":"Total / 6","value":"2.500"}]},{"caption":{"en":"Plan 1: block 4 goes from 5 to 3, distance 2. Total so far 17.","hi-Latn":"Plan 1: block 4 position 5 se 3 par jaata hai, doori 2. Ab tak total 17."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,14,15,16,17],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,5,3,2,0,0],"range":[0,10],"tones":["third","third","third","main","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"4 of 6"},{"label":"Total distance","value":"17","tone":"main"},{"label":"Total / 6","value":"2.833"}]},{"caption":{"en":"Plan 1: block 5 goes from 8 to 3, distance 5. Total so far 22.","hi-Latn":"Plan 1: block 5 position 8 se 3 par jaata hai, doori 5. Ab tak total 22."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,18,19,20,21],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,5,3,2,5,0],"range":[0,10],"tones":["third","third","third","third","main","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"5 of 6"},{"label":"Total distance","value":"22","tone":"main"},{"label":"Total / 6","value":"3.667"}]},{"caption":{"en":"Plan 1: block 6 goes from 9 to 2, distance 7. Total so far 29.","hi-Latn":"Plan 1: block 6 position 9 se 2 par jaata hai, doori 7. Ab tak total 29."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,22,23,24],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,5,3,2,5,7],"range":[0,10],"tones":["third","third","third","third","third","main"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"6 of 6"},{"label":"Total distance","value":"29","tone":"bad"},{"label":"Total / 6","value":"4.833"}]}]},{"frames":[{"caption":{"en":"Six equal blocks wait on the upper shelf. The grey places below must be filled.","hi-Latn":"Chhe barabar blocks upar ki shelf par hain. Neeche ki grey jagahein bharni hain."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,2],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0,0,0,0,0,0],"range":[0,10],"tones":["third","third","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"0 of 6"},{"label":"Total distance","value":"0","tone":"main"},{"label":"Total / 6","value":"0.000"}]},{"caption":{"en":"Plan 2: block 1 goes from 0 to 4, distance 4. Total so far 4.","hi-Latn":"Plan 2: block 1 position 0 se 4 par jaata hai, doori 4. Ab tak total 4."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,3,12,25],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[4,0,0,0,0,0],"range":[0,10],"tones":["main","third","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"1 of 6"},{"label":"Total distance","value":"4","tone":"main"},{"label":"Total / 6","value":"0.667"}]},{"caption":{"en":"Plan 2: block 2 goes from 1 to 7, distance 6. Total so far 10.","hi-Latn":"Plan 2: block 2 position 1 se 7 par jaata hai, doori 6. Ab tak total 10."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,6,26,4,27],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[4,6,0,0,0,0],"range":[0,10],"tones":["third","main","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"2 of 6"},{"label":"Total distance","value":"10","tone":"main"},{"label":"Total / 6","value":"1.667"}]},{"caption":{"en":"Plan 2: block 3 goes from 1 to 2, distance 1. Total so far 11.","hi-Latn":"Plan 2: block 3 position 1 se 2 par jaata hai, doori 1. Ab tak total 11."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,10,28,23,29],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[4,6,1,0,0,0],"range":[0,10],"tones":["third","third","main","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"3 of 6"},{"label":"Total distance","value":"11","tone":"main"},{"label":"Total / 6","value":"1.833"}]},{"caption":{"en":"Plan 2: block 4 goes from 5 to 3, distance 2. Total so far 13.","hi-Latn":"Plan 2: block 4 position 5 se 3 par jaata hai, doori 2. Ab tak total 13."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,14,30,20,31],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[4,6,1,2,0,0],"range":[0,10],"tones":["third","third","third","main","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"4 of 6"},{"label":"Total distance","value":"13","tone":"main"},{"label":"Total / 6","value":"2.167"}]},{"caption":{"en":"Plan 2: block 5 goes from 8 to 3, distance 5. Total so far 18.","hi-Latn":"Plan 2: block 5 position 8 se 3 par jaata hai, doori 5. Ab tak total 18."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,18,32,16,33],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[4,6,1,2,5,0],"range":[0,10],"tones":["third","third","third","third","main","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"5 of 6"},{"label":"Total distance","value":"18","tone":"main"},{"label":"Total / 6","value":"3.000"}]},{"caption":{"en":"Plan 2: block 6 goes from 9 to 6, distance 3. Total so far 21.","hi-Latn":"Plan 2: block 6 position 9 se 6 par jaata hai, doori 3. Ab tak total 21."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,34,8,35],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[4,6,1,2,5,3],"range":[0,10],"tones":["third","third","third","third","third","main"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"6 of 6"},{"label":"Total distance","value":"21","tone":"bad"},{"label":"Total / 6","value":"3.500"}]}]},{"frames":[{"caption":{"en":"Six equal blocks wait on the upper shelf. The grey places below must be filled.","hi-Latn":"Chhe barabar blocks upar ki shelf par hain. Neeche ki grey jagahein bharni hain."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,2],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0,0,0,0,0,0],"range":[0,10],"tones":["third","third","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"0 of 6"},{"label":"Total distance","value":"0","tone":"main"},{"label":"Total / 6","value":"0.000"}]},{"caption":{"en":"Plan 3: block 1 goes from 0 to 2, distance 2. Total so far 2.","hi-Latn":"Plan 3: block 1 position 0 se 2 par jaata hai, doori 2. Ab tak total 2."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,3,23,36],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[2,0,0,0,0,0],"range":[0,10],"tones":["main","third","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"1 of 6"},{"label":"Total distance","value":"2","tone":"main"},{"label":"Total / 6","value":"0.333"}]},{"caption":{"en":"Plan 3: block 2 goes from 1 to 3, distance 2. Total so far 4.","hi-Latn":"Plan 3: block 2 position 1 se 3 par jaata hai, doori 2. Ab tak total 4."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,6,37,20,38],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[2,2,0,0,0,0],"range":[0,10],"tones":["third","main","third","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"2 of 6"},{"label":"Total distance","value":"4","tone":"main"},{"label":"Total / 6","value":"0.667"}]},{"caption":{"en":"Plan 3: block 3 goes from 1 to 3, distance 2. Total so far 6.","hi-Latn":"Plan 3: block 3 position 1 se 3 par jaata hai, doori 2. Ab tak total 6."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,10,39,16,40],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[2,2,2,0,0,0],"range":[0,10],"tones":["third","third","main","third","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"3 of 6"},{"label":"Total distance","value":"6","tone":"main"},{"label":"Total / 6","value":"1.000"}]},{"caption":{"en":"Plan 3: block 4 goes from 5 to 4, distance 1. Total so far 7.","hi-Latn":"Plan 3: block 4 position 5 se 4 par jaata hai, doori 1. Ab tak total 7."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,14,41,12,42],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[2,2,2,1,0,0],"range":[0,10],"tones":["third","third","third","main","third","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"4 of 6"},{"label":"Total distance","value":"7","tone":"main"},{"label":"Total / 6","value":"1.167"}]},{"caption":{"en":"Plan 3: block 5 goes from 8 to 6, distance 2. Total so far 9.","hi-Latn":"Plan 3: block 5 position 8 se 6 par jaata hai, doori 2. Ab tak total 9."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,18,43,8,44],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[2,2,2,1,2,0],"range":[0,10],"tones":["third","third","third","third","main","third"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"5 of 6"},{"label":"Total distance","value":"9","tone":"main"},{"label":"Total / 6","value":"1.500"}]},{"caption":{"en":"Plan 3: block 6 goes from 9 to 7, distance 2. Total so far 11.","hi-Latn":"Plan 3: block 6 position 9 se 7 par jaata hai, doori 2. Ab tak total 11."},"panels":[{"type":"plot","x":[-0.8,9.8],"y":[-0.4,6.4],"marks":[0,1,45,4,46],"xLabel":"position","title":{"en":"Upper shelf to lower shelf","hi-Latn":"Upar ki shelf se neeche ki shelf"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[2,2,2,1,2,2],"range":[0,10],"tones":["third","third","third","third","third","main"],"title":{"en":"Distance of each block","hi-Latn":"Har block ki doori"}}],"readouts":[{"label":"Moved","value":"6 of 6"},{"label":"Total distance","value":"11","tone":"good"},{"label":"Total / 6","value":"1.833"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the Wasserstein distance between two weighted samples on a line?",
+    "back": "Sort both sides and match them in order: equal shares from the left go together. Cut the range 0 to 1 at every step of the two running sums; each piece costs its share times the gap. W1 is also the area between the two cumulative curves."
+  },
+  "related": [
+    "ml-best-possible-inspector",
+    "ml-distance-of-two-photo-piles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dher ko doosre par khiskao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `n` aur `m`; `n` positions `x`; `n` weights `a`; `m` positions `y`; `m` weights `b`.",
+      "output_format": "Har case ke liye ek line: $W_1$ aur $W_2$, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 25000`\n- `the sum of n and the sum of m over all cases are each ≤ 25000`\n- `-1000 ≤ position ≤ 1000, at most 3 decimals`\n- `0 ≤ weight ≤ 1000, whole numbers; each side has a total above 0`",
+      "statement_rules": {
+        "output_when_empty": "Har taraf hamesha kuch weight hota hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aise do daane lo jinke raaste ek doosre ko kaatte hain: baayan daana daayein target par jaata hai aur daayan baayein par. Agar wo targets badal lein to dono daamon ka kya hota hai?",
+        "Isliye sabse achhe plan mein raaste nahi katte, aur powder ka baayein se daayein ka kram bana rehta hai. Ek taraf ka pehla 10 percent doosri taraf ke pehle 10 percent mein jaata hai. Isse dono daamon ke liye plan tay ho jaata hai.",
+        "Har taraf ko sort karo aur hisse jodte jao. Jahan jahan koi running sum badhta hai, wahan 0 se 1 ka range tukdon mein katta hai; ek tukde mein ek $x$ ek $y$ par jaata hai. `np.searchsorted` dono dhoondh leta hai. Whole number cuts se rounding nahi hoti: har running sum ko doosri taraf ke total se guna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono taraf ko barabar chhote daanon mein todo, dono par ek jitne, daanon ko sort karo aur kram se jode banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono taraf ko sort karo, dono running sums ke steps ko milakar cuts banao, aur do cuts ke beech ka har tukda apne x se apne y par bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein position 1 ke dher mein 0.75 hai. Usme se 0.5 position 2 par jaata hai aur 0.25 position 6 par; 5 ka 0.25 position 6 par jaata hai. W1 = 0.5 + 1.25 + 0.25 = 2, aur W2 0.5 + 6.25 + 0.25 = 7 ka root hai. Case 2 mein dono aadhe hisse 1 khiskate hain."
+            },
+            {
+              "explanation": "-4 wale dher ka weight 0 hai, isliye saara powder pehle se 3 par hai. Kuch khiskana nahi padta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar ki shelf ke chhe powder blocks ek ek karke neeche ki shelf ki chhe jagahon par jaate hain. Arrow abhi ki chaal dikhata hai aur bars batate hain ki har block kitni door gaya. Teen plans ko unki total doori se compare kar sakte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek line par do weighted samples ke beech Wasserstein distance kaise milti hai?",
+        "back": "Dono taraf ko sort karo aur kram se milao: baayein se barabar hisse saath jaate hain. Dono running sums ke har step par 0 se 1 ka range kaato; har tukde ki cost uska hissa guna gap hai. W1 dono cumulative curves ke beech ka area bhi hai."
+      }
+    }
+  }
+}
