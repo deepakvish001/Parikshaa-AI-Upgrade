@@ -1,0 +1,518 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-blood-stock-by-town",
+  "version": 1,
+  "title": "The blood bank's phone never stops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "caching"
+    ],
+    "patterns": [
+      "cache-key",
+      "use-cache-function"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Caching and revalidation",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/stock/page.tsx",
+    "cache_components": true,
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/stock/page.tsx",
+        "content": {
+          "$file": "start/app/stock/page.tsx"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/bank.ts",
+        "content": {
+          "$file": "start/lib/bank.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/asks/route.ts",
+        "content": {
+          "$file": "start/app/api/asks/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/stock/page.tsx",
+      "content": {
+        "$file": "reference/app/stock/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "name-in-the-key",
+      "why": "Hands the visitor's name to the kept function. Each name is then an answer of its own, and the bank is rung for each.",
+      "files": [
+        {
+          "path": "app/stock/page.tsx",
+          "content": {
+            "$file": "wrong/name-in-the-key/app/stock/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-in-the-key",
+      "why": "Sorts inside the kept function. The order is part of the key, and each order rings the bank.",
+      "files": [
+        {
+          "path": "app/stock/page.tsx",
+          "content": {
+            "$file": "wrong/order-in-the-key/app/stock/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "town-as-typed",
+      "why": "Takes the town as it was typed: nashik and Nashik are two keys.",
+      "files": [
+        {
+          "path": "app/stock/page.tsx",
+          "content": {
+            "$file": "wrong/town-as-typed/app/stock/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorted-in-place",
+      "why": "Sorts the kept list itself in the page, and forgets that the names of the groups come first without sort.",
+      "files": [
+        {
+          "path": "app/stock/page.tsx",
+          "content": {
+            "$file": "wrong/sorted-in-place/app/stock/page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "names",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Asha and Ravi look at Nashik: the bank is rung once",
+        "hg": "Asha aur Ravi Nashik dekhte hain: bank ko ek baar phone"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/stock?town=Nashik&name=Asha"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Hello Asha, this is the stock in Nashik."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=Nashik&name=Ravi"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Hello Ravi, this is the stock in Nashik."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "A+ 14",
+            "AB- 2",
+            "B+ 21",
+            "O- 5"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/asks"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "nashik": 1
+          },
+          "say": {
+            "en": "The bank should have been asked: nashik 1 time(s).",
+            "hg": "Bank se itni baar poochha jaana chahiye tha: nashik 1 baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Most bags first, without a new call",
+        "hg": "Sabse zyada bags pehle, naye phone ke bina"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/stock?town=Nashik"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Hello guest, this is the stock in Nashik."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=Nashik&sort=bags"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "B+ 21",
+            "A+ 14",
+            "O- 5",
+            "AB- 2"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/asks"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "nashik": 1
+          },
+          "say": {
+            "en": "The bank should have been asked: nashik 1 time(s).",
+            "hg": "Bank se itni baar poochha jaana chahiye tha: nashik 1 baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "towns",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Each town has its own stock and its own call",
+        "hg": "Har town ka apna stock aur apna phone"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/stock?town=Alibag&sort=bags"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "O+ 11",
+            "B+ 9",
+            "A+ 3"
+          ]
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=Nashik"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "A+ 14",
+            "AB- 2",
+            "B+ 21",
+            "O- 5"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/asks"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "alibag": 1,
+            "nashik": 1
+          },
+          "say": {
+            "en": "The bank should have been asked: alibag 1 time(s), nashik 1 time(s).",
+            "hg": "Bank se itni baar poochha jaana chahiye tha: alibag 1 baar, nashik 1 baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "letters",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "nashik, NASHIK and a space are still Nashik",
+        "hg": "nashik, NASHIK aur ek space, sab Nashik hi hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/stock?town=nashik"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Hello guest, this is the stock in Nashik."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=NASHIK&name=Meena"
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=%20Nashik%20&name=Zoya&sort=bags"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Hello Zoya, this is the stock in Nashik."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "B+ 21",
+            "A+ 14",
+            "O- 5",
+            "AB- 2"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/asks"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "nashik": 1
+          },
+          "say": {
+            "en": "The bank should have been asked: nashik 1 time(s).",
+            "hg": "Bank se itni baar poochha jaana chahiye tha: nashik 1 baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-back",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Sorted by bags, and by group again",
+        "hg": "Bags ke hisaab se, aur phir wapas group ke hisaab se"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/stock?town=Nashik&sort=bags"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "B+ 21",
+            "A+ 14",
+            "O- 5",
+            "AB- 2"
+          ]
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=Nashik"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "A+ 14",
+            "AB- 2",
+            "B+ 21",
+            "O- 5"
+          ]
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=Nashik&sort=bags&name=Om"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "B+ 21",
+            "A+ 14",
+            "O- 5",
+            "AB- 2"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/asks"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "nashik": 1
+          },
+          "say": {
+            "en": "The bank should have been asked: nashik 1 time(s).",
+            "hg": "Bank se itni baar poochha jaana chahiye tha: nashik 1 baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "A town without a bank, and nobody rung before the first visit",
+        "hg": "Jis town me bank nahi, aur pehli visit se pehle koi phone nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/asks"
+        },
+        {
+          "expect": "json",
+          "is": {},
+          "say": {
+            "en": "The bank should have been asked: not at all.",
+            "hg": "Bank se itni baar poochha jaana chahiye tha: ek baar bhi nahi."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=Goa"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "We know no blood bank in Goa."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/stock?town=Alibag"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main tbody tr"
+          },
+          "are": [
+            "A+ 3",
+            "B+ 9",
+            "O+ 11"
+          ]
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Not the page is to be kept, only the bank's answer. Put that one call into a small function of its own.",
+    "Everything a kept function is given belongs to its key. Look at each thing you hand over and ask whether the bank's answer depends on it.",
+    "The name and the order are for the page, after the answer has come. The town goes in, but first written in one way."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Blood bank ka phone band hi nahi hota",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page nahi rakhna hai, sirf bank ka jawab. Us ek call ko apne ek chhote function me rakho.",
+        "Rakhe hue function ko jo bhi diya jaata hai wo uski key ka hissa hai. Har cheez ko dekho jo tum use dete ho, aur poochho ki bank ka jawab uspar depend karta hai ya nahi.",
+        "Naam aur order page ka kaam hai, jawab aane ke baad. Town andar jaata hai, par pehle ek hi tareeke se likha hua."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
