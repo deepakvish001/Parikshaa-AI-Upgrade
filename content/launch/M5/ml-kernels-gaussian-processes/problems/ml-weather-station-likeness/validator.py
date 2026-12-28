@@ -44,6 +44,6 @@ for _ in range(t):
     for _ in range(n + m):
         row = line().split()
         need(len(row) == d and all(-1000 <= float(v) <= 1000 for v in row), "d readings from -1000 to 1000")
-need(total <= 6000000, "the sum of n * m is at most 6000000")
+need(total <= 7500000, "the sum of n * m is at most 7500000")
 
 need(AT == len(DATA), "extra lines at the end")

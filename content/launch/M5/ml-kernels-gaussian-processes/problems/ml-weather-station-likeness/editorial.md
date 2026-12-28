@@ -37,7 +37,7 @@ Take a = (1, 2) and b = (3, 1). The squared lengths are 5 and 10 and the dot pro
 
 ### Brute force
 
-Walk over all pairs and readings. With 6 million pairs and 8 readings that is 48 million steps in Python, too slow.
+Walk over all pairs and readings. With 7.5 million pairs and 8 readings that is 60 million steps in Python, too slow.
 
 ### Optimal
 

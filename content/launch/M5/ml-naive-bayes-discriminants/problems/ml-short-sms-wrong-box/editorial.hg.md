@@ -1,6 +1,6 @@
 ## Samasya
 
-**Message baantne wale program ke word chances theek karo, taaki chhote messages sahi box mein jaayen.**
+**Message baantne wale program ke word chances theek karo, taaki messages sahi box mein jaayen.**
 
 ```text
 Input       Output

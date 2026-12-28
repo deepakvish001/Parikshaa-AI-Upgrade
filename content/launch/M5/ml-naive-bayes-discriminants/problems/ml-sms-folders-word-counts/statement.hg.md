@@ -12,6 +12,6 @@ $$s_c = \log \frac{n_c}{n} + \sum_{w} \log p_{c,w}$$
 
 Jis folder mein koi training SMS nahi hai wo kabhi nahi chuna jaata. Agar koi word na bache, to sirf folder ke hisse faisla karte hain.
 
-**`sort_texts(texts, labels, K, alpha, new)` likho.** `texts` aur `new` strings ki lists hain aur `labels` mein folder numbers hain, `0` se `K - 1` tak. Har naye SMS ke liye teen cheezein return karo: chuna hua folder, uska score (natural log), aur uske kitne words chhode gaye. Jo scores sabse bade se `0.000000001` ke andar hain wo barabar maane jaate hain, aur tab **sabse chhota** folder number jeetta hai.
+**`sort_texts(texts, labels, K, alpha, new)` likho.** `texts` aur `new` strings ki lists hain aur `labels` mein folder numbers hain, `0` se `K - 1` tak. Har naye SMS ke liye teen cheezein return karo: chuna hua folder, uska score (natural log), aur uske kitne words chhode gaye, repeat bhi ginkar. Jo scores sabse bade se `0.000000001` ke andar hain wo barabar maane jaate hain, aur tab **sabse chhota** folder number jeetta hai.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.
