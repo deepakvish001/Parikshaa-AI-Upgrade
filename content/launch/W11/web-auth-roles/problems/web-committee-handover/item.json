@@ -1,0 +1,1568 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-committee-handover",
+  "version": 1,
+  "title": "The committee's handover",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "login",
+      "express",
+      "concurrency"
+    ],
+    "patterns": [
+      "invariant-across-routes",
+      "check-and-act-as-one"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Roles, and whose it is",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "In how many ways can the number of admins go down? And what can happen in the list between your question and your change?",
+    "Let all three routes make their change through one function, which asks whether an admin would be left afterwards. Then let only one request at a time do its work: from the question who is asking, up to the change.",
+    "Keep one promise, `last`, for the whole file. Each request does its work in `last.then(…)`, and puts its own promise, with a `catch`, in the place of `last`. Call `whoIs` inside that work, not before it. An admin is a person with role `admin` and state `member`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "committee.js",
+        "content": {
+          "$file": "start/committee.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.json",
+        "content": {
+          "$file": "start/people.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "passwords.js",
+        "content": {
+          "$file": "start/passwords.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "committee.js",
+      "content": {
+        "$file": "reference/committee.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-then-writes",
+      "why": "Keeps the rule in every route, but two requests at the same moment both see two admins, and none is left.",
+      "files": [
+        {
+          "path": "committee.js",
+          "content": {
+            "$file": "wrong/looks-then-writes/committee.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaving-is-free",
+      "why": "Keeps the rule for the role and for removing, but the last admin can still leave.",
+      "files": [
+        {
+          "path": "committee.js",
+          "content": {
+            "$file": "wrong/leaving-is-free/committee.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-who-left",
+      "why": "Counts everybody with the role admin, also those who have left or are still waiting.",
+      "files": [
+        {
+          "path": "committee.js",
+          "content": {
+            "$file": "wrong/counts-who-left/committee.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asked-before-the-turn",
+      "why": "Asks who the sender is before waiting for the turn, so an admin demoted meanwhile still acts.",
+      "files": [
+        {
+          "path": "committee.js",
+          "content": {
+            "$file": "wrong/asked-before-the-turn/committee.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-handover",
+      "hidden": false,
+      "title": {
+        "en": "Ambika hands over to Rosamma",
+        "hg": "Ambika Rosamma ko kaam saunpti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "a swing under the gulmohar"
+          },
+          "save": {
+            "ambika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-411",
+            "password": "my bicycle has no bell"
+          },
+          "save": {
+            "rosamma": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p3/role",
+          "json": {
+            "role": "admin"
+          },
+          "headers": {
+            "cookie": "{{rosamma}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p3/role",
+          "json": {
+            "role": "admin"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "p3",
+            "flat": "C-411",
+            "name": "Rosamma",
+            "role": "admin",
+            "state": "member"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p1/role",
+          "json": {
+            "role": "resident"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "p1",
+            "flat": "D-204",
+            "name": "Ambika",
+            "role": "resident",
+            "state": "member"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p1/role",
+          "json": {
+            "role": "admin"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The sender is no admin any more, although the login is still open: 403.",
+            "hg": "Bhejne wala ab admin nahi hai, bhale login khula hai: 403."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/people/p2",
+          "headers": {
+            "cookie": "{{rosamma}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{rosamma}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "p1",
+              "flat": "D-204",
+              "name": "Ambika",
+              "role": "resident",
+              "state": "member"
+            },
+            {
+              "id": "p2",
+              "flat": "A-109",
+              "name": "Faisal",
+              "role": "admin",
+              "state": "left"
+            },
+            {
+              "id": "p3",
+              "flat": "C-411",
+              "name": "Rosamma",
+              "role": "admin",
+              "state": "member"
+            },
+            {
+              "id": "p4",
+              "flat": "B-015",
+              "name": "Lobsang",
+              "role": "resident",
+              "state": "member"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-last-admin",
+      "hidden": false,
+      "title": {
+        "en": "The last admin cannot go",
+        "hg": "Aakhri admin nahi ja sakta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "a swing under the gulmohar"
+          },
+          "save": {
+            "ambika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p2/role",
+          "json": {
+            "role": "resident"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p1/role",
+          "json": {
+            "role": "resident"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This would leave the society without an admin: 409.",
+            "hg": "Isse society me koi admin nahi bachega: 409."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/people/p1",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This would leave the society without an admin: 409.",
+            "hg": "Isse society me koi admin nahi bachega: 409."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This would leave the society without an admin: 409.",
+            "hg": "Isse society me koi admin nahi bachega: 409."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "p1",
+              "flat": "D-204",
+              "name": "Ambika",
+              "role": "admin",
+              "state": "member"
+            },
+            {
+              "id": "p2",
+              "flat": "A-109",
+              "name": "Faisal",
+              "role": "resident",
+              "state": "member"
+            },
+            {
+              "id": "p3",
+              "flat": "C-411",
+              "name": "Rosamma",
+              "role": "resident",
+              "state": "member"
+            },
+            {
+              "id": "p4",
+              "flat": "B-015",
+              "name": "Lobsang",
+              "role": "resident",
+              "state": "member"
+            }
+          ],
+          "say": {
+            "en": "The answer was a refusal, so the list must be as it was.",
+            "hg": "Jawab me mana kiya gaya, isliye list pehle jaisi honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p4/role",
+          "json": {
+            "role": "admin"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The sender has left, so their open login is worth nothing: 401.",
+            "hg": "Bhejne wala ja chuka hai, isliye uska khula login kisi kaam ka nahi: 401."
+          }
+        }
+      ]
+    },
+    {
+      "id": "who-may",
+      "hidden": false,
+      "title": {
+        "en": "Strangers, residents and wrong requests",
+        "hg": "Anjaan log, residents aur galat requests"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "a swing under the gulmohar"
+          },
+          "save": {
+            "ambika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-015",
+            "password": "snow boots in the cupboard"
+          },
+          "save": {
+            "lobsang": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p4/role",
+          "json": {
+            "role": "admin"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/people/p1"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/people/p1",
+          "headers": {
+            "cookie": "{{lobsang}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p4/role",
+          "json": {
+            "role": "king"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p77/role",
+          "json": {
+            "role": "admin"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/people/p77",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{lobsang}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{lobsang}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The sender has left, so their open login is worth nothing: 401.",
+            "hg": "Bhejne wala ja chuka hai, isliye uska khula login kisi kaam ka nahi: 401."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-015",
+            "password": "snow boots in the cupboard"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "p1",
+              "flat": "D-204",
+              "name": "Ambika",
+              "role": "admin",
+              "state": "member"
+            },
+            {
+              "id": "p2",
+              "flat": "A-109",
+              "name": "Faisal",
+              "role": "admin",
+              "state": "member"
+            },
+            {
+              "id": "p3",
+              "flat": "C-411",
+              "name": "Rosamma",
+              "role": "resident",
+              "state": "member"
+            },
+            {
+              "id": "p4",
+              "flat": "B-015",
+              "name": "Lobsang",
+              "role": "resident",
+              "state": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demote-each-other",
+      "hidden": false,
+      "title": {
+        "en": "Two admins demote each other at the same moment",
+        "hg": "Do admin ek hi pal me ek doosre ko hataate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "a swing under the gulmohar"
+          },
+          "save": {
+            "ambika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-109",
+            "password": "cardamom in the second jar"
+          },
+          "save": {
+            "faisal": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-411",
+            "password": "my bicycle has no bell"
+          },
+          "save": {
+            "rosamma": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "PUT",
+              "path": "/people/p2/role",
+              "json": {
+                "role": "resident"
+              },
+              "headers": {
+                "cookie": "{{ambika}}"
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/people/p1/role",
+              "json": {
+                "role": "resident"
+              },
+              "headers": {
+                "cookie": "{{faisal}}"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1,
+          "say": {
+            "en": "Two requests at the same moment: exactly one of them may go through here.",
+            "hg": "Ek hi pal me do requests: yahan unme se bilkul ek hi honi chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "times": 1,
+          "say": {
+            "en": "Whoever comes second is no admin any more: 403.",
+            "hg": "Jo doosre number par aata hai wo ab admin nahi hai: 403."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{rosamma}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].role",
+          "is": [
+            "admin",
+            "resident",
+            "resident",
+            "resident"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "After the two requests the list has the wrong number of admins.",
+            "hg": "Dono requests ke baad list me admins ki ginti galat hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "both-leave",
+      "hidden": true,
+      "title": {
+        "en": "Both admins leave at the same moment",
+        "hg": "Dono admin ek hi pal me jaate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "a swing under the gulmohar"
+          },
+          "save": {
+            "ambika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-109",
+            "password": "cardamom in the second jar"
+          },
+          "save": {
+            "faisal": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-411",
+            "password": "my bicycle has no bell"
+          },
+          "save": {
+            "rosamma": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "DELETE",
+              "path": "/me",
+              "headers": {
+                "cookie": "{{ambika}}"
+              }
+            },
+            {
+              "method": "DELETE",
+              "path": "/me",
+              "headers": {
+                "cookie": "{{faisal}}"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "times": 1,
+          "say": {
+            "en": "Two requests at the same moment: exactly one of them may go through here.",
+            "hg": "Ek hi pal me do requests: yahan unme se bilkul ek hi honi chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1,
+          "say": {
+            "en": "This would leave the society without an admin: 409.",
+            "hg": "Isse society me koi admin nahi bachega: 409."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{rosamma}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].state",
+          "is": [
+            "member",
+            "member",
+            "member",
+            "left"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "After the two requests the wrong number of people have left.",
+            "hg": "Dono requests ke baad jaane walon ki ginti galat hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{rosamma}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        }
+      ]
+    },
+    {
+      "id": "two-different-routes",
+      "hidden": true,
+      "title": {
+        "en": "One leaves while the other gives up the role",
+        "hg": "Ek jaata hai, usi pal doosra role chhodta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "a swing under the gulmohar"
+          },
+          "save": {
+            "ambika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-109",
+            "password": "cardamom in the second jar"
+          },
+          "save": {
+            "faisal": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-015",
+            "password": "snow boots in the cupboard"
+          },
+          "save": {
+            "lobsang": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "DELETE",
+              "path": "/me",
+              "headers": {
+                "cookie": "{{ambika}}"
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/people/p2/role",
+              "json": {
+                "role": "resident"
+              },
+              "headers": {
+                "cookie": "{{faisal}}"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1,
+          "say": {
+            "en": "The rule holds for all three routes together: one of these two requests must get 409.",
+            "hg": "Rule teeno routes par ek saath lagta hai: in do me se ek request ko 409 milna chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "oneOf": [
+            200,
+            204,
+            409
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{lobsang}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "role": "admin",
+            "state": "member"
+          },
+          "say": {
+            "en": "After the two requests nobody is an admin.",
+            "hg": "Dono requests ke baad koi admin nahi bacha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "remove-each-other",
+      "hidden": true,
+      "title": {
+        "en": "Three admins, and two remove each other",
+        "hg": "Teen admin, aur do ek doosre ko nikaalte hain"
+      },
+      "files": {
+        "people.json": "[{\"id\":\"p4\",\"flat\":\"B-015\",\"name\":\"Lobsang\",\"role\":\"resident\",\"state\":\"member\"},{\"id\":\"p3\",\"flat\":\"C-411\",\"name\":\"Rosamma\",\"role\":\"admin\",\"state\":\"member\"},{\"id\":\"p2\",\"flat\":\"A-109\",\"name\":\"Faisal\",\"role\":\"admin\",\"state\":\"member\"},{\"id\":\"p1\",\"flat\":\"D-204\",\"name\":\"Ambika\",\"role\":\"admin\",\"state\":\"member\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-109",
+            "password": "cardamom in the second jar"
+          },
+          "save": {
+            "faisal": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-411",
+            "password": "my bicycle has no bell"
+          },
+          "save": {
+            "rosamma": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "a swing under the gulmohar"
+          },
+          "save": {
+            "ambika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "DELETE",
+              "path": "/people/p3",
+              "headers": {
+                "cookie": "{{faisal}}"
+              }
+            },
+            {
+              "method": "DELETE",
+              "path": "/people/p2",
+              "headers": {
+                "cookie": "{{rosamma}}"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "times": 1,
+          "say": {
+            "en": "Two requests at the same moment: exactly one of them may go through here.",
+            "hg": "Ek hi pal me do requests: yahan unme se bilkul ek hi honi chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "times": 1,
+          "say": {
+            "en": "Whoever comes second has been removed by then: 401.",
+            "hg": "Jo doosre number par aata hai use tab tak nikaala ja chuka hai: 401."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].state",
+          "is": [
+            "member",
+            "member",
+            "member",
+            "left"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "After the two requests the wrong number of people have left.",
+            "hg": "Dono requests ke baad jaane walon ki ginti galat hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p4/role",
+          "json": {
+            "role": "admin"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "p4",
+            "flat": "B-015",
+            "name": "Lobsang",
+            "role": "admin",
+            "state": "member"
+          }
+        }
+      ]
+    },
+    {
+      "id": "who-counts",
+      "hidden": true,
+      "title": {
+        "en": "Admins who wait, and admins who have left",
+        "hg": "Intezaar wale admin, aur ja chuke admin"
+      },
+      "files": {
+        "people.json": "[{\"id\":\"p1\",\"flat\":\"D-204\",\"name\":\"Ambika\",\"role\":\"admin\",\"state\":\"member\"},{\"id\":\"p2\",\"flat\":\"A-109\",\"name\":\"Faisal\",\"role\":\"admin\",\"state\":\"waiting\"},{\"id\":\"p3\",\"flat\":\"C-411\",\"name\":\"Rosamma\",\"role\":\"admin\",\"state\":\"left\"},{\"id\":\"p4\",\"flat\":\"B-015\",\"name\":\"Lobsang\",\"role\":\"resident\",\"state\":\"member\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "a swing under the gulmohar"
+          },
+          "save": {
+            "ambika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-109",
+            "password": "cardamom in the second jar"
+          },
+          "save": {
+            "faisal": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-015",
+            "password": "snow boots in the cupboard"
+          },
+          "save": {
+            "lobsang": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p4/role",
+          "json": {
+            "role": "admin"
+          },
+          "headers": {
+            "cookie": "{{faisal}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "Faisal is still waiting, so the role admin gives no right yet.",
+            "hg": "Faisal abhi waiting hain, isliye admin role se abhi koi right nahi milta."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This would leave the society without an admin: 409.",
+            "hg": "Isse society me koi admin nahi bachega: 409."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p1/role",
+          "json": {
+            "role": "resident"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This would leave the society without an admin: 409.",
+            "hg": "Isse society me koi admin nahi bachega: 409."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p3/role",
+          "json": {
+            "role": "resident"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "Whoever has left is not there any more: 404.",
+            "hg": "Jo ja chuka hai wo ab yahan nahi hai: 404."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/people/p3",
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p2/role",
+          "json": {
+            "role": "resident"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Faisal did not count as an admin, so nothing stands in the way.",
+            "hg": "Faisal admin gine hi nahi jaate the, isliye koi rukaavat nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p4/role",
+          "json": {
+            "role": "admin"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/people/p1",
+          "headers": {
+            "cookie": "{{lobsang}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/p4/role",
+          "json": {
+            "role": "resident"
+          },
+          "headers": {
+            "cookie": "{{ambika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The sender has left, so their open login is worth nothing: 401.",
+            "hg": "Bhejne wala ja chuka hai, isliye uska khula login kisi kaam ka nahi: 401."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{lobsang}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This would leave the society without an admin: 409.",
+            "hg": "Isse society me koi admin nahi bachega: 409."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/people",
+          "headers": {
+            "cookie": "{{lobsang}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "p1",
+              "flat": "D-204",
+              "name": "Ambika",
+              "role": "admin",
+              "state": "left"
+            },
+            {
+              "id": "p2",
+              "flat": "A-109",
+              "name": "Faisal",
+              "role": "resident",
+              "state": "waiting"
+            },
+            {
+              "id": "p3",
+              "flat": "C-411",
+              "name": "Rosamma",
+              "role": "admin",
+              "state": "left"
+            },
+            {
+              "id": "p4",
+              "flat": "B-015",
+              "name": "Lobsang",
+              "role": "admin",
+              "state": "member"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-edit-my-details"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Committee ka handover",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Admins ki ginti kitne raaston se kam ho sakti hai? Aur aapke sawaal aur aapke badlaav ke beech list me kya-kya ho sakta hai?",
+        "Teeno routes apna badlaav ek hi function se karein, jo poochta hai ki uske baad koi admin bachega ya nahi. Phir ek waqt me ek hi request ko kaam karne do: kaun pooch raha hai, wahan se lekar badlaav tak.",
+        "Poori file ke liye ek promise rakho, `last`. Har request apna kaam `last.then(…)` me karti hai, aur `last` ki jagah apna promise rakh deti hai, `catch` ke saath. `whoIs` ko us kaam ke andar bulao, pehle nahi. Admin wo hai jiska role `admin` ho aur state `member`."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

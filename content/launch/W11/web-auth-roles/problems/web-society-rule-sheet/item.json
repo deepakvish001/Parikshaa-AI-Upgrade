@@ -1,0 +1,1240 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-society-rule-sheet",
+  "version": 1,
+  "title": "The society's rule sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "login",
+      "middleware",
+      "json"
+    ],
+    "patterns": [
+      "deny-by-default",
+      "permission-table"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Roles, and whose it is",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the last line of the old `may`. What does it say about a door that nobody has thought of yet?",
+    "Turn it round: the answer is `false`, unless a rule says otherwise. There are only two ways to `true`. The sheet, once read, is an object, and every object also knows names that nobody wrote on it.",
+    "Read `rules.json` once with `readFileSync` and `JSON.parse`. Take the rule only if `Object.hasOwn(rules, action)`. Then `true` for `\"public\"`, or if there is a person, the rule is an array and it includes their role. `guard` asks `may` first, and looks for the person only after a no."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "may.js",
+        "content": {
+          "$file": "start/may.js"
+        }
+      },
+      {
+        "path": "rules.json",
+        "content": {
+          "$file": "start/rules.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "doors.js",
+        "content": {
+          "$file": "start/doors.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "may.js",
+      "content": {
+        "$file": "reference/may.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "open-without-a-rule",
+      "why": "Lets everybody through a door that has no rule on the sheet.",
+      "files": [
+        {
+          "path": "may.js",
+          "content": {
+            "$file": "wrong/open-without-a-rule/may.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rules-copied-into-code",
+      "why": "Has today's sheet written into the code, so a changed sheet changes nothing.",
+      "files": [
+        {
+          "path": "may.js",
+          "content": {
+            "$file": "wrong/rules-copied-into-code/may.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "secretary-always",
+      "why": "Gives the secretary every door, also those that the sheet keeps closed.",
+      "files": [
+        {
+          "path": "may.js",
+          "content": {
+            "$file": "wrong/secretary-always/may.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "names-every-object-has",
+      "why": "Looks the action up without asking whether it is the sheet's own, so constructor finds a function and the server breaks.",
+      "files": [
+        {
+          "path": "may.js",
+          "content": {
+            "$file": "wrong/names-every-object-has/may.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "todays-sheet",
+      "hidden": false,
+      "title": {
+        "en": "Today's sheet, role by role",
+        "hg": "Aaj ki sheet, ek-ek role"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-310",
+            "password": "lemon tree on the balcony"
+          },
+          "save": {
+            "mercy": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-118",
+            "password": "a pencil behind each ear"
+          },
+          "save": {
+            "zubair": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "G-002",
+            "password": "the radio plays old songs"
+          },
+          "save": {
+            "somnath": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/hall",
+          "json": {
+            "day": "2026-03-04"
+          },
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-03-04",
+            "flat": "B-310"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dues",
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/dues",
+          "headers": {
+            "cookie": "{{zubair}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "B-310": 1800,
+            "C-118": 0,
+            "E-501": 2400
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/pump",
+          "json": {
+            "pump": "on"
+          },
+          "headers": {
+            "cookie": "{{somnath}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pump": "on"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/hall",
+          "json": {
+            "day": "2026-03-05"
+          },
+          "headers": {
+            "cookie": "{{somnath}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "path": "/may/pump:switch",
+          "headers": {
+            "cookie": "{{somnath}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/pump:switch",
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "without-a-login",
+      "hidden": false,
+      "title": {
+        "en": "Nobody is logged in",
+        "hg": "Koi logged in nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/hall"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The hall is public: it opens without a login.",
+            "hg": "Hall public hai: wo bina login ke khulta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/hall",
+          "json": {
+            "day": "2026-03-04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This door is not public and nobody is logged in: 401.",
+            "hg": "Yeh darwaza public nahi hai aur koi logged in nahi hai: 401."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/dues"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This door is not public and nobody is logged in: 401.",
+            "hg": "Yeh darwaza public nahi hai aur koi logged in nahi hai: 401."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/dues/B-310"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This door is not public and nobody is logged in: 401.",
+            "hg": "Yeh darwaza public nahi hai aur koi logged in nahi hai: 401."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This door is not public and nobody is logged in: 401.",
+            "hg": "Yeh darwaza public nahi hai aur koi logged in nahi hai: 401."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/hall:see"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/hall:book"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-on-the-sheet",
+      "hidden": false,
+      "title": {
+        "en": "Doors that the sheet does not open",
+        "hg": "Darwaze jo sheet nahi kholti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-310",
+            "password": "lemon tree on the balcony"
+          },
+          "save": {
+            "mercy": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-501",
+            "password": "three umbrellas by the lift"
+          },
+          "save": {
+            "ketaki": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/dues/B-310",
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "No rule on the sheet opens this door, so it stays closed for everybody, the secretary too: 403.",
+            "hg": "Sheet ka koi rule yeh darwaza nahi kholta, isliye wo sabke liye band hai, secretary ke liye bhi: 403."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "No rule on the sheet opens this door, so it stays closed for everybody, the secretary too: 403.",
+            "hg": "Sheet ka koi rule yeh darwaza nahi kholta, isliye wo sabke liye band hai, secretary ke liye bhi: 403."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/dues/E-501",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "No rule on the sheet opens this door, so it stays closed for everybody, the secretary too: 403.",
+            "hg": "Sheet ka koi rule yeh darwaza nahi kholta, isliye wo sabke liye band hai, secretary ke liye bhi: 403."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "No rule on the sheet opens this door, so it stays closed for everybody, the secretary too: 403.",
+            "hg": "Sheet ka koi rule yeh darwaza nahi kholta, isliye wo sabke liye band hai, secretary ke liye bhi: 403."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/pump",
+          "json": {
+            "pump": "on"
+          },
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The sheet gives the pump to the watchman alone.",
+            "hg": "Sheet pump sirf watchman ko deti hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dues",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "B-310": 1800,
+            "C-118": 0,
+            "E-501": 2400
+          },
+          "say": {
+            "en": "The answer was a refusal, but the dues are gone. Did the route run all the same?",
+            "hg": "Jawab me mana kiya gaya, par dues hat gaye. Kya route phir bhi chal gaya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-sheet",
+      "hidden": true,
+      "title": {
+        "en": "The office hangs up another sheet",
+        "hg": "Office doosri sheet lagata hai"
+      },
+      "files": {
+        "rules.json": "{\"hall:see\":[\"resident\",\"watchman\"],\"hall:book\":[],\"dues:see\":\"public\",\"dues:cancel\":[\"treasurer\"],\"pump:switch\":[\"resident\",\"secretary\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-310",
+            "password": "lemon tree on the balcony"
+          },
+          "save": {
+            "mercy": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-118",
+            "password": "a pencil behind each ear"
+          },
+          "save": {
+            "zubair": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "G-002",
+            "password": "the radio plays old songs"
+          },
+          "save": {
+            "somnath": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-501",
+            "password": "three umbrellas by the lift"
+          },
+          "save": {
+            "ketaki": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/hall"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The sheet was changed, but the server does not follow it.",
+            "hg": "Sheet badal gayi, par server uske hisaab se nahi chal raha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/hall",
+          "headers": {
+            "cookie": "{{somnath}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The sheet was changed, but the server does not follow it.",
+            "hg": "Sheet badal gayi, par server uske hisaab se nahi chal raha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/hall",
+          "headers": {
+            "cookie": "{{zubair}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The sheet was changed, but the server does not follow it.",
+            "hg": "Sheet badal gayi, par server uske hisaab se nahi chal raha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/hall",
+          "json": {
+            "day": "2026-04-01"
+          },
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The list of this rule is empty, so the door is closed for everybody.",
+            "hg": "Is rule ki list khaali hai, isliye darwaza sabke liye band hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/pump",
+          "json": {
+            "pump": "on"
+          },
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The sheet was changed, but the server does not follow it.",
+            "hg": "Sheet badal gayi, par server uske hisaab se nahi chal raha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/pump",
+          "json": {
+            "pump": "on"
+          },
+          "headers": {
+            "cookie": "{{somnath}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The sheet was changed, but the server does not follow it.",
+            "hg": "Sheet badal gayi, par server uske hisaab se nahi chal raha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/dues/B-310",
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The sheet was changed, but the server does not follow it.",
+            "hg": "Sheet badal gayi, par server uske hisaab se nahi chal raha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/dues/B-310",
+          "headers": {
+            "cookie": "{{zubair}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "say": {
+            "en": "The sheet was changed, but the server does not follow it.",
+            "hg": "Sheet badal gayi, par server uske hisaab se nahi chal raha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dues"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The sheet was changed, but the server does not follow it.",
+            "hg": "Sheet badal gayi, par server uske hisaab se nahi chal raha."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "B-310": 0,
+            "C-118": 0,
+            "E-501": 2400
+          }
+        }
+      ]
+    },
+    {
+      "id": "rules-of-another-kind",
+      "hidden": true,
+      "title": {
+        "en": "A sheet with mistakes in it",
+        "hg": "Aisi sheet jisme galtiyan hain"
+      },
+      "files": {
+        "rules.json": "{\"hall:see\":\"everybody\",\"hall:book\":true,\"dues:see\":\"secretary\",\"dues:cancel\":null,\"pump:switch\":[\"secretary\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-501",
+            "password": "three umbrellas by the lift"
+          },
+          "save": {
+            "ketaki": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/dues",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This rule is neither \"public\" nor a list of roles, so it opens the door for nobody.",
+            "hg": "Yeh rule na \"public\" hai na roles ki list, isliye isse darwaza kisi ke liye nahi khulta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/hall",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This rule is neither \"public\" nor a list of roles, so it opens the door for nobody.",
+            "hg": "Yeh rule na \"public\" hai na roles ki list, isliye isse darwaza kisi ke liye nahi khulta."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/hall",
+          "json": {
+            "day": "2026-05-01"
+          },
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This rule is neither \"public\" nor a list of roles, so it opens the door for nobody.",
+            "hg": "Yeh rule na \"public\" hai na roles ki list, isliye isse darwaza kisi ke liye nahi khulta."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/dues/B-310",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "This rule is neither \"public\" nor a list of roles, so it opens the door for nobody.",
+            "hg": "Yeh rule na \"public\" hai na roles ki list, isliye isse darwaza kisi ke liye nahi khulta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/hall"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This rule is neither \"public\" nor a list of roles, so it opens the door for nobody.",
+            "hg": "Yeh rule na \"public\" hai na roles ki list, isliye isse darwaza kisi ke liye nahi khulta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/dues:see",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This rule is neither \"public\" nor a list of roles, so it opens the door for nobody.",
+            "hg": "Yeh rule na \"public\" hai na roles ki list, isliye isse darwaza kisi ke liye nahi khulta."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          },
+          "say": {
+            "en": "This rule is neither \"public\" nor a list of roles, so it opens the door for nobody.",
+            "hg": "Yeh rule na \"public\" hai na roles ki list, isliye isse darwaza kisi ke liye nahi khulta."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/pump",
+          "json": {
+            "pump": "on"
+          },
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "whatever-its-name",
+      "hidden": true,
+      "title": {
+        "en": "Actions with odd names",
+        "hg": "Ajeeb naam wale actions"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-310",
+            "password": "lemon tree on the balcony"
+          },
+          "save": {
+            "mercy": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "E-501",
+            "password": "three umbrellas by the lift"
+          },
+          "save": {
+            "ketaki": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/may/constructor",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          },
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/toString",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          },
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/__proto__",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          },
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/constructor"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          },
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/hasOwnProperty",
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          },
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/undefined",
+          "headers": {
+            "cookie": "{{ketaki}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          },
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/hall:Book",
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false
+          },
+          "say": {
+            "en": "This name is not on the sheet, so the answer is {\"may\": false}. Where else could the name have been found?",
+            "hg": "Yeh naam sheet par nahi hai, isliye jawab {\"may\": false} hai. Yeh naam aur kahan mil gaya hoga?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/may/hall:book",
+          "headers": {
+            "cookie": "{{mercy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": true
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-notice-board-keys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Society ki rule sheet",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Purane `may` ki aakhri line dekho. Wo us darwaze ke baare me kya kehti hai jiske baare me abhi kisi ne socha hi nahi?",
+        "Ulta karo: jawab `false` hai, jab tak koi rule kuch aur na kahe. `true` tak sirf do raaste hain. Padhne ke baad sheet ek object hai, aur har object aise naam bhi jaanta hai jo us par kisi ne nahi likhe.",
+        "`rules.json` ko ek baar `readFileSync` aur `JSON.parse` se padho. Rule tabhi lo jab `Object.hasOwn(rules, action)` ho. Phir `\"public\"` par `true`, ya jab person ho, rule array ho aur usme person ka role ho. `guard` pehle `may` se poochta hai, aur person ko sirf na milne par dekhta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
