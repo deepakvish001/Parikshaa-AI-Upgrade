@@ -40,7 +40,7 @@ In the rule the colour counts slowest, then `i`, then `j`. A reshape puts the sl
 
 ## Writing The Solution
 
-Read the input, call `to_pixels`, and print what it returns.
+Read the input, call `to_pixels` or `to_channels`, and print what it returns.
 
 [[code-tabs]]
 

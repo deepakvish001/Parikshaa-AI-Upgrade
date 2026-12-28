@@ -40,7 +40,7 @@ Rule mein rang sabse dheere ginta hai, phir `i`, phir `j`. Reshape sabse dheeme 
 
 ## Code likho
 
-Input padho, `to_pixels` ko call karo, aur jo wo lautaye use print karo.
+Input padho, `to_pixels` ya `to_channels` ko call karo, aur jo wo lautaye use print karo.
 
 [[code-tabs]]
 
