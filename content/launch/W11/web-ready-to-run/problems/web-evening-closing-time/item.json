@@ -1,0 +1,490 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-evening-closing-time",
+  "version": 1,
+  "title": "Closing time at the label desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "deploy"
+    ],
+    "patterns": [
+      "graceful-stop"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, desk, files, checks and editorial; the common idea of ending a server in good order is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "A server ready for real people",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write the four steps as four lines, each waiting for the one before. Which of them tells you by itself when it is done, and how?",
+    "The server counts a line as busy until it is gone, not until its answer is sent. You can hear every request begin and every answer end: so you can know when nobody is being served.",
+    "The clock starts with the signal and runs over all the steps, the database too. And ask what happens to a second signal when nobody listens for it any more."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "evening.js",
+    "start": "node evening.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "closing.js",
+        "content": {
+          "$file": "start/closing.js"
+        }
+      },
+      {
+        "path": "desk.js",
+        "content": {
+          "$file": "start/desk.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "database.js",
+        "content": {
+          "$file": "start/database.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "evening.js",
+        "content": {
+          "$file": "start/evening.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "closing.js",
+      "content": {
+        "$file": "reference/closing.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "closes-the-door-only",
+      "why": "Waits for server.close alone, so a browser's line that was busy holds the program until the limit.",
+      "files": [
+        {
+          "path": "closing.js",
+          "content": {
+            "$file": "wrong/closes-the-door-only/closing.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hears-it-once",
+      "why": "Listens with process.once, so the second signal ends the program on the spot.",
+      "files": [
+        {
+          "path": "closing.js",
+          "content": {
+            "$file": "wrong/hears-it-once/closing.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "why": "Closes the database while the last labels still need it.",
+      "files": [
+        {
+          "path": "closing.js",
+          "content": {
+            "$file": "wrong/all-at-once/closing.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-for-the-callers-only",
+      "why": "Clears the limit once the callers are served, so a database that does not close holds the program for ever.",
+      "files": [
+        {
+          "path": "closing.js",
+          "content": {
+            "$file": "wrong/limit-for-the-callers-only/closing.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-label",
+      "hidden": false,
+      "title": {
+        "en": "One label under way: whole, then closed",
+        "hg": "Ek label chal raha hai: poora, phir band"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "one-label"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "label 4: whole",
+          "say": {
+            "en": "Label 4 was under way when the signal came, and it was cut off.",
+            "hg": "Signal aate waqt label 4 chhap raha tha, aur wo beech me kat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "late caller: turned away",
+          "say": {
+            "en": "A caller who came after the signal was not turned away.",
+            "hg": "Signal ke baad aaya caller lautaya nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "database: closed",
+          "say": {
+            "en": "The database was not closed, or not to the end, when the program ended.",
+            "hg": "Program khatam hua tab database band nahi tha, ya poora band nahi hua tha."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Everything could be finished, but the exit code is not 0. Did a line stay open until the limit, or did the signal itself end the program?",
+            "hg": "Sab poora ho sakta tha, par exit code 0 nahi hai. Kya koi line limit tak khuli rahi, ya signal ne hi program khatam kar diya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-there",
+      "hidden": false,
+      "title": {
+        "en": "Nobody is there, but a line is open",
+        "hg": "Koi nahi hai, par ek line khuli hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "nobody-there"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "database: closed",
+          "say": {
+            "en": "The database was not closed, or not to the end, when the program ended.",
+            "hg": "Program khatam hua tab database band nahi tha, ya poora band nahi hua tha."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Everything could be finished, but the exit code is not 0. Did a line stay open until the limit, or did the signal itself end the program?",
+            "hg": "Sab poora ho sakta tha, par exit code 0 nahi hai. Kya koi line limit tak khuli rahi, ya signal ne hi program khatam kar diya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "paper-jam",
+      "hidden": false,
+      "title": {
+        "en": "Label 13 never ends: the limit",
+        "hg": "Label 13 kabhi khatam nahi hota: limit"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "paper-jam"
+          ]
+        },
+        {
+          "expect": "output",
+          "lacks": "three seconds later",
+          "say": {
+            "en": "Three seconds after the signal the program still runs. The limit was 400 ms.",
+            "hg": "Signal ke teen second baad bhi program chal raha hai. Limit 400 ms thi."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "label 5: whole",
+          "say": {
+            "en": "Label 5 was under way when the signal came, and it was cut off.",
+            "hg": "Signal aate waqt label 5 chhap raha tha, aur wo beech me kat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "late caller: turned away",
+          "say": {
+            "en": "A caller who came after the signal was not turned away.",
+            "hg": "Signal ke baad aaya caller lautaya nahi gaya."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "Not everything was done within the limit, so the exit code must be 1.",
+            "hg": "Limit ke andar sab poora nahi hua, isliye exit code 1 hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ctrl-c",
+      "hidden": false,
+      "title": {
+        "en": "Ctrl+C closes the desk in the same way",
+        "hg": "Ctrl+C se bhi desk waise hi band hota hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "ctrl-c"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "label 9: whole",
+          "say": {
+            "en": "Label 9 was under way when the signal came, and it was cut off.",
+            "hg": "Signal aate waqt label 9 chhap raha tha, aur wo beech me kat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "label 10: whole",
+          "say": {
+            "en": "Label 10 was under way when the signal came, and it was cut off.",
+            "hg": "Signal aate waqt label 10 chhap raha tha, aur wo beech me kat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "late caller: turned away",
+          "say": {
+            "en": "A caller who came after the signal was not turned away.",
+            "hg": "Signal ke baad aaya caller lautaya nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "database: closed",
+          "say": {
+            "en": "The database was not closed, or not to the end, when the program ended.",
+            "hg": "Program khatam hua tab database band nahi tha, ya poora band nahi hua tha."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Everything could be finished, but the exit code is not 0. Did a line stay open until the limit, or did the signal itself end the program?",
+            "hg": "Sab poora ho sakta tha, par exit code 0 nahi hai. Kya koi line limit tak khuli rahi, ya signal ne hi program khatam kar diya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-line",
+      "hidden": true,
+      "title": {
+        "en": "Browsers whose lines stay open",
+        "hg": "Browsers jinki line khuli rehti hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "same-line"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "label 6: whole",
+          "say": {
+            "en": "Label 6 was under way when the signal came, and it was cut off.",
+            "hg": "Signal aate waqt label 6 chhap raha tha, aur wo beech me kat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "label 7: whole",
+          "say": {
+            "en": "Label 7 was under way when the signal came, and it was cut off.",
+            "hg": "Signal aate waqt label 7 chhap raha tha, aur wo beech me kat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "late caller: turned away",
+          "say": {
+            "en": "A caller who came after the signal was not turned away.",
+            "hg": "Signal ke baad aaya caller lautaya nahi gaya."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Everything could be finished, but the exit code is not 0. Did a line stay open until the limit, or did the signal itself end the program?",
+            "hg": "Sab poora ho sakta tha, par exit code 0 nahi hai. Kya koi line limit tak khuli rahi, ya signal ne hi program khatam kar diya?"
+          }
+        },
+        {
+          "expect": "output",
+          "has": "database: closed",
+          "say": {
+            "en": "The database was not closed, or not to the end, when the program ended.",
+            "hg": "Program khatam hua tab database band nahi tha, ya poora band nahi hua tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "told-twice",
+      "hidden": true,
+      "title": {
+        "en": "The signal comes twice",
+        "hg": "Signal do baar aata hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "told-twice"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Everything could be finished, but the exit code is not 0. Did a line stay open until the limit, or did the signal itself end the program?",
+            "hg": "Sab poora ho sakta tha, par exit code 0 nahi hai. Kya koi line limit tak khuli rahi, ya signal ne hi program khatam kar diya?"
+          }
+        },
+        {
+          "expect": "output",
+          "has": "label 8: whole",
+          "say": {
+            "en": "Label 8 was under way when the signal came, and it was cut off.",
+            "hg": "Signal aate waqt label 8 chhap raha tha, aur wo beech me kat gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "times",
+          "say": {
+            "en": "The database was closed more than once.",
+            "hg": "Database ek se zyada baar band kiya gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "database: closed",
+          "say": {
+            "en": "The database was not closed, or not to the end, when the program ended.",
+            "hg": "Program khatam hua tab database band nahi tha, ya poora band nahi hua tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "book-stuck",
+      "hidden": true,
+      "title": {
+        "en": "The database does not close",
+        "hg": "Database band hi nahi hota"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "book-stuck"
+          ]
+        },
+        {
+          "expect": "output",
+          "lacks": "three seconds later",
+          "say": {
+            "en": "Three seconds after the signal the program still runs. The limit was 400 ms.",
+            "hg": "Signal ke teen second baad bhi program chal raha hai. Limit 400 ms thi."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "label 11: whole",
+          "say": {
+            "en": "Label 11 was under way when the signal came, and it was cut off.",
+            "hg": "Signal aate waqt label 11 chhap raha tha, aur wo beech me kat gaya."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "Not everything was done within the limit, so the exit code must be 1.",
+            "hg": "Limit ke andar sab poora nahi hua, isliye exit code 1 hona chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-sorting-hub-status",
+    "web-courier-desk-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Label desk band hone ka waqt",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Chaar kadam chaar lines me likho, har ek pichle ka intezaar kare. Unme se kaun khud batata hai ki wo poora hua, aur kaise?",
+        "Server line ko tab tak busy ginta hai jab tak wo chali na jaaye, jawab jaane tak nahi. Aap har request ka shuru hona aur har jawab ka khatam hona sun sakte hain: isliye jaan sakte hain ki kab kisi ka kaam nahi chal raha.",
+        "Ghadi signal se shuru hoti hai aur saare kadmon par chalti hai, database par bhi. Aur socho ki doosre signal ka kya hota hai jab use sunne wala koi na ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
