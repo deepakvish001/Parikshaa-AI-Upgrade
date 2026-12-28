@@ -26,7 +26,7 @@ const ON: ReadonlySet<LearnFeatureId> = new Set<LearnFeatureId>(["streakPanel", 
 const CONFIG = {
   ...DEFAULT_LEARN_CONFIG,
   launch: false,
-  screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: ["daily", "jobs", "pramaan", "community", "ai-track", "ai-drill"].includes(s.id) ? "off" : "on" })),
+  screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: ["daily", "jobs", "pramaan", "community", "ai-track"].includes(s.id) ? "off" : "on" })),
   features: Object.fromEntries(LEARN_FEATURE_IDS.map((id) => [id, (FEATURES_ON.has(id) && id !== "stageTests") || ON.has(id)])),
 };
 
