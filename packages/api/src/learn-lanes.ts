@@ -15,6 +15,7 @@ import { registerLearnIdeRoutes } from "./learn-ide-routes.js";
 import { LearnNotices } from "./learn-notices.js";
 import { registerLearnNoticeRoutes } from "./learn-notice-routes.js";
 import { LearnPlanner } from "./learn-planner.js";
+import { LearnPotd } from "./learn-potd.js";
 import { registerLearnPlannerRoutes } from "./learn-planner-routes.js";
 import { LearnPublic } from "./learn-public.js";
 import { registerLearnPublicRoutes } from "./learn-public-routes.js";
@@ -64,7 +65,8 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const pages = new LearnPublic(base, { contests });
   const notices = new LearnNotices(base);
   const stageTests = new LearnStageTests(base, badges.streak);
-  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests];
+  const potd = new LearnPotd(base);
+  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
   base.prep.useSteps(async (step: LearnerStep) => {
     for (const service of services) {
