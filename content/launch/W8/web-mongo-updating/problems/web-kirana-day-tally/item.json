@@ -1,0 +1,619 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-day-tally",
+  "version": 1,
+  "title": "One card for the day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "upsert",
+      "inc-min-max",
+      "set-on-insert"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, day card, routes, checks and editorial; the common idea of a running total kept with one update is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Changing and deleting",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "If you look first and write afterwards, another counter can come in between. Can one single call to the database do for a new day and for an old one?",
+    "There are orders that need no old value from you: add to a number, keep the smaller one, keep the bigger one. All of them also work on a field that is not there yet.",
+    "An update can be told to make the document when the filter finds none, and one order counts only at that moment. The method that finds and updates in one step can give back the document as it is afterwards."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "tallies": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "tally.js",
+        "content": {
+          "$file": "start/tally.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tally.js",
+      "content": {
+        "$file": "reference/tally.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "find-then-insert",
+      "why": "Looks for the tally and then inserts or updates: the first sales of a day at the same moment all find nothing, and all but one insert fail.",
+      "files": [
+        {
+          "path": "tally.js",
+          "content": {
+            "$file": "wrong/find-then-insert/tally.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum-in-javascript",
+      "why": "Reads the tally, adds up in JavaScript and writes the result: sales at the same moment overwrite each other.",
+      "files": [
+        {
+          "path": "tally.js",
+          "content": {
+            "$file": "wrong/sum-in-javascript/tally.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-one-opened",
+      "why": "Writes openedBy with every sale, so it holds the last person and not the first.",
+      "files": [
+        {
+          "path": "tally.js",
+          "content": {
+            "$file": "wrong/last-one-opened/tally.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "smallest-is-zero",
+      "why": "Makes the tally with zeros first, so smallest stays 0 for ever.",
+      "files": [
+        {
+          "path": "tally.js",
+          "content": {
+            "$file": "wrong/smallest-is-zero/tally.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-sale",
+      "hidden": false,
+      "title": {
+        "en": "The first sale of a day makes the tally",
+        "hg": "Din ki pehli sale tally banati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-03",
+            "paise": 8250,
+            "by": "Imran"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2026-11-03",
+            "bills": 1,
+            "paise": 8250,
+            "smallest": 8250,
+            "biggest": 8250,
+            "openedBy": "Imran"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tallies/2026-11-03"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2026-11-03",
+            "bills": 1,
+            "paise": 8250,
+            "smallest": 8250,
+            "biggest": 8250,
+            "openedBy": "Imran"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-sale",
+      "hidden": false,
+      "title": {
+        "en": "The second sale is added to the same tally",
+        "hg": "Doosri sale usi tally me judti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-03",
+            "paise": 8250,
+            "by": "Imran"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-03",
+            "paise": 1000,
+            "by": "Sunita"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.paise",
+          "is": 9250
+        },
+        {
+          "expect": "json",
+          "at": "$.smallest",
+          "is": 1000
+        },
+        {
+          "expect": "json",
+          "at": "$.biggest",
+          "is": 8250
+        },
+        {
+          "expect": "db",
+          "in": "tallies",
+          "count": 1,
+          "say": {
+            "en": "There should be one document for the day, not one for each sale.",
+            "hg": "Din ka ek hi document hona chahiye, har sale ka alag nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "who-opened",
+      "hidden": false,
+      "title": {
+        "en": "openedBy stays with the first one",
+        "hg": "openedBy pehle wale ka hi rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-03",
+            "paise": 8250,
+            "by": "Imran"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-03",
+            "paise": 1000,
+            "by": "Sunita"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.openedBy",
+          "is": "Imran",
+          "say": {
+            "en": "Imran made the first sale of the day, so openedBy should still be Imran.",
+            "hg": "Din ki pehli sale Imran ne ki, isliye openedBy ab bhi Imran hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-days",
+      "hidden": true,
+      "title": {
+        "en": "Two days side by side, one of them begun before",
+        "hg": "Do din saath-saath, ek pehle se shuru"
+      },
+      "seed": {
+        "tallies": [
+          {
+            "_id": "2026-12-31",
+            "bills": 41,
+            "paise": 912050,
+            "smallest": 500,
+            "biggest": 88000,
+            "openedBy": "Sharma aunty"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2027-01-01",
+            "paise": 4400,
+            "by": "Sunita"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2027-01-01",
+            "bills": 1,
+            "paise": 4400,
+            "smallest": 4400,
+            "biggest": 4400,
+            "openedBy": "Sunita"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-12-31",
+            "paise": 90000,
+            "by": "Imran"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2026-12-31",
+            "bills": 42,
+            "paise": 1002050,
+            "smallest": 500,
+            "biggest": 90000,
+            "openedBy": "Sharma aunty"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-12-31",
+            "paise": 700,
+            "by": "Imran"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2026-12-31",
+            "bills": 43,
+            "paise": 1002750,
+            "smallest": 500,
+            "biggest": 90000,
+            "openedBy": "Sharma aunty"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tallies/2027-01-01"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2027-01-01",
+            "bills": 1,
+            "paise": 4400,
+            "smallest": 4400,
+            "biggest": 4400,
+            "openedBy": "Sunita"
+          }
+        }
+      ]
+    },
+    {
+      "id": "free-sample",
+      "hidden": true,
+      "title": {
+        "en": "A sale of 0 paise counts",
+        "hg": "0 paise ki sale bhi gini jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-05",
+            "paise": 2500,
+            "by": "Sunita"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-05",
+            "paise": 0,
+            "by": "Imran"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2026-11-05",
+            "bills": 2,
+            "paise": 2500,
+            "smallest": 0,
+            "biggest": 2500,
+            "openedBy": "Sunita"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-06",
+            "paise": 0,
+            "by": "Imran"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "day": "2026-11-06",
+            "paise": 300,
+            "by": "Sunita"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2026-11-06",
+            "bills": 2,
+            "paise": 300,
+            "smallest": 0,
+            "biggest": 300,
+            "openedBy": "Imran"
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": true,
+      "title": {
+        "en": "Eight counters sell at the same moment on a new day",
+        "hg": "Naye din par aath counter ek hi pal me bechte hain"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "day": "2026-11-08",
+                "paise": 700,
+                "by": "Imran"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "day": "2026-11-08",
+                "paise": 1200,
+                "by": "Imran"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "day": "2026-11-08",
+                "paise": 300,
+                "by": "Imran"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "day": "2026-11-08",
+                "paise": 4100,
+                "by": "Imran"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "day": "2026-11-08",
+                "paise": 950,
+                "by": "Imran"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "day": "2026-11-08",
+                "paise": 60,
+                "by": "Imran"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "day": "2026-11-08",
+                "paise": 2000,
+                "by": "Imran"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "day": "2026-11-08",
+                "paise": 1500,
+                "by": "Imran"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Each of the 8 sales should be answered with 200, also when the day has no tally yet.",
+            "hg": "Saari 8 sales ko 200 milna chahiye, tab bhi jab din ki tally abhi nahi bani."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tallies/2026-11-08"
+        },
+        {
+          "expect": "json",
+          "at": "$.bills",
+          "is": 8,
+          "say": {
+            "en": "8 sales came at the same moment, so bills should be 8. Some were lost.",
+            "hg": "8 sales ek hi pal me aayi, isliye bills 8 hona chahiye. Kuch kho gayi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "2026-11-08",
+            "bills": 8,
+            "paise": 10810,
+            "smallest": 60,
+            "biggest": 4100,
+            "openedBy": "Imran"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you keep a running total for a day without looking first whether the day's document is there?",
+    "back": "One update with `upsert: true`: `$inc`, `$min`, `$max` for what changes, `$setOnInsert` for what is written only at the making."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Din ka ek card",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle dekhoge aur baad me likhoge to beech me doosra counter aa sakta hai. Kya database ko ek hi call naye din aur purane din, dono ke liye kaafi ho sakti hai?",
+        "Aise orders hain jinhe tumse purani value nahi chahiye: number me jodna, chhota wala rakhna, bada wala rakhna. Ye sab us field par bhi chalte hain jo abhi hai hi nahi.",
+        "Update ko kaha ja sakta hai ki filter ko kuch na mile to document bana do, aur ek order sirf usi pal chalta hai. Jo method ek hi kadam me dhoondhta aur badalta hai, wo badla hua document lauta sakta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Din ka chalta hua jod kaise rakhein, bina pehle ye dekhe ki us din ka document hai ya nahi?",
+        "back": "Ek hi update, `upsert: true` ke saath: jo badalta hai uske liye `$inc`, `$min`, `$max`, aur jo sirf bante waqt likhna hai uske liye `$setOnInsert`."
+      }
+    }
+  }
+}

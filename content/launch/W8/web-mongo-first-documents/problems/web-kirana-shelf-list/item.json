@@ -1,0 +1,510 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-shelf-list",
+  "version": 1,
+  "title": "Everything on the shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "node"
+    ],
+    "patterns": [
+      "find-to-array",
+      "count-documents"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, list, data, checks and editorial; the common step of reading a collection is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "First documents",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Start with the list. Remember that find gives a cursor, and the statement names the method that turns it into a normal list.",
+    "Once you have a list, a simple loop prints the lines. For the two numbers let the database count, once with everything and once with a condition.",
+    "The condition for the second count is an object with one field and the value true. Both counts are promises, so wait for each of them."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "shelf.js",
+    "start": "node shelf.js",
+    "packages": [
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": {
+            "$oid": "665f00000000000000000001"
+          },
+          "name": "Toor dal 1 kg",
+          "price": 168,
+          "stock": 24,
+          "onShelf": true
+        },
+        {
+          "_id": {
+            "$oid": "665f00000000000000000002"
+          },
+          "name": "Haldi 100 g",
+          "price": 38,
+          "stock": 40,
+          "onShelf": true
+        },
+        {
+          "_id": {
+            "$oid": "665f00000000000000000003"
+          },
+          "name": "Kala namak 200 g",
+          "price": 22,
+          "stock": 0,
+          "onShelf": false
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "shelf.js",
+        "content": {
+          "$file": "start/shelf.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "shelf.js",
+      "content": {
+        "$file": "reference/shelf.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "cursor-as-list",
+      "why": "Loops up to the length of the cursor, which is undefined, so no product is printed.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/cursor-as-list/shelf.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-by-stock",
+      "why": "Counts the products with stock instead of those that are on the shelf.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/counts-by-stock/shelf.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "count-without-await",
+      "why": "Does not wait for the second count and prints a promise.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/count-without-await/shelf.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-one",
+      "why": "Reads a single document, so only the first product is printed.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/only-one/shelf.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-line-each",
+      "hidden": false,
+      "title": {
+        "en": "Each of the three products has its line",
+        "hg": "Teeno products ki apni line hai"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "has": "Toor dal 1 kg: ₹168"
+        },
+        {
+          "expect": "output",
+          "has": "Haldi 100 g: ₹38"
+        },
+        {
+          "expect": "output",
+          "has": "Kala namak 200 g: ₹22"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "last-line",
+      "hidden": false,
+      "title": {
+        "en": "The last line has the two counts",
+        "hg": "Aakhri line me dono ginti hain"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "has": "3 items, 2 on the shelf"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "empty-shop",
+      "hidden": false,
+      "title": {
+        "en": "An empty shop prints only the counts",
+        "hg": "Khaali dukaan sirf ginti print karti hai"
+      },
+      "seed": {
+        "products": []
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "0 items, 0 on the shelf"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "back-room",
+      "hidden": true,
+      "title": {
+        "en": "Packets in the back room are not on the shelf",
+        "hg": "Peeche ke kamre ke packet shelf par nahi hain"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": {
+              "$oid": "665f00000000000000000011"
+            },
+            "name": "Atta 5 kg",
+            "price": 245,
+            "stock": 14,
+            "onShelf": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000012"
+            },
+            "name": "Chini 1 kg",
+            "price": 46,
+            "stock": 30,
+            "onShelf": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000013"
+            },
+            "name": "Namak 1 kg",
+            "price": 28,
+            "stock": 25,
+            "onShelf": false
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000014"
+            },
+            "name": "Besan 500 g",
+            "price": 62.5,
+            "stock": 9,
+            "onShelf": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000015"
+            },
+            "name": "Parle-G 100 g",
+            "price": 10,
+            "stock": 80,
+            "onShelf": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000016"
+            },
+            "name": "Chai patti 250 g",
+            "price": 135,
+            "stock": 11,
+            "onShelf": false
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000017"
+            },
+            "name": "Besan 500 g",
+            "price": 58,
+            "stock": 3,
+            "onShelf": false
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000018"
+            },
+            "name": "Sarson tel 1 l",
+            "price": 172,
+            "stock": 0,
+            "onShelf": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "has": "8 items, 4 on the shelf",
+          "say": {
+            "en": "The second count should be of the products whose onShelf is true, however many packets there are.",
+            "hg": "Doosri ginti un products ki honi chahiye jinka onShelf true hai, packet chahe kitne bhi hon."
+          }
+        }
+      ]
+    },
+    {
+      "id": "longer-list",
+      "hidden": true,
+      "title": {
+        "en": "Eight products, two of them with the same name",
+        "hg": "Aath products, jinme do ka naam ek hi hai"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": {
+              "$oid": "665f00000000000000000011"
+            },
+            "name": "Atta 5 kg",
+            "price": 245,
+            "stock": 14,
+            "onShelf": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000012"
+            },
+            "name": "Chini 1 kg",
+            "price": 46,
+            "stock": 30,
+            "onShelf": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000013"
+            },
+            "name": "Namak 1 kg",
+            "price": 28,
+            "stock": 25,
+            "onShelf": false
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000014"
+            },
+            "name": "Besan 500 g",
+            "price": 62.5,
+            "stock": 9,
+            "onShelf": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000015"
+            },
+            "name": "Parle-G 100 g",
+            "price": 10,
+            "stock": 80,
+            "onShelf": true
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000016"
+            },
+            "name": "Chai patti 250 g",
+            "price": 135,
+            "stock": 11,
+            "onShelf": false
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000017"
+            },
+            "name": "Besan 500 g",
+            "price": 58,
+            "stock": 3,
+            "onShelf": false
+          },
+          {
+            "_id": {
+              "$oid": "665f00000000000000000018"
+            },
+            "name": "Sarson tel 1 l",
+            "price": 172,
+            "stock": 0,
+            "onShelf": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "has": "Atta 5 kg: ₹245"
+        },
+        {
+          "expect": "output",
+          "has": "Chini 1 kg: ₹46"
+        },
+        {
+          "expect": "output",
+          "has": "Namak 1 kg: ₹28"
+        },
+        {
+          "expect": "output",
+          "has": "Besan 500 g: ₹62.5"
+        },
+        {
+          "expect": "output",
+          "has": "Parle-G 100 g: ₹10"
+        },
+        {
+          "expect": "output",
+          "has": "Chai patti 250 g: ₹135"
+        },
+        {
+          "expect": "output",
+          "has": "Besan 500 g: ₹58"
+        },
+        {
+          "expect": "output",
+          "has": "Sarson tel 1 l: ₹172"
+        },
+        {
+          "expect": "output",
+          "has": "₹",
+          "times": 8,
+          "say": {
+            "en": "Eight products should give eight lines with a price.",
+            "hg": "Aath products se daam wali aath lines banni chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-product",
+      "hidden": true,
+      "title": {
+        "en": "A shop with one product, the counts below it",
+        "hg": "Ek product wali dukaan, ginti uske neeche"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": {
+              "$oid": "665f00000000000000000040"
+            },
+            "name": "Agarbatti",
+            "price": 15,
+            "stock": 4,
+            "onShelf": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Agarbatti: ₹15\n1 items, 0 on the shelf"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `products.find()` give, and how do you get a list from it?",
+    "back": "A cursor, not the documents. `await products.find().toArray()` fetches them as a list."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf par sab kuch",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "List se shuru karo. Yaad rakho ki find cursor deta hai, aur statement us method ka naam batata hai jo use normal list banata hai.",
+        "List mil jaaye to ek seedha loop lines print kar deta hai. Dono numbers ke liye ginti database se karwao, ek baar sabki aur ek baar condition ke saath.",
+        "Doosri ginti ki condition ek object hai, jisme ek field aur value true hai. Dono ginti promises hain, isliye har ek ka intezaar karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`products.find()` kya deta hai, aur usse list kaise milti hai?",
+        "back": "Ek cursor, documents nahi. `await products.find().toArray()` unhe list bana kar laata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,518 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-price-range",
+  "version": 1,
+  "title": "What can I get for 60 rupees?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "comparison-filter",
+      "text-to-number"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, routes, data, checks and editorial; the common idea of filtering by a price range is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Finding documents",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The first function needs only what you know already: a field that is equal to a value. The other two are about the field price.",
+    "What kind of value does the function get from the address, and what kind lies in price? The database will not turn one into the other.",
+    "For a range, put both comparing operators into one object that belongs to price. Look in the table for the ones that include the end itself."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": "0101",
+          "name": "Surf 1 kg",
+          "category": "cleaning",
+          "price": 140
+        },
+        {
+          "_id": "0102",
+          "name": "Parle-G 100 g",
+          "category": "biscuits",
+          "price": 10
+        },
+        {
+          "_id": "0103",
+          "name": "Toor dal 1 kg",
+          "category": "dal",
+          "price": 168
+        },
+        {
+          "_id": "0104",
+          "name": "Basmati rice 1 kg",
+          "category": "rice",
+          "price": 100
+        },
+        {
+          "_id": "0105",
+          "name": "Haldi 100 g",
+          "category": "masala",
+          "price": 38
+        },
+        {
+          "_id": "0106",
+          "name": "Moong dal 500 g",
+          "category": "dal",
+          "price": 84
+        },
+        {
+          "_id": "0107",
+          "name": "Amul butter 100 g",
+          "category": "dairy",
+          "price": 62
+        },
+        {
+          "_id": "0108",
+          "name": "Good Day 200 g",
+          "category": "biscuits",
+          "price": 50
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "prices.js",
+        "content": {
+          "$file": "start/prices.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "prices.js",
+      "content": {
+        "$file": "reference/prices.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "later-price-wins",
+      "why": "Writes price twice in one filter, so the second replaces the first and the lower limit is lost.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/later-price-wins/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-as-text",
+      "why": "Hands the text from the address to the filter, so no number is ever less than it.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/limit-as-text/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ends-left-out",
+      "why": "Leaves out items that cost exactly the lowest or the highest price of the range.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/ends-left-out/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-let-in",
+      "why": "Lets an item in that costs exactly the limit, though only less than it was asked for.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/limit-let-in/prices.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "category",
+      "hidden": false,
+      "title": {
+        "en": "The two dals",
+        "hg": "Dono dal"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/category/dal"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "anyOrder": true,
+          "is": [
+            {
+              "_id": "0106",
+              "name": "Moong dal 500 g",
+              "category": "dal",
+              "price": 84
+            },
+            {
+              "_id": "0103",
+              "name": "Toor dal 1 kg",
+              "category": "dal",
+              "price": 168
+            }
+          ],
+          "say": {
+            "en": "/category/dal should give the whole documents of Moong dal 500 g and Toor dal 1 kg, and no other.",
+            "hg": "/category/dal ko Moong dal 500 g aur Toor dal 1 kg ke poore documents dene chahiye, aur koi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "between",
+      "hidden": false,
+      "title": {
+        "en": "From 50 to 100 rupees, both included",
+        "hg": "50 se 100 rupaye tak, dono shaamil"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/between?from=50&to=100"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Good Day 200 g",
+            "Amul butter 100 g",
+            "Moong dal 500 g",
+            "Basmati rice 1 kg"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "under",
+      "hidden": false,
+      "title": {
+        "en": "Less than 60 rupees",
+        "hg": "60 rupaye se kam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/under/60"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Parle-G 100 g",
+            "Haldi 100 g",
+            "Good Day 200 g"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "exactly-the-limit",
+      "hidden": true,
+      "title": {
+        "en": "Less than a price that an item has exactly",
+        "hg": "Ek aisa daam jo kisi item ka theek wahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/under/38"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Parle-G 100 g"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "An item that costs exactly the limit is not less than it.",
+            "hg": "Jis item ka daam theek limit jitna hai, wo limit se kam nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/under/10"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "Nothing here costs less than 10 rupees, so the answer is [].",
+            "hg": "Yahan 10 rupaye se kam ka kuch nahi, isliye jawab [] hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-prices",
+      "hidden": true,
+      "title": {
+        "en": "Another shop, with prices of one to four digits",
+        "hg": "Doosri dukaan, ek se chaar digit tak ke daam"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "1",
+            "name": "Ghee 2 kg",
+            "category": "dairy",
+            "price": 1000
+          },
+          {
+            "_id": "2",
+            "name": "Toffee",
+            "category": "sweets",
+            "price": 1
+          },
+          {
+            "_id": "3",
+            "name": "Matchbox",
+            "category": "home",
+            "price": 2
+          },
+          {
+            "_id": "4",
+            "name": "Curd 100 g",
+            "category": "dairy",
+            "price": 9.5
+          },
+          {
+            "_id": "5",
+            "name": "Rice 10 kg",
+            "category": "rice",
+            "price": 900
+          },
+          {
+            "_id": "6",
+            "name": "Milk 1 l",
+            "category": "dairy",
+            "price": 68
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/between?from=9&to=100"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Curd 100 g",
+            "Milk 1 l"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/between?from=2&to=2"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Matchbox"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "From 2 to 2 means the items that cost exactly 2 rupees.",
+            "hg": "2 se 2 tak ka matlab hai wo items jinka daam theek 2 rupaye hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/under/1000"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Rice 10 kg",
+            "Milk 1 l",
+            "Curd 100 g",
+            "Matchbox",
+            "Toffee"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/category/dairy"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Ghee 2 kg",
+            "Curd 100 g",
+            "Milk 1 l"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "nothing-fits",
+      "hidden": true,
+      "title": {
+        "en": "Nothing fits",
+        "hg": "Kuch nahi mila"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/category/toys"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "There is no category toys, so the answer is [].",
+            "hg": "toys naam ki koi category nahi, isliye jawab [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/between?from=101&to=139"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "Nothing costs from 101 to 139 rupees, so the answer is [].",
+            "hg": "101 se 139 rupaye ke beech kuch nahi, isliye jawab [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/under/0"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "Nothing costs less than 0 rupees, so the answer is [].",
+            "hg": "0 rupaye se kam ka kuch nahi, isliye jawab [] hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you find items with a price from 50 to 100, both included?",
+    "back": "Both operators in one object: `find({ price: { $gte: 50, $lte: 100 } })`. Text from an address goes through `Number` first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "60 rupaye me kya milega?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle function ke liye wahi kaafi hai jo tum jaante ho: field kisi value ke barabar ho. Baaki do price field ke baare me hain.",
+        "Address se function ko kis type ki value milti hai, aur price me kis type ki rakhi hai? Database ek ko doosre me nahi badlega.",
+        "Range ke liye tulna wale dono operators ek hi object me daalo, jo price ka ho. Table me dekho ki kaunse operators kinaare ko bhi shaamil karte hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "50 se 100 tak ke daam wale items kaise dhoondhte hain, dono shaamil?",
+        "back": "Dono operators ek hi object me: `find({ price: { $gte: 50, $lte: 100 } })`. Address se aaya text pehle `Number` se guzarta hai."
+      }
+    }
+  }
+}

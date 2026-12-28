@@ -1,0 +1,562 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-price-board",
+  "version": 1,
+  "title": "The price board, page by page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "sort-by-two-fields",
+      "skip-and-limit"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, price board, data, checks and editorial; the common idea of pages made with sort, skip and limit is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Finding documents",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write all ten items on paper in the right order first, and draw a line after every four. Now you see what the database has to do before anything is cut off.",
+    "On page 1 nothing is passed over, on page 2 four items are. What is the sum for any page? And is 9 divided by 4 rounded up or down?",
+    "Give the order two fields, price before name, and give it to the cursor rather than to the finished list. The number of pages comes from a count of all the items."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": "0501",
+          "name": "Toor dal 1 kg",
+          "price": 168
+        },
+        {
+          "_id": "0502",
+          "name": "Parle-G 100 g",
+          "price": 10
+        },
+        {
+          "_id": "0503",
+          "name": "Maggi 70 g",
+          "price": 14
+        },
+        {
+          "_id": "0504",
+          "name": "Matchbox",
+          "price": 2
+        },
+        {
+          "_id": "0505",
+          "name": "Kala namak 200 g",
+          "price": 22
+        },
+        {
+          "_id": "0506",
+          "name": "Milk 1 l",
+          "price": 68
+        },
+        {
+          "_id": "0507",
+          "name": "Clinic shampoo sachet",
+          "price": 2
+        },
+        {
+          "_id": "0508",
+          "name": "Ghee 1 l",
+          "price": 640
+        },
+        {
+          "_id": "0509",
+          "name": "Candle",
+          "price": 10
+        },
+        {
+          "_id": "0510",
+          "name": "Bourbon 50 g",
+          "price": 10
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "board.js",
+        "content": {
+          "$file": "start/board.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "board.js",
+      "content": {
+        "$file": "reference/board.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-price",
+      "why": "Sorts by price alone, so items of the same price stand as they happen to lie.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/only-price/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skips-page-one",
+      "why": "Passes over page times 4 items, so the first four are never shown.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/skips-page-one/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-page-too-many",
+      "why": "Rounds down and adds one, so 8 items get three pages and an empty shop gets one.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/one-page-too-many/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorts-the-four",
+      "why": "Takes four documents as they lie and sorts only those in JavaScript.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/sorts-the-four/board.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-page",
+      "hidden": false,
+      "title": {
+        "en": "Page 1: the four cheapest, whole documents",
+        "hg": "Page 1: sabse saste chaar, poore documents"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board?page=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "_id": "0507",
+              "name": "Clinic shampoo sachet",
+              "price": 2
+            },
+            {
+              "_id": "0504",
+              "name": "Matchbox",
+              "price": 2
+            },
+            {
+              "_id": "0510",
+              "name": "Bourbon 50 g",
+              "price": 10
+            },
+            {
+              "_id": "0509",
+              "name": "Candle",
+              "price": 10
+            }
+          ],
+          "say": {
+            "en": "Page 1 should hold, in this order: Clinic shampoo sachet and Matchbox (₹2 each), then Bourbon 50 g and Candle (₹10 each).",
+            "hg": "Page 1 par isi order me ye hone chahiye: Clinic shampoo sachet aur Matchbox (₹2 wale), phir Bourbon 50 g aur Candle (₹10 wale)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-page",
+      "hidden": false,
+      "title": {
+        "en": "Page 2 goes on where page 1 ended",
+        "hg": "Page 2 wahin se aage jahan page 1 khatam hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board?page=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].name",
+          "is": [
+            "Parle-G 100 g",
+            "Maggi 70 g",
+            "Kala namak 200 g",
+            "Milk 1 l"
+          ],
+          "say": {
+            "en": "Page 2 begins with Parle-G, the third item of ₹10, and goes on with Maggi, Kala namak and Milk.",
+            "hg": "Page 2 Parle-G se shuru hota hai, jo ₹10 ka teesra item hai, aur phir Maggi, Kala namak aur Milk aate hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-page",
+      "hidden": false,
+      "title": {
+        "en": "The last page holds two items, and there are 3 pages",
+        "hg": "Aakhri page par do items hain, aur kul 3 pages"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board?page=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].name",
+          "is": [
+            "Toor dal 1 kg",
+            "Ghee 1 l"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 3,
+          "say": {
+            "en": "10 items at 4 a page make 3 pages.",
+            "hg": "Ek page par 4 ke hisaab se 10 items ke 3 pages bante hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "eight-items",
+      "hidden": true,
+      "title": {
+        "en": "Eight items make exactly 2 pages, and page 3 is empty",
+        "hg": "Aath items ke theek 2 pages, aur page 3 khaali"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "a",
+            "name": "Soap",
+            "price": 40
+          },
+          {
+            "_id": "b",
+            "name": "Rusk",
+            "price": 40
+          },
+          {
+            "_id": "c",
+            "name": "Papad",
+            "price": 40
+          },
+          {
+            "_id": "d",
+            "name": "Oil 1 l",
+            "price": 160
+          },
+          {
+            "_id": "e",
+            "name": "Jeera 100 g",
+            "price": 40
+          },
+          {
+            "_id": "f",
+            "name": "Eno sachet",
+            "price": 9.5
+          },
+          {
+            "_id": "g",
+            "name": "Dhoop",
+            "price": 40
+          },
+          {
+            "_id": "h",
+            "name": "Atta 5 kg",
+            "price": 260
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board?page=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].name",
+          "is": [
+            "Eno sachet",
+            "Dhoop",
+            "Jeera 100 g",
+            "Papad"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 2,
+          "say": {
+            "en": "8 items fill exactly 2 pages.",
+            "hg": "8 items se theek 2 pages bharte hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/board?page=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].name",
+          "is": [
+            "Rusk",
+            "Soap",
+            "Oil 1 l",
+            "Atta 5 kg"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/board?page=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "page": 3,
+            "pages": 2,
+            "items": []
+          },
+          "say": {
+            "en": "Page 3 of a board with 2 pages: items is [], page is 3 and pages stays 2.",
+            "hg": "2 pages wale board ka page 3: items [] hai, page 3 hai aur pages 2 hi rehta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-shop",
+      "hidden": true,
+      "title": {
+        "en": "A shop without items",
+        "hg": "Bina items ki dukaan"
+      },
+      "seed": {
+        "products": []
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board?page=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "page": 1,
+            "pages": 0,
+            "items": []
+          },
+          "say": {
+            "en": "A shop without items has 0 pages, and items is [].",
+            "hg": "Bina items ki dukaan ke 0 pages hain, aur items [] hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-over",
+      "hidden": true,
+      "title": {
+        "en": "Five items, the dearest alone on page 2",
+        "hg": "Paanch items, sabse mehnga akela page 2 par"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "a",
+            "name": "Honey 1 kg",
+            "price": 399
+          },
+          {
+            "_id": "b",
+            "name": "Bindi",
+            "price": 5
+          },
+          {
+            "_id": "c",
+            "name": "Agarbatti",
+            "price": 5
+          },
+          {
+            "_id": "d",
+            "name": "Pen",
+            "price": 5
+          },
+          {
+            "_id": "e",
+            "name": "Zip bag",
+            "price": 5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board?page=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "page": 2,
+            "pages": 2,
+            "items": [
+              {
+                "_id": "a",
+                "name": "Honey 1 kg",
+                "price": 399
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/board?page=1"
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].name",
+          "is": [
+            "Agarbatti",
+            "Bindi",
+            "Pen",
+            "Zip bag"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why does a list cut into pages need a second field in its `sort`?",
+    "back": "Equal values have no fixed order, so an item could come on two pages or on none. `sort({ price: 1, name: 1 }).skip((page - 1) * 4).limit(4)`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Price board, page dar page",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle dason items ko kaagaz par sahi order me likho, aur har chaar ke baad ek line kheencho. Ab dikhega ki kuch bhi kaatne se pehle database ko kya karna hai.",
+        "Page 1 par kuch nahi chhodna, page 2 par chaar items. Kisi bhi page ke liye hisaab kya hoga? Aur 9 ko 4 se baant kar upar round karna hai ya neeche?",
+        "Order ko do fields do, pehle price phir name, aur ye cursor ko do, bani hui list ko nahi. Pages ki ginti saare items ke count se aati hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Pages me kati list ke `sort` me doosra field kyon chahiye?",
+        "back": "Barabar values ka order pakka nahi hota, isliye koi item do pages par aa sakta hai ya kisi par nahi. `sort({ price: 1, name: 1 }).skip((page - 1) * 4).limit(4)`."
+      }
+    }
+  }
+}

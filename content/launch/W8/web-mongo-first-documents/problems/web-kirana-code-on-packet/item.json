@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-code-on-packet",
+  "version": 1,
+  "title": "The code on the packet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "node"
+    ],
+    "patterns": [
+      "own-id",
+      "find-one",
+      "duplicate-key"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, commands, messages, checks and editorial; the common idea of choosing the _id yourself is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "First documents",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Begin with the lookup. The code goes into the filter just as it came from the command, under the name _id.",
+    "Nothing found is not an error for MongoDB. Ask whether you got a document before you read its name.",
+    "For adding, insert the card with your own _id and catch the error. If its code is 11000, print the message and set the exit code. Any other error goes on."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "code.js",
+    "start": "node code.js",
+    "packages": [
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": "0417",
+          "name": "Amul butter 100 g",
+          "price": 62
+        },
+        {
+          "_id": "0081",
+          "name": "Parle-G 100 g",
+          "price": 10
+        },
+        {
+          "_id": "1200",
+          "name": "Surf 500 g",
+          "price": 74.5
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "code.js",
+        "content": {
+          "$file": "start/code.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "code.js",
+      "content": {
+        "$file": "reference/code.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "code-as-number",
+      "why": "Turns the code into a number, so 0081 becomes 81.",
+      "files": [
+        {
+          "path": "code.js",
+          "content": {
+            "$file": "wrong/code-as-number/code.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-card-not-asked",
+      "why": "Reads the name without asking whether a card was found.",
+      "files": [
+        {
+          "path": "code.js",
+          "content": {
+            "$file": "wrong/no-card-not-asked/code.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "code-in-own-field",
+      "why": "Saves the code in a field called code, and MongoDB makes up the _id.",
+      "files": [
+        {
+          "path": "code.js",
+          "content": {
+            "$file": "wrong/code-in-own-field/code.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-is-success",
+      "why": "Prints that there is no such item, but ends with exit code 0.",
+      "files": [
+        {
+          "path": "code.js",
+          "content": {
+            "$file": "wrong/unknown-is-success/code.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "known-code",
+      "hidden": false,
+      "title": {
+        "en": "0081 finds the Parle-G",
+        "hg": "0081 se Parle-G milta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "0081"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "0081: Parle-G 100 g, ₹10"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "unknown-code",
+      "hidden": false,
+      "title": {
+        "en": "A code that no card has",
+        "hg": "Aisa code jo kisi card par nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "0099"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "No item has the code 0099"
+        }
+      ]
+    },
+    {
+      "id": "new-card",
+      "hidden": false,
+      "title": {
+        "en": "A new card is kept under its code",
+        "hg": "Naya card apne code ke neeche rakha jaata hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "0099",
+            "Maggi 70 g",
+            "14"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 0099"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "_id": "0099",
+            "name": "Maggi 70 g",
+            "price": 14
+          },
+          "say": {
+            "en": "products should have a document with the _id \"0099\" as text, the name, and the price 14 as a number.",
+            "hg": "products me aisa document hona chahiye jiska _id text \"0099\" ho, saath me naam, aur price number 14."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "0099"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "0099: Maggi 70 g, ₹14"
+        }
+      ]
+    },
+    {
+      "id": "taken-code",
+      "hidden": false,
+      "title": {
+        "en": "A code that is taken is refused, and the old card stays",
+        "hg": "Liya hua code mana hota hai, aur purana card rehta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "0081",
+            "Marie 120 g",
+            "25"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "0081 is already used"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 3
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "_id": "0081",
+            "name": "Parle-G 100 g",
+            "price": 10
+          },
+          "say": {
+            "en": "The old card of 0081 should be just as it was.",
+            "hg": "0081 ka purana card bilkul pehle jaisa hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "exit-code",
+      "hidden": true,
+      "title": {
+        "en": "Nothing found ends with exit code 1",
+        "hg": "Kuch na mile to exit code 1"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "0418"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "No item has the code 0418"
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "When no item has the code, the exit code should be 1.",
+            "hg": "Jab kisi item par wo code na ho, exit code 1 hona chahiye."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "0417"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "0417: Amul butter 100 g, ₹62"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "zeros-count",
+      "hidden": true,
+      "title": {
+        "en": "81, 081 and 0081 are three codes",
+        "hg": "81, 081 aur 0081 teen alag codes hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "81"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "No item has the code 81"
+        },
+        {
+          "do": "run",
+          "args": [
+            "add",
+            "081",
+            "Rusk 200 g",
+            "37.5"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 081"
+        },
+        {
+          "do": "run",
+          "args": [
+            "081"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "081: Rusk 200 g, ₹37.5"
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `findOne` give when nothing fits, and what happens when an `_id` is inserted twice?",
+    "back": "`findOne` gives `null`, no error. The second insert throws an error with `error.code` equal to `11000`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Packet par likha code",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Card dhoondhne se shuru karo. Code filter me waisa hi jaata hai jaisa command se aaya, _id naam ke neeche.",
+        "Kuch na milna MongoDB ke liye error nahi hai. Naam padhne se pehle poocho ki document mila ya nahi.",
+        "Jodne ke liye card ko apne _id ke saath insert karo aur error pakdo. Uska code 11000 ho to message print karo aur exit code set karo. Baaki har error aage jaata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Kuch fit na ho to `findOne` kya deta hai, aur ek `_id` do baar insert karne par kya hota hai?",
+        "back": "`findOne` `null` deta hai, error nahi. Doosra insert error throw karta hai jisme `error.code` `11000` hota hai."
+      }
+    }
+  }
+}

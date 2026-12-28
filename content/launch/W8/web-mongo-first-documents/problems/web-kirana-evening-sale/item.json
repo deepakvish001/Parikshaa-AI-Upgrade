@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-evening-sale",
+  "version": 1,
+  "title": "The evening's sale",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "node"
+    ],
+    "patterns": [
+      "dates-as-dates",
+      "money-in-paise",
+      "null-or-no-field"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own counter file, sale document, checks and editorial; the common care for dates, money and missing values is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "First documents",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not save the object from the file. Build a new one, field by field, and ask for each: is it text, a number or a date?",
+    "Decimals such as 19.99 are not exact in JavaScript. Multiply first, then go to the nearest whole number.",
+    "Build the document with the four sure fields. Then add phone in a separate step, only if the file's object has a value other than undefined. null must get through."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "sell.js",
+    "start": "node sell.js",
+    "packages": [
+      "mongodb"
+    ],
+    "seed": {
+      "sales": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "sell.js",
+        "content": {
+          "$file": "start/sell.js"
+        }
+      },
+      {
+        "path": "sale.json",
+        "content": {
+          "$file": "start/sale.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "sell.js",
+      "content": {
+        "$file": "reference/sell.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "paise-not-rounded",
+      "why": "Multiplies by 100 without rounding, so 19.99 becomes 1998.9999999999998.",
+      "files": [
+        {
+          "path": "sell.js",
+          "content": {
+            "$file": "wrong/paise-not-rounded/sell.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "time-as-text",
+      "why": "Keeps the time as the text from the file.",
+      "files": [
+        {
+          "path": "sell.js",
+          "content": {
+            "$file": "wrong/time-as-text/sell.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone-always",
+      "why": "Always writes phone, so a phone nobody asked for is saved as null.",
+      "files": [
+        {
+          "path": "sell.js",
+          "content": {
+            "$file": "wrong/phone-always/sell.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone-only-if-there",
+      "why": "Adds phone only when it is truthy, so the answer null is lost.",
+      "files": [
+        {
+          "path": "sell.js",
+          "content": {
+            "$file": "wrong/phone-only-if-there/sell.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "rice-sale",
+      "hidden": false,
+      "title": {
+        "en": "The sale of rice, with its paise",
+        "hg": "Chawal ki sale, paise ke saath"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "sale.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Saved Basmati rice"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "count": 1
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "has": {
+            "item": "Basmati rice",
+            "kg": 1.5,
+            "paise": 8210
+          },
+          "say": {
+            "en": "The document should have the item, kg as the number 1.5 and paise as the number 8210.",
+            "hg": "Document me item, kg number 1.5 aur paise number 8210 hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "lacks": "rupees"
+        }
+      ]
+    },
+    {
+      "id": "real-date",
+      "hidden": false,
+      "title": {
+        "en": "The time is kept as a date",
+        "hg": "Time date ki tarah rakha hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "sale.json"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "at": {
+              "$type": "date"
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "at should be a date in the database, not text.",
+            "hg": "at database me date honi chahiye, text nahi."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "at": {
+              "$date": "2026-11-03T13:10:00Z"
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "at should be 6:40 in the evening, Indian time, on 3 November 2026.",
+            "hg": "at 3 November 2026 ki shaam 6:40 hona chahiye, Indian time."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-phone",
+      "hidden": false,
+      "title": {
+        "en": "A customer who has no phone",
+        "hg": "Customer jiske paas phone nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "sale.json"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "phone": {
+              "$type": "null"
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The customer said there is no phone, so the document should have phone with the value null.",
+            "hg": "Customer ne kaha ki phone nahi hai, isliye document me phone hona chahiye, value null ke saath."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                6
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The document should have item, kg, paise, at, phone and _id, and no other field.",
+            "hg": "Document me item, kg, paise, at, phone aur _id hone chahiye, aur koi field nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-asked",
+      "hidden": true,
+      "title": {
+        "en": "A phone nobody asked for, and one that was given",
+        "hg": "Phone jo kisi ne poocha nahi, aur ek jo diya gaya"
+      },
+      "files": {
+        "a.json": "{\"item\":\"Rajma\",\"kg\":0.75,\"rupees\":\"105\",\"at\":\"2026-11-04T10:05:00+05:30\"}",
+        "b.json": "{\"item\":\"Poha\",\"kg\":2,\"rupees\":\"96.5\",\"at\":\"2026-11-04T10:20:00+05:30\",\"phone\":\"55500 12345\"}"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "a.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Saved Rajma"
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "item": "Rajma",
+            "phone": {
+              "$exists": false
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The file had no phone, so the document should have no field phone, not even null.",
+            "hg": "File me phone nahi tha, isliye document me phone field hona hi nahi chahiye, null bhi nahi."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "b.json"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "has": {
+            "item": "Poha",
+            "kg": 2,
+            "paise": 9650,
+            "phone": "55500 12345"
+          }
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "exact-paise",
+      "hidden": true,
+      "title": {
+        "en": "Amounts that decimals get wrong",
+        "hg": "Amounts jo decimals me bigad jaate hain"
+      },
+      "files": {
+        "a.json": "{\"item\":\"Ghee\",\"kg\":0.5,\"rupees\":\"19.99\",\"at\":\"2026-12-01T09:00:00+05:30\",\"phone\":null}",
+        "b.json": "{\"item\":\"Dhania\",\"kg\":0.05,\"rupees\":\"1.15\",\"at\":\"2026-12-01T09:01:00+05:30\",\"phone\":null}",
+        "c.json": "{\"item\":\"Mirch\",\"kg\":0.1,\"rupees\":\"4.35\",\"at\":\"2026-12-01T09:02:00+05:30\",\"phone\":null}"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "a.json"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "item": "Ghee",
+            "paise": 1999
+          },
+          "count": 1,
+          "say": {
+            "en": "\"19.99\" rupees should be kept as exactly 1999 paise.",
+            "hg": "\"19.99\" rupaye theek 1999 paise hone chahiye."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "b.json"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "item": "Dhania",
+            "paise": 115
+          },
+          "count": 1,
+          "say": {
+            "en": "\"1.15\" rupees should be kept as exactly 115 paise.",
+            "hg": "\"1.15\" rupaye theek 115 paise hone chahiye."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "c.json"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "item": "Mirch",
+            "paise": 435
+          },
+          "count": 1,
+          "say": {
+            "en": "\"4.35\" rupees should be kept as exactly 435 paise.",
+            "hg": "\"4.35\" rupaye theek 435 paise hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-midnight",
+      "hidden": true,
+      "title": {
+        "en": "A sale just after midnight, for whole rupees",
+        "hg": "Aadhi raat ke turant baad ki sale, poore rupaye me"
+      },
+      "files": {
+        "late.json": "{\"item\":\"Bread\",\"kg\":0.4,\"rupees\":\"40\",\"at\":\"2027-01-01T00:10:00+05:30\"}"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "late.json"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "sales",
+          "find": {
+            "item": "Bread",
+            "kg": 0.4,
+            "paise": 4000,
+            "at": {
+              "$date": "2026-12-31T18:40:00Z"
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "This sale should have 4000 paise and the moment 00:10 on 1 January 2027, Indian time.",
+            "hg": "Is sale me 4000 paise aur 1 January 2027 ka 00:10 hona chahiye, Indian time."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What is the difference between a field that is `null` and a field that is not there?",
+    "back": "`null` says: we know there is none. No field says: nobody has told us. A value `undefined` is saved as `null`, so leave the field out yourself."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaam ki sale",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "File wala object seedha save mat karo. Naya object banao, field dar field, aur har ek ke liye poocho: ye text hai, number hai ya date?",
+        "19.99 jaise decimals JavaScript me exact nahi hote. Pehle multiply karo, phir sabse paas ke poore number par jao.",
+        "Document ko chaar pakke fields ke saath banao. Phir phone alag kadam me jodo, sirf tab jab file ke object me undefined ke alawa koi value ho. null ko andar jaana chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Jo field `null` hai aur jo field hai hi nahi, unme kya fark hai?",
+        "back": "`null` kehta hai: pata hai ki nahi hai. Field na hona kehta hai: kisi ne bataya nahi. `undefined` value `null` ban kar save hoti hai, isliye field khud chhodo."
+      }
+    }
+  }
+}

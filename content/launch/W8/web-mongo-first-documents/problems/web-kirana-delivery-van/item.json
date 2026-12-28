@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-delivery-van",
+  "version": 1,
+  "title": "The morning van",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "node"
+    ],
+    "patterns": [
+      "insert-many",
+      "close-the-client"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, delivery list, checks and editorial; the common step of saving a list of documents is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "First documents",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "First make the good morning work: open a client, get the collection, hand over the whole list, return the number from the result.",
+    "Closing must happen whether the insert goes well or throws. JavaScript has a block that runs in both cases, even after a return.",
+    "Look at the length of the list before you open anything. Then open the client, do the insert inside try, and close in finally, without a catch."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "run.js",
+    "start": "node run.js",
+    "packages": [
+      "mongodb"
+    ],
+    "seed": {
+      "products": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "unload.js",
+        "content": {
+          "$file": "start/unload.js"
+        }
+      },
+      {
+        "path": "run.js",
+        "content": {
+          "$file": "start/run.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "morning.json",
+        "content": {
+          "$file": "start/morning.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "unload.js",
+      "content": {
+        "$file": "reference/unload.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "never-closes",
+      "why": "Does all the work and leaves the client open, so the program does not end.",
+      "files": [
+        {
+          "path": "unload.js",
+          "content": {
+            "$file": "wrong/never-closes/unload.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closes-when-all-is-well",
+      "why": "Closes the client after the insert, so a refused insert leaves it open.",
+      "files": [
+        {
+          "path": "unload.js",
+          "content": {
+            "$file": "wrong/closes-when-all-is-well/unload.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-van-forgotten",
+      "why": "Hands an empty list to insertMany, which is an error.",
+      "files": [
+        {
+          "path": "unload.js",
+          "content": {
+            "$file": "wrong/empty-van-forgotten/unload.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusal-hidden",
+      "why": "Catches the error and answers 0, so nobody hears that the list was refused.",
+      "files": [
+        {
+          "path": "unload.js",
+          "content": {
+            "$file": "wrong/refusal-hidden/unload.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-items",
+      "hidden": false,
+      "title": {
+        "en": "The three items of the morning are in products",
+        "hg": "Subah ke teeno items products me hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "morning.json"
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 3,
+          "say": {
+            "en": "morning.json has three items, so products should hold three documents.",
+            "hg": "morning.json me teen items hain, isliye products me teen documents hone chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "name": "Besan 500 g",
+            "price": 62.5,
+            "stock": 12
+          }
+        },
+        {
+          "expect": "output",
+          "is": "Added 3"
+        }
+      ]
+    },
+    {
+      "id": "it-ends",
+      "hidden": false,
+      "title": {
+        "en": "The program ends by itself",
+        "hg": "Program apne aap khatam hota hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "morning.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 3"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "still open",
+          "say": {
+            "en": "The work was done, but the program did not end by itself. A client was left open.",
+            "hg": "Kaam ho gaya, par program apne aap khatam nahi hua. Ek client khula reh gaya."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "empty-van",
+      "hidden": false,
+      "title": {
+        "en": "An empty van adds nothing",
+        "hg": "Khaali van kuch nahi jodti"
+      },
+      "files": {
+        "empty.json": "[]"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "empty.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 0",
+          "say": {
+            "en": "For an empty list the program should print Added 0.",
+            "hg": "Khaali list par program ko Added 0 print karna chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "taken-id",
+      "hidden": true,
+      "title": {
+        "en": "A refused item: the error is told, and the program still ends",
+        "hg": "Mana kiya hua item: error bataya jaata hai, aur program phir bhi khatam hota hai"
+      },
+      "files": {
+        "van.json": "[{\"_id\":\"B-17\",\"name\":\"Poha 500 g\",\"price\":34,\"stock\":20},{\"name\":\"Rava 1 kg\",\"price\":52,\"stock\":8},{\"_id\":\"B-17\",\"name\":\"Sabudana 250 g\",\"price\":41,\"stock\":15},{\"name\":\"Jeera 100 g\",\"price\":46,\"stock\":30}]"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "van.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Not everything was added",
+          "say": {
+            "en": "The third item has an _id that is taken. The error should reach run.js, which prints it.",
+            "hg": "Teesre item ka _id liya hua hai. Error run.js tak pahunchna chahiye, jo use print karta hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "still open",
+          "say": {
+            "en": "The work was done, but the program did not end by itself. A client was left open.",
+            "hg": "Kaam ho gaya, par program apne aap khatam nahi hua. Ek client khula reh gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "Added"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 2,
+          "say": {
+            "en": "The two items before the refused one should be in products, and no others.",
+            "hg": "Mana kiye hue item se pehle wale do items products me hone chahiye, aur koi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-van",
+      "hidden": true,
+      "title": {
+        "en": "Two more vans join what is there already",
+        "hg": "Do aur vans, pehle se rakhe saamaan ke saath"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": {
+              "$oid": "665f00000000000000000001"
+            },
+            "name": "Parle-G 100 g",
+            "price": 10,
+            "stock": 60
+          }
+        ]
+      },
+      "files": {
+        "one.json": "[{\"name\":\"Gud 1 kg\",\"price\":70,\"stock\":6}]",
+        "four.json": "[{\"name\":\"Moong dal 500 g\",\"price\":74,\"stock\":18},{\"name\":\"Chana 1 kg\",\"price\":92,\"stock\":0},{\"name\":\"Gud 1 kg\",\"price\":70,\"stock\":6},{\"_id\":\"K-4\",\"name\":\"Methi 50 g\",\"price\":12.5,\"stock\":25}]"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "one.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 1"
+        },
+        {
+          "do": "run",
+          "args": [
+            "four.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Added 4"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 6
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "_id": "K-4",
+            "name": "Methi 50 g",
+            "price": 12.5,
+            "stock": 25
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Gud 1 kg"
+          },
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why must a script close its MongoClient in `finally`?",
+    "back": "An open client keeps the Node program alive. `finally` runs after a `return` and after an error, so `await client.close()` happens in both cases."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah ki van",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle achhi subah wala kaam chalao: client kholo, collection lo, poori list do, result se number return karo.",
+        "Band karna dono haal me hona chahiye, insert theek ho ya throw kare. JavaScript me ek block hai jo dono me chalta hai, return ke baad bhi.",
+        "Kuch bhi kholne se pehle list ki length dekho. Phir client kholo, insert try ke andar karo, aur finally me band karo, bina catch ke."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Script ko apna MongoClient `finally` me kyun band karna chahiye?",
+        "back": "Khula client Node program ko zinda rakhta hai. `finally` `return` ke baad bhi chalta hai aur error ke baad bhi, isliye `await client.close()` dono haal me hota hai."
+      }
+    }
+  }
+}
