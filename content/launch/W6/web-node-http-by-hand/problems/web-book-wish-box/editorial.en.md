@@ -19,7 +19,7 @@ size += piece.length;
 if (size > LIMIT) return null;
 ```
 
-**3. Answer, do not hang up.** `req.destroy()` looks like a good way to stop a long body. But request and answer use the same connection, and it takes the `413` with it. Leaving the loop with `return` does no such harm.
+**3. Answer, do not hang up.** `req.destroy()` looks like a good way to stop a long body. But request and answer use the same connection, and it takes the `413` with it. Leaving the loop with `return` keeps it open, so the answer goes out. (If megabytes are still on their way, even this may not reach the caller. Big servers therefore read a while longer and throw the pieces away.)
 
 **4. Two questions on the text.** `JSON.parse` throws for broken JSON, so it stands in a `try`. Then comes the shape. `null` is right JSON, and `null.title` throws; `sent?.title` does not.
 

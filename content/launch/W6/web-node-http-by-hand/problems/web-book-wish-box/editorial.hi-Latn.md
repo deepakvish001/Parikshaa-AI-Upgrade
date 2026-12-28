@@ -19,7 +19,7 @@ size += piece.length;
 if (size > LIMIT) return null;
 ```
 
-**3. Jawab do, line mat kaato.** Lambe body ko rokne ke liye `req.destroy()` achha lagta hai. Par request aur jawab ek hi connection par chalte hain, aur wo `413` ko bhi saath le jaata hai. `return` se loop chhodne par aisa nahi hota.
+**3. Jawab do, line mat kaato.** Lambe body ko rokne ke liye `req.destroy()` achha lagta hai. Par request aur jawab ek hi connection par chalte hain, aur wo `413` ko bhi saath le jaata hai. `return` se loop chhodne par connection khula rehta hai, isliye jawab pahunch jaata hai. (Agar kai megabytes abhi raste me hon, to tab bhi jawab shayad na pahunche. Isliye bade servers thodi der aur padhte hain aur tukde phenk dete hain.)
 
 **4. Text se do sawaal.** Toote JSON par `JSON.parse` throw karta hai, isliye wo `try` me hai. Phir shape ki baari hai. `null` sahi JSON hai, aur `null.title` throw karta hai; `sent?.title` nahi karta.
 
