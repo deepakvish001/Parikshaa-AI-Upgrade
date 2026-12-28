@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-few-roads-far-reach",
+  "version": 1,
+  "title": "Few links, long reach",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "retrieval",
+      "nearest-neighbours",
+      "graphs"
+    ],
+    "patterns": [
+      "proximity-graph",
+      "best-first-search",
+      "integer-comparison"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "After the graph index of \"DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node\" (Suhas Jayaram Subramanya, 2019). The method section, the fixed start graph, the numbers and the tests are our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 19
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `d`, `R`, `L`, `tenths`, `m`, `k`; then `n` lines with the points; then a line with the order of the points, used by both passes; then `m` lines with the questions.",
+  "output_format": "For every case: a line with the start; two lines, one a pass, with the number of links and then the links of the start in rising order; for each question a line with the number of opened points and then the answers, nearest first (`k` of them, or the whole list if it is shorter); a line with the number of answers that are among the true `k` nearest points of their question.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 1000`, and the sum of `n` over all cases is at most `1000`\n- `1 ≤ d ≤ 16`\n- `1 ≤ R ≤ 12`\n- `1 ≤ L ≤ 40`\n- `10 ≤ tenths ≤ 30`\n- `1 ≤ m ≤ 40`\n- `1 ≤ k ≤ min(L, n)`\n- Every coordinate is a whole number from `-1000` to `1000`; two points may be equal.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "tenths",
+      "type": "int",
+      "min": 10,
+      "max": 30
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "coordinate",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A point without links prints an empty set: only the count stands on the line.",
+    "ties": "Of two points at the same distance the one with the smaller number is nearer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-the-distance-not-alpha.py"
+      },
+      "expect": "WA",
+      "why": "Uses squared distances but leaves alpha as it is, so the second pass keeps other links."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-candidates-from-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Prunes with the final list of the search and not with every opened point, so the far points passed on the way are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-old-links.py"
+      },
+      "expect": "WA",
+      "why": "Prunes only among the opened points and drops the links the point already had."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-point-refuses-the-link.py"
+      },
+      "expect": "WA",
+      "why": "Skips the link back when the other point already has R links, where the text adds it and prunes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equality-stays.py"
+      },
+      "expect": "WA",
+      "why": "Throws a candidate out only when the scaled distance is strictly smaller, so points on the border stay."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1 3 3 20 2 2\n0\n2\n3\n6\n10\n4 0 2 1 3\n7\n-5\n",
+          "expected": "2\n8 1 3\n10 0 1 3\n3 3 4\n3 0 1\n4\n",
+          "explanation": "The sums of squares are smallest for point 2 (at 3), the start. In pass 2 it takes point 1 at distance 1. Point 0 at distance 3 survives, since 2 · 2 ≤ 3 is false; in pass 1 it was thrown out. Points 0 and 3 tie at 3, so 0 comes first, and with 3 the limit of 3 links is reached."
+        },
+        {
+          "input": "2\n1 2 3 1 15 1 1\n4 4\n0\n0 0\n4 2 2 3 15 1 2\n0 0\n4 0\n0 3\n4 3\n2 0 3 1\n1 1\n",
+          "expected": "0\n0\n0\n1 0\n1\n0\n8 1 2\n8 1 2\n3 0 2\n2\n",
+          "explanation": "Case 1 has a single point: no links, and it is the answer. In case 2 the four corners have equal sums, so the start is 0, and the ties are broken by the smaller number everywhere."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 10 1 1\n5\n-5\n1 0\n4\n",
+          "note": "two points, one link each"
+        },
+        {
+          "input": "1\n1 1 12 40 30 3 1\n0\n0\n1\n-1000\n1000\n",
+          "note": "one point, many questions"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 16 1 2 30 2 2\n1000 -1000 1000 -1000 1000 -1000 1000 -1000 1000 -1000 1000 -1000 1000 -1000 1000 -1000\n-1000 1000 -1000 1000 -1000 1000 -1000 1000 -1000 1000 -1000 1000 -1000 1000 -1000 1000\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n2 1 0\n1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1\n",
+          "note": "coordinates at both ends, sixteen of them"
+        },
+        {
+          "input": "1\n6 1 1 1 10 2 1\n0\n1\n2\n3\n4\n50\n5 4 3 2 1 0\n50\n0\n",
+          "note": "a list of one: the walk is purely greedy"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 2 3 20 1 3\n7 7\n7 7\n7 7\n7 7\n7 7\n7 7\n3 1 5 0 2 4\n7 8\n",
+          "note": "all points equal"
+        },
+        {
+          "input": "1\n7 1 3 4 20 2 3\n0\n1\n2\n3\n4\n6\n8\n6 0 3 1 5 2 4\n5\n9\n",
+          "note": "equality of the rule on a line, alpha 2"
+        },
+        {
+          "input": "1\n8 1 3 5 15 1 4\n0\n2\n6\n3\n9\n18\n12\n27\n7 6 5 4 3 2 1 0\n20\n",
+          "note": "equality with alpha 1.5"
+        },
+        {
+          "input": "1\n4 2 12 40 12 2 4\n0 0\n10 0\n0 10\n10 10\n0 1 2 3\n5 5\n9 1\n",
+          "note": "R larger than the number of other points"
+        },
+        {
+          "input": "1\n8 2 2 3 12 2 3\n0 0\n1 0\n0 1\n1 1\n900 900\n901 900\n900 901\n901 901\n0 4 1 5 2 6 3 7\n902 902\n-3 -3\n",
+          "note": "two far clumps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          14,
+          "small"
+        ],
+        [
+          13,
+          25,
+          16,
+          "line"
+        ],
+        [
+          14,
+          25,
+          10,
+          "same"
+        ],
+        [
+          15,
+          20,
+          20,
+          "clump"
+        ],
+        [
+          16,
+          20,
+          22,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1000,
+          "cross"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          "border"
+        ],
+        [
+          32,
+          5,
+          200,
+          "border"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Every step only compares distances. Which of these comparisons need a square root at all, and what must happen to the other factor if you leave the root out?",
+    "Squared distances are whole numbers, so ties and equalities can be decided without any rounding. Pairs of (squared distance, number) sort in just the order the text calls \"nearer\".",
+    "With squared distances the rule is `tenths` times `tenths` times the squared distance from c to x, at most 100 times the squared distance from p to x. The candidates are the opened points and the old links together; the list of the search is not used in the build."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n L (n + L R d))",
+      "space": "O(n R)",
+      "summary": "Follow the text with plain lists: sort the whole list again after every opened point and measure every distance afresh, all in whole numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 d + n (L R + R^3))",
+      "space": "O(n^2)",
+      "summary": "Compute all squared distances at once as whole numbers, keep the search list sorted while inserting, sort the candidates once in each prune, and compare squared distances with the square of alpha."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a point p and ten candidates on a map, on the right each candidate as a dot with its distance to p and its distance to the newest link. Step by step the nearest candidate becomes a link and the dots above the slanted border are thrown out. The buttons change alpha.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alpha","kind":"choice","label":{"en":"Alpha","hi-Latn":"Alpha"},"values":["1.0","1.3","1.7","2.2"],"start":0}],"marks":[{"type":"dots","points":[[0,0]],"tone":"main","shape":"square","big":true,"labels":["p"]},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4],[2.6,1.6],[4.2,1.2],[2.2,-4],[-4.6,3.6],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["a","f","i","b","c","g","j","h","d","e"]},{"type":"arrows","pairs":[[0,0,1.5,0.6]],"tone":"good"},{"type":"dots","points":[[0.8,-2.4],[-2.6,1.4],[2.2,-4],[-4.6,3.6]],"tone":"second","big":true,"labels":["f","i","g","j"]},{"type":"dots","points":[[1.5,0.6]],"tone":"good","big":true,"labels":["a"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"bad","shape":"cross","big":true,"labels":["b","c","h","d","e"]},{"type":"line","points":[[0,0],[8.5,8.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.081,2.53],[4.177,2.953],[4.653,4.565],[6.798,5.841]],"tone":"second","big":true,"labels":["f","i","g","j"]},{"type":"dots","points":[[1.487,3.053],[2.766,4.368],[6.485,6.551],[5.025,6.624],[6.064,7.666]],"tone":"bad","shape":"cross","big":true,"labels":["b","c","h","d","e"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4]],"tone":"good"},{"type":"dots","points":[[-2.6,1.4],[-4.6,3.6]],"tone":"second","big":true,"labels":["i","j"]},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4]],"tone":"good","big":true,"labels":["a","f"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"mute","shape":"cross","big":true,"labels":["b","c","h","d","e"]},{"type":"dots","points":[[2.2,-4]],"tone":"bad","shape":"cross","big":true,"labels":["g"]},{"type":"dots","points":[[5.099,2.953],[8.072,5.841]],"tone":"second","big":true,"labels":["i","j"]},{"type":"dots","points":[[2.126,4.565]],"tone":"bad","shape":"cross","big":true,"labels":["g"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4],[0,0,-2.6,1.4]],"tone":"good"},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4]],"tone":"good","big":true,"labels":["a","f","i"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[3.4,-5.6],[5.8,3.2],[7.4,2],[2.2,-4]],"tone":"mute","shape":"cross","big":true,"labels":["b","c","h","d","e","g"]},{"type":"dots","points":[[-4.6,3.6]],"tone":"bad","shape":"cross","big":true,"labels":["j"]},{"type":"dots","points":[[2.973,5.841]],"tone":"bad","shape":"cross","big":true,"labels":["j"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[3.4,-5.6],[5.8,3.2],[7.4,2],[2.2,-4],[-4.6,3.6]],"tone":"mute","shape":"cross","big":true,"labels":["b","c","h","d","e","g","j"]},{"type":"dots","points":[[0.8,-2.4],[-2.6,1.4],[2.2,-4],[-4.6,3.6],[3.4,-5.6],[7.4,2]],"tone":"second","big":true,"labels":["f","i","g","j","h","e"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[5.8,3.2]],"tone":"bad","shape":"cross","big":true,"labels":["b","c","d"]},{"type":"line","points":[[0,0],[6.923,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.081,2.53],[4.177,2.953],[4.653,4.565],[6.798,5.841],[6.485,6.551],[6.064,7.666]],"tone":"second","big":true,"labels":["f","i","g","j","h","e"]},{"type":"dots","points":[[1.487,3.053],[2.766,4.368],[5.025,6.624]],"tone":"bad","shape":"cross","big":true,"labels":["b","c","d"]},{"type":"dots","points":[[-2.6,1.4],[-4.6,3.6],[7.4,2]],"tone":"second","big":true,"labels":["i","j","e"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[5.8,3.2]],"tone":"mute","shape":"cross","big":true,"labels":["b","c","d"]},{"type":"dots","points":[[2.2,-4],[3.4,-5.6]],"tone":"bad","shape":"cross","big":true,"labels":["g","h"]},{"type":"dots","points":[[5.099,2.953],[8.072,5.841],[7.932,7.666]],"tone":"second","big":true,"labels":["i","j","e"]},{"type":"dots","points":[[2.126,4.565],[4.123,6.551]],"tone":"bad","shape":"cross","big":true,"labels":["g","h"]},{"type":"dots","points":[[7.4,2]],"tone":"second","big":true,"labels":["e"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[5.8,3.2],[2.2,-4],[3.4,-5.6]],"tone":"mute","shape":"cross","big":true,"labels":["b","c","d","g","h"]},{"type":"dots","points":[[10.02,7.666]],"tone":"second","big":true,"labels":["e"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4],[0,0,-2.6,1.4],[0,0,7.4,2]],"tone":"good"},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4],[7.4,2]],"tone":"good","big":true,"labels":["a","f","i","e"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[5.8,3.2],[2.2,-4],[3.4,-5.6],[-4.6,3.6]],"tone":"mute","shape":"cross","big":true,"labels":["b","c","d","g","h","j"]},{"type":"dots","points":[[0.8,-2.4],[-2.6,1.4],[4.2,1.2],[2.2,-4],[-4.6,3.6],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["f","i","c","g","j","h","d","e"]},{"type":"dots","points":[[2.6,1.6]],"tone":"bad","shape":"cross","big":true,"labels":["b"]},{"type":"line","points":[[0,0],[5.294,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.081,2.53],[4.177,2.953],[2.766,4.368],[4.653,4.565],[6.798,5.841],[6.485,6.551],[5.025,6.624],[6.064,7.666]],"tone":"second","big":true,"labels":["f","i","c","g","j","h","d","e"]},{"type":"dots","points":[[1.487,3.053]],"tone":"bad","shape":"cross","big":true,"labels":["b"]},{"type":"dots","points":[[-2.6,1.4],[4.2,1.2],[-4.6,3.6],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["i","c","j","h","d","e"]},{"type":"dots","points":[[2.6,1.6]],"tone":"mute","shape":"cross","big":true,"labels":["b"]},{"type":"dots","points":[[5.099,2.953],[4.952,4.368],[8.072,5.841],[4.123,6.551],[7.507,6.624],[7.932,7.666]],"tone":"second","big":true,"labels":["i","c","j","h","d","e"]},{"type":"dots","points":[[4.2,1.2],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["c","h","d","e"]},{"type":"dots","points":[[2.6,1.6],[2.2,-4]],"tone":"mute","shape":"cross","big":true,"labels":["b","g"]},{"type":"dots","points":[[6.803,4.368],[9.22,6.551],[8.591,6.624],[10.02,7.666]],"tone":"second","big":true,"labels":["c","h","d","e"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4],[0,0,-2.6,1.4],[0,0,4.2,1.2]],"tone":"good"},{"type":"dots","points":[[3.4,-5.6]],"tone":"second","big":true,"labels":["h"]},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4],[4.2,1.2]],"tone":"good","big":true,"labels":["a","f","i","c"]},{"type":"dots","points":[[2.6,1.6],[2.2,-4],[-4.6,3.6]],"tone":"mute","shape":"cross","big":true,"labels":["b","g","j"]},{"type":"dots","points":[[5.8,3.2],[7.4,2]],"tone":"bad","shape":"cross","big":true,"labels":["d","e"]},{"type":"dots","points":[[6.847,6.551]],"tone":"second","big":true,"labels":["h"]},{"type":"dots","points":[[2.561,6.624],[3.298,7.666]],"tone":"bad","shape":"cross","big":true,"labels":["d","e"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4],[0,0,-2.6,1.4],[0,0,4.2,1.2],[0,0,3.4,-5.6]],"tone":"good"},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4],[4.2,1.2],[3.4,-5.6]],"tone":"good","big":true,"labels":["a","f","i","c","h"]},{"type":"dots","points":[[2.6,1.6],[2.2,-4],[-4.6,3.6],[5.8,3.2],[7.4,2]],"tone":"mute","shape":"cross","big":true,"labels":["b","g","j","d","e"]},{"type":"dots","points":[[0.8,-2.4],[-2.6,1.4],[2.6,1.6],[4.2,1.2],[2.2,-4],[-4.6,3.6],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["f","i","b","c","g","j","h","d","e"]},{"type":"line","points":[[0,0],[4.091,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.081,2.53],[4.177,2.953],[1.487,3.053],[2.766,4.368],[4.653,4.565],[6.798,5.841],[6.485,6.551],[5.025,6.624],[6.064,7.666]],"tone":"second","big":true,"labels":["f","i","b","c","g","j","h","d","e"]},{"type":"dots","points":[[-2.6,1.4],[2.6,1.6],[4.2,1.2],[2.2,-4],[-4.6,3.6],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["i","b","c","g","j","h","d","e"]},{"type":"dots","points":[[5.099,2.953],[4.386,3.053],[4.952,4.368],[2.126,4.565],[8.072,5.841],[4.123,6.551],[7.507,6.624],[7.932,7.666]],"tone":"second","big":true,"labels":["i","b","c","g","j","h","d","e"]},{"type":"dots","points":[[2.6,1.6],[4.2,1.2],[2.2,-4],[-4.6,3.6],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["b","c","g","j","h","d","e"]},{"type":"dots","points":[[5.204,3.053],[6.803,4.368],[7.225,4.565],[2.973,5.841],[9.22,6.551],[8.591,6.624],[10.02,7.666]],"tone":"second","big":true,"labels":["b","c","g","j","h","d","e"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4],[0,0,-2.6,1.4],[0,0,2.6,1.6]],"tone":"good"},{"type":"dots","points":[[2.2,-4],[-4.6,3.6],[3.4,-5.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["g","j","h","d","e"]},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4],[2.6,1.6]],"tone":"good","big":true,"labels":["a","f","i","b"]},{"type":"dots","points":[[4.2,1.2]],"tone":"bad","shape":"cross","big":true,"labels":["c"]},{"type":"dots","points":[[5.614,4.565],[7.473,5.841],[7.244,6.551],[3.578,6.624],[4.817,7.666]],"tone":"second","big":true,"labels":["g","j","h","d","e"]},{"type":"dots","points":[[1.649,4.368]],"tone":"bad","shape":"cross","big":true,"labels":["c"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4],[0,0,-2.6,1.4],[0,0,2.6,1.6],[0,0,2.2,-4]],"tone":"good"},{"type":"dots","points":[[-4.6,3.6],[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["j","d","e"]},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4],[2.6,1.6],[2.2,-4]],"tone":"good","big":true,"labels":["a","f","i","b","g"]},{"type":"dots","points":[[4.2,1.2]],"tone":"mute","shape":"cross","big":true,"labels":["c"]},{"type":"dots","points":[[3.4,-5.6]],"tone":"bad","shape":"cross","big":true,"labels":["h"]},{"type":"dots","points":[[10.2,5.841],[8.05,6.624],[7.94,7.666]],"tone":"second","big":true,"labels":["j","d","e"]},{"type":"dots","points":[[2,6.551]],"tone":"bad","shape":"cross","big":true,"labels":["h"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4],[0,0,-2.6,1.4],[0,0,2.6,1.6],[0,0,2.2,-4],[0,0,-4.6,3.6]],"tone":"good"},{"type":"dots","points":[[5.8,3.2],[7.4,2]],"tone":"second","big":true,"labels":["d","e"]},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4],[2.6,1.6],[2.2,-4],[-4.6,3.6]],"tone":"good","big":true,"labels":["a","f","i","b","g","j"]},{"type":"dots","points":[[4.2,1.2],[3.4,-5.6]],"tone":"mute","shape":"cross","big":true,"labels":["c","h"]},{"type":"dots","points":[[10.41,6.624],[12.11,7.666]],"tone":"second","big":true,"labels":["d","e"]},{"type":"arrows","pairs":[[0,0,1.5,0.6],[0,0,0.8,-2.4],[0,0,-2.6,1.4],[0,0,2.6,1.6],[0,0,2.2,-4],[0,0,-4.6,3.6],[0,0,5.8,3.2]],"tone":"good"},{"type":"dots","points":[[1.5,0.6],[0.8,-2.4],[-2.6,1.4],[2.6,1.6],[2.2,-4],[-4.6,3.6],[5.8,3.2]],"tone":"good","big":true,"labels":["a","f","i","b","g","j","d"]},{"type":"dots","points":[[7.4,2]],"tone":"bad","shape":"cross","big":true,"labels":["e"]},{"type":"dots","points":[[2,7.666]],"tone":"bad","shape":"cross","big":true,"labels":["e"]},{"type":"dots","points":[[4.2,1.2],[3.4,-5.6],[7.4,2]],"tone":"mute","shape":"cross","big":true,"labels":["c","h","e"]}],"scenes":[{"frames":[{"caption":{"en":"Point p has ten candidates and no link yet. Alpha is 1.0.","hi-Latn":"Point p ke das candidates hain aur abhi koi link nahi. Alpha 1.0 hai."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[0,1],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Links","value":"0","tone":"good"},{"label":"Candidates","value":"10","tone":"second"}]},{"caption":{"en":"a is nearest, 1.62 from p: it becomes a link. Thrown out: b, c, h, d, e.","hi-Latn":"a sabse paas hai, p se 1.62: ye link ban gaya. Bahar: b, c, h, d, e."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[2,0,3,4,5],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[6,7,8],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"1","tone":"good"},{"label":"Candidates","value":"4","tone":"second"},{"label":"Thrown out","value":"5","tone":"bad"}]},{"caption":{"en":"f is nearest, 2.53 from p: it becomes a link. Thrown out: g.","hi-Latn":"f sabse paas hai, p se 2.53: ye link ban gaya. Bahar: g."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[9,0,10,11,12,13],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[6,14,15],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"2","tone":"good"},{"label":"Candidates","value":"2","tone":"second"},{"label":"Thrown out","value":"6","tone":"bad"}]},{"caption":{"en":"i is nearest, 2.95 from p: it becomes a link. Thrown out: j.","hi-Latn":"i sabse paas hai, p se 2.95: ye link ban gaya. Bahar: j."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[16,0,17,18,19],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[6,20],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"3","tone":"good"},{"label":"Candidates","value":"0","tone":"second"},{"label":"Thrown out","value":"7","tone":"bad"}]},{"caption":{"en":"Done with alpha 1.0: 3 links stay, the longest is 2.95.","hi-Latn":"Alpha 1.0 ke saath kaam poora: 3 links bache, sabse lamba 2.95."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[16,0,17,21],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Links","value":"3","tone":"good"},{"label":"Longest","value":"2.95","tone":"good"}]}]},{"frames":[{"caption":{"en":"Point p has ten candidates and no link yet. Alpha is 1.3.","hi-Latn":"Point p ke das candidates hain aur abhi koi link nahi. Alpha 1.3 hai."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[0,1],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Links","value":"0","tone":"good"},{"label":"Candidates","value":"10","tone":"second"}]},{"caption":{"en":"a is nearest, 1.62 from p: it becomes a link. Thrown out: b, c, d.","hi-Latn":"a sabse paas hai, p se 1.62: ye link ban gaya. Bahar: b, c, d."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[2,0,22,4,23],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[24,25,26],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"1","tone":"good"},{"label":"Candidates","value":"6","tone":"second"},{"label":"Thrown out","value":"3","tone":"bad"}]},{"caption":{"en":"f is nearest, 2.53 from p: it becomes a link. Thrown out: g, h.","hi-Latn":"f sabse paas hai, p se 2.53: ye link ban gaya. Bahar: g, h."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[9,0,27,11,28,29],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[24,30,31],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"2","tone":"good"},{"label":"Candidates","value":"3","tone":"second"},{"label":"Thrown out","value":"5","tone":"bad"}]},{"caption":{"en":"i is nearest, 2.95 from p: it becomes a link. Thrown out: j.","hi-Latn":"i sabse paas hai, p se 2.95: ye link ban gaya. Bahar: j."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[16,0,32,17,33,19],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[24,34,20],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"3","tone":"good"},{"label":"Candidates","value":"1","tone":"second"},{"label":"Thrown out","value":"6","tone":"bad"}]},{"caption":{"en":"e is nearest, 7.67 from p: it becomes a link. Nobody is thrown out.","hi-Latn":"e sabse paas hai, p se 7.67: ye link ban gaya. Koi bahar nahi hua."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[35,0,36,37],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[24],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"4","tone":"good"},{"label":"Candidates","value":"0","tone":"second"},{"label":"Thrown out","value":"6","tone":"bad"}]},{"caption":{"en":"Done with alpha 1.3: 4 links stay, the longest is 7.67.","hi-Latn":"Alpha 1.3 ke saath kaam poora: 4 links bache, sabse lamba 7.67."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[35,0,36,37],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Links","value":"4","tone":"good"},{"label":"Longest","value":"7.67","tone":"good"}]}]},{"frames":[{"caption":{"en":"Point p has ten candidates and no link yet. Alpha is 1.7.","hi-Latn":"Point p ke das candidates hain aur abhi koi link nahi. Alpha 1.7 hai."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[0,1],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Links","value":"0","tone":"good"},{"label":"Candidates","value":"10","tone":"second"}]},{"caption":{"en":"a is nearest, 1.62 from p: it becomes a link. Thrown out: b.","hi-Latn":"a sabse paas hai, p se 1.62: ye link ban gaya. Bahar: b."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[2,0,38,4,39],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[40,41,42],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"1","tone":"good"},{"label":"Candidates","value":"8","tone":"second"},{"label":"Thrown out","value":"1","tone":"bad"}]},{"caption":{"en":"f is nearest, 2.53 from p: it becomes a link. Thrown out: g.","hi-Latn":"f sabse paas hai, p se 2.53: ye link ban gaya. Bahar: g."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[9,0,43,11,44,13],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[40,45,15],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"2","tone":"good"},{"label":"Candidates","value":"6","tone":"second"},{"label":"Thrown out","value":"2","tone":"bad"}]},{"caption":{"en":"i is nearest, 2.95 from p: it becomes a link. Thrown out: j.","hi-Latn":"i sabse paas hai, p se 2.95: ye link ban gaya. Bahar: j."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[16,0,46,17,47,19],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[40,48,20],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"3","tone":"good"},{"label":"Candidates","value":"4","tone":"second"},{"label":"Thrown out","value":"3","tone":"bad"}]},{"caption":{"en":"c is nearest, 4.37 from p: it becomes a link. Thrown out: d, e.","hi-Latn":"c sabse paas hai, p se 4.37: ye link ban gaya. Bahar: d, e."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[49,0,50,51,52,53],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[40,54,55],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"4","tone":"good"},{"label":"Candidates","value":"1","tone":"second"},{"label":"Thrown out","value":"5","tone":"bad"}]},{"caption":{"en":"h is nearest, 6.55 from p: it becomes a link. Nobody is thrown out.","hi-Latn":"h sabse paas hai, p se 6.55: ye link ban gaya. Koi bahar nahi hua."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[56,0,57,58],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[40],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"5","tone":"good"},{"label":"Candidates","value":"0","tone":"second"},{"label":"Thrown out","value":"5","tone":"bad"}]},{"caption":{"en":"Done with alpha 1.7: 5 links stay, the longest is 6.55.","hi-Latn":"Alpha 1.7 ke saath kaam poora: 5 links bache, sabse lamba 6.55."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[56,0,57,58],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Links","value":"5","tone":"good"},{"label":"Longest","value":"6.55","tone":"good"}]}]},{"frames":[{"caption":{"en":"Point p has ten candidates and no link yet. Alpha is 2.2.","hi-Latn":"Point p ke das candidates hain aur abhi koi link nahi. Alpha 2.2 hai."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[0,1],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Links","value":"0","tone":"good"},{"label":"Candidates","value":"10","tone":"second"}]},{"caption":{"en":"a is nearest, 1.62 from p: it becomes a link. Nobody is thrown out.","hi-Latn":"a sabse paas hai, p se 1.62: ye link ban gaya. Koi bahar nahi hua."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[2,0,59,4],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[60,61],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"1","tone":"good"},{"label":"Candidates","value":"9","tone":"second"},{"label":"Thrown out","value":"0","tone":"bad"}]},{"caption":{"en":"f is nearest, 2.53 from p: it becomes a link. Nobody is thrown out.","hi-Latn":"f sabse paas hai, p se 2.53: ye link ban gaya. Koi bahar nahi hua."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[9,0,62,11],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[60,63],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"2","tone":"good"},{"label":"Candidates","value":"8","tone":"second"},{"label":"Thrown out","value":"0","tone":"bad"}]},{"caption":{"en":"i is nearest, 2.95 from p: it becomes a link. Nobody is thrown out.","hi-Latn":"i sabse paas hai, p se 2.95: ye link ban gaya. Koi bahar nahi hua."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[16,0,64,17],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[60,65],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"3","tone":"good"},{"label":"Candidates","value":"7","tone":"second"},{"label":"Thrown out","value":"0","tone":"bad"}]},{"caption":{"en":"b is nearest, 3.05 from p: it becomes a link. Thrown out: c.","hi-Latn":"b sabse paas hai, p se 3.05: ye link ban gaya. Bahar: c."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[66,0,67,68,69],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[60,70,71],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"4","tone":"good"},{"label":"Candidates","value":"5","tone":"second"},{"label":"Thrown out","value":"1","tone":"bad"}]},{"caption":{"en":"g is nearest, 4.57 from p: it becomes a link. Thrown out: h.","hi-Latn":"g sabse paas hai, p se 4.57: ye link ban gaya. Bahar: h."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[72,0,73,74,75,76],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[60,77,78],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"5","tone":"good"},{"label":"Candidates","value":"3","tone":"second"},{"label":"Thrown out","value":"2","tone":"bad"}]},{"caption":{"en":"j is nearest, 5.84 from p: it becomes a link. Nobody is thrown out.","hi-Latn":"j sabse paas hai, p se 5.84: ye link ban gaya. Koi bahar nahi hua."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[79,0,80,81,82],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[60,83],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"6","tone":"good"},{"label":"Candidates","value":"2","tone":"second"},{"label":"Thrown out","value":"2","tone":"bad"}]},{"caption":{"en":"d is nearest, 6.62 from p: it becomes a link. Thrown out: e.","hi-Latn":"d sabse paas hai, p se 6.62: ye link ban gaya. Bahar: e."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[84,0,85,82,86],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}},{"type":"plot","x":[0,13],"y":[0,9],"marks":[60,87],"xLabel":"distance to the new link","yLabel":"distance to p","title":{"en":"Above the line: thrown out","hi-Latn":"Line ke upar: bahar"}}],"readouts":[{"label":"Links","value":"7","tone":"good"},{"label":"Candidates","value":"0","tone":"second"},{"label":"Thrown out","value":"3","tone":"bad"}]},{"caption":{"en":"Done with alpha 2.2: 7 links stay, the longest is 6.62.","hi-Latn":"Alpha 2.2 ke saath kaam poora: 7 links bache, sabse lamba 6.62."},"panels":[{"type":"plot","x":[-6,9],"y":[-7,5],"marks":[84,0,85,88],"xLabel":"x","yLabel":"y","title":{"en":"The map","hi-Latn":"Map"}}],"readouts":[{"label":"Links","value":"7","tone":"good"},{"label":"Longest","value":"6.62","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In the DiskANN graph, which rule keeps a few short links and also some long ones?",
+    "back": "Take the nearest candidate c as a link, then drop every x with alpha times d(c, x) at most d(p, x): c already leads there. A larger alpha drops fewer points, so longer links stay. In squared distances alpha is squared too."
+  },
+  "related": [
+    "ml-hop-shelf-to-shelf",
+    "ml-saree-search-few-shelves",
+    "ml-sms-bundles-left-shut"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam links, lambi pahunch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`, `d`, `R`, `L`, `tenths`, `m`, `k`; phir `n` lines mein points; phir ek line mein points ka order, dono pass isi ko lete hain; phir `m` lines mein sawaal.",
+      "output_format": "Har case ke liye: ek line mein start; do lines, har pass ki ek, links ki ginti aur phir start ke links badhte kram mein; har sawaal ki ek line mein khole hue points ki ginti aur phir jawab, sabse paas wala pehle (`k` jawab, ya poori list agar wo chhoti ho); ek line mein kitne jawab apne sawaal ke asli `k` sabse paas wale points mein hain.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 1000`, aur saare cases me `n` ka jod zyada se zyada `1000`\n- `1 ≤ d ≤ 16`\n- `1 ≤ R ≤ 12`\n- `1 ≤ L ≤ 40`\n- `10 ≤ tenths ≤ 30`\n- `1 ≤ m ≤ 40`\n- `1 ≤ k ≤ min(L, n)`\n- Har coordinate `-1000` se `1000` tak ka whole number hai; do points barabar ho sakte hain.",
+      "statement_rules": {
+        "output_when_empty": "Jis point ke links nahi hain uske liye khaali set hai: line par sirf ginti rehti hai.",
+        "ties": "Barabar distance wale do points mein chhote number wala zyada paas hai."
+      },
+      "hints": [
+        "Har kadam sirf distances ki tulna karta hai. Inme se kis tulna ko square root chahiye hi, aur root hata do to doosre factor ka kya karna hoga?",
+        "Squared distances whole numbers hain, isliye ties aur barabari bina kisi rounding ke tay ho sakti hai. (squared distance, number) ke pairs usi kram mein sort hote hain jise text \"zyada paas\" kehta hai.",
+        "Squared distances ke saath rule hai: `tenths` guna `tenths` guna c se x ki squared distance, zyada se zyada 100 guna p se x ki squared distance. Candidates mein khole hue points aur purane links dono hain; build mein search ki list kaam nahi aati."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ko plain lists se seedha chalao: har khole hue point ke baad poori list phir sort karo aur har distance naye sire se napo, sab whole numbers mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari squared distances ek saath whole numbers mein nikalo, search ki list ko insert karte hue sorted rakho, har prune mein candidates ek baar sort karo, aur squared distances ko alpha ke square ke saath compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Squares ka sum point 2 (3 par) ke liye sabse chhota hai, wahi start hai. Pass 2 mein ye distance 1 par point 1 leta hai. Distance 3 wala point 0 bachta hai, kyunki 2 · 2 ≤ 3 jhooth hai; pass 1 mein wo nikal gaya tha. Points 0 aur 3 dono 3 par hain, isliye 0 pehle aata hai, aur 3 ke saath 3 links ki limit poori ho jaati hai."
+            },
+            {
+              "explanation": "Case 1 mein ek hi point hai: koi link nahi, aur wahi jawab hai. Case 2 mein chaaron kone ka sum barabar hai, isliye start 0 hai, aur har jagah tie chhote number se tootta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek map par point p aur das candidates hain, daayein har candidate ek dot hai, p se distance aur sabse naye link se distance ke saath. Har kadam par sabse paas wala candidate link banta hai aur tirchhi border ke upar wale dots nikaal diye jaate hain. Buttons alpha badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "DiskANN ke graph mein kaunsa rule thode chhote links aur kuch lambe links dono rakhta hai?",
+        "back": "Sabse paas wale candidate c ko link banao, phir har wo x hatao jiske liye alpha guna d(c, x), d(p, x) se zyada nahi: c wahan le hi jaata hai. Bada alpha kam points hatata hai, isliye lambe links bachte hain. Squared distances mein alpha bhi square hota hai."
+      }
+    }
+  }
+}
