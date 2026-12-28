@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-offer-rows-worth-scoring",
+  "version": 1,
+  "title": "The offers that were worth scoring",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "inner-product-search",
+      "pruning"
+    ],
+    "patterns": [
+      "sort-by-norm",
+      "upper-bound",
+      "doubling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of bounding an inner product by the two lengths.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d`, `m` and `k`. Then come `n` lines with the `d` numbers of each offer, and `m` lines with the `d` numbers of each customer.",
+  "output_format": "For every customer one line: the `k` row numbers, best first, and then the number of rows scored.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000`\n- `1 ≤ d ≤ 64`\n- `1 ≤ m ≤ 2000`\n- every number of an offer or a customer is from `-99` to `99`\n- the sum of `(n + m) · d` over all cases is at most `150000`\n- the sum of `n · m` over all cases is at most `40000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "at most n"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one offer and one customer.",
+    "ties": "Equal lengths are walked, and equal scores are listed, with the smaller row number first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-when-equal.py"
+      },
+      "expect": "WA",
+      "why": "Stops as soon as the limit equals the worst kept score, although such a row can still tie and win with a smaller row number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-a-negative-score.py"
+      },
+      "expect": "WA",
+      "why": "Compares squares without looking at the sign, so a worst score of -50 seems as hard to beat as +50."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-met-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Of equal scores it lists the longer row first, because that one was met first in the walk."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-whole-block.py"
+      },
+      "expect": "WA",
+      "why": "Reports the size of the block it scored, not the row at which the walk would have stopped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-loops.py"
+      },
+      "expect": "TLE",
+      "why": "Walks row by row in plain Python; when all rows are nearly equally long, nothing is skipped."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2\n3 0\n0 5\n2 2\n1 0\n2 1\n0 -1\n",
+          "expected": "0 2 3\n0 3 4\n",
+          "explanation": "For customer (2, 1) the walk goes to rows 1, 0, 2 with scores 5, 6, 6. Now the worst kept score is 6 and row 3 can reach only 2.24, so 3 rows were scored. For (0, -1) the scores are 0, -5, -2, 0; the worst kept score never gets above 0, so all 4 are scored."
+        },
+        {
+          "input": "1\n3 2 1 1\n3 0\n3 4\n1 1\n1 0\n",
+          "expected": "0 2\n",
+          "explanation": "Row 1 is the longest and scores 3. Row 0 can reach exactly 3, which is not less, so it is scored too; it ties and wins with the smaller number. Row 2 can reach only 1.41: stop after 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n5\n-3\n",
+          "note": "one offer"
+        },
+        {
+          "input": "1\n1 3 1 1\n0 0 0\n4 5 6\n",
+          "note": "one offer that is all zeros"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 4\n9 1\n1 9\n0 0\n-5 5\n1 1\n-1 2\n",
+          "note": "k equals n, so every row is needed"
+        },
+        {
+          "input": "1\n3 64 1 1\n-99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99 -99\n99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99\n98 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99\n99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99 99\n",
+          "note": "largest numbers in 64 columns"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 1 2\n1 1\n9 9\n0 0\n3 -3\n2 7\n0 0\n",
+          "note": "a customer of zeros: all scores are 0 and nothing may be skipped"
+        },
+        {
+          "input": "1\n5 2 2 1\n9 9\n1 1\n2 3\n0 1\n4 0\n-2 -5\n-9 -9\n",
+          "note": "every score is negative: a square would hide the sign"
+        },
+        {
+          "input": "1\n6 2 1 2\n2 1\n2 1\n2 1\n2 1\n2 1\n2 1\n2 1\n",
+          "note": "six equal rows: the limit equals the worst kept score again and again"
+        },
+        {
+          "input": "1\n5 2 1 3\n4 0\n4 1\n4 -2\n4 7\n0 1\n1 0\n",
+          "note": "equal scores from rows of different length, listed by row number"
+        },
+        {
+          "input": "1\n6 1 3 2\n-7\n3\n7\n0\n5\n-3\n2\n-2\n1\n",
+          "note": "one column: the limit is always reached or missed by its sign"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          2,
+          4,
+          "tiny"
+        ],
+        [
+          13,
+          40,
+          20,
+          4,
+          4,
+          "tail"
+        ],
+        [
+          14,
+          40,
+          8,
+          3,
+          4,
+          "minus"
+        ],
+        [
+          15,
+          40,
+          30,
+          2,
+          4,
+          "tiny"
+        ],
+        [
+          16,
+          20,
+          150,
+          2,
+          5,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          6,
+          1500,
+          "long"
+        ],
+        [
+          22,
+          1,
+          20000,
+          5,
+          2000,
+          "shell"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          6,
+          2000,
+          "flat"
+        ],
+        [
+          32,
+          8,
+          1500,
+          8,
+          400,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "While the walk goes on, the limit for the next row only falls and the worst kept score only rises. What does this say about the check after it has been true once?",
+    "So you can score a whole block of the longest rows together and check once at its end. If the check fails there, take a block twice as long.",
+    "Let `W` be the final worst kept score. Every row whose limit is at least `W` was scored, and no other row: one count over the sorted lengths gives `looked`. Whole numbers let you compare squares exactly, but only when `W` is above zero."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + m · n · (d + k))",
+      "space": "O(n)",
+      "summary": "Follow the phone literally: walk the rows by length, keep the k best in a small sorted list and test the limit before every row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + m · n · d) at worst, far less when the limit stops the walk early",
+      "space": "O(n · d)",
+      "summary": "Sort the rows by length once. For each customer score a block of the longest rows, find the k-th best, and double the block until the limit at its end is below that score. Then the count is the number of rows whose limit reaches the k-th best score."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left fourteen offers as dots and one customer as an arrow. On the right the offers stand from the longest to the shortest: a falling line of limits, the scores found so far, and the worst kept score as a level line. The walk stops where the falling line goes under the level line.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"customer","kind":"choice","label":{"en":"Customer","hi-Latn":"Customer"},"values":["2, -3","-2, -3"],"start":0},{"id":"k","kind":"choice","label":{"en":"Offers shown (k)","hi-Latn":"Kitne offers (k)"},"values":["1","3"],"start":0}],"marks":[{"type":"line","points":[[1,34.21],[2,32.65],[3,30.81],[4,28.16],[5,26.25],[6,26],[7,25.5],[8,21.63],[9,20.4],[10,19.42],[11,16.12],[12,15.3],[13,13],[14,8.062]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,2,-3]],"tone":"second"},{"type":"dots","points":[[-3,9],[1,9],[8,-3],[6,5],[2,7],[-4,6],[7,-1],[0,6],[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[1,9],[8,-3],[6,5],[2,7],[-4,6],[7,-1],[0,6],[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,-33]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-33,14.5,-33]],"tone":"good"},{"type":"dots","points":[[8,-3],[6,5],[2,7],[-4,6],[7,-1],[0,6],[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9]],"tone":"main"},{"type":"dots","points":[[1,-33]],"tone":"main"},{"type":"dots","points":[[1,9]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,-25]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-25,14.5,-25]],"tone":"good"},{"type":"dots","points":[[6,5],[2,7],[-4,6],[7,-1],[0,6],[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25]],"tone":"main"},{"type":"dots","points":[[8,-3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,25]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,25,14.5,25]],"tone":"good"},{"type":"dots","points":[[2,7],[-4,6],[7,-1],[0,6],[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[6,5]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[4,-3]],"tone":"main"},{"type":"dots","points":[[-4,6],[7,-1],[0,6],[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[4,-3],[5,-17]],"tone":"main"},{"type":"dots","points":[[7,-1],[0,6],[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[-4,6]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[4,-3],[5,-17],[6,-26]],"tone":"main"},{"type":"dots","points":[[0,6],[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[-4,6],[7,-1]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[4,-3],[5,-17],[6,-26],[7,17]],"tone":"main"},{"type":"dots","points":[[8,21.63]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,9],[-3,9]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,-25],[1,-33]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,-3],[1,9],[-3,9]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,25],[2,-25],[1,-33]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,-3],[6,5],[1,9]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,25],[4,-3],[2,-25]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,-3],[6,5],[2,7]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,25],[4,-3],[5,-17]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-17,14.5,-17]],"tone":"good"},{"type":"dots","points":[[-3,9],[1,9],[-4,6]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[6,-26]],"tone":"main"},{"type":"dots","points":[[-3,9],[1,9],[2,7],[-4,6]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[5,-17],[6,-26]],"tone":"main"},{"type":"dots","points":[[8,-3],[7,-1],[6,5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,25],[7,17],[4,-3]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-3,14.5,-3]],"tone":"good"},{"type":"dots","points":[[-4,-4],[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[2,7],[-4,6],[0,6]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[5,-17],[6,-26],[8,-18]],"tone":"main"},{"type":"dots","points":[[-2,-5],[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[-4,6],[0,6]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[4,-3],[5,-17],[6,-26],[8,-18]],"tone":"main"},{"type":"dots","points":[[8,-3],[7,-1],[-4,-4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,25],[7,17],[9,4]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,4,14.5,4]],"tone":"good"},{"type":"dots","points":[[4,-2],[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[-4,6],[0,6],[-4,-4]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[4,-3],[5,-17],[6,-26],[8,-18],[9,4]],"tone":"main"},{"type":"dots","points":[[8,-3],[7,-1],[-2,-5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,25],[7,17],[10,11]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,11,14.5,11]],"tone":"good"},{"type":"dots","points":[[-3,3],[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[-4,6],[0,6],[-4,-4],[-2,-5]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[4,-3],[5,-17],[6,-26],[8,-18],[9,4],[10,11]],"tone":"main"},{"type":"dots","points":[[8,-3],[7,-1],[4,-2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,25],[7,17],[11,14]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,14,14.5,14]],"tone":"good"},{"type":"dots","points":[[-3,-2],[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[-4,6],[0,6],[-4,-4],[-2,-5],[-3,3]],"tone":"main"},{"type":"dots","points":[[1,-33],[2,-25],[4,-3],[5,-17],[6,-26],[8,-18],[9,4],[10,11],[12,-15]],"tone":"main"},{"type":"dots","points":[[13,13]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,-2,-3]],"tone":"second"},{"type":"dots","points":[[1,-21]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-21,14.5,-21]],"tone":"good"},{"type":"dots","points":[[1,9]],"tone":"main"},{"type":"dots","points":[[2,-29]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29]],"tone":"main"},{"type":"dots","points":[[3,-7]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-7,14.5,-7]],"tone":"good"},{"type":"dots","points":[[1,-21],[2,-29],[4,-27]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[4,-27],[5,-25]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[4,-27],[5,-25],[6,-10]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[4,-27],[5,-25],[6,-10],[7,-11]],"tone":"main"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[-4,6],[7,-1],[0,6]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[4,-27],[5,-25],[6,-10],[7,-11],[8,-18]],"tone":"main"},{"type":"dots","points":[[-3,9],[1,9],[8,-3],[6,5],[2,7],[-4,6],[7,-1],[0,6]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[3,-7],[4,-27],[5,-25],[6,-10],[7,-11],[8,-18]],"tone":"main"},{"type":"dots","points":[[-4,-4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,20]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,20,14.5,20]],"tone":"good"},{"type":"dots","points":[[10,19.42]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-3,9],[1,9]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,-21],[2,-29]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,-3],[-3,9],[1,9]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,-7],[1,-21],[2,-29]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-29,14.5,-29]],"tone":"good"},{"type":"dots","points":[[8,-3],[-3,9],[6,5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,-7],[1,-21],[4,-27]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-27,14.5,-27]],"tone":"good"},{"type":"dots","points":[[1,9],[6,5]],"tone":"main"},{"type":"dots","points":[[2,-29],[4,-27]],"tone":"main"},{"type":"dots","points":[[8,-3],[-3,9],[2,7]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,-7],[1,-21],[5,-25]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,9],[6,5],[2,7]],"tone":"main"},{"type":"dots","points":[[2,-29],[4,-27],[5,-25]],"tone":"main"},{"type":"dots","points":[[8,-3],[-4,6],[-3,9]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,-7],[6,-10],[1,-21]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,-3],[-4,6],[7,-1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,-7],[6,-10],[7,-11]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-11,14.5,-11]],"tone":"good"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[0,6]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[4,-27],[5,-25],[8,-18]],"tone":"main"},{"type":"dots","points":[[-3,9],[1,9],[6,5],[2,7],[7,-1],[0,6]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[4,-27],[5,-25],[7,-11],[8,-18]],"tone":"main"},{"type":"dots","points":[[-4,-4],[8,-3],[-4,6]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,20],[3,-7],[6,-10]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-10,14.5,-10]],"tone":"good"},{"type":"dots","points":[[-4,-4],[-2,-5],[8,-3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,20],[10,19],[3,-7]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[-4,-4],[-2,-5],[4,-2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,20],[10,19],[11,-2]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-2,14.5,-2]],"tone":"good"},{"type":"dots","points":[[-3,9],[1,9],[8,-3],[6,5],[2,7],[-4,6],[7,-1],[0,6],[-3,3]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[3,-7],[4,-27],[5,-25],[6,-10],[7,-11],[8,-18],[12,-3]],"tone":"main"},{"type":"dots","points":[[1,-2]],"tone":"mute"},{"type":"dots","points":[[-3,9],[1,9],[8,-3],[6,5],[2,7],[-4,6],[7,-1],[0,6],[4,-2],[-3,3]],"tone":"main"},{"type":"dots","points":[[1,-21],[2,-29],[3,-7],[4,-27],[5,-25],[6,-10],[7,-11],[8,-18],[11,-2],[12,-3]],"tone":"main"},{"type":"dots","points":[[-4,-4],[-2,-5],[-3,-2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,20],[10,19],[13,12]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,12,14.5,12]],"tone":"good"},{"type":"dots","points":[[14,8.062]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"The offers stand from longest to shortest. The dashed line is the most each one can score: the two lengths multiplied.","hi-Latn":"Offers sabse lambe se sabse chhote tak khade hain. Tooti line batati hai ki har ek ka score zyada se zyada kitna hoga: dono lambaiyon ka guna."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,2],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"0","tone":"main"},{"label":"Worst kept","value":"-","tone":"good"}]},{"caption":{"en":"Offer 1 scores -33. The next limit is 32.6: go on.","hi-Latn":"Offer 1 ka score -33 hai. Agli limit 32.6 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,3,4],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,5,6],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"1","tone":"main"},{"label":"Worst kept","value":"-33","tone":"good"}]},{"caption":{"en":"Offer 2 scores -25. The next limit is 30.8: go on.","hi-Latn":"Offer 2 ka score -25 hai. Agli limit 30.8 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,7,8,10],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,9,11,12],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"2","tone":"main"},{"label":"Worst kept","value":"-25","tone":"good"}]},{"caption":{"en":"Offer 3 scores 25. The next limit is 28.2: go on.","hi-Latn":"Offer 3 ka score 25 hai. Agli limit 28.2 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,13,14,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,15,17,18],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"3","tone":"main"},{"label":"Worst kept","value":"25","tone":"good"}]},{"caption":{"en":"Offer 4 scores -3. The next limit is 26.2: go on.","hi-Latn":"Offer 4 ka score -3 hai. Agli limit 26.2 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,19,20,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,21,17,18],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"4","tone":"main"},{"label":"Worst kept","value":"25","tone":"good"}]},{"caption":{"en":"Offer 5 scores -17. The next limit is 26.0: go on.","hi-Latn":"Offer 5 ka score -17 hai. Agli limit 26.0 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,22,23,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,24,17,18],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"5","tone":"main"},{"label":"Worst kept","value":"25","tone":"good"}]},{"caption":{"en":"Offer 6 scores -26. The next limit is 25.5: go on.","hi-Latn":"Offer 6 ka score -26 hai. Agli limit 25.5 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,25,26,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,27,17,18],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"6","tone":"main"},{"label":"Worst kept","value":"25","tone":"good"}]},{"caption":{"en":"Offer 8 can reach 21.6 at most, under 25. Stop: 7 of 14 offers were scored.","hi-Latn":"Offer 8 zyada se zyada 21.6 tak ja sakta hai, 25 se kam. Ruko: 14 mein se 7 offers ka score nikla."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,28,29,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,30,17,18,31],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"7","tone":"main"},{"label":"Worst kept","value":"25","tone":"good"}]}]},{"frames":[{"caption":{"en":"The offers stand from longest to shortest. The dashed line is the most each one can score: the two lengths multiplied.","hi-Latn":"Offers sabse lambe se sabse chhote tak khade hain. Tooti line batati hai ki har ek ka score zyada se zyada kitna hoga: dono lambaiyon ka guna."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,2],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"0","tone":"main"},{"label":"Worst kept","value":"-","tone":"good"}]},{"caption":{"en":"Offer 1 scores -33. The next limit is 32.6: go on.","hi-Latn":"Offer 1 ka score -33 hai. Agli limit 32.6 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,3,4],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,5],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"1","tone":"main"},{"label":"Worst kept","value":"-","tone":"good"}]},{"caption":{"en":"Offer 2 scores -25. The next limit is 30.8: go on.","hi-Latn":"Offer 2 ka score -25 hai. Agli limit 30.8 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,7,32],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,33],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"2","tone":"main"},{"label":"Worst kept","value":"-","tone":"good"}]},{"caption":{"en":"Offer 3 scores 25. The next limit is 28.2: go on.","hi-Latn":"Offer 3 ka score 25 hai. Agli limit 28.2 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,13,34],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,35,6],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"3","tone":"main"},{"label":"Worst kept","value":"-33","tone":"good"}]},{"caption":{"en":"Offer 4 scores -3. The next limit is 26.2: go on.","hi-Latn":"Offer 4 ka score -3 hai. Agli limit 26.2 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,19,8,36],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,9,37,12],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"4","tone":"main"},{"label":"Worst kept","value":"-25","tone":"good"}]},{"caption":{"en":"Offer 5 scores -17. The next limit is 26.0: go on.","hi-Latn":"Offer 5 ka score -17 hai. Agli limit 26.0 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,22,14,38],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,15,39,40],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"5","tone":"main"},{"label":"Worst kept","value":"-17","tone":"good"}]},{"caption":{"en":"Offer 6 scores -26. The next limit is 25.5: go on.","hi-Latn":"Offer 6 ka score -26 hai. Agli limit 25.5 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,25,41,38],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,42,39,40],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"6","tone":"main"},{"label":"Worst kept","value":"-17","tone":"good"}]},{"caption":{"en":"Offer 7 scores 17. The next limit is 21.6: go on.","hi-Latn":"Offer 7 ka score 17 hai. Agli limit 21.6 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,28,43,45],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,44,46,47],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"7","tone":"main"},{"label":"Worst kept","value":"-3","tone":"good"}]},{"caption":{"en":"Offer 8 scores -18. The next limit is 20.4: go on.","hi-Latn":"Offer 8 ka score -18 hai. Agli limit 20.4 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,48,49,45],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,50,46,47],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"8","tone":"main"},{"label":"Worst kept","value":"-3","tone":"good"}]},{"caption":{"en":"Offer 9 scores 4. The next limit is 19.4: go on.","hi-Latn":"Offer 9 ka score 4 hai. Agli limit 19.4 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,51,52,54],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,53,55,56],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"9","tone":"main"},{"label":"Worst kept","value":"4","tone":"good"}]},{"caption":{"en":"Offer 10 scores 11. The next limit is 16.1: go on.","hi-Latn":"Offer 10 ka score 11 hai. Agli limit 16.1 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,57,58,60],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,59,61,62],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"10","tone":"main"},{"label":"Worst kept","value":"11","tone":"good"}]},{"caption":{"en":"Offer 11 scores 14. The next limit is 15.3: go on.","hi-Latn":"Offer 11 ka score 14 hai. Agli limit 15.3 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,63,64,66],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,65,67,68],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"11","tone":"main"},{"label":"Worst kept","value":"14","tone":"good"}]},{"caption":{"en":"Offer 13 can reach 13.0 at most, under 14. Stop: 12 of 14 offers were scored.","hi-Latn":"Offer 13 zyada se zyada 13.0 tak ja sakta hai, 14 se kam. Ruko: 14 mein se 12 offers ka score nikla."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[1,69,70,66],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-36,37.63],"marks":[0,71,67,68,72],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"12","tone":"main"},{"label":"Worst kept","value":"14","tone":"good"}]}]},{"frames":[{"caption":{"en":"The offers stand from longest to shortest. The dashed line is the most each one can score: the two lengths multiplied.","hi-Latn":"Offers sabse lambe se sabse chhote tak khade hain. Tooti line batati hai ki har ek ka score zyada se zyada kitna hoga: dono lambaiyon ka guna."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,2],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"0","tone":"main"},{"label":"Worst kept","value":"-","tone":"good"}]},{"caption":{"en":"Offer 1 scores -21. The next limit is 32.6: go on.","hi-Latn":"Offer 1 ka score -21 hai. Agli limit 32.6 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,3,4],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,74,75],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"1","tone":"main"},{"label":"Worst kept","value":"-21","tone":"good"}]},{"caption":{"en":"Offer 2 scores -29. The next limit is 30.8: go on.","hi-Latn":"Offer 2 ka score -29 hai. Agli limit 30.8 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,7,76,4],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,77,74,75],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"2","tone":"main"},{"label":"Worst kept","value":"-21","tone":"good"}]},{"caption":{"en":"Offer 3 scores -7. The next limit is 28.2: go on.","hi-Latn":"Offer 3 ka score -7 hai. Agli limit 28.2 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,13,14,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,78,79,80],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"3","tone":"main"},{"label":"Worst kept","value":"-7","tone":"good"}]},{"caption":{"en":"Offer 4 scores -27. The next limit is 26.2: go on.","hi-Latn":"Offer 4 ka score -27 hai. Agli limit 26.2 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,19,20,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,81,79,80],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"4","tone":"main"},{"label":"Worst kept","value":"-7","tone":"good"}]},{"caption":{"en":"Offer 5 scores -25. The next limit is 26.0: go on.","hi-Latn":"Offer 5 ka score -25 hai. Agli limit 26.0 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,22,23,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,82,79,80],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"5","tone":"main"},{"label":"Worst kept","value":"-7","tone":"good"}]},{"caption":{"en":"Offer 6 scores -10. The next limit is 25.5: go on.","hi-Latn":"Offer 6 ka score -10 hai. Agli limit 25.5 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,25,26,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,83,79,80],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"6","tone":"main"},{"label":"Worst kept","value":"-7","tone":"good"}]},{"caption":{"en":"Offer 7 scores -11. The next limit is 21.6: go on.","hi-Latn":"Offer 7 ka score -11 hai. Agli limit 21.6 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,28,29,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,84,79,80],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"7","tone":"main"},{"label":"Worst kept","value":"-7","tone":"good"}]},{"caption":{"en":"Offer 8 scores -18. The next limit is 20.4: go on.","hi-Latn":"Offer 8 ka score -18 hai. Agli limit 20.4 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,48,85,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,86,79,80],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"8","tone":"main"},{"label":"Worst kept","value":"-7","tone":"good"}]},{"caption":{"en":"Offer 10 can reach 19.4 at most, under 20. Stop: 9 of 14 offers were scored.","hi-Latn":"Offer 10 zyada se zyada 19.4 tak ja sakta hai, 20 se kam. Ruko: 14 mein se 9 offers ka score nikla."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,51,87,89],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,88,90,91,92],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"9","tone":"main"},{"label":"Worst kept","value":"20","tone":"good"}]}]},{"frames":[{"caption":{"en":"The offers stand from longest to shortest. The dashed line is the most each one can score: the two lengths multiplied.","hi-Latn":"Offers sabse lambe se sabse chhote tak khade hain. Tooti line batati hai ki har ek ka score zyada se zyada kitna hoga: dono lambaiyon ka guna."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,2],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"0","tone":"main"},{"label":"Worst kept","value":"-","tone":"good"}]},{"caption":{"en":"Offer 1 scores -21. The next limit is 32.6: go on.","hi-Latn":"Offer 1 ka score -21 hai. Agli limit 32.6 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,3,4],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,74],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"1","tone":"main"},{"label":"Worst kept","value":"-","tone":"good"}]},{"caption":{"en":"Offer 2 scores -29. The next limit is 30.8: go on.","hi-Latn":"Offer 2 ka score -29 hai. Agli limit 30.8 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,7,93],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,94],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"2","tone":"main"},{"label":"Worst kept","value":"-","tone":"good"}]},{"caption":{"en":"Offer 3 scores -7. The next limit is 28.2: go on.","hi-Latn":"Offer 3 ka score -7 hai. Agli limit 28.2 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,13,95],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,96,97],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"3","tone":"main"},{"label":"Worst kept","value":"-29","tone":"good"}]},{"caption":{"en":"Offer 4 scores -27. The next limit is 26.2: go on.","hi-Latn":"Offer 4 ka score -27 hai. Agli limit 26.2 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,19,76,98],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,77,99,100],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"4","tone":"main"},{"label":"Worst kept","value":"-27","tone":"good"}]},{"caption":{"en":"Offer 5 scores -25. The next limit is 26.0: go on.","hi-Latn":"Offer 5 ka score -25 hai. Agli limit 26.0 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,22,101,103],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,102,104,12],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"5","tone":"main"},{"label":"Worst kept","value":"-25","tone":"good"}]},{"caption":{"en":"Offer 6 scores -10. The next limit is 25.5: go on.","hi-Latn":"Offer 6 ka score -10 hai. Agli limit 25.5 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,25,105,107],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,106,108,75],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"6","tone":"main"},{"label":"Worst kept","value":"-21","tone":"good"}]},{"caption":{"en":"Offer 7 scores -11. The next limit is 21.6: go on.","hi-Latn":"Offer 7 ka score -11 hai. Agli limit 21.6 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,28,23,109],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,82,110,111],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"7","tone":"main"},{"label":"Worst kept","value":"-11","tone":"good"}]},{"caption":{"en":"Offer 8 scores -18. The next limit is 20.4: go on.","hi-Latn":"Offer 8 ka score -18 hai. Agli limit 20.4 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,48,112,109],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,113,110,111],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"8","tone":"main"},{"label":"Worst kept","value":"-11","tone":"good"}]},{"caption":{"en":"Offer 9 scores 20. The next limit is 19.4: go on.","hi-Latn":"Offer 9 ka score 20 hai. Agli limit 19.4 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,51,114,116],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,115,117,118],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"9","tone":"main"},{"label":"Worst kept","value":"-10","tone":"good"}]},{"caption":{"en":"Offer 10 scores 19. The next limit is 16.1: go on.","hi-Latn":"Offer 10 ka score 19 hai. Agli limit 16.1 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,57,85,119],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,86,120,80],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"10","tone":"main"},{"label":"Worst kept","value":"-7","tone":"good"}]},{"caption":{"en":"Offer 11 scores -2. The next limit is 15.3: go on.","hi-Latn":"Offer 11 ka score -2 hai. Agli limit 15.3 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,63,87,121],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,88,122,123],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"11","tone":"main"},{"label":"Worst kept","value":"-2","tone":"good"}]},{"caption":{"en":"Offer 12 scores -3. The next limit is 13.0: go on.","hi-Latn":"Offer 12 ka score -3 hai. Agli limit 13.0 hai: aage badho."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,69,124,121],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,125,122,123],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"12","tone":"main"},{"label":"Worst kept","value":"-2","tone":"good"}]},{"caption":{"en":"Offer 14 can reach 8.1 at most, under 12. Stop: 13 of 14 offers were scored.","hi-Latn":"Offer 14 zyada se zyada 8.1 tak ja sakta hai, 12 se kam. Ruko: 14 mein se 13 offers ka score nikla."},"panels":[{"type":"plot","x":[-6,10],"y":[-6,10],"marks":[73,126,127,129],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Arrow: customer, squares: kept offers","hi-Latn":"Arrow: customer, squares: rakhe offers"}},{"type":"plot","x":[0.5,14.5],"y":[-32,37.63],"marks":[0,128,130,131,132],"xLabel":"place by length","yLabel":"score","title":{"en":"Dashed: limit, green line: worst kept","hi-Latn":"Tooti: limit, green: sabse chhota rakha"}}],"readouts":[{"label":"Scored","value":"13","tone":"main"},{"label":"Worst kept","value":"12","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can a search for the largest dot products skip most rows and still be exact?",
+    "back": "A score is at most the two lengths multiplied. Walk rows from long to short; once that limit is under the k-th best score, no later row can enter. The rows needed are those whose limit reaches the final k-th score."
+  },
+  "related": [
+    "ml-cheapest-way-to-damage-line",
+    "ml-drop-facts-then-repair"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kin offers ka score nikalna zaroori tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `m` aur `k` hain. Phir `n` lines mein har offer ke `d` numbers, aur `m` lines mein har customer ke `d` numbers.",
+      "output_format": "Har customer ke liye ek line: `k` row numbers, sabse achha pehle, aur phir kitni rows ka score nikala gaya.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000`\n- `1 ≤ d ≤ 64`\n- `1 ≤ m ≤ 2000`\n- offer ya customer ka har number `-99` se `99` tak\n- sab cases milakar `(n + m) · d` ka jod zyada se zyada `150000`\n- sab cases milakar `n · m` ka jod zyada se zyada `40000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek offer aur ek customer hamesha hote hain.",
+        "ties": "Barabar lambai par chalte waqt, aur barabar score ki list mein, chhota row number pehle."
+      },
+      "hints": [
+        "Chaal ke dauraan agli row ki limit sirf girti hai aur rakhe hue scores ka sabse chhota sirf badhta hai. To check ek baar sach hone ke baad kya hoga?",
+        "Isliye sabse lambi rows ke poore block ka score ek saath nikaal sakte ho aur uske ant par ek baar check kar sakte ho. Wahan check fail ho to dugna lamba block lo.",
+        "Maano `W` aakhri mein rakhe scores ka sabse chhota hai. Jis row ki limit kam se kam `W` hai uska score nikla, aur kisi ka nahi: sorted lambaiyon par ek ginti `looked` de deti hai. Poore numbers mein squares ki tulna exact hai, par tabhi jab `W` zero se upar ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Phone ki chaal waise hi chalo: rows par lambai ke kram mein jao, k sabse achhe ek chhoti sorted list mein rakho aur har row se pehle limit dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows ko ek baar lambai se sort karo. Har customer ke liye sabse lambi rows ke block ka score nikaalo, k-va sabse achha dhoondo, aur block ko dugna karo jab tak uske ant ki limit us score se neeche na ho. Phir ginti un rows ki hai jinki limit k-ve score tak pahunchti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Customer (2, 1) ke liye chaal rows 1, 0, 2 par jaati hai, scores 5, 6, 6. Ab rakha hua sabse chhota score 6 hai aur row 3 sirf 2.24 tak ja sakti hai, isliye 3 rows ka score nikla. (0, -1) ke liye scores 0, -5, -2, 0 hain; rakha hua sabse chhota score 0 se upar nahi jaata, isliye sab 4 dekhe gaye."
+            },
+            {
+              "explanation": "Row 1 sabse lambi hai aur score 3 hai. Row 0 theek 3 tak ja sakti hai, jo kam nahi hai, isliye uska score bhi nikla; barabar hai aur chhote number se jeet gayi. Row 2 sirf 1.41 tak ja sakti hai: 2 ke baad ruko."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein chaudah offers dots ki tarah aur ek customer arrow ki tarah. Daayein offers sabse lambe se sabse chhote tak khade hain: limits ki girti line, ab tak mile scores, aur rakhe hue sabse chhote score ki seedhi line. Chaal wahan rukti hai jahan girti line seedhi line ke neeche jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse bade dot products ki search zyadatar rows chhod kar bhi exact kaise reh sakti hai?",
+        "back": "Score kabhi dono lambaiyon ke guna se bada nahi hota. Lambi se chhoti row ki taraf chalo; jab ye limit k-ve score se neeche ho, koi aage ki row andar nahi aa sakti. Zaroori rows wahi hain jinki limit aakhri k-ve score tak pahunchti hai."
+      }
+    }
+  }
+}
