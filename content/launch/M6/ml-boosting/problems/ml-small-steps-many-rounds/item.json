@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-steps-many-rounds",
+  "version": 1,
+  "title": "Small steps, many rounds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boosting",
+      "shrinkage"
+    ],
+    "patterns": [
+      "closed-form",
+      "geometric-decay"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is shrinkage and the L2 penalty of leaf values in boosted trees, worked out by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Boosting",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `K`, `rate`, `lam`, `M` and `tol`; the `K` gaps; the `K` values of `rows`.",
+  "output_format": "For every case two lines: the `K` values of `left` with 9 decimals, then the `K` whole numbers `need`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 20000`, and the sum of `K` over all cases is at most `20000`\n- `0.000001 ≤ rate ≤ 1`\n- `0 ≤ lam ≤ 100000`\n- `0 ≤ M ≤ 1000000000000`\n- `0.001 ≤ tol ≤ 100`\n- `-1000 ≤ gap ≤ 1000`, at most 3 decimals\n- `1 ≤ rows ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "M",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "tol",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "gap",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one leaf. With M = 0 the gaps are unchanged.",
+    "no_answer": "Every leaf closes at some time, because the rate is above 0.",
+    "floating": "Gaps are compared with a tolerance of 0.000001; a leaf is closed at tol times (1 + 0.000000001)."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-brake.py"
+      },
+      "expect": "WA",
+      "why": "Leaves lambda out, so a leaf with one farm closes as fast as a leaf with a thousand."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-negative-gaps.py"
+      },
+      "expect": "WA",
+      "why": "Compares the gap with its sign, so every leaf that is too high counts as closed from the start."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-to-the-nearest.py"
+      },
+      "expect": "WA",
+      "why": "Takes the nearest whole number of rounds, which is often one round too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-small-digits.py"
+      },
+      "expect": "WA",
+      "why": "Computes the log of 1 minus the part directly, which is off by many rounds when the part is tiny."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 0.5 2 2 1\n8 -4\n2 6\n",
+          "expected": "4.500000000 -1.562500000\n8 3\n",
+          "explanation": "Leaf 1 adds 0.5 · 16 / 4 = 2, a quarter of its gap: 8, 6, 4.5. It needs 8 rounds to come under 1. Leaf 2 loses 3/8 of its gap each time: -4, -2.5, -1.5625, and round 3 brings it under 1."
+        },
+        {
+          "input": "2\n3 0.5 0 1 0.5\n4 0.5 0\n3 1 9\n1 1 0 5 0.1\n7.25\n12\n",
+          "expected": "2.000000000 0.250000000 0.000000000\n3 0 0\n0.000000000\n1\n",
+          "explanation": "In case 1 the gap 4 halves to exactly 0.5 in 3 rounds; the other two leaves are closed from the start. In case 2 the rate is 1 and nothing holds back, so one round closes the whole gap."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.3 1 0 0.5\n2\n1\n",
+          "note": "one leaf, no rounds"
+        },
+        {
+          "input": "1\n1 1 0 0 0.001\n0\n1\n",
+          "note": "one leaf with no gap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.000001 100000 1000000000000 0.001\n1000 -1000\n1 1000000\n",
+          "note": "the largest M with the slowest leaf"
+        },
+        {
+          "input": "1\n3 1 0 0 0.001\n1000 -1000 0.001\n1 5 1000000\n",
+          "note": "full steps and M = 0 together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 0.5 10 3 0.1\n6 6 6 6 6\n1 10 100 1000 1000000\n",
+          "note": "the same gap, more and more farms"
+        },
+        {
+          "input": "1\n4 0.2 1 4 0.25\n3.5 -3.5 0.25 -0.25\n2 2 2 2\n",
+          "note": "gaps of both signs mirror each other"
+        },
+        {
+          "input": "1\n4 0.5 0 2 1\n2 -4 64 1\n1 2 3 4\n",
+          "note": "exact hits on the limit"
+        },
+        {
+          "input": "1\n3 0.1 3 10 100\n99.9 -100 0\n1 2 3\n",
+          "note": "a limit wider than every gap"
+        },
+        {
+          "input": "1\n2 0.01 0 1 1\n1.001 -1.02\n7 7\n",
+          "note": "a gap just above the limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "exact"
+        ],
+        [
+          13,
+          40,
+          6,
+          "sudden"
+        ],
+        [
+          14,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          5,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          300,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All farms of a leaf have the same gap, so their sum is $n$ times that gap. Write the gap after one round as something times the gap before it.",
+    "That something is the same in every round. What does it become after two rounds, and after `M`?",
+    "For `need`, ask when that power is small enough and take logs of both sides. Both logs are negative or zero. Look on their own at a leaf that is closed from the start and at a leaf that closes fully in one round."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K R), R the rounds run",
+      "space": "O(K)",
+      "summary": "Run the rounds one by one for each leaf, note the gap after M rounds and the first round at which it is closed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K)",
+      "space": "O(K)",
+      "summary": "One round keeps the same share of the gap every time, so M rounds keep that share to the power M; logs turn the power round and give the number of rounds needed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three leaves with 1, 5 and 50 farms start with the same gap of 10 quintals. Bars show how much of each gap is left while rounds pass, and curves show the way down to a dashed line where a leaf counts as closed. The slider changes the rate.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"slider","label":{"en":"Rate","hi-Latn":"Rate"},"values":["0.05","0.1","0.2","0.5","1"],"start":2}],"marks":[{"type":"segments","pairs":[[0,1,30,1]],"tone":"good","dashed":true},{"type":"line","points":[[0,10],[1,9.9],[2,9.801],[3,9.703],[4,9.606],[5,9.51],[6,9.415],[7,9.321],[8,9.227],[9,9.135],[10,9.044],[11,8.953],[12,8.864],[13,8.775],[14,8.687],[15,8.601],[16,8.515],[17,8.429],[18,8.345],[19,8.262],[20,8.179],[21,8.097],[22,8.016],[23,7.936],[24,7.857],[25,7.778],[26,7.7],[27,7.623],[28,7.547],[29,7.472],[30,7.397]],"tone":"main"},{"type":"line","points":[[0,10],[1,9.722],[2,9.452],[3,9.19],[4,8.934],[5,8.686],[6,8.445],[7,8.21],[8,7.982],[9,7.761],[10,7.545],[11,7.335],[12,7.132],[13,6.933],[14,6.741],[15,6.554],[16,6.372],[17,6.195],[18,6.023],[19,5.855],[20,5.693],[21,5.534],[22,5.381],[23,5.231],[24,5.086],[25,4.945],[26,4.807],[27,4.674],[28,4.544],[29,4.418],[30,4.295]],"tone":"second"},{"type":"line","points":[[0,10],[1,9.537],[2,9.096],[3,8.674],[4,8.273],[5,7.89],[6,7.525],[7,7.176],[8,6.844],[9,6.527],[10,6.225],[11,5.937],[12,5.662],[13,5.4],[14,5.15],[15,4.911],[16,4.684],[17,4.467],[18,4.26],[19,4.063],[20,3.875],[21,3.696],[22,3.524],[23,3.361],[24,3.206],[25,3.057],[26,2.916],[27,2.781],[28,2.652],[29,2.529],[30,2.412]],"tone":"third"},{"type":"dots","points":[[0,10]],"tone":"main","big":true},{"type":"dots","points":[[0,10]],"tone":"second","big":true},{"type":"dots","points":[[0,10]],"tone":"third","big":true},{"type":"dots","points":[[1,9.9]],"tone":"main","big":true},{"type":"dots","points":[[1,9.722]],"tone":"second","big":true},{"type":"dots","points":[[1,9.537]],"tone":"third","big":true},{"type":"dots","points":[[3,9.703]],"tone":"main","big":true},{"type":"dots","points":[[3,9.19]],"tone":"second","big":true},{"type":"dots","points":[[3,8.674]],"tone":"third","big":true},{"type":"dots","points":[[7,9.321]],"tone":"main","big":true},{"type":"dots","points":[[7,8.21]],"tone":"second","big":true},{"type":"dots","points":[[7,7.176]],"tone":"third","big":true},{"type":"dots","points":[[14,8.687]],"tone":"main","big":true},{"type":"dots","points":[[14,6.741]],"tone":"second","big":true},{"type":"dots","points":[[14,5.15]],"tone":"third","big":true},{"type":"dots","points":[[30,7.397]],"tone":"main","big":true},{"type":"dots","points":[[30,4.295]],"tone":"second","big":true},{"type":"dots","points":[[30,2.412]],"tone":"third","big":true},{"type":"line","points":[[0,10],[1,9.8],[2,9.604],[3,9.412],[4,9.224],[5,9.039],[6,8.858],[7,8.681],[8,8.508],[9,8.337],[10,8.171],[11,8.007],[12,7.847],[13,7.69],[14,7.536],[15,7.386],[16,7.238],[17,7.093],[18,6.951],[19,6.812],[20,6.676],[21,6.543],[22,6.412],[23,6.283],[24,6.158],[25,6.035],[26,5.914],[27,5.796],[28,5.68],[29,5.566],[30,5.455]],"tone":"main"},{"type":"line","points":[[0,10],[1,9.444],[2,8.92],[3,8.424],[4,7.956],[5,7.514],[6,7.097],[7,6.702],[8,6.33],[9,5.978],[10,5.646],[11,5.333],[12,5.036],[13,4.757],[14,4.492],[15,4.243],[16,4.007],[17,3.784],[18,3.574],[19,3.376],[20,3.188],[21,3.011],[22,2.844],[23,2.686],[24,2.536],[25,2.396],[26,2.262],[27,2.137],[28,2.018],[29,1.906],[30,1.8]],"tone":"second"},{"type":"line","points":[[0,10],[1,9.074],[2,8.234],[3,7.471],[4,6.78],[5,6.152],[6,5.582],[7,5.065],[8,4.596],[9,4.171],[10,3.785],[11,3.434],[12,3.116],[13,2.828],[14,2.566],[15,2.328],[16,2.113],[17,1.917],[18,1.74],[19,1.578],[20,1.432],[21,1.3],[22,1.179],[23,1.07],[24,0.9711],[25,0.8812],[26,0.7996],[27,0.7255],[28,0.6584],[29,0.5974],[30,0.5421]],"tone":"third"},{"type":"dots","points":[[1,9.8]],"tone":"main","big":true},{"type":"dots","points":[[1,9.444]],"tone":"second","big":true},{"type":"dots","points":[[1,9.074]],"tone":"third","big":true},{"type":"dots","points":[[3,9.412]],"tone":"main","big":true},{"type":"dots","points":[[3,8.424]],"tone":"second","big":true},{"type":"dots","points":[[3,7.471]],"tone":"third","big":true},{"type":"dots","points":[[7,8.681]],"tone":"main","big":true},{"type":"dots","points":[[7,6.702]],"tone":"second","big":true},{"type":"dots","points":[[7,5.065]],"tone":"third","big":true},{"type":"dots","points":[[14,7.536]],"tone":"main","big":true},{"type":"dots","points":[[14,4.492]],"tone":"second","big":true},{"type":"dots","points":[[14,2.566]],"tone":"third","big":true},{"type":"dots","points":[[30,5.455]],"tone":"main","big":true},{"type":"dots","points":[[30,1.8]],"tone":"second","big":true},{"type":"dots","points":[[30,0.5421]],"tone":"third","big":true},{"type":"line","points":[[0,10],[1,9.6],[2,9.216],[3,8.847],[4,8.493],[5,8.154],[6,7.828],[7,7.514],[8,7.214],[9,6.925],[10,6.648],[11,6.382],[12,6.127],[13,5.882],[14,5.647],[15,5.421],[16,5.204],[17,4.996],[18,4.796],[19,4.604],[20,4.42],[21,4.243],[22,4.073],[23,3.911],[24,3.754],[25,3.604],[26,3.46],[27,3.321],[28,3.189],[29,3.061],[30,2.939]],"tone":"main"},{"type":"line","points":[[0,10],[1,8.889],[2,7.901],[3,7.023],[4,6.243],[5,5.549],[6,4.933],[7,4.385],[8,3.897],[9,3.464],[10,3.079],[11,2.737],[12,2.433],[13,2.163],[14,1.922],[15,1.709],[16,1.519],[17,1.35],[18,1.2],[19,1.067],[20,0.9483],[21,0.8429],[22,0.7493],[23,0.666],[24,0.592],[25,0.5262],[26,0.4678],[27,0.4158],[28,0.3696],[29,0.3285],[30,0.292]],"tone":"second"},{"type":"line","points":[[0,10],[1,8.148],[2,6.639],[3,5.41],[4,4.408],[5,3.592],[6,2.927],[7,2.385],[8,1.943],[9,1.583],[10,1.29],[11,1.051],[12,0.8565],[13,0.6979],[14,0.5686],[15,0.4633],[16,0.3775],[17,0.3076],[18,0.2506],[19,0.2042],[20,0.1664],[21,0.1356],[22,0.1105],[23,0.09002],[24,0.07335],[25,0.05977],[26,0.0487],[27,0.03968],[28,0.03233],[29,0.02635],[30,0.02147]],"tone":"third"},{"type":"dots","points":[[1,9.6]],"tone":"main","big":true},{"type":"dots","points":[[1,8.889]],"tone":"second","big":true},{"type":"dots","points":[[1,8.148]],"tone":"third","big":true},{"type":"dots","points":[[3,8.847]],"tone":"main","big":true},{"type":"dots","points":[[3,7.023]],"tone":"second","big":true},{"type":"dots","points":[[3,5.41]],"tone":"third","big":true},{"type":"dots","points":[[7,7.514]],"tone":"main","big":true},{"type":"dots","points":[[7,4.385]],"tone":"second","big":true},{"type":"dots","points":[[7,2.385]],"tone":"third","big":true},{"type":"dots","points":[[14,5.647]],"tone":"main","big":true},{"type":"dots","points":[[14,1.922]],"tone":"second","big":true},{"type":"dots","points":[[14,0.5686]],"tone":"third","big":true},{"type":"dots","points":[[30,2.939]],"tone":"main","big":true},{"type":"dots","points":[[30,0.292]],"tone":"second","big":true},{"type":"dots","points":[[30,0.02147]],"tone":"third","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905],[6,5.314],[7,4.783],[8,4.305],[9,3.874],[10,3.487],[11,3.138],[12,2.824],[13,2.542],[14,2.288],[15,2.059],[16,1.853],[17,1.668],[18,1.501],[19,1.351],[20,1.216],[21,1.094],[22,0.9848],[23,0.8863],[24,0.7977],[25,0.7179],[26,0.6461],[27,0.5815],[28,0.5233],[29,0.471],[30,0.4239]],"tone":"main"},{"type":"line","points":[[0,10],[1,7.222],[2,5.216],[3,3.767],[4,2.721],[5,1.965],[6,1.419],[7,1.025],[8,0.7402],[9,0.5346],[10,0.3861],[11,0.2789],[12,0.2014],[13,0.1455],[14,0.105],[15,0.07587],[16,0.05479],[17,0.03957],[18,0.02858],[19,0.02064],[20,0.01491],[21,0.01077],[22,0.007776],[23,0.005616],[24,0.004056],[25,0.002929],[26,0.002116],[27,0.001528],[28,0.001104],[29,0.000797],[30,0.0005756]],"tone":"second"},{"type":"line","points":[[0,10],[1,5.37],[2,2.884],[3,1.549],[4,0.8318],[5,0.4467],[6,0.2399],[7,0.1288],[8,0.06919],[9,0.03716],[10,0.01995],[11,0.01072],[12,0.005755],[13,0.003091],[14,0.00166],[15,0.0008914],[16,0.0004787],[17,0.0002571],[18,0.0001381],[19,0.00007414],[20,0.00003982],[21,0.00002138],[22,0.00001148],[23,0.000006167],[24,0.000003312],[25,0.000001779],[26,9.552e-7],[27,5.13e-7],[28,2.755e-7],[29,1.48e-7],[30,7.946e-8]],"tone":"third"},{"type":"dots","points":[[1,9]],"tone":"main","big":true},{"type":"dots","points":[[1,7.222]],"tone":"second","big":true},{"type":"dots","points":[[1,5.37]],"tone":"third","big":true},{"type":"dots","points":[[3,7.29]],"tone":"main","big":true},{"type":"dots","points":[[3,3.767]],"tone":"second","big":true},{"type":"dots","points":[[3,1.549]],"tone":"third","big":true},{"type":"dots","points":[[7,4.783]],"tone":"main","big":true},{"type":"dots","points":[[7,1.025]],"tone":"second","big":true},{"type":"dots","points":[[7,0.1288]],"tone":"third","big":true},{"type":"dots","points":[[14,2.288]],"tone":"main","big":true},{"type":"dots","points":[[14,0.105]],"tone":"second","big":true},{"type":"dots","points":[[14,0.00166]],"tone":"third","big":true},{"type":"dots","points":[[30,0.4239]],"tone":"main","big":true},{"type":"dots","points":[[30,0.0005756]],"tone":"second","big":true},{"type":"dots","points":[[30,7.946e-8]],"tone":"third","big":true},{"type":"line","points":[[0,10],[1,8],[2,6.4],[3,5.12],[4,4.096],[5,3.277],[6,2.621],[7,2.097],[8,1.678],[9,1.342],[10,1.074],[11,0.859],[12,0.6872],[13,0.5498],[14,0.4398],[15,0.3518],[16,0.2815],[17,0.2252],[18,0.1801],[19,0.1441],[20,0.1153],[21,0.09223],[22,0.07379],[23,0.05903],[24,0.04722],[25,0.03778],[26,0.03022],[27,0.02418],[28,0.01934],[29,0.01547],[30,0.01238]],"tone":"main"},{"type":"line","points":[[0,10],[1,4.444],[2,1.975],[3,0.8779],[4,0.3902],[5,0.1734],[6,0.07707],[7,0.03425],[8,0.01522],[9,0.006766],[10,0.003007],[11,0.001337],[12,0.000594],[13,0.000264],[14,0.0001173],[15,0.00005215],[16,0.00002318],[17,0.0000103],[18,0.000004578],[19,0.000002035],[20,9.044e-7],[21,4.019e-7],[22,1.786e-7],[23,7.94e-8],[24,3.529e-8],[25,1.568e-8],[26,6.97e-9],[27,3.098e-9],[28,1.377e-9],[29,6.119e-10],[30,2.72e-10]],"tone":"second"},{"type":"line","points":[[0,10],[1,0.7407],[2,0.05487],[3,0.004064],[4,0.0003011],[5,0.0000223],[6,0.000001652],[7,1.224e-7],[8,9.064e-9],[9,6.714e-10],[10,4.974e-11],[11,3.684e-12],[12,2.729e-13],[13,2.021e-14],[14,1.497e-15],[15,1.109e-16],[16,8.216e-18],[17,6.086e-19],[18,4.508e-20],[19,3.339e-21],[20,2.474e-22],[21,1.832e-23],[22,1.357e-24],[23,1.005e-25],[24,7.447e-27],[25,5.516e-28],[26,4.086e-29],[27,3.027e-30],[28,2.242e-31],[29,1.661e-32],[30,1.23e-33]],"tone":"third"},{"type":"dots","points":[[1,8]],"tone":"main","big":true},{"type":"dots","points":[[1,4.444]],"tone":"second","big":true},{"type":"dots","points":[[1,0.7407]],"tone":"third","big":true},{"type":"dots","points":[[3,5.12]],"tone":"main","big":true},{"type":"dots","points":[[3,0.8779]],"tone":"second","big":true},{"type":"dots","points":[[3,0.004064]],"tone":"third","big":true},{"type":"dots","points":[[7,2.097]],"tone":"main","big":true},{"type":"dots","points":[[7,0.03425]],"tone":"second","big":true},{"type":"dots","points":[[7,1.224e-7]],"tone":"third","big":true},{"type":"dots","points":[[14,0.4398]],"tone":"main","big":true},{"type":"dots","points":[[14,0.0001173]],"tone":"second","big":true},{"type":"dots","points":[[14,1.497e-15]],"tone":"third","big":true},{"type":"dots","points":[[30,0.01238]],"tone":"main","big":true},{"type":"dots","points":[[30,2.72e-10]],"tone":"second","big":true},{"type":"dots","points":[[30,1.23e-33]],"tone":"third","big":true}],"scenes":[{"frames":[{"caption":{"en":"Rate 0.05, round 0: the leaf of 1 farm still has a gap of 10.00, the leaf of 50 farms 10.00. Closed: 0 of 3.","hi-Latn":"Rate 0.05, round 0: 1 khet wali leaf ka gap 10.00 hai, 50 kheton wali ka 10.00. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[10,10,10],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,1,2,3,4,5,6],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"0"},{"label":"1 farm","value":"10.00","tone":"main"},{"label":"5 farms","value":"10.00","tone":"second"},{"label":"50 farms","value":"10.00","tone":"third"}]},{"caption":{"en":"Rate 0.05, round 1: the leaf of 1 farm still has a gap of 9.90, the leaf of 50 farms 9.54. Closed: 0 of 3.","hi-Latn":"Rate 0.05, round 1: 1 khet wali leaf ka gap 9.90 hai, 50 kheton wali ka 9.54. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[9.9,9.722,9.537],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,1,2,3,7,8,9],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"1"},{"label":"1 farm","value":"9.90","tone":"main"},{"label":"5 farms","value":"9.72","tone":"second"},{"label":"50 farms","value":"9.54","tone":"third"}]},{"caption":{"en":"Rate 0.05, round 3: the leaf of 1 farm still has a gap of 9.70, the leaf of 50 farms 8.67. Closed: 0 of 3.","hi-Latn":"Rate 0.05, round 3: 1 khet wali leaf ka gap 9.70 hai, 50 kheton wali ka 8.67. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[9.703,9.19,8.674],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,1,2,3,10,11,12],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"3"},{"label":"1 farm","value":"9.70","tone":"main"},{"label":"5 farms","value":"9.19","tone":"second"},{"label":"50 farms","value":"8.67","tone":"third"}]},{"caption":{"en":"Rate 0.05, round 7: the leaf of 1 farm still has a gap of 9.32, the leaf of 50 farms 7.18. Closed: 0 of 3.","hi-Latn":"Rate 0.05, round 7: 1 khet wali leaf ka gap 9.32 hai, 50 kheton wali ka 7.18. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[9.321,8.21,7.176],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,1,2,3,13,14,15],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"7"},{"label":"1 farm","value":"9.32","tone":"main"},{"label":"5 farms","value":"8.21","tone":"second"},{"label":"50 farms","value":"7.18","tone":"third"}]},{"caption":{"en":"Rate 0.05, round 14: the leaf of 1 farm still has a gap of 8.69, the leaf of 50 farms 5.15. Closed: 0 of 3.","hi-Latn":"Rate 0.05, round 14: 1 khet wali leaf ka gap 8.69 hai, 50 kheton wali ka 5.15. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[8.687,6.741,5.15],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,1,2,3,16,17,18],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"14"},{"label":"1 farm","value":"8.69","tone":"main"},{"label":"5 farms","value":"6.74","tone":"second"},{"label":"50 farms","value":"5.15","tone":"third"}]},{"caption":{"en":"Rate 0.05, round 30: the leaf of 1 farm still has a gap of 7.40, the leaf of 50 farms 2.41. Closed: 0 of 3.","hi-Latn":"Rate 0.05, round 30: 1 khet wali leaf ka gap 7.40 hai, 50 kheton wali ka 2.41. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[7.397,4.295,2.412],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,1,2,3,19,20,21],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"30"},{"label":"1 farm","value":"7.40","tone":"main"},{"label":"5 farms","value":"4.30","tone":"second"},{"label":"50 farms","value":"2.41","tone":"third"}]}]},{"frames":[{"caption":{"en":"Rate 0.1, round 0: the leaf of 1 farm still has a gap of 10.00, the leaf of 50 farms 10.00. Closed: 0 of 3.","hi-Latn":"Rate 0.1, round 0: 1 khet wali leaf ka gap 10.00 hai, 50 kheton wali ka 10.00. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[10,10,10],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,22,23,24,4,5,6],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"0"},{"label":"1 farm","value":"10.00","tone":"main"},{"label":"5 farms","value":"10.00","tone":"second"},{"label":"50 farms","value":"10.00","tone":"third"}]},{"caption":{"en":"Rate 0.1, round 1: the leaf of 1 farm still has a gap of 9.80, the leaf of 50 farms 9.07. Closed: 0 of 3.","hi-Latn":"Rate 0.1, round 1: 1 khet wali leaf ka gap 9.80 hai, 50 kheton wali ka 9.07. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[9.8,9.444,9.074],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,22,23,24,25,26,27],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"1"},{"label":"1 farm","value":"9.80","tone":"main"},{"label":"5 farms","value":"9.44","tone":"second"},{"label":"50 farms","value":"9.07","tone":"third"}]},{"caption":{"en":"Rate 0.1, round 3: the leaf of 1 farm still has a gap of 9.41, the leaf of 50 farms 7.47. Closed: 0 of 3.","hi-Latn":"Rate 0.1, round 3: 1 khet wali leaf ka gap 9.41 hai, 50 kheton wali ka 7.47. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[9.412,8.424,7.471],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,22,23,24,28,29,30],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"3"},{"label":"1 farm","value":"9.41","tone":"main"},{"label":"5 farms","value":"8.42","tone":"second"},{"label":"50 farms","value":"7.47","tone":"third"}]},{"caption":{"en":"Rate 0.1, round 7: the leaf of 1 farm still has a gap of 8.68, the leaf of 50 farms 5.07. Closed: 0 of 3.","hi-Latn":"Rate 0.1, round 7: 1 khet wali leaf ka gap 8.68 hai, 50 kheton wali ka 5.07. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[8.681,6.702,5.065],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,22,23,24,31,32,33],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"7"},{"label":"1 farm","value":"8.68","tone":"main"},{"label":"5 farms","value":"6.70","tone":"second"},{"label":"50 farms","value":"5.07","tone":"third"}]},{"caption":{"en":"Rate 0.1, round 14: the leaf of 1 farm still has a gap of 7.54, the leaf of 50 farms 2.57. Closed: 0 of 3.","hi-Latn":"Rate 0.1, round 14: 1 khet wali leaf ka gap 7.54 hai, 50 kheton wali ka 2.57. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[7.536,4.492,2.566],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,22,23,24,34,35,36],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"14"},{"label":"1 farm","value":"7.54","tone":"main"},{"label":"5 farms","value":"4.49","tone":"second"},{"label":"50 farms","value":"2.57","tone":"third"}]},{"caption":{"en":"Rate 0.1, round 30: the leaf of 1 farm still has a gap of 5.45, the leaf of 50 farms 0.54. Closed: 1 of 3.","hi-Latn":"Rate 0.1, round 30: 1 khet wali leaf ka gap 5.45 hai, 50 kheton wali ka 0.54. Closed: 3 mein se 1."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[5.455,1.8,0.5421],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,22,23,24,37,38,39],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"30"},{"label":"1 farm","value":"5.45","tone":"main"},{"label":"5 farms","value":"1.80","tone":"second"},{"label":"50 farms","value":"0.54","tone":"third"}]}]},{"frames":[{"caption":{"en":"Rate 0.2, round 0: the leaf of 1 farm still has a gap of 10.00, the leaf of 50 farms 10.00. Closed: 0 of 3.","hi-Latn":"Rate 0.2, round 0: 1 khet wali leaf ka gap 10.00 hai, 50 kheton wali ka 10.00. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[10,10,10],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,40,41,42,4,5,6],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"0"},{"label":"1 farm","value":"10.00","tone":"main"},{"label":"5 farms","value":"10.00","tone":"second"},{"label":"50 farms","value":"10.00","tone":"third"}]},{"caption":{"en":"Rate 0.2, round 1: the leaf of 1 farm still has a gap of 9.60, the leaf of 50 farms 8.15. Closed: 0 of 3.","hi-Latn":"Rate 0.2, round 1: 1 khet wali leaf ka gap 9.60 hai, 50 kheton wali ka 8.15. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[9.6,8.889,8.148],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,40,41,42,43,44,45],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"1"},{"label":"1 farm","value":"9.60","tone":"main"},{"label":"5 farms","value":"8.89","tone":"second"},{"label":"50 farms","value":"8.15","tone":"third"}]},{"caption":{"en":"Rate 0.2, round 3: the leaf of 1 farm still has a gap of 8.85, the leaf of 50 farms 5.41. Closed: 0 of 3.","hi-Latn":"Rate 0.2, round 3: 1 khet wali leaf ka gap 8.85 hai, 50 kheton wali ka 5.41. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[8.847,7.023,5.41],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,40,41,42,46,47,48],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"3"},{"label":"1 farm","value":"8.85","tone":"main"},{"label":"5 farms","value":"7.02","tone":"second"},{"label":"50 farms","value":"5.41","tone":"third"}]},{"caption":{"en":"Rate 0.2, round 7: the leaf of 1 farm still has a gap of 7.51, the leaf of 50 farms 2.38. Closed: 0 of 3.","hi-Latn":"Rate 0.2, round 7: 1 khet wali leaf ka gap 7.51 hai, 50 kheton wali ka 2.38. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[7.514,4.385,2.385],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,40,41,42,49,50,51],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"7"},{"label":"1 farm","value":"7.51","tone":"main"},{"label":"5 farms","value":"4.38","tone":"second"},{"label":"50 farms","value":"2.38","tone":"third"}]},{"caption":{"en":"Rate 0.2, round 14: the leaf of 1 farm still has a gap of 5.65, the leaf of 50 farms 0.57. Closed: 1 of 3.","hi-Latn":"Rate 0.2, round 14: 1 khet wali leaf ka gap 5.65 hai, 50 kheton wali ka 0.57. Closed: 3 mein se 1."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[5.647,1.922,0.5686],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,40,41,42,52,53,54],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"14"},{"label":"1 farm","value":"5.65","tone":"main"},{"label":"5 farms","value":"1.92","tone":"second"},{"label":"50 farms","value":"0.57","tone":"third"}]},{"caption":{"en":"Rate 0.2, round 30: the leaf of 1 farm still has a gap of 2.94, the leaf of 50 farms 0.02. Closed: 2 of 3.","hi-Latn":"Rate 0.2, round 30: 1 khet wali leaf ka gap 2.94 hai, 50 kheton wali ka 0.02. Closed: 3 mein se 2."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[2.939,0.292,0.02147],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,40,41,42,55,56,57],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"30"},{"label":"1 farm","value":"2.94","tone":"main"},{"label":"5 farms","value":"0.29","tone":"second"},{"label":"50 farms","value":"0.02","tone":"third"}]}]},{"frames":[{"caption":{"en":"Rate 0.5, round 0: the leaf of 1 farm still has a gap of 10.00, the leaf of 50 farms 10.00. Closed: 0 of 3.","hi-Latn":"Rate 0.5, round 0: 1 khet wali leaf ka gap 10.00 hai, 50 kheton wali ka 10.00. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[10,10,10],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,58,59,60,4,5,6],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"0"},{"label":"1 farm","value":"10.00","tone":"main"},{"label":"5 farms","value":"10.00","tone":"second"},{"label":"50 farms","value":"10.00","tone":"third"}]},{"caption":{"en":"Rate 0.5, round 1: the leaf of 1 farm still has a gap of 9.00, the leaf of 50 farms 5.37. Closed: 0 of 3.","hi-Latn":"Rate 0.5, round 1: 1 khet wali leaf ka gap 9.00 hai, 50 kheton wali ka 5.37. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[9,7.222,5.37],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,58,59,60,61,62,63],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"1"},{"label":"1 farm","value":"9.00","tone":"main"},{"label":"5 farms","value":"7.22","tone":"second"},{"label":"50 farms","value":"5.37","tone":"third"}]},{"caption":{"en":"Rate 0.5, round 3: the leaf of 1 farm still has a gap of 7.29, the leaf of 50 farms 1.55. Closed: 0 of 3.","hi-Latn":"Rate 0.5, round 3: 1 khet wali leaf ka gap 7.29 hai, 50 kheton wali ka 1.55. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[7.29,3.767,1.549],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,58,59,60,64,65,66],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"3"},{"label":"1 farm","value":"7.29","tone":"main"},{"label":"5 farms","value":"3.77","tone":"second"},{"label":"50 farms","value":"1.55","tone":"third"}]},{"caption":{"en":"Rate 0.5, round 7: the leaf of 1 farm still has a gap of 4.78, the leaf of 50 farms 0.13. Closed: 1 of 3.","hi-Latn":"Rate 0.5, round 7: 1 khet wali leaf ka gap 4.78 hai, 50 kheton wali ka 0.13. Closed: 3 mein se 1."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[4.783,1.025,0.1288],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,58,59,60,67,68,69],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"7"},{"label":"1 farm","value":"4.78","tone":"main"},{"label":"5 farms","value":"1.02","tone":"second"},{"label":"50 farms","value":"0.13","tone":"third"}]},{"caption":{"en":"Rate 0.5, round 14: the leaf of 1 farm still has a gap of 2.29, the leaf of 50 farms 0.00. Closed: 2 of 3.","hi-Latn":"Rate 0.5, round 14: 1 khet wali leaf ka gap 2.29 hai, 50 kheton wali ka 0.00. Closed: 3 mein se 2."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[2.288,0.105,0.00166],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,58,59,60,70,71,72],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"14"},{"label":"1 farm","value":"2.29","tone":"main"},{"label":"5 farms","value":"0.11","tone":"second"},{"label":"50 farms","value":"0.00","tone":"third"}]},{"caption":{"en":"Rate 0.5, round 30: the leaf of 1 farm still has a gap of 0.42, the leaf of 50 farms 0.00. Closed: 3 of 3.","hi-Latn":"Rate 0.5, round 30: 1 khet wali leaf ka gap 0.42 hai, 50 kheton wali ka 0.00. Closed: 3 mein se 3."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[0.4239,0.0005756,7.946e-8],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,58,59,60,73,74,75],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"30"},{"label":"1 farm","value":"0.42","tone":"main"},{"label":"5 farms","value":"0.00","tone":"second"},{"label":"50 farms","value":"0.00","tone":"third"}]}]},{"frames":[{"caption":{"en":"Rate 1, round 0: the leaf of 1 farm still has a gap of 10.00, the leaf of 50 farms 10.00. Closed: 0 of 3.","hi-Latn":"Rate 1, round 0: 1 khet wali leaf ka gap 10.00 hai, 50 kheton wali ka 10.00. Closed: 3 mein se 0."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[10,10,10],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,76,77,78,4,5,6],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"0"},{"label":"1 farm","value":"10.00","tone":"main"},{"label":"5 farms","value":"10.00","tone":"second"},{"label":"50 farms","value":"10.00","tone":"third"}]},{"caption":{"en":"Rate 1, round 1: the leaf of 1 farm still has a gap of 8.00, the leaf of 50 farms 0.74. Closed: 1 of 3.","hi-Latn":"Rate 1, round 1: 1 khet wali leaf ka gap 8.00 hai, 50 kheton wali ka 0.74. Closed: 3 mein se 1."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[8,4.444,0.7407],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,76,77,78,79,80,81],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"1"},{"label":"1 farm","value":"8.00","tone":"main"},{"label":"5 farms","value":"4.44","tone":"second"},{"label":"50 farms","value":"0.74","tone":"third"}]},{"caption":{"en":"Rate 1, round 3: the leaf of 1 farm still has a gap of 5.12, the leaf of 50 farms 0.00. Closed: 2 of 3.","hi-Latn":"Rate 1, round 3: 1 khet wali leaf ka gap 5.12 hai, 50 kheton wali ka 0.00. Closed: 3 mein se 2."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[5.12,0.8779,0.004064],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,76,77,78,82,83,84],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"3"},{"label":"1 farm","value":"5.12","tone":"main"},{"label":"5 farms","value":"0.88","tone":"second"},{"label":"50 farms","value":"0.00","tone":"third"}]},{"caption":{"en":"Rate 1, round 7: the leaf of 1 farm still has a gap of 2.10, the leaf of 50 farms 0.00. Closed: 2 of 3.","hi-Latn":"Rate 1, round 7: 1 khet wali leaf ka gap 2.10 hai, 50 kheton wali ka 0.00. Closed: 3 mein se 2."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[2.097,0.03425,1.224e-7],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,76,77,78,85,86,87],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"7"},{"label":"1 farm","value":"2.10","tone":"main"},{"label":"5 farms","value":"0.03","tone":"second"},{"label":"50 farms","value":"0.00","tone":"third"}]},{"caption":{"en":"Rate 1, round 14: the leaf of 1 farm still has a gap of 0.44, the leaf of 50 farms 0.00. Closed: 3 of 3.","hi-Latn":"Rate 1, round 14: 1 khet wali leaf ka gap 0.44 hai, 50 kheton wali ka 0.00. Closed: 3 mein se 3."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[0.4398,0.0001173,1.497e-15],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,76,77,78,88,89,90],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"14"},{"label":"1 farm","value":"0.44","tone":"main"},{"label":"5 farms","value":"0.00","tone":"second"},{"label":"50 farms","value":"0.00","tone":"third"}]},{"caption":{"en":"Rate 1, round 30: the leaf of 1 farm still has a gap of 0.01, the leaf of 50 farms 0.00. Closed: 3 of 3.","hi-Latn":"Rate 1, round 30: 1 khet wali leaf ka gap 0.01 hai, 50 kheton wali ka 0.00. Closed: 3 mein se 3."},"panels":[{"type":"bars","names":["1 farm","5 farms","50 farms"],"values":[0.01238,2.72e-10,1.23e-33],"range":[0,10],"tones":["main","second","third"],"title":{"en":"Gap that is left","hi-Latn":"Bacha hua gap"}},{"type":"plot","x":[0,30],"y":[0,10.5],"marks":[0,76,77,78,91,92,93],"xLabel":"round","yLabel":"gap","title":{"en":"Dashed: closed at 1","hi-Latn":"Dashed: 1 par closed"}}],"readouts":[{"label":"Round","value":"30"},{"label":"1 farm","value":"0.01","tone":"main"},{"label":"5 farms","value":"0.00","tone":"second"},{"label":"50 farms","value":"0.00","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a small learning rate in boosting need many more rounds, and how many?",
+    "back": "Each round removes the part rate · n / (n + lambda) of a leaf's gap, so the gap shrinks by the same factor every time. After M rounds it is that factor to the power M; logs give the rounds needed."
+  },
+  "related": [
+    "ml-fit-what-is-left-over",
+    "ml-stop-before-the-yield-gets-worse",
+    "ml-gain-from-slope-and-bend"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote kadam, bahut saare rounds",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `K`, `rate`, `lam`, `M` aur `tol`; `K` gaps; `rows` ki `K` values.",
+      "output_format": "Har case ke liye do lines: `left` ki `K` values 9 decimals ke saath, phir `need` ke `K` whole numbers. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 20000`, aur sab cases ka `K` milakar zyada se zyada `20000`\n- `0.000001 ≤ rate ≤ 1`\n- `0 ≤ lam ≤ 100000`\n- `0 ≤ M ≤ 1000000000000`\n- `0.001 ≤ tol ≤ 100`\n- `-1000 ≤ gap ≤ 1000`, zyada se zyada 3 decimals\n- `1 ≤ rows ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek leaf hamesha hoti hai. M = 0 par gaps waise hi rehte hain.",
+        "no_answer": "Har leaf kabhi na kabhi closed hoti hai, kyunki rate 0 se upar hai.",
+        "floating": "Gaps 0.000001 ki chhoot ke saath dekhe jaate hain; leaf tol guna (1 + 0.000000001) par closed hai."
+      },
+      "hints": [
+        "Leaf ke saare kheton ka gap same hai, isliye unka sum $n$ guna wahi gap hai. Ek round ke baad ka gap, pehle wale gap guna kuch, ke roop mein likho.",
+        "Wo kuch har round mein same hai. Do rounds ke baad wo kya banta hai, aur `M` ke baad?",
+        "`need` ke liye poocho ki wo power kab kaafi chhoti hoti hai, aur dono taraf log lo. Dono log negative ya zero hain. Jo leaf shuru se closed hai aur jo ek hi round mein poori band ho jaati hai, unhe alag se dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har leaf ke liye rounds ek ek karke chalao, M rounds ke baad ka gap aur pehla closed round note karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har round gap ka same hissa bachata hai, isliye M rounds us hisse ki power M bachate hain; log se power ulti karke zaroori rounds milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Leaf 1 mein 0.5 · 16 / 4 = 2 judta hai, gap ka chauthai: 8, 6, 4.5. 1 se neeche aane mein 8 rounds lagte hain. Leaf 2 har baar gap ka 3/8 khoti hai: -4, -2.5, -1.5625, aur round 3 use 1 se neeche laata hai."
+            },
+            {
+              "explanation": "Case 1 mein gap 4 aadha hote hote 3 rounds mein theek 0.5 banta hai; baaki do leaves shuru se closed hain. Case 2 mein rate 1 hai aur kuch rokta nahi, isliye ek round poora gap band kar deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "1, 5 aur 50 kheton wali teen leaves 10 quintal ke same gap se shuru hoti hain. Bars dikhate hain ki rounds ke saath har gap kitna bacha, aur curves us dashed line tak jaate hain jahan leaf closed maani jaati hai. Slider rate badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Boosting mein chhota learning rate zyada rounds kyun maangta hai, aur kitne?",
+        "back": "Har round leaf ke gap ka rate · n / (n + lambda) hissa hataata hai, isliye gap har baar same factor se ghatta hai. M rounds ke baad wo factor ki power M hai; log se zaroori rounds milte hain."
+      }
+    }
+  }
+}
