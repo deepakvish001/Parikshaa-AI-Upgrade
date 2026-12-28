@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-training-log-doctor",
+  "version": 1,
+  "title": "What is wrong with this training run?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1290,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "training-diagnosis"
+    ],
+    "patterns": [
+      "ordered-checks",
+      "suffix-range"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own checks, limits, numbers and tests; the everyday practice of reading a loss log.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradient descent",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `m` and `window`; then the `m` losses. A loss may be the word `nan` or `inf`.",
+  "output_format": "For every case one line: the name and the number.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ m ≤ 50000`\n- `the sum of m over all cases ≤ 50000`\n- `2 ≤ window ≤ m`\n- `0 ≤ loss ≤ 1000000, at most 6 decimals, or nan or inf`\n- `the first loss is a number and at least 0.01`\n- `no value is so near to the half or the hundredth of the first loss that rounding could change an answer`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 3,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "loss",
+      "type": "float",
+      "min": 0,
+      "max": 1000000,
+      "note": "or nan or inf"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least three losses.",
+    "ties": "The earliest step with the smallest loss. A last loss equal to the first is not a runaway, and exactly half the steps as turns is not bouncing.",
+    "floating": "No value is so near to a limit that rounding could change the answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-nan-only.py"
+      },
+      "expect": "WA",
+      "why": "Tests for nan and forgets inf, so a loss that has overflowed is called a runaway or worse."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-level-pieces-count-as-turns.py"
+      },
+      "expect": "WA",
+      "why": "Counts a step beside a level piece as a turn, so a run that has gone flat seems to bounce."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flat-means-stuck.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the last loss must still be high, so a run that has finished well is called stuck."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stretch-starts-at-the-window.py"
+      },
+      "expect": "WA",
+      "why": "Gives the first step of the window as the start of the flat stretch, which may have begun much earlier."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n6 3\n8 5 3 2 1.5 1.2\n6 2\n8 5 nan 4 inf 3\n5 2\n4 3 3 6 9\n7 2\n10 6 9 5 8 4 7\n6 2\n10 8 7.02 7.01 7 7.03\n",
+          "expected": "healthy 5\nbroken 2\nrunaway 1\nbouncing 5\nstuck 2\n",
+          "explanation": "Run 3 ends at 9, above its start 4; the smallest loss 3 comes first at step 1. In run 4 all 5 inner steps are turns. In run 5 the losses from step 2 on lie within 0.03, less than 0.1, and 7.03 is more than half of 10."
+        },
+        {
+          "input": "2\n6 3\n4 1 1 1 1 1\n6 4\n9 7 8 6 6 5\n",
+          "expected": "healthy 1\nhealthy 5\n",
+          "explanation": "Run 1 goes flat, but at a quarter of its first loss, so it is not stuck. In run 2 the turns are steps 1 and 2: exactly half of the 4 inner steps, which is not more than half."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n3 2 1\n",
+          "note": "three losses going down"
+        },
+        {
+          "input": "1\n3 2\n3 1 2\n",
+          "note": "three losses with one turn: all inner steps are turns"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4\n0.01 0.01 0.01 0.01\n",
+          "note": "the smallest first loss, all equal"
+        },
+        {
+          "input": "1\n5 2\n1000000 0 1000000 0 1000000\n",
+          "note": "the largest losses, and a loss of 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 2\n5 4 3 inf\n4 2\n5 inf 3 2\n",
+          "note": "inf and no nan, also at the last step"
+        },
+        {
+          "input": "1\n6 2\n3 5 2 6 1 7\n",
+          "note": "a bounce that ends above the start is a runaway"
+        },
+        {
+          "input": "1\n6 2\n5 4 3 3 4 5\n",
+          "note": "the last loss equals the first: no runaway; flat at the start and the end only"
+        },
+        {
+          "input": "1\n9 2\n10 9 9 9 9 9 9 9 9\n",
+          "note": "flat for longer than the window, with level pieces"
+        },
+        {
+          "input": "2\n7 3\n10 9 8 8 8.05 8 8\n7 6\n10 9 8 8 8.05 8 8\n",
+          "note": "a small bump inside the window and a long window that is not flat"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          8,
+          "small"
+        ],
+        [
+          12,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          12,
+          "stuck"
+        ],
+        [
+          14,
+          40,
+          10,
+          "broken"
+        ],
+        [
+          15,
+          40,
+          9,
+          "bouncing"
+        ],
+        [
+          16,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "stuck"
+        ],
+        [
+          32,
+          60,
+          800,
+          "healthy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the four questions as four separate `if`s with a `return` in each. The order then takes care of itself.",
+    "For the turns look at the changes between neighbours, and only at their signs. A level piece has sign 0: can it be part of a turn?",
+    "For the start of the flat stretch walk from the end to the front and keep the largest and the smallest loss seen. When does it end for good?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2)",
+      "space": "O(m)",
+      "summary": "Ask the four questions with plain loops, and for a stuck run try every start of the flat stretch from the front."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Answer the questions in order with whole-array operations; the running largest and smallest from the end give the start of the flat stretch in one pass."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss log of one run, with bars under it for the change at every step. Play asks the four questions one after another and marks the part of the log each one looks at, until one answer is yes. The control picks another run.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"run","kind":"choice","label":{"en":"Run","hi-Latn":"Run"},"values":["A","B","C","D","E"],"start":0}],"marks":[{"type":"line","points":[[0,4],[1,3.088],[2,2.45],[3,2.003],[4,1.69],[5,1.471],[6,1.318],[7,1.21],[8,1.135],[9,1.083],[10,1.046],[11,1.02],[12,1.002],[13,0.9895],[14,0.9806],[15,0.9744]],"tone":"main"},{"type":"dots","points":[[0,4],[1,3.088],[2,2.45],[3,2.003],[4,1.69],[5,1.471],[6,1.318],[7,1.21],[8,1.135],[9,1.083],[10,1.046],[11,1.02],[12,1.002],[13,0.9895],[14,0.9806],[15,0.9744]],"tone":"main"},{"type":"dots","points":[[0,4],[15,0.9744]],"tone":"third","big":true},{"type":"segments","pairs":[[0,4,15,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,2,15,2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[10.6,0.8244,15.4,1.17]],"tone":"third"},{"type":"dots","points":[[15,0.9744]],"tone":"good","big":true},{"type":"line","points":[[0,4],[1,3.56],[2,3.362],[3,3.273],[4,3.233],[5,3.215],[6,3.207],[7,3.203],[8,3.201],[9,3.201],[10,3.2],[11,3.2],[12,3.2],[13,3.2],[14,3.2],[15,3.2]],"tone":"main"},{"type":"dots","points":[[0,4],[1,3.56],[2,3.362],[3,3.273],[4,3.233],[5,3.215],[6,3.207],[7,3.203],[8,3.201],[9,3.201],[10,3.2],[11,3.2],[12,3.2],[13,3.2],[14,3.2],[15,3.2]],"tone":"main"},{"type":"dots","points":[[0,4],[15,3.2]],"tone":"third","big":true},{"type":"rects","boxes":[[10.6,3.05,15.4,3.35]],"tone":"third"},{"type":"dots","points":[[4,3.233]],"tone":"bad","big":true},{"type":"line","points":[[0,4],[1,2.35],[2,3.9],[3,2.25],[4,3.8],[5,2.15],[6,3.7],[7,2.05],[8,3.6],[9,1.95],[10,3.5],[11,1.85],[12,3.4],[13,1.75],[14,3.3],[15,1.65]],"tone":"main"},{"type":"dots","points":[[0,4],[1,2.35],[2,3.9],[3,2.25],[4,3.8],[5,2.15],[6,3.7],[7,2.05],[8,3.6],[9,1.95],[10,3.5],[11,1.85],[12,3.4],[13,1.75],[14,3.3],[15,1.65]],"tone":"main"},{"type":"dots","points":[[0,4],[15,1.65]],"tone":"third","big":true},{"type":"dots","points":[[1,2.35],[2,3.9],[3,2.25],[4,3.8],[5,2.15],[6,3.7],[7,2.05],[8,3.6],[9,1.95],[10,3.5],[11,1.85],[12,3.4],[13,1.75],[14,3.3]],"tone":"third","big":true},{"type":"line","points":[[0,2],[1,1.685],[2,1.46],[3,1.325],[4,1.28],[5,1.325],[6,1.46],[7,1.685],[8,2],[9,2.405],[10,2.9],[11,3.485],[12,4.16],[13,4.925]],"tone":"main"},{"type":"dots","points":[[0,2],[1,1.685],[2,1.46],[3,1.325],[4,1.28],[5,1.325],[6,1.46],[7,1.685],[8,2],[9,2.405],[10,2.9],[11,3.485],[12,4.16],[13,4.925]],"tone":"main"},{"type":"dots","points":[[0,2],[13,4.925]],"tone":"third","big":true},{"type":"segments","pairs":[[0,2,13,2]],"tone":"mute","dashed":true},{"type":"dots","points":[[4,1.28]],"tone":"good","big":true},{"type":"line","points":[[0,3],[1,2.4],[2,2.1],[3,2.5],[4,3.6],[5,5.2]],"tone":"main"},{"type":"dots","points":[[0,3],[1,2.4],[2,2.1],[3,2.5],[4,3.6],[5,5.2]],"tone":"main"},{"type":"rects","boxes":[[5.5,0,9.5,6]],"tone":"bad"},{"type":"words","at":[7.5,3],"text":{"en":"nan","hi-Latn":"nan"},"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Run A: 16 steps, first loss 4.00. Each question looks at another part of the log.","hi-Latn":"Run A: 16 steps, pehla loss 4.00. Har sawaal log ka alag hissa dekhta hai."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[0,1],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.912,-0.6384,-0.4469,-0.3128,-0.219,-0.1533,-0.1073,-0.07511,-0.05257,-0.0368,-0.02576,-0.01803,-0.01262,-0.008836,-0.006185],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"none yet"}]},{"caption":{"en":"Question 1: all 16 losses are finite numbers. Next question.","hi-Latn":"Sawaal 1: saare 16 losses finite numbers hain. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[0,1],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.912,-0.6384,-0.4469,-0.3128,-0.219,-0.1533,-0.1073,-0.07511,-0.05257,-0.0368,-0.02576,-0.01803,-0.01262,-0.008836,-0.006185],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"1: no"}]},{"caption":{"en":"Question 2: the last loss 0.97 is not larger than the first 4.00. Next question.","hi-Latn":"Sawaal 2: aakhri loss 0.97 pehle loss 4.00 se bada nahi hai. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[0,1,2,3],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.912,-0.6384,-0.4469,-0.3128,-0.219,-0.1533,-0.1073,-0.07511,-0.05257,-0.0368,-0.02576,-0.01803,-0.01262,-0.008836,-0.006185],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"2: no"}]},{"caption":{"en":"Question 3: 0 of the 14 inner steps are turns, not more than half. Next question.","hi-Latn":"Sawaal 3: 0 turns hain, kul 14 inner steps mein se, aadhe se zyada nahi. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[0,1],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.912,-0.6384,-0.4469,-0.3128,-0.219,-0.1533,-0.1073,-0.07511,-0.05257,-0.0368,-0.02576,-0.01803,-0.01262,-0.008836,-0.006185],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"3: no"}]},{"caption":{"en":"Question 4: the last loss 0.97 is below half of the first, 2.00. Not stuck.","hi-Latn":"Sawaal 4: aakhri loss 0.97 pehle ke aadhe, 2.00, se neeche hai. Stuck nahi."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[0,1,4,5],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.912,-0.6384,-0.4469,-0.3128,-0.219,-0.1533,-0.1073,-0.07511,-0.05257,-0.0368,-0.02576,-0.01803,-0.01262,-0.008836,-0.006185],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"4: no"}]},{"caption":{"en":"Four times no: the run is healthy. Its smallest loss is at step 15.","hi-Latn":"Chaaron baar nahi: run healthy hai. Sabse chhota loss step 15 par hai."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[0,1,6],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.912,-0.6384,-0.4469,-0.3128,-0.219,-0.1533,-0.1073,-0.07511,-0.05257,-0.0368,-0.02576,-0.01803,-0.01262,-0.008836,-0.006185],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Name","value":"healthy","tone":"good"},{"label":"Number","value":"15","tone":"good"}]}]},{"frames":[{"caption":{"en":"Run B: 16 steps, first loss 4.00. Each question looks at another part of the log.","hi-Latn":"Run B: 16 steps, pehla loss 4.00. Har sawaal log ka alag hissa dekhta hai."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[7,8],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.44,-0.198,-0.0891,-0.04009,-0.01804,-0.008119,-0.003654,-0.001644,-0.0007399,-0.0003329,-0.0001498,-0.00006742,-0.00003034,-0.00001365,-0.000006144],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"none yet"}]},{"caption":{"en":"Question 1: all 16 losses are finite numbers. Next question.","hi-Latn":"Sawaal 1: saare 16 losses finite numbers hain. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[7,8],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.44,-0.198,-0.0891,-0.04009,-0.01804,-0.008119,-0.003654,-0.001644,-0.0007399,-0.0003329,-0.0001498,-0.00006742,-0.00003034,-0.00001365,-0.000006144],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"1: no"}]},{"caption":{"en":"Question 2: the last loss 3.20 is not larger than the first 4.00. Next question.","hi-Latn":"Sawaal 2: aakhri loss 3.20 pehle loss 4.00 se bada nahi hai. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[7,8,9,3],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.44,-0.198,-0.0891,-0.04009,-0.01804,-0.008119,-0.003654,-0.001644,-0.0007399,-0.0003329,-0.0001498,-0.00006742,-0.00003034,-0.00001365,-0.000006144],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"2: no"}]},{"caption":{"en":"Question 3: 0 of the 14 inner steps are turns, not more than half. Next question.","hi-Latn":"Sawaal 3: 0 turns hain, kul 14 inner steps mein se, aadhe se zyada nahi. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[7,8],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.44,-0.198,-0.0891,-0.04009,-0.01804,-0.008119,-0.003654,-0.001644,-0.0007399,-0.0003329,-0.0001498,-0.00006742,-0.00003034,-0.00001365,-0.000006144],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"3: no"}]},{"caption":{"en":"Question 4: the last 5 losses differ by only 0.0001, and 3.20 is above half of 4.00. Stuck since step 4.","hi-Latn":"Sawaal 4: aakhri 5 losses mein sirf 0.0001 ka farq hai, aur 3.20, 4.00 ke aadhe se upar hai. Step 4 se stuck."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[7,8,4,10,11],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-0.44,-0.198,-0.0891,-0.04009,-0.01804,-0.008119,-0.003654,-0.001644,-0.0007399,-0.0003329,-0.0001498,-0.00006742,-0.00003034,-0.00001365,-0.000006144],"range":[-2,2],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Name","value":"stuck","tone":"bad"},{"label":"Number","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Run C: 16 steps, first loss 4.00. Each question looks at another part of the log.","hi-Latn":"Run C: 16 steps, pehla loss 4.00. Har sawaal log ka alag hissa dekhta hai."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[12,13],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65],"range":[-2,2],"tones":["second","bad","second","bad","second","bad","second","bad","second","bad","second","bad","second","bad","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"none yet"}]},{"caption":{"en":"Question 1: all 16 losses are finite numbers. Next question.","hi-Latn":"Sawaal 1: saare 16 losses finite numbers hain. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[12,13],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65],"range":[-2,2],"tones":["second","bad","second","bad","second","bad","second","bad","second","bad","second","bad","second","bad","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"1: no"}]},{"caption":{"en":"Question 2: the last loss 1.65 is not larger than the first 4.00. Next question.","hi-Latn":"Sawaal 2: aakhri loss 1.65 pehle loss 4.00 se bada nahi hai. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[12,13,14,3],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65],"range":[-2,2],"tones":["second","bad","second","bad","second","bad","second","bad","second","bad","second","bad","second","bad","second"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"2: no"}]},{"caption":{"en":"Question 3: 14 of the 14 inner steps are turns, more than half. The run is bouncing.","hi-Latn":"Sawaal 3: beech ke 14 turns hain, kul 14 inner steps mein se, aadhe se zyada. Run bouncing hai."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,6],"marks":[12,13,15],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65,1.55,-1.65],"range":[-2,2],"tones":["third","third","third","third","third","third","third","third","third","third","third","third","third","third","third"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Name","value":"bouncing","tone":"bad"},{"label":"Number","value":"14","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Run D: 14 steps, first loss 2.00. Each question looks at another part of the log.","hi-Latn":"Run D: 14 steps, pehla loss 2.00. Har sawaal log ka alag hissa dekhta hai."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[0,6],"marks":[16,17],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13"],"values":[-0.315,-0.225,-0.135,-0.045,0.045,0.135,0.225,0.315,0.405,0.495,0.585,0.675,0.765],"range":[-2,2],"tones":["second","second","second","second","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"none yet"}]},{"caption":{"en":"Question 1: all 14 losses are finite numbers. Next question.","hi-Latn":"Sawaal 1: saare 14 losses finite numbers hain. Agla sawaal."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[0,6],"marks":[16,17],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13"],"values":[-0.315,-0.225,-0.135,-0.045,0.045,0.135,0.225,0.315,0.405,0.495,0.585,0.675,0.765],"range":[-2,2],"tones":["second","second","second","second","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"1: no"}]},{"caption":{"en":"Question 2: the last loss 4.92 is larger than the first 2.00. A runaway; its lowest loss was at step 4.","hi-Latn":"Sawaal 2: aakhri loss 4.92 pehle loss 2.00 se bada hai. Runaway; sabse kam loss step 4 par tha."},"panels":[{"type":"plot","x":[-0.5,13.5],"y":[0,6],"marks":[16,17,18,19,20],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13"],"values":[-0.315,-0.225,-0.135,-0.045,0.045,0.135,0.225,0.315,0.405,0.495,0.585,0.675,0.765],"range":[-2,2],"tones":["second","second","second","second","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Name","value":"runaway","tone":"bad"},{"label":"Number","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Run E: 10 steps, first loss 3.00. Each question looks at another part of the log.","hi-Latn":"Run E: 10 steps, pehla loss 3.00. Har sawaal log ka alag hissa dekhta hai."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,6],"marks":[21,22],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5"],"values":[-0.6,-0.3,0.4,1.1,1.6],"range":[-2,2],"tones":["second","second","bad","bad","bad"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Question","value":"none yet"}]},{"caption":{"en":"Question 1: every loss a finite number? No: from step 6 on there is only nan. The run is broken.","hi-Latn":"Sawaal 1: har loss finite number hai? Nahi: step 6 se sirf nan hai. Run broken hai."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,6],"marks":[21,22,23,24],"xLabel":"step","yLabel":"loss"},{"type":"bars","names":["1","2","3","4","5"],"values":[-0.6,-0.3,0.4,1.1,1.6],"range":[-2,2],"tones":["second","second","bad","bad","bad"],"title":{"en":"Change at each step","hi-Latn":"Har step ka badlaav"}}],"readouts":[{"label":"Name","value":"broken","tone":"bad"},{"label":"Number","value":"6","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In which order do you read a loss log, and why does the order matter?",
+    "back": "Not finite first, then higher than the start, then turns, then flat but still high. Later checks give nonsense on a log that already fails an earlier one."
+  },
+  "related": [
+    "ml-three-reasons-to-stop",
+    "ml-bowl-step-size-verdict"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is training run ko kya hua hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `m` aur `window`; phir `m` losses. Loss `nan` ya `inf` shabd bhi ho sakta hai.",
+      "output_format": "Har case ke liye ek line: naam aur number.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ m ≤ 50000`\n- `the sum of m over all cases ≤ 50000`\n- `2 ≤ window ≤ m`\n- `0 ≤ loss ≤ 1000000, at most 6 decimals, or nan or inf`\n- `the first loss is a number and at least 0.01`\n- `no value is so near to the half or the hundredth of the first loss that rounding could change an answer`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam teen losses hamesha hote hain.",
+        "ties": "Sabse chhote loss wala sabse pehla step. Aakhri loss pehle ke barabar ho to runaway nahi hai, aur theek aadhe steps turns hon to bouncing nahi hai.",
+        "floating": "Koi value kisi seema ke itne paas nahi hai ki rounding se jawab badal jaaye."
+      },
+      "hints": [
+        "Chaar sawaal chaar alag `if` ki tarah likho, har ek mein `return`. Kram phir khud sambhal jaata hai.",
+        "Turns ke liye padosi losses ke beech ke badlaav dekho, aur sirf unke signs. Samtal tukde ka sign 0 hai: kya wo turn ka hissa ho sakta hai?",
+        "Flat hisse ki shuruaat ke liye ant se aage ki taraf chalo aur ab tak ka sabse bada aur sabse chhota loss rakho. Ye hissa kab pakka khatam hota hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaron sawaal seedhe loops se poochho, aur atki run ke liye flat hisse ki har shuruaat ko aage se aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sawaalon ka jawab kram se poore array par nikalo; ant se chalte hue sabse bade aur sabse chhote loss ek hi baar mein flat hisse ki shuruaat de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Run 3 apni shuruaat 4 se upar, 9 par khatam hoti hai; sabse chhota loss 3 pehle step 1 par aata hai. Run 4 mein paanchon inner steps turns hain. Run 5 mein step 2 se losses 0.03 ke andar hain, 0.1 se kam, aur 7.03, 10 ke aadhe se zyada hai."
+            },
+            {
+              "explanation": "Run 1 flat ho jaati hai, par apne pehle loss ke chauthai par, isliye stuck nahi hai. Run 2 mein turns steps 1 aur 2 hain: 4 inner steps ka theek aadha, jo aadhe se zyada nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek run ka loss log, aur uske neeche har step ke badlaav ke bars. Play chaaron sawaal ek ke baad ek poochhta hai aur log ka wo hissa dikhata hai jise wo sawaal dekhta hai, jab tak ek jawab haan na ho. Control doosri run chunta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Loss log kis kram mein padhte ho, aur kram kyun zaroori hai?",
+        "back": "Pehle finite nahi, phir shuruaat se upar, phir turns, phir flat par abhi bhi upar. Jo log pehli jaanch mein fail ho, us par baad ki jaanch bekaar jawab deti hai."
+      }
+    }
+  }
+}

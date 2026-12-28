@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-readings-in-given-batches",
+  "version": 1,
+  "title": "Tank readings, a few at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "mini-batch"
+    ],
+    "patterns": [
+      "mini-batch",
+      "epoch-loop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is mini-batch gradient descent, with single rows and the full batch as its two ends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradient descent",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `n`, `d`, `E`, `lr` and `m`, and a line with the `m` batch sizes. Then come `n` lines with the `d` values of a row of `X` and its `y`, and `E` lines, the rows of `orders`.",
+  "output_format": "For every case and every batch size one line: the `E` losses, then the `d` values of `w`, then `b`, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 2000`, `1 ≤ d ≤ 20`, `1 ≤ E ≤ 10`, `1 ≤ m ≤ 6`\n- the sum of `n · d` over all cases is at most `40000`\n- the sum of `n · E · m` over all cases is at most `40000`\n- `1 ≤ size ≤ 3000`\n- `-10 ≤ X ≤ 10`, `-100 ≤ y ≤ 100`\n- `0.00001 ≤ lr ≤ 1`, small enough that no update runs away",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n times d over all cases is at most 40000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.00001"
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one epoch and one batch size.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-short-batch.py"
+      },
+      "expect": "WA",
+      "why": "Uses full batches only, so the rows at the end of each order are never learned from in that epoch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-size.py"
+      },
+      "expect": "WA",
+      "why": "Divides the sum of the short last batch by the full batch size, so its update is too weak."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loss-while-training.py"
+      },
+      "expect": "WA",
+      "why": "Averages the losses seen by the batches during the epoch, though the weights were still changing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-order-every-epoch.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the batches once from the first order and uses them again in every epoch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 2 0.1 2\n2 3\n1 2\n2 3\n3 5\n0 1 2\n2 1 0\n",
+          "expected": "0.048520833 0.032848311 1.412525000 0.579275000\n1.282592593 0.280732510 1.108888889 0.480000000\n",
+          "explanation": "With size 2 the first update uses rows 0 and 1 and gives w = 0.4, b = 0.25; the short batch with row 2 alone gives w = 1.465, b = 0.605. With size 3 every epoch is one update."
+        },
+        {
+          "input": "1\n2 2 1 0.5 2\n1 5\n1 0 4\n0 1 -2\n1 0\n",
+          "expected": "1.562500000 2.500000000 -1.000000000 1.500000000\n2.562500000 1.000000000 -0.500000000 0.500000000\n",
+          "explanation": "With size 1 row 1 comes first: w = (0, -1), b = -1; then row 0 misses by -5 and gives w = (2.5, -1), b = 1.5. Size 5 is more than the 2 rows, so both form one batch."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.5 1\n1\n2 3\n0\n",
+          "note": "one row, one epoch"
+        },
+        {
+          "input": "1\n1 2 2 0.1 1\n9\n1 -1 4\n0\n0\n",
+          "note": "one row, a batch size larger than the data"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3 0.001 2\n1 2\n10 100\n-10 -100\n0 1\n1 0\n0 1\n",
+          "note": "largest values and a tiny rate"
+        },
+        {
+          "input": "1\n3 1 1 0.1 2\n3000 1\n0 5\n1 6\n2 7\n2 0 1\n",
+          "note": "the largest batch size against single rows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 2 0.2 2\n4 2\n1 1\n1 1\n1 1\n1 1\n-1 20\n0 1 2 3 4\n3 2 1 0 4\n",
+          "note": "the last batch holds one row, and that row is the odd one"
+        },
+        {
+          "input": "1\n4 2 3 0.5 3\n1 3 4\n0 0 2\n0 0 4\n0 0 6\n0 0 8\n0 1 2 3\n3 2 1 0\n1 3 0 2\n",
+          "note": "inputs that are all 0: only b learns"
+        },
+        {
+          "input": "1\n4 1 3 0.1 2\n2 3\n3 9\n-2 1\n0.5 -7\n1 4\n0 1 2 3\n2 3 0 1\n3 0 2 1\n",
+          "note": "very different orders from epoch to epoch"
+        },
+        {
+          "input": "1\n6 2 2 0.05 3\n1 2 3\n1 2 9\n3 4 1\n-1 0 5\n2 -2 6\n0 1 -8\n4 -1 2\n5 4 3 2 1 0\n0 2 4 1 3 5\n",
+          "note": "the size divides the rows exactly"
+        },
+        {
+          "input": "1\n4 1 2 0.05 4\n1 2 3 4\n1 5\n2 7\n3 9\n4 11\n1 0 3 2\n2 1 0 3\n",
+          "note": "a perfect line, still far away after a few steps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          7,
+          2,
+          "short"
+        ],
+        [
+          13,
+          20,
+          6,
+          3,
+          "ends"
+        ],
+        [
+          14,
+          20,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          9,
+          3,
+          "short"
+        ],
+        [
+          16,
+          20,
+          5,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          3,
+          2000,
+          6,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          25,
+          6,
+          "short"
+        ],
+        [
+          32,
+          40,
+          25,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one update first, for a batch given as a list of row numbers. The miss of each of its rows is all you need for both slopes.",
+    "Two loops: over the rows of `orders`, and over the start places 0, size, 2 · size and so on. A slice past the end of the order is simply shorter, so the last batch needs no special case.",
+    "Divide by the number of rows really in the batch, not by `size`. Work out the epoch's loss once, after its last batch, with one product over all rows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · E · n · d)",
+      "space": "O(d)",
+      "summary": "Walk through the order row by row, add up the slopes of the present batch with loops, and update whenever the batch is full or the order ends."
+    },
+    {
+      "name": "optimal",
+      "time": "O(E · n · d)",
+      "space": "O(n + d)",
+      "summary": "For every epoch cut its order into slices of the batch size, take the misses of a slice with one product, and use them for both slopes; after the last slice compute the loss of all rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight readings in the order of one epoch, as a table whose present batch lights up, and below it the loss after every update. A choice sets the batch size: 1, 3 with a short last batch, or all 8.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Batch size","hi-Latn":"Batch size"},"values":["1","3","all 8"],"start":1}],"marks":[{"type":"line","points":[[0,14.52],[1,9.062]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062]],"tone":"second"},{"type":"dots","points":[[1,9.062]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688]],"tone":"second"},{"type":"dots","points":[[2,0.6688]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816]],"tone":"second"},{"type":"dots","points":[[3,0.5816]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755]],"tone":"second"},{"type":"dots","points":[[4,0.3755]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231]],"tone":"second"},{"type":"dots","points":[[5,0.3231]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858]],"tone":"second"},{"type":"dots","points":[[6,0.1858]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389]],"tone":"second"},{"type":"dots","points":[[7,0.1389]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165]],"tone":"second"},{"type":"dots","points":[[8,0.1165]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237]],"tone":"second"},{"type":"dots","points":[[9,0.1237]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136]],"tone":"second"},{"type":"dots","points":[[10,0.1136]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263]],"tone":"second"},{"type":"dots","points":[[11,0.1263]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335]],"tone":"second"},{"type":"dots","points":[[12,0.1335]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335],[13,0.1091]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335],[13,0.1091]],"tone":"second"},{"type":"dots","points":[[13,0.1091]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335],[13,0.1091],[14,0.1073]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335],[13,0.1091],[14,0.1073]],"tone":"second"},{"type":"dots","points":[[14,0.1073]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335],[13,0.1091],[14,0.1073],[15,0.1163]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335],[13,0.1091],[14,0.1073],[15,0.1163]],"tone":"second"},{"type":"dots","points":[[15,0.1163]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335],[13,0.1091],[14,0.1073],[15,0.1163],[16,0.1157]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,9.062],[2,0.6688],[3,0.5816],[4,0.3755],[5,0.3231],[6,0.1858],[7,0.1389],[8,0.1165],[9,0.1237],[10,0.1136],[11,0.1263],[12,0.1335],[13,0.1091],[14,0.1073],[15,0.1163],[16,0.1157]],"tone":"second"},{"type":"dots","points":[[16,0.1157]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,6.537]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,6.537]],"tone":"second"},{"type":"dots","points":[[1,6.537]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,6.537],[2,2.927]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,6.537],[2,2.927]],"tone":"second"},{"type":"dots","points":[[2,2.927]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,6.537],[2,2.927],[3,1.682]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,6.537],[2,2.927],[3,1.682]],"tone":"second"},{"type":"dots","points":[[3,1.682]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,6.537],[2,2.927],[3,1.682],[4,0.7373]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,6.537],[2,2.927],[3,1.682],[4,0.7373]],"tone":"second"},{"type":"dots","points":[[4,0.7373]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,6.537],[2,2.927],[3,1.682],[4,0.7373],[5,0.4345]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,6.537],[2,2.927],[3,1.682],[4,0.7373],[5,0.4345]],"tone":"second"},{"type":"dots","points":[[5,0.4345]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,6.537],[2,2.927],[3,1.682],[4,0.7373],[5,0.4345],[6,0.3137]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,6.537],[2,2.927],[3,1.682],[4,0.7373],[5,0.4345],[6,0.3137]],"tone":"second"},{"type":"dots","points":[[6,0.3137]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,6.987]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,6.987]],"tone":"second"},{"type":"dots","points":[[1,6.987]],"tone":"main","big":true},{"type":"line","points":[[0,14.52],[1,6.987],[2,3.394]],"tone":"main"},{"type":"dots","points":[[0,14.52],[1,6.987],[2,3.394]],"tone":"second"},{"type":"dots","points":[[2,3.394]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Update 1: mean over 1 row. The loss of all rows is now 9.06.","hi-Latn":"Update 1: 1 row ka mean. Saari rows ka loss ab 9.06 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["-4.40","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[0,1,2],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"0.330","tone":"main"},{"label":"b","value":"0.132","tone":"main"},{"label":"Loss","value":"9.062","tone":"second"}]},{"caption":{"en":"Update 2: mean over 1 row. The loss of all rows is now 0.67.","hi-Latn":"Update 2: 1 row ka mean. Saari rows ka loss ab 0.67 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","-6.52","","","","","",""]],"tones":[["good","main",null,null,null,null,null,null],["good","main",null,null,null,null,null,null],["good","main",null,null,null,null,null,null],["good","main",null,null,null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[3,4,5],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.308","tone":"main"},{"label":"b","value":"0.328","tone":"main"},{"label":"Loss","value":"0.669","tone":"second"}]},{"caption":{"en":"Update 3: mean over 1 row. The loss of all rows is now 0.58.","hi-Latn":"Update 3: 1 row ka mean. Saari rows ka loss ab 0.58 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","","-1.12","","","","",""]],"tones":[["good","good","main",null,null,null,null,null],["good","good","main",null,null,null,null,null],["good","good","main",null,null,null,null,null],["good","good","main",null,null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[6,7,8],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.324","tone":"main"},{"label":"b","value":"0.361","tone":"main"},{"label":"Loss","value":"0.582","tone":"second"}]},{"caption":{"en":"Update 4: mean over 1 row. The loss of all rows is now 0.38.","hi-Latn":"Update 4: 1 row ka mean. Saari rows ka loss ab 0.38 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","","","-0.70","","","",""]],"tones":[["good","good","good","main",null,null,null,null],["good","good","good","main",null,null,null,null],["good","good","good","main",null,null,null,null],["good","good","good","main",null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[9,10,11],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.398","tone":"main"},{"label":"b","value":"0.382","tone":"main"},{"label":"Loss","value":"0.375","tone":"second"}]},{"caption":{"en":"Update 5: mean over 1 row. The loss of all rows is now 0.32.","hi-Latn":"Update 5: 1 row ka mean. Saari rows ka loss ab 0.32 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","","","","-0.62","","",""]],"tones":[["good","good","good","good","main",null,null,null],["good","good","good","good","main",null,null,null],["good","good","good","good","main",null,null,null],["good","good","good","good","main",null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[12,13,14],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.417","tone":"main"},{"label":"b","value":"0.401","tone":"main"},{"label":"Loss","value":"0.323","tone":"second"}]},{"caption":{"en":"Update 6: mean over 1 row. The loss of all rows is now 0.19.","hi-Latn":"Update 6: 1 row ka mean. Saari rows ka loss ab 0.19 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","","","","","-0.62","",""]],"tones":[["good","good","good","good","good","main",null,null],["good","good","good","good","good","main",null,null],["good","good","good","good","good","main",null,null],["good","good","good","good","good","main",null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[15,16,17],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.501","tone":"main"},{"label":"b","value":"0.419","tone":"main"},{"label":"Loss","value":"0.186","tone":"second"}]},{"caption":{"en":"Update 7: mean over 1 row. The loss of all rows is now 0.14.","hi-Latn":"Update 7: 1 row ka mean. Saari rows ka loss ab 0.14 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","","","","","","-0.93",""]],"tones":[["good","good","good","good","good","good","main",null],["good","good","good","good","good","good","main",null],["good","good","good","good","good","good","main",null],["good","good","good","good","good","good","main",null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[18,19,20],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.543","tone":"main"},{"label":"b","value":"0.447","tone":"main"},{"label":"Loss","value":"0.139","tone":"second"}]},{"caption":{"en":"Update 8: mean over 1 row. The loss of all rows is now 0.12.","hi-Latn":"Update 8: 1 row ka mean. Saari rows ka loss ab 0.12 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","","","","","","","-0.72"]],"tones":[["good","good","good","good","good","good","good","main"],["good","good","good","good","good","good","good","main"],["good","good","good","good","good","good","good","main"],["good","good","good","good","good","good","good","main"]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[21,22,23],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.608","tone":"main"},{"label":"b","value":"0.469","tone":"main"},{"label":"Loss","value":"0.117","tone":"second"}]},{"caption":{"en":"Update 9: mean over 1 row. The loss of all rows is now 0.12.","hi-Latn":"Update 9: 1 row ka mean. Saari rows ka loss ab 0.12 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["0.31","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[24,25,26],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.567","tone":"main"},{"label":"b","value":"0.460","tone":"main"},{"label":"Loss","value":"0.124","tone":"second"}]},{"caption":{"en":"Update 10: mean over 1 row. The loss of all rows is now 0.11.","hi-Latn":"Update 10: 1 row ka mean. Saari rows ka loss ab 0.11 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","-0.79","","","","","",""]],"tones":[["good","main",null,null,null,null,null,null],["good","main",null,null,null,null,null,null],["good","main",null,null,null,null,null,null],["good","main",null,null,null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[27,28,29],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.602","tone":"main"},{"label":"b","value":"0.484","tone":"main"},{"label":"Loss","value":"0.114","tone":"second"}]},{"caption":{"en":"Update 11: mean over 1 row. The loss of all rows is now 0.13.","hi-Latn":"Update 11: 1 row ka mean. Saari rows ka loss ab 0.13 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","","-0.51","","","","",""]],"tones":[["good","good","main",null,null,null,null,null],["good","good","main",null,null,null,null,null],["good","good","main",null,null,null,null,null],["good","good","main",null,null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[30,31,32],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.648","tone":"main"},{"label":"b","value":"0.499","tone":"main"},{"label":"Loss","value":"0.126","tone":"second"}]},{"caption":{"en":"Update 12: mean over 1 row. The loss of all rows is now 0.13.","hi-Latn":"Update 12: 1 row ka mean. Saari rows ka loss ab 0.13 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","","","-0.78","","","",""]],"tones":[["good","good","good","main",null,null,null,null],["good","good","good","main",null,null,null,null],["good","good","good","main",null,null,null,null],["good","good","good","main",null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[33,34,35],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.660","tone":"main"},{"label":"b","value":"0.522","tone":"main"},{"label":"Loss","value":"0.134","tone":"second"}]},{"caption":{"en":"Update 13: mean over 1 row. The loss of all rows is now 0.11.","hi-Latn":"Update 13: 1 row ka mean. Saari rows ka loss ab 0.11 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","","","","0.52","","",""]],"tones":[["good","good","good","good","main",null,null,null],["good","good","good","good","main",null,null,null],["good","good","good","good","main",null,null,null],["good","good","good","good","main",null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[36,37,38],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.582","tone":"main"},{"label":"b","value":"0.507","tone":"main"},{"label":"Loss","value":"0.109","tone":"second"}]},{"caption":{"en":"Update 14: mean over 1 row. The loss of all rows is now 0.11.","hi-Latn":"Update 14: 1 row ka mean. Saari rows ka loss ab 0.11 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","","","","","-0.31","",""]],"tones":[["good","good","good","good","good","main",null,null],["good","good","good","good","good","main",null,null],["good","good","good","good","good","main",null,null],["good","good","good","good","good","main",null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[39,40,41],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.591","tone":"main"},{"label":"b","value":"0.516","tone":"main"},{"label":"Loss","value":"0.107","tone":"second"}]},{"caption":{"en":"Update 15: mean over 1 row. The loss of all rows is now 0.12.","hi-Latn":"Update 15: 1 row ka mean. Saari rows ka loss ab 0.12 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","","","","","","0.38",""]],"tones":[["good","good","good","good","good","good","main",null],["good","good","good","good","good","good","main",null],["good","good","good","good","good","good","main",null],["good","good","good","good","good","good","main",null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[42,43,44],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.551","tone":"main"},{"label":"b","value":"0.504","tone":"main"},{"label":"Loss","value":"0.116","tone":"second"}]},{"caption":{"en":"Update 16: mean over 1 row. The loss of all rows is now 0.12.","hi-Latn":"Update 16: 1 row ka mean. Saari rows ka loss ab 0.12 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","","","","","","","-0.02"]],"tones":[["good","good","good","good","good","good","good","main"],["good","good","good","good","good","good","good","main"],["good","good","good","good","good","good","good","main"],["good","good","good","good","good","good","good","main"]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,16],"y":[0,16],"marks":[45,46,47],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.552","tone":"main"},{"label":"b","value":"0.505","tone":"main"},{"label":"Loss","value":"0.116","tone":"second"}]}]},{"frames":[{"caption":{"en":"Update 1: mean over 3 rows. The loss of all rows is now 6.54.","hi-Latn":"Update 1: 3 rows ka mean. Saari rows ka loss ab 6.54 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["-4.40","-8.30","-2.10","","","","",""]],"tones":[["main","main","main",null,null,null,null,null],["main","main","main",null,null,null,null,null],["main","main","main",null,null,null,null,null],["main","main","main",null,null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,6],"y":[0,16],"marks":[48,49,50],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"0.535","tone":"main"},{"label":"b","value":"0.148","tone":"main"},{"label":"Loss","value":"6.537","tone":"second"}]},{"caption":{"en":"Update 2: mean over 3 rows. The loss of all rows is now 2.93.","hi-Latn":"Update 2: 3 rows ka mean. Saari rows ka loss ab 2.93 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","","","-3.68","-1.72","-4.84","",""]],"tones":[["good","good","good","main","main","main",null,null],["good","good","good","main","main","main",null,null],["good","good","good","main","main","main",null,null],["good","good","good","main","main","main",null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,6],"y":[0,16],"marks":[51,52,53],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"0.899","tone":"main"},{"label":"b","value":"0.250","tone":"main"},{"label":"Loss","value":"2.927","tone":"second"}]},{"caption":{"en":"Update 3: mean over 2 rows, the short last batch. The loss of all rows is now 1.68.","hi-Latn":"Update 3: 2 rows ka mean, ye chhota aakhri batch hai. Saari rows ka loss ab 1.68 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["","","","","","","-2.00","-2.85"]],"tones":[["good","good","good","good","good","good","main","main"],["good","good","good","good","good","good","main","main"],["good","good","good","good","good","good","main","main"],["good","good","good","good","good","good","main","main"]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,6],"y":[0,16],"marks":[54,55,56],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.073","tone":"main"},{"label":"b","value":"0.323","tone":"main"},{"label":"Loss","value":"1.682","tone":"second"}]},{"caption":{"en":"Update 4: mean over 3 rows. The loss of all rows is now 0.74.","hi-Latn":"Update 4: 3 rows ka mean. Saari rows ka loss ab 0.74 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["-2.25","-1.67","-2.26","","","","",""]],"tones":[["main","main","main",null,null,null,null,null],["main","main","main",null,null,null,null,null],["main","main","main",null,null,null,null,null],["main","main","main",null,null,null,null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,6],"y":[0,16],"marks":[57,58,59],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.267","tone":"main"},{"label":"b","value":"0.385","tone":"main"},{"label":"Loss","value":"0.737","tone":"second"}]},{"caption":{"en":"Update 5: mean over 3 rows. The loss of all rows is now 0.43.","hi-Latn":"Update 5: 3 rows ka mean. Saari rows ka loss ab 0.43 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","","","-1.08","-1.58","-0.75","",""]],"tones":[["good","good","good","main","main","main",null,null],["good","good","good","main","main","main",null,null],["good","good","good","main","main","main",null,null],["good","good","good","main","main","main",null,null]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,6],"y":[0,16],"marks":[60,61,62],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.359","tone":"main"},{"label":"b","value":"0.419","tone":"main"},{"label":"Loss","value":"0.435","tone":"second"}]},{"caption":{"en":"Update 6: mean over 2 rows, the short last batch. The loss of all rows is now 0.31.","hi-Latn":"Update 6: 2 rows ka mean, ye chhota aakhri batch hai. Saari rows ka loss ab 0.31 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["","","","","","","-0.53","-0.58"]],"tones":[["good","good","good","good","good","good","main","main"],["good","good","good","good","good","good","main","main"],["good","good","good","good","good","good","main","main"],["good","good","good","good","good","good","main","main"]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,6],"y":[0,16],"marks":[63,64,65],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"1.408","tone":"main"},{"label":"b","value":"0.436","tone":"main"},{"label":"Loss","value":"0.314","tone":"second"}]}]},{"frames":[{"caption":{"en":"Update 1: mean over 8 rows. The loss of all rows is now 6.99.","hi-Latn":"Update 1: 8 rows ka mean. Saari rows ka loss ab 6.99 hai."},"panels":[{"type":"cells","rows":[["3","7","0","5","1","6","2","4"],["2.5","5.0","0.5","3.5","1.0","4.5","1.5","3.0"],["4.4","8.3","2.1","5.7","2.4","7.4","3.6","5.8"],["-4.40","-8.30","-2.10","-5.70","-2.40","-7.40","-3.60","-5.80"]],"tones":[["main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main"]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 1 in its own order","hi-Latn":"Epoch 1 apne kram mein"}},{"type":"plot","x":[0,2],"y":[0,16],"marks":[66,67,68],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"0.495","tone":"main"},{"label":"b","value":"0.149","tone":"main"},{"label":"Loss","value":"6.987","tone":"second"}]},{"caption":{"en":"Update 2: mean over 8 rows. The loss of all rows is now 3.39.","hi-Latn":"Update 2: 8 rows ka mean. Saari rows ka loss ab 3.39 hai."},"panels":[{"type":"cells","rows":[["6","2","4","0","7","1","5","3"],["4.5","1.5","3.0","0.5","5.0","1.0","3.5","2.5"],["7.4","3.6","5.8","2.1","8.3","2.4","5.7","4.4"],["-5.02","-2.71","-4.17","-1.70","-5.68","-1.76","-3.82","-3.01"]],"tones":[["main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main"]],"rowNames":["row","x","y","miss"],"title":{"en":"Epoch 2 in its own order","hi-Latn":"Epoch 2 apne kram mein"}},{"type":"plot","x":[0,2],"y":[0,16],"marks":[69,70,71],"xLabel":"updates","yLabel":"loss of all rows"}],"readouts":[{"label":"w","value":"0.836","tone":"main"},{"label":"b","value":"0.253","tone":"main"},{"label":"Loss","value":"3.394","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What changes between full-batch, mini-batch and stochastic gradient descent?",
+    "back": "Only how many rows are averaged before one update: all n, a few, or 1. In one epoch each row is used once, so small batches give many cheap, noisy updates and a full batch gives one exact update."
+  },
+  "related": [
+    "ml-shrink-until-enough-drop",
+    "ml-long-valley-sideways-jumps",
+    "ml-uneven-columns-pass-or-fail"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tanki ki readings, thodi thodi karke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `E`, `lr` aur `m` ki line se shuru hota hai, phir ek line mein `m` batch sizes. Phir `n` lines hain jinme `X` ki ek row ki `d` values aur uska `y` hai, aur `E` lines, jo `orders` ki rows hain.",
+      "output_format": "Har case ke har batch size ke liye ek line: `E` losses, phir `w` ki `d` values, phir `b`, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 2000`, `1 ≤ d ≤ 20`, `1 ≤ E ≤ 10`, `1 ≤ m ≤ 6`\n- saare cases ke `n · d` ka jod zyada se zyada `40000`\n- saare cases ke `n · E · m` ka jod zyada se zyada `40000`\n- `1 ≤ size ≤ 3000`\n- `-10 ≤ X ≤ 10`, `-100 ≤ y ≤ 100`\n- `0.00001 ≤ lr ≤ 1`, itna chhota ki koi update bhaag na jaaye",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek epoch aur ek batch size hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ek update likho, us batch ke liye jo row numbers ki list hai. Uski har row ka miss dono slopes ke liye kaafi hai.",
+        "Do loops: `orders` ki rows par, aur shuruaati jagahon 0, size, 2 · size waghairah par. Kram ke ant se aage jaane wala slice bas chhota hota hai, isliye aakhri batch ke liye alag case nahi chahiye.",
+        "Batch mein sach mein jitni rows hain unse divide karo, `size` se nahi. Epoch ka loss ek hi baar nikalo, uske aakhri batch ke baad, saari rows ke ek product se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kram par row dar row chalo, abhi ke batch ke slopes loops se jodo, aur jab batch bhar jaaye ya kram khatam ho tab update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har epoch mein uske kram ko batch size ke slices mein kaato, ek slice ke misses ek product se nikalo, aur unhe dono slopes mein use karo; aakhri slice ke baad saari rows ka loss nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Size 2 mein pehla update rows 0 aur 1 se hota hai aur w = 0.4, b = 0.25 deta hai; chhota batch, akeli row 2, w = 1.465, b = 0.605 deta hai. Size 3 mein har epoch ek hi update hai."
+            },
+            {
+              "explanation": "Size 1 mein pehle row 1 aati hai: w = (0, -1), b = -1; phir row 0 ka miss -5 hai aur w = (2.5, -1), b = 1.5 milta hai. Size 5, 2 rows se zyada hai, isliye dono ek hi batch hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek epoch ke kram mein aath readings ki table, jisme abhi ka batch chamakta hai, aur neeche har update ke baad ka loss. Choice se batch size tay hota hai: 1, ya 3 jisme aakhri batch chhota hai, ya saari 8."
+        }
+      ],
+      "revision_card": {
+        "front": "Full-batch, mini-batch aur stochastic gradient descent mein kya badalta hai?",
+        "back": "Sirf ye ki ek update se pehle kitni rows ka mean liya jaata hai: saari n, kuch, ya 1. Ek epoch mein har row ek baar use hoti hai, isliye chhote batch bahut saare saste, hilte-dulte update dete hain aur full batch ek exact update."
+      }
+    }
+  }
+}

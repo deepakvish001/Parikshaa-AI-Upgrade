@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-line-fit-stays-flat-bug",
+  "version": 1,
+  "title": "The fitted line that will not tilt",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1220,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "linear-regression"
+    ],
+    "patterns": [
+      "batch-gradient-descent",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken program, numbers and tests; the classic batch gradient descent for a straight line.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradient descent",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `steps` and `rate`; then the `n` values of `x`; then the `n` values of `y`.",
+  "output_format": "For every case one line: `w` and `b` with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `the sum of n over all cases ≤ 2000`\n- `0 ≤ steps ≤ 200`\n- `-10 ≤ x ≤ 10, -100 ≤ y ≤ 100, at most 3 decimals`\n- `0 < rate, and rate · (1 + the mean of x²) ≤ 1, so the loss never rises`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one point; with no steps the answer is 0 and 0.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-the-shape-only.py"
+      },
+      "expect": "WA",
+      "why": "Flattens x but still moves w first and takes the slope of b at the half-moved line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-the-order-only.py"
+      },
+      "expect": "WA",
+      "why": "Moves both together, but a column minus a flat array is still an n by n table that pairs every x with every y."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flattens-the-mistakes-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Makes the mistakes flat but multiplies them by the column x, which gives an n by n table again, and its mean is the product of two means."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 1 0.1\n0 1 2\n1 3 5\n3 2 0.1\n0 1 2\n1 3 5\n",
+          "expected": "0.866667 0.600000\n1.324444 0.906667\n",
+          "explanation": "At the flat line the mistakes are −1, −3, −5. The slope for w is 2 · (0 − 3 − 10) / 3 = −8.666667 and for b it is 2 · (−9) / 3 = −6. A tenth of each, with the sign turned, gives the first line. The second step starts from there."
+        },
+        {
+          "input": "1\n4 1 0.2\n-1 1 -1 1\n-3 3 -3 3\n",
+          "expected": "1.200000 0.000000\n",
+          "explanation": "The mean of x is 0 and the points rise. The slope for w is 2 · (−12) / 4 = −6, so w becomes 1.2. The mistakes add up to 0, so b stays at 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.1\n2\n5\n",
+          "note": "one point: the shapes cannot go wrong, the order can"
+        },
+        {
+          "input": "1\n2 0 0.1\n1 2\n3 4\n",
+          "note": "no steps"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 200 0.009\n10 -10\n100 -100\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n3 200 0.000001\n10 9 8\n100 100 100\n",
+          "note": "the smallest useful rate"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 50 0.5\n0 0 0 0\n1 2 3 6\n",
+          "note": "all x are 0: only the height can move"
+        },
+        {
+          "input": "1\n3 40 0.05\n3 3 3\n4 6 8\n",
+          "note": "all x are equal"
+        },
+        {
+          "input": "1\n5 30 0.1\n-2 -1 0 1 2\n8 4 0 -4 -8\n",
+          "note": "x with mean 0, points that fall"
+        },
+        {
+          "input": "1\n3 10 0.1\n1 2 3\n0 0 0\n",
+          "note": "the points are already on the flat line at 0"
+        },
+        {
+          "input": "2\n2 3 0.2\n1 2\n2 4\n2 3 0.02\n5 -3\n1 -7\n",
+          "note": "two points, two cases"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          12,
+          "shifted"
+        ],
+        [
+          13,
+          30,
+          8,
+          12,
+          "centred"
+        ],
+        [
+          14,
+          20,
+          5,
+          20,
+          "same"
+        ],
+        [
+          15,
+          20,
+          1,
+          10,
+          "one"
+        ],
+        [
+          16,
+          30,
+          12,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          1000,
+          200,
+          "full"
+        ],
+        [
+          22,
+          20,
+          100,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          30,
+          150,
+          "shifted"
+        ],
+        [
+          32,
+          60,
+          30,
+          150,
+          "centred"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are two separate faults. Print the shape of every array inside the loop for the three points of the statement. How many mistakes should three points have?",
+    "A column minus a flat array is not a list of `n` differences. And \"both at the present line\": which line does the program use for the slope of `b`?",
+    "Turn `x` into a flat array once, before the loop. Inside it, work out both slopes from the same mistakes before you change either number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * steps)",
+      "space": "O(1)",
+      "summary": "Follow the formulas point by point: add up both slopes over all points, and only then move the two numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * steps)",
+      "space": "O(n)",
+      "summary": "Flatten x so the mistakes are n numbers, take both slopes from the same mistakes, and move w and b together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six points and a line that starts flat. At every step thin lines show how far each point is from the line, bars show how strongly the points ask for more tilt and more height, and the line moves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"points","kind":"choice","label":{"en":"Points","hi-Latn":"Points"},"values":["rising","falling","high up"],"start":0}],"marks":[{"type":"segments","pairs":[[-2,0,-2,-1.2],[-1,0,-1,0.4],[0,0,0,0.7],[1,0,1,2.3],[2,0,2,2.6],[3,0,3,4.1]],"tone":"bad"},{"type":"line","points":[[-2.6,0],[3.6,0]],"tone":"main"},{"type":"dots","points":[[-2,-1.2],[-1,0.4],[0,0.7],[1,2.3],[2,2.6],[3,4.1]],"tone":"second","big":true},{"type":"segments","pairs":[[-2,-0.694,-2,-1.2],[-1,-0.258,-1,0.4],[0,0.178,0,0.7],[1,0.614,1,2.3],[2,1.05,2,2.6],[3,1.486,3,4.1]],"tone":"bad"},{"type":"line","points":[[-2.6,-0.9556],[3.6,1.748]],"tone":"main"},{"type":"segments","pairs":[[-2,-1.083,-2,-1.2],[-1,-0.3872,-1,0.4],[0,0.3085,0,0.7],[1,1.004,1,2.3],[2,1.7,2,2.6],[3,2.395,3,4.1]],"tone":"bad"},{"type":"line","points":[[-2.6,-1.5],[3.6,2.813]],"tone":"main"},{"type":"segments","pairs":[[-2,-1.29,-2,-1.2],[-1,-0.4411,-1,0.4],[0,0.4077,0,0.7],[1,1.257,1,2.3],[2,2.105,2,2.6],[3,2.954,3,4.1]],"tone":"bad"},{"type":"line","points":[[-2.6,-1.799],[3.6,3.463]],"tone":"main"},{"type":"segments","pairs":[[-2,-1.427,-2,-1.2],[-1,-0.439,-1,0.4],[0,0.5493,0,0.7],[1,1.538,1,2.3],[2,2.526,2,2.6],[3,3.514,3,4.1]],"tone":"bad"},{"type":"line","points":[[-2.6,-2.02],[3.6,4.107]],"tone":"main"},{"type":"segments","pairs":[[-2,-1.386,-2,-1.2],[-1,-0.3501,-1,0.4],[0,0.6855,0,0.7],[1,1.721,1,2.3],[2,2.757,2,2.6],[3,3.792,3,4.1]],"tone":"bad"},{"type":"line","points":[[-2.6,-2.007],[3.6,4.414]],"tone":"main"},{"type":"segments","pairs":[[-2,-1.263,-2,-1.2],[-1,-0.2325,-1,0.4],[0,0.7977,0,0.7],[1,1.828,1,2.3],[2,2.858,2,2.6],[3,3.888,3,4.1]],"tone":"bad"},{"type":"line","points":[[-2.6,-1.881],[3.6,4.506]],"tone":"main"},{"type":"segments","pairs":[[-2,-1.106,-2,-1.2],[-1,-0.0973,-1,0.4],[0,0.9109,0,0.7],[1,1.919,1,2.3],[2,2.927,2,2.6],[3,3.936,3,4.1]],"tone":"bad"},{"type":"line","points":[[-2.6,-1.71],[3.6,4.541]],"tone":"main"},{"type":"segments","pairs":[[-2,0,-2,4],[-1,0,-1,3.4],[0,0,0,2.1],[1,0,1,1.6],[2,0,2,0.2],[3,0,3,-0.6]],"tone":"bad"},{"type":"dots","points":[[-2,4],[-1,3.4],[0,2.1],[1,1.6],[2,0.2],[3,-0.6]],"tone":"second","big":true},{"type":"segments","pairs":[[-2,0.662,-2,4],[-1,0.438,-1,3.4],[0,0.214,0,2.1],[1,-0.01,1,1.6],[2,-0.234,2,0.2],[3,-0.458,3,-0.6]],"tone":"bad"},{"type":"line","points":[[-2.6,0.7964],[3.6,-0.5924]],"tone":"main"},{"type":"segments","pairs":[[-2,1.167,-2,4],[-1,0.7915,-1,3.4],[0,0.4158,0,2.1],[1,0.04004,1,1.6],[2,-0.3357,2,0.2],[3,-0.7114,3,-0.6]],"tone":"bad"},{"type":"line","points":[[-2.6,1.393],[3.6,-0.9368]],"tone":"main"},{"type":"segments","pairs":[[-2,1.566,-2,4],[-1,1.084,-1,3.4],[0,0.6024,0,2.1],[1,0.1205,1,1.6],[2,-0.3614,2,0.2],[3,-0.8433,3,-0.6]],"tone":"bad"},{"type":"line","points":[[-2.6,1.855],[3.6,-1.132]],"tone":"main"},{"type":"segments","pairs":[[-2,2.162,-2,4],[-1,1.545,-1,3.4],[0,0.9278,0,2.1],[1,0.3109,1,1.6],[2,-0.306,2,0.2],[3,-0.9229,3,-0.6]],"tone":"bad"},{"type":"line","points":[[-2.6,2.532],[3.6,-1.293]],"tone":"main"},{"type":"segments","pairs":[[-2,2.763,-2,4],[-1,2.035,-1,3.4],[0,1.306,0,2.1],[1,0.5771,1,1.6],[2,-0.1516,2,0.2],[3,-0.8803,3,-0.6]],"tone":"bad"},{"type":"line","points":[[-2.6,3.201],[3.6,-1.317]],"tone":"main"},{"type":"segments","pairs":[[-2,3.274,-2,4],[-1,2.462,-1,3.4],[0,1.65,0,2.1],[1,0.8389,1,1.6],[2,0.02738,2,0.2],[3,-0.7842,3,-0.6]],"tone":"bad"},{"type":"line","points":[[-2.6,3.761],[3.6,-1.271]],"tone":"main"},{"type":"segments","pairs":[[-2,3.794,-2,4],[-1,2.903,-1,3.4],[0,2.011,0,2.1],[1,1.119,1,1.6],[2,0.2272,2,0.2],[3,-0.6646,3,-0.6]],"tone":"bad"},{"type":"line","points":[[-2.6,4.329],[3.6,-1.2]],"tone":"main"},{"type":"segments","pairs":[[-2,0,-2,4.4],[-1,0,-1,4.1],[0,0,0,4.6],[1,0,1,4.2],[2,0,2,4.5],[3,0,3,4.4]],"tone":"bad"},{"type":"dots","points":[[-2,4.4],[-1,4.1],[0,4.6],[1,4.2],[2,4.5],[3,4.4]],"tone":"second","big":true},{"type":"segments","pairs":[[-2,-0.016,-2,4.4],[-1,0.254,-1,4.1],[0,0.524,0,4.6],[1,0.794,1,4.2],[2,1.064,2,4.5],[3,1.334,3,4.4]],"tone":"bad"},{"type":"line","points":[[-2.6,-0.178],[3.6,1.496]],"tone":"main"},{"type":"segments","pairs":[[-2,0.157,-2,4.4],[-1,0.563,-1,4.1],[0,0.9689,0,4.6],[1,1.375,1,4.2],[2,1.781,2,4.5],[3,2.187,3,4.4]],"tone":"bad"},{"type":"line","points":[[-2.6,-0.08658],[3.6,2.43]],"tone":"main"},{"type":"segments","pairs":[[-2,0.4252,-2,4.4],[-1,0.8887,-1,4.1],[0,1.352,0,4.6],[1,1.816,1,4.2],[2,2.279,2,4.5],[3,2.743,3,4.4]],"tone":"bad"},{"type":"line","points":[[-2.6,0.147],[3.6,3.021]],"tone":"main"},{"type":"segments","pairs":[[-2,1.051,-2,4.4],[-1,1.515,-1,4.1],[0,1.979,0,4.6],[1,2.443,1,4.2],[2,2.908,2,4.5],[3,3.372,3,4.4]],"tone":"bad"},{"type":"line","points":[[-2.6,0.7726],[3.6,3.65]],"tone":"main"},{"type":"segments","pairs":[[-2,1.921,-2,4.4],[-1,2.296,-1,4.1],[0,2.671,0,4.6],[1,3.045,1,4.2],[2,3.42,2,4.5],[3,3.795,3,4.4]],"tone":"bad"},{"type":"line","points":[[-2.6,1.696],[3.6,4.02]],"tone":"main"},{"type":"segments","pairs":[[-2,2.774,-2,4.4],[-1,3.029,-1,4.1],[0,3.285,0,4.6],[1,3.54,1,4.2],[2,3.796,2,4.5],[3,4.051,3,4.4]],"tone":"bad"},{"type":"line","points":[[-2.6,2.621],[3.6,4.205]],"tone":"main"},{"type":"segments","pairs":[[-2,3.686,-2,4.4],[-1,3.804,-1,4.1],[0,3.922,0,4.6],[1,4.04,1,4.2],[2,4.158,2,4.5],[3,4.276,3,4.4]],"tone":"bad"},{"type":"line","points":[[-2.6,3.615],[3.6,4.347]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Start: a flat line at height 0. The points pull the tilt by 7.27 and the height by 2.97.","hi-Latn":"Shuruaat: 0 oonchai par flat line. Points jhukaav ko 7.27 aur oonchai ko 2.97 se kheenchte hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[0,1,2],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[7.267,2.967],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"0"},{"label":"w","value":"0.000","tone":"main"},{"label":"b","value":"0.000","tone":"third"},{"label":"Loss","value":"5.158","tone":"bad"}]},{"caption":{"en":"After 1 step: tilt 0.44, height 0.18, loss 2.17. The pulls are now 4.33 and 2.17.","hi-Latn":"1 kadam ke baad: jhukaav 0.44, oonchai 0.18, loss 2.17. Khinchaav ab 4.33 aur 2.17 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[3,4,2],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[4.327,2.175],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"1"},{"label":"w","value":"0.436","tone":"main"},{"label":"b","value":"0.178","tone":"third"},{"label":"Loss","value":"2.173","tone":"bad"}]},{"caption":{"en":"After 2 steps: tilt 0.70, height 0.31, loss 1.03. The pulls are now 2.55 and 1.65.","hi-Latn":"2 kadam ke baad: jhukaav 0.70, oonchai 0.31, loss 1.03. Khinchaav ab 2.55 aur 1.65 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[5,6,2],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[2.552,1.654],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"2"},{"label":"w","value":"0.696","tone":"main"},{"label":"b","value":"0.308","tone":"third"},{"label":"Loss","value":"1.030","tone":"bad"}]},{"caption":{"en":"After 3 steps: tilt 0.85, height 0.41, loss 0.57. The pulls are now 1.48 and 1.30.","hi-Latn":"3 kadam ke baad: jhukaav 0.85, oonchai 0.41, loss 0.57. Khinchaav ab 1.48 aur 1.30 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[7,8,2],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[1.483,1.302],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"3"},{"label":"w","value":"0.849","tone":"main"},{"label":"b","value":"0.408","tone":"third"},{"label":"Loss","value":"0.575","tone":"bad"}]},{"caption":{"en":"After 5 steps: tilt 0.99, height 0.55, loss 0.28. The pulls are now 0.46 and 0.88.","hi-Latn":"5 kadam ke baad: jhukaav 0.99, oonchai 0.55, loss 0.28. Khinchaav ab 0.46 aur 0.88 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[9,10,2],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[0.4583,0.8798],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"5"},{"label":"w","value":"0.988","tone":"main"},{"label":"b","value":"0.549","tone":"third"},{"label":"Loss","value":"0.285","tone":"bad"}]},{"caption":{"en":"After 8 steps: tilt 1.04, height 0.69, loss 0.18. The pulls are now 0.02 and 0.56.","hi-Latn":"8 kadam ke baad: jhukaav 1.04, oonchai 0.69, loss 0.18. Khinchaav ab 0.02 aur 0.56 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[11,12,2],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[0.02256,0.5601],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"8"},{"label":"w","value":"1.036","tone":"main"},{"label":"b","value":"0.685","tone":"third"},{"label":"Loss","value":"0.175","tone":"bad"}]},{"caption":{"en":"After 12 steps: tilt 1.03, height 0.80, loss 0.12. The pulls are now -0.06 and 0.34.","hi-Latn":"12 kadam ke baad: jhukaav 1.03, oonchai 0.80, loss 0.12. Khinchaav ab -0.06 aur 0.34 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[13,14,2],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.0552,0.3412],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"12"},{"label":"w","value":"1.030","tone":"main"},{"label":"b","value":"0.798","tone":"third"},{"label":"Loss","value":"0.125","tone":"bad"}]},{"caption":{"en":"After 20 steps: tilt 1.01, height 0.91, loss 0.10. The pulls are now -0.03 and 0.14.","hi-Latn":"20 kadam ke baad: jhukaav 1.01, oonchai 0.91, loss 0.10. Khinchaav ab -0.03 aur 0.14 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[15,16,2],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.02964,0.1366],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"20"},{"label":"w","value":"1.008","tone":"main"},{"label":"b","value":"0.911","tone":"third"},{"label":"Loss","value":"0.097","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Start: a flat line at height 0. The points pull the tilt by -3.73 and the height by 3.57.","hi-Latn":"Shuruaat: 0 oonchai par flat line. Points jhukaav ko -3.73 aur oonchai ko 3.57 se kheenchte hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[17,1,18],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-3.733,3.567],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"0"},{"label":"w","value":"0.000","tone":"main"},{"label":"b","value":"0.000","tone":"third"},{"label":"Loss","value":"5.822","tone":"bad"}]},{"caption":{"en":"After 1 step: tilt -0.22, height 0.21, loss 4.38. The pulls are now -2.53 and 3.36.","hi-Latn":"1 kadam ke baad: jhukaav -0.22, oonchai 0.21, loss 4.38. Khinchaav ab -2.53 aur 3.36 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[19,20,18],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-2.529,3.363],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"1"},{"label":"w","value":"-0.224","tone":"main"},{"label":"b","value":"0.214","tone":"third"},{"label":"Loss","value":"4.379","tone":"bad"}]},{"caption":{"en":"After 2 steps: tilt -0.38, height 0.42, loss 3.40. The pulls are now -1.77 and 3.11.","hi-Latn":"2 kadam ke baad: jhukaav -0.38, oonchai 0.42, loss 3.40. Khinchaav ab -1.77 aur 3.11 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[21,22,18],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-1.77,3.111],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"2"},{"label":"w","value":"-0.376","tone":"main"},{"label":"b","value":"0.416","tone":"third"},{"label":"Loss","value":"3.400","tone":"bad"}]},{"caption":{"en":"After 3 steps: tilt -0.48, height 0.60, loss 2.68. The pulls are now -1.28 and 2.84.","hi-Latn":"3 kadam ke baad: jhukaav -0.48, oonchai 0.60, loss 2.68. Khinchaav ab -1.28 aur 2.84 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[23,24,18],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-1.284,2.844],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"3"},{"label":"w","value":"-0.482","tone":"main"},{"label":"b","value":"0.602","tone":"third"},{"label":"Loss","value":"2.682","tone":"bad"}]},{"caption":{"en":"After 5 steps: tilt -0.62, height 0.93, loss 1.70. The pulls are now -0.75 and 2.33.","hi-Latn":"5 kadam ke baad: jhukaav -0.62, oonchai 0.93, loss 1.70. Khinchaav ab -0.75 aur 2.33 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[25,26,18],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.754,2.328],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"5"},{"label":"w","value":"-0.617","tone":"main"},{"label":"b","value":"0.928","tone":"third"},{"label":"Loss","value":"1.703","tone":"bad"}]},{"caption":{"en":"After 8 steps: tilt -0.73, height 1.31, loss 0.88. The pulls are now -0.42 and 1.68.","hi-Latn":"8 kadam ke baad: jhukaav -0.73, oonchai 1.31, loss 0.88. Khinchaav ab -0.42 aur 1.68 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[27,28,18],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.424,1.684],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"8"},{"label":"w","value":"-0.729","tone":"main"},{"label":"b","value":"1.306","tone":"third"},{"label":"Loss","value":"0.879","tone":"bad"}]},{"caption":{"en":"After 12 steps: tilt -0.81, height 1.65, loss 0.38. The pulls are now -0.24 and 1.08.","hi-Latn":"12 kadam ke baad: jhukaav -0.81, oonchai 1.65, loss 0.38. Khinchaav ab -0.24 aur 1.08 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[29,30,18],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.244,1.077],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"12"},{"label":"w","value":"-0.812","tone":"main"},{"label":"b","value":"1.650","tone":"third"},{"label":"Loss","value":"0.375","tone":"bad"}]},{"caption":{"en":"After 20 steps: tilt -0.89, height 2.01, loss 0.09. The pulls are now -0.10 and 0.44.","hi-Latn":"20 kadam ke baad: jhukaav -0.89, oonchai 2.01, loss 0.09. Khinchaav ab -0.10 aur 0.44 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[31,32,18],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.0961,0.4369],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"20"},{"label":"w","value":"-0.892","tone":"main"},{"label":"b","value":"2.011","tone":"third"},{"label":"Loss","value":"0.089","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Start: a flat line at height 0. The points pull the tilt by 4.50 and the height by 8.73.","hi-Latn":"Shuruaat: 0 oonchai par flat line. Points jhukaav ko 4.50 aur oonchai ko 8.73 se kheenchte hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[33,1,34],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[4.5,8.733],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"0"},{"label":"w","value":"0.000","tone":"main"},{"label":"b","value":"0.000","tone":"third"},{"label":"Loss","value":"19.097","tone":"bad"}]},{"caption":{"en":"After 1 step: tilt 0.27, height 0.52, loss 13.95. The pulls are now 2.27 and 7.42.","hi-Latn":"1 kadam ke baad: jhukaav 0.27, oonchai 0.52, loss 13.95. Khinchaav ab 2.27 aur 7.42 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[35,36,34],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[2.266,7.415],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"1"},{"label":"w","value":"0.270","tone":"main"},{"label":"b","value":"0.524","tone":"third"},{"label":"Loss","value":"13.952","tone":"bad"}]},{"caption":{"en":"After 2 steps: tilt 0.41, height 0.97, loss 10.66. The pulls are now 0.96 and 6.39.","hi-Latn":"2 kadam ke baad: jhukaav 0.41, oonchai 0.97, loss 10.66. Khinchaav ab 0.96 aur 6.39 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[37,38,34],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[0.96,6.39],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"2"},{"label":"w","value":"0.406","tone":"main"},{"label":"b","value":"0.969","tone":"third"},{"label":"Loss","value":"10.662","tone":"bad"}]},{"caption":{"en":"After 3 steps: tilt 0.46, height 1.35, loss 8.34. The pulls are now 0.21 and 5.57.","hi-Latn":"3 kadam ke baad: jhukaav 0.46, oonchai 1.35, loss 8.34. Khinchaav ab 0.21 aur 5.57 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[39,40,34],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[0.2118,5.565],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"3"},{"label":"w","value":"0.464","tone":"main"},{"label":"b","value":"1.352","tone":"third"},{"label":"Loss","value":"8.337","tone":"bad"}]},{"caption":{"en":"After 5 steps: tilt 0.46, height 1.98, loss 5.24. The pulls are now -0.42 and 4.31.","hi-Latn":"5 kadam ke baad: jhukaav 0.46, oonchai 1.98, loss 5.24. Khinchaav ab -0.42 aur 4.31 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[41,42,34],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.4187,4.311],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"5"},{"label":"w","value":"0.464","tone":"main"},{"label":"b","value":"1.979","tone":"third"},{"label":"Loss","value":"5.241","tone":"bad"}]},{"caption":{"en":"After 8 steps: tilt 0.37, height 2.67, loss 2.67. The pulls are now -0.54 and 3.02.","hi-Latn":"8 kadam ke baad: jhukaav 0.37, oonchai 2.67, loss 2.67. Khinchaav ab -0.54 aur 3.02 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[43,44,34],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.5447,3.017],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"8"},{"label":"w","value":"0.375","tone":"main"},{"label":"b","value":"2.671","tone":"third"},{"label":"Loss","value":"2.665","tone":"bad"}]},{"caption":{"en":"After 12 steps: tilt 0.26, height 3.28, loss 1.10. The pulls are now -0.40 and 1.91.","hi-Latn":"12 kadam ke baad: jhukaav 0.26, oonchai 3.28, loss 1.10. Khinchaav ab -0.40 aur 1.91 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[45,46,34],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.4031,1.908],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"12"},{"label":"w","value":"0.255","tone":"main"},{"label":"b","value":"3.285","tone":"third"},{"label":"Loss","value":"1.095","tone":"bad"}]},{"caption":{"en":"After 20 steps: tilt 0.12, height 3.92, loss 0.20. The pulls are now -0.17 and 0.77.","hi-Latn":"20 kadam ke baad: jhukaav 0.12, oonchai 3.92, loss 0.20. Khinchaav ab -0.17 aur 0.77 hain."},"panels":[{"type":"plot","x":[-2.6,3.6],"y":[-2.5,5.5],"marks":[47,48,34],"xLabel":"x","yLabel":"y"},{"type":"bars","names":["tilt w","height b"],"values":[-0.1692,0.7715],"range":[-14,14],"tones":["main","third"],"title":{"en":"Pull: against the slope of the loss","hi-Latn":"Khinchaav: loss ke slope ke ulte"}}],"readouts":[{"label":"Step","value":"20"},{"label":"w","value":"0.118","tone":"main"},{"label":"b","value":"3.922","tone":"third"},{"label":"Loss","value":"0.203","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A line fit learns the height but never the tilt. Which two things do you check first?",
+    "back": "Shapes: (n, 1) minus (n,) is an n by n table that pairs every x with every y. Order: both slopes must come from the same line before w or b moves."
+  },
+  "related": [
+    "ml-one-step-down-the-slope",
+    "ml-training-log-doctor"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo line jo jhukne ko taiyaar nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `steps` aur `rate`; phir `x` ki `n` values; phir `y` ki `n` values.",
+      "output_format": "Har case ke liye ek line: `w` aur `b`, 6 decimals ke saath. `0.000001` tak ka farq chalega, seedha ya jawab ke hisaab se.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `the sum of n over all cases ≤ 2000`\n- `0 ≤ steps ≤ 200`\n- `-10 ≤ x ≤ 10, -100 ≤ y ≤ 100, at most 3 decimals`\n- `0 < rate, and rate · (1 + the mean of x²) ≤ 1, so the loss never rises`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek point hamesha hota hai; steps na ho to jawab 0 aur 0 hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedhe ya jawab ke hisaab se."
+      },
+      "hints": [
+        "Do alag galtiyan hain. Statement ke teen points ke liye loop ke andar har array ka shape print karo. Teen points ki kitni galtiyan honi chahiye?",
+        "Column minus flat array `n` differences ki list nahi hota. Aur \"dono abhi wali line par\": program `b` ke slope ke liye kaunsi line leta hai?",
+        "Loop se pehle ek baar `x` ko flat array bana lo. Andar, dono numbers mein se kisi ko badalne se pehle dono slopes unhi galtiyon se nikal lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Formulas ko point by point chalao: dono slopes saare points par jodo, aur uske baad hi dono numbers hilao."
+        },
+        {
+          "name": "optimal",
+          "summary": "x ko flat karo taaki galtiyan n numbers hon, dono slopes unhi galtiyon se lo, aur w aur b ko saath hilao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Flat line par galtiyan −1, −3, −5 hain. w ka slope 2 · (0 − 3 − 10) / 3 = −8.666667 hai aur b ka 2 · (−9) / 3 = −6. Dono ka daswa hissa, sign ulta karke, pehli line deta hai. Doosra kadam wahin se shuru hota hai."
+            },
+            {
+              "explanation": "x ka mean 0 hai aur points upar jaate hain. w ka slope 2 · (−12) / 4 = −6 hai, isliye w 1.2 ho jaata hai. Galtiyon ka jod 0 hai, isliye b 0 par rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe points aur ek line jo flat shuru hoti hai. Har kadam par patli lines dikhati hain ki har point line se kitna door hai, bars dikhate hain ki points zyada jhukaav aur zyada oonchai kitne zor se maangte hain, aur line hilti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Line fit oonchai seekh leta hai par jhukaav kabhi nahi. Pehle kaunsi do cheezein dekhoge?",
+        "back": "Shapes: (n, 1) minus (n,) ek n by n table hai jo har x ko har y se jodti hai. Kram: w ya b hilne se pehle dono slopes ek hi line se aane chahiye."
+      }
+    }
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-uneven-columns-pass-or-fail",
+  "version": 1,
+  "title": "Spring water, safe or not",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "feature-scaling",
+      "classification"
+    ],
+    "patterns": [
+      "feature-scaling",
+      "logistic-loss"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data maker, bar and tests; the classic idea is that badly scaled columns stall gradient descent until they are brought to one scale.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradient descent",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `n`, `d` and `q`. Then come `n` lines, each with the `d` values of an old sample and its answer, and `q` lines with the `d` values of a new sample.",
+  "output_format": "For every case one line with its `q` predictions, 0 or 1, in the order of the new samples. Any output that reaches the bar in every case is accepted.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `6 ≤ n ≤ 4000`, `1 ≤ d ≤ 8`, `1 ≤ q ≤ 1000`\n- the sum of `n` over all cases is at most `4000`, and so is the sum of `q`\n- every value lies between `-1e7` and `1e7`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 6,
+      "max": 4000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -10000000,
+      "max": 10000000
+    },
+    {
+      "name": "Z",
+      "type": "float",
+      "min": -10000000,
+      "max": 10000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one new sample.",
+    "multiple_answers": "Any predictions are accepted that are right for at least 90 of 100 new samples in every case."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-columns.py"
+      },
+      "expect": "WA",
+      "why": "Trains on the raw columns with a step that is safe for the largest one, so the small columns hardly learn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-the-new-alone.py"
+      },
+      "expect": "WA",
+      "why": "Uses the mean and spread of the new samples for the new samples, so a one-sided mix is pushed back to the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-offset.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the offset, so the cut is forced through the middle of the data."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-zero-spread.py"
+      },
+      "expect": "WA",
+      "why": "Divides a column that never changes by its spread of 0, and every sum becomes not a number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8 2 4\n41000 0.010 0\n40200 0.012 0\n40800 0.011 0\n39000 0.013 0\n40900 0.030 1\n40100 0.028 1\n39100 0.029 1\n40000 0.031 1\n40950 0.009\n39050 0.032\n40500 0.030\n39500 0.010\n",
+          "expected": "0 1 1 0\n",
+          "explanation": "Safe and unsafe samples have the same large values; only the tiny second column tells them apart. Low values there mean 0, high ones 1."
+        },
+        {
+          "input": "1\n9 2 3\n5 -300 0\n5 -280 0\n5 -260 0\n5 -240 0\n5 -220 0\n5 -200 0\n5 -180 0\n5 -100 1\n5 -90 1\n5 -80\n5 -95\n5 -110\n",
+          "expected": "1 1 1\n",
+          "explanation": "The first column never changes and says nothing. The rare answer 1 belongs to values above about -140, and all three new samples are there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 1\n1 0\n2 0\n3 0\n7 1\n8 1\n9 1\n8.5\n",
+          "note": "one column, one new sample"
+        },
+        {
+          "input": "1\n6 1 2\n0.001 1\n0.002 1\n0.003 1\n0.007 0\n0.008 0\n0.009 0\n0.0085\n0.0015\n",
+          "note": "one column where a small value means safe"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 2 4\n9999000 -9999000 0\n9999100 -9998000 0\n9999900 -9999900 0\n9999500 -9998600 0\n-9999000 9999000 1\n-9999100 9998000 1\n-9999900 9999900 1\n-9999500 9998600 1\n9999300 -9999300\n-9999300 9999300\n-9998000 9998000\n9998000 -9998000\n",
+          "note": "the largest values in both directions"
+        },
+        {
+          "input": "1\n6 2 5\n100 0.1 0\n110 0.2 0\n120 0.1 0\n100 0.8 1\n110 0.9 1\n120 0.8 1\n110 0.85\n110 0.85\n110 0.85\n110 0.85\n110 0.85\n",
+          "note": "all new samples are the same row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 2 4\n0 10 0\n0 11 0\n0 12 0\n0 13 0\n0 27 1\n0 28 1\n0 29 1\n0 30 1\n0 9\n0 31\n0 12.5\n0 28.5\n",
+          "note": "a column of zeros and one that decides"
+        },
+        {
+          "input": "1\n10 2 5\n5000 0.10 0\n5100 0.12 0\n5200 0.14 0\n5300 0.11 0\n5400 0.13 0\n5000 0.30 1\n5100 0.32 1\n5200 0.34 1\n5300 0.31 1\n5400 0.33 1\n5050 0.30\n5150 0.36\n5250 0.31\n5350 0.38\n5200 0.33\n",
+          "note": "all new samples lie on one side"
+        },
+        {
+          "input": "1\n8 2 3\n0.1 700 1\n0.1 720 1\n0.1 740 1\n0.1 710 1\n0.1 300 0\n0.1 320 0\n0.1 340 0\n0.1 310 0\n0.1 715\n0.1 305\n0.1 735\n",
+          "note": "a constant column whose value cannot be stored exactly"
+        },
+        {
+          "input": "1\n8 2 4\n90000 0.001 1\n91000 0.002 1\n90500 0.0015 1\n92000 0.001 1\n80000 0.009 0\n81000 0.008 0\n80500 0.0085 0\n79000 0.009 0\n91500 0.0012\n79500 0.0088\n90200 0.002\n80800 0.0082\n",
+          "note": "answers that pull against each other: high in one unit, low in the other"
+        },
+        {
+          "input": "1\n12 1 4\n10 0\n11 0\n12 0\n13 0\n14 0\n15 0\n16 0\n17 0\n18 0\n19 0\n40 1\n41 1\n42\n12.5\n39.5\n44\n",
+          "note": "rare safe samples far from the middle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          3,
+          120,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          150,
+          50,
+          "rare"
+        ],
+        [
+          13,
+          3,
+          120,
+          50,
+          "side"
+        ],
+        [
+          14,
+          3,
+          120,
+          50,
+          "still"
+        ],
+        [
+          15,
+          5,
+          150,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          300,
+          100,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          1000,
+          "wide"
+        ],
+        [
+          22,
+          10,
+          400,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          300,
+          100,
+          "side"
+        ],
+        [
+          32,
+          10,
+          300,
+          100,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the loss as a valley over the weights. What does a column with values near 40000 do to it, next to one with values near 0.02? Which step size could suit both?",
+    "Give every column mean 0 and spread 1 first. A column that never changes needs care: its spread is 0. The new samples must be moved and scaled by the same numbers as the old ones.",
+    "Then train a weight for each column and a free offset by gradient descent on the logistic loss, a few hundred steps of size 1. The offset carries the hidden cut. Predict 1 where the sum is above 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(n d)",
+      "summary": "Bring the columns to one scale, solve the least squares equations for answers of -1 and 1 by elimination, then slide the cut to the place where the fewest old answers are wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · n · d)",
+      "space": "O(n · d)",
+      "summary": "Move and scale every column by its mean and spread in the old samples, train a logistic model with an offset by full-batch gradient descent on these round columns, and treat the new samples with the same means and spreads."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Sixteen samples with two measurements, safe ones as circles and the others as crosses. While training runs, the dividing line turns; a second plot shows the loss. Both columns are moved to mean 0; a choice leaves them in their own units or brings them to one scale.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mode","kind":"choice","label":{"en":"Columns","hi-Latn":"Columns"},"values":["own units","one scale"],"start":0}],"marks":[{"type":"dots","points":[[41,0.8],[52,0.9],[58,0.7],[66,0.48],[70,0.85],[79,0.6],[84,0.4],[88,0.75]],"tone":"good","big":true},{"type":"dots","points":[[22,0.21],[30,0.62],[35,0.35],[44,0.15],[48,0.55],[55,0.3],[63,0.12],[74,0.25]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0,0.693,9,0.693]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.6931]],"tone":"second","big":true},{"type":"line","points":[[56.82,0],[56.8,1]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.6164]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164]],"tone":"second"},{"type":"dots","points":[[0,0.6931],[1,0.6164],[2,0.5773]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164],[2,0.5773]],"tone":"second"},{"type":"line","points":[[56.83,0],[56.8,1]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435]],"tone":"second"},{"type":"line","points":[[56.83,0],[56.79,1]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256]],"tone":"second"},{"type":"line","points":[[56.84,0],[56.78,1]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206]],"tone":"second"},{"type":"line","points":[[56.87,0],[56.76,1]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206],[6,0.5198]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206],[6,0.5198]],"tone":"second"},{"type":"line","points":[[56.93,0],[56.7,1]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206],[6,0.5198],[7,0.5191]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206],[6,0.5198],[7,0.5191]],"tone":"second"},{"type":"line","points":[[57.05,0],[56.6,1]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206],[6,0.5198],[7,0.5191],[8,0.5177]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206],[6,0.5198],[7,0.5191],[8,0.5177]],"tone":"second"},{"type":"line","points":[[57.28,0],[56.38,1]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206],[6,0.5198],[7,0.5191],[8,0.5177],[9,0.5149]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.6164],[2,0.5773],[3,0.5435],[4,0.5256],[5,0.5206],[6,0.5198],[7,0.5191],[8,0.5177],[9,0.5149]],"tone":"second"},{"type":"line","points":[[15,0.9134],[95,0.126]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116]],"tone":"second"},{"type":"line","points":[[15,0.9083],[95,0.1309]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116],[2,0.4151]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116],[2,0.4151]],"tone":"second"},{"type":"line","points":[[15,0.9046],[95,0.1359]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318]],"tone":"second"},{"type":"line","points":[[15,0.9073],[95,0.1375]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367]],"tone":"second"},{"type":"line","points":[[15,0.9171],[95,0.1351]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742]],"tone":"second"},{"type":"line","points":[[15,0.9286],[95,0.1321]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742],[6,0.1269]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742],[6,0.1269]],"tone":"second"},{"type":"line","points":[[15,0.9374],[95,0.1306]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742],[6,0.1269],[7,0.09096]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742],[6,0.1269],[7,0.09096]],"tone":"second"},{"type":"line","points":[[15,0.9445],[95,0.1287]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742],[6,0.1269],[7,0.09096],[8,0.06363]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742],[6,0.1269],[7,0.09096],[8,0.06363]],"tone":"second"},{"type":"line","points":[[15,0.9526],[95,0.1239]],"tone":"main"},{"type":"dots","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742],[6,0.1269],[7,0.09096],[8,0.06363],[9,0.04303]],"tone":"second","big":true},{"type":"line","points":[[0,0.6931],[1,0.5116],[2,0.4151],[3,0.318],[4,0.2367],[5,0.1742],[6,0.1269],[7,0.09096],[8,0.06363],[9,0.04303]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"After 0 updates 8 of 16 samples are on the right side, loss 0.693. No line inside the picture yet.","hi-Latn":"0 updates ke baad 16 mein se 8 samples sahi taraf hain, loss 0.693. Abhi picture ke andar koi line nahi."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,3],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"0","tone":"main"},{"label":"Right","value":"8 of 16","tone":"good"},{"label":"Loss","value":"0.693","tone":"second"}]},{"caption":{"en":"After 1 updates 12 of 16 samples are on the right side, loss 0.616.","hi-Latn":"1 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.616."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,4],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,5,6],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"1","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.616","tone":"second"}]},{"caption":{"en":"After 2 updates 12 of 16 samples are on the right side, loss 0.577.","hi-Latn":"2 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.577."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,4],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,7,8],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"2","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.577","tone":"second"}]},{"caption":{"en":"After 4 updates 12 of 16 samples are on the right side, loss 0.543.","hi-Latn":"4 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.543."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,9],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,10,11],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"4","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.543","tone":"second"}]},{"caption":{"en":"After 8 updates 12 of 16 samples are on the right side, loss 0.526.","hi-Latn":"8 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.526."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,12],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,13,14],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"8","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.526","tone":"second"}]},{"caption":{"en":"After 16 updates 12 of 16 samples are on the right side, loss 0.521.","hi-Latn":"16 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.521."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,15],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,16,17],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"16","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.521","tone":"second"}]},{"caption":{"en":"After 32 updates 12 of 16 samples are on the right side, loss 0.520.","hi-Latn":"32 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.520."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,18],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,19,20],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"32","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.520","tone":"second"}]},{"caption":{"en":"After 64 updates 12 of 16 samples are on the right side, loss 0.519.","hi-Latn":"64 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.519."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,21],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,22,23],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"64","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.519","tone":"second"}]},{"caption":{"en":"After 128 updates 12 of 16 samples are on the right side, loss 0.518.","hi-Latn":"128 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.518."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,24],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,25,26],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"128","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.518","tone":"second"}]},{"caption":{"en":"After 256 updates 12 of 16 samples are on the right side, loss 0.515.","hi-Latn":"256 updates ke baad 16 mein se 12 samples sahi taraf hain, loss 0.515."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,27],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,28,29],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"256","tone":"main"},{"label":"Right","value":"12 of 16","tone":"good"},{"label":"Loss","value":"0.515","tone":"second"}]}]},{"frames":[{"caption":{"en":"After 0 updates 8 of 16 samples are on the right side, loss 0.693. No line inside the picture yet.","hi-Latn":"0 updates ke baad 16 mein se 8 samples sahi taraf hain, loss 0.693. Abhi picture ke andar koi line nahi."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,3],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"0","tone":"main"},{"label":"Right","value":"8 of 16","tone":"good"},{"label":"Loss","value":"0.693","tone":"second"}]},{"caption":{"en":"After 1 updates 16 of 16 samples are on the right side, loss 0.512.","hi-Latn":"1 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.512."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,30],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,31,32],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"1","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.512","tone":"second"}]},{"caption":{"en":"After 2 updates 16 of 16 samples are on the right side, loss 0.415.","hi-Latn":"2 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.415."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,33],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,34,35],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"2","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.415","tone":"second"}]},{"caption":{"en":"After 4 updates 16 of 16 samples are on the right side, loss 0.318.","hi-Latn":"4 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.318."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,36],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,37,38],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"4","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.318","tone":"second"}]},{"caption":{"en":"After 8 updates 16 of 16 samples are on the right side, loss 0.237.","hi-Latn":"8 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.237."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,39],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,40,41],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"8","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.237","tone":"second"}]},{"caption":{"en":"After 16 updates 16 of 16 samples are on the right side, loss 0.174.","hi-Latn":"16 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.174."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,42],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,43,44],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"16","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.174","tone":"second"}]},{"caption":{"en":"After 32 updates 16 of 16 samples are on the right side, loss 0.127.","hi-Latn":"32 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.127."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,45],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,46,47],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"32","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.127","tone":"second"}]},{"caption":{"en":"After 64 updates 16 of 16 samples are on the right side, loss 0.091.","hi-Latn":"64 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.091."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,48],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,49,50],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"64","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.091","tone":"second"}]},{"caption":{"en":"After 128 updates 16 of 16 samples are on the right side, loss 0.064.","hi-Latn":"128 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.064."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,51],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,52,53],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"128","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.064","tone":"second"}]},{"caption":{"en":"After 256 updates 16 of 16 samples are on the right side, loss 0.043.","hi-Latn":"256 updates ke baad 16 mein se 16 samples sahi taraf hain, loss 0.043."},"panels":[{"type":"plot","x":[15,95],"y":[0,1],"marks":[0,1,54],"xLabel":"hardness (mg)","yLabel":"iron (mg)","title":{"en":"Samples and the dividing line","hi-Latn":"Samples aur baantne wali line"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,55,56],"xLabel":"frame (updates double each time)","yLabel":"loss"}],"readouts":[{"label":"Updates","value":"256","tone":"main"},{"label":"Right","value":"16 of 16","tone":"good"},{"label":"Loss","value":"0.043","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does gradient descent stall on columns in very different units, and what is the cure?",
+    "back": "The largest column makes the loss steep and forces a tiny step, so the weights of small columns hardly move. Subtract each column's training mean, divide by its training spread, and use the same numbers for new rows."
+  },
+  "related": [
+    "ml-long-valley-sideways-jumps",
+    "ml-readings-in-given-batches",
+    "ml-slow-start-near-the-pass"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jharne ka paani, surakshit ya nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `q` ki line se shuru hota hai. Phir `n` lines hain, har ek mein purane sample ki `d` values aur uska jawab, aur `q` lines jinme naye sample ki `d` values hain.",
+      "output_format": "Har case ke liye ek line mein uske `q` predictions, 0 ya 1, naye samples ke kram mein. Jo bhi output har case mein bar tak pahunche wo chalega.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `6 ≤ n ≤ 4000`, `1 ≤ d ≤ 8`, `1 ≤ q ≤ 1000`\n- saare cases ke `n` ka jod zyada se zyada `4000` hai, aur `q` ka jod bhi\n- har value `-1e7` aur `1e7` ke beech hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naya sample hamesha hota hai.",
+        "multiple_answers": "Har wo prediction chalega jo har case mein 100 mein se kam se kam 90 naye samples ke liye sahi ho."
+      },
+      "hints": [
+        "Loss ko weights ke upar ek ghaati samjho. 40000 ke paas ki values wala column, 0.02 ke paas wale ke saath, us ghaati ka kya karta hai? Kaunsa step size dono ke liye theek hoga?",
+        "Pehle har column ka mean 0 aur spread 1 karo. Jo column kabhi nahi badalta uska dhyan rakho: uska spread 0 hai. Naye samples ko unhi numbers se khiskaana aur scale karna hai jinse purane ko kiya.",
+        "Phir har column ka ek weight aur ek khula offset gradient descent se logistic loss par train karo, size 1 ke kuch sau steps. Chhupa hua cut offset mein aata hai. Jahan sum 0 se upar ho wahan 1 predict karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Columns ko ek scale par lao, -1 aur 1 wale jawabon ke least squares equations elimination se solve karo, phir cut ko wahan khiskaao jahan sabse kam purane jawab galat hon."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column ko purane samples ke mean aur spread se khiskaao aur scale karo, in gol columns par offset wala logistic model full-batch gradient descent se train karo, aur naye samples par wahi means aur spreads lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Surakshit aur baaki samples ki badi values ek jaisi hain; sirf chhota doosra column unhe alag karta hai. Wahan chhoti value ka matlab 0, badi ka 1."
+            },
+            {
+              "explanation": "Pehla column kabhi nahi badalta aur kuch nahi batata. Kam milne wala jawab 1 lagbhag -140 se upar ki values ka hai, aur teeno naye samples wahin hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do naap wale solah samples, surakshit wale gol aur baaki cross. Training chalte hue baantne wali line ghoomti hai; doosra plot loss dikhata hai. Dono columns ka mean 0 kiya gaya hai; choice unhe apni units mein chhodti hai ya ek scale par laati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut alag units wale columns par gradient descent kyun atak jaata hai, aur ilaaj kya hai?",
+        "back": "Sabse bada column loss ko khadi ghaati bana deta hai aur chhota step maangta hai, isliye chhote columns ke weights mushkil se hilte hain. Har column se training mean ghatao, training spread se divide karo, aur naye rows par wahi numbers lagao."
+      }
+    }
+  }
+}

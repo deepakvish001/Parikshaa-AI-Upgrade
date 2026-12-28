@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shrink-until-enough-drop",
+  "version": 1,
+  "title": "Shrink the step until the drop is enough",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "line-search"
+    ],
+    "patterns": [
+      "backtracking",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own function, numbers and tests; the classic idea is a backtracking line search with the sufficient decrease rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradient descent",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `n`, `d`, `p`, `s0`, `q`, `c` and `most`. Then come `n` lines, each with the `d` values of a row of `X` and its `y`. Then come `p` lines, the rows of `W`.",
+  "output_format": "For every start of every case one line: its step and its loss, both with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 100`, `1 ≤ d ≤ 6`, `1 ≤ p ≤ 4000`\n- the sum of `p` over all cases is at most `4000`\n- `-10 ≤ X, y, W ≤ 10`\n- `0.01 ≤ s0 ≤ 1000`, `0.1 ≤ q ≤ 0.9`, `0.01 ≤ c ≤ 0.9`, `0 ≤ most ≤ 60`\n- No tried step sits on the edge of the rule: the two sides differ by more than `0.000000001`, unless $g$ is 0.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "s0",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.1 to 0.9"
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.01 to 0.9"
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "W",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one start.",
+    "no_answer": "If no step in the list is good, or the slope is 0, the step is 0 and the start stays where it is.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-drop-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first step that lowers the loss at all, so it accepts long steps that gain almost nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-length-not-squared.py"
+      },
+      "expect": "WA",
+      "why": "Uses the length of the slope where the rule has its square."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Shrinks one shared step until every waiting start is content, so easy starts get a step that is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-last-try.py"
+      },
+      "expect": "WA",
+      "why": "When no step in the list is good, it still takes the last one tried and may go uphill."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 3 4 0.5 0.5 10\n1 0\n0.75\n0\n-2.4\n",
+          "expected": "1.000000000 0.011187421\n0.000000000 0.000000000\n2.000000000 0.143129722\n",
+          "explanation": "From 0.75 the loss is 0.25 and the slope 0.6. Steps 4 and 2 leave losses 0.929 and 0.097, above the limits -0.47 and -0.11; step 1 leaves 0.011, under 0.07. The start 0 has slope 0. The start -2.4 is content with step 2."
+        },
+        {
+          "input": "2\n1 1 1 1 0.5 0.5 1\n10 0\n0.075\n2 2 1 2 0.5 0.1 5\n1 0 0\n0 2 0\n0.75 0.375\n",
+          "expected": "0.000000000 0.250000000\n1.000000000 0.096585610\n",
+          "explanation": "In case 1 both allowed steps, 1 and 0.5, overshoot by far, so the start stays with loss 0.25. In case 2 the slope is (0.3, 0.6), step 2 goes too far and step 1 is good."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.5 0.1 0\n1 0\n2\n",
+          "note": "one row, one weight, one start, one step to try"
+        },
+        {
+          "input": "1\n1 1 1 100 0.5 0.1 0\n1 0\n2\n",
+          "note": "the only step to try is far too long"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1000 0.9 0.3 60\n10 10\n-10 10\n5\n-10\n",
+          "note": "the largest first step, shrunk many times"
+        },
+        {
+          "input": "1\n2 2 1 0.01 0.1 0.01 0\n1 2 3\n-1 1 0\n4 4\n",
+          "note": "the smallest numbers of the search"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 5 0.5 0.5 5\n0 0 3\n1 2\n0 0\n",
+          "note": "a row of zeros in X: no slope at all, but a loss"
+        },
+        {
+          "input": "1\n3 2 2 3 0.5 0.4 12\n1 2 5\n2 1 4\n3 3 9\n1 2\n4 -3\n",
+          "note": "a start that fits every row exactly, and one that does not"
+        },
+        {
+          "input": "1\n2 1 2 8 0.5 0.3 20\n3 1\n2 -1\n9\n0.3\n",
+          "note": "one start is content at once, the other needs many tries"
+        },
+        {
+          "input": "1\n3 3 2 2 0.6 0.2 9\n1 0 2 1\n2 0 -1 3\n-1 0 1 2\n1 7 1\n0 -7 3\n",
+          "note": "one feature never matters"
+        },
+        {
+          "input": "1\n2 2 3 6 0.7 0.9 30\n1 1 0\n1 -1 2\n3 3\n3 3\n-3 1\n",
+          "note": "equal starts must get equal steps, a strict rule"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          6,
+          "short"
+        ],
+        [
+          13,
+          30,
+          6,
+          6,
+          "exact"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          "steep"
+        ],
+        [
+          15,
+          30,
+          8,
+          6,
+          "strict"
+        ],
+        [
+          16,
+          30,
+          8,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          4000,
+          "full"
+        ],
+        [
+          22,
+          40,
+          100,
+          100,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          30,
+          100,
+          "short"
+        ],
+        [
+          32,
+          40,
+          20,
+          100,
+          "steep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find the slope first: the derivative of $\\sqrt{1 + r^2}$ with respect to $r$ is $r / \\sqrt{1 + r^2}$. How does it reach $w$ through the rows of `X`?",
+    "Keep all misses in one table of shape `(n, p)`. When start $j$ moves by $-s g_j$, its column of misses changes by $-s$ times $X g_j$, and that product does not depend on $s$.",
+    "Go through the list of steps once. Keep a mask of the starts that are still waiting; those whose rule holds for the present step store it and leave. Whoever is left at the end gets `0`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · most · n · d)",
+      "space": "O(n + d)",
+      "summary": "Take one start at a time, work out its slope with loops, and compute the whole loss again from the rows for every step that is tried."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n p (d + most))",
+      "space": "O(n p)",
+      "summary": "Keep the misses of all starts in one table together with the change of the misses per unit of step, so that a new step costs one subtraction per entry; a mask lets each start stop at its own step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss along the downhill direction as a curve over the step size, and the straight line that the loss has to get under. Each frame tries a shorter step until its point is under the line; a choice sets how strict the line is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"strict","kind":"choice","label":{"en":"How strict: c","hi-Latn":"Kitni sakhti: c"},"values":["0.05","0.3","0.6","0.8"],"start":1}],"marks":[{"type":"line","points":[[0,2.855],[0.1333,2.764],[0.2667,2.672],[0.4,2.581],[0.5333,2.491],[0.6667,2.401],[0.8,2.312],[0.9333,2.223],[1.067,2.135],[1.2,2.048],[1.333,1.962],[1.467,1.877],[1.6,1.793],[1.733,1.711],[1.867,1.63],[2,1.551],[2.133,1.474],[2.267,1.399],[2.4,1.328],[2.533,1.26],[2.667,1.196],[2.8,1.137],[2.933,1.083],[3.067,1.034],[3.2,0.9903],[3.333,0.9532],[3.467,0.9227],[3.6,0.8997],[3.733,0.8854],[3.867,0.8815],[4,0.8906],[4.133,0.9153],[4.267,0.9573],[4.4,1.017],[4.533,1.091],[4.667,1.178],[4.8,1.275],[4.933,1.378],[5.067,1.486],[5.2,1.597],[5.333,1.712],[5.467,1.828],[5.6,1.947],[5.733,2.067],[5.867,2.187],[6,2.309],[6.133,2.432],[6.267,2.555],[6.4,2.678],[6.533,2.803],[6.667,2.927],[6.8,3.052],[6.933,3.177],[7.067,3.303],[7.2,3.429],[7.333,3.555],[7.467,3.681],[7.6,3.807],[7.733,3.934],[7.867,4.061],[8,4.187]],"tone":"mute"},{"type":"line","points":[[0,2.855],[8,2.579]],"tone":"second","dashed":true},{"type":"segments","pairs":[[7.5,3.713,7.5,2.597]],"tone":"bad"},{"type":"dots","points":[[7.5,3.713]],"tone":"bad","big":true},{"type":"dots","points":[[7.5,3.713]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[6.375,2.655,6.375,2.635]],"tone":"bad"},{"type":"dots","points":[[6.375,2.655]],"tone":"bad","big":true},{"type":"dots","points":[[7.5,3.713],[6.375,2.655]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[5.419,1.786,5.419,2.668]],"tone":"good"},{"type":"dots","points":[[5.419,1.786]],"tone":"good","big":true},{"type":"line","points":[[0,2.855],[8,1.199]],"tone":"second","dashed":true},{"type":"segments","pairs":[[7.5,3.713,7.5,1.303]],"tone":"bad"},{"type":"segments","pairs":[[6.375,2.655,6.375,1.535]],"tone":"bad"},{"type":"segments","pairs":[[5.419,1.786,5.419,1.733]],"tone":"bad"},{"type":"dots","points":[[5.419,1.786]],"tone":"bad","big":true},{"type":"dots","points":[[7.5,3.713],[6.375,2.655],[5.419,1.786]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[4.606,1.137,4.606,1.902]],"tone":"good"},{"type":"dots","points":[[4.606,1.137]],"tone":"good","big":true},{"type":"line","points":[[0,2.855],[8,-0.4575]],"tone":"second","dashed":true},{"type":"segments","pairs":[[7.5,3.713,7.5,-0.2504]],"tone":"bad"},{"type":"segments","pairs":[[6.375,2.655,6.375,0.2155]],"tone":"bad"},{"type":"segments","pairs":[[5.419,1.786,5.419,0.6115]],"tone":"bad"},{"type":"segments","pairs":[[4.606,1.137,4.606,0.9481]],"tone":"bad"},{"type":"dots","points":[[4.606,1.137]],"tone":"bad","big":true},{"type":"dots","points":[[7.5,3.713],[6.375,2.655],[5.419,1.786],[4.606,1.137]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[3.915,0.8832,3.915,1.234]],"tone":"good"},{"type":"dots","points":[[3.915,0.8832]],"tone":"good","big":true},{"type":"line","points":[[0,2.855],[8,-1.562]],"tone":"second","dashed":true},{"type":"segments","pairs":[[7.5,3.713,7.5,-1.286]],"tone":"bad"},{"type":"segments","pairs":[[6.375,2.655,6.375,-0.6646]],"tone":"bad"},{"type":"segments","pairs":[[5.419,1.786,5.419,-0.1365]],"tone":"bad"},{"type":"segments","pairs":[[4.606,1.137,4.606,0.3123]],"tone":"bad"},{"type":"segments","pairs":[[3.915,0.8832,3.915,0.6937]],"tone":"bad"},{"type":"dots","points":[[3.915,0.8832]],"tone":"bad","big":true},{"type":"dots","points":[[7.5,3.713],[6.375,2.655],[5.419,1.786],[4.606,1.137],[3.915,0.8832]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[3.328,0.9546,3.328,1.018]],"tone":"good"},{"type":"dots","points":[[3.328,0.9546]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Try 1, step 7.50: loss 3.71, allowed 2.60. Not good: make the step shorter.","hi-Latn":"Try 1, step 7.50: loss 3.71, limit 2.60. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,1,2,3],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"7.50","tone":"main"},{"label":"Loss","value":"3.713","tone":"bad"},{"label":"Limit","value":"2.597","tone":"second"}]},{"caption":{"en":"Try 2, step 6.38: loss 2.66, allowed 2.64. Not good: make the step shorter.","hi-Latn":"Try 2, step 6.38: loss 2.66, limit 2.64. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,1,4,5,6],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"6.38","tone":"main"},{"label":"Loss","value":"2.655","tone":"bad"},{"label":"Limit","value":"2.635","tone":"second"}]},{"caption":{"en":"Try 3, step 5.42: loss 1.79, allowed 2.67. Good: take it.","hi-Latn":"Try 3, step 5.42: loss 1.79, limit 2.67. Achha hai: ise lo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,1,7,8,9],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"5.42","tone":"main"},{"label":"Loss","value":"1.786","tone":"good"},{"label":"Limit","value":"2.668","tone":"second"}]}]},{"frames":[{"caption":{"en":"Try 1, step 7.50: loss 3.71, allowed 1.30. Not good: make the step shorter.","hi-Latn":"Try 1, step 7.50: loss 3.71, limit 1.30. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,10,11,3],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"7.50","tone":"main"},{"label":"Loss","value":"3.713","tone":"bad"},{"label":"Limit","value":"1.303","tone":"second"}]},{"caption":{"en":"Try 2, step 6.38: loss 2.66, allowed 1.54. Not good: make the step shorter.","hi-Latn":"Try 2, step 6.38: loss 2.66, limit 1.54. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,10,4,12,6],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"6.38","tone":"main"},{"label":"Loss","value":"2.655","tone":"bad"},{"label":"Limit","value":"1.535","tone":"second"}]},{"caption":{"en":"Try 3, step 5.42: loss 1.79, allowed 1.73. Not good: make the step shorter.","hi-Latn":"Try 3, step 5.42: loss 1.79, limit 1.73. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,10,7,13,14],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"5.42","tone":"main"},{"label":"Loss","value":"1.786","tone":"bad"},{"label":"Limit","value":"1.733","tone":"second"}]},{"caption":{"en":"Try 4, step 4.61: loss 1.14, allowed 1.90. Good: take it.","hi-Latn":"Try 4, step 4.61: loss 1.14, limit 1.90. Achha hai: ise lo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,10,15,16,17],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"4.61","tone":"main"},{"label":"Loss","value":"1.137","tone":"good"},{"label":"Limit","value":"1.902","tone":"second"}]}]},{"frames":[{"caption":{"en":"Try 1, step 7.50: loss 3.71, allowed -0.25. Not good: make the step shorter.","hi-Latn":"Try 1, step 7.50: loss 3.71, limit -0.25. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,18,19,3],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"7.50","tone":"main"},{"label":"Loss","value":"3.713","tone":"bad"},{"label":"Limit","value":"-0.250","tone":"second"}]},{"caption":{"en":"Try 2, step 6.38: loss 2.66, allowed 0.22. Not good: make the step shorter.","hi-Latn":"Try 2, step 6.38: loss 2.66, limit 0.22. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,18,4,20,6],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"6.38","tone":"main"},{"label":"Loss","value":"2.655","tone":"bad"},{"label":"Limit","value":"0.215","tone":"second"}]},{"caption":{"en":"Try 3, step 5.42: loss 1.79, allowed 0.61. Not good: make the step shorter.","hi-Latn":"Try 3, step 5.42: loss 1.79, limit 0.61. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,18,7,21,14],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"5.42","tone":"main"},{"label":"Loss","value":"1.786","tone":"bad"},{"label":"Limit","value":"0.611","tone":"second"}]},{"caption":{"en":"Try 4, step 4.61: loss 1.14, allowed 0.95. Not good: make the step shorter.","hi-Latn":"Try 4, step 4.61: loss 1.14, limit 0.95. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,18,15,22,23],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"4.61","tone":"main"},{"label":"Loss","value":"1.137","tone":"bad"},{"label":"Limit","value":"0.948","tone":"second"}]},{"caption":{"en":"Try 5, step 3.92: loss 0.88, allowed 1.23. Good: take it.","hi-Latn":"Try 5, step 3.92: loss 0.88, limit 1.23. Achha hai: ise lo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,18,24,25,26],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"3.92","tone":"main"},{"label":"Loss","value":"0.883","tone":"good"},{"label":"Limit","value":"1.234","tone":"second"}]}]},{"frames":[{"caption":{"en":"Try 1, step 7.50: loss 3.71, allowed -1.29. Not good: make the step shorter.","hi-Latn":"Try 1, step 7.50: loss 3.71, limit -1.29. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,27,28,3],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"7.50","tone":"main"},{"label":"Loss","value":"3.713","tone":"bad"},{"label":"Limit","value":"-1.286","tone":"second"}]},{"caption":{"en":"Try 2, step 6.38: loss 2.66, allowed -0.66. Not good: make the step shorter.","hi-Latn":"Try 2, step 6.38: loss 2.66, limit -0.66. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,27,4,29,6],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"6.38","tone":"main"},{"label":"Loss","value":"2.655","tone":"bad"},{"label":"Limit","value":"-0.665","tone":"second"}]},{"caption":{"en":"Try 3, step 5.42: loss 1.79, allowed -0.14. Not good: make the step shorter.","hi-Latn":"Try 3, step 5.42: loss 1.79, limit -0.14. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,27,7,30,14],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"5.42","tone":"main"},{"label":"Loss","value":"1.786","tone":"bad"},{"label":"Limit","value":"-0.137","tone":"second"}]},{"caption":{"en":"Try 4, step 4.61: loss 1.14, allowed 0.31. Not good: make the step shorter.","hi-Latn":"Try 4, step 4.61: loss 1.14, limit 0.31. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,27,15,31,23],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"4.61","tone":"main"},{"label":"Loss","value":"1.137","tone":"bad"},{"label":"Limit","value":"0.312","tone":"second"}]},{"caption":{"en":"Try 5, step 3.92: loss 0.88, allowed 0.69. Not good: make the step shorter.","hi-Latn":"Try 5, step 3.92: loss 0.88, limit 0.69. Achha nahi: step chhota karo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,27,24,32,33],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"3.92","tone":"main"},{"label":"Loss","value":"0.883","tone":"bad"},{"label":"Limit","value":"0.694","tone":"second"}]},{"caption":{"en":"Try 6, step 3.33: loss 0.95, allowed 1.02. Good: take it.","hi-Latn":"Try 6, step 3.33: loss 0.95, limit 1.02. Achha hai: ise lo."},"panels":[{"type":"plot","x":[0,8],"y":[-2.2,4.4],"marks":[0,27,34,35,36],"xLabel":"step size","yLabel":"loss","title":{"en":"Loss on the way down, dashed: limit","hi-Latn":"Raaste ka loss, dashed line: limit"}}],"readouts":[{"label":"Step","value":"3.33","tone":"main"},{"label":"Loss","value":"0.955","tone":"good"},{"label":"Limit","value":"1.018","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a backtracking line search ask of a step before taking it?",
+    "back": "The loss must fall by at least c times the step times the squared length of the slope. If not, multiply the step by q and try again. A drop of any size is not enough."
+  },
+  "related": [
+    "ml-long-valley-sideways-jumps",
+    "ml-readings-in-given-batches",
+    "ml-slow-start-near-the-pass"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Step chhota karo jab tak giravat kaafi na ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `p`, `s0`, `q`, `c` aur `most` ki line se shuru hota hai. Phir `n` lines hain, har ek mein `X` ki ek row ki `d` values aur uska `y`. Phir `p` lines hain, `W` ki rows.",
+      "output_format": "Har case ke har start ke liye ek line: uska step aur uska loss, dono 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 100`, `1 ≤ d ≤ 6`, `1 ≤ p ≤ 4000`\n- saare cases ke `p` ka jod zyada se zyada `4000`\n- `-10 ≤ X, y, W ≤ 10`\n- `0.01 ≤ s0 ≤ 1000`, `0.1 ≤ q ≤ 0.9`, `0.01 ≤ c ≤ 0.9`, `0 ≤ most ≤ 60`\n- Koi try kiya gaya step rule ke kinaare par nahi hota: dono sides ka farq `0.000000001` se zyada hai, jab tak $g$ 0 na ho.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek start hamesha hota hai.",
+        "no_answer": "List ka koi step achha na ho, ya slope 0 ho, to step 0 hai aur start wahin rehta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle slope nikalo: $r$ ke hisaab se $\\sqrt{1 + r^2}$ ka derivative $r / \\sqrt{1 + r^2}$ hai. Ye `X` ki rows se hokar $w$ tak kaise pahunchta hai?",
+        "Saare misses `(n, p)` shape ki ek table mein rakho. Start $j$ jab $-s g_j$ se hilta hai, to uske misses ka column $X g_j$ ke $-s$ guna se badalta hai, aur wo product $s$ par depend nahi karta.",
+        "Steps ki list par ek baar chalo. Un starts ka mask rakho jo abhi intezaar mein hain; jinke liye rule is step par sahi ho, wo use store karke nikal jaate hain. Ant mein jo bache use `0` milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek start lo, uska slope loops se nikalo, aur har try kiye step ke liye poora loss rows se dobara nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare starts ke misses ek table mein rakho, saath mein step ki ek unit par misses ka badlaav, taaki naya step har entry par ek ghataav ka ho; mask se har start apne step par rukta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0.75 se loss 0.25 hai aur slope 0.6. Steps 4 aur 2 se loss 0.929 aur 0.097 bachta hai, jo limits -0.47 aur -0.11 se upar hai; step 1 se 0.011 bachta hai, 0.07 se neeche. Start 0 ka slope 0 hai. Start -2.4 step 2 se khush hai."
+            },
+            {
+              "explanation": "Case 1 mein dono steps, 1 aur 0.5, bahut aage nikal jaate hain, isliye start wahin rehta hai, loss 0.25. Case 2 mein slope (0.3, 0.6) hai, step 2 zyada door jaata hai aur step 1 achha hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Neeche jaane ki disha mein loss ek curve hai, step size ke hisaab se, aur ek seedhi line hai jiske neeche loss ko aana hai. Har frame chhota step try karta hai jab tak uska point line ke neeche na aaye; choice se line ki sakhti tay hoti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Backtracking line search step lene se pehle usse kya maangti hai?",
+        "back": "Loss kam se kam c guna step guna slope ki length ka square gire. Nahi to step ko q se guna karo aur phir try karo. Kitni bhi chhoti giravat kaafi nahi hai."
+      }
+    }
+  }
+}

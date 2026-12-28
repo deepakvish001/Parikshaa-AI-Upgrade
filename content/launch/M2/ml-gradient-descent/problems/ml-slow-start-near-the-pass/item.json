@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-slow-start-near-the-pass",
+  "version": 1,
+  "title": "A slow start near the mountain pass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "saddle-points"
+    ],
+    "patterns": [
+      "closed-form",
+      "geometric-growth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic idea is how long gradient descent stays near a saddle point when it starts almost on it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradient descent",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `d`, `s` and `R`; then the `d` values of `h`; then the `d` values of `w0`. Numbers can be written like `2.5e-40`.",
+  "output_format": "For every case one line with `steps` and `axis`. A relative difference up to `0.000001` is accepted, which only matters for very large numbers of steps.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 20000`, and the sum of `d` over all cases is at most `20000`\n- `0.000001 ≤ s ≤ 1`, `0.001 ≤ R ≤ 1000000`\n- `-100 ≤ h_i ≤ 100`, and `|s · h_i| ≥ 1e-12` unless `h_i` is 0\n- `|s · h_i - 2| ≥ 0.000001` for every axis\n- `|w0_i| ≤ 1000000`, and `|w0_i| ≥ 1e-305` unless it is 0\n- No axis comes to the fence almost exactly, and no two different axes compete for the first place so closely that rounding could change the answer.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.000001"
+    },
+    {
+      "name": "R",
+      "type": "float",
+      "min": 0,
+      "max": 1000000,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "h",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "w0",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one axis.",
+    "no_answer": "If the walk never gets out, both numbers are -1.",
+    "ties": "Of several axes that are out after the same number of steps, the smallest index.",
+    "floating": "Numbers are compared with a relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-bouncing-axis.py"
+      },
+      "expect": "WA",
+      "why": "Lets only falling axes carry the walk out, but a steep rising axis runs away too when the step is too long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-logarithm-of-a-sum.py"
+      },
+      "expect": "WA",
+      "why": "Adds the tiny growth to 1 before the logarithm and loses its digits, so huge counts are wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fastest-axis-wins.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the axis that grows fastest, though a slower one that starts farther out may leave first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-short.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the count down, so the walk is still inside the fence after that many steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 0.5 1\n1 -2\n0.9 0.01\n1 0.5 1\n3\n0.7\n2 0.5 10\n6 -1\n0.5 0.5\n",
+          "expected": "7 1\n-1 -1\n5 0\n",
+          "explanation": "In case 1 axis 1 doubles each step: 0.01 passes 1 after 7 steps, while axis 0 shrinks. In case 2 the walk jumps around 0 but shrinks by half each step. In case 3 axis 0 is multiplied by -2 and is at 16 after 5 steps."
+        },
+        {
+          "input": "2\n1 0.001 1\n-0.1\n1e-9\n2 0.1 2\n-1 -1\n3 -2.5\n",
+          "expected": "207244 0\n0 0\n",
+          "explanation": "In case 1 each step multiplies the size by 1.0001, and from 1e-9 to 1 that takes over 200000 steps. In case 2 both axes are out at the start, and the smaller index is given."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.5 1\n-3\n0\n",
+          "note": "exactly on the pass: nothing ever moves"
+        },
+        {
+          "input": "1\n1 0.5 1\n0\n0.5\n",
+          "note": "level ground"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.000001 1000000\n-0.000001\n1e-305\n",
+          "note": "the smallest growth from the smallest start to the farthest fence"
+        },
+        {
+          "input": "1\n2 1 1000000\n100 -100\n1e-300 1e-300\n",
+          "note": "the largest curvatures on both sides"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.5 2\n-1 -1 1\n0.5 -2 1\n",
+          "note": "the fence is touched exactly at the start"
+        },
+        {
+          "input": "1\n3 0.5 1\n-4 1 2\n0 0.9 -0.9\n",
+          "note": "the falling axis starts at 0, so only the rising ones are left and they shrink"
+        },
+        {
+          "input": "1\n2 0.1 1\n-0.5 -20\n0.9 1e-30\n",
+          "note": "a slow axis that starts far out against a fast one that starts close"
+        },
+        {
+          "input": "1\n4 0.2 5\n1 -3 -3 9\n4 -0.01 0.01 4\n",
+          "note": "twins leave together: the smaller index"
+        },
+        {
+          "input": "1\n2 0.5 1\n4.00001 -0.0000001\n0.5 0.000001\n",
+          "note": "a rising axis just past the longest safe step"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          "bounce"
+        ],
+        [
+          13,
+          40,
+          4,
+          "never"
+        ],
+        [
+          14,
+          40,
+          3,
+          "twins"
+        ],
+        [
+          15,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          "bounce"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          300,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          20,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The axes do not disturb each other. What does one step do to $w_i$ alone, and when does its size grow?",
+    "After $k$ steps the size is $|w_i|$ times the $k$-th power of $|1 - s h_i|$. This grows on a falling axis, but also on a rising axis when the step is too long for it: $s h_i > 2$.",
+    "Take logarithms to get $k$ and round up. For a very small $x$, $1 + x$ loses most of the digits of $x$, so look for the function that gives $\\ln(1 + x)$ from $x$ itself. Then take the smallest count over the axes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · steps)",
+      "space": "O(d)",
+      "summary": "First see whether any axis grows at all; then really walk, one step at a time, until some axis is past the fence."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d)",
+      "space": "O(d)",
+      "summary": "An axis grows by the factor 1 + x with x = max(-s h, s h - 2) when x is above 0, so its count is the rounded-up quotient of ln R - ln |w| and log1p(x); the smallest count, and its first axis, is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss of gradient descent over its steps, and next to it the path from above. A slider puts the start closer and closer to the pass, and the flat stretch in the loss gets longer before the fall.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"offset","kind":"slider","label":{"en":"Start off the pass by","hi-Latn":"Pass se start ki doori"},"values":["0.1","0.03","0.01","0.001","0.0001","0.00001","1e-6","1e-7","1e-8","1e-9","1e-10","1e-11"],"start":2}],"marks":[{"type":"segments","pairs":[[0,0,260,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0,3.123],[1,1.529],[2,0.7472],[3,0.3637],[4,0.1752],[5,0.08206],[6,0.03546],[7,0.01142],[8,-0.001875],[9,-0.01029],[16,-0.07513],[18,-0.1183],[19,-0.1484],[20,-0.1861],[21,-0.2334],[22,-0.2928],[23,-0.3673],[24,-0.4608],[25,-0.578],[26,-0.725],[27,-0.9095],[28,-1.141],[29,-1.431],[30,-1.795],[31,-2.252]],"tone":"main"},{"type":"dots","points":[[31,-2.252]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.5,3,3,3]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,0]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[2.5,0.1],[1.75,0.112],[1.225,0.1254],[0.8575,0.1405],[0.6003,0.1574],[0.4202,0.1762],[0.2941,0.1974],[0.2059,0.2211],[0.1441,0.2476],[0.1009,0.2773],[0.0346,0.3896],[0.02422,0.4363],[0.01696,0.4887],[0.01187,0.5474],[0.008308,0.613],[0.005816,0.6866],[0.004071,0.769],[0.00285,0.8613],[0.001995,0.9646],[0.001396,1.08],[0.0009775,1.21],[0.0006842,1.355],[0.000479,1.518],[0.0003353,1.7],[0.0002347,1.904],[0.0001643,2.132],[0.000115,2.388],[0.0000805,2.675],[0.00005635,2.996],[0.00003944,3.356]],"tone":"main"},{"type":"dots","points":[[0.00003944,3.356]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.75],[3,0.3673],[4,0.1797],[5,0.08771],[6,0.04255],[7,0.02031],[8,0.009282],[9,0.003705],[16,-0.00673],[24,-0.04147],[28,-0.1027],[29,-0.1288],[30,-0.1616],[31,-0.2027],[32,-0.2542],[33,-0.3189],[34,-0.4],[35,-0.5018],[36,-0.6295],[37,-0.7896],[38,-0.9905],[39,-1.242],[40,-1.559],[41,-1.955]],"tone":"main"},{"type":"dots","points":[[41,-1.955]],"tone":"good","big":true},{"type":"line","points":[[2.5,0.03],[1.75,0.0336],[1.225,0.03763],[0.8575,0.04215],[0.6003,0.04721],[0.4202,0.05287],[0.2941,0.05921],[0.2059,0.06632],[0.1441,0.07428],[0.1009,0.08319],[0.0009775,0.363],[0.0006842,0.4066],[0.000479,0.4554],[0.0003353,0.51],[0.0002347,0.5712],[0.0001643,0.6397],[0.000115,0.7165],[0.0000805,0.8025],[0.00005635,0.8988],[0.00003944,1.007],[0.00002761,1.127],[0.00001933,1.263],[0.00001353,1.414],[0.00000947,1.584],[0.000006629,1.774],[0.000004641,1.987],[0.000003248,2.225],[0.000002274,2.492],[0.000001592,2.792],[0.000001114,3.127]],"tone":"main"},{"type":"dots","points":[[0.000001114,3.127]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3676],[4,0.1801],[5,0.08821],[6,0.04318],[7,0.0211],[8,0.01026],[9,0.004935],[16,-0.0007171],[24,-0.004608],[32,-0.02825],[38,-0.1101],[39,-0.138],[40,-0.1732],[41,-0.2172],[42,-0.2725],[43,-0.3418],[44,-0.4288],[45,-0.5378],[46,-0.6747],[47,-0.8463],[48,-1.062],[49,-1.332],[50,-1.67],[51,-2.095]],"tone":"main"},{"type":"dots","points":[[51,-2.095]],"tone":"good","big":true},{"type":"line","points":[[2.5,0.01],[1.75,0.0112],[1.225,0.01254],[0.8575,0.01405],[0.6003,0.01574],[0.4202,0.01762],[0.2941,0.01974],[0.2059,0.02211],[0.1441,0.02476],[0.1009,0.02773],[0.00002761,0.3758],[0.00001933,0.4209],[0.00001353,0.4714],[0.00000947,0.528],[0.000006629,0.5914],[0.000004641,0.6623],[0.000003248,0.7418],[0.000002274,0.8308],[0.000001592,0.9305],[0.000001114,1.042],[7.799e-7,1.167],[5.46e-7,1.307],[3.822e-7,1.464],[2.675e-7,1.64],[1.873e-7,1.837],[1.311e-7,2.057],[9.176e-8,2.304],[6.423e-8,2.58],[4.496e-8,2.89],[3.147e-8,3.237]],"tone":"main"},{"type":"dots","points":[[3.147e-8,3.237]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1801],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01038],[9,0.005087],[16,0.000027],[24,-0.00004596],[32,-0.0002825],[40,-0.001732],[48,-0.01062],[56,-0.06508],[58,-0.1024],[59,-0.1285],[60,-0.1611],[61,-0.2021],[62,-0.2536],[63,-0.3181],[64,-0.399],[65,-0.5005],[66,-0.6278],[67,-0.7875],[68,-0.9878],[69,-1.239],[70,-1.554],[71,-1.95]],"tone":"main"},{"type":"dots","points":[[71,-1.95]],"tone":"good","big":true},{"type":"line","points":[[2.5,0.001],[1.75,0.00112],[1.225,0.001254],[0.8575,0.001405],[0.6003,0.001574],[0.4202,0.001762],[0.2941,0.001974],[0.2059,0.002211],[0.1441,0.002476],[0.1009,0.002773],[2.203e-8,0.3625],[1.542e-8,0.406],[1.08e-8,0.4548],[7.557e-9,0.5093],[5.29e-9,0.5704],[3.703e-9,0.6389],[2.592e-9,0.7156],[1.814e-9,0.8014],[1.27e-9,0.8976],[8.89e-10,1.005],[6.223e-10,1.126],[4.356e-10,1.261],[3.049e-10,1.412],[2.135e-10,1.582],[1.494e-10,1.772],[1.046e-10,1.984],[7.322e-11,2.222],[5.125e-11,2.489],[3.588e-11,2.788],[2.511e-11,3.122]],"tone":"main"},{"type":"dots","points":[[2.511e-11,3.122]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1802],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01039],[9,0.005089],[16,0.00003444],[24,-3.461e-7],[32,-0.000002824],[40,-0.00001732],[48,-0.0001062],[56,-0.0006508],[64,-0.00399],[72,-0.02446],[78,-0.09529],[79,-0.1195],[80,-0.1499],[81,-0.1881],[82,-0.2359],[83,-0.296],[84,-0.3712],[85,-0.4657],[86,-0.5842],[87,-0.7328],[88,-0.9192],[89,-1.153],[90,-1.446],[91,-1.814]],"tone":"main"},{"type":"dots","points":[[91,-1.814]],"tone":"good","big":true},{"type":"line","points":[[2.5,0.0001],[1.75,0.000112],[1.225,0.0001254],[0.8575,0.0001405],[0.6003,0.0001574],[0.4202,0.0001762],[0.2941,0.0001974],[0.2059,0.0002211],[0.1441,0.0002476],[0.1009,0.0002773],[1.758e-11,0.3497],[1.231e-11,0.3917],[8.614e-12,0.4387],[6.03e-12,0.4913],[4.221e-12,0.5503],[2.955e-12,0.6163],[2.068e-12,0.6902],[1.448e-12,0.7731],[1.013e-12,0.8658],[7.094e-13,0.9698],[4.966e-13,1.086],[3.476e-13,1.216],[2.433e-13,1.362],[1.703e-13,1.526],[1.192e-13,1.709],[8.346e-14,1.914],[5.842e-14,2.144],[4.089e-14,2.401],[2.863e-14,2.689],[2.004e-14,3.012]],"tone":"main"},{"type":"dots","points":[[2.004e-14,3.012]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1802],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01039],[9,0.005089],[16,0.00003451],[24,1.101e-7],[32,-2.787e-8],[40,-1.732e-7],[48,-0.000001062],[56,-0.000006508],[64,-0.0000399],[72,-0.0002446],[80,-0.001499],[88,-0.009192],[96,-0.05635],[99,-0.1112],[100,-0.1395],[101,-0.175],[102,-0.2195],[103,-0.2754],[104,-0.3454],[105,-0.4333],[106,-0.5436],[107,-0.6818],[108,-0.8553],[109,-1.073],[110,-1.346],[111,-1.688],[112,-2.118]],"tone":"main"},{"type":"dots","points":[[112,-2.118]],"tone":"good","big":true},{"type":"line","points":[[2.5,0.00001],[1.75,0.0000112],[1.225,0.00001254],[0.8575,0.00001405],[0.6003,0.00001574],[0.4202,0.00001762],[0.2941,0.00001974],[0.2059,0.00002211],[0.1441,0.00002476],[0.1009,0.00002773],[9.819e-15,0.3778],[6.873e-15,0.4231],[4.811e-15,0.4739],[3.368e-15,0.5308],[2.357e-15,0.5945],[1.65e-15,0.6658],[1.155e-15,0.7457],[8.086e-16,0.8352],[5.66e-16,0.9354],[3.962e-16,1.048],[2.774e-16,1.173],[1.941e-16,1.314],[1.359e-16,1.472],[9.513e-17,1.649],[6.659e-17,1.846],[4.662e-17,2.068],[3.263e-17,2.316],[2.284e-17,2.594],[1.599e-17,2.905],[1.119e-17,3.254]],"tone":"main"},{"type":"dots","points":[[1.119e-17,3.254]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1802],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01039],[9,0.005089],[16,0.00003451],[24,1.147e-7],[32,9.87e-11],[40,-1.73e-9],[48,-1.062e-8],[56,-6.508e-8],[64,-3.99e-7],[72,-0.000002446],[80,-0.00001499],[88,-0.00009192],[96,-0.0005635],[104,-0.003454],[112,-0.02118],[119,-0.1035],[120,-0.1298],[121,-0.1629],[122,-0.2043],[123,-0.2562],[124,-0.3214],[125,-0.4032],[126,-0.5058],[127,-0.6345],[128,-0.7959],[129,-0.9983],[130,-1.252],[131,-1.571],[132,-1.971]],"tone":"main"},{"type":"dots","points":[[132,-1.971]],"tone":"good","big":true},{"type":"line","points":[[2.5,0.000001],[1.75,0.00000112],[1.225,0.000001254],[0.8575,0.000001405],[0.6003,0.000001574],[0.4202,0.000001762],[0.2941,0.000001974],[0.2059,0.000002211],[0.1441,0.000002476],[0.1009,0.000002773],[7.835e-18,0.3644],[5.484e-18,0.4082],[3.839e-18,0.4572],[2.687e-18,0.512],[1.881e-18,0.5735],[1.317e-18,0.6423],[9.217e-19,0.7194],[6.452e-19,0.8057],[4.517e-19,0.9024],[3.162e-19,1.011],[2.213e-19,1.132],[1.549e-19,1.268],[1.084e-19,1.42],[7.591e-20,1.59],[5.314e-20,1.781],[3.72e-20,1.995],[2.604e-20,2.234],[1.823e-20,2.502],[1.276e-20,2.803],[8.931e-21,3.139]],"tone":"main"},{"type":"dots","points":[[8.931e-21,3.139]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1802],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01039],[9,0.005089],[16,0.00003451],[24,1.147e-7],[32,3.784e-10],[40,-1.605e-11],[48,-1.062e-10],[56,-6.508e-10],[64,-3.99e-9],[72,-2.446e-8],[80,-1.499e-7],[88,-9.192e-7],[96,-0.000005635],[104,-0.00003454],[112,-0.0002118],[120,-0.001298],[128,-0.007959],[136,-0.04879],[139,-0.0963],[140,-0.1208],[141,-0.1515],[142,-0.1901],[143,-0.2384],[144,-0.2991],[145,-0.3752],[146,-0.4706],[147,-0.5904],[148,-0.7406],[149,-0.929],[150,-1.165],[151,-1.462],[152,-1.834]],"tone":"main"},{"type":"dots","points":[[152,-1.834]],"tone":"good","big":true},{"type":"line","points":[[2.5,1e-7],[1.75,1.12e-7],[1.225,1.254e-7],[0.8575,1.405e-7],[0.6003,1.574e-7],[0.4202,1.762e-7],[0.2941,1.974e-7],[0.2059,2.211e-7],[0.1441,2.476e-7],[0.1009,2.773e-7],[6.251e-21,0.3516],[4.376e-21,0.3937],[3.063e-21,0.441],[2.144e-21,0.4939],[1.501e-21,0.5532],[1.051e-21,0.6196],[7.355e-22,0.6939],[5.148e-22,0.7772],[3.604e-22,0.8704],[2.523e-22,0.9749],[1.766e-22,1.092],[1.236e-22,1.223],[8.653e-23,1.37],[6.057e-23,1.534],[4.24e-23,1.718],[2.968e-23,1.924],[2.078e-23,2.155],[1.454e-23,2.414],[1.018e-23,2.703],[7.126e-24,3.028]],"tone":"main"},{"type":"dots","points":[[7.126e-24,3.028]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1802],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01039],[9,0.005089],[16,0.00003451],[24,1.147e-7],[32,3.811e-10],[40,1.094e-12],[48,-1.057e-12],[56,-6.508e-12],[64,-3.99e-11],[72,-2.446e-10],[80,-1.499e-9],[88,-9.192e-9],[96,-5.635e-8],[104,-3.454e-7],[112,-0.000002118],[120,-0.00001298],[128,-0.00007959],[136,-0.0004879],[144,-0.002991],[152,-0.01834],[160,-0.1124],[161,-0.141],[162,-0.1769],[163,-0.2219],[164,-0.2783],[165,-0.3491],[166,-0.4379],[167,-0.5494],[168,-0.6891],[169,-0.8644],[170,-1.084],[171,-1.36],[172,-1.706],[173,-2.14]],"tone":"main"},{"type":"dots","points":[[173,-2.14]],"tone":"good","big":true},{"type":"line","points":[[2.5,1e-8],[1.75,1.12e-8],[1.225,1.254e-8],[0.8575,1.405e-8],[0.6003,1.574e-8],[0.4202,1.762e-8],[0.2941,1.974e-8],[0.2059,2.211e-8],[0.1441,2.476e-8],[0.1009,2.773e-8],[3.492e-24,0.3798],[2.444e-24,0.4254],[1.711e-24,0.4764],[1.198e-24,0.5336],[8.384e-25,0.5977],[5.869e-25,0.6694],[4.108e-25,0.7497],[2.876e-25,0.8397],[2.013e-25,0.9404],[1.409e-25,1.053],[9.863e-26,1.18],[6.904e-26,1.321],[4.833e-26,1.48],[3.383e-26,1.657],[2.368e-26,1.856],[1.658e-26,2.079],[1.16e-26,2.328],[8.123e-27,2.608],[5.686e-27,2.921],[3.98e-27,3.271]],"tone":"main"},{"type":"dots","points":[[3.98e-27,3.271]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1802],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01039],[9,0.005089],[16,0.00003451],[24,1.147e-7],[32,3.812e-10],[40,1.265e-12],[48,-6.406e-15],[56,-6.507e-14],[64,-3.99e-13],[72,-2.446e-12],[80,-1.499e-11],[88,-9.192e-11],[96,-5.635e-10],[104,-3.454e-9],[112,-2.118e-8],[120,-1.298e-7],[128,-7.959e-7],[136,-0.000004879],[144,-0.00002991],[152,-0.0001834],[160,-0.001124],[168,-0.006891],[176,-0.04224],[180,-0.1046],[181,-0.1312],[182,-0.1646],[183,-0.2065],[184,-0.259],[185,-0.3249],[186,-0.4075],[187,-0.5112],[188,-0.6412],[189,-0.8043],[190,-1.009],[191,-1.266],[192,-1.588],[193,-1.992]],"tone":"main"},{"type":"dots","points":[[193,-1.992]],"tone":"good","big":true},{"type":"line","points":[[2.5,1e-9],[1.75,1.12e-9],[1.225,1.254e-9],[0.8575,1.405e-9],[0.6003,1.574e-9],[0.4202,1.762e-9],[0.2941,1.974e-9],[0.2059,2.211e-9],[0.1441,2.476e-9],[0.1009,2.773e-9],[2.786e-27,0.3664],[1.95e-27,0.4103],[1.365e-27,0.4596],[9.556e-28,0.5147],[6.689e-28,0.5765],[4.683e-28,0.6457],[3.278e-28,0.7232],[2.294e-28,0.81],[1.606e-28,0.9072],[1.124e-28,1.016],[7.87e-29,1.138],[5.509e-29,1.274],[3.856e-29,1.427],[2.699e-29,1.599],[1.89e-29,1.791],[1.323e-29,2.005],[9.259e-30,2.246],[6.481e-30,2.516],[4.537e-30,2.817],[3.176e-30,3.156]],"tone":"main"},{"type":"dots","points":[[3.176e-30,3.156]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1802],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01039],[9,0.005089],[16,0.00003451],[24,1.147e-7],[32,3.812e-10],[40,1.267e-12],[48,4.104e-15],[56,-6.368e-16],[64,-3.99e-15],[72,-2.446e-14],[80,-1.499e-13],[88,-9.192e-13],[96,-5.635e-12],[104,-3.454e-11],[112,-2.118e-10],[120,-1.298e-9],[128,-7.959e-9],[136,-4.879e-8],[144,-2.991e-7],[152,-0.000001834],[160,-0.00001124],[168,-0.00006891],[176,-0.0004224],[184,-0.00259],[192,-0.01588],[200,-0.09733],[201,-0.1221],[202,-0.1531],[203,-0.1921],[204,-0.241],[205,-0.3023],[206,-0.3792],[207,-0.4757],[208,-0.5967],[209,-0.7485],[210,-0.9389],[211,-1.178],[212,-1.477],[213,-1.853]],"tone":"main"},{"type":"dots","points":[[213,-1.853]],"tone":"good","big":true},{"type":"line","points":[[2.5,1e-10],[1.75,1.12e-10],[1.225,1.254e-10],[0.8575,1.405e-10],[0.6003,1.574e-10],[0.4202,1.762e-10],[0.2941,1.974e-10],[0.2059,2.211e-10],[0.1441,2.476e-10],[0.1009,2.773e-10],[2.223e-30,0.3534],[1.556e-30,0.3958],[1.089e-30,0.4433],[7.625e-31,0.4965],[5.338e-31,0.5561],[3.736e-31,0.6229],[2.615e-31,0.6976],[1.831e-31,0.7813],[1.282e-31,0.8751],[8.971e-32,0.9801],[6.28e-32,1.098],[4.396e-32,1.229],[3.077e-32,1.377],[2.154e-32,1.542],[1.508e-32,1.727],[1.055e-32,1.934],[7.388e-33,2.167],[5.172e-33,2.427],[3.62e-33,2.718],[2.534e-33,3.044]],"tone":"main"},{"type":"dots","points":[[2.534e-33,3.044]],"tone":"good","big":true},{"type":"line","points":[[0,3.125],[1,1.531],[2,0.7503],[3,0.3677],[4,0.1802],[5,0.08827],[6,0.04325],[7,0.02119],[8,0.01039],[9,0.005089],[16,0.00003451],[24,1.147e-7],[32,3.812e-10],[40,1.267e-12],[48,4.209e-15],[56,7.482e-18],[64,-3.985e-17],[72,-2.446e-16],[80,-1.499e-15],[88,-9.192e-15],[96,-5.635e-14],[104,-3.454e-13],[112,-2.118e-12],[120,-1.298e-11],[128,-7.959e-11],[136,-4.879e-10],[144,-2.991e-9],[152,-1.834e-8],[160,-1.124e-7],[168,-6.891e-7],[176,-0.000004224],[184,-0.0000259],[192,-0.0001588],[200,-0.0009733],[208,-0.005967],[216,-0.03658],[221,-0.1136],[222,-0.1425],[223,-0.1788],[224,-0.2242],[225,-0.2813],[226,-0.3528],[227,-0.4426],[228,-0.5552],[229,-0.6964],[230,-0.8736],[231,-1.096],[232,-1.375],[233,-1.724],[234,-2.163]],"tone":"main"},{"type":"dots","points":[[234,-2.163]],"tone":"good","big":true},{"type":"line","points":[[2.5,1e-11],[1.75,1.12e-11],[1.225,1.254e-11],[0.8575,1.405e-11],[0.6003,1.574e-11],[0.4202,1.762e-11],[0.2941,1.974e-11],[0.2059,2.211e-11],[0.1441,2.476e-11],[0.1009,2.773e-11],[1.242e-33,0.3818],[8.692e-34,0.4277],[6.084e-34,0.479],[4.259e-34,0.5364],[2.981e-34,0.6008],[2.087e-34,0.6729],[1.461e-34,0.7537],[1.023e-34,0.8441],[7.158e-35,0.9454],[5.011e-35,1.059],[3.508e-35,1.186],[2.455e-35,1.328],[1.719e-35,1.488],[1.203e-35,1.666],[8.422e-36,1.866],[5.895e-36,2.09],[4.127e-36,2.341],[2.889e-36,2.622],[2.022e-36,2.936],[1.415e-36,3.289]],"tone":"main"},{"type":"dots","points":[[1.415e-36,3.289]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start 0.1 off the pass: out after 31 steps, 9 of them with the loss almost flat.","hi-Latn":"Pass se 0.1 door start: 31 steps ke baad bahar, jinme se 9 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,1,2],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,5,6],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"31","tone":"main"},{"label":"Flat steps","value":"9","tone":"second"},{"label":"Last loss","value":"-2.25","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 0.03 off the pass: out after 41 steps, 19 of them with the loss almost flat.","hi-Latn":"Pass se 0.03 door start: 41 steps ke baad bahar, jinme se 19 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,7,8],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,9,10],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"41","tone":"main"},{"label":"Flat steps","value":"19","tone":"second"},{"label":"Last loss","value":"-1.96","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 0.01 off the pass: out after 51 steps, 29 of them with the loss almost flat.","hi-Latn":"Pass se 0.01 door start: 51 steps ke baad bahar, jinme se 29 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,11,12],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,13,14],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"51","tone":"main"},{"label":"Flat steps","value":"29","tone":"second"},{"label":"Last loss","value":"-2.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 0.001 off the pass: out after 71 steps, 49 of them with the loss almost flat.","hi-Latn":"Pass se 0.001 door start: 71 steps ke baad bahar, jinme se 49 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,15,16],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,17,18],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"71","tone":"main"},{"label":"Flat steps","value":"49","tone":"second"},{"label":"Last loss","value":"-1.95","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 0.0001 off the pass: out after 91 steps, 70 of them with the loss almost flat.","hi-Latn":"Pass se 0.0001 door start: 91 steps ke baad bahar, jinme se 70 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,19,20],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,21,22],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"91","tone":"main"},{"label":"Flat steps","value":"70","tone":"second"},{"label":"Last loss","value":"-1.81","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 0.00001 off the pass: out after 112 steps, 90 of them with the loss almost flat.","hi-Latn":"Pass se 0.00001 door start: 112 steps ke baad bahar, jinme se 90 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,23,24],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,25,26],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"112","tone":"main"},{"label":"Flat steps","value":"90","tone":"second"},{"label":"Last loss","value":"-2.12","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 1e-6 off the pass: out after 132 steps, 110 of them with the loss almost flat.","hi-Latn":"Pass se 1e-6 door start: 132 steps ke baad bahar, jinme se 110 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,27,28],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,29,30],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"132","tone":"main"},{"label":"Flat steps","value":"110","tone":"second"},{"label":"Last loss","value":"-1.97","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 1e-7 off the pass: out after 152 steps, 131 of them with the loss almost flat.","hi-Latn":"Pass se 1e-7 door start: 152 steps ke baad bahar, jinme se 131 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,31,32],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,33,34],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"152","tone":"main"},{"label":"Flat steps","value":"131","tone":"second"},{"label":"Last loss","value":"-1.83","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 1e-8 off the pass: out after 173 steps, 151 of them with the loss almost flat.","hi-Latn":"Pass se 1e-8 door start: 173 steps ke baad bahar, jinme se 151 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,35,36],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,37,38],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"173","tone":"main"},{"label":"Flat steps","value":"151","tone":"second"},{"label":"Last loss","value":"-2.14","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 1e-9 off the pass: out after 193 steps, 171 of them with the loss almost flat.","hi-Latn":"Pass se 1e-9 door start: 193 steps ke baad bahar, jinme se 171 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,39,40],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,41,42],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"193","tone":"main"},{"label":"Flat steps","value":"171","tone":"second"},{"label":"Last loss","value":"-1.99","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 1e-10 off the pass: out after 213 steps, 192 of them with the loss almost flat.","hi-Latn":"Pass se 1e-10 door start: 213 steps ke baad bahar, jinme se 192 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,43,44],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,45,46],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"213","tone":"main"},{"label":"Flat steps","value":"192","tone":"second"},{"label":"Last loss","value":"-1.85","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start 1e-11 off the pass: out after 234 steps, 212 of them with the loss almost flat.","hi-Latn":"Pass se 1e-11 door start: 234 steps ke baad bahar, jinme se 212 mein loss lagbhag sapaat hai."},"panels":[{"type":"plot","x":[0,260],"y":[-2.6,3.4],"marks":[0,47,48],"xLabel":"steps","yLabel":"loss","title":{"en":"Loss (dashed: height of the pass)","hi-Latn":"Loss (dashed: pass ki unchai)"}},{"type":"plot","x":[-0.5,3],"y":[-0.5,3.8],"marks":[3,4,49,50],"xLabel":"rising axis","yLabel":"falling axis","title":{"en":"From above (cross: the pass)","hi-Latn":"Upar se (cross: pass)"}}],"readouts":[{"label":"Steps","value":"234","tone":"main"},{"label":"Flat steps","value":"212","tone":"second"},{"label":"Last loss","value":"-2.16","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How long does gradient descent stay near a saddle point if it starts at distance e from it on the falling axis?",
+    "back": "Each step multiplies the distance by 1 + s|h|, so about ln(R / e) / (s|h|) steps to reach R. Starting ten times closer adds only a fixed number of steps, but a tiny curvature makes that number huge."
+  },
+  "related": [
+    "ml-long-valley-sideways-jumps",
+    "ml-shrink-until-enough-drop",
+    "ml-uneven-columns-pass-or-fail"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pahaadi pass ke paas dheemi shuruaat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `d`, `s` aur `R`; phir `h` ki `d` values; phir `w0` ki `d` values. Numbers `2.5e-40` jaise bhi likhe ho sakte hain.",
+      "output_format": "Har case ke liye ek line mein `steps` aur `axis`. `0.000001` tak ka relative farq chalega, jo sirf bahut badi ginti ke liye maayne rakhta hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 20000`, aur saare cases ke `d` ka jod zyada se zyada `20000`\n- `0.000001 ≤ s ≤ 1`, `0.001 ≤ R ≤ 1000000`\n- `-100 ≤ h_i ≤ 100`, aur `|s · h_i| ≥ 1e-12`, jab tak `h_i` 0 na ho\n- `|s · h_i - 2| ≥ 0.000001` har axis ke liye\n- `|w0_i| ≤ 1000000`, aur `|w0_i| ≥ 1e-305`, jab tak wo 0 na ho\n- Koi axis baad par lagbhag theek theek nahi pahunchti, aur koi do alag axes pehli jagah ke liye itni paas nahi hoti ki rounding jawab badal de.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek axis hamesha hota hai.",
+        "no_answer": "Chaal kabhi bahar na nikle to dono numbers -1 hain.",
+        "ties": "Kai axes barabar steps ke baad bahar hon to sabse chhota index.",
+        "floating": "Numbers 0.000001 ki relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Axes ek doosre ko nahi chhedti. Ek step akele $w_i$ ke saath kya karta hai, aur uska size kab badhta hai?",
+        "$k$ steps ke baad size $|w_i|$ guna $|1 - s h_i|$ ki $k$-vi power hai. Ye girti hui axis par badhta hai, par chadhti hui axis par bhi, jab step uske liye zyada lamba ho: $s h_i > 2$.",
+        "$k$ nikalne ke liye logarithm lo aur upar round karo. Bahut chhote $x$ ke liye $1 + x$ mein $x$ ke zyadatar digits kho jaate hain, isliye wo function dhoondho jo seedhe $x$ se $\\ln(1 + x)$ deta hai. Phir axes mein sabse chhoti ginti lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle dekho ki koi axis badhti bhi hai ya nahi; phir sach mein ek ek step chalo jab tak koi axis baad ke paar na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Axis factor 1 + x se badhti hai, jahan x = max(-s h, s h - 2), jab x 0 se upar ho; isliye uski ginti ln R - ln |w| bata log1p(x) hai, upar round ki hui; sabse chhoti ginti aur uski pehli axis hi jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein axis 1 har step par double hoti hai: 0.01, 7 steps ke baad 1 ke paar hai, jabki axis 0 sikudti hai. Case 2 mein chaal 0 ke aas paas koodti hai par har step par aadhi rehti hai. Case 3 mein axis 0, -2 se guna hoti hai aur 5 steps ke baad 16 par hai."
+            },
+            {
+              "explanation": "Case 1 mein har step size ko 1.0001 se guna karta hai, aur 1e-9 se 1 tak isme 200000 se zyada steps lagte hain. Case 2 mein dono axes shuru se bahar hain, aur chhota index diya jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gradient descent ka loss uske steps ke hisaab se, aur saath mein upar se dikhta raasta. Slider start ko pass ke aur paas le jaata hai, aur girne se pehle loss ka sapaat hissa lamba hota jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Gradient descent saddle point ke paas kitni der rehta hai, agar girti axis par start e door ho?",
+        "back": "Har step doori ko 1 + s|h| se guna karta hai, isliye R tak lagbhag ln(R / e) / (s|h|) steps. Das guna paas se shuru karna sirf ek fixed ginti jodta hai, par chhoti si curvature us ginti ko bahut bada kar deti hai."
+      }
+    }
+  }
+}

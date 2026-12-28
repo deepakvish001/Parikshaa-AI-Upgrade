@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-long-valley-sideways-jumps",
+  "version": 1,
+  "title": "Sideways jumps in a long valley",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "conditioning"
+    ],
+    "patterns": [
+      "closed-form",
+      "extreme-curvatures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic facts are the zigzag of gradient descent on a badly conditioned quadratic and its best fixed step.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradient descent",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `d`, `s` and `k`; then the `d` values of `a`; then `b`; then `w0`; then `c`.",
+  "output_format": "For every case one line: `jumps` as a whole number, then `best_step`, `best_factor` and `scaled_factor` with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 20000`, and the sum of `d` over all cases is at most `20000`\n- `0.01 ≤ a_i ≤ 100`\n- `-100 ≤ b_i, w0_i ≤ 100`\n- `0.1 ≤ c_i ≤ 10`\n- `0.0001 ≤ s ≤ 3`\n- `1 ≤ k ≤ 1000000000`\n- `|s · a_i - 1| ≥ 0.000001` for every axis",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "w0",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": 0,
+      "max": 3,
+      "note": "at least 0.0001"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one axis.",
+    "no_answer": "An axis that starts exactly on its bottom never jumps. With one axis, or equal curvatures, the best factor is 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scale-not-squared.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the curvature by the unit once, but the unit enters both through the slope and through the step, so it counts twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-safe-step-from-steepest.py"
+      },
+      "expect": "WA",
+      "why": "Uses one over the largest curvature, a safe step that never jumps, but it is slower on the flat axis than the best step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jumps-only-when-growing.py"
+      },
+      "expect": "WA",
+      "why": "Counts an axis only when it runs away, though a step already crosses the bottom when s times the curvature is above 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-on-bottom-jumps.py"
+      },
+      "expect": "WA",
+      "why": "Counts jumps on an axis that starts on its bottom, where the slope is 0 and nothing moves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 0.15 4\n1 9\n2 0\n5 1\n1 0.5\n",
+          "expected": "4 0.200000000 0.800000000 0.384615385\n",
+          "explanation": "Axis 2 is multiplied by 1 - 1.35 = -0.35 each step, so all 4 steps jump; axis 1 never does. Step 0.2 gives the factors 0.8 and 0.8. In the new unit the curvatures are 1 and 9 · 0.25 = 2.25, and the factor is 1.25 / 3.25."
+        },
+        {
+          "input": "2\n1 0.4 7\n4\n1\n1\n2\n2 0.2 3\n2 8\n0 0\n1 -1\n2 1\n",
+          "expected": "0 0.250000000 0.000000000 0.000000000\n3 0.200000000 0.600000000 0.000000000\n",
+          "explanation": "In case 1 the walker starts on the bottom, so nothing moves. In case 2 only the axis of curvature 8 jumps, 3 times; the new units make both curvatures 8, and one step reaches the bottom."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.5 1\n3\n0\n1\n1\n",
+          "note": "one axis, one step that jumps"
+        },
+        {
+          "input": "1\n1 0.1 1\n3\n0\n1\n0.1\n",
+          "note": "one axis, one step that does not jump"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.015 1000000000\n0.01 100\n-100 100\n100 -100\n10 0.1\n",
+          "note": "largest and smallest curvature, longest walk"
+        },
+        {
+          "input": "1\n3 0.0001 1000000000\n100 100 0.01\n-100 100 0\n100 -100 0\n0.1 10 10\n",
+          "note": "smallest step, every value at an end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 9\n0.2 0.5 5\n0 0 0\n1 1 1\n1 2 3\n",
+          "note": "a step so large that the steep axes run away"
+        },
+        {
+          "input": "1\n4 0.3 12\n5 5 5 5\n1 2 3 4\n4 3 2 1\n1 1 2 0.5\n",
+          "note": "all curvatures equal, but not after the change of unit"
+        },
+        {
+          "input": "1\n5 0.6 10\n2 3 4 5 1\n1 2 3 4 5\n1 0 3 -4 5\n1 1 1 1 1\n",
+          "note": "some axes start on the bottom"
+        },
+        {
+          "input": "1\n2 0.11 6\n1 10\n0 0\n-1 -2\n0.5 4\n",
+          "note": "units that make the valley longer instead of round"
+        },
+        {
+          "input": "1\n3 0.3 5\n4 6 1\n10 10 10\n-10 9 -1\n1 0.8 2\n",
+          "note": "distances below zero jump too"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "bottom"
+        ],
+        [
+          13,
+          30,
+          4,
+          "equal"
+        ],
+        [
+          14,
+          30,
+          5,
+          "long"
+        ],
+        [
+          15,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          5,
+          "bottom"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          300,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one axis alone and write the distance $w_i - b_i$ after a step in terms of the distance before it. What single number decides everything?",
+    "That number is $1 - s a_i$. Its sign says whether each step jumps. Its size is the factor, and over all axes only the flattest and the steepest can give the largest one.",
+    "The best step makes the flattest and the steepest axis equally bad. For the new unit, put $w_i = c_i u_i$ into $f$ and read off the curvature in front of $u_i^2$: $c_i$ comes in squared."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d k)",
+      "space": "O(d)",
+      "summary": "Walk all k steps axis by axis and watch the sign of the distance; find the best step by narrowing an interval of step sizes again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d)",
+      "space": "O(d)",
+      "summary": "Each step multiplies the distance on axis i by 1 - s a_i, so a moving axis jumps on every step or never; the best step balances the smallest and the largest curvature, and a new unit turns a_i into a_i c_i squared."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A long valley seen from above as ovals, with the path of gradient descent on it. A choice sets the step size, and Play walks step by step; bars show the factor of the flat and of the steep axis.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"step","kind":"choice","label":{"en":"Step size","hi-Latn":"Step size"},"values":["0.05","0.1","0.22","0.26"],"start":2}],"marks":[{"type":"line","points":[[2.828,0],[2.794,0.1564],[2.69,0.309],[2.52,0.454],[2.288,0.5878],[2,0.7071],[1.663,0.809],[1.284,0.891],[0.874,0.9511],[0.4425,0.9877],[1.732e-16,1],[-0.4425,0.9877],[-0.874,0.9511],[-1.284,0.891],[-1.663,0.809],[-2,0.7071],[-2.288,0.5878],[-2.52,0.454],[-2.69,0.309],[-2.794,0.1564],[-2.828,1.225e-16],[-2.794,-0.1564],[-2.69,-0.309],[-2.52,-0.454],[-2.288,-0.5878],[-2,-0.7071],[-1.663,-0.809],[-1.284,-0.891],[-0.874,-0.9511],[-0.4425,-0.9877],[-5.196e-16,-1],[0.4425,-0.9877],[0.874,-0.9511],[1.284,-0.891],[1.663,-0.809],[2,-0.7071],[2.288,-0.5878],[2.52,-0.454],[2.69,-0.309],[2.794,-0.1564],[2.828,-2.449e-16]],"tone":"mute"},{"type":"line","points":[[5.657,0],[5.587,0.3129],[5.38,0.618],[5.04,0.908],[4.576,1.176],[4,1.414],[3.325,1.618],[2.568,1.782],[1.748,1.902],[0.8849,1.975],[3.464e-16,2],[-0.8849,1.975],[-1.748,1.902],[-2.568,1.782],[-3.325,1.618],[-4,1.414],[-4.576,1.176],[-5.04,0.908],[-5.38,0.618],[-5.587,0.3129],[-5.657,2.449e-16],[-5.587,-0.3129],[-5.38,-0.618],[-5.04,-0.908],[-4.576,-1.176],[-4,-1.414],[-3.325,-1.618],[-2.568,-1.782],[-1.748,-1.902],[-0.8849,-1.975],[-1.039e-15,-2],[0.8849,-1.975],[1.748,-1.902],[2.568,-1.782],[3.325,-1.618],[4,-1.414],[4.576,-1.176],[5.04,-0.908],[5.38,-0.618],[5.587,-0.3129],[5.657,-4.899e-16]],"tone":"mute"},{"type":"line","points":[[8.944,0],[8.834,0.4947],[8.507,0.9772],[7.969,1.436],[7.236,1.859],[6.325,2.236],[5.257,2.558],[4.061,2.818],[2.764,3.008],[1.399,3.123],[5.477e-16,3.162],[-1.399,3.123],[-2.764,3.008],[-4.061,2.818],[-5.257,2.558],[-6.325,2.236],[-7.236,1.859],[-7.969,1.436],[-8.507,0.9772],[-8.834,0.4947],[-8.944,3.873e-16],[-8.834,-0.4947],[-8.507,-0.9772],[-7.969,-1.436],[-7.236,-1.859],[-6.325,-2.236],[-5.257,-2.558],[-4.061,-2.818],[-2.764,-3.008],[-1.399,-3.123],[-1.643e-15,-3.162],[1.399,-3.123],[2.764,-3.008],[4.061,-2.818],[5.257,-2.558],[6.325,-2.236],[7.236,-1.859],[7.969,-1.436],[8.507,-0.9772],[8.834,-0.4947],[8.944,-7.745e-16]],"tone":"mute"},{"type":"dots","points":[[0,0]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[9,2.2]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.55,1.32]],"tone":"main"},{"type":"dots","points":[[8.55,1.32]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.55,1.32],[8.123,0.792]],"tone":"main"},{"type":"dots","points":[[8.123,0.792]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.55,1.32],[8.123,0.792],[7.716,0.4752]],"tone":"main"},{"type":"dots","points":[[7.716,0.4752]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.55,1.32],[8.123,0.792],[7.716,0.4752],[7.331,0.2851]],"tone":"main"},{"type":"dots","points":[[7.331,0.2851]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.55,1.32],[8.123,0.792],[7.716,0.4752],[7.331,0.2851],[6.964,0.1711]],"tone":"main"},{"type":"dots","points":[[6.964,0.1711]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.55,1.32],[8.123,0.792],[7.716,0.4752],[7.331,0.2851],[6.964,0.1711],[6.616,0.1026]],"tone":"main"},{"type":"dots","points":[[6.616,0.1026]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.55,1.32],[8.123,0.792],[7.716,0.4752],[7.331,0.2851],[6.964,0.1711],[6.616,0.1026],[6.285,0.06159]],"tone":"main"},{"type":"dots","points":[[6.285,0.06159]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.55,1.32],[8.123,0.792],[7.716,0.4752],[7.331,0.2851],[6.964,0.1711],[6.616,0.1026],[6.285,0.06159],[5.971,0.03695]],"tone":"main"},{"type":"dots","points":[[5.971,0.03695]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.1,0.44]],"tone":"main"},{"type":"dots","points":[[8.1,0.44]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.1,0.44],[7.29,0.088]],"tone":"main"},{"type":"dots","points":[[7.29,0.088]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.1,0.44],[7.29,0.088],[6.561,0.0176]],"tone":"main"},{"type":"dots","points":[[6.561,0.0176]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.1,0.44],[7.29,0.088],[6.561,0.0176],[5.905,0.00352]],"tone":"main"},{"type":"dots","points":[[5.905,0.00352]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.1,0.44],[7.29,0.088],[6.561,0.0176],[5.905,0.00352],[5.314,0.000704]],"tone":"main"},{"type":"dots","points":[[5.314,0.000704]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.1,0.44],[7.29,0.088],[6.561,0.0176],[5.905,0.00352],[5.314,0.000704],[4.783,0.0001408]],"tone":"main"},{"type":"dots","points":[[4.783,0.0001408]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.1,0.44],[7.29,0.088],[6.561,0.0176],[5.905,0.00352],[5.314,0.000704],[4.783,0.0001408],[4.305,0.00002816]],"tone":"main"},{"type":"dots","points":[[4.305,0.00002816]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[8.1,0.44],[7.29,0.088],[6.561,0.0176],[5.905,0.00352],[5.314,0.000704],[4.783,0.0001408],[4.305,0.00002816],[3.874,0.000005632]],"tone":"main"},{"type":"dots","points":[[3.874,0.000005632]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[7.02,-1.672]],"tone":"main"},{"type":"dots","points":[[7.02,-1.672]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[7.02,-1.672],[5.476,1.271]],"tone":"main"},{"type":"dots","points":[[5.476,1.271]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[7.02,-1.672],[5.476,1.271],[4.271,-0.9657]],"tone":"main"},{"type":"dots","points":[[4.271,-0.9657]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[7.02,-1.672],[5.476,1.271],[4.271,-0.9657],[3.331,0.734]],"tone":"main"},{"type":"dots","points":[[3.331,0.734]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[7.02,-1.672],[5.476,1.271],[4.271,-0.9657],[3.331,0.734],[2.598,-0.5578]],"tone":"main"},{"type":"dots","points":[[2.598,-0.5578]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[7.02,-1.672],[5.476,1.271],[4.271,-0.9657],[3.331,0.734],[2.598,-0.5578],[2.027,0.4239]],"tone":"main"},{"type":"dots","points":[[2.027,0.4239]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[7.02,-1.672],[5.476,1.271],[4.271,-0.9657],[3.331,0.734],[2.598,-0.5578],[2.027,0.4239],[1.581,-0.3222]],"tone":"main"},{"type":"dots","points":[[1.581,-0.3222]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[7.02,-1.672],[5.476,1.271],[4.271,-0.9657],[3.331,0.734],[2.598,-0.5578],[2.027,0.4239],[1.581,-0.3222],[1.233,0.2449]],"tone":"main"},{"type":"dots","points":[[1.233,0.2449]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[6.66,-2.376]],"tone":"main"},{"type":"dots","points":[[6.66,-2.376]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[6.66,-2.376],[4.928,2.566]],"tone":"main"},{"type":"dots","points":[[4.928,2.566]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[6.66,-2.376],[4.928,2.566],[3.647,-2.771]],"tone":"main"},{"type":"dots","points":[[3.647,-2.771]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[6.66,-2.376],[4.928,2.566],[3.647,-2.771],[2.699,2.993]],"tone":"main"},{"type":"dots","points":[[2.699,2.993]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[6.66,-2.376],[4.928,2.566],[3.647,-2.771],[2.699,2.993],[1.997,-3.233]],"tone":"main"},{"type":"dots","points":[[1.997,-3.233]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[6.66,-2.376],[4.928,2.566],[3.647,-2.771],[2.699,2.993],[1.997,-3.233],[1.478,3.491]],"tone":"main"},{"type":"dots","points":[[1.478,3.491]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[6.66,-2.376],[4.928,2.566],[3.647,-2.771],[2.699,2.993],[1.997,-3.233],[1.478,3.491],[1.094,-3.77]],"tone":"main"},{"type":"dots","points":[[1.094,-3.77]],"tone":"main","big":true},{"type":"line","points":[[9,2.2],[6.66,-2.376],[4.928,2.566],[3.647,-2.771],[2.699,2.993],[1.997,-3.233],[1.478,3.491],[1.094,-3.77],[0.8093,4.072]],"tone":"main"},{"type":"dots","points":[[0.8093,4.072]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start at (9.0, 2.2). The cross is the bottom.","hi-Latn":"Shuruaat (9.0, 2.2) par. Cross tala hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,4],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"59.86","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]},{"caption":{"en":"Step 1 stays on its side: steep axis from 2.20 to 1.32.","hi-Latn":"Step 1 apni hi taraf rehta hai: khadi axis 2.20 se 1.32."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,5,6],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"43.52","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]},{"caption":{"en":"Step 2 stays on its side: steep axis from 1.32 to 0.79.","hi-Latn":"Step 2 apni hi taraf rehta hai: khadi axis 1.32 se 0.79."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,7,8],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"35.50","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]},{"caption":{"en":"Step 3 stays on its side: steep axis from 0.79 to 0.48.","hi-Latn":"Step 3 apni hi taraf rehta hai: khadi axis 0.79 se 0.48."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,9,10],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"30.67","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]},{"caption":{"en":"Step 4 stays on its side: steep axis from 0.48 to 0.29.","hi-Latn":"Step 4 apni hi taraf rehta hai: khadi axis 0.48 se 0.29."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,11,12],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"27.19","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]},{"caption":{"en":"Step 5 stays on its side: steep axis from 0.29 to 0.17.","hi-Latn":"Step 5 apni hi taraf rehta hai: khadi axis 0.29 se 0.17."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,13,14],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"24.37","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]},{"caption":{"en":"Step 6 stays on its side: steep axis from 0.17 to 0.10.","hi-Latn":"Step 6 apni hi taraf rehta hai: khadi axis 0.17 se 0.10."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,15,16],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"21.93","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]},{"caption":{"en":"Step 7 stays on its side: steep axis from 0.10 to 0.06.","hi-Latn":"Step 7 apni hi taraf rehta hai: khadi axis 0.10 se 0.06."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,17,18],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"19.77","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]},{"caption":{"en":"Step 8 stays on its side: steep axis from 0.06 to 0.04.","hi-Latn":"Step 8 apni hi taraf rehta hai: khadi axis 0.06 se 0.04."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,19,20],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.95,0.6],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"17.83","tone":"main"},{"label":"Flat factor","value":"0.95","tone":"second"},{"label":"Steep factor","value":"0.60","tone":"third"}]}]},{"frames":[{"caption":{"en":"Start at (9.0, 2.2). The cross is the bottom.","hi-Latn":"Shuruaat (9.0, 2.2) par. Cross tala hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,4],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"59.86","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]},{"caption":{"en":"Step 1 stays on its side: steep axis from 2.20 to 0.44.","hi-Latn":"Step 1 apni hi taraf rehta hai: khadi axis 2.20 se 0.44."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,21,22],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"33.58","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]},{"caption":{"en":"Step 2 stays on its side: steep axis from 0.44 to 0.09.","hi-Latn":"Step 2 apni hi taraf rehta hai: khadi axis 0.44 se 0.09."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,23,24],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"26.60","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]},{"caption":{"en":"Step 3 stays on its side: steep axis from 0.09 to 0.02.","hi-Latn":"Step 3 apni hi taraf rehta hai: khadi axis 0.09 se 0.02."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,25,26],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"21.52","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]},{"caption":{"en":"Step 4 stays on its side: steep axis from 0.02 to 0.00.","hi-Latn":"Step 4 apni hi taraf rehta hai: khadi axis 0.02 se 0.00."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,27,28],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"17.43","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]},{"caption":{"en":"Step 5 stays on its side: steep axis from 0.00 to 0.00.","hi-Latn":"Step 5 apni hi taraf rehta hai: khadi axis 0.00 se 0.00."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,29,30],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"14.12","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]},{"caption":{"en":"Step 6 stays on its side: steep axis from 0.00 to 0.00.","hi-Latn":"Step 6 apni hi taraf rehta hai: khadi axis 0.00 se 0.00."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,31,32],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"11.44","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]},{"caption":{"en":"Step 7 stays on its side: steep axis from 0.00 to 0.00.","hi-Latn":"Step 7 apni hi taraf rehta hai: khadi axis 0.00 se 0.00."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,33,34],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"9.27","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]},{"caption":{"en":"Step 8 stays on its side: steep axis from 0.00 to 0.00.","hi-Latn":"Step 8 apni hi taraf rehta hai: khadi axis 0.00 se 0.00."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,35,36],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.9,0.2],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"7.50","tone":"main"},{"label":"Flat factor","value":"0.90","tone":"second"},{"label":"Steep factor","value":"0.20","tone":"third"}]}]},{"frames":[{"caption":{"en":"Start at (9.0, 2.2). The cross is the bottom.","hi-Latn":"Shuruaat (9.0, 2.2) par. Cross tala hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,4],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"59.86","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]},{"caption":{"en":"Step 1 jumps to the other side: steep axis from 2.20 to -1.67.","hi-Latn":"Step 1 doosri taraf koodta hai: khadi axis 2.20 se -1.67."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,37,38],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"35.82","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]},{"caption":{"en":"Step 2 jumps to the other side: steep axis from -1.67 to 1.27.","hi-Latn":"Step 2 doosri taraf koodta hai: khadi axis -1.67 se 1.27."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,39,40],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"21.45","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]},{"caption":{"en":"Step 3 jumps to the other side: steep axis from 1.27 to -0.97.","hi-Latn":"Step 3 doosri taraf koodta hai: khadi axis 1.27 se -0.97."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,41,42],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"12.85","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]},{"caption":{"en":"Step 4 jumps to the other side: steep axis from -0.97 to 0.73.","hi-Latn":"Step 4 doosri taraf koodta hai: khadi axis -0.97 se 0.73."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,43,44],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"7.70","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]},{"caption":{"en":"Step 5 jumps to the other side: steep axis from 0.73 to -0.56.","hi-Latn":"Step 5 doosri taraf koodta hai: khadi axis 0.73 se -0.56."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,45,46],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"4.62","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]},{"caption":{"en":"Step 6 jumps to the other side: steep axis from -0.56 to 0.42.","hi-Latn":"Step 6 doosri taraf koodta hai: khadi axis -0.56 se 0.42."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,47,48],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"2.77","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]},{"caption":{"en":"Step 7 jumps to the other side: steep axis from 0.42 to -0.32.","hi-Latn":"Step 7 doosri taraf koodta hai: khadi axis 0.42 se -0.32."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,49,50],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"1.66","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]},{"caption":{"en":"Step 8 jumps to the other side: steep axis from -0.32 to 0.24.","hi-Latn":"Step 8 doosri taraf koodta hai: khadi axis -0.32 se 0.24."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,51,52],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.78,0.76],"range":[0,1.2],"tones":["second","third"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"1.00","tone":"main"},{"label":"Flat factor","value":"0.78","tone":"second"},{"label":"Steep factor","value":"0.76","tone":"third"}]}]},{"frames":[{"caption":{"en":"Start at (9.0, 2.2). The cross is the bottom.","hi-Latn":"Shuruaat (9.0, 2.2) par. Cross tala hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,4],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"59.86","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 1 jumps to the other side: steep axis from 2.20 to -2.38.","hi-Latn":"Step 1 doosri taraf koodta hai: khadi axis 2.20 se -2.38."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,53,54],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"44.76","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 2 jumps to the other side: steep axis from -2.38 to 2.57.","hi-Latn":"Step 2 doosri taraf koodta hai: khadi axis -2.38 se 2.57."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,55,56],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"38.48","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 3 jumps to the other side: steep axis from 2.57 to -2.77.","hi-Latn":"Step 3 doosri taraf koodta hai: khadi axis 2.57 se -2.77."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,57,58],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"37.37","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 4 jumps to the other side: steep axis from -2.77 to 2.99.","hi-Latn":"Step 4 doosri taraf koodta hai: khadi axis -2.77 se 2.99."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,59,60],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"39.48","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 5 jumps to the other side: steep axis from 2.99 to -3.23.","hi-Latn":"Step 5 doosri taraf koodta hai: khadi axis 2.99 se -3.23."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,61,62],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"43.79","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 6 jumps to the other side: steep axis from -3.23 to 3.49.","hi-Latn":"Step 6 doosri taraf koodta hai: khadi axis -3.23 se 3.49."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,63,64],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"49.84","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 7 jumps to the other side: steep axis from 3.49 to -3.77.","hi-Latn":"Step 7 doosri taraf koodta hai: khadi axis 3.49 se -3.77."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,65,66],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"57.46","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 8 jumps to the other side: steep axis from -3.77 to 4.07.","hi-Latn":"Step 8 doosri taraf koodta hai: khadi axis -3.77 se 4.07."},"panels":[{"type":"plot","x":[-10,10],"y":[-4.5,4.5],"marks":[0,1,2,3,67,68],"xLabel":"flat axis","yLabel":"steep axis","title":{"en":"The valley from above","hi-Latn":"Ghaati upar se"}},{"type":"bars","names":["flat axis","steep axis"],"values":[0.74,1.08],"range":[0,1.2],"tones":["second","bad"],"title":{"en":"Distance left after one step, as a part","hi-Latn":"Ek step ke baad bachi doori ka hissa"}}],"readouts":[{"label":"Height","value":"66.65","tone":"main"},{"label":"Flat factor","value":"0.74","tone":"second"},{"label":"Steep factor","value":"1.08","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "On a bowl with curvatures from m to L, what is the best fixed step of gradient descent, and how fast is it?",
+    "back": "Step 2 / (m + L). Every step leaves at most (L - m) / (L + m) of the distance. An axis with s · a above 1 jumps across the bottom on every step."
+  },
+  "related": [
+    "ml-shrink-until-enough-drop",
+    "ml-slow-start-near-the-pass",
+    "ml-uneven-columns-pass-or-fail"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi ghaati mein idhar udhar ki chhalaang",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `d`, `s` aur `k`; phir `a` ki `d` values; phir `b`; phir `w0`; phir `c`.",
+      "output_format": "Har case ke liye ek line: `jumps` poore number mein, phir `best_step`, `best_factor` aur `scaled_factor` 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 20000`, aur saare cases ke `d` ka jod zyada se zyada `20000`\n- `0.01 ≤ a_i ≤ 100`\n- `-100 ≤ b_i, w0_i ≤ 100`\n- `0.1 ≤ c_i ≤ 10`\n- `0.0001 ≤ s ≤ 3`\n- `1 ≤ k ≤ 1000000000`\n- `|s · a_i - 1| ≥ 0.000001` har axis ke liye",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek axis hamesha hota hai.",
+        "no_answer": "Jo axis theek apne tale par shuru hota hai wo kabhi jump nahi karta. Ek hi axis ho, ya saari curvatures barabar hon, to best factor 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sirf ek axis dekho aur step ke baad ki doori $w_i - b_i$ ko step se pehle ki doori ke roop mein likho. Kaunsa ek number sab kuch tay karta hai?",
+        "Wo number $1 - s a_i$ hai. Uska sign batata hai ki har step jump hai ya nahi. Uska size hi factor hai, aur saare axes mein sirf sabse sapaat aur sabse khadi axis sabse bada factor de sakti hai.",
+        "Best step par sabse sapaat aur sabse khadi axis barabar buri hoti hain. Nayi unit ke liye $w_i = c_i u_i$ ko $f$ mein rakho aur $u_i^2$ ke aage ki curvature padho: $c_i$ square hokar aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har axis par saare k steps chalo aur doori ka sign dekho; best step ke liye step sizes ke interval ko baar baar chhota karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step axis i ki doori ko 1 - s a_i se guna karta hai, isliye axis har step par jump karti hai ya kabhi nahi; best step sabse chhoti aur sabse badi curvature ko barabar karta hai, aur nayi unit a_i ko a_i guna c_i ka square bana deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Axis 2 har step par 1 - 1.35 = -0.35 se guna hoti hai, isliye saare 4 steps jump hain; axis 1 kabhi nahi koodti. Step 0.2 par factors 0.8 aur 0.8 hain. Nayi unit mein curvatures 1 aur 9 · 0.25 = 2.25 hain, aur factor 1.25 / 3.25 hai."
+            },
+            {
+              "explanation": "Case 1 mein chalne wala tale par hi shuru hota hai, isliye kuch nahi hilta. Case 2 mein sirf curvature 8 wali axis koodti hai, 3 baar; nayi units dono curvatures ko 8 bana deti hain, aur ek hi step tale tak pahunchta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar se dikhti lambi ghaati, oval lines ke roop mein, aur us par gradient descent ka raasta. Step size chuno aur Play se step dar step chalo; bars sapaat aur khadi axis ka factor dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "m se L tak curvatures wale bowl par gradient descent ka best fixed step kya hai, aur wo kitna tez hai?",
+        "back": "Step 2 / (m + L). Har step ke baad doori ka zyada se zyada (L - m) / (L + m) hissa bachta hai. Jis axis par s · a 1 se upar ho wo har step par tale ke paar koodti hai."
+      }
+    }
+  }
+}
