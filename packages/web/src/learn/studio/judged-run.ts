@@ -6,6 +6,8 @@ import type { CheckResult } from "./run.ts";
 /** What the judge says of one check of a server or a program (packages/webjudge/src/server/judge.ts, `shown`). */
 export interface Seen {
   readonly result: CheckResult;
+  /** Of a failed check: its request or run that was looked at when it failed, by its place in `seen`; -1 when nothing was sent before that. */
+  readonly at: number;
   /** Each request with its answer, or each run with what it printed. */
   readonly seen: readonly ServerSeen[];
   readonly log: string;
@@ -14,6 +16,7 @@ export interface Seen {
 const NOTHING: WebWords = { en: "The judge said nothing of this check. Run it again.", hg: "Judge ne is jaanch ke baare me kuchh nahi bataya. Dobara Run karo." };
 
 interface Said {
+  readonly step?: unknown;
   readonly message?: Partial<WebWords>;
   readonly seen?: unknown;
   readonly log?: unknown;
@@ -31,9 +34,12 @@ export function seenOf(status: string, stdout: string): Seen {
   const told = said(stdout);
   const { en, hg } = told?.message ?? {};
   const message: WebWords = typeof en === "string" && typeof hg === "string" ? { en, hg } : NOTHING;
+  const seen = Array.isArray(told?.seen) ? (told.seen as ServerSeen[]) : [];
+  const step = told?.step;
   return {
+    at: typeof step === "number" ? seen.filter((s) => s.step <= step).length - 1 : seen.length - 1,
     result: status === "passed" || (status === "ran" && told?.message === undefined && told !== null) ? { state: "passed" } : { state: "failed", message },
-    seen: Array.isArray(told?.seen) ? (told.seen as ServerSeen[]) : [],
+    seen,
     log: typeof told?.log === "string" ? told.log : "",
   };
 }
@@ -43,6 +49,8 @@ export interface JudgedRun {
   /** Programs before this one in the judge's queue: null when it is not known. It only ever goes down. */
   readonly ahead: number | null;
   readonly error: unknown;
+  /** Which run this is, from 0. */
+  readonly no: number;
   /** The last run's checks, by their place. */
   readonly seen: readonly Seen[];
   /** The learner's own last requests; null before the first. */
@@ -59,6 +67,7 @@ export function useJudgedRun(slug: string, client: Pick<PracticeClient, "run"> &
   const [ahead, setAhead] = useState<number | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [seen, setSeen] = useState<readonly Seen[]>([]);
+  const [no, setNo] = useState(0);
   const [own, setOwn] = useState<Seen | null>(null);
   const live = useRef(true);
   useEffect(() => {
@@ -68,6 +77,7 @@ export function useJudgedRun(slug: string, client: Pick<PracticeClient, "run"> &
 
   const go = async (files: WebFiles, request?: string): Promise<readonly Seen[] | null> => {
     setBusy(true);
+    setNo((was) => was + 1);
     setError(null);
     setAhead(null);
     // Asked before the program is sent: those there now are before it. The queue is first come, first served.
@@ -95,6 +105,7 @@ export function useJudgedRun(slug: string, client: Pick<PracticeClient, "run"> &
     busy,
     ahead,
     error,
+    no,
     seen,
     own,
     run: async (files) => {
