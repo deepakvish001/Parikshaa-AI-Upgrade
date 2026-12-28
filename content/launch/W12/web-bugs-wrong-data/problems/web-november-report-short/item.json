@@ -1,0 +1,623 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-november-report-short",
+  "version": 1,
+  "title": "The November report that is short",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "utc-and-indian-time",
+      "last-day-of-a-range"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Right page, wrong data",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The register and the report are made from the same bookings. Take the two bookings that Mr. Kulkarni names, find them in the answer of GET /api/bookings, and write down their start exactly as it stands there.",
+    "For each of the two, work out by hand what the report code does with that start: which moment it is compared with, to the minute, and which text becomes its day. Then lay your two notes beside what the register on the page says.",
+    "Every moment has two dates, one in Nashik and one in Greenwich, five and a half hours apart. And a day on its own, turned into a moment, is the first minute of that day, not all of it. First settle which day in Nashik a booking belongs to; then the range is easy."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/report.js",
+        "content": {
+          "$file": "start/routes/report.js"
+        }
+      },
+      {
+        "path": "routes/bookings.js",
+        "content": {
+          "$file": "start/routes/bookings.js"
+        }
+      },
+      {
+        "path": "lib/takings.js",
+        "content": {
+          "$file": "start/lib/takings.js"
+        }
+      },
+      {
+        "path": "lib/days.js",
+        "content": {
+          "$file": "start/lib/days.js"
+        }
+      },
+      {
+        "path": "data/bookings.js",
+        "content": {
+          "$file": "start/data/bookings.js"
+        }
+      },
+      {
+        "path": "data/bookings.json",
+        "content": {
+          "$file": "start/data/bookings.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/report.js",
+        "content": {
+          "$file": "start/public/report.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lib/days.js",
+      "content": {
+        "$file": "reference/lib/days.js"
+      }
+    },
+    {
+      "path": "lib/takings.js",
+      "content": {
+        "$file": "reference/lib/takings.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-day-more",
+      "why": "Adds a day to the end, but both borders are still midnight in UTC: the first night of the month is lost, and the first night of the next month comes in.",
+      "files": [
+        {
+          "path": "lib/takings.js",
+          "content": {
+            "$file": "wrong/one-day-more/lib/takings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-end",
+      "why": "Puts the last border right and leaves the first one in UTC, so a match in the first night of the month is not counted.",
+      "files": [
+        {
+          "path": "lib/takings.js",
+          "content": {
+            "$file": "wrong/only-the-end/lib/takings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clock-of-the-server",
+      "why": "Takes the local date in place of the UTC one. The server's own zone is UTC, so nothing changes.",
+      "files": [
+        {
+          "path": "lib/days.js",
+          "content": {
+            "$file": "wrong/clock-of-the-server/lib/days.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "moved-twice",
+      "why": "Moves the start by five and a half hours and then compares it with borders that are in Indian time already: the last evening falls out again.",
+      "files": [
+        {
+          "path": "lib/days.js",
+          "content": {
+            "$file": "wrong/moved-twice/lib/days.js"
+          }
+        },
+        {
+          "path": "lib/takings.js",
+          "content": {
+            "$file": "wrong/moved-twice/lib/takings.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "november",
+      "hidden": false,
+      "title": {
+        "en": "The report for 1 to 30 November",
+        "hg": "1 se 30 November ki report"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-01&to=2026-11-30"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[-1]",
+          "is": {
+            "day": "2026-11-30",
+            "bookings": 1,
+            "rupees": 6500
+          },
+          "say": {
+            "en": "The match of 30 November, 7:00 in the evening, should be the last line of the report.",
+            "hg": "30 November shaam 7:00 ka match report ki aakhri line hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-11-03",
+              "bookings": 1,
+              "rupees": 4500
+            },
+            {
+              "day": "2026-11-08",
+              "bookings": 1,
+              "rupees": 7200
+            },
+            {
+              "day": "2026-11-09",
+              "bookings": 1,
+              "rupees": 6000
+            },
+            {
+              "day": "2026-11-15",
+              "bookings": 2,
+              "rupees": 13700
+            },
+            {
+              "day": "2026-11-22",
+              "bookings": 1,
+              "rupees": 7200
+            },
+            {
+              "day": "2026-11-30",
+              "bookings": 1,
+              "rupees": 6500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "night-riders",
+      "hidden": false,
+      "title": {
+        "en": "The match at 2:00 at night stands under 9 November",
+        "hg": "Raat 2:00 baje ka match 9 November me hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-05&to=2026-11-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-11-08",
+              "bookings": 1,
+              "rupees": 7200
+            },
+            {
+              "day": "2026-11-09",
+              "bookings": 1,
+              "rupees": 6000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mid-month",
+      "hidden": false,
+      "title": {
+        "en": "Days in the middle, and the register",
+        "hg": "Beech ke din, aur register"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-10&to=2026-11-25"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-11-15",
+              "bookings": 2,
+              "rupees": 13700
+            },
+            {
+              "day": "2026-11-22",
+              "bookings": 1,
+              "rupees": 7200
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            201,
+            203,
+            202,
+            204,
+            206,
+            207,
+            209,
+            205,
+            208
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[3]",
+          "is": {
+            "id": 204,
+            "team": "Night Riders",
+            "start": "2026-11-08T20:30:00Z",
+            "hours": 3,
+            "rupees": 6000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Booking register"
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": false,
+      "title": {
+        "en": "A range that makes no sense: 400",
+        "hg": "Jis range ka matlab nahi: 400"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-30&to=2026-11-01"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-01"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=1 Nov&to=30 Nov"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-10-05&to=2026-10-09"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "both-ends",
+      "hidden": true,
+      "title": {
+        "en": "Matches near midnight at both ends of the month",
+        "hg": "Mahine ke dono siron par aadhi raat ke paas ke match"
+      },
+      "files": {
+        "data/bookings.json": "[{\"id\":301,\"team\":\"Team 1\",\"start\":\"2026-11-30T18:40:00Z\",\"hours\":3,\"rupees\":9000},{\"id\":302,\"team\":\"Team 2\",\"start\":\"2026-10-31T19:00:00Z\",\"hours\":3,\"rupees\":6100},{\"id\":303,\"team\":\"Team 3\",\"start\":\"2026-10-31T18:00:00Z\",\"hours\":3,\"rupees\":8000},{\"id\":304,\"team\":\"Team 4\",\"start\":\"2026-11-30T18:00:00Z\",\"hours\":3,\"rupees\":6400},{\"id\":305,\"team\":\"Team 5\",\"start\":\"2026-11-30T22:30:00Z\",\"hours\":3,\"rupees\":7000},{\"id\":306,\"team\":\"Team 6\",\"start\":\"2026-11-01T18:20:00Z\",\"hours\":3,\"rupees\":5200},{\"id\":307,\"team\":\"Team 7\",\"start\":\"2026-11-30T04:30:00Z\",\"hours\":3,\"rupees\":7100},{\"id\":308,\"team\":\"Team 8\",\"start\":\"2026-11-20T23:45:00Z\",\"hours\":3,\"rupees\":5900}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-01&to=2026-11-30"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-11-01",
+              "bookings": 2,
+              "rupees": 11300
+            },
+            {
+              "day": "2026-11-21",
+              "bookings": 1,
+              "rupees": 5900
+            },
+            {
+              "day": "2026-11-30",
+              "bookings": 2,
+              "rupees": 13500
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-12-01&to=2026-12-31"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-12-01",
+              "bookings": 2,
+              "rupees": 16000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-10-01&to=2026-10-31"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-10-31",
+              "bookings": 1,
+              "rupees": 8000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-single-day",
+      "hidden": true,
+      "title": {
+        "en": "The first and the last day are the same",
+        "hg": "Pehla aur aakhri din ek hi hai"
+      },
+      "files": {
+        "data/bookings.json": "[{\"id\":301,\"team\":\"Team 1\",\"start\":\"2026-11-15T18:29:00Z\",\"hours\":3,\"rupees\":6200},{\"id\":302,\"team\":\"Team 2\",\"start\":\"2026-11-14T18:30:00Z\",\"hours\":3,\"rupees\":5800},{\"id\":303,\"team\":\"Team 3\",\"start\":\"2026-11-15T18:30:00Z\",\"hours\":3,\"rupees\":9900},{\"id\":304,\"team\":\"Team 4\",\"start\":\"2026-11-14T18:29:00Z\",\"hours\":3,\"rupees\":8800},{\"id\":305,\"team\":\"Team 5\",\"start\":\"2026-11-15T06:30:00Z\",\"hours\":3,\"rupees\":7000}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-15&to=2026-11-15"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-11-15",
+              "bookings": 3,
+              "rupees": 19000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-16&to=2026-11-16"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-11-16",
+              "bookings": 1,
+              "rupees": 9900
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=2026-11-17&to=2026-11-17"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "turn-of-the-year",
+      "hidden": true,
+      "title": {
+        "en": "New Year's night and a February with 29 days",
+        "hg": "Naye saal ki raat aur 29 din wali February"
+      },
+      "files": {
+        "data/bookings.json": "[{\"id\":301,\"team\":\"Team 1\",\"start\":\"2028-02-29T17:30:00Z\",\"hours\":3,\"rupees\":5000},{\"id\":302,\"team\":\"Team 2\",\"start\":\"2028-01-01T18:15:00Z\",\"hours\":3,\"rupees\":4100},{\"id\":303,\"team\":\"Team 3\",\"start\":\"2027-12-31T20:00:00Z\",\"hours\":3,\"rupees\":6600},{\"id\":304,\"team\":\"Team 4\",\"start\":\"2028-02-28T19:00:00Z\",\"hours\":3,\"rupees\":6300},{\"id\":305,\"team\":\"Team 5\",\"start\":\"2027-12-31T14:30:00Z\",\"hours\":3,\"rupees\":7700},{\"id\":306,\"team\":\"Team 6\",\"start\":\"2028-02-29T21:00:00Z\",\"hours\":3,\"rupees\":6900},{\"id\":307,\"team\":\"Team 7\",\"start\":\"2027-12-30T19:30:00Z\",\"hours\":3,\"rupees\":4300},{\"id\":308,\"team\":\"Team 8\",\"start\":\"2028-02-28T18:00:00Z\",\"hours\":3,\"rupees\":3900}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/report?from=2027-12-31&to=2028-01-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2027-12-31",
+              "bookings": 2,
+              "rupees": 12000
+            },
+            {
+              "day": "2028-01-01",
+              "bookings": 2,
+              "rupees": 10700
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=2028-02-01&to=2028-02-29"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2028-02-28",
+              "bookings": 1,
+              "rupees": 3900
+            },
+            {
+              "day": "2028-02-29",
+              "bookings": 2,
+              "rupees": 11300
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/report?from=2028-03-01&to=2028-03-31"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2028-03-01",
+              "bookings": 1,
+              "rupees": 6900
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "November ki report jo kam nikli",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Register aur report ek hi bookings se bante hain. Mr. Kulkarni ne jin do bookings ka naam liya, unhe GET /api/bookings ke jawab me dhundho, aur unka start waise hi likh lo jaise wahan hai.",
+        "Dono ke liye haath se nikaalo ki report ka code us start ke saath kya karta hai: minute tak, wo kis pal se compare hota hai, aur kaunsa text uska din banta hai. Phir apne dono notes ko page ke register ke saath rakhkar dekho.",
+        "Har pal ki do tareekh hoti hain, ek Nashik ki aur ek Greenwich ki, saadhe paanch ghante ke fark se. Aur akela din, jab pal me badalta hai, to us din ka pehla minute banta hai, poora din nahi. Pehle tay karo ki booking Nashik ke kis din ki hai; phir range aasaan hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

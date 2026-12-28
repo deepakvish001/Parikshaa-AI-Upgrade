@@ -1,0 +1,659 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-practice-net-not-booked",
+  "version": 1,
+  "title": "The net that nobody can book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "fetch",
+      "debugging"
+    ],
+    "patterns": [
+      "wrong-address",
+      "wrong-method",
+      "network-panel"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Following a request",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "\"Could not book\" are the page's own words. The server said something too: open the network panel, press Book once and read the status and the answer.",
+    "The answer names what was asked for. Put it beside the table in the report, letter by letter: first the word in front, then the address. Then press Give back and do the same.",
+    "The phone app shows that the server has the right doors. The page knocks at one that is not there, and comes to the other one in the wrong way. Both are said in the page's script."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/bookings.js",
+        "content": {
+          "$file": "start/routes/bookings.js"
+        }
+      },
+      {
+        "path": "data/bookings.js",
+        "content": {
+          "$file": "start/data/bookings.js"
+        }
+      },
+      {
+        "path": "data/bookings.json",
+        "content": {
+          "$file": "start/data/bookings.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/nets.js",
+        "content": {
+          "$file": "start/public/nets.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "public/nets.js",
+      "content": {
+        "$file": "reference/public/nets.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "server-renamed",
+      "why": "Gives the server the address that the page asks for. The page works, and the phone app does not book any more.",
+      "files": [
+        {
+          "path": "public/nets.js",
+          "content": {
+            "$file": "wrong/server-renamed/public/nets.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/server-renamed/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-booking",
+      "why": "Repairs the booking and stops there. An hour still cannot be given back on the page.",
+      "files": [
+        {
+          "path": "public/nets.js",
+          "content": {
+            "$file": "wrong/only-the-booking/public/nets.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-good-news",
+      "why": "Repairs both requests and takes out the look at the answer. The page says Booked for an hour that somebody else has.",
+      "files": [
+        {
+          "path": "public/nets.js",
+          "content": {
+            "$file": "wrong/always-good-news/public/nets.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sahils-hour",
+      "hidden": false,
+      "title": {
+        "en": "Sahil books Net 2 at 07:00 on the page",
+        "hg": "Sahil page par Net 2, 07:00 book karta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Net"
+          },
+          "value": "Net 2"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Hour"
+          },
+          "value": "07:00"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Sahil Shinde",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Booked: Net 2 at 07:00"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Give back Net 2 at 07:00"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Free"
+          },
+          "is": 11
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[-1]",
+          "is": {
+            "id": 4,
+            "net": 2,
+            "hour": "07:00",
+            "name": "Sahil Shinde"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "faridas-hour",
+      "hidden": false,
+      "title": {
+        "en": "Farida's hour is given back on the page",
+        "hg": "Farida ka hour page par wapas diya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give back Net 1 at 17:00"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Given back: Net 1 at 17:00"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Give back Net 1 at 17:00"
+          },
+          "is": 0
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phone-books",
+      "hidden": false,
+      "title": {
+        "en": "The phone app books as before",
+        "hg": "Phone app pehle ki tarah book karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "net": 2,
+            "hour": "18:00",
+            "name": "Ganesh Wagh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "net": 2,
+            "hour": "18:00",
+            "name": "Ganesh Wagh"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Tejas Bhosale",
+            "Nashik Juniors",
+            "Farida Sayyed",
+            "Ganesh Wagh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taken-or-incomplete",
+      "hidden": false,
+      "title": {
+        "en": "A taken hour is 409, a missing name 400",
+        "hg": "Liya hua hour 409, naam nahi to 400"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "net": 1,
+            "hour": "17:00",
+            "name": "Ganesh Wagh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "net": 2,
+            "hour": "17:00",
+            "name": " "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "net": 4,
+            "hour": "17:00",
+            "name": "Ganesh Wagh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "phone-was-faster",
+      "hidden": true,
+      "title": {
+        "en": "The phone app was faster: the page says so",
+        "hg": "Phone app pehle pahunch gaya: page batata hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Free"
+          },
+          "is": 12
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "net": 3,
+            "hour": "18:00",
+            "name": "Ganesh Wagh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Net"
+          },
+          "value": "Net 3"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Hour"
+          },
+          "value": "18:00"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Sahil Shinde",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Could not book"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/bookings/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give back Net 3 at 06:00"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Could not give it back"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Net"
+          },
+          "value": "Net 3"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Hour"
+          },
+          "value": "16:00"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Sahil Shinde",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Booked: Net 3 at 16:00"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Tejas Bhosale",
+            "Farida Sayyed",
+            "Ganesh Wagh",
+            "Sahil Shinde"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phone-gives-back",
+      "hidden": true,
+      "title": {
+        "en": "The phone app gives an hour back, and another takes it",
+        "hg": "Phone app hour wapas deta hai, aur doosra use leta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/bookings/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Farida Sayyed"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/bookings/3"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "net": 1,
+            "hour": "17:00",
+            "name": "Ganesh Wagh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Tejas Bhosale",
+            "Nashik Juniors",
+            "Ganesh Wagh"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/bookings/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/umpires"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Net jo koi book nahi kar paata",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "\"Could not book\" page ke apne words hain. Server ne bhi kuch kaha hai: network panel kholo, Book ek baar dabao, aur status aur jawab padho.",
+        "Jawab batata hai ki kya maanga gaya tha. Use report ki table ke saath rakho aur ek-ek letter milao: pehle aage wala word, phir address. Phir Give back dabao aur wahi karo.",
+        "Phone app dikhata hai ki server ke darwaaze sahi hain. Page ek aise darwaaze par jaata hai jo hai hi nahi, aur doosre par galat tareeke se. Dono baatein page ki script me likhi hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

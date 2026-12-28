@@ -1,0 +1,755 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-plate-count-goes-back",
+  "version": 1,
+  "title": "350 plates, saved, and 300 again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "missing-await",
+      "a-promise-is-always-truthy"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Following a request",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The answer says 200 and 350. Do not believe it yet: save once, then open `data/bookings.json` or ask for the booking again. At which step does the new number get lost?",
+    "An advance stays and a plate count does not. Put the two paths side by side, line by line, from the route down to the file.",
+    "Print the booking just before it is saved, on both paths. One of them prints a booking. What does the other one print, and what is still missing at that moment?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/bookings.js",
+        "content": {
+          "$file": "start/routes/bookings.js"
+        }
+      },
+      {
+        "path": "lib/bookings.js",
+        "content": {
+          "$file": "start/lib/bookings.js"
+        }
+      },
+      {
+        "path": "data/store.js",
+        "content": {
+          "$file": "start/data/store.js"
+        }
+      },
+      {
+        "path": "data/bookings.json",
+        "content": {
+          "$file": "start/data/bookings.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/bookings.js",
+        "content": {
+          "$file": "start/public/bookings.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lib/bookings.js",
+      "content": {
+        "$file": "reference/lib/bookings.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-plates",
+      "why": "Repairs the plate count and leaves cancelling, which loses its change in the same way.",
+      "files": [
+        {
+          "path": "lib/bookings.js",
+          "content": {
+            "$file": "wrong/only-plates/lib/bookings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "answer-first",
+      "why": "Finds the booking properly but does not wait for the save: the answer goes out before the file is written.",
+      "files": [
+        {
+          "path": "lib/bookings.js",
+          "content": {
+            "$file": "wrong/answer-first/lib/bookings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-in-memory",
+      "why": "Changes a list in memory and never writes it. All looks right until the server starts again.",
+      "files": [
+        {
+          "path": "data/store.js",
+          "content": {
+            "$file": "wrong/kept-in-memory/data/store.js"
+          }
+        },
+        {
+          "path": "lib/bookings.js",
+          "content": {
+            "$file": "wrong/kept-in-memory/lib/bookings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "saved-by-number",
+      "why": "Writes the change straight into the file and no longer looks whether there is such a booking: 200 for nobody.",
+      "files": [
+        {
+          "path": "data/store.js",
+          "content": {
+            "$file": "wrong/saved-by-number/data/store.js"
+          }
+        },
+        {
+          "path": "lib/bookings.js",
+          "content": {
+            "$file": "wrong/saved-by-number/lib/bookings.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "meeras-plates",
+      "hidden": false,
+      "title": {
+        "en": "The Mishra wedding stays at 350 plates",
+        "hg": "Mishra ki shaadi 350 plates par rehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/2",
+          "json": {
+            "plates": 350
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "plates": 350
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "family": "Mishra",
+            "event": "Wedding",
+            "date": "2026-11-21",
+            "hall": "Gomti Lawns",
+            "plates": 350,
+            "rate": 650,
+            "advance": 50000,
+            "status": "booked"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].plates",
+          "is": [
+            60,
+            350,
+            180,
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "id": "farhans-cancelling",
+      "hidden": false,
+      "title": {
+        "en": "A cancelled booking stays cancelled",
+        "hg": "Cancel ki hui booking cancel hi rehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/1/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "cancelled"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "family": "Khan",
+            "event": "Engagement",
+            "date": "2026-11-28",
+            "hall": "Rose Garden, Aliganj",
+            "plates": 180,
+            "rate": 520,
+            "advance": 20000,
+            "status": "cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-and-advance",
+      "hidden": false,
+      "title": {
+        "en": "The page, the list and an advance work as before",
+        "hg": "Page, list aur advance pehle jaise chalte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Annapurna Caterers"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            4,
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[1]",
+          "is": {
+            "id": 2,
+            "family": "Mishra",
+            "event": "Wedding",
+            "date": "2026-11-21",
+            "hall": "Gomti Lawns",
+            "plates": 300,
+            "rate": 650,
+            "advance": 50000,
+            "status": "booked"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/2/advance",
+          "json": {
+            "rupees": 10000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "advance": 60000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "family": "Mishra",
+            "event": "Wedding",
+            "date": "2026-11-21",
+            "hall": "Gomti Lawns",
+            "plates": 300,
+            "rate": 650,
+            "advance": 60000,
+            "status": "booked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-plates",
+      "hidden": false,
+      "title": {
+        "en": "No plates, half a plate, 2001 plates: 400",
+        "hg": "Zero plates, aadhi plate, 2001 plates: 400"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/3",
+          "json": {
+            "plates": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/3",
+          "json": {
+            "plates": 90.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/3",
+          "json": {
+            "plates": 2001
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "family": "D'Souza",
+            "event": "Silver jubilee",
+            "date": "2026-12-05",
+            "hall": "Christ Church Hall",
+            "plates": 90,
+            "rate": 700,
+            "advance": 0,
+            "status": "booked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": true,
+      "title": {
+        "en": "Still there after a restart",
+        "hg": "Restart ke baad bhi wahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/3",
+          "json": {
+            "plates": 120
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/1",
+          "json": {
+            "plates": 2000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/2/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "family": "D'Souza",
+            "event": "Silver jubilee",
+            "date": "2026-12-05",
+            "hall": "Christ Church Hall",
+            "plates": 120,
+            "rate": 700,
+            "advance": 0,
+            "status": "booked"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "family": "Khan",
+            "event": "Engagement",
+            "date": "2026-11-28",
+            "hall": "Rose Garden, Aliganj",
+            "plates": 2000,
+            "rate": 520,
+            "advance": 20000,
+            "status": "booked"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "family": "Mishra",
+            "event": "Wedding",
+            "date": "2026-11-21",
+            "hall": "Gomti Lawns",
+            "plates": 300,
+            "rate": 650,
+            "advance": 50000,
+            "status": "cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobodys-booking",
+      "hidden": true,
+      "title": {
+        "en": "A number that no booking has: 404",
+        "hg": "Aisa number jo kisi booking ka nahi: 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/40",
+          "json": {
+            "plates": 100
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/40/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/40/advance",
+          "json": {
+            "rupees": 500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/40"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            4,
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].plates",
+          "is": [
+            60,
+            300,
+            180,
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-after-the-other",
+      "hidden": true,
+      "title": {
+        "en": "Plates, an advance and plates again on one booking",
+        "hg": "Ek hi booking par plates, advance aur phir plates"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/3",
+          "json": {
+            "plates": 95
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/3/advance",
+          "json": {
+            "rupees": 15000
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "advance": 15000
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/3",
+          "json": {
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "family": "D'Souza",
+            "event": "Silver jubilee",
+            "date": "2026-12-05",
+            "hall": "Christ Church Hall",
+            "plates": 1,
+            "rate": 700,
+            "advance": 15000,
+            "status": "booked"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "family": "Mishra",
+            "event": "Wedding",
+            "date": "2026-11-21",
+            "hall": "Gomti Lawns",
+            "plates": 300,
+            "rate": 650,
+            "advance": 50000,
+            "status": "booked"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "350 plates, save, aur phir 300",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jawab 200 aur 350 kehta hai. Abhi us par bharosa mat karo: ek baar save karo, phir `data/bookings.json` kholo ya booking dobara maango. Naya number kis step par kho jaata hai?",
+        "Advance rehta hai aur plates nahi. Dono raaston ka code saath-saath rakho aur ek-ek line milao, route se shuru karke file tak.",
+        "Dono raaston par save hone se theek pehle booking ko print karo. Ek par booking dikhti hai. Doosre par kya dikhta hai, aur us waqt abhi kya baaki hai?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
