@@ -13,10 +13,10 @@ Palatne wala card ek hi haalat hai, "kya back upar hai?", jo teen tarah se dikht
 
 **2. Palatna.** Back shuru se `180deg` ghooma hua hai, taaki card ke ghoomne ke baad wo seedha padha jaaye. `transform-style: preserve-3d` dono sides ko ek hi space me rakhta hai, `backface-visibility: hidden` peeche se dikhne wali side chhupata hai, aur parent par `perspective` gehraai deta hai.
 
-**3. Nazar se door matlab gayab nahi.** Tab phir bhi doosri taraf ke button par jaata. `visibility: hidden` use hata deta hai. Wo `0.3s` der se badalta hai, jab card apne kinare par khada hota hai, isliye kisi ko dikhta nahi:
+**3. Nazar se door matlab gayab nahi.** Tab phir bhi doosri taraf ke button par jaata. `visibility: hidden` use hata deta hai. Wo `0.2s` der se badalta hai, jab card apne kinare par khada hota hai, isliye kisi ko dikhta nahi:
 
 ```css
-.side { transition: visibility 0s .3s; }
+.side { transition: visibility 0s .2s; }
 ```
 
 **4. Ek function.** `show(turned)` class aur `aria-pressed` set karta hai. Palatna, "Next verse" aur Escape sab use hi bulate hain.

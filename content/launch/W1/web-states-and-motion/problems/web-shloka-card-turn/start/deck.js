@@ -47,7 +47,7 @@ document.getElementById("next").addEventListener("click", () => {
   at = (at + 1) % verses.length;
   fillFront();
   // A little later, so that nobody reads the next meaning while the card turns back.
-  setTimeout(fillBack, 300);
+  setTimeout(fillBack, 200);
 });
 document.getElementById("knew").addEventListener("click", () => { known += 1; score(); });
 document.getElementById("hard").addEventListener("click", () => { hard += 1; score(); });
