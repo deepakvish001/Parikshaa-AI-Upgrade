@@ -10,7 +10,7 @@ Table ke neeche claims likhe hain. Maan lo `A` aur `B` test set `j` par models `
 | `fewer` | b, a se kam se kam x guna errors karta hai | $100 - B \ge x \cdot (100 - A)$ |
 | `mean` | average mein a, b se kam se kam x points upar hai | $\bar{A} - \bar{B} \ge x$ |
 | `wins` | a kam se kam x test sets par b se sakht upar hai | $A > B$ wale sets ki ginti $\ge x$ |
-| `best` | set j par a har doosre model se sakht upar hai | $A >$ baaki sab |
+| `best` | set j par a har doosre model se sakht upar hai | `A >` baaki sab |
 
 Jawab `1` do agar claim chhupi values ke **har** possible set par sahi hai, `0` agar **kisi** par bhi sahi nahi, aur `-1` agar chhapi table se pata nahi chal sakta.
 

@@ -10,7 +10,7 @@ Under the table stand claims. Let `A` and `B` be the **true** accuracies of mode
 | `fewer` | b makes at least x times as many errors as a | $100 - B \ge x \cdot (100 - A)$ |
 | `mean` | on average a is at least x points above b | $\bar{A} - \bar{B} \ge x$ |
 | `wins` | a is strictly above b on at least x test sets | number of sets with $A > B$ is $\ge x$ |
-| `best` | on set j, a is strictly above every other model | $A >$ all others |
+| `best` | on set j, a is strictly above every other model | `A >` all others |
 
 Answer `1` if the claim is true for **every** possible set of hidden values, `0` if it is true for **none**, and `-1` if the printed table cannot tell.
 

@@ -2,7 +2,7 @@ Ek detector har picture ke liye tay ginti ke guesses deta hai. Uske decoder mein
 
 ### Setup
 
-$K$ layers hain, batch mein $S$ pictures hain aur har picture ke liye $Q$ guesses. Layer $k$, picture $s$ aur guess $i$ ke liye decoder $C + 1$ raw scores deta hai (classes $0$ se $C - 1$, aur **aakhri** class "kuch nahi") aur ek box $(cx, cy, w, h)$: centre, chaudai aur oonchai, picture ke hisse ke roop mein. $p$ scores ka softmax hai.
+$K$ layers hain, batch mein $S$ pictures hain aur har picture ke liye $Q$ guesses. Layer $k$, picture $s$ aur guess $i$ ke liye decoder $C + 1$ raw scores deta hai (classes $0$ se $C - 1$, aur **aakhri** class "kuch nahi") aur ek box `(cx, cy, w, h)`: centre, chaudai aur oonchai, picture ke hisse ke roop mein. $p$ scores ka softmax hai.
 
 Picture $s$ mein $M_s$ asli objects hain, $0 \le M_s \le Q$, har ek ki ek class aur usi form mein ek box. Asli objects har layer ke liye wahi hain.
 
@@ -10,7 +10,7 @@ Do boxes ke liye $I$ unka common area hai, $U$ dono milkar jitna area dhakte hai
 
 $$\text{GIoU} = \frac{I}{U} - \frac{A - U}{A}$$
 
-aur $\text{L1}$ $cx, cy, w, h$ ke absolute differences ka sum hai.
+aur $\text{L1}$ `cx, cy, w, h` ke absolute differences ka sum hai.
 
 ### Method
 

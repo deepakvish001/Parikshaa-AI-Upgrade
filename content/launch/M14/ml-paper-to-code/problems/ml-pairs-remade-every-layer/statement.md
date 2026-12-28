@@ -2,7 +2,7 @@ A detector answers with a fixed number of guesses for each picture. Its decoder 
 
 ### Setup
 
-There are $K$ layers, $S$ pictures in the batch and $Q$ guesses for each picture. For layer $k$, picture $s$ and guess $i$ the decoder gives $C + 1$ raw scores (classes $0$ to $C - 1$, and **last** the class "nothing") and a box $(cx, cy, w, h)$: centre, width and height as parts of the picture. $p$ is the softmax of the scores.
+There are $K$ layers, $S$ pictures in the batch and $Q$ guesses for each picture. For layer $k$, picture $s$ and guess $i$ the decoder gives $C + 1$ raw scores (classes $0$ to $C - 1$, and **last** the class "nothing") and a box `(cx, cy, w, h)`: centre, width and height as parts of the picture. $p$ is the softmax of the scores.
 
 Picture $s$ has $M_s$ true objects, $0 \le M_s \le Q$, each with a class and a box in the same form. The true objects are the same for every layer.
 
@@ -10,7 +10,7 @@ For two boxes let $I$ be the area they share, $U$ the area they cover together a
 
 $$\text{GIoU} = \frac{I}{U} - \frac{A - U}{A}$$
 
-and $\text{L1}$ is the sum of the absolute differences of $cx, cy, w, h$.
+and $\text{L1}$ is the sum of the absolute differences of `cx, cy, w, h`.
 
 ### Method
 
