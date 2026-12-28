@@ -25,11 +25,11 @@ afterEach(async () => {
   await db.close();
 });
 
-/** Every migration but 0081 applied, as on staging, which has 0079, 0088 and 0089 already. */
+/** Every migration but 0081 (and 0121, which alters its table) applied, as on staging, which has 0079, 0088 and 0089 already. */
 async function withoutIt(): Promise<string> {
   const all = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql")).sort();
   const dir = await mkdtemp(join(tmpdir(), "parikshaa-0081-"));
-  for (const f of all.filter((f) => f !== FILE)) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+  for (const f of all.filter((f) => f !== FILE && !f.startsWith("0121"))) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
   await migrate(sql, dir);
   return dir;
 }

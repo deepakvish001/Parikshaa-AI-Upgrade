@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-morning-data-check-report",
+  "version": 1,
+  "title": "The report before the first cup of tea",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-quality",
+      "missing-values",
+      "duplicates"
+    ],
+    "patterns": [
+      "column-statistics",
+      "sort-and-compare"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, verdict rules, numbers and tests; the everyday data quality report on a table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Cleaning data",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n c copies most`, then a line with the `c` values of `low` and a line with the `c` values of `high`. Then come `n` lines with `c` values each; a missing value is written `nan`.",
+  "output_format": "For every case `c` lines, one for each column: `missing distinct outside verdict`. Then one line with `repeated`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`, `1 ≤ c ≤ 12`, `1 ≤ copies`\n- `the sum of n · c over all cases ≤ 100000`\n- `the sum of n · c · copies over all cases ≤ 20000000`\n- `-10000 ≤ low ≤ high ≤ 10000`\n- `-10000 ≤ value ≤ 10000, at most 2 decimals`\n- `0 ≤ most ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "copies",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "low",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "high",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10000,
+      "max": 10000,
+      "note": "or nan"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column.",
+    "ties": "A share of missing values equal to most percent is still allowed; a value equal to low or high is inside.",
+    "case": "Zero is never written with a minus."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-is-a-value.py"
+      },
+      "expect": "WA",
+      "why": "Counts the missing values as one more different value, so a column with one value and a gap no longer looks constant."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gaps-are-outside.py"
+      },
+      "expect": "WA",
+      "why": "Counts everything that is not inside the limits, and a missing value is never inside, so every gap is reported as out of range."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gaps-never-agree.py"
+      },
+      "expect": "WA",
+      "why": "Compares the rows with nan still inside; nan is not equal to nan, so two equal rows with a gap are not seen as repeated."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 3 1 30\n200 0 1\n260 50 3\n230 12 1\n228 nan 1\n230 12 1\n300 nan 1\n231 4 1\n",
+          "expected": "0 4 1 1\n2 2 0 2\n0 1 0 3\n1\n",
+          "explanation": "300 volts is above 260, so the first column gets 1. The second misses 2 of 5 values, 40 percent, more than 30. The third holds only the value 1. Row 3 repeats row 1."
+        },
+        {
+          "input": "1\n2 3 2 50\n0 0 0\n10 10 5\nnan 5 7\nnan nan 3\n",
+          "expected": "4 0 0 4\n2 1 0 3\n0 2 2 1\n2\n",
+          "explanation": "Two copies make 4 rows. The first column is empty. The second misses exactly 50 percent, which is allowed, but holds one single value. The third has 7 twice, above 5. Rows 3 and 4 repeat rows 1 and 2; their gaps count as equal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0\n0\n5\n3\n",
+          "note": "one value"
+        },
+        {
+          "input": "1\n1 1 1 100\n0\n0\nnan\n",
+          "note": "one missing value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 0\n-10000 -10000\n10000 10000\n-10000 10000\n10000 -10000\n0.01 0\n",
+          "note": "the largest values stand on their limits"
+        },
+        {
+          "input": "1\n3 2 1 100\n0 0\n1 1\nnan 1\nnan nan\nnan 2\n",
+          "note": "all missing with 100 percent allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 2 1 25\n0 0\n9 9\n1 2\n2 3\nnan 4\n3 nan\n4 2 1 24\n0 0\n9 9\n1 2\n2 3\nnan 4\n3 nan\n",
+          "note": "exactly the allowed share is missing, then one more"
+        },
+        {
+          "input": "1\n5 2 1 10\n0 0\n5 5\n8 1\nnan nan\n8 9\nnan nan\nnan 1\n",
+          "note": "one value with gaps and out of range: 3 comes before 2 and 1"
+        },
+        {
+          "input": "1\n6 3 1 50\n0 0 0\n9 9 9\n1 nan 3\n1 2 3\n1 nan 3\nnan 2 3\n1 2 nan\nnan 2 3\n",
+          "note": "rows that differ only where one has a gap"
+        },
+        {
+          "input": "1\n1 6 1 0\n0 0 0 0 0 0\n1 1 1 1 1 1\n0 1 2 -1 nan 0.5\n",
+          "note": "one row and many columns"
+        },
+        {
+          "input": "1\n1 2 50 49\n0 0\n1 1\nnan 0.25\n",
+          "note": "one row many times over"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          3,
+          3,
+          "twice"
+        ],
+        [
+          13,
+          40,
+          6,
+          6,
+          1,
+          "cents"
+        ],
+        [
+          14,
+          40,
+          12,
+          2,
+          4,
+          "twice"
+        ],
+        [
+          15,
+          40,
+          5,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          9,
+          4,
+          1,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          2500,
+          8,
+          200,
+          "full"
+        ],
+        [
+          22,
+          5,
+          2000,
+          10,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          800,
+          10,
+          500,
+          "wide"
+        ],
+        [
+          32,
+          60,
+          120,
+          12,
+          230,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "One table of `True` and `False` for \"is missing\" answers the first question and is needed in all the others. Remember that `nan` is not equal to anything, not even to itself.",
+    "Sort each column. Equal values then stand side by side, so count the places where a present value differs from the one before it.",
+    "For the rows, put a number that cannot occur in place of every `nan` in a copy. Then bring equal rows side by side by sorting them, and count neighbours that agree in every column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · c · copies)",
+      "space": "O(n · c)",
+      "summary": "Go through the long table value by value, keep a set of the values seen in each column and a set of the rows seen so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c · N log N)",
+      "space": "O(c · N)",
+      "summary": "Sort every column and count the changes between present neighbours; sort the rows after replacing nan by an impossible number and count equal neighbours; the verdict is a choice between masks in order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of eight meter messages with four columns is scanned check by check; the cells a check finds light up. Beside it the report fills line by line, and the verdicts appear at the end. The allowed share of missing values can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"most","kind":"choice","label":{"en":"Missing allowed (%)","hi-Latn":"Missing chalega (%)"},"values":["20","40","60"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Missing: the gaps in each column are counted: 0, 4, 1, 3.","hi-Latn":"Missing: har column ke gap gine jaate hain: 0, 4, 1, 3."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,"bad"],[null,"bad",null,null],[null,null,null,"bad"],[null,null,null,null],[null,"bad",null,"bad"],[null,null,null,null],[null,"bad","bad",null],[null,"bad",null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["","","",""],["","","",""],["","","",""]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"20%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Distinct: every value lights up where it is seen first: 5, 3, 1, 3. Gaps do not count.","hi-Latn":"Distinct: har value wahan jalti hai jahan pehli baar dikhi: 5, 3, 1, 3. Gap nahi ginte."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[["main","main","main",null],["main",null,null,"main"],[null,null,null,null],["main","main",null,"main"],["main",null,null,null],[null,"main",null,"main"],["main",null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["","","",""],["","","",""]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"20%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Outside: volts may run from 210 to 250, so 198 lights up. The other columns stay inside.","hi-Latn":"Outside: volts 210 se 250 tak ho sakte hain, isliye 198 jalta hai. Baaki columns andar hain."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["bad",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["","","",""]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"20%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Repeated: rows 3 and 8 are the same as an earlier row, gaps included.","hi-Latn":"Repeated: rows 3 aur 8 kisi pehli row jaisi hain, gap bhi milte hain."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],["third","third","third","third"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["third","third","third","third"]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["","","",""]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"20%","tone":"second"},{"label":"Repeated rows","value":"2","tone":"third"}]},{"caption":{"en":"Verdicts with 20% gaps allowed: 1, 2, 3, 2. The first rule that is true wins, 0 means fine.","hi-Latn":"20% gap allowed ho to verdicts: 1, 2, 3, 2. Jo niyam pehle sach ho wahi jeetta hai, 0 matlab theek."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["1","2","3","2"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["bad","bad","bad","bad"]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"20%","tone":"second"},{"label":"Repeated rows","value":"2","tone":"third"}]}]},{"frames":[{"caption":{"en":"Missing: the gaps in each column are counted: 0, 4, 1, 3.","hi-Latn":"Missing: har column ke gap gine jaate hain: 0, 4, 1, 3."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,"bad"],[null,"bad",null,null],[null,null,null,"bad"],[null,null,null,null],[null,"bad",null,"bad"],[null,null,null,null],[null,"bad","bad",null],[null,"bad",null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["","","",""],["","","",""],["","","",""]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"40%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Distinct: every value lights up where it is seen first: 5, 3, 1, 3. Gaps do not count.","hi-Latn":"Distinct: har value wahan jalti hai jahan pehli baar dikhi: 5, 3, 1, 3. Gap nahi ginte."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[["main","main","main",null],["main",null,null,"main"],[null,null,null,null],["main","main",null,"main"],["main",null,null,null],[null,"main",null,"main"],["main",null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["","","",""],["","","",""]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"40%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Outside: volts may run from 210 to 250, so 198 lights up. The other columns stay inside.","hi-Latn":"Outside: volts 210 se 250 tak ho sakte hain, isliye 198 jalta hai. Baaki columns andar hain."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["bad",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["","","",""]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"40%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Repeated: rows 3 and 8 are the same as an earlier row, gaps included.","hi-Latn":"Repeated: rows 3 aur 8 kisi pehli row jaisi hain, gap bhi milte hain."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],["third","third","third","third"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["third","third","third","third"]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["","","",""]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"40%","tone":"second"},{"label":"Repeated rows","value":"2","tone":"third"}]},{"caption":{"en":"Verdicts with 40% gaps allowed: 1, 2, 3, 0. The first rule that is true wins, 0 means fine.","hi-Latn":"40% gap allowed ho to verdicts: 1, 2, 3, 0. Jo niyam pehle sach ho wahi jeetta hai, 0 matlab theek."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["1","2","3","0"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["bad","bad","bad","good"]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"40%","tone":"second"},{"label":"Repeated rows","value":"2","tone":"third"}]}]},{"frames":[{"caption":{"en":"Missing: the gaps in each column are counted: 0, 4, 1, 3.","hi-Latn":"Missing: har column ke gap gine jaate hain: 0, 4, 1, 3."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,"bad"],[null,"bad",null,null],[null,null,null,"bad"],[null,null,null,null],[null,"bad",null,"bad"],[null,null,null,null],[null,"bad","bad",null],[null,"bad",null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["","","",""],["","","",""],["","","",""]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"60%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Distinct: every value lights up where it is seen first: 5, 3, 1, 3. Gaps do not count.","hi-Latn":"Distinct: har value wahan jalti hai jahan pehli baar dikhi: 5, 3, 1, 3. Gap nahi ginte."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[["main","main","main",null],["main",null,null,"main"],[null,null,null,null],["main","main",null,"main"],["main",null,null,null],[null,"main",null,"main"],["main",null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["","","",""],["","","",""]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"60%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Outside: volts may run from 210 to 250, so 198 lights up. The other columns stay inside.","hi-Latn":"Outside: volts 210 se 250 tak ho sakte hain, isliye 198 jalta hai. Baaki columns andar hain."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["bad",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["","","",""]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"60%","tone":"second"},{"label":"Repeated rows","value":"?","tone":"third"}]},{"caption":{"en":"Repeated: rows 3 and 8 are the same as an earlier row, gaps included.","hi-Latn":"Repeated: rows 3 aur 8 kisi pehli row jaisi hain, gap bhi milte hain."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],["third","third","third","third"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["third","third","third","third"]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["","","",""]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"60%","tone":"second"},{"label":"Repeated rows","value":"2","tone":"third"}]},{"caption":{"en":"Verdicts with 60% gaps allowed: 1, 0, 3, 0. The first rule that is true wins, 0 means fine.","hi-Latn":"60% gap allowed ho to verdicts: 1, 0, 3, 0. Jo niyam pehle sach ho wahi jeetta hai, 0 matlab theek."},"panels":[{"type":"cells","rows":[["231","4.5","1","gap"],["229","gap","1","50"],["231","4.5","1","gap"],["198","3.2","1","50.1"],["233","gap","1","gap"],["229","2.8","1","49.9"],["240","gap","gap","50"],["229","gap","1","50"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4","row 5","row 6","row 7","row 8"],"colNames":["volts","units","phase","hertz"]},{"type":"cells","rows":[["0","4","1","3"],["5","3","1","3"],["1","0","0","0"],["1","0","3","0"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["bad","good","bad","good"]],"rowNames":["missing","distinct","outside","verdict"],"colNames":["volts","units","phase","hertz"],"title":{"en":"The report","hi-Latn":"Report"}}],"readouts":[{"label":"Missing allowed","value":"60%","tone":"second"},{"label":"Repeated rows","value":"2","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What belongs in a quick check of a new table?",
+    "back": "For each column: missing, distinct, out of range, and one verdict by a fixed order of rules; for the table: repeated rows. Remember that nan equals nothing, so treat gaps on purpose in every check."
+  },
+  "related": [
+    "ml-bill-rows-entered-twice",
+    "ml-hostel-columns-four-repairs",
+    "ml-hostel-dates-that-cannot-be"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehli chai se pehle ki report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n c copies most` wali line se shuru hota hai, phir ek line `low` ki `c` values ki aur ek line `high` ki `c` values ki. Phir `n` lines aati hain, har ek mein `c` values; missing value `nan` likhi jaati hai.",
+      "output_format": "Har case ke liye `c` lines, har column ki ek: `missing distinct outside verdict`. Phir ek line mein `repeated`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`, `1 ≤ c ≤ 12`, `1 ≤ copies`\n- `the sum of n · c over all cases ≤ 100000`\n- `the sum of n · c · copies over all cases ≤ 20000000`\n- `-10000 ≤ low ≤ high ≤ 10000`\n- `-10000 ≤ value ≤ 10000, at most 2 decimals`\n- `0 ≤ most ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai.",
+        "ties": "Missing ka hissa most percent ke barabar ho to chalta hai; low ya high ke barabar value andar hai.",
+        "case": "Zero kabhi minus ke saath nahi likha jaata."
+      },
+      "hints": [
+        "\"Missing hai kya\" ki ek `True` aur `False` wali table pehla sawaal hal karti hai aur baaki sab mein bhi lagti hai. Yaad rakho ki `nan` kisi ke barabar nahi hota, khud ke bhi nahi.",
+        "Har column sort karo. Barabar values saath saath aa jaati hain, isliye wo jagah gino jahan maujood value apne se pehli value se alag hai.",
+        "Rows ke liye ek copy mein har `nan` ki jagah aisa number rakho jo aa hi nahi sakta. Phir sort karke barabar rows ko saath laao, aur wo padosi gino jo har column mein barabar hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lambi table ko ek ek value karke dekho, har column mein dekhi gayi values ka set aur ab tak dekhi gayi rows ka set rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column sort karke maujood padosiyon ke beech ke badlaav gino; nan ki jagah namumkin number rakh kar rows sort karo aur barabar padosi gino; verdict masks mein se kram se chunaav hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "300 volts 260 se upar hai, isliye pehle column ko 1 milta hai. Doosre mein 5 mein se 2 values missing hain, 40 percent, 30 se zyada. Teesre mein sirf value 1 hai. Row 3 row 1 ko dohrati hai."
+            },
+            {
+              "explanation": "Do copies se 4 rows banti hain. Pehla column khaali hai. Doosre mein theek 50 percent missing hai, jo chalta hai, par value ek hi hai. Teesre mein 7 do baar hai, 5 se upar. Rows 3 aur 4 rows 1 aur 2 ko dohrati hain; unke gap barabar maane jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath meter messages aur chaar columns ki table par ek ek check chalta hai; check jo cells pakadta hai wo jalte hain. Saath mein report line line bharti hai, aur ant mein verdicts aate hain. Missing ka allowed hissa badal sakte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Nayi table ki jaldi wali jaanch mein kya hona chahiye?",
+        "back": "Har column ke liye: missing, distinct, range ke bahar, aur niyamon ke tay kram se ek verdict; poori table ke liye: dohrayi gayi rows. nan kisi ke barabar nahi hota, isliye har check mein gaps ko soch kar sambhalo."
+      }
+    }
+  }
+}

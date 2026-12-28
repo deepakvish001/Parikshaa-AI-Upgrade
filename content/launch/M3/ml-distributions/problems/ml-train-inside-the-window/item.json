@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-train-inside-the-window",
+  "version": 1,
+  "title": "The train that may come at any minute",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "uniform-distribution",
+      "pdf-and-cdf"
+    ],
+    "patterns": [
+      "closed-form",
+      "clipping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the density and cdf of a uniform distribution.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Distributions",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `m`, `a` and `b`; then the `m` numbers of `x`.",
+  "output_format": "For every case first a line with the mean and the variance, then `m` lines, one for each place of `x`: the density and $F$ there. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 1000`\n- `the sum of m over all cases ≤ 20000`\n- `-1000 ≤ a < b ≤ 1000, at most 3 decimals`\n- `-2000 ≤ x ≤ 2000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -1000,
+      "max": 1000,
+      "note": "always more than a"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -2000,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one minute in x.",
+    "ties": "A minute equal to a or to b is inside the window, so its density is 1 / (b - a).",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chance-leaves-zero-to-one.py"
+      },
+      "expect": "WA",
+      "why": "Uses the fraction outside the window too, so a chance comes out below 0 or above 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Treats the two ends of the window as outside, so the density there is 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 -2 8\n-5 0 7 10\n",
+          "expected": "3.000000 8.333333\n0.000000 0.000000\n0.100000 0.200000\n0.100000 0.900000\n0.000000 1.000000\n",
+          "explanation": "The window is 10 minutes wide, so the density inside is 0.1 and the variance is 100 / 12. By minute 0 two of the ten minutes have passed: 0.2. Minute -5 is before the window and minute 10 after it."
+        },
+        {
+          "input": "1\n2 0 0.5\n0.1 0.4\n",
+          "expected": "0.250000 0.020833\n2.000000 0.200000\n2.000000 0.800000\n",
+          "explanation": "The window is only half a minute wide, so the density is 2. A density may be more than 1; only the area is a chance."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1\n0.5\n",
+          "note": "window of width 1, one minute in the middle"
+        },
+        {
+          "input": "1\n1 3 4\n1\n",
+          "note": "one minute before the window"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 -1000 1000\n-1000 1000 -2000 2000\n",
+          "note": "the widest window, both ends and far outside"
+        },
+        {
+          "input": "1\n4 0.001 0.002\n0 0.001 0.002 0.003\n",
+          "note": "the narrowest window"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 15\n5 15\n",
+          "note": "exactly at both ends"
+        },
+        {
+          "input": "1\n5 -30 -10\n-40 -30 -20 -10 0\n",
+          "note": "a window wholly before the timetable"
+        },
+        {
+          "input": "1\n3 100 200\n0 50 99.999\n",
+          "note": "every minute lies before the window"
+        },
+        {
+          "input": "1\n3 -5 5\n5.001 6 1000\n",
+          "note": "every minute lies after the window"
+        },
+        {
+          "input": "1\n6 0 8\n6 2 6 2 6 -1\n",
+          "note": "the same minute again and again, minutes not in order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "whole"
+        ],
+        [
+          12,
+          30,
+          8,
+          "ends"
+        ],
+        [
+          13,
+          30,
+          8,
+          "narrow"
+        ],
+        [
+          14,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          5,
+          "whole"
+        ],
+        [
+          16,
+          40,
+          12,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          "ends"
+        ],
+        [
+          32,
+          60,
+          200,
+          "narrow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the window as a rectangle of width b - a and area 1. How tall must it be?",
+    "The area to the left of x is a smaller rectangle: its width is x - a and its height is the density. That works only while x is inside the window.",
+    "Work out (x - a) / (b - a) for all of x at once, then push everything below 0 up to 0 and everything above 1 down to 1. For the density, ask of each x whether it is at least a and at most b."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Look at each minute alone and decide with if and else whether it is before, inside or after the window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "One comparison for the whole array gives the density, and one fraction, clipped to the range from 0 to 1, gives the chance up to every minute."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The top plot is a flat density over a window with the area left of x filled in. The bottom plot is the chance that the train has come by x. As x moves right the area grows and the point climbs from 0 to 1. The width can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"width","kind":"choice","label":{"en":"Minutes in the window","hi-Latn":"Window mein minute"},"values":["10","20","40"],"start":1}],"marks":[{"type":"line","points":[[0,0],[5,0],[5,0.1],[15,0.1],[15,0],[50,0]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,0.12]],"tone":"third","dashed":true},{"type":"line","points":[[0,0],[5,0],[15,1],[50,1]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,0]],"tone":"third","dashed":true},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"segments","pairs":[[5,0,5,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[5,0,5,0]],"tone":"third","dashed":true},{"type":"dots","points":[[5,0]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,10,0.1]],"tone":"main"},{"type":"segments","pairs":[[10,0,10,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[10,0,10,0.5]],"tone":"third","dashed":true},{"type":"dots","points":[[10,0.5]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,15,0.1]],"tone":"main"},{"type":"segments","pairs":[[15,0,15,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[15,0,15,1]],"tone":"third","dashed":true},{"type":"dots","points":[[15,1]],"tone":"main","big":true},{"type":"segments","pairs":[[20,0,20,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[20,0,20,1]],"tone":"third","dashed":true},{"type":"dots","points":[[20,1]],"tone":"main","big":true},{"type":"segments","pairs":[[25,0,25,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[25,0,25,1]],"tone":"third","dashed":true},{"type":"dots","points":[[25,1]],"tone":"main","big":true},{"type":"segments","pairs":[[30,0,30,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[30,0,30,1]],"tone":"third","dashed":true},{"type":"dots","points":[[30,1]],"tone":"main","big":true},{"type":"segments","pairs":[[35,0,35,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[35,0,35,1]],"tone":"third","dashed":true},{"type":"dots","points":[[35,1]],"tone":"main","big":true},{"type":"segments","pairs":[[40,0,40,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[40,0,40,1]],"tone":"third","dashed":true},{"type":"dots","points":[[40,1]],"tone":"main","big":true},{"type":"segments","pairs":[[45,0,45,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[45,0,45,1]],"tone":"third","dashed":true},{"type":"dots","points":[[45,1]],"tone":"main","big":true},{"type":"segments","pairs":[[50,0,50,0.12]],"tone":"third","dashed":true},{"type":"segments","pairs":[[50,0,50,1]],"tone":"third","dashed":true},{"type":"dots","points":[[50,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[5,0],[5,0.05],[25,0.05],[25,0],[50,0]],"tone":"second"},{"type":"line","points":[[0,0],[5,0],[25,1],[50,1]],"tone":"second"},{"type":"rects","boxes":[[5,0,10,0.05]],"tone":"main"},{"type":"segments","pairs":[[10,0,10,0.25]],"tone":"third","dashed":true},{"type":"dots","points":[[10,0.25]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,15,0.05]],"tone":"main"},{"type":"segments","pairs":[[15,0,15,0.5]],"tone":"third","dashed":true},{"type":"dots","points":[[15,0.5]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,20,0.05]],"tone":"main"},{"type":"segments","pairs":[[20,0,20,0.75]],"tone":"third","dashed":true},{"type":"dots","points":[[20,0.75]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,25,0.05]],"tone":"main"},{"type":"line","points":[[0,0],[5,0],[5,0.025],[45,0.025],[45,0],[50,0]],"tone":"second"},{"type":"line","points":[[0,0],[5,0],[45,1],[50,1]],"tone":"second"},{"type":"rects","boxes":[[5,0,10,0.025]],"tone":"main"},{"type":"segments","pairs":[[10,0,10,0.125]],"tone":"third","dashed":true},{"type":"dots","points":[[10,0.125]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,15,0.025]],"tone":"main"},{"type":"segments","pairs":[[15,0,15,0.25]],"tone":"third","dashed":true},{"type":"dots","points":[[15,0.25]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,20,0.025]],"tone":"main"},{"type":"segments","pairs":[[20,0,20,0.375]],"tone":"third","dashed":true},{"type":"dots","points":[[20,0.375]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,25,0.025]],"tone":"main"},{"type":"segments","pairs":[[25,0,25,0.5]],"tone":"third","dashed":true},{"type":"dots","points":[[25,0.5]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,30,0.025]],"tone":"main"},{"type":"segments","pairs":[[30,0,30,0.625]],"tone":"third","dashed":true},{"type":"dots","points":[[30,0.625]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,35,0.025]],"tone":"main"},{"type":"segments","pairs":[[35,0,35,0.75]],"tone":"third","dashed":true},{"type":"dots","points":[[35,0.75]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,40,0.025]],"tone":"main"},{"type":"segments","pairs":[[40,0,40,0.875]],"tone":"third","dashed":true},{"type":"dots","points":[[40,0.875]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,45,0.025]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Minute 0 is before the window 5 to 15: no area yet, so the chance is 0.","hi-Latn":"Minute 0 window 5 se 15 ke pehle hai: abhi koi area nahi, isliye chance 0 hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[0,1],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,3,4],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"0.000","tone":"main"}]},{"caption":{"en":"Minute 5 is inside. The filled part is 0 wide and 0.100 high: area 0.000.","hi-Latn":"Minute 5 andar hai. Bhara hissa 0 chauda aur 0.100 ooncha hai: area 0.000."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[0,5],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,6,7],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.100","tone":"second"},{"label":"Chance by x","value":"0.000","tone":"main"}]},{"caption":{"en":"Minute 10 is inside. The filled part is 5 wide and 0.100 high: area 0.500.","hi-Latn":"Minute 10 andar hai. Bhara hissa 5 chauda aur 0.100 ooncha hai: area 0.500."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[8,0,9],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,10,11],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.100","tone":"second"},{"label":"Chance by x","value":"0.500","tone":"main"}]},{"caption":{"en":"Minute 15 is inside. The filled part is 10 wide and 0.100 high: area 1.000.","hi-Latn":"Minute 15 andar hai. Bhara hissa 10 chauda aur 0.100 ooncha hai: area 1.000."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[12,0,13],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,14,15],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.100","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 20 is after the window 5 to 15: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 20 window 5 se 15 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[12,0,16],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,17,18],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 25 is after the window 5 to 15: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 25 window 5 se 15 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[12,0,19],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,20,21],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 30 is after the window 5 to 15: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 30 window 5 se 15 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[12,0,22],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,23,24],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 35 is after the window 5 to 15: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 35 window 5 se 15 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[12,0,25],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,26,27],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 40 is after the window 5 to 15: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 40 window 5 se 15 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[12,0,28],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,29,30],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 45 is after the window 5 to 15: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 45 window 5 se 15 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[12,0,31],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,32,33],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 50 is after the window 5 to 15: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 50 window 5 se 15 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[12,0,34],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[2,35,36],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]}]},{"frames":[{"caption":{"en":"Minute 0 is before the window 5 to 25: no area yet, so the chance is 0.","hi-Latn":"Minute 0 window 5 se 25 ke pehle hai: abhi koi area nahi, isliye chance 0 hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[37,1],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,3,4],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"0.000","tone":"main"}]},{"caption":{"en":"Minute 5 is inside. The filled part is 0 wide and 0.050 high: area 0.000.","hi-Latn":"Minute 5 andar hai. Bhara hissa 0 chauda aur 0.050 ooncha hai: area 0.000."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[37,5],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,6,7],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.050","tone":"second"},{"label":"Chance by x","value":"0.000","tone":"main"}]},{"caption":{"en":"Minute 10 is inside. The filled part is 5 wide and 0.050 high: area 0.250.","hi-Latn":"Minute 10 andar hai. Bhara hissa 5 chauda aur 0.050 ooncha hai: area 0.250."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[39,37,9],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,40,41],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.050","tone":"second"},{"label":"Chance by x","value":"0.250","tone":"main"}]},{"caption":{"en":"Minute 15 is inside. The filled part is 10 wide and 0.050 high: area 0.500.","hi-Latn":"Minute 15 andar hai. Bhara hissa 10 chauda aur 0.050 ooncha hai: area 0.500."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[42,37,13],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,43,44],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.050","tone":"second"},{"label":"Chance by x","value":"0.500","tone":"main"}]},{"caption":{"en":"Minute 20 is inside. The filled part is 15 wide and 0.050 high: area 0.750.","hi-Latn":"Minute 20 andar hai. Bhara hissa 15 chauda aur 0.050 ooncha hai: area 0.750."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[45,37,16],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,46,47],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.050","tone":"second"},{"label":"Chance by x","value":"0.750","tone":"main"}]},{"caption":{"en":"Minute 25 is inside. The filled part is 20 wide and 0.050 high: area 1.000.","hi-Latn":"Minute 25 andar hai. Bhara hissa 20 chauda aur 0.050 ooncha hai: area 1.000."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[48,37,19],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,20,21],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.050","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 30 is after the window 5 to 25: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 30 window 5 se 25 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[48,37,22],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,23,24],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 35 is after the window 5 to 25: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 35 window 5 se 25 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[48,37,25],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,26,27],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 40 is after the window 5 to 25: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 40 window 5 se 25 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[48,37,28],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,29,30],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 45 is after the window 5 to 25: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 45 window 5 se 25 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[48,37,31],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,32,33],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 50 is after the window 5 to 25: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 50 window 5 se 25 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[48,37,34],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[38,35,36],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]}]},{"frames":[{"caption":{"en":"Minute 0 is before the window 5 to 45: no area yet, so the chance is 0.","hi-Latn":"Minute 0 window 5 se 45 ke pehle hai: abhi koi area nahi, isliye chance 0 hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[49,1],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,3,4],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"0.000","tone":"main"}]},{"caption":{"en":"Minute 5 is inside. The filled part is 0 wide and 0.025 high: area 0.000.","hi-Latn":"Minute 5 andar hai. Bhara hissa 0 chauda aur 0.025 ooncha hai: area 0.000."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[49,5],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,6,7],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"0.000","tone":"main"}]},{"caption":{"en":"Minute 10 is inside. The filled part is 5 wide and 0.025 high: area 0.125.","hi-Latn":"Minute 10 andar hai. Bhara hissa 5 chauda aur 0.025 ooncha hai: area 0.125."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[51,49,9],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,52,53],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"0.125","tone":"main"}]},{"caption":{"en":"Minute 15 is inside. The filled part is 10 wide and 0.025 high: area 0.250.","hi-Latn":"Minute 15 andar hai. Bhara hissa 10 chauda aur 0.025 ooncha hai: area 0.250."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[54,49,13],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,55,56],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"0.250","tone":"main"}]},{"caption":{"en":"Minute 20 is inside. The filled part is 15 wide and 0.025 high: area 0.375.","hi-Latn":"Minute 20 andar hai. Bhara hissa 15 chauda aur 0.025 ooncha hai: area 0.375."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[57,49,16],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,58,59],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"0.375","tone":"main"}]},{"caption":{"en":"Minute 25 is inside. The filled part is 20 wide and 0.025 high: area 0.500.","hi-Latn":"Minute 25 andar hai. Bhara hissa 20 chauda aur 0.025 ooncha hai: area 0.500."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[60,49,19],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,61,62],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"0.500","tone":"main"}]},{"caption":{"en":"Minute 30 is inside. The filled part is 25 wide and 0.025 high: area 0.625.","hi-Latn":"Minute 30 andar hai. Bhara hissa 25 chauda aur 0.025 ooncha hai: area 0.625."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[63,49,22],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,64,65],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"0.625","tone":"main"}]},{"caption":{"en":"Minute 35 is inside. The filled part is 30 wide and 0.025 high: area 0.750.","hi-Latn":"Minute 35 andar hai. Bhara hissa 30 chauda aur 0.025 ooncha hai: area 0.750."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[66,49,25],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,67,68],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"0.750","tone":"main"}]},{"caption":{"en":"Minute 40 is inside. The filled part is 35 wide and 0.025 high: area 0.875.","hi-Latn":"Minute 40 andar hai. Bhara hissa 35 chauda aur 0.025 ooncha hai: area 0.875."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[69,49,28],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,70,71],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"0.875","tone":"main"}]},{"caption":{"en":"Minute 45 is inside. The filled part is 40 wide and 0.025 high: area 1.000.","hi-Latn":"Minute 45 andar hai. Bhara hissa 40 chauda aur 0.025 ooncha hai: area 1.000."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[72,49,31],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,32,33],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.025","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]},{"caption":{"en":"Minute 50 is after the window 5 to 45: all the area is on the left, so the chance stays 1.","hi-Latn":"Minute 50 window 5 se 45 ke baad hai: saara area baayein hai, isliye chance 1 hi rehta hai."},"panels":[{"type":"plot","x":[0,50],"y":[0,0.12],"marks":[72,49,34],"xLabel":"minute","yLabel":"density"},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[50,35,36],"xLabel":"minute","yLabel":"chance by x"}],"readouts":[{"label":"Density at x","value":"0.000","tone":"second"},{"label":"Chance by x","value":"1.000","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the density and the cdf of a value that is equally likely anywhere from a to b?",
+    "back": "The density is 1 / (b - a) inside and 0 outside. The cdf is (x - a) / (b - a), held between 0 and 1. Mean (a + b) / 2, variance (b - a)^2 / 12."
+  },
+  "related": [
+    "ml-runs-off-one-ball",
+    "ml-delay-from-a-plain-draw",
+    "ml-thermometer-between-two-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Train jo kisi bhi minute aa sakti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `m`, `a` aur `b`; phir `x` ke `m` numbers.",
+      "output_format": "Har case ke liye pehle ek line mein mean aur variance, phir `m` lines, `x` ki har jagah ke liye ek: wahan ki density aur $F$. Saare numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 1000`\n- `the sum of m over all cases ≤ 20000`\n- `-1000 ≤ a < b ≤ 1000, at most 3 decimals`\n- `-2000 ≤ x ≤ 2000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "x mein kam se kam ek minute hamesha hota hai.",
+        "ties": "a ya b ke barabar minute window ke andar hai, isliye uski density 1 / (b - a) hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Window ko ek rectangle maano jiski chaudai b - a aur area 1 hai. Wo kitna ooncha hoga?",
+        "x ke baayein ka area ek chhota rectangle hai: chaudai x - a aur oonchai density. Ye tabhi tak sahi hai jab tak x window ke andar hai.",
+        "Poore x ke liye ek saath (x - a) / (b - a) nikaalo, phir 0 se neeche wale ko 0 aur 1 se upar wale ko 1 kar do. Density ke liye har x se poocho ki wo kam se kam a aur zyada se zyada b hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har minute ko akele dekho aur if else se tay karo ki wo window se pehle, andar ya baad mein hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore array par ek comparison se density milti hai, aur ek fraction ko 0 se 1 ke beech clip karne se har minute tak ka chance."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Window 10 minute chaudi hai, isliye andar density 0.1 hai aur variance 100 / 12. Minute 0 tak das mein se do minute nikal chuke hain: 0.2. Minute -5 window se pehle hai aur minute 10 baad mein."
+            },
+            {
+              "explanation": "Window sirf aadhe minute ki hai, isliye density 2 hai. Density 1 se zyada ho sakti hai; chance sirf area hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar ka plot window par ek seedhi density hai, jisme x ke baayein ka area bhara hai. Neeche ka plot train ke x tak aa jaane ka chance hai. x daayein badhta hai to area badhta hai aur point 0 se 1 tak chadhta hai. Window ki chaudai badal sakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jo value a se b tak kahin bhi barabar sambhav ho, uski density aur cdf kya hai?",
+        "back": "Density andar 1 / (b - a) aur bahar 0 hai. Cdf (x - a) / (b - a) hai, 0 aur 1 ke beech roka hua. Mean (a + b) / 2, variance (b - a)^2 / 12."
+      }
+    }
+  }
+}

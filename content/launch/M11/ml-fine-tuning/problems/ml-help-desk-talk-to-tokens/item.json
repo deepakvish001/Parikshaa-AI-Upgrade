@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-help-desk-talk-to-tokens",
+  "version": 1,
+  "title": "One row for the whole talk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "chat-template",
+      "fine-tuning"
+    ],
+    "patterns": [
+      "sequence-building",
+      "special-tokens"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, marks, rules and tests; the common idea of a chat template that turns a talk into one token row.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Fine-tuning and preference",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case begins with a line with `m`, the number of turns, and `open_answer`. The next line is the default system turn: the count of its ids, then the ids. Then come `m` lines, one a turn: the role, the count of its ids, then the ids.",
+  "output_format": "For every case one line: the numbers of the row with a space between them.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ m ≤ 5000`\n- `0 ≤ open_answer ≤ 1`\n- `1 ≤ ids in default ≤ 50`\n- `0 ≤ ids in a turn ≤ 1000`\n- `10 ≤ id ≤ 50000`\n- `the sum of all ids over all cases ≤ 100000`\n- `a system turn can only be the first turn of a talk`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "open_answer",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 10,
+      "max": 50000,
+      "note": "at most 100000 ids over all cases"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no turns the row is the start mark and the default system block, and then the agent's mark if open_answer is 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-turn-its-own-block.py"
+      },
+      "expect": "WA",
+      "why": "Writes a mark and an end for every turn, also when the same role goes on speaking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-always-in-front.py"
+      },
+      "expect": "WA",
+      "why": "Puts the default system turn in front even when the talk brings its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-the-open-answer.py"
+      },
+      "expect": "WA",
+      "why": "Writes the end mark after the opened answer too, so the model is told that the answer is already over."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1\n2 11 12\ncustomer 3 20 21 22\ncustomer 1 23\n3 0\n1 11\nsystem 1 15\ncustomer 2 30 31\nagent 1 40\n",
+          "expected": "0 1 11 12 4 2 20 21 22 23 4 3\n0 1 15 4 2 30 31 4 3 40 4\n",
+          "explanation": "In case 1 the default system turn comes in front, the two customer turns make one block, and the row stops after the agent's mark. In case 2 the talk has its own system turn and every block is closed."
+        },
+        {
+          "input": "2\n2 1\n1 11\ncustomer 1 20\nagent 2 41 42\n2 0\n1 11\ncustomer 1 20\nagent 2 41 42\n",
+          "expected": "0 1 11 4 2 20 4 3 41 42\n0 1 11 4 2 20 4 3 41 42 4\n",
+          "explanation": "The same talk twice. With an open answer the agent's last block stays open, so its end mark is left out and no second agent mark is written."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n1 10\n",
+          "note": "no turn at all, closed"
+        },
+        {
+          "input": "1\n0 1\n1 10\n",
+          "note": "no turn at all, open"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0\n2 10 50000\ncustomer 1 50000\nagent 1 10\ncustomer 1 10\n",
+          "note": "smallest and largest ids, one word a turn"
+        },
+        {
+          "input": "2\n1 1\n1 99\nsystem 2 10 50000\n1 0\n1 99\nsystem 2 10 50000\n",
+          "note": "only a system turn, open and closed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 0\n1 11\ncustomer 0\nagent 0\ncustomer 0\n3 1\n1 11\nsystem 0\ncustomer 0\nagent 0\n",
+          "note": "turns with no ids"
+        },
+        {
+          "input": "1\n2 1\n3 11 12 13\nsystem 0\ncustomer 1 20\n",
+          "note": "an empty system turn is still a system turn"
+        },
+        {
+          "input": "2\n1 1\n1 11\nagent 2 30 31\n1 0\n1 11\nagent 2 30 31\n",
+          "note": "the first turn is the agent's"
+        },
+        {
+          "input": "1\n5 1\n1 11\ncustomer 1 20\ncustomer 0\ncustomer 1 21\nagent 1 30\nagent 1 31\n",
+          "note": "one role many times, with an empty turn in the middle"
+        },
+        {
+          "input": "1\n4 0\n1 11\ncustomer 1 20\nagent 0\ncustomer 1 21\ncustomer 1 22\n",
+          "note": "an empty turn between two turns of the other role parts them"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          3,
+          "bare"
+        ],
+        [
+          13,
+          40,
+          6,
+          4,
+          "turnwise"
+        ],
+        [
+          14,
+          30,
+          4,
+          2,
+          "same"
+        ],
+        [
+          15,
+          40,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          3,
+          2,
+          "bare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          90,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          800,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          5000,
+          3,
+          "mix"
+        ],
+        [
+          32,
+          20,
+          400,
+          20,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make the list of turns complete: is a system turn missing in front? Only then think about marks.",
+    "Go through the turns and remember the role of the turn before. A mark is needed only where the role changes, and the block before it is closed at the same place.",
+    "Opening the answer is like adding one more agent turn with no ids. The change of role then does the work, and only the very last end mark is left out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total ids)",
+      "space": "O(total ids)",
+      "summary": "First build a list of blocks with their role and ids, then write the blocks out one number at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total ids)",
+      "space": "O(total ids)",
+      "summary": "Complete the list of turns first, add an empty agent turn when the answer is opened, and collect pieces that are joined once at the end; marks go only where the role changes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A short talk as a list of turns above, and below it the row of tokens that grows turn by turn. Marks and words have different colours. Two controls remove the system turn and open the answer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"system","kind":"choice","label":{"en":"System turn","hi-Latn":"System turn"},"values":["given","missing"],"start":0},{"id":"ending","kind":"choice","label":{"en":"The row ends","hi-Latn":"Row ka ant"},"values":["talk is over","model answers"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The row starts with its start mark. The talk has its own system turn.","hi-Latn":"Row apne start mark se shuru hoti hai. Baat-cheet ka apna system turn hai."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"1","tone":"main"},{"label":"Marks","value":"1","tone":"main"},{"label":"Words","value":"0","tone":"second"}]},{"caption":{"en":"The system speaks: a new block with its mark and 2 words.","hi-Latn":"system bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[["main","second"],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"4","tone":"main"},{"label":"Marks","value":"2","tone":"main"},{"label":"Words","value":"2","tone":"second"}]},{"caption":{"en":"The customer speaks: a new block with its mark and 2 words.","hi-Latn":"customer bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],["main","second"],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"8","tone":"main"},{"label":"Marks","value":"4","tone":"main"},{"label":"Words","value":"4","tone":"second"}]},{"caption":{"en":"The customer goes on speaking. Words added to the same block: 1.","hi-Latn":"customer hi bol raha hai. Usi block mein jude words: 1."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],[null,null],["main","second"],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],["help",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"9","tone":"main"},{"label":"Marks","value":"4","tone":"main"},{"label":"Words","value":"5","tone":"second"}]},{"caption":{"en":"The agent speaks: a new block with its mark and 2 words.","hi-Latn":"agent bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],[null,null],[null,null],["main","second"]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room",null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"13","tone":"main"},{"label":"Marks","value":"6","tone":"main"},{"label":"Words","value":"7","tone":"second"}]},{"caption":{"en":"The talk is over, so the last block is closed too. The row has 14 numbers.","hi-Latn":"Baat-cheet khatam, isliye aakhri block bhi band hota hai. Row mein 14 numbers hain."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room","[end]",null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second","main",null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"14","tone":"main"},{"label":"Marks","value":"7","tone":"main"},{"label":"Words","value":"7","tone":"second"}]}]},{"frames":[{"caption":{"en":"The row starts with its start mark. The talk has its own system turn.","hi-Latn":"Row apne start mark se shuru hoti hai. Baat-cheet ka apna system turn hai."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"1","tone":"main"},{"label":"Marks","value":"1","tone":"main"},{"label":"Words","value":"0","tone":"second"}]},{"caption":{"en":"The system speaks: a new block with its mark and 2 words.","hi-Latn":"system bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[["main","second"],[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"4","tone":"main"},{"label":"Marks","value":"2","tone":"main"},{"label":"Words","value":"2","tone":"second"}]},{"caption":{"en":"The customer speaks: a new block with its mark and 2 words.","hi-Latn":"customer bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],["main","second"],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"8","tone":"main"},{"label":"Marks","value":"4","tone":"main"},{"label":"Words","value":"4","tone":"second"}]},{"caption":{"en":"The customer goes on speaking. Words added to the same block: 1.","hi-Latn":"customer hi bol raha hai. Usi block mein jude words: 1."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],["main","second"],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],["help",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"9","tone":"main"},{"label":"Marks","value":"4","tone":"main"},{"label":"Words","value":"5","tone":"second"}]},{"caption":{"en":"The agent speaks: a new block with its mark and 2 words.","hi-Latn":"agent bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],[null,null],["main","second"],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room",null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"13","tone":"main"},{"label":"Marks","value":"6","tone":"main"},{"label":"Words","value":"7","tone":"second"}]},{"caption":{"en":"The customer speaks: a new block with its mark and 2 words.","hi-Latn":"customer bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","second"]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room","[end]","[customer]","room"],["nine",null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second","main","main","second"],["second",null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"17","tone":"main"},{"label":"Marks","value":"8","tone":"main"},{"label":"Words","value":"9","tone":"second"}]},{"caption":{"en":"Now the model must answer: the row stops right after the agent's mark. It has 19 numbers.","hi-Latn":"Ab model ko jawab dena hai: row agent ke mark ke theek baad rukti hai. Isme 19 numbers hain."},"panels":[{"type":"cells","rows":[["system","be kind"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","kind","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room","[end]","[customer]","room"],["nine","[end]","[agent]",null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second","main","main","second"],["second","main","good",null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"19","tone":"main"},{"label":"Marks","value":"10","tone":"main"},{"label":"Words","value":"9","tone":"second"}]}]},{"frames":[{"caption":{"en":"The row starts with its start mark. No system turn came, so the default one is put in front.","hi-Latn":"Row apne start mark se shuru hoti hai. System turn nahi aaya, isliye default wala aage lagta hai."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"1","tone":"main"},{"label":"Marks","value":"1","tone":"main"},{"label":"Words","value":"0","tone":"second"}]},{"caption":{"en":"The system speaks: a new block with its mark and 2 words.","hi-Latn":"system bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[["main","second"],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"4","tone":"main"},{"label":"Marks","value":"2","tone":"main"},{"label":"Words","value":"2","tone":"second"}]},{"caption":{"en":"The customer speaks: a new block with its mark and 2 words.","hi-Latn":"customer bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],["main","second"],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"8","tone":"main"},{"label":"Marks","value":"4","tone":"main"},{"label":"Words","value":"4","tone":"second"}]},{"caption":{"en":"The customer goes on speaking. Words added to the same block: 1.","hi-Latn":"customer hi bol raha hai. Usi block mein jude words: 1."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],[null,null],["main","second"],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],["help",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"9","tone":"main"},{"label":"Marks","value":"4","tone":"main"},{"label":"Words","value":"5","tone":"second"}]},{"caption":{"en":"The agent speaks: a new block with its mark and 2 words.","hi-Latn":"agent bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],[null,null],[null,null],["main","second"]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room",null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"13","tone":"main"},{"label":"Marks","value":"6","tone":"main"},{"label":"Words","value":"7","tone":"second"}]},{"caption":{"en":"The talk is over, so the last block is closed too. The row has 14 numbers.","hi-Latn":"Baat-cheet khatam, isliye aakhri block bhi band hota hai. Row mein 14 numbers hain."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"]],"tones":[[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room","[end]",null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second","main",null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"14","tone":"main"},{"label":"Marks","value":"7","tone":"main"},{"label":"Words","value":"7","tone":"second"}]}]},{"frames":[{"caption":{"en":"The row starts with its start mark. No system turn came, so the default one is put in front.","hi-Latn":"Row apne start mark se shuru hoti hai. System turn nahi aaya, isliye default wala aage lagta hai."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"1","tone":"main"},{"label":"Marks","value":"1","tone":"main"},{"label":"Words","value":"0","tone":"second"}]},{"caption":{"en":"The system speaks: a new block with its mark and 2 words.","hi-Latn":"system bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[["main","second"],[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"4","tone":"main"},{"label":"Marks","value":"2","tone":"main"},{"label":"Words","value":"2","tone":"second"}]},{"caption":{"en":"The customer speaks: a new block with its mark and 2 words.","hi-Latn":"customer bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],["main","second"],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"8","tone":"main"},{"label":"Marks","value":"4","tone":"main"},{"label":"Words","value":"4","tone":"second"}]},{"caption":{"en":"The customer goes on speaking. Words added to the same block: 1.","hi-Latn":"customer hi bol raha hai. Usi block mein jude words: 1."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],["main","second"],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],["help",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"9","tone":"main"},{"label":"Marks","value":"4","tone":"main"},{"label":"Words","value":"5","tone":"second"}]},{"caption":{"en":"The agent speaks: a new block with its mark and 2 words.","hi-Latn":"agent bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],[null,null],["main","second"],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room",null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"13","tone":"main"},{"label":"Marks","value":"6","tone":"main"},{"label":"Words","value":"7","tone":"second"}]},{"caption":{"en":"The customer speaks: a new block with its mark and 2 words.","hi-Latn":"customer bolta hai: apne mark aur 2 words ke saath naya block."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],[null,null],[null,null],["main","second"]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room","[end]","[customer]","room"],["nine",null,null,null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second","main","main","second"],["second",null,null,null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"17","tone":"main"},{"label":"Marks","value":"8","tone":"main"},{"label":"Words","value":"9","tone":"second"}]},{"caption":{"en":"Now the model must answer: the row stops right after the agent's mark. It has 19 numbers.","hi-Latn":"Ab model ko jawab dena hai: row agent ke mark ke theek baad rukti hai. Isme 19 numbers hain."},"panels":[{"type":"cells","rows":[["system","be brief"],["customer","fan broken"],["customer","help"],["agent","which room"],["customer","room nine"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["role","words"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"cells","rows":[["[start]","[system]","be","brief","[end]","[customer]","fan","broken"],["help","[end]","[agent]","which","room","[end]","[customer]","room"],["nine","[end]","[agent]",null,null,null,null,null]],"tones":[["main","main","second","second","main","main","second","second"],["second","main","main","second","second","main","main","second"],["second","main","good",null,null,null,null,null]],"title":{"en":"The row, read line by line","hi-Latn":"Row, line dar line padho"}}],"readouts":[{"label":"Row length","value":"19","tone":"main"},{"label":"Marks","value":"10","tone":"main"},{"label":"Words","value":"9","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a chat become one row of tokens?",
+    "back": "Every block is a role mark, the words and an end mark. To let the model answer, stop the row right after the agent's mark, with no end mark."
+  },
+  "related": [
+    "ml-learn-only-agents-words",
+    "ml-small-fix-beside-big-matrix"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poori baat-cheet ek hi row mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `m`, turns ki ginti, aur `open_answer` hain. Agli line default system turn hai: uski ids ki ginti, phir ids. Phir `m` lines, har turn ki ek: role, ids ki ginti, phir ids.",
+      "output_format": "Har case ke liye ek line: row ke numbers, beech mein ek space ke saath.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ m ≤ 5000`\n- `0 ≤ open_answer ≤ 1`\n- `1 ≤ ids in default ≤ 50`\n- `0 ≤ ids in a turn ≤ 1000`\n- `10 ≤ id ≤ 50000`\n- `the sum of all ids over all cases ≤ 100000`\n- `a system turn can only be the first turn of a talk`",
+      "statement_rules": {
+        "output_when_empty": "Koi turn na ho to row mein start mark aur default system block hota hai, aur open_answer 1 ho to phir agent ka mark."
+      },
+      "hints": [
+        "Pehle turns ki list poori karo: kya aage system turn nahi hai? Uske baad hi marks ke baare mein socho.",
+        "Turns par chalo aur pichhle turn ka role yaad rakho. Mark wahin chahiye jahan role badalta hai, aur pichhla block bhi usi jagah band hota hai.",
+        "Jawab kholna aisa hai jaise bina ids ka ek aur agent turn jodna. Phir role ka badalna hi kaam kar deta hai, aur sirf sabse aakhri end mark chhodna hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle role aur ids ke saath blocks ki list banao, phir blocks ko ek ek number karke likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle turns ki list poori karo, jawab kholna ho to khaali agent turn jodo, aur tukde jama karke ant mein ek baar jodo; marks sirf wahan lagte hain jahan role badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein default system turn aage aata hai, customer ke do turns ek block bante hain, aur row agent ke mark ke baad rukti hai. Case 2 mein talk ka apna system turn hai aur har block band hota hai."
+            },
+            {
+              "explanation": "Wahi talk do baar. Jawab khula ho to agent ka aakhri block khula rehta hai, isliye uska end mark nahi lagta aur agent ka doosra mark bhi nahi likha jaata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar ek chhoti baat-cheet ke turns, aur neeche tokens ki row jo har turn ke saath badhti hai. Marks aur words ke rang alag hain. Do controls system turn hatate hain aur jawab kholte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Chat tokens ki ek row kaise banti hai?",
+        "back": "Har block mein role ka mark, words aur end mark hote hain. Model se jawab lena ho to row ko agent ke mark ke theek baad roko, bina end mark ke."
+      }
+    }
+  }
+}

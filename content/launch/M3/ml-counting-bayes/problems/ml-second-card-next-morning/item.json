@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-second-card-next-morning",
+  "version": 1,
+  "title": "Another card the next morning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "probability",
+      "bayes"
+    ],
+    "patterns": [
+      "bayes-update",
+      "log-odds"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own clinic story, numbers and tests; the classic idea is updating a belief with repeated independent tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Counting and Bayes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `prior`, `hit` and `wrong`; then the `n` values of `cards`; then the `n` values of `positives`.",
+  "output_format": "For every patient, in input order, one line: the chance of illness and the chance that the next card is positive, both with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0.0001 ≤ prior, hit, wrong ≤ 0.9999, at most 4 decimals`\n- `0 ≤ positives[i] ≤ cards[i] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "prior",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "hit",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "wrong",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "cards",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "positives",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one patient. A patient with no card keeps the chance `prior`.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-raw-chances.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the chances as they are, so after many cards both stories become 0 and the division gives nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-negative-cards.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the positive cards, although every negative card is evidence for health."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-too-large.py"
+      },
+      "expect": "WA",
+      "why": "Uses exp(L) / (1 + exp(L)) without a limit, so a very sure case becomes infinity over infinity."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 0.02 0.9 0.1\n1 2 2\n1 2 1\n",
+          "expected": "0.155172414 0.224137931\n0.623076923 0.598461538\n0.020000000 0.116000000\n",
+          "explanation": "One positive card: 0.018 against 0.098, so 0.155. A second positive makes it 0.0162 against 0.0098, so 0.623. One positive and one negative cancel here, so the chance is 0.02 again."
+        },
+        {
+          "input": "1\n2 0.5 0.7 0.3\n0 3\n0 0\n",
+          "expected": "0.500000000 0.500000000\n0.072972973 0.329189189\n",
+          "explanation": "With no card the chance stays 0.5. Three negatives give 0.5 · 0.027 against 0.5 · 0.343, so 0.027 / 0.37 = 0.073."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.3 0.8 0.2\n0\n0\n",
+          "note": "one patient, no card"
+        },
+        {
+          "input": "1\n1 0.3 0.8 0.2\n1\n0\n",
+          "note": "one patient, one negative card"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 0.0001 0.9999 0.0001\n1 1\n0 1\n2 0.9999 0.0001 0.9999\n1 1\n0 1\n",
+          "note": "rates at their limits, one card each way"
+        },
+        {
+          "input": "1\n3 0.0001 0.9999 0.0001\n1000000 1000000 1000000\n1000000 0 500000\n",
+          "note": "a million cards: all positive, none, and an even split"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0.37 0.6 0.6\n0 5 40 900\n0 5 11 450\n",
+          "note": "a card that says nothing: both rates are equal"
+        },
+        {
+          "input": "1\n4 0.25 0.2 0.7\n1 1 6 6\n0 1 0 6\n",
+          "note": "a card that is positive more often for healthy people"
+        },
+        {
+          "input": "1\n5 0.05 0.75 0.25\n4000 4000 4000 4000 4000\n2000 2001 2002 1999 1998\n",
+          "note": "both stories are far below the smallest float, yet close to each other"
+        },
+        {
+          "input": "1\n4 0.5 0.95 0.05\n2000 2000 600 600\n2000 0 600 0\n",
+          "note": "very sure answers on both sides"
+        },
+        {
+          "input": "1\n3 0.1 0.99 0.4\n12 12 30\n9 12 24\n",
+          "note": "negatives outweigh many positives"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          8,
+          "any"
+        ],
+        [
+          12,
+          20,
+          6,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          8,
+          60,
+          "balance"
+        ],
+        [
+          14,
+          15,
+          5,
+          150,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          5,
+          40,
+          "sure"
+        ],
+        [
+          16,
+          10,
+          5,
+          300,
+          "balance"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          1000000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          500,
+          200000,
+          "balance"
+        ],
+        [
+          32,
+          40,
+          500,
+          100000,
+          "sure"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Compare two stories: \"ill, and these cards\" and \"healthy, and these cards\". A negative card has a chance in each story too.",
+    "Only the ratio of the two stories matters. Each positive card multiplies it by `hit / wrong`, each negative card by `(1 - hit) / (1 - wrong)`.",
+    "Keep the log of that ratio, so many cards become a sum. If the log is `L`, the chance of illness is `1 / (1 + exp(-L))`. The next card is positive through illness or through health: weigh `hit` and `wrong`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(cards) exact multiplications a patient",
+      "space": "O(cards) digits",
+      "summary": "Multiply the chance of every single card into both stories with exact fractions, then divide."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Add the log of the ratio for all positive and all negative cards to the log odds of the prior, turn the sum into a chance, and mix the two card rates with it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A strip of ten test cards opens one by one. Two bars show, out of 10,000 people, how many ill and how many healthy ones would have exactly these cards. The control sets how common the illness is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"prior","kind":"choice","label":{"en":"Ill before any card","hi-Latn":"Card se pehle bimaar"},"values":["0.01","0.1","0.4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"No card yet. Out of 10,000 people 100 are ill, so the chance is 0.010.","hi-Latn":"Abhi koi card nahi. 10,000 logon mein 100 bimaar hain, isliye chance 0.010 hai."},"panels":[{"type":"cells","rows":[["?","?","?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[100,9900],"range":[0,10890],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"100","tone":"bad"},{"label":"Healthy","value":"9900","tone":"good"},{"label":"Chance of illness","value":"0.010","tone":"main"}]},{"caption":{"en":"Morning 1: positive card. 80.0 ill and 2970 healthy people are left; the chance goes from 0.010 to 0.026.","hi-Latn":"Subah 1: positive card. 80.0 bimaar aur 2970 healthy log bache; chance 0.010 se 0.026 ho gaya."},"panels":[{"type":"cells","rows":[["+","?","?","?","?","?","?","?","?","?"]],"tones":[["main",null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[80,2970],"range":[0,3267],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"80.0","tone":"bad"},{"label":"Healthy","value":"2970","tone":"good"},{"label":"Chance of illness","value":"0.026","tone":"main"}]},{"caption":{"en":"Morning 2: negative card. 16.0 ill and 2079 healthy people are left; the chance goes from 0.026 to 0.008.","hi-Latn":"Subah 2: negative card. 16.0 bimaar aur 2079 healthy log bache; chance 0.026 se 0.008 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","?","?","?","?","?","?","?","?"]],"tones":[["mute","main",null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[16,2079],"range":[0,2287],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"16.0","tone":"bad"},{"label":"Healthy","value":"2079","tone":"good"},{"label":"Chance of illness","value":"0.008","tone":"main"}]},{"caption":{"en":"Morning 3: positive card. 12.8 ill and 624 healthy people are left; the chance goes from 0.008 to 0.020.","hi-Latn":"Subah 3: positive card. 12.8 bimaar aur 624 healthy log bache; chance 0.008 se 0.020 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","?","?","?","?","?","?","?"]],"tones":[["mute","mute","main",null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[12.8,623.7],"range":[0,686.1],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"12.8","tone":"bad"},{"label":"Healthy","value":"624","tone":"good"},{"label":"Chance of illness","value":"0.020","tone":"main"}]},{"caption":{"en":"Morning 4: positive card. 10.2 ill and 187 healthy people are left; the chance goes from 0.020 to 0.052.","hi-Latn":"Subah 4: positive card. 10.2 bimaar aur 187 healthy log bache; chance 0.020 se 0.052 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","?","?","?","?","?","?"]],"tones":[["mute","mute","mute","main",null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[10.24,187.1],"range":[0,205.8],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"10.2","tone":"bad"},{"label":"Healthy","value":"187","tone":"good"},{"label":"Chance of illness","value":"0.052","tone":"main"}]},{"caption":{"en":"Morning 5: negative card. 2.0 ill and 131 healthy people are left; the chance goes from 0.052 to 0.015.","hi-Latn":"Subah 5: negative card. 2.0 bimaar aur 131 healthy log bache; chance 0.052 se 0.015 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","?","?","?","?","?"]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[2.048,131],"range":[0,144.1],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"2.0","tone":"bad"},{"label":"Healthy","value":"131","tone":"good"},{"label":"Chance of illness","value":"0.015","tone":"main"}]},{"caption":{"en":"Morning 6: positive card. 1.6 ill and 39.3 healthy people are left; the chance goes from 0.015 to 0.040.","hi-Latn":"Subah 6: positive card. 1.6 bimaar aur 39.3 healthy log bache; chance 0.015 se 0.040 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","?","?","?","?"]],"tones":[["mute","mute","mute","mute","mute","main",null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[1.638,39.29],"range":[0,43.22],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"1.6","tone":"bad"},{"label":"Healthy","value":"39.3","tone":"good"},{"label":"Chance of illness","value":"0.040","tone":"main"}]},{"caption":{"en":"Morning 7: positive card. 1.3 ill and 11.8 healthy people are left; the chance goes from 0.040 to 0.100.","hi-Latn":"Subah 7: positive card. 1.3 bimaar aur 11.8 healthy log bache; chance 0.040 se 0.100 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","?","?","?"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[1.311,11.79],"range":[0,12.97],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"1.3","tone":"bad"},{"label":"Healthy","value":"11.8","tone":"good"},{"label":"Chance of illness","value":"0.100","tone":"main"}]},{"caption":{"en":"Morning 8: positive card. 1.0 ill and 3.5 healthy people are left; the chance goes from 0.100 to 0.229.","hi-Latn":"Subah 8: positive card. 1.0 bimaar aur 3.5 healthy log bache; chance 0.100 se 0.229 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","?","?"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main",null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[1.049,3.536],"range":[0,3.89],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"1.0","tone":"bad"},{"label":"Healthy","value":"3.5","tone":"good"},{"label":"Chance of illness","value":"0.229","tone":"main"}]},{"caption":{"en":"Morning 9: negative card. 0.210 ill and 2.5 healthy people are left; the chance goes from 0.229 to 0.078.","hi-Latn":"Subah 9: negative card. 0.210 bimaar aur 2.5 healthy log bache; chance 0.229 se 0.078 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","-","?"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","main",null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[0.2097,2.475],"range":[0,2.723],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"0.210","tone":"bad"},{"label":"Healthy","value":"2.5","tone":"good"},{"label":"Chance of illness","value":"0.078","tone":"main"}]},{"caption":{"en":"Morning 10: positive card. 0.168 ill and 0.743 healthy people are left; the chance goes from 0.078 to 0.184.","hi-Latn":"Subah 10: positive card. 0.168 bimaar aur 0.743 healthy log bache; chance 0.078 se 0.184 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","-","+"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[0.1678,0.7426],"range":[0,0.8169],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"0.168","tone":"bad"},{"label":"Healthy","value":"0.743","tone":"good"},{"label":"Chance of illness","value":"0.184","tone":"main"}]}]},{"frames":[{"caption":{"en":"No card yet. Out of 10,000 people 1000 are ill, so the chance is 0.100.","hi-Latn":"Abhi koi card nahi. 10,000 logon mein 1000 bimaar hain, isliye chance 0.100 hai."},"panels":[{"type":"cells","rows":[["?","?","?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[1000,9000],"range":[0,9900],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"1000","tone":"bad"},{"label":"Healthy","value":"9000","tone":"good"},{"label":"Chance of illness","value":"0.100","tone":"main"}]},{"caption":{"en":"Morning 1: positive card. 800 ill and 2700 healthy people are left; the chance goes from 0.100 to 0.229.","hi-Latn":"Subah 1: positive card. 800 bimaar aur 2700 healthy log bache; chance 0.100 se 0.229 ho gaya."},"panels":[{"type":"cells","rows":[["+","?","?","?","?","?","?","?","?","?"]],"tones":[["main",null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[800,2700],"range":[0,2970],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"800","tone":"bad"},{"label":"Healthy","value":"2700","tone":"good"},{"label":"Chance of illness","value":"0.229","tone":"main"}]},{"caption":{"en":"Morning 2: negative card. 160 ill and 1890 healthy people are left; the chance goes from 0.229 to 0.078.","hi-Latn":"Subah 2: negative card. 160 bimaar aur 1890 healthy log bache; chance 0.229 se 0.078 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","?","?","?","?","?","?","?","?"]],"tones":[["mute","main",null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[160,1890],"range":[0,2079],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"160","tone":"bad"},{"label":"Healthy","value":"1890","tone":"good"},{"label":"Chance of illness","value":"0.078","tone":"main"}]},{"caption":{"en":"Morning 3: positive card. 128 ill and 567 healthy people are left; the chance goes from 0.078 to 0.184.","hi-Latn":"Subah 3: positive card. 128 bimaar aur 567 healthy log bache; chance 0.078 se 0.184 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","?","?","?","?","?","?","?"]],"tones":[["mute","mute","main",null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[128,567],"range":[0,623.7],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"128","tone":"bad"},{"label":"Healthy","value":"567","tone":"good"},{"label":"Chance of illness","value":"0.184","tone":"main"}]},{"caption":{"en":"Morning 4: positive card. 102 ill and 170 healthy people are left; the chance goes from 0.184 to 0.376.","hi-Latn":"Subah 4: positive card. 102 bimaar aur 170 healthy log bache; chance 0.184 se 0.376 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","?","?","?","?","?","?"]],"tones":[["mute","mute","mute","main",null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[102.4,170.1],"range":[0,187.1],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"102","tone":"bad"},{"label":"Healthy","value":"170","tone":"good"},{"label":"Chance of illness","value":"0.376","tone":"main"}]},{"caption":{"en":"Morning 5: negative card. 20.5 ill and 119 healthy people are left; the chance goes from 0.376 to 0.147.","hi-Latn":"Subah 5: negative card. 20.5 bimaar aur 119 healthy log bache; chance 0.376 se 0.147 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","?","?","?","?","?"]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[20.48,119.1],"range":[0,131],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"20.5","tone":"bad"},{"label":"Healthy","value":"119","tone":"good"},{"label":"Chance of illness","value":"0.147","tone":"main"}]},{"caption":{"en":"Morning 6: positive card. 16.4 ill and 35.7 healthy people are left; the chance goes from 0.147 to 0.314.","hi-Latn":"Subah 6: positive card. 16.4 bimaar aur 35.7 healthy log bache; chance 0.147 se 0.314 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","?","?","?","?"]],"tones":[["mute","mute","mute","mute","mute","main",null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[16.38,35.72],"range":[0,39.29],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"16.4","tone":"bad"},{"label":"Healthy","value":"35.7","tone":"good"},{"label":"Chance of illness","value":"0.314","tone":"main"}]},{"caption":{"en":"Morning 7: positive card. 13.1 ill and 10.7 healthy people are left; the chance goes from 0.314 to 0.550.","hi-Latn":"Subah 7: positive card. 13.1 bimaar aur 10.7 healthy log bache; chance 0.314 se 0.550 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","?","?","?"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[13.11,10.72],"range":[0,14.42],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"13.1","tone":"bad"},{"label":"Healthy","value":"10.7","tone":"good"},{"label":"Chance of illness","value":"0.550","tone":"main"}]},{"caption":{"en":"Morning 8: positive card. 10.5 ill and 3.2 healthy people are left; the chance goes from 0.550 to 0.765.","hi-Latn":"Subah 8: positive card. 10.5 bimaar aur 3.2 healthy log bache; chance 0.550 se 0.765 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","?","?"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main",null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[10.49,3.215],"range":[0,11.53],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"10.5","tone":"bad"},{"label":"Healthy","value":"3.2","tone":"good"},{"label":"Chance of illness","value":"0.765","tone":"main"}]},{"caption":{"en":"Morning 9: negative card. 2.1 ill and 2.3 healthy people are left; the chance goes from 0.765 to 0.482.","hi-Latn":"Subah 9: negative card. 2.1 bimaar aur 2.3 healthy log bache; chance 0.765 se 0.482 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","-","?"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","main",null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[2.097,2.25],"range":[0,2.475],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"2.1","tone":"bad"},{"label":"Healthy","value":"2.3","tone":"good"},{"label":"Chance of illness","value":"0.482","tone":"main"}]},{"caption":{"en":"Morning 10: positive card. 1.7 ill and 0.675 healthy people are left; the chance goes from 0.482 to 0.713.","hi-Latn":"Subah 10: positive card. 1.7 bimaar aur 0.675 healthy log bache; chance 0.482 se 0.713 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","-","+"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[1.678,0.6751],"range":[0,1.845],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"1.7","tone":"bad"},{"label":"Healthy","value":"0.675","tone":"good"},{"label":"Chance of illness","value":"0.713","tone":"main"}]}]},{"frames":[{"caption":{"en":"No card yet. Out of 10,000 people 4000 are ill, so the chance is 0.400.","hi-Latn":"Abhi koi card nahi. 10,000 logon mein 4000 bimaar hain, isliye chance 0.400 hai."},"panels":[{"type":"cells","rows":[["?","?","?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[4000,6000],"range":[0,6600],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"4000","tone":"bad"},{"label":"Healthy","value":"6000","tone":"good"},{"label":"Chance of illness","value":"0.400","tone":"main"}]},{"caption":{"en":"Morning 1: positive card. 3200 ill and 1800 healthy people are left; the chance goes from 0.400 to 0.640.","hi-Latn":"Subah 1: positive card. 3200 bimaar aur 1800 healthy log bache; chance 0.400 se 0.640 ho gaya."},"panels":[{"type":"cells","rows":[["+","?","?","?","?","?","?","?","?","?"]],"tones":[["main",null,null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[3200,1800],"range":[0,3520],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"3200","tone":"bad"},{"label":"Healthy","value":"1800","tone":"good"},{"label":"Chance of illness","value":"0.640","tone":"main"}]},{"caption":{"en":"Morning 2: negative card. 640 ill and 1260 healthy people are left; the chance goes from 0.640 to 0.337.","hi-Latn":"Subah 2: negative card. 640 bimaar aur 1260 healthy log bache; chance 0.640 se 0.337 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","?","?","?","?","?","?","?","?"]],"tones":[["mute","main",null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[640,1260],"range":[0,1386],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"640","tone":"bad"},{"label":"Healthy","value":"1260","tone":"good"},{"label":"Chance of illness","value":"0.337","tone":"main"}]},{"caption":{"en":"Morning 3: positive card. 512 ill and 378 healthy people are left; the chance goes from 0.337 to 0.575.","hi-Latn":"Subah 3: positive card. 512 bimaar aur 378 healthy log bache; chance 0.337 se 0.575 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","?","?","?","?","?","?","?"]],"tones":[["mute","mute","main",null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[512,378],"range":[0,563.2],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"512","tone":"bad"},{"label":"Healthy","value":"378","tone":"good"},{"label":"Chance of illness","value":"0.575","tone":"main"}]},{"caption":{"en":"Morning 4: positive card. 410 ill and 113 healthy people are left; the chance goes from 0.575 to 0.783.","hi-Latn":"Subah 4: positive card. 410 bimaar aur 113 healthy log bache; chance 0.575 se 0.783 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","?","?","?","?","?","?"]],"tones":[["mute","mute","mute","main",null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[409.6,113.4],"range":[0,450.6],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"410","tone":"bad"},{"label":"Healthy","value":"113","tone":"good"},{"label":"Chance of illness","value":"0.783","tone":"main"}]},{"caption":{"en":"Morning 5: negative card. 81.9 ill and 79.4 healthy people are left; the chance goes from 0.783 to 0.508.","hi-Latn":"Subah 5: negative card. 81.9 bimaar aur 79.4 healthy log bache; chance 0.783 se 0.508 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","?","?","?","?","?"]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[81.92,79.38],"range":[0,90.11],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"81.9","tone":"bad"},{"label":"Healthy","value":"79.4","tone":"good"},{"label":"Chance of illness","value":"0.508","tone":"main"}]},{"caption":{"en":"Morning 6: positive card. 65.5 ill and 23.8 healthy people are left; the chance goes from 0.508 to 0.733.","hi-Latn":"Subah 6: positive card. 65.5 bimaar aur 23.8 healthy log bache; chance 0.508 se 0.733 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","?","?","?","?"]],"tones":[["mute","mute","mute","mute","mute","main",null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[65.54,23.81],"range":[0,72.09],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"65.5","tone":"bad"},{"label":"Healthy","value":"23.8","tone":"good"},{"label":"Chance of illness","value":"0.733","tone":"main"}]},{"caption":{"en":"Morning 7: positive card. 52.4 ill and 7.1 healthy people are left; the chance goes from 0.733 to 0.880.","hi-Latn":"Subah 7: positive card. 52.4 bimaar aur 7.1 healthy log bache; chance 0.733 se 0.880 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","?","?","?"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null,null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[52.43,7.144],"range":[0,57.67],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"52.4","tone":"bad"},{"label":"Healthy","value":"7.1","tone":"good"},{"label":"Chance of illness","value":"0.880","tone":"main"}]},{"caption":{"en":"Morning 8: positive card. 41.9 ill and 2.1 healthy people are left; the chance goes from 0.880 to 0.951.","hi-Latn":"Subah 8: positive card. 41.9 bimaar aur 2.1 healthy log bache; chance 0.880 se 0.951 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","?","?"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main",null,null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[41.94,2.143],"range":[0,46.14],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"41.9","tone":"bad"},{"label":"Healthy","value":"2.1","tone":"good"},{"label":"Chance of illness","value":"0.951","tone":"main"}]},{"caption":{"en":"Morning 9: negative card. 8.4 ill and 1.5 healthy people are left; the chance goes from 0.951 to 0.848.","hi-Latn":"Subah 9: negative card. 8.4 bimaar aur 1.5 healthy log bache; chance 0.951 se 0.848 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","-","?"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","main",null]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[8.389,1.5],"range":[0,9.227],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"8.4","tone":"bad"},{"label":"Healthy","value":"1.5","tone":"good"},{"label":"Chance of illness","value":"0.848","tone":"main"}]},{"caption":{"en":"Morning 10: positive card. 6.7 ill and 0.450 healthy people are left; the chance goes from 0.848 to 0.937.","hi-Latn":"Subah 10: positive card. 6.7 bimaar aur 0.450 healthy log bache; chance 0.848 se 0.937 ho gaya."},"panels":[{"type":"cells","rows":[["+","-","+","+","-","+","+","+","-","+"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"]],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Cards, morning by morning","hi-Latn":"Cards, subah dar subah"}},{"type":"bars","names":["ill","healthy"],"values":[6.711,0.4501],"range":[0,7.382],"tones":["bad","good"],"title":{"en":"People out of 10,000 with these cards","hi-Latn":"10,000 mein se in cards wale log"}}],"readouts":[{"label":"Ill","value":"6.7","tone":"bad"},{"label":"Healthy","value":"0.450","tone":"good"},{"label":"Chance of illness","value":"0.937","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you join very many independent test results into one chance without underflow?",
+    "back": "Work with log odds. Start at log(prior / (1 - prior)), add log(hit / wrong) for each positive and log((1 - hit) / (1 - wrong)) for each negative, then take 1 / (1 + exp(-L))."
+  },
+  "related": [
+    "ml-rare-fever-positive-card",
+    "ml-cards-from-one-faulty-box",
+    "ml-rain-on-cloudy-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agli subah ek aur card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `prior`, `hit` aur `wrong`; phir `cards` ki `n` values; phir `positives` ki `n` values.",
+      "output_format": "Har patient ke liye, input ke order mein, ek line: bimaari ka chance aur agla card positive aane ka chance, dono 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0.0001 ≤ prior, hit, wrong ≤ 0.9999, at most 4 decimals`\n- `0 ≤ positives[i] ≤ cards[i] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patient hamesha hota hai. Jiska koi card nahi hua uska chance `prior` hi rehta hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do kahaniyan compare karo: \"bimaar, aur ye cards\" aur \"healthy, aur ye cards\". Negative card ka bhi dono mein apna chance hai.",
+        "Sirf dono kahaniyon ka ratio matter karta hai. Har positive card use `hit / wrong` se multiply karta hai, har negative card `(1 - hit) / (1 - wrong)` se.",
+        "Us ratio ka log rakho, taaki bahut saare cards ek sum ban jaayein. Log agar `L` hai to bimaari ka chance `1 / (1 + exp(-L))` hai. Agla card bimaari se bhi positive aa sakta hai aur healthy hone par bhi: `hit` aur `wrong` ko weight do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ek card ka chance dono kahaniyon mein exact fractions se multiply karo, phir divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prior ke log odds mein saare positive aur saare negative cards ke ratio ka log jodo, sum ko chance mein badlo, aur usse card ke dono rates ko mila do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek positive card: 0.018 ke saamne 0.098, isliye 0.155. Doosra positive ise 0.0162 aur 0.0098 banata hai, isliye 0.623. Ek positive aur ek negative yahan barabar ho jaate hain, isliye chance phir 0.02 hai."
+            },
+            {
+              "explanation": "Bina card ke chance 0.5 hi rehta hai. Teen negatives se 0.5 · 0.027 ke saamne 0.5 · 0.343 aata hai, isliye 0.027 / 0.37 = 0.073."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das test cards ki patti ek ek karke khulti hai. Do bars batate hain ki 10,000 logon mein se kitne bimaar aur kitne healthy logon ke bilkul yahi cards aate. Control se bimaari ki shuruaati dar badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare independent test results ko bina underflow ek chance mein kaise jodte hain?",
+        "back": "Log odds mein kaam karo. log(prior / (1 - prior)) se shuru karo, har positive par log(hit / wrong) aur har negative par log((1 - hit) / (1 - wrong)) jodo, phir 1 / (1 + exp(-L)) lo."
+      }
+    }
+  }
+}

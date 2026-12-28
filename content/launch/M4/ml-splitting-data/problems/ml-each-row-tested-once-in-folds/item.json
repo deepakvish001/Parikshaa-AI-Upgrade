@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-each-row-tested-once-in-folds",
+  "version": 1,
+  "title": "Every day takes its turn in the test",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "k-fold",
+      "validation"
+    ],
+    "patterns": [
+      "k-fold",
+      "baseline-model"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of k-fold validation with a mean baseline.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Splitting data right",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `k`; then the `n` sales.",
+  "output_format": "For every case two lines: the `k` errors in the order of the blocks, then the final score. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `2 ≤ k ≤ 50 and k ≤ n`\n- `0 ≤ sale ≤ 10000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 50
+    },
+    {
+      "name": "sale",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No block is empty, and the train pile always holds at least one day.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-in-the-last-block.py"
+      },
+      "expect": "WA",
+      "why": "Puts all left-over days into the last block instead of one each into the first blocks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-all-days.py"
+      },
+      "expect": "WA",
+      "why": "Guesses with the average of all days, so the test days have helped to make their own guess."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-day-counts-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Averages over days, so a longer block weighs more; the final score lets every round count the same."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2\n10.00 20.00 60.00 40.00 60.00\n",
+          "expected": "26.666667 20.000000\n23.333333\n",
+          "explanation": "The blocks are 10, 20, 60 and 40, 60. Round 1 guesses 50 and is off by 40, 30 and 10. Round 2 guesses 30 and is off by 10 and 30. The score is the average of the two errors."
+        },
+        {
+          "input": "2\n3 3\n4.00 4.00 10.00\n4 2\n5.00 5.00 5.00 5.00\n",
+          "expected": "3.000000 3.000000 6.000000\n4.000000\n0.000000 0.000000\n0.000000\n",
+          "explanation": "In case 1 every block is one day; the guesses are 7, 7 and 4. In case 2 all days are equal, so every guess is right."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n3.00 8.00\n",
+          "note": "two days, two blocks"
+        },
+        {
+          "input": "1\n3 2\n1.00 2.00 9.00\n",
+          "note": "three days, two blocks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n0.00 10000.00 10000.00 0.00\n",
+          "note": "smallest and largest sale"
+        },
+        {
+          "input": "1\n50 50\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 100\n",
+          "note": "fifty blocks of one day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 4\n10.00 20.00 40.00 80.00 160.00 320.00 640.00\n",
+          "note": "all but one block get an extra day"
+        },
+        {
+          "input": "1\n5 4\n1.00 1.00 1.00 1.00 5000.00\n",
+          "note": "one far day alone in the last block"
+        },
+        {
+          "input": "1\n6 4\n0.00 0.00 0.00 0.00 0.00 0.00\n",
+          "note": "all sales are zero"
+        },
+        {
+          "input": "1\n9 3\n1.00 2.00 3.00 104.00 105.00 106.00 1007.00 1008.00 1009.00\n",
+          "note": "a rising list: the first block is far below the rest"
+        },
+        {
+          "input": "1\n6 3\n2.50 7.25 1.75 9.99 3.01 4.50\n",
+          "note": "no day left over"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          5,
+          "small"
+        ],
+        [
+          12,
+          40,
+          20,
+          6,
+          "rest"
+        ],
+        [
+          13,
+          40,
+          12,
+          12,
+          "single"
+        ],
+        [
+          14,
+          30,
+          25,
+          7,
+          "rise"
+        ],
+        [
+          15,
+          40,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          60,
+          50,
+          "rest"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          49,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          7,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          50,
+          "rest"
+        ],
+        [
+          32,
+          60,
+          800,
+          9,
+          "rise"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the start and the end of every block for 7 days and 3 blocks: the sizes are 3, 2, 2.",
+    "One loop over the blocks is enough. Keep the place where the block starts, and move it by the size of the block after each round.",
+    "The train average needs no list of the other days: it is the sum of all sales minus the sum of the block, divided by the number of days outside the block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n)",
+      "summary": "Give every day its block number, and in each round walk over all days again to add up the days outside the block."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the sum of all sales; for each block take its own sum away to get the train average, so each day is touched only in its own round."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eleven days as dots, with their sale as the height. In each round a shaded block of days is tested against the average line of all other days, and a bar chart keeps the error of the round.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Number of blocks","hi-Latn":"Blocks ki ginti"},"values":["2","3","4","5"],"start":1}],"marks":[{"type":"rects","boxes":[[0.5,0,6.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,50.8,12,50.8]],"tone":"second","dashed":true},{"type":"segments","pairs":[[1,30,1,50.8],[2,42,2,50.8],[3,35,3,50.8],[4,70,4,50.8],[5,64,5,50.8],[6,28,6,50.8]],"tone":"bad"},{"type":"dots","points":[[7,33],[8,55],[9,80],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[5,64],[6,28]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[6.5,0,11.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,44.83,12,44.83]],"tone":"second","dashed":true},{"type":"segments","pairs":[[7,33,7,44.83],[8,55,8,44.83],[9,80,9,44.83],[10,47,10,44.83],[11,39,11,44.83]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[5,64],[6,28]],"tone":"second"},{"type":"dots","points":[[7,33],[8,55],[9,80],[10,47],[11,39]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[6.5,0,6.5,100]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[5,64],[6,28],[7,33],[8,55],[9,80],[10,47],[11,39]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0.5,0,4.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,49.43,12,49.43]],"tone":"second","dashed":true},{"type":"segments","pairs":[[1,30,1,49.43],[2,42,2,49.43],[3,35,3,49.43],[4,70,4,49.43]],"tone":"bad"},{"type":"dots","points":[[5,64],[6,28],[7,33],[8,55],[9,80],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[4.5,0,8.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,49,12,49]],"tone":"second","dashed":true},{"type":"segments","pairs":[[5,64,5,49],[6,28,6,49],[7,33,7,49],[8,55,8,49]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[9,80],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[5,64],[6,28],[7,33],[8,55]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[8.5,0,11.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,44.62,12,44.62]],"tone":"second","dashed":true},{"type":"segments","pairs":[[9,80,9,44.62],[10,47,10,44.62],[11,39,11,44.62]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[5,64],[6,28],[7,33],[8,55]],"tone":"second"},{"type":"dots","points":[[9,80],[10,47],[11,39]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[4.5,0,4.5,100],[8.5,0,8.5,100]],"tone":"mute"},{"type":"rects","boxes":[[0.5,0,3.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,52,12,52]],"tone":"second","dashed":true},{"type":"segments","pairs":[[1,30,1,52],[2,42,2,52],[3,35,3,52]],"tone":"bad"},{"type":"dots","points":[[4,70],[5,64],[6,28],[7,33],[8,55],[9,80],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[1,30],[2,42],[3,35]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[3.5,0,6.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,45.12,12,45.12]],"tone":"second","dashed":true},{"type":"segments","pairs":[[4,70,4,45.12],[5,64,5,45.12],[6,28,6,45.12]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[7,33],[8,55],[9,80],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[4,70],[5,64],[6,28]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[6.5,0,9.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,44.38,12,44.38]],"tone":"second","dashed":true},{"type":"segments","pairs":[[7,33,7,44.38],[8,55,8,44.38],[9,80,9,44.38]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[5,64],[6,28],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[7,33],[8,55],[9,80]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[9.5,0,11.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,48.56,12,48.56]],"tone":"second","dashed":true},{"type":"segments","pairs":[[10,47,10,48.56],[11,39,11,48.56]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[5,64],[6,28],[7,33],[8,55],[9,80]],"tone":"second"},{"type":"dots","points":[[10,47],[11,39]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3.5,0,3.5,100],[6.5,0,6.5,100],[9.5,0,9.5,100]],"tone":"mute"},{"type":"rects","boxes":[[3.5,0,5.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,43.22,12,43.22]],"tone":"second","dashed":true},{"type":"segments","pairs":[[4,70,4,43.22],[5,64,5,43.22]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[6,28],[7,33],[8,55],[9,80],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[4,70],[5,64]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[5.5,0,7.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,51.33,12,51.33]],"tone":"second","dashed":true},{"type":"segments","pairs":[[6,28,6,51.33],[7,33,7,51.33]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[5,64],[8,55],[9,80],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[6,28],[7,33]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[7.5,0,9.5,100]],"tone":"mute"},{"type":"segments","pairs":[[0,43.11,12,43.11]],"tone":"second","dashed":true},{"type":"segments","pairs":[[8,55,8,43.11],[9,80,9,43.11]],"tone":"bad"},{"type":"dots","points":[[1,30],[2,42],[3,35],[4,70],[5,64],[6,28],[7,33],[10,47],[11,39]],"tone":"second"},{"type":"dots","points":[[8,55],[9,80]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3.5,0,3.5,100],[5.5,0,5.5,100],[7.5,0,7.5,100],[9.5,0,9.5,100]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Round 1 tests days 1 to 6. The other 5 days have the average 50.8; the tested days are 16.8 away on average.","hi-Latn":"Round 1 mein din 1 se 6 ka test. Baaki 5 dinon ka average 50.8 hai; test wale din usse average 16.8 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[0,1,2,3,4],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2"],"values":[16.77,0],"range":[0,40],"tones":["main","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"6","tone":"main"},{"label":"Train average","value":"50.8","tone":"second"},{"label":"Error","value":"16.8","tone":"bad"}]},{"caption":{"en":"Round 2 tests days 7 to 11. The other 6 days have the average 44.8; the tested days are 13.0 away on average.","hi-Latn":"Round 2 mein din 7 se 11 ka test. Baaki 6 dinon ka average 44.8 hai; test wale din usse average 13.0 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[5,6,7,8,9],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2"],"values":[16.77,13.03],"range":[0,40],"tones":["mute","main"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"5","tone":"main"},{"label":"Train average","value":"44.8","tone":"second"},{"label":"Error","value":"13.0","tone":"bad"}]},{"caption":{"en":"Every day was tested once. The 2 errors have the average 14.9; they go from 13.0 to 16.8.","hi-Latn":"Har din ek baar test hua. 2 errors ka average 14.9 hai; wo 13.0 se 16.8 tak jaate hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[10,11],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2"],"values":[16.77,13.03],"range":[0,40],"tones":["good","good"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Final score","value":"14.9","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1 tests days 1 to 4. The other 7 days have the average 49.4; the tested days are 15.5 away on average.","hi-Latn":"Round 1 mein din 1 se 4 ka test. Baaki 7 dinon ka average 49.4 hai; test wale din usse average 15.5 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[12,13,14,15,16],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3"],"values":[15.46,0,0],"range":[0,40],"tones":["main","mute","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"4","tone":"main"},{"label":"Train average","value":"49.4","tone":"second"},{"label":"Error","value":"15.5","tone":"bad"}]},{"caption":{"en":"Round 2 tests days 5 to 8. The other 7 days have the average 49.0; the tested days are 14.5 away on average.","hi-Latn":"Round 2 mein din 5 se 8 ka test. Baaki 7 dinon ka average 49.0 hai; test wale din usse average 14.5 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[17,18,19,20,21],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3"],"values":[15.46,14.5,0],"range":[0,40],"tones":["mute","main","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"4","tone":"main"},{"label":"Train average","value":"49.0","tone":"second"},{"label":"Error","value":"14.5","tone":"bad"}]},{"caption":{"en":"Round 3 tests days 9 to 11. The other 8 days have the average 44.6; the tested days are 14.5 away on average.","hi-Latn":"Round 3 mein din 9 se 11 ka test. Baaki 8 dinon ka average 44.6 hai; test wale din usse average 14.5 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[22,23,24,25,26],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3"],"values":[15.46,14.5,14.46],"range":[0,40],"tones":["mute","mute","main"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"3","tone":"main"},{"label":"Train average","value":"44.6","tone":"second"},{"label":"Error","value":"14.5","tone":"bad"}]},{"caption":{"en":"Every day was tested once. The 3 errors have the average 14.8; they go from 14.5 to 15.5.","hi-Latn":"Har din ek baar test hua. 3 errors ka average 14.8 hai; wo 14.5 se 15.5 tak jaate hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[27,11],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3"],"values":[15.46,14.5,14.46],"range":[0,40],"tones":["good","good","good"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Final score","value":"14.8","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1 tests days 1 to 3. The other 8 days have the average 52.0; the tested days are 16.3 away on average.","hi-Latn":"Round 1 mein din 1 se 3 ka test. Baaki 8 dinon ka average 52.0 hai; test wale din usse average 16.3 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[28,29,30,31,32],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4"],"values":[16.33,0,0,0],"range":[0,40],"tones":["main","mute","mute","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"3","tone":"main"},{"label":"Train average","value":"52.0","tone":"second"},{"label":"Error","value":"16.3","tone":"bad"}]},{"caption":{"en":"Round 2 tests days 4 to 6. The other 8 days have the average 45.1; the tested days are 20.3 away on average.","hi-Latn":"Round 2 mein din 4 se 6 ka test. Baaki 8 dinon ka average 45.1 hai; test wale din usse average 20.3 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[33,34,35,36,37],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4"],"values":[16.33,20.29,0,0],"range":[0,40],"tones":["mute","main","mute","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"3","tone":"main"},{"label":"Train average","value":"45.1","tone":"second"},{"label":"Error","value":"20.3","tone":"bad"}]},{"caption":{"en":"Round 3 tests days 7 to 9. The other 8 days have the average 44.4; the tested days are 19.2 away on average.","hi-Latn":"Round 3 mein din 7 se 9 ka test. Baaki 8 dinon ka average 44.4 hai; test wale din usse average 19.2 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[38,39,40,41,42],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4"],"values":[16.33,20.29,19.21,0],"range":[0,40],"tones":["mute","mute","main","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"3","tone":"main"},{"label":"Train average","value":"44.4","tone":"second"},{"label":"Error","value":"19.2","tone":"bad"}]},{"caption":{"en":"Round 4 tests days 10 to 11. The other 9 days have the average 48.6; the tested days are 5.6 away on average.","hi-Latn":"Round 4 mein din 10 se 11 ka test. Baaki 9 dinon ka average 48.6 hai; test wale din usse average 5.6 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[43,44,45,46,47],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4"],"values":[16.33,20.29,19.21,5.556],"range":[0,40],"tones":["mute","mute","mute","main"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"2","tone":"main"},{"label":"Train average","value":"48.6","tone":"second"},{"label":"Error","value":"5.6","tone":"bad"}]},{"caption":{"en":"Every day was tested once. The 4 errors have the average 15.3; they go from 5.6 to 20.3.","hi-Latn":"Har din ek baar test hua. 4 errors ka average 15.3 hai; wo 5.6 se 20.3 tak jaate hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[48,11],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4"],"values":[16.33,20.29,19.21,5.556],"range":[0,40],"tones":["good","good","good","good"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Final score","value":"15.3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1 tests days 1 to 3. The other 8 days have the average 52.0; the tested days are 16.3 away on average.","hi-Latn":"Round 1 mein din 1 se 3 ka test. Baaki 8 dinon ka average 52.0 hai; test wale din usse average 16.3 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[28,29,30,31,32],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4","round 5"],"values":[16.33,0,0,0,0],"range":[0,40],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"3","tone":"main"},{"label":"Train average","value":"52.0","tone":"second"},{"label":"Error","value":"16.3","tone":"bad"}]},{"caption":{"en":"Round 2 tests days 4 to 5. The other 9 days have the average 43.2; the tested days are 23.8 away on average.","hi-Latn":"Round 2 mein din 4 se 5 ka test. Baaki 9 dinon ka average 43.2 hai; test wale din usse average 23.8 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[49,50,51,52,53],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4","round 5"],"values":[16.33,23.78,0,0,0],"range":[0,40],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"2","tone":"main"},{"label":"Train average","value":"43.2","tone":"second"},{"label":"Error","value":"23.8","tone":"bad"}]},{"caption":{"en":"Round 3 tests days 6 to 7. The other 9 days have the average 51.3; the tested days are 20.8 away on average.","hi-Latn":"Round 3 mein din 6 se 7 ka test. Baaki 9 dinon ka average 51.3 hai; test wale din usse average 20.8 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[54,55,56,57,58],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4","round 5"],"values":[16.33,23.78,20.83,0,0],"range":[0,40],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"2","tone":"main"},{"label":"Train average","value":"51.3","tone":"second"},{"label":"Error","value":"20.8","tone":"bad"}]},{"caption":{"en":"Round 4 tests days 8 to 9. The other 9 days have the average 43.1; the tested days are 24.4 away on average.","hi-Latn":"Round 4 mein din 8 se 9 ka test. Baaki 9 dinon ka average 43.1 hai; test wale din usse average 24.4 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[59,60,61,62,63],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4","round 5"],"values":[16.33,23.78,20.83,24.39,0],"range":[0,40],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"2","tone":"main"},{"label":"Train average","value":"43.1","tone":"second"},{"label":"Error","value":"24.4","tone":"bad"}]},{"caption":{"en":"Round 5 tests days 10 to 11. The other 9 days have the average 48.6; the tested days are 5.6 away on average.","hi-Latn":"Round 5 mein din 10 se 11 ka test. Baaki 9 dinon ka average 48.6 hai; test wale din usse average 5.6 door hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[43,44,45,46,47],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4","round 5"],"values":[16.33,23.78,20.83,24.39,5.556],"range":[0,40],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Tested days","value":"2","tone":"main"},{"label":"Train average","value":"48.6","tone":"second"},{"label":"Error","value":"5.6","tone":"bad"}]},{"caption":{"en":"Every day was tested once. The 5 errors have the average 18.2; they go from 5.6 to 24.4.","hi-Latn":"Har din ek baar test hua. 5 errors ka average 18.2 hai; wo 5.6 se 24.4 tak jaate hain."},"panels":[{"type":"plot","x":[0,12],"y":[0,100],"marks":[64,11],"xLabel":"day","yLabel":"sale"},{"type":"bars","names":["round 1","round 2","round 3","round 4","round 5"],"values":[16.33,23.78,20.83,24.39,5.556],"range":[0,40],"tones":["good","good","good","good","good"],"title":{"en":"Error of each round","hi-Latn":"Har round ka error"}}],"readouts":[{"label":"Final score","value":"18.2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does k-fold validation give you that one test pile does not?",
+    "back": "Every row is tested once by a model that has not seen it. You get `k` errors: their average is the score, and their spread shows how much luck there was."
+  },
+  "related": [
+    "ml-shuffled-rows-last-for-test",
+    "ml-fresh-folds-many-shuffles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har din ki test mein baari",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `k`; phir `n` bikri ke numbers.",
+      "output_format": "Har case ke liye do lines: blocks ke kram mein `k` errors, phir final score. Saare numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `2 ≤ k ≤ 50 and k ≤ n`\n- `0 ≤ sale ≤ 10000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Koi block khaali nahi hota, aur train pile mein kam se kam ek din hamesha hota hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "7 din aur 3 blocks ke liye har block ka shuru aur ant likho: sizes 3, 2, 2 hain.",
+        "Blocks par ek loop kaafi hai. Block jahan se shuru hota hai wo jagah yaad rakho, aur har round ke baad use block ke size se aage badhao.",
+        "Train average ke liye baaki dinon ki list nahi chahiye: poori bikri ka sum minus block ka sum, bhaag block ke bahar ke dinon ki ginti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har din ko uska block number do, aur har round mein saare dinon par dobara chal kar block ke bahar ke din jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori bikri ka sum rakho; har block ke liye uska apna sum ghata kar train average nikaalo, isliye har din sirf apne round mein chhua jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Blocks 10, 20, 60 aur 40, 60 hain. Round 1 ka guess 50 hai aur wo 40, 30 aur 10 se chookta hai. Round 2 ka guess 30 hai aur wo 10 aur 30 se chookta hai. Score dono errors ka average hai."
+            },
+            {
+              "explanation": "Case 1 mein har block ek din ka hai; guesses 7, 7 aur 4 hain. Case 2 mein saare din barabar hain, isliye har guess sahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gyarah din dots ki tarah, bikri unki oonchai hai. Har round mein dinon ka ek rangeen block baaki dinon ki average line se parkha jaata hai, aur bar chart mein us round ka error rakha jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "K-fold validation aisa kya deta hai jo ek test pile nahi deti?",
+        "back": "Har row ek baar aise model se test hoti hai jisne use dekha nahi. `k` errors milte hain: unka average score hai, aur unka phailaav batata hai ki kismat kitni thi."
+      }
+    }
+  }
+}

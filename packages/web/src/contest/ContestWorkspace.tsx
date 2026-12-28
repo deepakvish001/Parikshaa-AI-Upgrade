@@ -479,7 +479,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
                 ))}
               </span>
               <ProctorPill proctor={proctor} policy={policy} eye={beat?.eye?.state ?? attempt.eye?.state ?? null} />
-              <button type="button" className="ct-btn ct-btn-sm ct-btn-pri" onClick={() => setFinishing("ask")}>
+              <button type="button" className="ct-btn ct-btn-sm" onClick={() => setFinishing("ask")}>
                 Finish
               </button>
             </>
@@ -593,7 +593,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
                       <Play aria-hidden="true" />
                       {running ? "Running…" : "Run"}
                     </button>
-                    <button type="button" className="ct-btn ct-btn-sm ct-btn-pri" disabled={judging !== null || stopped || submitsLeft <= 0 || question === undefined} onClick={() => void submit()} aria-keyshortcuts="Control+'">
+                    <button type="button" className="ct-btn ct-btn-sm ct-btn-go" disabled={judging !== null || stopped || submitsLeft <= 0 || question === undefined} onClick={() => void submit()} aria-keyshortcuts="Control+'">
                       <Send aria-hidden="true" />
                       {judging !== null ? "Judging…" : "Submit"}
                     </button>

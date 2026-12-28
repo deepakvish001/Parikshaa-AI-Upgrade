@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-store-scaler-learnt-on-old-rows",
+  "version": 1,
+  "title": "The new shop that came out as all zeros",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scaling",
+      "train-and-test"
+    ],
+    "patterns": [
+      "standard-scaling",
+      "fit-on-train"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tests and broken program; the classic idea of standard scaling that is learnt on the training rows only.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `a`, `b` and `d`: the old shops, the new shops and the columns. Then come `a` lines of the old table and `b` lines of the new one, each with `d` whole numbers.",
+  "output_format": "For every case `a + b` lines: the rows of the old table, then the rows of the new one, `d` numbers a line with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ a, b ≤ 5000`\n- `1 ≤ d ≤ 12`\n- `the sum of (a + b) · d over all cases ≤ 60000`\n- `0 ≤ value ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "the sum of (a + b) * d over all cases is at most 60000"
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Both tables have at least one row and one column.",
+    "no_answer": "A column with spread 0 in the old table uses the spread 1.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-table-by-itself.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was: the new table is measured with its own mean and spread, so one new shop is always 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-tables-together.py"
+      },
+      "expect": "WA",
+      "why": "Learns the mean and the spread from old and new shops together, so equal shops agree but the old table no longer has mean 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-less-in-the-spread.py"
+      },
+      "expect": "WA",
+      "why": "Divides by n - 1 inside the spread, which the statement rules out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flat-column-wiped-out.py"
+      },
+      "expect": "WA",
+      "why": "Sets a column that was the same in all old shops to 0 in both tables, though a new shop may have another value there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n10 2\n20 6\n10 2\n20 6\n20 2\n",
+          "expected": "-1.000000 -1.000000\n1.000000 1.000000\n-1.000000 -1.000000\n1.000000 1.000000\n1.000000 -1.000000\n",
+          "explanation": "The old areas have mean 15 and spread 5, the old helpers mean 4 and spread 2. The new shop has the area 20 like shop 2 and 2 helpers like shop 1, so it gets their steps, 1 and -1."
+        },
+        {
+          "input": "1\n3 2 2\n30 1\n30 4\n30 1\n35 4\n30 0\n",
+          "expected": "0.000000 -0.707107\n0.000000 1.414214\n0.000000 -0.707107\n5.000000 1.414214\n0.000000 -1.414214\n",
+          "explanation": "Column 1 is 30 in every old shop, so its spread counts as 1 and the value 35 is 5 steps away. Column 2 has mean 2 and spread √2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n7\n9\n",
+          "note": "one old shop, one new shop, one column"
+        },
+        {
+          "input": "1\n1 1 2\n5 8\n5 8\n",
+          "note": "one old shop and its twin"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n0\n1000\n1000\n0\n",
+          "note": "the smallest and the largest values"
+        },
+        {
+          "input": "1\n2 1 3\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "everything is 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 5\n1 2 3 4 5\n3 2 7 0 5\n2 9 5 4 6\n",
+          "note": "more columns than old shops"
+        },
+        {
+          "input": "1\n3 3 3\n1 10 100\n2 30 500\n6 20 300\n2 30 500\n4 10 100\n1 20 900\n",
+          "note": "as many old shops as columns: the wrong axis would still run"
+        },
+        {
+          "input": "1\n3 3 2\n10 4\n20 6\n40 5\n40 5\n40 5\n40 5\n",
+          "note": "new shops all equal, old ones not"
+        },
+        {
+          "input": "1\n4 2 2\n1 3\n2 2\n3 1\n2 2\n900 800\n1000 900\n",
+          "note": "new shops far from the old ones"
+        },
+        {
+          "input": "1\n4 3 2\n50 1\n50 2\n50 3\n50 4\n49 2\n50 9\n60 4\n",
+          "note": "a flat column beside a moving one, new values on both sides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          3,
+          3,
+          "twin"
+        ],
+        [
+          13,
+          30,
+          5,
+          4,
+          4,
+          "flat"
+        ],
+        [
+          14,
+          40,
+          6,
+          1,
+          5,
+          "one"
+        ],
+        [
+          15,
+          40,
+          3,
+          3,
+          3,
+          "flat"
+        ],
+        [
+          16,
+          30,
+          9,
+          6,
+          6,
+          "twin"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4500,
+          500,
+          12,
+          "full"
+        ],
+        [
+          22,
+          10,
+          400,
+          100,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          150,
+          1,
+          9,
+          "one"
+        ],
+        [
+          32,
+          40,
+          80,
+          60,
+          10,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run the program by hand on a new table with one shop. What is the mean of one value, and how far is the value from it?",
+    "The two promises about old shops and equal values leave no choice. Which shops must decide what \"usual\" means?",
+    "Work out the mean and the spread of each column once, from the old table only, and use these same two rows of numbers for both tables."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((a + b) · d)",
+      "space": "O((a + b) · d)",
+      "summary": "Go column by column with loops: add up the old values, find their mean and spread, and place each old and new value."
+    },
+    {
+      "name": "optimal",
+      "time": "O((a + b) · d)",
+      "space": "O((a + b) · d)",
+      "summary": "Take the mean and the spread of each column from the old table, turn a spread of 0 into 1, and use the same two rows of numbers on both tables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Left, six old shops and four new ones by floor area and bills a day. Right, the same shops in steps, placed one by one. The choice shows the program as it is now and after the repair. One new shop is the twin of an old one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"program","kind":"choice","label":{"en":"The program","hi-Latn":"Program"},"values":["as it is now","repaired"],"start":0}],"marks":[{"type":"dots","points":[[20,40],[30,70],[35,50],[45,90],[50,60],[60,110]],"tone":"second"},{"type":"dots","points":[[60,110],[80,130],[75,100],[95,150]],"tone":"main","shape":"square"},{"type":"segments","pairs":[[-3,0,5,0],[0,-3,0,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[-1.512,-1.26],[-0.7559,0],[-0.378,-0.8402],[0.378,0.8402],[0.7559,-0.4201],[1.512,1.68]],"tone":"second"},{"type":"dots","points":[[60,110]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-1.4,-0.6509]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.512,1.68,-1.4,-0.6509]],"tone":"bad","dashed":true},{"type":"dots","points":[[80,130]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-1.4,-0.6509]],"tone":"main","shape":"square"},{"type":"dots","points":[[0.2,0.3906]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[75,100]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-1.4,-0.6509],[0.2,0.3906]],"tone":"main","shape":"square"},{"type":"dots","points":[[-0.2,-1.172]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[95,150]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-1.4,-0.6509],[0.2,0.3906],[-0.2,-1.172]],"tone":"main","shape":"square"},{"type":"dots","points":[[1.4,1.432]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1.512,1.68]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1.512,1.68]],"tone":"main","shape":"square"},{"type":"dots","points":[[3.024,2.521]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1.512,1.68],[3.024,2.521]],"tone":"main","shape":"square"},{"type":"dots","points":[[2.646,1.26]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1.512,1.68],[3.024,2.521],[2.646,1.26]],"tone":"main","shape":"square"},{"type":"dots","points":[[4.158,3.361]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Circles are old shops, squares are new. The old shops are placed in steps around 0.","hi-Latn":"Gol purani dukaanein hain, square nayi. Purani dukaanein 0 ke aas paas steps mein rakhi hain."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"Old shops","value":"6","tone":"second"},{"label":"New shops placed","value":"0","tone":"main"}]},{"caption":{"en":"New shop 1, area 60 and 110 bills, lands at -1.40 and -0.65. Its old twin is at 1.51 and 1.68.","hi-Latn":"Nayi dukaan 1, area 60 aur 110 bills, -1.40 aur -0.65 par aati hai. Uski purani judwa 1.51 aur 1.68 par hai."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1,4],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3,5,6],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"New shop, area","value":"-1.40 steps","tone":"main"},{"label":"New shop, bills","value":"-0.65 steps","tone":"main"},{"label":"Twins agree","value":"no","tone":"bad"}]},{"caption":{"en":"New shop 2, area 80 and 130 bills, lands at 0.20 and 0.39.","hi-Latn":"Nayi dukaan 2, area 80 aur 130 bills, 0.20 aur 0.39 par aati hai."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1,7],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3,8,9,6],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"New shop, area","value":"0.20 steps","tone":"main"},{"label":"New shop, bills","value":"0.39 steps","tone":"main"},{"label":"Twins agree","value":"no","tone":"bad"}]},{"caption":{"en":"New shop 3, area 75 and 100 bills, lands at -0.20 and -1.17.","hi-Latn":"Nayi dukaan 3, area 75 aur 100 bills, -0.20 aur -1.17 par aati hai."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1,10],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3,11,12,6],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"New shop, area","value":"-0.20 steps","tone":"main"},{"label":"New shop, bills","value":"-1.17 steps","tone":"main"},{"label":"Twins agree","value":"no","tone":"bad"}]},{"caption":{"en":"New shop 4, area 95 and 150 bills, lands at 1.40 and 1.43.","hi-Latn":"Nayi dukaan 4, area 95 aur 150 bills, 1.40 aur 1.43 par aati hai."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1,13],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3,14,15,6],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"New shop, area","value":"1.40 steps","tone":"main"},{"label":"New shop, bills","value":"1.43 steps","tone":"main"},{"label":"Twins agree","value":"no","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Circles are old shops, squares are new. The old shops are placed in steps around 0.","hi-Latn":"Gol purani dukaanein hain, square nayi. Purani dukaanein 0 ke aas paas steps mein rakhi hain."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"Old shops","value":"6","tone":"second"},{"label":"New shops placed","value":"0","tone":"main"}]},{"caption":{"en":"New shop 1, area 60 and 110 bills, lands at 1.51 and 1.68. Its old twin is at 1.51 and 1.68.","hi-Latn":"Nayi dukaan 1, area 60 aur 110 bills, 1.51 aur 1.68 par aati hai. Uski purani judwa 1.51 aur 1.68 par hai."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1,4],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3,16],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"New shop, area","value":"1.51 steps","tone":"main"},{"label":"New shop, bills","value":"1.68 steps","tone":"main"},{"label":"Twins agree","value":"yes","tone":"good"}]},{"caption":{"en":"New shop 2, area 80 and 130 bills, lands at 3.02 and 2.52.","hi-Latn":"Nayi dukaan 2, area 80 aur 130 bills, 3.02 aur 2.52 par aati hai."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1,7],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3,17,18],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"New shop, area","value":"3.02 steps","tone":"main"},{"label":"New shop, bills","value":"2.52 steps","tone":"main"},{"label":"Twins agree","value":"yes","tone":"good"}]},{"caption":{"en":"New shop 3, area 75 and 100 bills, lands at 2.65 and 1.26.","hi-Latn":"Nayi dukaan 3, area 75 aur 100 bills, 2.65 aur 1.26 par aati hai."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1,10],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3,19,20],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"New shop, area","value":"2.65 steps","tone":"main"},{"label":"New shop, bills","value":"1.26 steps","tone":"main"},{"label":"Twins agree","value":"yes","tone":"good"}]},{"caption":{"en":"New shop 4, area 95 and 150 bills, lands at 4.16 and 3.36.","hi-Latn":"Nayi dukaan 4, area 95 aur 150 bills, 4.16 aur 3.36 par aati hai."},"panels":[{"type":"plot","x":[0,110],"y":[20,170],"marks":[0,1,13],"xLabel":"floor area","yLabel":"bills a day","title":{"en":"The facts","hi-Latn":"Asli baatein"}},{"type":"plot","x":[-3,5],"y":[-3,5],"marks":[2,3,21,22],"xLabel":"area in steps","yLabel":"bills in steps","title":{"en":"In steps","hi-Latn":"Steps mein"}}],"readouts":[{"label":"New shop, area","value":"4.16 steps","tone":"main"},{"label":"New shop, bills","value":"3.36 steps","tone":"main"},{"label":"Twins agree","value":"yes","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Where do the mean and the spread come from when unseen rows are scaled?",
+    "back": "From the training rows, worked out once for each column. The unseen rows only use them. If they brought their own, equal rows would get different numbers and a single row would be all zeros."
+  },
+  "related": [
+    "ml-shelf-prices-zero-to-one",
+    "ml-bulk-orders-log-then-middle",
+    "ml-meter-use-in-bins"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nayi dukaan jo poori zero nikli",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `a`, `b` aur `d`, yaani purani dukaanein, nayi dukaanein aur columns. Phir old table ki `a` lines aur new table ki `b` lines hain, har ek mein `d` whole numbers.",
+      "output_format": "Har case ke liye `a + b` lines: old table ki rows, phir new table ki rows, har line mein `d` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ a, b ≤ 5000`\n- `1 ≤ d ≤ 12`\n- `the sum of (a + b) · d over all cases ≤ 60000`\n- `0 ≤ value ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Dono tables mein kam se kam ek row aur ek column hai.",
+        "no_answer": "Jis column ka spread old table mein 0 hai, uske liye spread 1 lo.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Program ko haath se us new table par chalao jisme ek hi dukaan hai. Ek value ka mean kya hai, aur value usse kitni door hai?",
+        "Purani dukaanon aur barabar values wale do vaade koi choice nahi chhodte. \"Usual\" kya hai, ye kaunsi dukaanein tay karengi?",
+        "Har column ka mean aur spread ek hi baar nikaalo, sirf old table se, aur numbers ki yahi do rows dono tables ke liye use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loops se ek ek column lo: purani values jodo, unka mean aur spread nikaalo, aur har purani aur nayi value ko jagah do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column ka mean aur spread old table se lo, 0 spread ko 1 bana do, aur numbers ki yahi do rows dono tables par lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Purane area ka mean 15 aur spread 5 hai, purane helpers ka mean 4 aur spread 2. Nayi dukaan ka area shop 2 jaisa 20 hai aur helpers shop 1 jaise 2, isliye use unhi ke steps milte hain, 1 aur -1."
+            },
+            {
+              "explanation": "Column 1 har purani dukaan mein 30 hai, isliye uska spread 1 maana jaata hai aur value 35, 5 steps door hai. Column 2 ka mean 2 aur spread √2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein chhe purani aur chaar nayi dukaanein, floor area aur din ke bills ke hisaab se. Daayein wahi dukaanein steps mein, ek ek karke. Choice program ko abhi aur theek hone ke baad dikhati hai. Ek nayi dukaan ek purani ki judwa hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Unseen rows ko scale karte waqt mean aur spread kahan se aate hain?",
+        "back": "Training rows se, har column ke liye ek baar nikaale hue. Unseen rows unhe sirf use karti hain. Apne khud ke hote, to barabar rows ko alag numbers milte aur akeli row poori zero hoti."
+      }
+    }
+  }
+}

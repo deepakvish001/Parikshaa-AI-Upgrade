@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-jersey-number-match",
+  "version": 1,
+  "title": "Two players in the same number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "probability",
+      "counting"
+    ],
+    "patterns": [
+      "complement-count",
+      "log-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story, numbers and tests; the classic idea behind it is the birthday count.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Counting and Bayes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with `n` and `d`.",
+  "output_format": "For every case one line: $p$ with 9 decimals and $\\frac{1}{p}$ with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200000`\n- `the sum of n over all cases ≤ 500000`\n- `1 ≤ d ≤ 1000000000000000 (10^15)`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "the sum over all cases is at most 500000"
+    },
+    {
+      "name": "d",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one player. With one player no match is possible, so the answer is 0 and 0.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subtracts-from-one.py"
+      },
+      "expect": "WA",
+      "why": "Takes 1 minus a product that is almost 1, so for a large d the few digits left are rounding noise or plain zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-first-player.py"
+      },
+      "expect": "WA",
+      "why": "Finds the chance that someone matches one fixed player, and forgets the matches among the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-players-than-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Does not treat n larger than d on its own, so the log of a negative chance turns the answer into nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 10\n3 10\n5 4\n",
+          "expected": "0.100000000 10.000000\n0.280000000 3.571429\n1.000000000 1.000000\n",
+          "explanation": "Two players match with chance 1/10. For three, all differ with chance 0.9 · 0.8 = 0.72, so a match has 0.28. Five players cannot all differ with only 4 numbers."
+        },
+        {
+          "input": "2\n1 99\n4 5\n",
+          "expected": "0.000000000 0.000000\n0.808000000 1.237624\n",
+          "explanation": "One player has nobody to match. Four players on 5 numbers all differ with chance 4/5 · 3/5 · 2/5 = 0.192, which leaves 0.808."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one player, one number"
+        },
+        {
+          "input": "1\n2 1\n",
+          "note": "two players, one number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1000000000000000\n1 1000000000000000\n",
+          "note": "the rarest match there can be"
+        },
+        {
+          "input": "2\n200000 1\n200000 1000000000000000\n",
+          "note": "the most players in one case, with fewest and most numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 2\n3 3\n6 6\n12 12\n",
+          "note": "as many players as numbers"
+        },
+        {
+          "input": "4\n3 2\n7 6\n13 12\n25 24\n",
+          "note": "one player more than there are numbers"
+        },
+        {
+          "input": "3\n9 2\n40 7\n500 60\n",
+          "note": "far more players than numbers"
+        },
+        {
+          "input": "4\n3 1000000000000\n11 700000000000001\n25 99999999999999\n2 300000000000007\n",
+          "note": "small camps with very many numbers"
+        },
+        {
+          "input": "4\n5 14\n10 65\n41 1200\n1178 1000000\n",
+          "note": "chances close to one half"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "close"
+        ],
+        [
+          12,
+          40,
+          12,
+          "over"
+        ],
+        [
+          13,
+          40,
+          20,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          40,
+          "close"
+        ],
+        [
+          16,
+          30,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          200000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          9000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5000,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          8000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A match can happen in many ways: one pair, two pairs, three together. Is the opposite event easier to count?",
+    "Let the players write one after another. When `i` numbers are already used and all different, the next player stays clear of them with chance `1 - i/d`. Multiply these chances.",
+    "For a huge `d` the product is so near 1 that `1 - product` keeps no good digits. Add the logs with `np.log1p`, then go back with `np.expm1`, which gives the small difference itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) exact fractions with long whole numbers",
+      "space": "O(n) digits",
+      "summary": "Count exactly with fractions, player by player, and take the difference from 1 at the end; nothing is rounded, but the whole numbers grow very long."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Add the logs of the chances that each player stays clear, using log1p, and turn the sum into the match chance with expm1, so tiny chances keep all their digits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A board of jersey numbers fills up as players join one by one, and a second plot shows the chance of a match climbing with every player. The control changes how many numbers there are.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"numbers","kind":"choice","label":{"en":"How many numbers","hi-Latn":"Kitne numbers"},"values":["16","32","48"],"start":1}],"marks":[{"type":"line","points":[[0,0.5],[13,0.5]],"tone":"mute","dashed":true},{"type":"line","points":[[1,0],[2,0.0625],[3,0.1797],[4,0.3335],[5,0.5001],[6,0.6563],[7,0.7852],[8,0.8792],[9,0.9396],[10,0.9736],[11,0.9901],[12,0.9969]],"tone":"second"},{"type":"dots","points":[[1,0]],"tone":"main","big":true},{"type":"dots","points":[[2,0.0625]],"tone":"main","big":true},{"type":"dots","points":[[3,0.1797]],"tone":"main","big":true},{"type":"dots","points":[[4,0.3335]],"tone":"main","big":true},{"type":"dots","points":[[5,0.5001]],"tone":"main","big":true},{"type":"dots","points":[[6,0.6563]],"tone":"main","big":true},{"type":"dots","points":[[7,0.7852]],"tone":"main","big":true},{"type":"dots","points":[[8,0.8792]],"tone":"main","big":true},{"type":"dots","points":[[9,0.9396]],"tone":"main","big":true},{"type":"dots","points":[[10,0.9736]],"tone":"main","big":true},{"type":"dots","points":[[11,0.9901]],"tone":"main","big":true},{"type":"dots","points":[[12,0.9969]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.03125],[3,0.0918],[4,0.1769],[5,0.2798],[6,0.3924],[7,0.5063],[8,0.6143],[9,0.7107],[10,0.7921],[11,0.8571],[12,0.9062]],"tone":"second"},{"type":"dots","points":[[2,0.03125]],"tone":"main","big":true},{"type":"dots","points":[[3,0.0918]],"tone":"main","big":true},{"type":"dots","points":[[4,0.1769]],"tone":"main","big":true},{"type":"dots","points":[[5,0.2798]],"tone":"main","big":true},{"type":"dots","points":[[6,0.3924]],"tone":"main","big":true},{"type":"dots","points":[[7,0.5063]],"tone":"main","big":true},{"type":"dots","points":[[8,0.6143]],"tone":"main","big":true},{"type":"dots","points":[[9,0.7107]],"tone":"main","big":true},{"type":"dots","points":[[10,0.7921]],"tone":"main","big":true},{"type":"dots","points":[[11,0.8571]],"tone":"main","big":true},{"type":"dots","points":[[12,0.9062]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.02083],[3,0.06163],[4,0.1203],[5,0.1936],[6,0.2776],[7,0.3679],[8,0.4601],[9,0.5501],[10,0.6344],[11,0.7106],[12,0.7769]],"tone":"second"},{"type":"dots","points":[[2,0.02083]],"tone":"main","big":true},{"type":"dots","points":[[3,0.06163]],"tone":"main","big":true},{"type":"dots","points":[[4,0.1203]],"tone":"main","big":true},{"type":"dots","points":[[5,0.1936]],"tone":"main","big":true},{"type":"dots","points":[[6,0.2776]],"tone":"main","big":true},{"type":"dots","points":[[7,0.3679]],"tone":"main","big":true},{"type":"dots","points":[[8,0.4601]],"tone":"main","big":true},{"type":"dots","points":[[9,0.5501]],"tone":"main","big":true},{"type":"dots","points":[[10,0.6344]],"tone":"main","big":true},{"type":"dots","points":[[11,0.7106]],"tone":"main","big":true},{"type":"dots","points":[[12,0.7769]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Player 1 takes number 9. There are now 0 pairs of players, and the chance of a match is 0.000.","hi-Latn":"Player 1 number 9 leta hai. Ab players ki 0 jodiyan hain, aur match ka chance 0.000 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,2],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"1"},{"label":"Pairs","value":"0","tone":"second"},{"label":"Chance of a match","value":"0.000","tone":"main"}]},{"caption":{"en":"Player 2 takes number 12. There are now 1 pairs of players, and the chance of a match is 0.062.","hi-Latn":"Player 2 number 12 leta hai. Ab players ki 1 jodiyan hain, aur match ka chance 0.062 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[[null,null,null,null,null,null,null,null],["second",null,null,"main",null,null,null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,3],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"2"},{"label":"Pairs","value":"1","tone":"second"},{"label":"Chance of a match","value":"0.062","tone":"main"}]},{"caption":{"en":"Player 3 takes number 1. There are now 3 pairs of players, and the chance of a match is 0.180.","hi-Latn":"Player 3 number 1 leta hai. Ab players ki 3 jodiyan hain, aur match ka chance 0.180 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["main",null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,4],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"3"},{"label":"Pairs","value":"3","tone":"second"},{"label":"Chance of a match","value":"0.180","tone":"main"}]},{"caption":{"en":"Player 4 takes number 15. There are now 6 pairs of players, and the chance of a match is 0.333.","hi-Latn":"Player 4 number 15 leta hai. Ab players ki 6 jodiyan hain, aur match ka chance 0.333 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second",null,null,null,null,null,null,null],["second",null,null,"second",null,null,"main",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,5],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"4"},{"label":"Pairs","value":"6","tone":"second"},{"label":"Chance of a match","value":"0.333","tone":"main"}]},{"caption":{"en":"Player 5 takes number 8. There are now 10 pairs of players, and the chance of a match is 0.500.","hi-Latn":"Player 5 number 8 leta hai. Ab players ki 10 jodiyan hain, aur match ka chance 0.500 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second",null,null,null,null,null,null,"main"],["second",null,null,"second",null,null,"second",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,6],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"5"},{"label":"Pairs","value":"10","tone":"second"},{"label":"Chance of a match","value":"0.500","tone":"main"}]},{"caption":{"en":"Player 6 takes number 2. There are now 15 pairs of players, and the chance of a match is 0.656.","hi-Latn":"Player 6 number 2 leta hai. Ab players ki 15 jodiyan hain, aur match ka chance 0.656 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second","main",null,null,null,null,null,"second"],["second",null,null,"second",null,null,"second",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,7],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"6"},{"label":"Pairs","value":"15","tone":"second"},{"label":"Chance of a match","value":"0.656","tone":"main"}]},{"caption":{"en":"Player 7 takes number 6. There are now 21 pairs of players, and the chance of a match is 0.785.","hi-Latn":"Player 7 number 6 leta hai. Ab players ki 21 jodiyan hain, aur match ka chance 0.785 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second","second",null,null,null,"main",null,"second"],["second",null,null,"second",null,null,"second",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,8],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"7"},{"label":"Pairs","value":"21","tone":"second"},{"label":"Chance of a match","value":"0.785","tone":"main"}]},{"caption":{"en":"Player 8 takes number 4. There are now 28 pairs of players, and the chance of a match is 0.879.","hi-Latn":"Player 8 number 4 leta hai. Ab players ki 28 jodiyan hain, aur match ka chance 0.879 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second","second",null,"main",null,"second",null,"second"],["second",null,null,"second",null,null,"second",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,9],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"8"},{"label":"Pairs","value":"28","tone":"second"},{"label":"Chance of a match","value":"0.879","tone":"main"}]},{"caption":{"en":"Player 9 takes number 12. There are now 36 pairs of players, and the chance of a match is 0.940. Here 12 is worn twice.","hi-Latn":"Player 9 number 12 leta hai. Ab players ki 36 jodiyan hain, aur match ka chance 0.940 hai. Yahan 12 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second","second",null,"second",null,"second",null,"second"],["second",null,null,"bad",null,null,"second",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,10],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"9"},{"label":"Pairs","value":"36","tone":"second"},{"label":"Chance of a match","value":"0.940","tone":"main"}]},{"caption":{"en":"Player 10 takes number 16. There are now 45 pairs of players, and the chance of a match is 0.974. Here 12 is worn twice.","hi-Latn":"Player 10 number 16 leta hai. Ab players ki 45 jodiyan hain, aur match ka chance 0.974 hai. Yahan 12 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second","second",null,"second",null,"second",null,"second"],["second",null,null,"bad",null,null,"second","main"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,11],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"10"},{"label":"Pairs","value":"45","tone":"second"},{"label":"Chance of a match","value":"0.974","tone":"main"}]},{"caption":{"en":"Player 11 takes number 8. There are now 55 pairs of players, and the chance of a match is 0.990. Here 8 is worn twice.","hi-Latn":"Player 11 number 8 leta hai. Ab players ki 55 jodiyan hain, aur match ka chance 0.990 hai. Yahan 8 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second","second",null,"second",null,"second",null,"bad"],["second",null,null,"bad",null,null,"second","second"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,12],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"11"},{"label":"Pairs","value":"55","tone":"second"},{"label":"Chance of a match","value":"0.990","tone":"main"}]},{"caption":{"en":"Player 12 takes number 13. There are now 66 pairs of players, and the chance of a match is 0.997. Here 8 is worn twice.","hi-Latn":"Player 12 number 13 leta hai. Ab players ki 66 jodiyan hain, aur match ka chance 0.997 hai. Yahan 8 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]],"tones":[["second","second",null,"second",null,"second",null,"bad"],["second",null,null,"bad","main",null,"second","second"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,13],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"12"},{"label":"Pairs","value":"66","tone":"second"},{"label":"Chance of a match","value":"0.997","tone":"main"}]}]},{"frames":[{"caption":{"en":"Player 1 takes number 17. There are now 0 pairs of players, and the chance of a match is 0.000.","hi-Latn":"Player 1 number 17 leta hai. Ab players ki 0 jodiyan hain, aur match ka chance 0.000 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,2],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"1"},{"label":"Pairs","value":"0","tone":"second"},{"label":"Chance of a match","value":"0.000","tone":"main"}]},{"caption":{"en":"Player 2 takes number 23. There are now 1 pairs of players, and the chance of a match is 0.031.","hi-Latn":"Player 2 number 23 leta hai. Ab players ki 1 jodiyan hain, aur match ka chance 0.031 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,15],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"2"},{"label":"Pairs","value":"1","tone":"second"},{"label":"Chance of a match","value":"0.031","tone":"main"}]},{"caption":{"en":"Player 3 takes number 2. There are now 3 pairs of players, and the chance of a match is 0.092.","hi-Latn":"Player 3 number 2 leta hai. Ab players ki 3 jodiyan hain, aur match ka chance 0.092 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,null,null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,16],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"3"},{"label":"Pairs","value":"3","tone":"second"},{"label":"Chance of a match","value":"0.092","tone":"main"}]},{"caption":{"en":"Player 4 takes number 30. There are now 6 pairs of players, and the chance of a match is 0.177.","hi-Latn":"Player 4 number 30 leta hai. Ab players ki 6 jodiyan hain, aur match ka chance 0.177 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,"main",null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,17],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"4"},{"label":"Pairs","value":"6","tone":"second"},{"label":"Chance of a match","value":"0.177","tone":"main"}]},{"caption":{"en":"Player 5 takes number 16. There are now 10 pairs of players, and the chance of a match is 0.280.","hi-Latn":"Player 5 number 16 leta hai. Ab players ki 10 jodiyan hain, aur match ka chance 0.280 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,"main"],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,18],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"5"},{"label":"Pairs","value":"10","tone":"second"},{"label":"Chance of a match","value":"0.280","tone":"main"}]},{"caption":{"en":"Player 6 takes number 4. There are now 15 pairs of players, and the chance of a match is 0.392.","hi-Latn":"Player 6 number 4 leta hai. Ab players ki 15 jodiyan hain, aur match ka chance 0.392 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,"main",null,null,null,null],[null,null,null,null,null,null,null,"second"],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,19],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"6"},{"label":"Pairs","value":"15","tone":"second"},{"label":"Chance of a match","value":"0.392","tone":"main"}]},{"caption":{"en":"Player 7 takes number 11. There are now 21 pairs of players, and the chance of a match is 0.506.","hi-Latn":"Player 7 number 11 leta hai. Ab players ki 21 jodiyan hain, aur match ka chance 0.506 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,"second",null,null,null,null],[null,null,"main",null,null,null,null,"second"],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,20],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"7"},{"label":"Pairs","value":"21","tone":"second"},{"label":"Chance of a match","value":"0.506","tone":"main"}]},{"caption":{"en":"Player 8 takes number 8. There are now 28 pairs of players, and the chance of a match is 0.614.","hi-Latn":"Player 8 number 8 leta hai. Ab players ki 28 jodiyan hain, aur match ka chance 0.614 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,"second",null,null,null,"main"],[null,null,"second",null,null,null,null,"second"],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,21],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"8"},{"label":"Pairs","value":"28","tone":"second"},{"label":"Chance of a match","value":"0.614","tone":"main"}]},{"caption":{"en":"Player 9 takes number 24. There are now 36 pairs of players, and the chance of a match is 0.711.","hi-Latn":"Player 9 number 24 leta hai. Ab players ki 36 jodiyan hain, aur match ka chance 0.711 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,"second",null,null,null,"second"],[null,null,"second",null,null,null,null,"second"],["second",null,null,null,null,null,"second","main"],[null,null,null,null,null,"second",null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,22],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"9"},{"label":"Pairs","value":"36","tone":"second"},{"label":"Chance of a match","value":"0.711","tone":"main"}]},{"caption":{"en":"Player 10 takes number 31. There are now 45 pairs of players, and the chance of a match is 0.792.","hi-Latn":"Player 10 number 31 leta hai. Ab players ki 45 jodiyan hain, aur match ka chance 0.792 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,"second",null,null,null,"second"],[null,null,"second",null,null,null,null,"second"],["second",null,null,null,null,null,"second","second"],[null,null,null,null,null,"second","main",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,23],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"10"},{"label":"Pairs","value":"45","tone":"second"},{"label":"Chance of a match","value":"0.792","tone":"main"}]},{"caption":{"en":"Player 11 takes number 16. There are now 55 pairs of players, and the chance of a match is 0.857. Here 16 is worn twice.","hi-Latn":"Player 11 number 16 leta hai. Ab players ki 55 jodiyan hain, aur match ka chance 0.857 hai. Yahan 16 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,"second",null,null,null,"second"],[null,null,"second",null,null,null,null,"bad"],["second",null,null,null,null,null,"second","second"],[null,null,null,null,null,"second","second",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,24],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"11"},{"label":"Pairs","value":"55","tone":"second"},{"label":"Chance of a match","value":"0.857","tone":"main"}]},{"caption":{"en":"Player 12 takes number 25. There are now 66 pairs of players, and the chance of a match is 0.906. Here 16 is worn twice.","hi-Latn":"Player 12 number 25 leta hai. Ab players ki 66 jodiyan hain, aur match ka chance 0.906 hai. Yahan 16 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32]],"tones":[[null,"second",null,"second",null,null,null,"second"],[null,null,"second",null,null,null,null,"bad"],["second",null,null,null,null,null,"second","second"],["main",null,null,null,null,"second","second",null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,14,25],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"12"},{"label":"Pairs","value":"66","tone":"second"},{"label":"Chance of a match","value":"0.906","tone":"main"}]}]},{"frames":[{"caption":{"en":"Player 1 takes number 40. There are now 0 pairs of players, and the chance of a match is 0.000.","hi-Latn":"Player 1 number 40 leta hai. Ab players ki 0 jodiyan hain, aur match ka chance 0.000 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,2],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"1"},{"label":"Pairs","value":"0","tone":"second"},{"label":"Chance of a match","value":"0.000","tone":"main"}]},{"caption":{"en":"Player 2 takes number 17. There are now 1 pairs of players, and the chance of a match is 0.021.","hi-Latn":"Player 2 number 17 leta hai. Ab players ki 1 jodiyan hain, aur match ka chance 0.021 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,27],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"2"},{"label":"Pairs","value":"1","tone":"second"},{"label":"Chance of a match","value":"0.021","tone":"main"}]},{"caption":{"en":"Player 3 takes number 48. There are now 3 pairs of players, and the chance of a match is 0.062.","hi-Latn":"Player 3 number 48 leta hai. Ab players ki 3 jodiyan hain, aur match ka chance 0.062 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,"main"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,28],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"3"},{"label":"Pairs","value":"3","tone":"second"},{"label":"Chance of a match","value":"0.062","tone":"main"}]},{"caption":{"en":"Player 4 takes number 23. There are now 6 pairs of players, and the chance of a match is 0.120.","hi-Latn":"Player 4 number 23 leta hai. Ab players ki 6 jodiyan hain, aur match ka chance 0.120 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,"second"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,29],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"4"},{"label":"Pairs","value":"6","tone":"second"},{"label":"Chance of a match","value":"0.120","tone":"main"}]},{"caption":{"en":"Player 5 takes number 45. There are now 10 pairs of players, and the chance of a match is 0.194.","hi-Latn":"Player 5 number 45 leta hai. Ab players ki 10 jodiyan hain, aur match ka chance 0.194 hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second"],[null,null,null,null,"main",null,null,"second"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,30],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"5"},{"label":"Pairs","value":"10","tone":"second"},{"label":"Chance of a match","value":"0.194","tone":"main"}]},{"caption":{"en":"Player 6 takes number 48. There are now 15 pairs of players, and the chance of a match is 0.278. Here 48 is worn twice.","hi-Latn":"Player 6 number 48 leta hai. Ab players ki 15 jodiyan hain, aur match ka chance 0.278 hai. Yahan 48 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second"],[null,null,null,null,"second",null,null,"bad"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,31],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"6"},{"label":"Pairs","value":"15","tone":"second"},{"label":"Chance of a match","value":"0.278","tone":"main"}]},{"caption":{"en":"Player 7 takes number 42. There are now 21 pairs of players, and the chance of a match is 0.368. Here 48 is worn twice.","hi-Latn":"Player 7 number 42 leta hai. Ab players ki 21 jodiyan hain, aur match ka chance 0.368 hai. Yahan 48 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second"],[null,"main",null,null,"second",null,null,"bad"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,32],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"7"},{"label":"Pairs","value":"21","tone":"second"},{"label":"Chance of a match","value":"0.368","tone":"main"}]},{"caption":{"en":"Player 8 takes number 34. There are now 28 pairs of players, and the chance of a match is 0.460. Here 48 is worn twice.","hi-Latn":"Player 8 number 34 leta hai. Ab players ki 28 jodiyan hain, aur match ka chance 0.460 hai. Yahan 48 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,"second"],[null,"second",null,null,"second",null,null,"bad"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,33],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"8"},{"label":"Pairs","value":"28","tone":"second"},{"label":"Chance of a match","value":"0.460","tone":"main"}]},{"caption":{"en":"Player 9 takes number 2. There are now 36 pairs of players, and the chance of a match is 0.550. Here 48 is worn twice.","hi-Latn":"Player 9 number 2 leta hai. Ab players ki 36 jodiyan hain, aur match ka chance 0.550 hai. Yahan 48 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,"second"],[null,"second",null,null,"second",null,null,"bad"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,34],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"9"},{"label":"Pairs","value":"36","tone":"second"},{"label":"Chance of a match","value":"0.550","tone":"main"}]},{"caption":{"en":"Player 10 takes number 30. There are now 45 pairs of players, and the chance of a match is 0.634. Here 48 is worn twice.","hi-Latn":"Player 10 number 30 leta hai. Ab players ki 45 jodiyan hain, aur match ka chance 0.634 hai. Yahan 48 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,"main",null,null],[null,"second",null,null,null,null,null,"second"],[null,"second",null,null,"second",null,null,"bad"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,35],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"10"},{"label":"Pairs","value":"45","tone":"second"},{"label":"Chance of a match","value":"0.634","tone":"main"}]},{"caption":{"en":"Player 11 takes number 16. There are now 55 pairs of players, and the chance of a match is 0.711. Here 48 is worn twice.","hi-Latn":"Player 11 number 16 leta hai. Ab players ki 55 jodiyan hain, aur match ka chance 0.711 hai. Yahan 48 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,"main"],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null,null],[null,"second",null,null,null,null,null,"second"],[null,"second",null,null,"second",null,null,"bad"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,36],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"11"},{"label":"Pairs","value":"55","tone":"second"},{"label":"Chance of a match","value":"0.711","tone":"main"}]},{"caption":{"en":"Player 12 takes number 42. There are now 66 pairs of players, and the chance of a match is 0.777. Here 42 is worn twice.","hi-Latn":"Player 12 number 42 leta hai. Ab players ki 66 jodiyan hain, aur match ka chance 0.777 hai. Yahan 42 do baar hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16],[17,18,19,20,21,22,23,24],[25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40],[41,42,43,44,45,46,47,48]],"tones":[[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,"second"],["second",null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null,null],[null,"second",null,null,null,null,null,"second"],[null,"bad",null,null,"second",null,null,"bad"]],"title":{"en":"Numbers taken","hi-Latn":"Liye gaye numbers"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,26,37],"xLabel":"players","yLabel":"chance of a match"}],"readouts":[{"label":"Players","value":"12"},{"label":"Pairs","value":"66","tone":"second"},{"label":"Chance of a match","value":"0.777","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the chance that some two of n people share one of d values?",
+    "back": "Count the opposite: all different is the product of 1 - i/d for i = 1 to n - 1. Add log1p(-i/d) and take -expm1 of the sum, so tiny chances stay exact. If n is larger than d the chance is 1."
+  },
+  "related": [
+    "ml-two-dice-sum-chance",
+    "ml-clinic-chairs-line-up",
+    "ml-shared-day-uneven-births"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi number ki do jersey",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme `n` aur `d` hain.",
+      "output_format": "Har case ke liye ek line: $p$ 9 decimals ke saath aur $\\frac{1}{p}$ 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200000`\n- `the sum of n over all cases ≤ 500000`\n- `1 ≤ d ≤ 1000000000000000 (10^15)`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek player hamesha hota hai. Ek player ho to match nahi ho sakta, isliye jawab 0 aur 0 hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Match kai tarah se ho sakta hai: ek jodi, do jodi, teen ek saath. Kya ulta event ginna aasaan hai?",
+        "Players ko ek ke baad ek likhne do. Jab `i` alag numbers likhe ja chuke hain, to agla player unse `1 - i/d` chance se bachta hai. In chances ko multiply karo.",
+        "Bahut bade `d` par product 1 ke itna paas hota hai ki `1 - product` mein sahi digits bachte hi nahi. `np.log1p` se logs jodo, phir `np.expm1` se wapas aao, jo chhota farq seedha deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Fractions se player by player bilkul exact gino aur ant mein 1 se ghatao; kuch round nahi hota, par whole numbers bahut lambe ho jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har player ke bachne ke chance ka log log1p se jodo, aur sum ko expm1 se match ke chance mein badlo, taaki chhote chance ke saare digits bache rahein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do players 1/10 chance se match karte hain. Teen players 0.9 · 0.8 = 0.72 chance se alag hain, isliye match 0.28. Sirf 4 numbers mein paanch players alag ho hi nahi sakte."
+            },
+            {
+              "explanation": "Akele player ka match kisi se nahi ho sakta. 5 numbers par chaar players 4/5 · 3/5 · 2/5 = 0.192 chance se alag hain, bacha 0.808."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Jersey numbers ka board bharta hai jab players ek ek karke aate hain, aur doosre plot mein har player ke saath match ka chance chadhta hai. Control se numbers ki ginti badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "n logon mein se koi do d values mein se ek share karein, iska chance kaise nikalte hain?",
+        "back": "Ulta gino: sab alag hone ka chance i = 1 se n - 1 tak 1 - i/d ka product hai. log1p(-i/d) jodo aur sum ka -expm1 lo, taaki chhote chance sahi rahein. n, d se bada ho to chance 1 hai."
+      }
+    }
+  }
+}

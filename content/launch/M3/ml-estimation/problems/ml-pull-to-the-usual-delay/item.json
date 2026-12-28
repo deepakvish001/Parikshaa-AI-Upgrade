@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pull-to-the-usual-delay",
+  "version": 1,
+  "title": "Trains pulled to the usual delay",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1470,
+  "tags": {
+    "topics": [
+      "numpy",
+      "estimation",
+      "priors"
+    ],
+    "patterns": [
+      "grouped-sums",
+      "weighted-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the most believable value of many group means under a Gaussian prior.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Estimating from data",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `g`, `usual`, `spread` and `noise`; then the `n` train numbers; then the `n` delays in minutes. With `n = 0` the last two lines are empty.",
+  "output_format": "For every case two lines: the `g` believed delays, then the `g` trusts, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ n ≤ 60000`, `1 ≤ g ≤ 20000`\n- Over all cases, the sum of `n` is at most 60000 and the sum of `g` at most 20000\n- `0 ≤ train[i] ≤ g - 1`\n- `-10000 ≤ delay, usual ≤ 10000`\n- `0.1 ≤ spread, noise ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "train",
+      "type": "int",
+      "min": 0,
+      "max": 19999
+    },
+    {
+      "name": "delay",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "usual",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "spread",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "noise",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A train with no reading gets `usual` and trust 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deviations-left-unsquared.py"
+      },
+      "expect": "WA",
+      "why": "Weighs the two sides by standard deviations instead of variances, which looks right whenever they are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-trust-for-every-train.py"
+      },
+      "expect": "WA",
+      "why": "Pulls every average by the same amount, as if each train had one reading, so a long record is trusted no more than a short one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-train-gets-a-zero-reading.py"
+      },
+      "expect": "WA",
+      "why": "Lifts an empty count to 1 to avoid dividing by zero, so a train with no reading is treated as if it had come exactly on time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 3 10.0 4.0 4.0\n0 0 2\n16.0 22.0 4.0\n2 1 30.0 2.0 6.0\n0 0\n41.0 52.0\n",
+          "expected": "16.000000 10.000000 7.000000\n0.666667 0.000000 0.500000\n33.000000\n0.181818\n",
+          "explanation": "In case 1 both deviations are 4, so the usual delay counts as one more reading. Train 0: (10 + 16 + 22) / 3 = 16. Train 1 has none: 10. Train 2: (10 + 4) / 2 = 7. In case 2 the usual delay counts as 9 readings: (9 · 30 + 41 + 52) / 11 = 33."
+        },
+        {
+          "input": "1\n4 2 -5.0 6.0 3.0\n1 1 1 1\n0.0 2.0 1.0 3.0\n",
+          "expected": "-5.000000 1.117647\n0.000000 0.941176\n",
+          "explanation": "The usual delay counts as a quarter of a reading. Train 1: (0.25 · (-5) + 6) / 4.25 = 1.117647, trust 4 / 4.25. Train 0 has no reading."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 5.0 1.0 2.0\n0\n10.0\n",
+          "note": "one train, one reading"
+        },
+        {
+          "input": "2\n0 1 12.5 3.0 4.0\n\n\n1 2 -4.0 2.0 2.0\n1\n8.0\n",
+          "note": "no reading at all, then one reading for the second of two trains"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 -10000.0 0.1 1000.0\n0 1\n10000.0 -10000.0\n2 2 10000.0 1000.0 0.1\n1 1\n-10000.0 -9999.0\n",
+          "note": "the widest gap between the two deviations, both ways"
+        },
+        {
+          "input": "2\n0 7 -3.5 0.1 0.1\n\n\n1 1 3.5 0.1 0.1\n0\n3.6\n",
+          "note": "no reading but many trains, then a train with one reading"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 6 20.0 5.0 7.0\n1 0 1\n31.0 12.0 45.0\n",
+          "note": "the last trains have no reading"
+        },
+        {
+          "input": "1\n4 2 9.0 2.0 3.0\n0 1 1 0\n9.0 9.0 9.0 9.0\n",
+          "note": "all readings equal to the usual delay"
+        },
+        {
+          "input": "2\n2 5 40.0 6.0 2.0\n4 2\n10.0 70.0\n5 2 0.0 1.0 3.0\n1 1 1 0 1\n9.0 8.0 7.0 -6.0 5.0\n",
+          "note": "more trains than readings and a case after it with other sizes"
+        },
+        {
+          "input": "1\n7 2 50.0 3.0 9.0\n0 1 1 1 1 1 1\n20.0 20.0 20.0 20.0 20.0 20.0 20.0\n",
+          "note": "one train with a long record beside one with a single reading, same average"
+        },
+        {
+          "input": "1\n4 3 -2.5 1.5 0.5\n2 0 2 0\n-12.0 -3.0 -8.0 -4.5\n",
+          "note": "early trains, negative delays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          15,
+          4,
+          "same"
+        ],
+        [
+          14,
+          40,
+          10,
+          5,
+          "wide"
+        ],
+        [
+          15,
+          30,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          6,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          12000,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          20000,
+          "few"
+        ],
+        [
+          32,
+          60,
+          1000,
+          300,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A product of exponentials is one exponential of a sum. Making it largest means making a sum of squared gaps smallest.",
+    "Set the slope of that sum in $\\theta$ to zero. Each reading pulls with strength 1 over `noise` squared, the usual delay with 1 over `spread` squared.",
+    "So a train needs only its count and the sum of its readings. Get both for all trains in one go; the belief's own pull keeps the bottom of the fraction above zero even with no reading."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g · n)",
+      "space": "O(n)",
+      "summary": "For each train collect its readings, then halve an interval until the slope of the log of the product is zero; do it again with every reading one minute higher."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + g)",
+      "space": "O(g)",
+      "summary": "Zero slope gives a weighted mean: with r = noise² / spread², the believed delay is usual plus the sum of (reading - usual) over (count + r), and the trust is count over (count + r)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six trains side by side with 0 to 20 readings each. A cross marks a train's own average, a circle the believed delay, and the dashed line the usual delay. The slider changes how widely true delays are believed to spread, and the circles slide between line and cross.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"spread","kind":"slider","label":{"en":"Spread of true delays","hi-Latn":"Asli delays ka spread"},"values":["0.5","1","1.5","2","3","4","6","8","12","20"],"start":4}],"marks":[{"type":"segments","pairs":[[-0.6,18,5.6,18]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1,34,1,18.06],[2,6,2,17.91],[3,31,3,18.2],[4,9,4,17.73],[5,27,5,18.65]],"tone":"mute"},{"type":"dots","points":[[1,34],[2,6],[3,31],[4,9],[5,27]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[0,18],[1,18.06],[2,17.91],[3,18.2],[4,17.73],[5,18.65]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,18.25],[2,6,2,17.64],[3,31,3,18.76],[4,9,4,17],[5,27,5,20.14]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,18.25],[2,17.64],[3,18.76],[4,17],[5,20.14]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,18.54],[2,6,2,17.21],[3,31,3,19.6],[4,9,4,16.02],[5,27,5,21.72]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,18.54],[2,17.21],[3,19.6],[4,16.02],[5,21.72]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,18.94],[2,6,2,16.67],[3,31,3,20.6],[4,9,4,15],[5,27,5,23]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,18.94],[2,16.67],[3,20.6],[4,15],[5,23]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,19.97],[2,6,2,15.37],[3,31,3,22.68],[4,9,4,13.24],[5,27,5,24.64]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,19.97],[2,15.37],[3,22.68],[4,13.24],[5,24.64]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,21.2],[2,6,2,14],[3,31,3,24.5],[4,9,4,12],[5,27,5,25.5]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,21.2],[2,14],[3,24.5],[4,12],[5,25.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,23.76],[2,6,2,11.65],[3,31,3,27],[4,9,4,10.64],[5,27,5,26.27]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,23.76],[2,11.65],[3,27],[4,10.64],[5,26.27]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,26],[2,6,2,10],[3,31,3,28.4],[4,9,4,10],[5,27,5,26.57]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,26],[2,10],[3,28.4],[4,10],[5,26.57]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,29.08],[2,6,2,8.182],[3,31,3,29.7],[4,9,4,9.474],[5,27,5,26.8]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,29.08],[2,8.182],[3,29.7],[4,9.474],[5,26.8]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,34,1,31.79],[2,6,2,6.889],[3,31,3,30.5],[4,9,4,9.176],[5,27,5,26.93]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,31.79],[2,6.889],[3,30.5],[4,9.176],[5,26.93]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Spread 0.5: train 1 has one reading and moves from 34 to 18.1; train 5 has twenty and moves from 27 to 18.7.","hi-Latn":"Spread 0.5: train 1 ki ek reading hai, 34 se 18.1 par aayi; train 5 ki bees hain, 27 se 18.7 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,1,2,3],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.003891,0.007752,0.01538,0.0303,0.07246],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"18.1","tone":"main"},{"label":"Train 5","value":"18.7","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 1: train 1 has one reading and moves from 34 to 18.2; train 5 has twenty and moves from 27 to 20.1.","hi-Latn":"Spread 1: train 1 ki ek reading hai, 34 se 18.2 par aayi; train 5 ki bees hain, 27 se 20.1 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,4,2,5],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.01538,0.0303,0.05882,0.1111,0.2381],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"18.2","tone":"main"},{"label":"Train 5","value":"20.1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 1.5: train 1 has one reading and moves from 34 to 18.5; train 5 has twenty and moves from 27 to 21.7.","hi-Latn":"Spread 1.5: train 1 ki ek reading hai, 34 se 18.5 par aayi; train 5 ki bees hain, 27 se 21.7 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,6,2,7],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.03396,0.06569,0.1233,0.2195,0.4128],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"18.5","tone":"main"},{"label":"Train 5","value":"21.7","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 2: train 1 has one reading and moves from 34 to 18.9; train 5 has twenty and moves from 27 to 23.0.","hi-Latn":"Spread 2: train 1 ki ek reading hai, 34 se 18.9 par aayi; train 5 ki bees hain, 27 se 23.0 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,8,2,9],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.05882,0.1111,0.2,0.3333,0.5556],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"18.9","tone":"main"},{"label":"Train 5","value":"23.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 3: train 1 has one reading and moves from 34 to 20.0; train 5 has twenty and moves from 27 to 24.6.","hi-Latn":"Spread 3: train 1 ki ek reading hai, 34 se 20.0 par aayi; train 5 ki bees hain, 27 se 24.6 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,10,2,11],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.1233,0.2195,0.36,0.5294,0.7377],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"20.0","tone":"main"},{"label":"Train 5","value":"24.6","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 4: train 1 has one reading and moves from 34 to 21.2; train 5 has twenty and moves from 27 to 25.5.","hi-Latn":"Spread 4: train 1 ki ek reading hai, 34 se 21.2 par aayi; train 5 ki bees hain, 27 se 25.5 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,12,2,13],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.2,0.3333,0.5,0.6667,0.8333],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"21.2","tone":"main"},{"label":"Train 5","value":"25.5","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 6: train 1 has one reading and moves from 34 to 23.8; train 5 has twenty and moves from 27 to 26.3.","hi-Latn":"Spread 6: train 1 ki ek reading hai, 34 se 23.8 par aayi; train 5 ki bees hain, 27 se 26.3 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,14,2,15],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.36,0.5294,0.6923,0.8182,0.9184],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"23.8","tone":"main"},{"label":"Train 5","value":"26.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 8: train 1 has one reading and moves from 34 to 26.0; train 5 has twenty and moves from 27 to 26.6.","hi-Latn":"Spread 8: train 1 ki ek reading hai, 34 se 26.0 par aayi; train 5 ki bees hain, 27 se 26.6 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,16,2,17],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.5,0.6667,0.8,0.8889,0.9524],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"26.0","tone":"main"},{"label":"Train 5","value":"26.6","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 12: train 1 has one reading and moves from 34 to 29.1; train 5 has twenty and moves from 27 to 26.8.","hi-Latn":"Spread 12: train 1 ki ek reading hai, 34 se 29.1 par aayi; train 5 ki bees hain, 27 se 26.8 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,18,2,19],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.6923,0.8182,0.9,0.9474,0.9783],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"29.1","tone":"main"},{"label":"Train 5","value":"26.8","tone":"main"}]}]},{"frames":[{"caption":{"en":"Spread 20: train 1 has one reading and moves from 34 to 31.8; train 5 has twenty and moves from 27 to 26.9.","hi-Latn":"Spread 20: train 1 ki ek reading hai, 34 se 31.8 par aayi; train 5 ki bees hain, 27 se 26.9 par aayi."},"panels":[{"type":"plot","x":[-0.6,5.6],"y":[0,40],"marks":[0,20,2,21],"xLabel":"train number","yLabel":"delay in minutes","title":{"en":"Cross: own average, circle: believed","hi-Latn":"Cross: apna average, gola: believed"}},{"type":"bars","names":["0 read","1 read","2 read","4 read","8 read","20 read"],"values":[0,0.8621,0.9259,0.9615,0.9804,0.9921],"range":[0,1],"tones":["main","main","main","main","main","main"],"title":{"en":"Trust in the train's own readings","hi-Latn":"Train ki apni readings par trust"}}],"readouts":[{"label":"Train 0","value":"18.0","tone":"mute"},{"label":"Train 1","value":"31.8","tone":"main"},{"label":"Train 5","value":"26.9","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the most believable group mean when group means are spread as a bell curve with deviation spread and readings have deviation noise?",
+    "back": "The prior acts like noise² / spread² extra readings, all at the usual value. Average them with the group's own readings. Few readings stay near the usual value, many follow their own average."
+  },
+  "related": [
+    "ml-new-bowler-old-seasons",
+    "ml-most-likely-setting",
+    "ml-average-fever-error-bar"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Usual delay ki taraf khinchi trains",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `g`, `usual`, `spread` aur `noise`; phir `n` train numbers; phir `n` delays, minutes mein. `n = 0` ho to aakhri do lines khaali hain.",
+      "output_format": "Har case ke liye do lines: `g` believed delays, phir `g` trusts, sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ n ≤ 60000`, `1 ≤ g ≤ 20000`\n- Saare cases mein `n` ka jod 60000 se zyada nahi, aur `g` ka jod 20000 se zyada nahi\n- `0 ≤ train[i] ≤ g - 1`\n- `-10000 ≤ delay, usual ≤ 10000`\n- `0.1 ≤ spread, noise ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Bina reading wali train ko `usual` aur trust 0 milta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Exponentials ka guna ek hi exponential hai jiske andar jod hai. Use sabse bada karna matlab squared gaps ke jod ko sabse chhota karna.",
+        "Us jod ka $\\theta$ mein slope zero rakho. Har reading 1 bata `noise` squared ki taakat se kheenchti hai, usual delay 1 bata `spread` squared se.",
+        "Isliye train ke liye bas uski ginti aur readings ka jod chahiye. Dono saari trains ke liye ek saath nikalo; belief ka apna khinchav fraction ke neeche ko bina reading ke bhi zero nahi hone deta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har train ki readings chuno, phir interval ko aadha karte jao jab tak product ke log ka slope zero na ho; har reading ek minute badha kar dobara karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zero slope se weighted mean milta hai: r = noise² / spread² ho, to believed delay usual plus (reading - usual) ka jod bata (count + r) hai, aur trust count bata (count + r)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein dono deviation 4 hain, isliye usual delay ek aur reading ke barabar hai. Train 0: (10 + 16 + 22) / 3 = 16. Train 1 ki koi nahi: 10. Train 2: (10 + 4) / 2 = 7. Case 2 mein usual delay 9 readings ke barabar hai: (9 · 30 + 41 + 52) / 11 = 33."
+            },
+            {
+              "explanation": "Usual delay chauthai reading ke barabar hai. Train 1: (0.25 · (-5) + 6) / 4.25 = 1.117647, trust 4 / 4.25. Train 0 ki koi reading nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe trains saath saath, har ek ki 0 se 20 readings. Cross train ka apna average hai, gola believed delay, aur dashed line usual delay. Slider badalta hai ki asli delays kitni faili maani gayi hain, aur gole line aur cross ke beech khiskte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Group means bell curve ki tarah faile hon (deviation spread) aur readings ka deviation noise ho, to sabse believable group mean kya hai?",
+        "back": "Prior noise² / spread² extra readings jaisa hai, sab usual value par. Unka group ki apni readings ke saath average lo. Kam readings usual ke paas rehti hain, zyada apne average ke paas."
+      }
+    }
+  }
+}
