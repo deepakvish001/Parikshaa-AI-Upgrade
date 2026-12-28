@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-beads-on-a-tight-string",
+  "version": 1,
+  "title": "Beads on a tight string",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "linear-systems"
+    ],
+    "patterns": [
+      "tridiagonal-solve",
+      "banded-matrix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of solving a system with three diagonals in linear time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Solving equations",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`; the `n + 1` numbers of `pull`; the `n` numbers of `pad`; the `n` numbers of `weight`.",
+  "output_format": "For every case one line with the `n` numbers of `h`, with 6 decimals. An error up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `1 ≤ pull[i], pad[i] ≤ 100, whole numbers`\n- `-1000 ≤ weight[i] ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "pull",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "pad",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bead.",
+    "floating": "Each number may be off by 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-numbers-cut-the-rest.py"
+      },
+      "expect": "WA",
+      "why": "Works inside copies of the integer arrays, so every value written back loses its fraction without a warning."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-after-hundred-rounds.py"
+      },
+      "expect": "WA",
+      "why": "Sets each bead from its two neighbours again and again and stops after 100 rounds, long before a stiff thread is at rest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-pin-is-loose.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the last piece of thread out of the equation of the last bead, as if there were no right pin."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-table.py"
+      },
+      "expect": "FAIL",
+      "why": "Fills an n by n table that is nearly all zeros; 50000 beads need 20 GB for it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2\n1 2 1\n1 1\n2 8\n",
+          "expected": "2.000000 3.000000\n",
+          "explanation": "Bead 0 has 1 + 2 + 1 = 4 of its own: 4 · 2 - 2 · 3 = 2. Bead 1 also has 2 + 1 + 1 = 4: 4 · 3 - 2 · 2 = 8. Both weights are met."
+        },
+        {
+          "input": "2\n1\n3 4\n5\n6\n3\n2 1 3 2\n1 2 1\n2 11 -6\n",
+          "expected": "0.500000\n1.000000 2.000000 0.000000\n",
+          "explanation": "Case 1: one bead with 3 + 4 + 5 = 12, so 6 / 12 = 0.5. Case 2: the hook on bead 2 pulls with 6, and its neighbour, 2 down, pulls down with 3 · 2 = 6, so it stays at 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1 1\n1\n1\n",
+          "note": "one bead, smallest numbers"
+        },
+        {
+          "input": "1\n1\n9 2\n4\n0\n",
+          "note": "one bead with no weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n100 100 100 100 100\n100 100 100 100\n1000 -1000 1000 -1000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n6\n100 100 100 100 100 100 100\n1 1 1 1 1 1\n1000 1000 1000 1000 1000 1000\n",
+          "note": "stiff thread, softest cushion, largest weight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n3 1 4 1 5 9\n2 6 5 3 5\n0 0 0 0 0\n",
+          "note": "no weight anywhere"
+        },
+        {
+          "input": "1\n5\n7 7 7 7 7 7\n1 1 1 1 1\n0 0 0 0 500\n",
+          "note": "only the last bead has a weight"
+        },
+        {
+          "input": "1\n5\n7 7 7 7 7 7\n1 1 1 1 1\n500 0 0 0 0\n",
+          "note": "only the first bead has a weight"
+        },
+        {
+          "input": "1\n4\n2 9 1 9 2\n1 3 3 1\n-10 -20 -30 -40\n",
+          "note": "hooks only: every bead rises"
+        },
+        {
+          "input": "1\n4\n1 100 1 100 1\n1 1 1 1\n50 -50 1 999\n",
+          "note": "a very stiff piece beside very soft ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          60,
+          9,
+          "tiny"
+        ],
+        [
+          13,
+          60,
+          9,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          12,
+          "stiff"
+        ],
+        [
+          16,
+          20,
+          12,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "stiff"
+        ],
+        [
+          32,
+          50,
+          1000,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the table for four beads. Most of it is zero: which places are not?",
+    "Bead 0 knows only bead 1. So its equation says: `h[0]` is a number plus a multiple of `h[1]`. Put that into the equation of bead 1. What does it look like now?",
+    "Each bead ends up as $h_i = g_i + r_i \\cdot h_{i+1}$. Walk to the right to find all $g_i$ and $r_i$; the last bead has the pin on its right, so walk back from there. Keep $g$ and $r$ as floats."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Write the whole table with all its zeros and clear it in exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk once to the right and write every bead as a number plus a multiple of the next bead, then walk back from the right pin and fill in the values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A thread between two pins with eight beads. A slider moves one heavy bead along it, and a choice makes the cushion softer or harder. Beside it stands the table of the eight equations, where the row of the heavy bead lights up; most places are empty.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"at","kind":"slider","label":{"en":"Heavy bead","hi-Latn":"Bhaari moti"},"values":["0","1","2","3","4","5","6","7"],"start":3},{"id":"pad","kind":"choice","label":{"en":"Cushion stiffness","hi-Latn":"Cushion ki stiffness"},"values":["1","8"],"start":0}],"marks":[{"type":"line","points":[[-1,0],[8,0]],"tone":"mute","dashed":true},{"type":"line","points":[[-1,0],[0,-3.624],[1,-2.467],[2,-2.072],[3,-1.654],[4,-1.175],[5,-0.9951],[6,-0.7841],[7,-0.4136],[8,0]],"tone":"second"},{"type":"dots","points":[[-1,0],[8,0]],"tone":"mute","shape":"square","big":true},{"type":"dots","points":[[1,-2.467],[2,-2.072],[3,-1.654],[4,-1.175],[5,-0.9951],[6,-0.7841],[7,-0.4136]],"tone":"second"},{"type":"dots","points":[[0,-3.624]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-1.783],[1,-0.5221],[2,-0.2889],[3,-0.1779],[4,-0.1341],[5,-0.1256],[6,-0.1166],[7,-0.08626],[8,0]],"tone":"second"},{"type":"dots","points":[[1,-0.5221],[2,-0.2889],[3,-0.1779],[4,-0.1341],[5,-0.1256],[6,-0.1166],[7,-0.08626]],"tone":"second"},{"type":"dots","points":[[0,-1.783]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-2.196],[1,-5.788],[2,-4.558],[3,-3.302],[4,-1.975],[5,-1.545],[6,-1.135],[7,-0.5542],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-2.196],[2,-4.558],[3,-3.302],[4,-1.975],[5,-1.545],[6,-1.135],[7,-0.5542]],"tone":"second"},{"type":"dots","points":[[1,-5.788]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.4886],[1,-1.949],[2,-0.8779],[3,-0.369],[4,-0.1713],[5,-0.1394],[6,-0.1214],[7,-0.0874],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.4886],[2,-0.8779],[3,-0.369],[4,-0.1713],[5,-0.1394],[6,-0.1214],[7,-0.0874]],"tone":"second"},{"type":"dots","points":[[1,-1.949]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-1.719],[1,-4.477],[2,-6.29],[3,-4.449],[4,-2.532],[5,-1.929],[6,-1.38],[7,-0.652],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-1.719],[1,-4.477],[3,-4.449],[4,-2.532],[5,-1.929],[6,-1.38],[7,-0.652]],"tone":"second"},{"type":"dots","points":[[2,-6.29]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.2493],[1,-0.8718],[2,-1.93],[3,-0.7101],[4,-0.2377],[5,-0.164],[6,-0.1301],[7,-0.08944],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.2493],[1,-0.8718],[3,-0.7101],[4,-0.2377],[5,-0.164],[6,-0.1301],[7,-0.08944]],"tone":"second"},{"type":"dots","points":[[2,-1.93]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-1.24],[1,-3.159],[2,-4.388],[3,-7.033],[4,-3.786],[5,-2.792],[6,-1.931],[7,-0.8724],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-1.24],[1,-3.159],[2,-4.388],[4,-3.786],[5,-2.792],[6,-1.931],[7,-0.8724]],"tone":"second"},{"type":"dots","points":[[3,-7.033]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.1356],[1,-0.3601],[2,-0.7074],[3,-2.195],[4,-0.5268],[5,-0.2712],[6,-0.1678],[7,-0.0983],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.1356],[1,-0.3601],[2,-0.7074],[4,-0.5268],[5,-0.2712],[6,-0.1678],[7,-0.0983]],"tone":"second"},{"type":"dots","points":[[3,-2.195]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.7549],[1,-1.826],[2,-2.465],[3,-3.78],[4,-6.898],[5,-4.934],[6,-3.298],[7,-1.419],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.7549],[1,-1.826],[2,-2.465],[3,-3.78],[5,-4.934],[6,-3.298],[7,-1.419]],"tone":"second"},{"type":"dots","points":[[4,-6.898]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.09161],[1,-0.1623],[2,-0.2348],[3,-0.5267],[4,-2.084],[5,-0.8483],[6,-0.3708],[7,-0.1461],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.09161],[1,-0.1623],[2,-0.2348],[3,-0.5267],[5,-0.8483],[6,-0.3708],[7,-0.1461]],"tone":"second"},{"type":"dots","points":[[4,-2.084]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.6124],[1,-1.434],[2,-1.899],[3,-2.823],[4,-4.972],[5,-6.459],[6,-4.272],[7,-1.809],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.6124],[1,-1.434],[2,-1.899],[3,-2.823],[4,-4.972],[6,-4.272],[7,-1.809]],"tone":"second"},{"type":"dots","points":[[5,-6.459]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.08492],[1,-0.1322],[2,-0.1629],[3,-0.2728],[4,-0.8501],[5,-1.926],[6,-0.7499],[7,-0.2353],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.08492],[1,-0.1322],[2,-0.1629],[3,-0.2728],[4,-0.8501],[6,-0.7499],[7,-0.2353]],"tone":"second"},{"type":"dots","points":[[5,-1.926]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.4987],[1,-1.121],[2,-1.448],[3,-2.06],[4,-3.433],[5,-4.369],[6,-6.023],[7,-2.509],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.4987],[1,-1.121],[2,-1.448],[3,-2.06],[4,-3.433],[5,-4.369],[7,-2.509]],"tone":"second"},{"type":"dots","points":[[6,-6.023]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.08237],[1,-0.1207],[2,-0.1355],[3,-0.1759],[4,-0.379],[5,-0.7564],[6,-2.038],[7,-0.5385],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.08237],[1,-0.1207],[2,-0.1355],[3,-0.1759],[4,-0.379],[5,-0.7564],[7,-0.5385]],"tone":"second"},{"type":"dots","points":[[6,-2.038]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.3782],[1,-0.7901],[2,-0.9698],[3,-1.251],[4,-1.804],[5,-2.156],[6,-2.759],[7,-4.104],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.3782],[1,-0.7901],[2,-0.9698],[3,-1.251],[4,-1.804],[5,-2.156],[6,-2.759]],"tone":"second"},{"type":"dots","points":[[7,-4.104]],"tone":"main","big":true},{"type":"line","points":[[-1,0],[0,-0.08131],[1,-0.1159],[2,-0.1241],[3,-0.1357],[4,-0.1836],[5,-0.271],[6,-0.5677],[7,-1.898],[8,0]],"tone":"second"},{"type":"dots","points":[[0,-0.08131],[1,-0.1159],[2,-0.1241],[3,-0.1357],[4,-0.1836],[5,-0.271],[6,-0.5677]],"tone":"second"},{"type":"dots","points":[[7,-1.898]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Bead 0 weighs 30, the others 1. It sinks 3.62. Its equation has 2 numbers and 6 empty places.","hi-Latn":"Moti 0 ka weight 30 hai, baaki ka 1. Wo 3.62 neeche jaata hai. Uski equation mein 2 numbers aur 6 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,1,2,3,4],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["11","-4",null,null,null,null,null,null],["-4","13","-8",null,null,null,null,null],[null,"-8","14","-5",null,null,null,null],[null,null,"-5","9","-3",null,null,null],[null,null,null,"-3","11","-7",null,null],[null,null,null,null,"-7","14","-6",null],[null,null,null,null,null,"-6","11","-4"],[null,null,null,null,null,null,"-4","10"]],"tones":[["main","main",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"3.62","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 0 weighs 30, the others 1. It sinks 1.78. Its equation has 2 numbers and 6 empty places.","hi-Latn":"Moti 0 ka weight 30 hai, baaki ka 1. Wo 1.78 neeche jaata hai. Uski equation mein 2 numbers aur 6 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,5,2,6,7],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["18","-4",null,null,null,null,null,null],["-4","20","-8",null,null,null,null,null],[null,"-8","21","-5",null,null,null,null],[null,null,"-5","16","-3",null,null,null],[null,null,null,"-3","18","-7",null,null],[null,null,null,null,"-7","21","-6",null],[null,null,null,null,null,"-6","18","-4"],[null,null,null,null,null,null,"-4","17"]],"tones":[["main","main",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"1.78","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 1 weighs 30, the others 1. It sinks 5.79. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 1 ka weight 30 hai, baaki ka 1. Wo 5.79 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,8,2,9,10],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["11","-4",null,null,null,null,null,null],["-4","13","-8",null,null,null,null,null],[null,"-8","14","-5",null,null,null,null],[null,null,"-5","9","-3",null,null,null],[null,null,null,"-3","11","-7",null,null],[null,null,null,null,"-7","14","-6",null],[null,null,null,null,null,"-6","11","-4"],[null,null,null,null,null,null,"-4","10"]],"tones":[["mute","mute",null,null,null,null,null,null],["main","main","main",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"5.79","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 1 weighs 30, the others 1. It sinks 1.95. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 1 ka weight 30 hai, baaki ka 1. Wo 1.95 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,11,2,12,13],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["18","-4",null,null,null,null,null,null],["-4","20","-8",null,null,null,null,null],[null,"-8","21","-5",null,null,null,null],[null,null,"-5","16","-3",null,null,null],[null,null,null,"-3","18","-7",null,null],[null,null,null,null,"-7","21","-6",null],[null,null,null,null,null,"-6","18","-4"],[null,null,null,null,null,null,"-4","17"]],"tones":[["mute","mute",null,null,null,null,null,null],["main","main","main",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"1.95","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 2 weighs 30, the others 1. It sinks 6.29. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 2 ka weight 30 hai, baaki ka 1. Wo 6.29 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,14,2,15,16],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["11","-4",null,null,null,null,null,null],["-4","13","-8",null,null,null,null,null],[null,"-8","14","-5",null,null,null,null],[null,null,"-5","9","-3",null,null,null],[null,null,null,"-3","11","-7",null,null],[null,null,null,null,"-7","14","-6",null],[null,null,null,null,null,"-6","11","-4"],[null,null,null,null,null,null,"-4","10"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"main","main","main",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"6.29","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 2 weighs 30, the others 1. It sinks 1.93. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 2 ka weight 30 hai, baaki ka 1. Wo 1.93 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,17,2,18,19],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["18","-4",null,null,null,null,null,null],["-4","20","-8",null,null,null,null,null],[null,"-8","21","-5",null,null,null,null],[null,null,"-5","16","-3",null,null,null],[null,null,null,"-3","18","-7",null,null],[null,null,null,null,"-7","21","-6",null],[null,null,null,null,null,"-6","18","-4"],[null,null,null,null,null,null,"-4","17"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"main","main","main",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"1.93","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 3 weighs 30, the others 1. It sinks 7.03. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 3 ka weight 30 hai, baaki ka 1. Wo 7.03 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,20,2,21,22],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["11","-4",null,null,null,null,null,null],["-4","13","-8",null,null,null,null,null],[null,"-8","14","-5",null,null,null,null],[null,null,"-5","9","-3",null,null,null],[null,null,null,"-3","11","-7",null,null],[null,null,null,null,"-7","14","-6",null],[null,null,null,null,null,"-6","11","-4"],[null,null,null,null,null,null,"-4","10"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"main","main","main",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"7.03","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 3 weighs 30, the others 1. It sinks 2.19. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 3 ka weight 30 hai, baaki ka 1. Wo 2.19 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,23,2,24,25],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["18","-4",null,null,null,null,null,null],["-4","20","-8",null,null,null,null,null],[null,"-8","21","-5",null,null,null,null],[null,null,"-5","16","-3",null,null,null],[null,null,null,"-3","18","-7",null,null],[null,null,null,null,"-7","21","-6",null],[null,null,null,null,null,"-6","18","-4"],[null,null,null,null,null,null,"-4","17"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"main","main","main",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"2.19","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 4 weighs 30, the others 1. It sinks 6.90. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 4 ka weight 30 hai, baaki ka 1. Wo 6.90 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,26,2,27,28],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["11","-4",null,null,null,null,null,null],["-4","13","-8",null,null,null,null,null],[null,"-8","14","-5",null,null,null,null],[null,null,"-5","9","-3",null,null,null],[null,null,null,"-3","11","-7",null,null],[null,null,null,null,"-7","14","-6",null],[null,null,null,null,null,"-6","11","-4"],[null,null,null,null,null,null,"-4","10"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"main","main","main",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"6.90","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 4 weighs 30, the others 1. It sinks 2.08. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 4 ka weight 30 hai, baaki ka 1. Wo 2.08 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,29,2,30,31],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["18","-4",null,null,null,null,null,null],["-4","20","-8",null,null,null,null,null],[null,"-8","21","-5",null,null,null,null],[null,null,"-5","16","-3",null,null,null],[null,null,null,"-3","18","-7",null,null],[null,null,null,null,"-7","21","-6",null],[null,null,null,null,null,"-6","18","-4"],[null,null,null,null,null,null,"-4","17"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"main","main","main",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"2.08","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 5 weighs 30, the others 1. It sinks 6.46. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 5 ka weight 30 hai, baaki ka 1. Wo 6.46 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,32,2,33,34],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["11","-4",null,null,null,null,null,null],["-4","13","-8",null,null,null,null,null],[null,"-8","14","-5",null,null,null,null],[null,null,"-5","9","-3",null,null,null],[null,null,null,"-3","11","-7",null,null],[null,null,null,null,"-7","14","-6",null],[null,null,null,null,null,"-6","11","-4"],[null,null,null,null,null,null,"-4","10"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"main","main","main",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"6.46","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 5 weighs 30, the others 1. It sinks 1.93. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 5 ka weight 30 hai, baaki ka 1. Wo 1.93 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,35,2,36,37],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["18","-4",null,null,null,null,null,null],["-4","20","-8",null,null,null,null,null],[null,"-8","21","-5",null,null,null,null],[null,null,"-5","16","-3",null,null,null],[null,null,null,"-3","18","-7",null,null],[null,null,null,null,"-7","21","-6",null],[null,null,null,null,null,"-6","18","-4"],[null,null,null,null,null,null,"-4","17"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"main","main","main",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"1.93","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 6 weighs 30, the others 1. It sinks 6.02. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 6 ka weight 30 hai, baaki ka 1. Wo 6.02 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,38,2,39,40],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["11","-4",null,null,null,null,null,null],["-4","13","-8",null,null,null,null,null],[null,"-8","14","-5",null,null,null,null],[null,null,"-5","9","-3",null,null,null],[null,null,null,"-3","11","-7",null,null],[null,null,null,null,"-7","14","-6",null],[null,null,null,null,null,"-6","11","-4"],[null,null,null,null,null,null,"-4","10"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"6.02","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 6 weighs 30, the others 1. It sinks 2.04. Its equation has 3 numbers and 5 empty places.","hi-Latn":"Moti 6 ka weight 30 hai, baaki ka 1. Wo 2.04 neeche jaata hai. Uski equation mein 3 numbers aur 5 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,41,2,42,43],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["18","-4",null,null,null,null,null,null],["-4","20","-8",null,null,null,null,null],[null,"-8","21","-5",null,null,null,null],[null,null,"-5","16","-3",null,null,null],[null,null,null,"-3","18","-7",null,null],[null,null,null,null,"-7","21","-6",null],[null,null,null,null,null,"-6","18","-4"],[null,null,null,null,null,null,"-4","17"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,"mute","mute"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"2.04","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 7 weighs 30, the others 1. It sinks 4.10. Its equation has 2 numbers and 6 empty places.","hi-Latn":"Moti 7 ka weight 30 hai, baaki ka 1. Wo 4.10 neeche jaata hai. Uski equation mein 2 numbers aur 6 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,44,2,45,46],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["11","-4",null,null,null,null,null,null],["-4","13","-8",null,null,null,null,null],[null,"-8","14","-5",null,null,null,null],[null,null,"-5","9","-3",null,null,null],[null,null,null,"-3","11","-7",null,null],[null,null,null,null,"-7","14","-6",null],[null,null,null,null,null,"-6","11","-4"],[null,null,null,null,null,null,"-4","10"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"main","main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"4.10","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bead 7 weighs 30, the others 1. It sinks 1.90. Its equation has 2 numbers and 6 empty places.","hi-Latn":"Moti 7 ka weight 30 hai, baaki ka 1. Wo 1.90 neeche jaata hai. Uski equation mein 2 numbers aur 6 khaali jagah hain."},"panels":[{"type":"plot","x":[-1.5,8.5],"y":[-8.088,0.6],"marks":[0,47,2,48,49],"xLabel":"bead","yLabel":"height","title":{"en":"The thread at rest","hi-Latn":"Ruka hua dhaaga"}},{"type":"cells","rows":[["18","-4",null,null,null,null,null,null],["-4","20","-8",null,null,null,null,null],[null,"-8","21","-5",null,null,null,null],[null,null,"-5","16","-3",null,null,null],[null,null,null,"-3","18","-7",null,null],[null,null,null,null,"-7","21","-6",null],[null,null,null,null,null,"-6","18","-4"],[null,null,null,null,null,null,"-4","17"]],"tones":[["mute","mute",null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,null],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,"main","main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Eight equations","hi-Latn":"Aath equations"}}],"readouts":[{"label":"Deepest","value":"1.90","tone":"main"},{"label":"Not empty","value":"22 of 64","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you solve a system whose matrix has only three diagonals?",
+    "back": "One walk down removes the lower diagonal and leaves each unknown as a number plus a multiple of the next; one walk back fills them in. O(n) time and memory. Store the diagonals as float arrays, never the full matrix."
+  },
+  "related": [
+    "ml-last-peg-first",
+    "ml-split-once-solve-daily",
+    "ml-square-root-of-a-table",
+    "ml-carpet-made-of-tiles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tani hui dori par moti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`; `pull` ke `n + 1` numbers; `pad` ke `n` numbers; `weight` ke `n` numbers.",
+      "output_format": "Har case ke liye ek line mein `h` ke `n` numbers, 6 decimals ke saath. `0.000001` tak ki galti, absolute ya relative, chalegi.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `1 ≤ pull[i], pad[i] ≤ 100, whole numbers`\n- `-1000 ≤ weight[i] ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek moti hamesha hota hai.",
+        "floating": "Har number mein 0.000001 ki galti chalegi, absolute ya relative."
+      },
+      "hints": [
+        "Chaar motiyon ki table likho. Zyadatar zero hai: kaunsi jagah zero nahi hain?",
+        "Moti 0 sirf moti 1 ko jaanta hai. Isliye uski equation kehti hai: `h[0]` ek number hai plus `h[1]` ka koi guna. Ise moti 1 ki equation mein daalo. Ab wo kaisi dikhti hai?",
+        "Har moti ant mein $h_i = g_i + r_i \\cdot h_{i+1}$ ban jaata hai. Right ki taraf chal kar saare $g_i$ aur $r_i$ nikalo; aakhri moti ke right mein pin hai, isliye wahan se wapas chalo. $g$ aur $r$ ko float rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare zeros ke saath poori table likho aur use exact fractions mein saaf karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar right ki taraf chal kar har moti ko ek number plus agle moti ke guna ki tarah likho, phir right pin se wapas chal kar values bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Moti 0 ka apna 1 + 2 + 1 = 4 hai: 4 · 2 - 2 · 3 = 2. Moti 1 ka bhi 2 + 1 + 1 = 4 hai: 4 · 3 - 2 · 2 = 8. Dono weights mil gaye."
+            },
+            {
+              "explanation": "Case 1: ek moti ka 3 + 4 + 5 = 12 hai, isliye 6 / 12 = 0.5. Case 2: moti 2 ka hook 6 se kheenchta hai, aur uska padosi, 2 neeche, 3 · 2 = 6 se neeche kheenchta hai, isliye wo 0 par rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do pins ke beech aath motiyon wala dhaaga. Slider ek bhaari moti ko us par khiskata hai, aur choice cushion ko naram ya sakht banati hai. Saath mein aath equations ki table hai, jisme bhaari moti ki row chamakti hai; zyadatar jagah khaali hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis system ke matrix mein sirf teen diagonals hon, use kaise solve karte hain?",
+        "back": "Neeche ki ek walk lower diagonal hata deti hai aur har unknown ek number plus agle ka guna ban jaata hai; wapas ki ek walk unhe bhar deti hai. O(n) time aur memory. Diagonals ko float arrays mein rakho, poora matrix kabhi nahi."
+      }
+    }
+  }
+}

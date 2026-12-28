@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-split-once-solve-daily",
+  "version": 1,
+  "title": "Split once, solve every day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "linear-systems"
+    ],
+    "patterns": [
+      "lu-decomposition",
+      "partial-pivoting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of an LU split with row swaps, reused for many right sides.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Solving equations",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n` and `k`, then `n` lines with the `n` numbers of each row of `A`, then `n` lines with the `k` numbers of each row of `B`.",
+  "output_format": "For every case: one line with `order`; then `n` lines with one joined table, which holds `L` below the diagonal and `U` on and above it; then `n` lines with the rows of `X`. Tables have 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k ≤ 200`\n- `the sum of n · (n + k) over all cases ≤ 50000`\n- `-1000 ≤ every number ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "B",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one mark and one day.",
+    "ties": "Sizes less than 0.000000001 below the largest are equal to it; the topmost of these rows is taken.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-old-multipliers.py"
+      },
+      "expect": "WA",
+      "why": "Swaps only the part of the rows that is still being worked on, so the multipliers written earlier stay with the wrong row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-last-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the lowest of several rows with the same size, not the topmost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-the-wrong-way.py"
+      },
+      "expect": "WA",
+      "why": "Sends row i of the readings to place order[i] instead of taking row order[i] to place i; this only shows when three or more rows move in a circle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-order.py"
+      },
+      "expect": "WA",
+      "why": "Solves with the readings in their old order although the rows of the table have moved."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n1 3 2\n2 4 2\n1 1 3\n6 1\n8 2\n5 4\n",
+          "expected": "1 0 2\n2.000000 4.000000 2.000000\n0.500000 1.000000 1.000000\n0.500000 -1.000000 3.000000\n1.000000 2.000000\n1.000000 -1.000000\n1.000000 1.000000\n",
+          "explanation": "Row 1 has the largest first number, 2, so it goes up and 0.5 of it comes off both others. That leaves 1 and -1 in column 1: equal sizes, so the upper row stays. The last lines are the shifts for the two days."
+        },
+        {
+          "input": "1\n3 1\n4 2 0\n2 1 3\n-2 3 1\n8\n1\n3\n",
+          "expected": "0 2 1\n4.000000 2.000000 0.000000\n-0.500000 4.000000 1.000000\n0.500000 0.000000 3.000000\n1.000000\n2.000000\n-1.000000\n",
+          "explanation": "After the first step the rows below hold 0, 3 and 4, 1, so they change places, and their multipliers 0.5 and -0.5 move along with them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-4\n10\n",
+          "note": "one mark, one day"
+        },
+        {
+          "input": "1\n1 3\n0.5\n1 0 -3\n",
+          "note": "one mark, three days"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000 1000\n-1000 1000\n1000 -1000\n1000 1000\n",
+          "note": "largest numbers, equal sizes"
+        },
+        {
+          "input": "1\n2 6\n0 3\n5 1\n3 6 9 0 -3 1\n6 7 8 5 -1 2\n",
+          "note": "more days than marks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n0 7 1\n1 0 9\n8 1 0\n8 15\n10 2\n9 -7\n",
+          "note": "three rows move in a circle"
+        },
+        {
+          "input": "1\n3 1\n5 1 1\n0 4 1\n0 0 3\n7\n5\n3\n",
+          "note": "no swap at all, L is only ones and zeros"
+        },
+        {
+          "input": "1\n4 1\n-1 1 1 1\n1 1 -1 1\n1 -1 1 1\n1 1 1 -1\n2\n2\n2\n2\n",
+          "note": "every size in the first column is equal"
+        },
+        {
+          "input": "1\n3 1\n3 1 2\n1 2 1\n2 -1 5\n6\n4\n6\n",
+          "note": "equal sizes after thirds: rounding must not choose"
+        },
+        {
+          "input": "1\n4 2\n1 2 1 1\n2 1 3 0\n4 1 1 2\n8 1 2 1\n5 1\n6 0\n8 3\n12 -4\n",
+          "note": "a swap at every step"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          3,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          5,
+          2,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          3,
+          5,
+          "two"
+        ],
+        [
+          15,
+          25,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          5,
+          4,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          180,
+          "full"
+        ],
+        [
+          22,
+          10,
+          40,
+          80,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          180,
+          90,
+          "circle"
+        ],
+        [
+          32,
+          40,
+          25,
+          20,
+          "circle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "When you clear a column, you work out for each row how much of the leading row to take off. What if you wrote these numbers down instead of throwing them away?",
+    "The zeros you make below the diagonal leave free places, and the multipliers fit exactly there. When two rows change places, everything written in them must move along.",
+    "For the days, put the rows of `B` in the new order first. Then solve with `L` from the first row down, and with `U` from the last row up. Each day costs only these two walks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k n^3) with exact fractions",
+      "space": "O(n^2)",
+      "summary": "Find each number of the parts from its own sum with exact fractions, and for the days start again from the whole table every single day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3 + k n^2)",
+      "space": "O(n^2 + n k)",
+      "summary": "Clear the columns once and keep each multiplier in the place of the zero it makes; every day then needs only one walk down with L and one walk up with U."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables side by side: the one that is being cleared and the one that collects the multipliers. Step by step rows change places and zeros appear on the left while numbers appear on the right. At the end bars compare the work for many days.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"hill","kind":"choice","label":{"en":"Table","hi-Latn":"Table"},"values":["Hill 1","Hill 2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The table as it is. Nothing is written in L yet.","hi-Latn":"Table jaisi hai waisi. L mein abhi kuch nahi likha."},"panels":[{"type":"cells","rows":[["2.00","4.00","1.00","3.00"],["4.00","2.00","6.00","2.00"],["1.00","5.00","2.00","0.00"],["-2.00","3.00","1.00","4.00"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["","1","0","0"],["","","1","0"],["","","","1"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"0 1 2 3","tone":"second"}]},{"caption":{"en":"Column 0: 4.00 is largest in size. Rows 1 and 0 change places.","hi-Latn":"Column 0: size mein 4.00 sabse bada hai. Rows 1 aur 0 jagah badalti hain."},"panels":[{"type":"cells","rows":[["4.00","2.00","6.00","2.00"],["2.00","4.00","1.00","3.00"],["1.00","5.00","2.00","0.00"],["-2.00","3.00","1.00","4.00"]],"tones":[["main","main","main","main"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 0","row 2","row 3"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["","1","0","0"],["","","1","0"],["","","","1"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["row 1","row 0","row 2","row 3"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"1 0 2 3","tone":"second"}]},{"caption":{"en":"Multiples 0.50, 0.25, -0.50 of the top row come off. Column 0 is clear, L keeps the multiples.","hi-Latn":"Upar wali row ke guna 0.50, 0.25, -0.50 ghate. Column 0 saaf hai, L ye guna rakhta hai."},"panels":[{"type":"cells","rows":[["4.00","2.00","6.00","2.00"],["0.00","3.00","-2.00","2.00"],["0.00","4.50","0.50","-0.50"],["0.00","4.00","4.00","5.00"]],"tones":[[null,null,null,null],["good",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["row 1","row 0","row 2","row 3"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.50","1","0","0"],["0.25","","1","0"],["-0.50","","","1"]],"tones":[["mute","mute","mute","mute"],["main","mute","mute","mute"],["main","mute","mute","mute"],["main","mute","mute","mute"]],"rowNames":["row 1","row 0","row 2","row 3"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"1 0 2 3","tone":"second"}]},{"caption":{"en":"Column 1: 4.50 is largest in size. Rows 2 and 0 change places.","hi-Latn":"Column 1: size mein 4.50 sabse bada hai. Rows 2 aur 0 jagah badalti hain."},"panels":[{"type":"cells","rows":[["4.00","2.00","6.00","2.00"],["0.00","4.50","0.50","-0.50"],["0.00","3.00","-2.00","2.00"],["0.00","4.00","4.00","5.00"]],"tones":[[null,null,null,null],["main","main","main","main"],["main","main","main","main"],["good",null,null,null]],"rowNames":["row 1","row 2","row 0","row 3"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.25","1","0","0"],["0.50","","1","0"],["-0.50","","","1"]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"]],"rowNames":["row 1","row 2","row 0","row 3"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"1 2 0 3","tone":"second"}]},{"caption":{"en":"Multiples 0.67, 0.89 of the top row come off. Column 1 is clear, L keeps the multiples.","hi-Latn":"Upar wali row ke guna 0.67, 0.89 ghate. Column 1 saaf hai, L ye guna rakhta hai."},"panels":[{"type":"cells","rows":[["4.00","2.00","6.00","2.00"],["0.00","4.50","0.50","-0.50"],["0.00","0.00","-2.33","2.33"],["0.00","0.00","3.56","5.44"]],"tones":[[null,null,null,null],["good",null,null,null],["good","good",null,null],["good","good",null,null]],"rowNames":["row 1","row 2","row 0","row 3"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.25","1","0","0"],["0.50","0.67","1","0"],["-0.50","0.89","","1"]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","main","mute","mute"],["second","main","mute","mute"]],"rowNames":["row 1","row 2","row 0","row 3"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"1 2 0 3","tone":"second"}]},{"caption":{"en":"Column 2: 3.56 is largest in size. Rows 3 and 0 change places.","hi-Latn":"Column 2: size mein 3.56 sabse bada hai. Rows 3 aur 0 jagah badalti hain."},"panels":[{"type":"cells","rows":[["4.00","2.00","6.00","2.00"],["0.00","4.50","0.50","-0.50"],["0.00","0.00","3.56","5.44"],["0.00","0.00","-2.33","2.33"]],"tones":[[null,null,null,null],["good",null,null,null],["main","main","main","main"],["main","main","main","main"]],"rowNames":["row 1","row 2","row 3","row 0"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.25","1","0","0"],["-0.50","0.89","1","0"],["0.50","0.67","","1"]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","second","mute","mute"],["second","second","mute","mute"]],"rowNames":["row 1","row 2","row 3","row 0"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"1 2 3 0","tone":"second"}]},{"caption":{"en":"Multiples -0.66 of the top row come off. Column 2 is clear, L keeps the multiples.","hi-Latn":"Upar wali row ke guna -0.66 ghate. Column 2 saaf hai, L ye guna rakhta hai."},"panels":[{"type":"cells","rows":[["4.00","2.00","6.00","2.00"],["0.00","4.50","0.50","-0.50"],["0.00","0.00","3.56","5.44"],["0.00","0.00","0.00","5.91"]],"tones":[[null,null,null,null],["good",null,null,null],["good","good",null,null],["good","good","good",null]],"rowNames":["row 1","row 2","row 3","row 0"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.25","1","0","0"],["-0.50","0.89","1","0"],["0.50","0.67","-0.66","1"]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","second","mute","mute"],["second","second","main","mute"]],"rowNames":["row 1","row 2","row 3","row 0"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"1 2 3 0","tone":"second"}]},{"caption":{"en":"100 marks, 1 day: starting again takes 0.69 million sums, one split takes 0.69 million.","hi-Latn":"100 nishaan, 1 din: har baar naye sire se 0.69 million hisaab, ek split se 0.69 million."},"panels":[{"type":"bars","names":["again each day","split once"],"values":[0.6867,0.6867],"range":[0,36],"tones":["bad","good"],"title":{"en":"Million sums","hi-Latn":"Million hisaab"}}],"readouts":[{"label":"Days","value":"1"},{"label":"Times less work","value":"1.0","tone":"good"}]},{"caption":{"en":"100 marks, 5 days: starting again takes 3.43 million sums, one split takes 0.77 million.","hi-Latn":"100 nishaan, 5 din: har baar naye sire se 3.43 million hisaab, ek split se 0.77 million."},"panels":[{"type":"bars","names":["again each day","split once"],"values":[3.433,0.7667],"range":[0,36],"tones":["bad","good"],"title":{"en":"Million sums","hi-Latn":"Million hisaab"}}],"readouts":[{"label":"Days","value":"5"},{"label":"Times less work","value":"4.5","tone":"good"}]},{"caption":{"en":"100 marks, 20 days: starting again takes 13.73 million sums, one split takes 1.07 million.","hi-Latn":"100 nishaan, 20 din: har baar naye sire se 13.73 million hisaab, ek split se 1.07 million."},"panels":[{"type":"bars","names":["again each day","split once"],"values":[13.73,1.067],"range":[0,36],"tones":["bad","good"],"title":{"en":"Million sums","hi-Latn":"Million hisaab"}}],"readouts":[{"label":"Days","value":"20"},{"label":"Times less work","value":"12.9","tone":"good"}]},{"caption":{"en":"100 marks, 50 days: starting again takes 34.33 million sums, one split takes 1.67 million.","hi-Latn":"100 nishaan, 50 din: har baar naye sire se 34.33 million hisaab, ek split se 1.67 million."},"panels":[{"type":"bars","names":["again each day","split once"],"values":[34.33,1.667],"range":[0,36],"tones":["bad","good"],"title":{"en":"Million sums","hi-Latn":"Million hisaab"}}],"readouts":[{"label":"Days","value":"50"},{"label":"Times less work","value":"20.6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The table as it is. Nothing is written in L yet.","hi-Latn":"Table jaisi hai waisi. L mein abhi kuch nahi likha."},"panels":[{"type":"cells","rows":[["1.00","2.00","2.00","1.00"],["3.00","3.00","0.00","6.00"],["6.00","0.00","3.00","3.00"],["0.00","4.00","2.00","2.00"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["","1","0","0"],["","","1","0"],["","","","1"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"0 1 2 3","tone":"second"}]},{"caption":{"en":"Column 0: 6.00 is largest in size. Rows 2 and 0 change places.","hi-Latn":"Column 0: size mein 6.00 sabse bada hai. Rows 2 aur 0 jagah badalti hain."},"panels":[{"type":"cells","rows":[["6.00","0.00","3.00","3.00"],["3.00","3.00","0.00","6.00"],["1.00","2.00","2.00","1.00"],["0.00","4.00","2.00","2.00"]],"tones":[["main","main","main","main"],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["row 2","row 1","row 0","row 3"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["","1","0","0"],["","","1","0"],["","","","1"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["row 2","row 1","row 0","row 3"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"2 1 0 3","tone":"second"}]},{"caption":{"en":"Multiples 0.50, 0.17, 0.00 of the top row come off. Column 0 is clear, L keeps the multiples.","hi-Latn":"Upar wali row ke guna 0.50, 0.17, 0.00 ghate. Column 0 saaf hai, L ye guna rakhta hai."},"panels":[{"type":"cells","rows":[["6.00","0.00","3.00","3.00"],["0.00","3.00","-1.50","4.50"],["0.00","2.00","1.50","0.50"],["0.00","4.00","2.00","2.00"]],"tones":[[null,null,null,null],["good",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["row 2","row 1","row 0","row 3"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.50","1","0","0"],["0.17","","1","0"],["0.00","","","1"]],"tones":[["mute","mute","mute","mute"],["main","mute","mute","mute"],["main","mute","mute","mute"],["main","mute","mute","mute"]],"rowNames":["row 2","row 1","row 0","row 3"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"2 1 0 3","tone":"second"}]},{"caption":{"en":"Column 1: 4.00 is largest in size. Rows 3 and 1 change places.","hi-Latn":"Column 1: size mein 4.00 sabse bada hai. Rows 3 aur 1 jagah badalti hain."},"panels":[{"type":"cells","rows":[["6.00","0.00","3.00","3.00"],["0.00","4.00","2.00","2.00"],["0.00","2.00","1.50","0.50"],["0.00","3.00","-1.50","4.50"]],"tones":[[null,null,null,null],["main","main","main","main"],["good",null,null,null],["main","main","main","main"]],"rowNames":["row 2","row 3","row 0","row 1"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.00","1","0","0"],["0.17","","1","0"],["0.50","","","1"]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"]],"rowNames":["row 2","row 3","row 0","row 1"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"2 3 0 1","tone":"second"}]},{"caption":{"en":"Multiples 0.50, 0.75 of the top row come off. Column 1 is clear, L keeps the multiples.","hi-Latn":"Upar wali row ke guna 0.50, 0.75 ghate. Column 1 saaf hai, L ye guna rakhta hai."},"panels":[{"type":"cells","rows":[["6.00","0.00","3.00","3.00"],["0.00","4.00","2.00","2.00"],["0.00","0.00","0.50","-0.50"],["0.00","0.00","-3.00","3.00"]],"tones":[[null,null,null,null],["good",null,null,null],["good","good",null,null],["good","good",null,null]],"rowNames":["row 2","row 3","row 0","row 1"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.00","1","0","0"],["0.17","0.50","1","0"],["0.50","0.75","","1"]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","main","mute","mute"],["second","main","mute","mute"]],"rowNames":["row 2","row 3","row 0","row 1"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"2 3 0 1","tone":"second"}]},{"caption":{"en":"Column 2: -3.00 is largest in size. Rows 1 and 0 change places.","hi-Latn":"Column 2: size mein -3.00 sabse bada hai. Rows 1 aur 0 jagah badalti hain."},"panels":[{"type":"cells","rows":[["6.00","0.00","3.00","3.00"],["0.00","4.00","2.00","2.00"],["0.00","0.00","-3.00","3.00"],["0.00","0.00","0.50","-0.50"]],"tones":[[null,null,null,null],["good",null,null,null],["main","main","main","main"],["main","main","main","main"]],"rowNames":["row 2","row 3","row 1","row 0"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.00","1","0","0"],["0.50","0.75","1","0"],["0.17","0.50","","1"]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","second","mute","mute"],["second","second","mute","mute"]],"rowNames":["row 2","row 3","row 1","row 0"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"2 3 1 0","tone":"second"}]},{"caption":{"en":"Multiples -0.17 of the top row come off. Column 2 is clear, L keeps the multiples.","hi-Latn":"Upar wali row ke guna -0.17 ghate. Column 2 saaf hai, L ye guna rakhta hai."},"panels":[{"type":"cells","rows":[["6.00","0.00","3.00","3.00"],["0.00","4.00","2.00","2.00"],["0.00","0.00","-3.00","3.00"],["0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null],["good",null,null,null],["good","good",null,null],["good","good","good",null]],"rowNames":["row 2","row 3","row 1","row 0"],"title":{"en":"U, being cleared","hi-Latn":"U, saaf hoti hui"}},{"type":"cells","rows":[["1","0","0","0"],["0.00","1","0","0"],["0.50","0.75","1","0"],["0.17","0.50","-0.17","1"]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","second","mute","mute"],["second","second","main","mute"]],"rowNames":["row 2","row 3","row 1","row 0"],"title":{"en":"L, multipliers kept","hi-Latn":"L, rakhe hue multipliers"}}],"readouts":[{"label":"Order","value":"2 3 1 0","tone":"second"}]},{"caption":{"en":"100 marks, 1 day: starting again takes 0.69 million sums, one split takes 0.69 million.","hi-Latn":"100 nishaan, 1 din: har baar naye sire se 0.69 million hisaab, ek split se 0.69 million."},"panels":[{"type":"bars","names":["again each day","split once"],"values":[0.6867,0.6867],"range":[0,36],"tones":["bad","good"],"title":{"en":"Million sums","hi-Latn":"Million hisaab"}}],"readouts":[{"label":"Days","value":"1"},{"label":"Times less work","value":"1.0","tone":"good"}]},{"caption":{"en":"100 marks, 5 days: starting again takes 3.43 million sums, one split takes 0.77 million.","hi-Latn":"100 nishaan, 5 din: har baar naye sire se 3.43 million hisaab, ek split se 0.77 million."},"panels":[{"type":"bars","names":["again each day","split once"],"values":[3.433,0.7667],"range":[0,36],"tones":["bad","good"],"title":{"en":"Million sums","hi-Latn":"Million hisaab"}}],"readouts":[{"label":"Days","value":"5"},{"label":"Times less work","value":"4.5","tone":"good"}]},{"caption":{"en":"100 marks, 20 days: starting again takes 13.73 million sums, one split takes 1.07 million.","hi-Latn":"100 nishaan, 20 din: har baar naye sire se 13.73 million hisaab, ek split se 1.07 million."},"panels":[{"type":"bars","names":["again each day","split once"],"values":[13.73,1.067],"range":[0,36],"tones":["bad","good"],"title":{"en":"Million sums","hi-Latn":"Million hisaab"}}],"readouts":[{"label":"Days","value":"20"},{"label":"Times less work","value":"12.9","tone":"good"}]},{"caption":{"en":"100 marks, 50 days: starting again takes 34.33 million sums, one split takes 1.67 million.","hi-Latn":"100 nishaan, 50 din: har baar naye sire se 34.33 million hisaab, ek split se 1.67 million."},"panels":[{"type":"bars","names":["again each day","split once"],"values":[34.33,1.667],"range":[0,36],"tones":["bad","good"],"title":{"en":"Million sums","hi-Latn":"Million hisaab"}}],"readouts":[{"label":"Days","value":"50"},{"label":"Times less work","value":"20.6","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does an LU split save when many right sides share one table?",
+    "back": "The split costs about n^3 steps, but only once. Each new right side then needs its rows put in order, one walk down with L and one walk up with U: about n^2 steps."
+  },
+  "related": [
+    "ml-swap-before-you-divide",
+    "ml-last-peg-first",
+    "ml-one-number-for-every-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek baar todo, roz solve karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n` aur `k`, phir `n` lines mein `A` ki har row ke `n` numbers, phir `n` lines mein `B` ki har row ke `k` numbers.",
+      "output_format": "Har case ke liye: ek line mein `order`; phir `n` lines mein ek judi hui table, jisme diagonal ke neeche `L` aur diagonal par aur upar `U` hai; phir `n` lines mein `X` ki rows. Tables 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k ≤ 200`\n- `the sum of n · (n + k) over all cases ≤ 50000`\n- `-1000 ≤ every number ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek nishaan aur ek din hamesha hota hai.",
+        "ties": "Jo sizes sabse bade se 0.000000001 se kam neeche hain wo barabar hain; in rows mein se sabse upar wali li jaati hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Column saaf karte waqt tum har row ke liye nikaalte ho ki leading row ka kitna guna ghatana hai. Agar ye numbers phenkne ke bajay likh lo to?",
+        "Diagonal ke neeche banne wale zeros jagah khaali karte hain, aur multipliers theek wahin baithte hain. Do rows jagah badlein to unme likha sab kuch saath jaana chahiye.",
+        "Dinon ke liye pehle `B` ki rows ko naye kram mein rakho. Phir `L` ke saath pehli row se neeche solve karo, aur `U` ke saath aakhri row se upar. Har din sirf in do safar jitna kharch leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hisson ka har number exact fractions ke saath uske apne sum se nikalo, aur dinon ke liye har ek din poori table se dobara shuru karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Columns ek baar saaf karo aur har multiplier ko usi zero ki jagah rakho jo wo banata hai; phir har din L ke saath ek baar neeche aur U ke saath ek baar upar jaana hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 ka pehla number 2 sabse bada hai, isliye wo upar jaati hai aur uska 0.5 guna dono se ghatta hai. Column 1 mein 1 aur -1 bachte hain: size barabar, isliye upar wali row rehti hai. Aakhri lines dono dinon ka khisakna hain."
+            },
+            {
+              "explanation": "Pehle step ke baad neeche ki rows mein 0, 3 aur 4, 1 hain, isliye wo jagah badalti hain, aur unke multipliers 0.5 aur -0.5 bhi saath jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do tables saath saath: ek jo saaf ho rahi hai aur ek jo multipliers jama karti hai. Har step mein rows jagah badalti hain, left mein zeros aur right mein numbers aate hain. Ant mein bars kai dinon ka kaam milate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab kai right sides ki table ek hi ho, to LU split kya bachata hai?",
+        "back": "Split mein lagbhag n^3 steps lagte hain, par sirf ek baar. Phir har naye right side ko rows kram mein rakhna, L ke saath ek baar neeche aur U ke saath ek baar upar jaana hai: lagbhag n^2 steps."
+      }
+    }
+  }
+}

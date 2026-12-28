@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-none-or-many-cuts",
+  "version": 1,
+  "title": "One answer, none or many",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "linear-systems"
+    ],
+    "patterns": [
+      "gaussian-elimination",
+      "rank"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of telling apart linear systems with one solution, none and infinitely many.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Solving equations",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `m` and `n`, then `m` lines with `n + 1` whole numbers: the row of `A` and then its number of `b`.",
+  "output_format": "For every case one line: `one` and then the `n` positions with 6 decimals, or `none`, or `many` and then the number of free cuts. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 40`\n- `-100 ≤ A[i][j] ≤ 100`\n- `-100000 ≤ b[i] ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one clue and one cut.",
+    "no_answer": "Print none when the clues contradict each other.",
+    "multiple_answers": "Print many and the number of cuts that can be chosen freely.",
+    "floating": "Positions are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-sees-a-contradiction.py"
+      },
+      "expect": "WA",
+      "why": "Counts the useful clues but never looks for a clue that says 0 = 5."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-repeated-clue-is-an-error.py"
+      },
+      "expect": "WA",
+      "why": "Says none as soon as a clue has nothing left, even when it only repeats the others and says 0 = 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-all-clues.py"
+      },
+      "expect": "WA",
+      "why": "Takes cuts minus clues as the number of free cuts, although a repeated clue fixes nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 2\n1 1 7\n1 -1 2\n2 2\n1 2 4\n2 4 9\n2 3\n1 1 0 5\n2 2 0 10\n",
+          "expected": "one 4.500000 2.500000\nnone\nmany 2\n",
+          "explanation": "Case 1: adding the clues gives 2 times cut 0 is 9. Case 2: twice the first clue says 8, the second says 9. Case 3: the second clue repeats the first, so two of the three cuts are free."
+        },
+        {
+          "input": "2\n3 2\n2 1 1\n1 -1 5\n3 0 6\n2 3\n0 0 0 4\n1 1 1 3\n",
+          "expected": "one 2.000000 -3.000000\nnone\n",
+          "explanation": "Case 1: three clues for two cuts, but the third is the sum of the first two, so 2 and -3 fit all. Case 2: the first clue says 0 = 4, so nothing fits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n4 -6\n",
+          "note": "one clue, one cut"
+        },
+        {
+          "input": "2\n1 1\n0 0\n1 1\n0 3\n",
+          "note": "zero times the cut: free, or impossible"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\n1 100000\n2 2\n100 100 100000\n100 -100 -100000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\n3 4\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n2 1\n0 0\n0 1\n",
+          "note": "nothing but zeros"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1 0 3\n0 1 4\n1 1 7\n2 -1 3\n",
+          "note": "more clues than cuts, one of them wrong"
+        },
+        {
+          "input": "1\n3 5\n1 1 1 1 1 4\n2 2 2 2 2 9\n1 0 0 0 0 1\n",
+          "note": "fewer clues than cuts, and still no answer"
+        },
+        {
+          "input": "1\n3 3\n1 2 3 6\n4 5 6 15\n7 8 9 24\n",
+          "note": "square, a clue is repeated: many"
+        },
+        {
+          "input": "2\n2 3\n0 1 2 3\n0 2 1 3\n3 3\n0 3 1 4\n0 1 7 8\n0 1 1 9\n",
+          "note": "the first column is empty: the free cut comes first"
+        },
+        {
+          "input": "1\n4 3\n3 1 1 2\n7 3 2 5\n1 1 -4 6\n11 5 -1 13\n",
+          "note": "thirds and sevenths that must cancel"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          6,
+          6,
+          "one"
+        ],
+        [
+          15,
+          30,
+          6,
+          6,
+          "many"
+        ],
+        [
+          16,
+          30,
+          6,
+          6,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          40,
+          40,
+          "full"
+        ],
+        [
+          22,
+          20,
+          40,
+          25,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          25,
+          40,
+          "deep"
+        ],
+        [
+          32,
+          30,
+          40,
+          30,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Remove cuts from the clues one at a time, as when solving a square system. What can a clue look like when nothing is left on its left side?",
+    "`0 = 5` can never hold, and `0 = 0` says nothing new. The clues that still have a left side are the ones that count.",
+    "When a column has nothing to divide by, stay in the same row and go to the next column. At the end let `r` be the number of rows used. First look for a contradiction below row `r`, then compare `r` with `n`, not with `m`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n min(m, n)) with big whole numbers",
+      "space": "O(m n)",
+      "summary": "Stay in whole numbers: cross-multiply two clues to remove a cut, with no division and no rounding, and read the slip that is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m n min(m, n))",
+      "space": "O(m n)",
+      "summary": "Clear column after column with the largest divisor and count the rows used; then a left-over target means none, too few rows mean many, and otherwise the targets are the positions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two clues about two cuts, drawn as two lines. A slider turns the second line and a choice moves it. Mostly the lines cross in one point; at one setting they run side by side and never meet, or lie on top of each other.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"a","kind":"slider","label":{"en":"x in clue 2","hi-Latn":"Clue 2 mein x"},"values":["-3","-2","-1","0","1","2","3","4","5","6"],"start":0},{"id":"target","kind":"choice","label":{"en":"Target of clue 2","hi-Latn":"Clue 2 ka target"},"values":["8","12"],"start":1}],"marks":[{"type":"line","points":[[-7,5.5],[7,-1.5]],"tone":"second"},{"type":"line","points":[[-7,-3.25],[6.667,7]],"tone":"third","dashed":true},{"type":"dots","points":[[0,2]],"tone":"good","big":true},{"type":"line","points":[[-7,-2.25],[5.333,7]],"tone":"third","dashed":true},{"type":"dots","points":[[-0.8,2.4]],"tone":"good","big":true},{"type":"line","points":[[-7,-1.5],[7,5.5]],"tone":"third","dashed":true},{"type":"line","points":[[-7,-0.5],[7,6.5]],"tone":"third","dashed":true},{"type":"dots","points":[[-1,2.5]],"tone":"good","big":true},{"type":"line","points":[[-7,0.25],[7,3.75]],"tone":"third","dashed":true},{"type":"line","points":[[-7,1.25],[7,4.75]],"tone":"third","dashed":true},{"type":"dots","points":[[-1.333,2.667]],"tone":"good","big":true},{"type":"line","points":[[-7,2],[7,2]],"tone":"third","dashed":true},{"type":"line","points":[[-7,3],[7,3]],"tone":"third","dashed":true},{"type":"dots","points":[[-2,3]],"tone":"good","big":true},{"type":"line","points":[[-7,3.75],[7,0.25]],"tone":"third","dashed":true},{"type":"line","points":[[-7,4.75],[7,1.25]],"tone":"third","dashed":true},{"type":"dots","points":[[-4,4]],"tone":"good","big":true},{"type":"line","points":[[-7,5.5],[7,-1.5]],"tone":"third","dashed":true},{"type":"dots","points":[[-6,5],[-4,4],[-2,3],[0,2],[2,1],[4,0],[6,-1]],"tone":"main"},{"type":"line","points":[[-7,6.5],[7,-0.5]],"tone":"third","dashed":true},{"type":"line","points":[[-6.667,7],[7,-3.25]],"tone":"third","dashed":true},{"type":"line","points":[[-5.333,7],[7,-2.25]],"tone":"third","dashed":true},{"type":"dots","points":[[4,0]],"tone":"good","big":true},{"type":"line","points":[[-5,7],[7,-5]],"tone":"third","dashed":true},{"type":"line","points":[[-4,7],[7,-4]],"tone":"third","dashed":true},{"type":"dots","points":[[2,1]],"tone":"good","big":true},{"type":"line","points":[[-4,7],[7,-6.75]],"tone":"third","dashed":true},{"type":"line","points":[[-3.2,7],[7,-5.75]],"tone":"third","dashed":true},{"type":"dots","points":[[1.333,1.333]],"tone":"good","big":true},{"type":"line","points":[[-3.333,7],[6,-7]],"tone":"third","dashed":true},{"type":"line","points":[[-2.667,7],[6.667,-7]],"tone":"third","dashed":true},{"type":"dots","points":[[1,1.5]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"x + 2y = 4, -3x + 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, -3x + 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,1,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, -3x + 4y = 12. The lines cross once, at x = -0.80 and y = 2.40: one answer.","hi-Latn":"x + 2y = 4, -3x + 4y = 12. Lines ek baar milti hain, x = -0.80 aur y = 2.40 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,3,4],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, -2x + 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, -2x + 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,5,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, -2x + 4y = 12. The lines cross once, at x = -1.00 and y = 2.50: one answer.","hi-Latn":"x + 2y = 4, -2x + 4y = 12. Lines ek baar milti hain, x = -1.00 aur y = 2.50 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,6,7],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, -x + 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, -x + 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,8,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, -x + 4y = 12. The lines cross once, at x = -1.33 and y = 2.67: one answer.","hi-Latn":"x + 2y = 4, -x + 4y = 12. Lines ek baar milti hain, x = -1.33 aur y = 2.67 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,9,10],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,11,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 4y = 12. The lines cross once, at x = -2.00 and y = 3.00: one answer.","hi-Latn":"x + 2y = 4, 4y = 12. Lines ek baar milti hain, x = -2.00 aur y = 3.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,12,13],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, x + 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, x + 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,14,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, x + 4y = 12. The lines cross once, at x = -4.00 and y = 4.00: one answer.","hi-Latn":"x + 2y = 4, x + 4y = 12. Lines ek baar milti hain, x = -4.00 aur y = 4.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,15,16],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 2x + 4y = 8. Both clues are the same line: every point on it fits, so there are many answers.","hi-Latn":"x + 2y = 4, 2x + 4y = 8. Dono clues ek hi line hain: uska har point baithta hai, isliye jawab kai hain."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,17,18],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"all of the line","tone":"main"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 2x + 4y = 12. The lines run side by side, 1.0 apart in y, and never meet: no answer.","hi-Latn":"x + 2y = 4, 2x + 4y = 12. Lines saath saath chalti hain, y mein 1.0 door, aur kabhi nahi milti: koi jawab nahi."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,19],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 3x + 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, 3x + 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,20,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 3x + 4y = 12. The lines cross once, at x = 4.00 and y = 0.00: one answer.","hi-Latn":"x + 2y = 4, 3x + 4y = 12. Lines ek baar milti hain, x = 4.00 aur y = 0.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,21,22],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 4x + 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, 4x + 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,23,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 4x + 4y = 12. The lines cross once, at x = 2.00 and y = 1.00: one answer.","hi-Latn":"x + 2y = 4, 4x + 4y = 12. Lines ek baar milti hain, x = 2.00 aur y = 1.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,24,25],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 5x + 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, 5x + 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,26,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 5x + 4y = 12. The lines cross once, at x = 1.33 and y = 1.33: one answer.","hi-Latn":"x + 2y = 4, 5x + 4y = 12. Lines ek baar milti hain, x = 1.33 aur y = 1.33 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,27,28],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 6x + 4y = 8. The lines cross once, at x = 0.00 and y = 2.00: one answer.","hi-Latn":"x + 2y = 4, 6x + 4y = 8. Lines ek baar milti hain, x = 0.00 aur y = 2.00 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,29,2],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"x + 2y = 4, 6x + 4y = 12. The lines cross once, at x = 1.00 and y = 1.50: one answer.","hi-Latn":"x + 2y = 4, 6x + 4y = 12. Lines ek baar milti hain, x = 1.00 aur y = 1.50 par: ek jawab."},"panels":[{"type":"plot","x":[-7,7],"y":[-7,7],"marks":[0,30,31],"xLabel":"x, cut 0","yLabel":"y, cut 1","equal":true}],"readouts":[{"label":"Points on both","value":"1","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can you tell if a linear system has one solution, none or many?",
+    "back": "Eliminate and count the rows used, r. A left-over row 0 = c with c not zero means none. Otherwise r = n means one, and r smaller than n means many with n − r free unknowns. The number of equations does not decide it."
+  },
+  "related": [
+    "ml-swap-before-you-divide",
+    "ml-how-many-real-recipes",
+    "ml-signed-area-of-a-patch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jawab, koi nahi, ya kai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `m` aur `n`, phir `m` lines mein `n + 1` whole numbers: `A` ki row aur phir uska `b` wala number.",
+      "output_format": "Har case ke liye ek line: `one` aur phir `n` positions 6 decimals ke saath, ya `none`, ya `many` aur phir azaad cuts ki ginti. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 40`\n- `-100 ≤ A[i][j] ≤ 100`\n- `-100000 ≤ b[i] ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek clue aur ek cut hamesha hota hai.",
+        "no_answer": "Clues ek doosre ko kaatein to none print karo.",
+        "multiple_answers": "many aur azaadi se chune ja sakne wale cuts ki ginti print karo.",
+        "floating": "Positions 0.000001 ki chhoot ke saath dekhi jaati hain, absolute ya relative."
+      },
+      "hints": [
+        "Square system solve karne ki tarah, clues se ek ek karke cuts hatao. Jab kisi clue ke left side par kuch na bache to wo kaisa dikh sakta hai?",
+        "`0 = 5` kabhi sach nahi ho sakta, aur `0 = 0` kuch naya nahi kehta. Jin clues ka left side bacha hai, wahi gine jaate hain.",
+        "Kisi column mein divide karne layak kuch na ho to usi row par raho aur agle column par jao. Ant mein `r` wo rows hain jo kaam aayi. Pehle row `r` se neeche contradiction dekho, phir `r` ko `n` se milao, `m` se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Whole numbers mein hi raho: cut hatane ke liye do clues ko cross-multiply karo, na division na rounding, aur bachi hui parchi padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bade divisor ke saath column dar column saaf karo aur kaam aayi rows gino; phir bacha hua target matlab none, kam rows matlab many, warna targets hi positions hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: clues jodne par cut 0 ka 2 guna 9 hai. Case 2: pehle clue ka do guna 8 kehta hai, doosra 9. Case 3: doosra clue pehle ko dohrata hai, isliye teen mein se do cuts azaad hain."
+            },
+            {
+              "explanation": "Case 1: do cuts ke liye teen clues, par teesra pehle do ka sum hai, isliye 2 aur -3 sab par baithte hain. Case 2: pehla clue 0 = 4 kehta hai, isliye kuch nahi baithta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do cuts ke baare mein do clues, do lines ki tarah. Slider doosri line ko ghumata hai aur choice use khiskati hai. Zyadatar lines ek point par milti hain; ek setting par wo saath saath chalti hain aur kabhi nahi milti, ya ek doosre ke upar aa jaati hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Linear system ka ek solution hai, koi nahi, ya kai, ye kaise pata chale?",
+        "back": "Eliminate karo aur kaam aayi rows gino, r. Bachi hui row 0 = c, jahan c zero nahi, matlab koi nahi. Warna r = n matlab ek, aur r, n se kam ho to kai, n − r azaad unknowns ke saath. Equations ki ginti ye tay nahi karti."
+      }
+    }
+  }
+}

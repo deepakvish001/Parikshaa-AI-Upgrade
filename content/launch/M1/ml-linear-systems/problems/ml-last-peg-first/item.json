@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-last-peg-first",
+  "version": 1,
+  "title": "Tune the last peg first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "linear-systems"
+    ],
+    "patterns": [
+      "back-substitution",
+      "triangular-matrix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of back substitution on an upper triangular system.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Solving equations",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `k`. Then come `n` lines with the `n` numbers of each row of `U`, and `n` lines with the `k` numbers of each row of `B`.",
+  "output_format": "For every case `n` lines with the `k` numbers of each row of `X`, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k ≤ 200`\n- `the sum of n · (n + k) over all cases ≤ 80000`\n- `-1000 ≤ every number ≤ 1000, at most 3 decimals`\n- `0.1 ≤ |U[i][i]|`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "U",
+      "type": "float",
+      "min": -1000,
+      "max": 1000,
+      "note": "a diagonal number is at least 0.1 in size"
+    },
+    {
+      "name": "B",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one string and one tune.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-pencil-notes.py"
+      },
+      "expect": "WA",
+      "why": "Solves with the whole table, so the old notes below the diagonal change the answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-from-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Goes from the first string down, when the turns of the later pegs are not known yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-next-peg.py"
+      },
+      "expect": "WA",
+      "why": "Takes off the pull of the next peg only and forgets the pegs after that one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1\n2 1 3\n0 4 2\n0 0 5\n12\n14\n15\n",
+          "expected": "0.500000\n2.000000\n3.000000\n",
+          "explanation": "String 2 needs 15 and one turn of peg 2 gives 5, so 3 turns. String 1 needs 14; peg 2 already gave 6, so peg 1 turns 8 / 4 = 2. String 0 needs 12; the others gave 2 + 9 = 11, so peg 0 turns 1 / 2 = 0.5."
+        },
+        {
+          "input": "1\n2 3\n2 1\n7 -4\n4 0 1\n8 4 -2\n",
+          "expected": "3.000000 0.500000 0.250000\n-2.000000 -1.000000 0.500000\n",
+          "explanation": "The 7 below the diagonal is a pencil note. For the first tune peg 1 turns 8 / -4 = -2, and peg 0 turns (4 + 2) / 2 = 3. The other two columns are found the same way."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n4\n10\n",
+          "note": "one string, one tune"
+        },
+        {
+          "input": "1\n1 4\n-0.5\n1 -2 3 0\n",
+          "note": "one string, many tunes, negative peg"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n0.1 1000\n1000 0.1\n1000 -1000\n1000 -1000\n",
+          "note": "largest numbers and smallest diagonal"
+        },
+        {
+          "input": "3\n1 1\n1000\n-1000\n1 1\n0.1\n1000\n1 2\n-1000\n1 999.999\n",
+          "note": "many cases of one string"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n2 0 0\n900 4 0\n-900 900 8\n2 4\n4 8\n8 16\n",
+          "note": "only the diagonal counts, the notes are large"
+        },
+        {
+          "input": "1\n4 1\n1 1 1 1\n0 1 1 1\n0 0 1 1\n0 0 0 1\n0\n0\n0\n5\n",
+          "note": "every target is zero but the last"
+        },
+        {
+          "input": "1\n3 3\n1 0 6\n5 1 -6\n5 5 2\n6 0 1\n0 6 1\n2 4 1\n",
+          "note": "the first peg pulls nothing else, the last pulls all"
+        },
+        {
+          "input": "1\n2 5\n3 -1\n3 3\n1 2 3 4 5\n6 5 4 3 2\n",
+          "note": "more tunes than strings"
+        },
+        {
+          "input": "1\n5 1\n1 2 0 0 1\n1 -1 2 0 0\n1 1 2 2 0\n1 1 1 4 3\n1 1 1 1 -2\n7\n-3\n4\n9\n6\n",
+          "note": "more strings than tunes, equal rows of notes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          3,
+          "clean"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          "notes"
+        ],
+        [
+          13,
+          30,
+          6,
+          2,
+          "notes"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          "half"
+        ],
+        [
+          15,
+          20,
+          6,
+          6,
+          "lonely"
+        ],
+        [
+          16,
+          40,
+          3,
+          5,
+          "notes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          160,
+          "full"
+        ],
+        [
+          22,
+          10,
+          60,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          180,
+          200,
+          "wide"
+        ],
+        [
+          32,
+          50,
+          20,
+          50,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Which string is moved by one peg only? Its turn can be found at once.",
+    "When the turns of all later pegs are known, take their pull off the target of string `i`. What is left must come from peg `i` alone.",
+    "Go from the last row to the first. A row of `X` holds all tunes, so one row of `U` times the rows of `X` already found gives the pull for all tunes together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 k)",
+      "space": "O(n k)",
+      "summary": "Take one tune at a time with exact fractions: find the last open peg, then take its pull off every string before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 k)",
+      "space": "O(n k)",
+      "summary": "Go from the last row up; take the pull of the pegs already found off the whole row of targets with one product, then divide by the diagonal number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of four strings and four pegs. Step by step the row being worked on lights up from the bottom to the top, and bars show how far each string still has to move until all are at zero.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tune","kind":"choice","label":{"en":"Tune","hi-Latn":"Dhun"},"values":["Tune A","Tune B","Tune C"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The targets are 4, -1, 1, 6. Only string 3 is moved by a single peg.","hi-Latn":"Targets hain 4, -1, 1, 6. Sirf taar 3 ek hi khoonti se hilta hai."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,"?"]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","mute"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[4,-1,1,6],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"0 of 4","tone":"good"}]},{"caption":{"en":"String 3 still needs 6. One turn of peg 3 gives 2, so it turns 3.","hi-Latn":"Taar 3 ko abhi 6 chahiye. Khoonti 3 ka ek chakkar 2 deta hai, isliye ghumaav 3."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,3]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[4,-1,1,6],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"1 of 4","tone":"good"}]},{"caption":{"en":"After peg 3 the strings still need -2, -4, 10, 0.","hi-Latn":"Khoonti 3 ke baad taaron ko abhi chahiye -2, -4, 10, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,3]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-2,-4,10,0],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"1 of 4","tone":"good"}]},{"caption":{"en":"String 2 still needs 10. One turn of peg 2 gives 5, so it turns 2.","hi-Latn":"Taar 2 ko abhi 10 chahiye. Khoonti 2 ka ek chakkar 5 deta hai, isliye ghumaav 2."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,2],[null,null,null,2,3]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,"main","main","good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-2,-4,10,0],"range":[-20,20],"tones":["second","second","main","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"2 of 4","tone":"good"}]},{"caption":{"en":"After peg 2 the strings still need 0, -8, 0, 0.","hi-Latn":"Khoonti 2 ke baad taaron ko abhi chahiye 0, -8, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,2],[null,null,null,2,3]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,"main","main","good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[0,-8,0,0],"range":[-20,20],"tones":["good","second","main","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"2 of 4","tone":"good"}]},{"caption":{"en":"String 1 still needs -8. One turn of peg 1 gives 4, so it turns -2.","hi-Latn":"Taar 1 ko abhi -8 chahiye. Khoonti 1 ka ek chakkar 4 deta hai, isliye ghumaav -2."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,-2],[null,null,5,-3,2],[null,null,null,2,3]],"tones":[[null,null,null,null,"mute"],[null,"main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[0,-8,0,0],"range":[-20,20],"tones":["good","main","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"3 of 4","tone":"good"}]},{"caption":{"en":"After peg 1 the strings still need 2, 0, 0, 0.","hi-Latn":"Khoonti 1 ke baad taaron ko abhi chahiye 2, 0, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,-2],[null,null,5,-3,2],[null,null,null,2,3]],"tones":[[null,null,null,null,"mute"],[null,"main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[2,0,0,0],"range":[-20,20],"tones":["second","main","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"3 of 4","tone":"good"}]},{"caption":{"en":"String 0 still needs 2. One turn of peg 0 gives 2, so it turns 1.","hi-Latn":"Taar 0 ko abhi 2 chahiye. Khoonti 0 ka ek chakkar 2 deta hai, isliye ghumaav 1."},"panels":[{"type":"cells","rows":[[2,1,-1,2,1],[null,4,2,1,-2],[null,null,5,-3,2],[null,null,null,2,3]],"tones":[["main","main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[2,0,0,0],"range":[-20,20],"tones":["main","good","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"4 of 4","tone":"good"}]},{"caption":{"en":"After peg 0 the strings still need 0, 0, 0, 0.","hi-Latn":"Khoonti 0 ke baad taaron ko abhi chahiye 0, 0, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,1],[null,4,2,1,-2],[null,null,5,-3,2],[null,null,null,2,3]],"tones":[["main","main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[0,0,0,0],"range":[-20,20],"tones":["main","good","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"4 of 4","tone":"good"}]}]},{"frames":[{"caption":{"en":"The targets are -8, 9, 18, -2. Only string 3 is moved by a single peg.","hi-Latn":"Targets hain -8, 9, 18, -2. Sirf taar 3 ek hi khoonti se hilta hai."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,"?"]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","mute"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-8,9,18,-2],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"0 of 4","tone":"good"}]},{"caption":{"en":"String 3 still needs -2. One turn of peg 3 gives 2, so it turns -1.","hi-Latn":"Taar 3 ko abhi -2 chahiye. Khoonti 3 ka ek chakkar 2 deta hai, isliye ghumaav -1."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,-1]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-8,9,18,-2],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"1 of 4","tone":"good"}]},{"caption":{"en":"After peg 3 the strings still need -6, 10, 15, 0.","hi-Latn":"Khoonti 3 ke baad taaron ko abhi chahiye -6, 10, 15, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,-1]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-6,10,15,0],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"1 of 4","tone":"good"}]},{"caption":{"en":"String 2 still needs 15. One turn of peg 2 gives 5, so it turns 3.","hi-Latn":"Taar 2 ko abhi 15 chahiye. Khoonti 2 ka ek chakkar 5 deta hai, isliye ghumaav 3."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,3],[null,null,null,2,-1]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,"main","main","good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-6,10,15,0],"range":[-20,20],"tones":["second","second","main","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"2 of 4","tone":"good"}]},{"caption":{"en":"After peg 2 the strings still need -3, 4, 0, 0.","hi-Latn":"Khoonti 2 ke baad taaron ko abhi chahiye -3, 4, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,3],[null,null,null,2,-1]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,"main","main","good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-3,4,0,0],"range":[-20,20],"tones":["second","second","main","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"2 of 4","tone":"good"}]},{"caption":{"en":"String 1 still needs 4. One turn of peg 1 gives 4, so it turns 1.","hi-Latn":"Taar 1 ko abhi 4 chahiye. Khoonti 1 ka ek chakkar 4 deta hai, isliye ghumaav 1."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,1],[null,null,5,-3,3],[null,null,null,2,-1]],"tones":[[null,null,null,null,"mute"],[null,"main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-3,4,0,0],"range":[-20,20],"tones":["second","main","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"3 of 4","tone":"good"}]},{"caption":{"en":"After peg 1 the strings still need -4, 0, 0, 0.","hi-Latn":"Khoonti 1 ke baad taaron ko abhi chahiye -4, 0, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,1],[null,null,5,-3,3],[null,null,null,2,-1]],"tones":[[null,null,null,null,"mute"],[null,"main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-4,0,0,0],"range":[-20,20],"tones":["second","main","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"3 of 4","tone":"good"}]},{"caption":{"en":"String 0 still needs -4. One turn of peg 0 gives 2, so it turns -2.","hi-Latn":"Taar 0 ko abhi -4 chahiye. Khoonti 0 ka ek chakkar 2 deta hai, isliye ghumaav -2."},"panels":[{"type":"cells","rows":[[2,1,-1,2,-2],[null,4,2,1,1],[null,null,5,-3,3],[null,null,null,2,-1]],"tones":[["main","main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[-4,0,0,0],"range":[-20,20],"tones":["main","good","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"4 of 4","tone":"good"}]},{"caption":{"en":"After peg 0 the strings still need 0, 0, 0, 0.","hi-Latn":"Khoonti 0 ke baad taaron ko abhi chahiye 0, 0, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,-2],[null,4,2,1,1],[null,null,5,-3,3],[null,null,null,2,-1]],"tones":[["main","main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[0,0,0,0],"range":[-20,20],"tones":["main","good","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"4 of 4","tone":"good"}]}]},{"frames":[{"caption":{"en":"The targets are 13, 8, -11, 4. Only string 3 is moved by a single peg.","hi-Latn":"Targets hain 13, 8, -11, 4. Sirf taar 3 ek hi khoonti se hilta hai."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,"?"]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","mute"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[13,8,-11,4],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"0 of 4","tone":"good"}]},{"caption":{"en":"String 3 still needs 4. One turn of peg 3 gives 2, so it turns 2.","hi-Latn":"Taar 3 ko abhi 4 chahiye. Khoonti 3 ka ek chakkar 2 deta hai, isliye ghumaav 2."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,2]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[13,8,-11,4],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"1 of 4","tone":"good"}]},{"caption":{"en":"After peg 3 the strings still need 9, 6, -5, 0.","hi-Latn":"Khoonti 3 ke baad taaron ko abhi chahiye 9, 6, -5, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,"?"],[null,null,null,2,2]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,null,"main","good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[9,6,-5,0],"range":[-20,20],"tones":["second","second","second","main"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"1 of 4","tone":"good"}]},{"caption":{"en":"String 2 still needs -5. One turn of peg 2 gives 5, so it turns -1.","hi-Latn":"Taar 2 ko abhi -5 chahiye. Khoonti 2 ka ek chakkar 5 deta hai, isliye ghumaav -1."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,-1],[null,null,null,2,2]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,"main","main","good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[9,6,-5,0],"range":[-20,20],"tones":["second","second","main","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"2 of 4","tone":"good"}]},{"caption":{"en":"After peg 2 the strings still need 8, 8, 0, 0.","hi-Latn":"Khoonti 2 ke baad taaron ko abhi chahiye 8, 8, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,"?"],[null,null,5,-3,-1],[null,null,null,2,2]],"tones":[[null,null,null,null,"mute"],[null,null,null,null,"mute"],[null,null,"main","main","good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[8,8,0,0],"range":[-20,20],"tones":["second","second","main","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"2 of 4","tone":"good"}]},{"caption":{"en":"String 1 still needs 8. One turn of peg 1 gives 4, so it turns 2.","hi-Latn":"Taar 1 ko abhi 8 chahiye. Khoonti 1 ka ek chakkar 4 deta hai, isliye ghumaav 2."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,2],[null,null,5,-3,-1],[null,null,null,2,2]],"tones":[[null,null,null,null,"mute"],[null,"main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[8,8,0,0],"range":[-20,20],"tones":["second","main","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"3 of 4","tone":"good"}]},{"caption":{"en":"After peg 1 the strings still need 6, 0, 0, 0.","hi-Latn":"Khoonti 1 ke baad taaron ko abhi chahiye 6, 0, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,"?"],[null,4,2,1,2],[null,null,5,-3,-1],[null,null,null,2,2]],"tones":[[null,null,null,null,"mute"],[null,"main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[6,0,0,0],"range":[-20,20],"tones":["second","main","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"3 of 4","tone":"good"}]},{"caption":{"en":"String 0 still needs 6. One turn of peg 0 gives 2, so it turns 3.","hi-Latn":"Taar 0 ko abhi 6 chahiye. Khoonti 0 ka ek chakkar 2 deta hai, isliye ghumaav 3."},"panels":[{"type":"cells","rows":[[2,1,-1,2,3],[null,4,2,1,2],[null,null,5,-3,-1],[null,null,null,2,2]],"tones":[["main","main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[6,0,0,0],"range":[-20,20],"tones":["main","good","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"4 of 4","tone":"good"}]},{"caption":{"en":"After peg 0 the strings still need 0, 0, 0, 0.","hi-Latn":"Khoonti 0 ke baad taaron ko abhi chahiye 0, 0, 0, 0."},"panels":[{"type":"cells","rows":[[2,1,-1,2,3],[null,4,2,1,2],[null,null,5,-3,-1],[null,null,null,2,2]],"tones":[["main","main","main","main","good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["string 0","string 1","string 2","string 3"],"colNames":["peg 0","peg 1","peg 2","peg 3","turn"],"title":{"en":"How each peg moves each string","hi-Latn":"Kaunsi khoonti kis taar ko hilati hai"}},{"type":"bars","names":["string 0","string 1","string 2","string 3"],"values":[0,0,0,0],"range":[-20,20],"tones":["main","good","good","good"],"title":{"en":"Move still needed","hi-Latn":"Kitna hilna baaki hai"}}],"readouts":[{"label":"Turns found","value":"4 of 4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you solve a system whose table has numbers only on and above the diagonal?",
+    "back": "Start from the last row: it has one unknown. Go up; in each row take off what the known unknowns give, then divide by the diagonal number. It costs about n^2 steps for each right side."
+  },
+  "related": [
+    "ml-ink-mix-by-columns",
+    "ml-upper-lower-and-the-middle",
+    "ml-swap-before-you-divide"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aakhri khoonti pehle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` aur `k` hain. Phir `n` lines mein `U` ki har row ke `n` numbers, aur `n` lines mein `B` ki har row ke `k` numbers.",
+      "output_format": "Har case ke liye `n` lines, `X` ki har row ke `k` numbers, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k ≤ 200`\n- `the sum of n · (n + k) over all cases ≤ 80000`\n- `-1000 ≤ every number ≤ 1000, at most 3 decimals`\n- `0.1 ≤ |U[i][i]|`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek taar aur ek dhun hamesha hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Kaunsa taar sirf ek khoonti se hilta hai? Uska ghumaav turant mil sakta hai.",
+        "Jab baad wali saari khoontiyon ke ghumaav pata hon, to unka khinchaav taar `i` ke target se ghata do. Jo bacha wo sirf khoonti `i` se aana chahiye.",
+        "Aakhri row se pehli row ki taraf chalo. `X` ki ek row mein saari dhunein hain, isliye `U` ki ek row aur `X` ki mil chuki rows ka guna sab dhunon ka khinchaav ek saath deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek dhun lo, exact fractions ke saath: aakhri bachi khoonti nikalo, phir uska khinchaav pehle ke har taar se ghatao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri row se upar chalo; mil chuki khoontiyon ka khinchaav ek hi guna se targets ki poori row se ghatao, phir diagonal number se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Taar 2 ko 15 chahiye aur khoonti 2 ka ek chakkar 5 deta hai, isliye 3 chakkar. Taar 1 ko 14 chahiye; khoonti 2 ne 6 de diya, isliye khoonti 1 ka ghumaav 8 / 4 = 2. Taar 0 ko 12 chahiye; baaki ne 2 + 9 = 11 diya, isliye khoonti 0 ka ghumaav 1 / 2 = 0.5."
+            },
+            {
+              "explanation": "Diagonal ke neeche ka 7 pencil note hai. Pehli dhun ke liye khoonti 1 ka ghumaav 8 / -4 = -2 hai, aur khoonti 0 ka (4 + 2) / 2 = 3. Baaki do columns bhi aise hi milte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar taar aur chaar khoontiyon ki table. Har step mein neeche se upar ek row chamakti hai, aur bars dikhate hain ki har taar ko abhi kitna hilna baaki hai, jab tak sab zero na ho jaayen."
+        }
+      ],
+      "revision_card": {
+        "front": "Aisa system kaise solve karte hain jiski table mein numbers sirf diagonal par aur uske upar hon?",
+        "back": "Aakhri row se shuru karo: usme ek hi unknown hai. Upar chalo; har row mein mil chuke unknowns ka hissa ghatao, phir diagonal number se divide karo. Har right side par lagbhag n^2 steps lagte hain."
+      }
+    }
+  }
+}

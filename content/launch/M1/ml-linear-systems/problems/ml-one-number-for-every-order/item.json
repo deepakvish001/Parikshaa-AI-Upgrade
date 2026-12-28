@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-number-for-every-order",
+  "version": 1,
+  "title": "One number for every order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "linear-systems"
+    ],
+    "patterns": [
+      "transposed-solve",
+      "avoid-the-inverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of replacing many solves by one solve with the transposed matrix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Solving equations",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `k` and `m`. Then come `n` lines with the rows of `A`, one line with the `n` numbers of `c`, and `k` lines with the orders: `m` pairs of an item and its count.",
+  "output_format": "For every order one line with its cost, with 6 decimals. An error up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 150, the sum of n · n over all cases ≤ 40000`\n- `1 ≤ k ≤ 30000, the sum of k over all cases ≤ 30000`\n- `1 ≤ m ≤ 4`\n- `-999 ≤ A[i][j] ≤ 999, whole numbers`\n- `1 ≤ c[j] ≤ 5000, 1 ≤ count ≤ 50, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "item",
+      "type": "int",
+      "min": 0,
+      "max": 149
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one item and one order.",
+    "floating": "Each cost may be off by 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-in-place-of-columns.py"
+      },
+      "expect": "WA",
+      "why": "Solves with A itself, so it balances the items of a row and not what one way of working makes in an hour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-prices-rounded-to-paise.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the price of one piece to two decimals, and the small error is multiplied by every count."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-mention-replaces-first.py"
+      },
+      "expect": "WA",
+      "why": "Writes the counts into an order row with plain assignment, so an item that stands twice keeps only its last count."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inverse-for-every-order.py"
+      },
+      "expect": "TLE",
+      "why": "Only takes the rounding away and still inverts the same table again for each order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n3 1\n2 3\n600 550\n0 1 1 2\n1 3 1 4\n",
+          "expected": "400.000000\n1050.000000\n",
+          "explanation": "The first order wants 1 and 2 pieces. The plan is 1/7 hour of way 0 and 4/7 hour of way 1: 600/7 + 2200/7 = 400. The second wants item 1 twice, 3 + 4 = 7 pieces: hours -1 and 3, cost -600 + 1650 = 1050."
+        },
+        {
+          "input": "2\n1 1 1\n4\n10\n0 6\n3 1 2\n2 0 -1\n0 2 0\n0 1 3\n100 100 70\n0 2 2 1\n",
+          "expected": "15.000000\n140.000000\n",
+          "explanation": "Case 1: 6 pieces take 1.5 hours at 10 rupees. Case 2: way 2 uses up one piece of item 0 each hour. The hours are 7/6, 0 and 1/3, so the cost is 700/6 + 70/3 = 140."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n7\n3\n0 1\n",
+          "note": "one item, one order"
+        },
+        {
+          "input": "1\n1 1 1\n-3\n5\n0 2\n",
+          "note": "a way that only uses up"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 4\n999 -998\n-997 999\n5000 5000\n0 50 0 50 0 50 0 50\n1 50 0 50 1 50 0 50\n",
+          "note": "largest numbers in a small table"
+        },
+        {
+          "input": "1\n2 1 1\n999 0\n1 999\n1 1\n0 1\n",
+          "note": "smallest costs, large table numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1\n0 7 0\n0 0 11\n13 0 0\n100 200 300\n0 1\n1 1\n2 1\n",
+          "note": "zeros on the diagonal: each way makes another item"
+        },
+        {
+          "input": "1\n2 2 4\n3 1\n0 7\n500 900\n1 1 1 2 1 3 1 4\n0 5 1 1 0 5 1 1\n",
+          "note": "an item named four times"
+        },
+        {
+          "input": "1\n3 3 2\n3 5 7\n0 3 5\n0 0 7\n20 40 80\n0 1 1 1\n2 1 2 1\n1 9 0 4\n",
+          "note": "a table with numbers only above the diagonal"
+        },
+        {
+          "input": "1\n3 2 3\n7 -2 -3\n-1 9 -4\n-3 -3 11\n1200 3400 50\n0 10 1 10 2 10\n2 50 2 50 2 50\n",
+          "note": "many ways use up pieces"
+        },
+        {
+          "input": "1\n2 3 2\n6 7\n5 3\n4999 3\n0 1 0 1\n1 3 1 2\n0 2 1 5\n",
+          "note": "one order equals two others together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          4,
+          4,
+          "swap"
+        ],
+        [
+          13,
+          30,
+          4,
+          5,
+          4,
+          "twice"
+        ],
+        [
+          14,
+          30,
+          7,
+          3,
+          2,
+          "plus"
+        ],
+        [
+          15,
+          40,
+          3,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          8,
+          3,
+          3,
+          "swap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          30000,
+          2,
+          "full"
+        ],
+        [
+          22,
+          1,
+          150,
+          30000,
+          3,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          120,
+          30000,
+          4,
+          "twice"
+        ],
+        [
+          32,
+          1,
+          150,
+          30000,
+          1,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look for the line that throws digits away, and for the costly line that gives the same table each time.",
+    "If an order asks for twice as much, what happens to its cost? And if two orders are joined into one? Nobody asked for the hours, only for the cost.",
+    "So each item has a fixed price per piece, $y_i$. One hour of way $j$ must be worth exactly $c_j$ at these prices: that is one equation for each **column** of `A`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k n^3)",
+      "space": "O(n^2)",
+      "summary": "For every order solve for the hours with exact fractions, then multiply the hours by their costs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3 + k m)",
+      "space": "O(n^2)",
+      "summary": "Solve once with the transposed table for the price of one piece of each item, then each order is a short sum of prices times counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small workshop with three items. A slider asks for more and more pieces of one item. Bars show the hours of the three ways of working, and dots show the cost climbing along a straight line.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"item","kind":"choice","label":{"en":"Item that grows","hi-Latn":"Badhne wala item"},"values":["Stool","Shelf","Frame"],"start":0}],"marks":[{"type":"line","points":[[0,219.2],[8,910.4]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,219.2]],"tone":"main"},{"type":"dots","points":[[0,219.2]],"tone":"good","big":true},{"type":"dots","points":[[0,219.2],[1,305.6]],"tone":"main"},{"type":"dots","points":[[1,305.6]],"tone":"good","big":true},{"type":"dots","points":[[0,219.2],[1,305.6],[2,392]],"tone":"main"},{"type":"dots","points":[[2,392]],"tone":"good","big":true},{"type":"dots","points":[[0,219.2],[1,305.6],[2,392],[3,478.4]],"tone":"main"},{"type":"dots","points":[[3,478.4]],"tone":"good","big":true},{"type":"dots","points":[[0,219.2],[1,305.6],[2,392],[3,478.4],[4,564.8]],"tone":"main"},{"type":"dots","points":[[4,564.8]],"tone":"good","big":true},{"type":"dots","points":[[0,219.2],[1,305.6],[2,392],[3,478.4],[4,564.8],[5,651.2]],"tone":"main"},{"type":"dots","points":[[5,651.2]],"tone":"good","big":true},{"type":"dots","points":[[0,219.2],[1,305.6],[2,392],[3,478.4],[4,564.8],[5,651.2],[6,737.6]],"tone":"main"},{"type":"dots","points":[[6,737.6]],"tone":"good","big":true},{"type":"dots","points":[[0,219.2],[1,305.6],[2,392],[3,478.4],[4,564.8],[5,651.2],[6,737.6],[7,824]],"tone":"main"},{"type":"dots","points":[[7,824]],"tone":"good","big":true},{"type":"dots","points":[[0,219.2],[1,305.6],[2,392],[3,478.4],[4,564.8],[5,651.2],[6,737.6],[7,824],[8,910.4]],"tone":"main"},{"type":"dots","points":[[8,910.4]],"tone":"good","big":true},{"type":"line","points":[[0,328],[8,584]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,328]],"tone":"main"},{"type":"dots","points":[[0,328]],"tone":"good","big":true},{"type":"dots","points":[[0,328],[1,360]],"tone":"main"},{"type":"dots","points":[[1,360]],"tone":"good","big":true},{"type":"dots","points":[[0,328],[1,360],[2,392]],"tone":"main"},{"type":"dots","points":[[0,328],[1,360],[2,392],[3,424]],"tone":"main"},{"type":"dots","points":[[3,424]],"tone":"good","big":true},{"type":"dots","points":[[0,328],[1,360],[2,392],[3,424],[4,456]],"tone":"main"},{"type":"dots","points":[[4,456]],"tone":"good","big":true},{"type":"dots","points":[[0,328],[1,360],[2,392],[3,424],[4,456],[5,488]],"tone":"main"},{"type":"dots","points":[[5,488]],"tone":"good","big":true},{"type":"dots","points":[[0,328],[1,360],[2,392],[3,424],[4,456],[5,488],[6,520]],"tone":"main"},{"type":"dots","points":[[6,520]],"tone":"good","big":true},{"type":"dots","points":[[0,328],[1,360],[2,392],[3,424],[4,456],[5,488],[6,520],[7,552]],"tone":"main"},{"type":"dots","points":[[7,552]],"tone":"good","big":true},{"type":"dots","points":[[0,328],[1,360],[2,392],[3,424],[4,456],[5,488],[6,520],[7,552],[8,584]],"tone":"main"},{"type":"dots","points":[[8,584]],"tone":"good","big":true},{"type":"line","points":[[0,236.8],[8,857.6]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,236.8]],"tone":"main"},{"type":"dots","points":[[0,236.8]],"tone":"good","big":true},{"type":"dots","points":[[0,236.8],[1,314.4]],"tone":"main"},{"type":"dots","points":[[1,314.4]],"tone":"good","big":true},{"type":"dots","points":[[0,236.8],[1,314.4],[2,392]],"tone":"main"},{"type":"dots","points":[[0,236.8],[1,314.4],[2,392],[3,469.6]],"tone":"main"},{"type":"dots","points":[[3,469.6]],"tone":"good","big":true},{"type":"dots","points":[[0,236.8],[1,314.4],[2,392],[3,469.6],[4,547.2]],"tone":"main"},{"type":"dots","points":[[4,547.2]],"tone":"good","big":true},{"type":"dots","points":[[0,236.8],[1,314.4],[2,392],[3,469.6],[4,547.2],[5,624.8]],"tone":"main"},{"type":"dots","points":[[5,624.8]],"tone":"good","big":true},{"type":"dots","points":[[0,236.8],[1,314.4],[2,392],[3,469.6],[4,547.2],[5,624.8],[6,702.4]],"tone":"main"},{"type":"dots","points":[[6,702.4]],"tone":"good","big":true},{"type":"dots","points":[[0,236.8],[1,314.4],[2,392],[3,469.6],[4,547.2],[5,624.8],[6,702.4],[7,780]],"tone":"main"},{"type":"dots","points":[[7,780]],"tone":"good","big":true},{"type":"dots","points":[[0,236.8],[1,314.4],[2,392],[3,469.6],[4,547.2],[5,624.8],[6,702.4],[7,780],[8,857.6]],"tone":"main"},{"type":"dots","points":[[8,857.6]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"No Stool, 2 pieces of each other item. Hours -0.16, 0.64, 0.24, cost Rs 219.20.","hi-Latn":"Stool ek bhi nahi, baaki har item ke 2 pieces. Ghante -0.16, 0.64, 0.24, cost Rs 219.20."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[-0.16,0.64,0.24],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,1,2],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"0 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 219.20","tone":"good"}]},{"caption":{"en":"Stool: 1. All three hours change (0.12, 0.52, 0.32), and the cost goes up by Rs 86.40.","hi-Latn":"Stool: 1. Teeno ghante badalte hain (0.12, 0.52, 0.32), aur cost Rs 86.40 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.12,0.52,0.32],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,3,4],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"1 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 305.60","tone":"good"}]},{"caption":{"en":"Stool: 2. All three hours change (0.40, 0.40, 0.40), and the cost goes up by Rs 86.40.","hi-Latn":"Stool: 2. Teeno ghante badalte hain (0.40, 0.40, 0.40), aur cost Rs 86.40 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.4,0.4,0.4],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,5,6],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 392.00","tone":"good"}]},{"caption":{"en":"Stool: 3. All three hours change (0.68, 0.28, 0.48), and the cost goes up by Rs 86.40.","hi-Latn":"Stool: 3. Teeno ghante badalte hain (0.68, 0.28, 0.48), aur cost Rs 86.40 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.68,0.28,0.48],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,7,8],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"3 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 478.40","tone":"good"}]},{"caption":{"en":"Stool: 4. All three hours change (0.96, 0.16, 0.56), and the cost goes up by Rs 86.40.","hi-Latn":"Stool: 4. Teeno ghante badalte hain (0.96, 0.16, 0.56), aur cost Rs 86.40 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.96,0.16,0.56],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,9,10],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"4 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 564.80","tone":"good"}]},{"caption":{"en":"Stool: 5. All three hours change (1.24, 0.04, 0.64), and the cost goes up by Rs 86.40.","hi-Latn":"Stool: 5. Teeno ghante badalte hain (1.24, 0.04, 0.64), aur cost Rs 86.40 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[1.24,0.04,0.64],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,11,12],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"5 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 651.20","tone":"good"}]},{"caption":{"en":"Stool: 6. All three hours change (1.52, -0.08, 0.72), and the cost goes up by Rs 86.40.","hi-Latn":"Stool: 6. Teeno ghante badalte hain (1.52, -0.08, 0.72), aur cost Rs 86.40 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[1.52,-0.08,0.72],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,13,14],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"6 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 737.60","tone":"good"}]},{"caption":{"en":"Stool: 7. All three hours change (1.80, -0.20, 0.80), and the cost goes up by Rs 86.40.","hi-Latn":"Stool: 7. Teeno ghante badalte hain (1.80, -0.20, 0.80), aur cost Rs 86.40 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[1.8,-0.2,0.8],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,15,16],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"7 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 824.00","tone":"good"}]},{"caption":{"en":"Stool: 8. All three hours change (2.08, -0.32, 0.88), and the cost goes up by Rs 86.40.","hi-Latn":"Stool: 8. Teeno ghante badalte hain (2.08, -0.32, 0.88), aur cost Rs 86.40 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[2.08,-0.32,0.88],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[0,17,18],"xLabel":"pieces of Stool","yLabel":"cost"}],"readouts":[{"label":"Order","value":"8 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 910.40","tone":"good"}]}]},{"frames":[{"caption":{"en":"No Shelf, 2 pieces of each other item. Hours 0.60, -0.40, 0.60, cost Rs 328.00.","hi-Latn":"Shelf ek bhi nahi, baaki har item ke 2 pieces. Ghante 0.60, -0.40, 0.60, cost Rs 328.00."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.6,-0.4,0.6],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,20,21],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 0 / 2","tone":"second"},{"label":"Cost","value":"Rs 328.00","tone":"good"}]},{"caption":{"en":"Shelf: 1. All three hours change (0.50, 0.00, 0.50), and the cost goes up by Rs 32.00.","hi-Latn":"Shelf: 1. Teeno ghante badalte hain (0.50, 0.00, 0.50), aur cost Rs 32.00 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.5,0,0.5],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,22,23],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 1 / 2","tone":"second"},{"label":"Cost","value":"Rs 360.00","tone":"good"}]},{"caption":{"en":"Shelf: 2. All three hours change (0.40, 0.40, 0.40), and the cost goes up by Rs 32.00.","hi-Latn":"Shelf: 2. Teeno ghante badalte hain (0.40, 0.40, 0.40), aur cost Rs 32.00 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.4,0.4,0.4],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,24,6],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 392.00","tone":"good"}]},{"caption":{"en":"Shelf: 3. All three hours change (0.30, 0.80, 0.30), and the cost goes up by Rs 32.00.","hi-Latn":"Shelf: 3. Teeno ghante badalte hain (0.30, 0.80, 0.30), aur cost Rs 32.00 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.3,0.8,0.3],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,25,26],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 3 / 2","tone":"second"},{"label":"Cost","value":"Rs 424.00","tone":"good"}]},{"caption":{"en":"Shelf: 4. All three hours change (0.20, 1.20, 0.20), and the cost goes up by Rs 32.00.","hi-Latn":"Shelf: 4. Teeno ghante badalte hain (0.20, 1.20, 0.20), aur cost Rs 32.00 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.2,1.2,0.2],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,27,28],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 4 / 2","tone":"second"},{"label":"Cost","value":"Rs 456.00","tone":"good"}]},{"caption":{"en":"Shelf: 5. All three hours change (0.10, 1.60, 0.10), and the cost goes up by Rs 32.00.","hi-Latn":"Shelf: 5. Teeno ghante badalte hain (0.10, 1.60, 0.10), aur cost Rs 32.00 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.1,1.6,0.1],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,29,30],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 5 / 2","tone":"second"},{"label":"Cost","value":"Rs 488.00","tone":"good"}]},{"caption":{"en":"Shelf: 6. All three hours change (0.00, 2.00, 0.00), and the cost goes up by Rs 32.00.","hi-Latn":"Shelf: 6. Teeno ghante badalte hain (0.00, 2.00, 0.00), aur cost Rs 32.00 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0,2,0],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,31,32],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 6 / 2","tone":"second"},{"label":"Cost","value":"Rs 520.00","tone":"good"}]},{"caption":{"en":"Shelf: 7. All three hours change (-0.10, 2.40, -0.10), and the cost goes up by Rs 32.00.","hi-Latn":"Shelf: 7. Teeno ghante badalte hain (-0.10, 2.40, -0.10), aur cost Rs 32.00 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[-0.1,2.4,-0.1],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,33,34],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 7 / 2","tone":"second"},{"label":"Cost","value":"Rs 552.00","tone":"good"}]},{"caption":{"en":"Shelf: 8. All three hours change (-0.20, 2.80, -0.20), and the cost goes up by Rs 32.00.","hi-Latn":"Shelf: 8. Teeno ghante badalte hain (-0.20, 2.80, -0.20), aur cost Rs 32.00 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[-0.2,2.8,-0.2],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[19,35,36],"xLabel":"pieces of Shelf","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 8 / 2","tone":"second"},{"label":"Cost","value":"Rs 584.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"No Frame, 2 pieces of each other item. Hours 0.36, 0.56, -0.04, cost Rs 236.80.","hi-Latn":"Frame ek bhi nahi, baaki har item ke 2 pieces. Ghante 0.36, 0.56, -0.04, cost Rs 236.80."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.36,0.56,-0.04],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,38,39],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 0","tone":"second"},{"label":"Cost","value":"Rs 236.80","tone":"good"}]},{"caption":{"en":"Frame: 1. All three hours change (0.38, 0.48, 0.18), and the cost goes up by Rs 77.60.","hi-Latn":"Frame: 1. Teeno ghante badalte hain (0.38, 0.48, 0.18), aur cost Rs 77.60 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.38,0.48,0.18],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,40,41],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 1","tone":"second"},{"label":"Cost","value":"Rs 314.40","tone":"good"}]},{"caption":{"en":"Frame: 2. All three hours change (0.40, 0.40, 0.40), and the cost goes up by Rs 77.60.","hi-Latn":"Frame: 2. Teeno ghante badalte hain (0.40, 0.40, 0.40), aur cost Rs 77.60 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.4,0.4,0.4],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,42,6],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 2","tone":"second"},{"label":"Cost","value":"Rs 392.00","tone":"good"}]},{"caption":{"en":"Frame: 3. All three hours change (0.42, 0.32, 0.62), and the cost goes up by Rs 77.60.","hi-Latn":"Frame: 3. Teeno ghante badalte hain (0.42, 0.32, 0.62), aur cost Rs 77.60 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.42,0.32,0.62],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,43,44],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 3","tone":"second"},{"label":"Cost","value":"Rs 469.60","tone":"good"}]},{"caption":{"en":"Frame: 4. All three hours change (0.44, 0.24, 0.84), and the cost goes up by Rs 77.60.","hi-Latn":"Frame: 4. Teeno ghante badalte hain (0.44, 0.24, 0.84), aur cost Rs 77.60 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.44,0.24,0.84],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,45,46],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 4","tone":"second"},{"label":"Cost","value":"Rs 547.20","tone":"good"}]},{"caption":{"en":"Frame: 5. All three hours change (0.46, 0.16, 1.06), and the cost goes up by Rs 77.60.","hi-Latn":"Frame: 5. Teeno ghante badalte hain (0.46, 0.16, 1.06), aur cost Rs 77.60 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.46,0.16,1.06],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,47,48],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 5","tone":"second"},{"label":"Cost","value":"Rs 624.80","tone":"good"}]},{"caption":{"en":"Frame: 6. All three hours change (0.48, 0.08, 1.28), and the cost goes up by Rs 77.60.","hi-Latn":"Frame: 6. Teeno ghante badalte hain (0.48, 0.08, 1.28), aur cost Rs 77.60 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.48,0.08,1.28],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,49,50],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 6","tone":"second"},{"label":"Cost","value":"Rs 702.40","tone":"good"}]},{"caption":{"en":"Frame: 7. All three hours change (0.50, 0.00, 1.50), and the cost goes up by Rs 77.60.","hi-Latn":"Frame: 7. Teeno ghante badalte hain (0.50, 0.00, 1.50), aur cost Rs 77.60 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.5,0,1.5],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,51,52],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 7","tone":"second"},{"label":"Cost","value":"Rs 780.00","tone":"good"}]},{"caption":{"en":"Frame: 8. All three hours change (0.52, -0.08, 1.72), and the cost goes up by Rs 77.60.","hi-Latn":"Frame: 8. Teeno ghante badalte hain (0.52, -0.08, 1.72), aur cost Rs 77.60 badhti hai."},"panels":[{"type":"bars","names":["way 0","way 1","way 2"],"values":[0.52,-0.08,1.72],"range":[-0.4,2.8],"tones":["second","second","second"],"title":{"en":"Hours of each way","hi-Latn":"Har tareeke ke ghante"}},{"type":"plot","x":[-0.5,8.5],"y":[0,1001],"marks":[37,53,54],"xLabel":"pieces of Frame","yLabel":"cost"}],"readouts":[{"label":"Order","value":"2 / 2 / 8","tone":"second"},{"label":"Cost","value":"Rs 857.60","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You need c · x for thousands of right sides b, where A x = b. What is the cheap way?",
+    "back": "Never build the inverse. Solve one system with the transposed matrix, Aᵀ y = c. Then c · x = y · b for every b, one dot product each."
+  },
+  "related": [
+    "ml-split-once-solve-daily",
+    "ml-swap-before-you-divide",
+    "ml-order-book-turned-over",
+    "ml-diagonal-sum-without-the-product"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har order ke liye ek number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `k` aur `m` wali line se shuru hota hai. Phir `n` lines mein `A` ki rows, ek line mein `c` ke `n` numbers, aur `k` lines mein orders: item aur uski ginti ke `m` pairs.",
+      "output_format": "Har order ke liye ek line mein uski cost, 6 decimals ke saath. `0.000001` tak ki galti, absolute ya relative, chalegi.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 150, the sum of n · n over all cases ≤ 40000`\n- `1 ≤ k ≤ 30000, the sum of k over all cases ≤ 30000`\n- `1 ≤ m ≤ 4`\n- `-999 ≤ A[i][j] ≤ 999, whole numbers`\n- `1 ≤ c[j] ≤ 5000, 1 ≤ count ≤ 50, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek item aur ek order hamesha hota hai.",
+        "floating": "Har cost mein 0.000001 ki galti chalegi, absolute ya relative."
+      },
+      "hints": [
+        "Wo line dhoondho jo digits phenk deti hai, aur wo mehngi line jo har baar wahi table deti hai.",
+        "Agar order do guna ho jaaye to cost ka kya hota hai? Aur do orders jod kar ek kar do to? Ghante kisi ne nahi maange, sirf cost maangi hai.",
+        "Yaani har item ka ek piece ka tay daam hai, $y_i$. In daamon par tareeke $j$ ka ek ghanta theek $c_j$ ka hona chahiye: `A` ke har **column** ki ek equation."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye exact fractions se ghante nikalo, phir ghanton ko unki cost se guna karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Transposed table ke saath ek hi baar solve karke har item ke ek piece ka daam nikalo, phir har order daam aur ginti ka chhota sum hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla order 1 aur 2 pieces chahta hai. Plan hai tareeke 0 ka 1/7 ghanta aur tareeke 1 ke 4/7 ghante: 600/7 + 2200/7 = 400. Doosre mein item 1 do baar hai, 3 + 4 = 7 pieces: ghante -1 aur 3, cost -600 + 1650 = 1050."
+            },
+            {
+              "explanation": "Case 1: 6 pieces mein 1.5 ghante lagte hain, 10 rupaye ke hisaab se. Case 2: tareeka 2 har ghante item 0 ka ek piece kharch karta hai. Ghante 7/6, 0 aur 1/3 hain, isliye cost 700/6 + 70/3 = 140 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen items wali chhoti workshop. Slider ek item ke zyada se zyada pieces maangta hai. Bars kaam ke teen tareekon ke ghante dikhate hain, aur dots dikhate hain ki cost ek seedhi line par chadhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Hazaaron right sides b ke liye c · x chahiye, jahan A x = b. Sasta tareeka kya hai?",
+        "back": "Inverse kabhi mat banao. Transposed matrix ke saath ek system solve karo, Aᵀ y = c. Phir har b ke liye c · x = y · b, har ek mein bas ek dot product."
+      }
+    }
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-signed-area-of-a-patch",
+  "version": 1,
+  "title": "The signed area of a patch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "determinant"
+    ],
+    "patterns": [
+      "gaussian-elimination",
+      "log-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a determinant by elimination with its sign and the log of its size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Solving equations",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n` and then `n` lines with the `n` numbers of each row of `A`.",
+  "output_format": "For every case one line: the sign as a whole number and the log with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `the sum of n · n over all cases ≤ 40000`\n- `-1000 ≤ every number ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one arrow.",
+    "no_answer": "A flat patch, also a table of zeros, prints 0 and 0.000000.",
+    "floating": "The log is natural and is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-swap.py"
+      },
+      "expect": "WA",
+      "why": "Swaps rows but does not flip the sign for it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-first.py"
+      },
+      "expect": "WA",
+      "why": "Builds the whole product and takes the log at the end, so a large table overflows to infinity."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-exact-zero.py"
+      },
+      "expect": "WA",
+      "why": "Calls a patch flat only when the divisor is exactly 0, but rounding leaves a tiny number there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2\n3 1\n1 2\n2\n1 2\n3 1\n",
+          "expected": "1 1.609438\n-1 1.609438\n",
+          "explanation": "Case 1: 3 · 2 − 1 · 1 = 5, sign 1 and ln 5 = 1.609438. Case 2 has the same arrows in the other order, so the area is −5: only the sign changes."
+        },
+        {
+          "input": "2\n3\n0 2 5\n3 1 4\n0 0 -4\n3\n1 2 3\n2 0 1\n4 4 7\n",
+          "expected": "1 3.178054\n0 0.000000\n",
+          "explanation": "Case 1: swap the first two rows and the diagonal is 3, 2, −4 with product −24; the swap flips it to 24, and ln 24 = 3.178054. Case 2: the last row is twice the first plus the second, so the patch is flat."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n-7\n",
+          "note": "one negative number"
+        },
+        {
+          "input": "1\n1\n0\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n1000 -1000\n1000 1000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\n3\n0 0 0\n0 0 0\n0 0 0\n3\n1 1 1\n1 1 1\n1 1 1\n",
+          "note": "a table of zeros and a table of ones"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\n1 0\n0 1\n2\n0 1\n1 0\n",
+          "note": "a volume of exactly 1: the log is 0 but the patch is not flat"
+        },
+        {
+          "input": "1\n3\n0 5 0\n0 0 7\n2 0 0\n",
+          "note": "three rows in a circle: two swaps, sign 1"
+        },
+        {
+          "input": "1\n4\n-2 1 0 3\n0 -3 1 1\n0 0 -5 2\n0 0 0 -7\n",
+          "note": "an even number of minus signs on the diagonal"
+        },
+        {
+          "input": "1\n3\n0.1 0.2 0.3\n0.4 0.5 0.6\n0.7 0.8 0.9\n",
+          "note": "thirds: a flat patch where rounding leaves a tiny number"
+        },
+        {
+          "input": "1\n3\n0.00002 0.00001 0\n0.00001 0.00003 0.00001\n0 0.00001 0.00004\n",
+          "note": "tiny numbers are not flat: everything is small together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          5,
+          "flat"
+        ],
+        [
+          14,
+          40,
+          5,
+          "order"
+        ],
+        [
+          15,
+          30,
+          5,
+          "tenth"
+        ],
+        [
+          16,
+          15,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "huge"
+        ],
+        [
+          22,
+          10,
+          60,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          140,
+          "small"
+        ],
+        [
+          32,
+          4,
+          90,
+          "hugeflat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Work out `a·d − b·c` for a 2 × 2 table. Then take `c / a` times the first row off the second, and multiply the diagonal. Do you get the same number?",
+    "Clear the numbers below the diagonal column by column, as when solving a system, and count what each step does to the signed volume.",
+    "Start with sign 1. A real swap flips it, and so does a negative number on the diagonal. The log of a product is the sum of the logs, so never build the product."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! n)",
+      "space": "O(n)",
+      "summary": "Take one number from every row and every column in all possible ways, multiply, give each product its sign and add, with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Clear the table below the diagonal with row swaps, flip the sign at each swap and each negative diagonal number, and add the logs of the diagonal sizes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two arrows from one corner and the four-sided patch between them. A slider turns the second arrow all the way round; a curve below shows the signed area rising, falling through zero when the patch is flat, and turning negative.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"angle","kind":"slider","label":{"en":"Second arrow, degrees","hi-Latn":"Doosra arrow, degree"},"values":["0","20","40","60","80","100","120","140","160","180","200","220","240","260","280","300","320","340","360"],"start":3}],"marks":[{"type":"line","points":[[0,0],[3,0],[5,0],[2,0],[0,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,3,0]],"tone":"second"},{"type":"arrows","pairs":[[0,0,2,0]],"tone":"main"},{"type":"words","at":[1.5,-0.4],"text":{"en":"first","hi-Latn":"pehla"},"tone":"second"},{"type":"words","at":[2.5,0.1],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"segments","pairs":[[0,0,360,0]],"tone":"mute"},{"type":"line","points":[[0,0],[10,1.042],[20,2.052],[30,3],[40,3.857],[50,4.596],[60,5.196],[70,5.638],[80,5.909],[90,6],[100,5.909],[110,5.638],[120,5.196],[130,4.596],[140,3.857],[150,3],[160,2.052],[170,1.042],[180,0],[190,-1.042],[200,-2.052],[210,-3],[220,-3.857],[230,-4.596],[240,-5.196],[250,-5.638],[260,-5.909],[270,-6],[280,-5.909],[290,-5.638],[300,-5.196],[310,-4.596],[320,-3.857],[330,-3],[340,-2.052],[350,-1.042],[360,0]],"tone":"second"},{"type":"dots","points":[[0,0]],"tone":"mute","big":true},{"type":"line","points":[[0,0],[3,0],[4.879,0.684],[1.879,0.684],[0,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.879,0.684]],"tone":"main"},{"type":"words","at":[2.349,0.9551],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[20,2.052]],"tone":"good","big":true},{"type":"line","points":[[0,0],[3,0],[4.532,1.286],[1.532,1.286],[0,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.532,1.286]],"tone":"main"},{"type":"words","at":[1.915,1.707],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[40,3.857]],"tone":"good","big":true},{"type":"line","points":[[0,0],[3,0],[4,1.732],[1,1.732],[0,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1,1.732]],"tone":"main"},{"type":"words","at":[1.25,2.265],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[60,5.196]],"tone":"good","big":true},{"type":"line","points":[[0,0],[3,0],[3.347,1.97],[0.3473,1.97],[0,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.3473,1.97]],"tone":"main"},{"type":"words","at":[0.4341,2.562],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[80,5.909]],"tone":"good","big":true},{"type":"line","points":[[0,0],[3,0],[2.653,1.97],[-0.3473,1.97],[0,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.3473,1.97]],"tone":"main"},{"type":"words","at":[-0.4341,2.562],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[100,5.909]],"tone":"good","big":true},{"type":"line","points":[[0,0],[3,0],[2,1.732],[-1,1.732],[0,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1,1.732]],"tone":"main"},{"type":"words","at":[-1.25,2.265],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[120,5.196]],"tone":"good","big":true},{"type":"line","points":[[0,0],[3,0],[1.468,1.286],[-1.532,1.286],[0,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.532,1.286]],"tone":"main"},{"type":"words","at":[-1.915,1.707],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[140,3.857]],"tone":"good","big":true},{"type":"line","points":[[0,0],[3,0],[1.121,0.684],[-1.879,0.684],[0,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.879,0.684]],"tone":"main"},{"type":"words","at":[-2.349,0.9551],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[160,2.052]],"tone":"good","big":true},{"type":"line","points":[[0,0],[3,0],[1,2.449e-16],[-2,2.449e-16],[0,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-2,2.449e-16]],"tone":"main"},{"type":"words","at":[-2.5,0.1],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[180,0]],"tone":"mute","big":true},{"type":"line","points":[[0,0],[3,0],[1.121,-0.684],[-1.879,-0.684],[0,0]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-1.879,-0.684]],"tone":"main"},{"type":"words","at":[-2.349,-0.7551],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[200,-2.052]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[3,0],[1.468,-1.286],[-1.532,-1.286],[0,0]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-1.532,-1.286]],"tone":"main"},{"type":"words","at":[-1.915,-1.507],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[220,-3.857]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[3,0],[2,-1.732],[-1,-1.732],[0,0]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-1,-1.732]],"tone":"main"},{"type":"words","at":[-1.25,-2.065],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[240,-5.196]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[3,0],[2.653,-1.97],[-0.3473,-1.97],[0,0]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.3473,-1.97]],"tone":"main"},{"type":"words","at":[-0.4341,-2.362],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[260,-5.909]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[3,0],[3.347,-1.97],[0.3473,-1.97],[0,0]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.3473,-1.97]],"tone":"main"},{"type":"words","at":[0.4341,-2.362],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[280,-5.909]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[3,0],[4,-1.732],[1,-1.732],[0,0]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1,-1.732]],"tone":"main"},{"type":"words","at":[1.25,-2.065],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[300,-5.196]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[3,0],[4.532,-1.286],[1.532,-1.286],[0,0]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.532,-1.286]],"tone":"main"},{"type":"words","at":[1.915,-1.507],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[320,-3.857]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[3,0],[4.879,-0.684],[1.879,-0.684],[0,0]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.879,-0.684]],"tone":"main"},{"type":"words","at":[2.349,-0.7551],"text":{"en":"second","hi-Latn":"doosra"},"tone":"main"},{"type":"dots","points":[[340,-2.052]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[3,0],[5,-4.899e-16],[2,-4.899e-16],[0,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2,-4.899e-16]],"tone":"main"},{"type":"dots","points":[[360,0]],"tone":"mute","big":true}],"scenes":[{"frames":[{"caption":{"en":"At 0 degrees both arrows lie on one line: the patch is flat, the signed area is 0.","hi-Latn":"0 degree par dono arrows ek hi line par hain: patch chapta hai, sign wala area 0 hai."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[0,1,2,3,4],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,7],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"0","tone":"mute"},{"label":"Size","value":"0.00","tone":"main"},{"label":"ln of size","value":"none","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 20 degrees the second arrow is a left turn from the first: 3.00 x 0.68 - 0.00 x 1.88 = 2.05, positive.","hi-Latn":"20 degree par doosra arrow pehle se baayein mudta hai: 3.00 x 0.68 - 0.00 x 1.88 = 2.05, positive."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[8,1,9,3,10],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,11],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"1","tone":"good"},{"label":"Size","value":"2.05","tone":"main"},{"label":"ln of size","value":"0.72","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 40 degrees the second arrow is a left turn from the first: 3.00 x 1.29 - 0.00 x 1.53 = 3.86, positive.","hi-Latn":"40 degree par doosra arrow pehle se baayein mudta hai: 3.00 x 1.29 - 0.00 x 1.53 = 3.86, positive."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[12,1,13,3,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,15],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"1","tone":"good"},{"label":"Size","value":"3.86","tone":"main"},{"label":"ln of size","value":"1.35","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 60 degrees the second arrow is a left turn from the first: 3.00 x 1.73 - 0.00 x 1.00 = 5.20, positive.","hi-Latn":"60 degree par doosra arrow pehle se baayein mudta hai: 3.00 x 1.73 - 0.00 x 1.00 = 5.20, positive."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[16,1,17,3,18],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,19],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"1","tone":"good"},{"label":"Size","value":"5.20","tone":"main"},{"label":"ln of size","value":"1.65","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 80 degrees the second arrow is a left turn from the first: 3.00 x 1.97 - 0.00 x 0.35 = 5.91, positive.","hi-Latn":"80 degree par doosra arrow pehle se baayein mudta hai: 3.00 x 1.97 - 0.00 x 0.35 = 5.91, positive."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[20,1,21,3,22],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,23],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"1","tone":"good"},{"label":"Size","value":"5.91","tone":"main"},{"label":"ln of size","value":"1.78","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 100 degrees the second arrow is a left turn from the first: 3.00 x 1.97 - 0.00 x -0.35 = 5.91, positive.","hi-Latn":"100 degree par doosra arrow pehle se baayein mudta hai: 3.00 x 1.97 - 0.00 x -0.35 = 5.91, positive."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[24,1,25,3,26],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,27],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"1","tone":"good"},{"label":"Size","value":"5.91","tone":"main"},{"label":"ln of size","value":"1.78","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 120 degrees the second arrow is a left turn from the first: 3.00 x 1.73 - 0.00 x -1.00 = 5.20, positive.","hi-Latn":"120 degree par doosra arrow pehle se baayein mudta hai: 3.00 x 1.73 - 0.00 x -1.00 = 5.20, positive."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[28,1,29,3,30],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,31],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"1","tone":"good"},{"label":"Size","value":"5.20","tone":"main"},{"label":"ln of size","value":"1.65","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 140 degrees the second arrow is a left turn from the first: 3.00 x 1.29 - 0.00 x -1.53 = 3.86, positive.","hi-Latn":"140 degree par doosra arrow pehle se baayein mudta hai: 3.00 x 1.29 - 0.00 x -1.53 = 3.86, positive."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[32,1,33,3,34],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,35],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"1","tone":"good"},{"label":"Size","value":"3.86","tone":"main"},{"label":"ln of size","value":"1.35","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 160 degrees the second arrow is a left turn from the first: 3.00 x 0.68 - 0.00 x -1.88 = 2.05, positive.","hi-Latn":"160 degree par doosra arrow pehle se baayein mudta hai: 3.00 x 0.68 - 0.00 x -1.88 = 2.05, positive."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[36,1,37,3,38],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,39],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"1","tone":"good"},{"label":"Size","value":"2.05","tone":"main"},{"label":"ln of size","value":"0.72","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 180 degrees both arrows lie on one line: the patch is flat, the signed area is 0.","hi-Latn":"180 degree par dono arrows ek hi line par hain: patch chapta hai, sign wala area 0 hai."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[40,1,41,3,42],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,43],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"0","tone":"mute"},{"label":"Size","value":"0.00","tone":"main"},{"label":"ln of size","value":"none","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 200 degrees the second arrow is a right turn from the first: 3.00 x -0.68 - 0.00 x -1.88 = -2.05, negative.","hi-Latn":"200 degree par doosra arrow pehle se daayein mudta hai: 3.00 x -0.68 - 0.00 x -1.88 = -2.05, negative."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[44,1,45,3,46],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,47],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"-1","tone":"bad"},{"label":"Size","value":"2.05","tone":"main"},{"label":"ln of size","value":"0.72","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 220 degrees the second arrow is a right turn from the first: 3.00 x -1.29 - 0.00 x -1.53 = -3.86, negative.","hi-Latn":"220 degree par doosra arrow pehle se daayein mudta hai: 3.00 x -1.29 - 0.00 x -1.53 = -3.86, negative."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[48,1,49,3,50],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,51],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"-1","tone":"bad"},{"label":"Size","value":"3.86","tone":"main"},{"label":"ln of size","value":"1.35","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 240 degrees the second arrow is a right turn from the first: 3.00 x -1.73 - 0.00 x -1.00 = -5.20, negative.","hi-Latn":"240 degree par doosra arrow pehle se daayein mudta hai: 3.00 x -1.73 - 0.00 x -1.00 = -5.20, negative."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[52,1,53,3,54],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,55],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"-1","tone":"bad"},{"label":"Size","value":"5.20","tone":"main"},{"label":"ln of size","value":"1.65","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 260 degrees the second arrow is a right turn from the first: 3.00 x -1.97 - 0.00 x -0.35 = -5.91, negative.","hi-Latn":"260 degree par doosra arrow pehle se daayein mudta hai: 3.00 x -1.97 - 0.00 x -0.35 = -5.91, negative."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[56,1,57,3,58],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,59],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"-1","tone":"bad"},{"label":"Size","value":"5.91","tone":"main"},{"label":"ln of size","value":"1.78","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 280 degrees the second arrow is a right turn from the first: 3.00 x -1.97 - 0.00 x 0.35 = -5.91, negative.","hi-Latn":"280 degree par doosra arrow pehle se daayein mudta hai: 3.00 x -1.97 - 0.00 x 0.35 = -5.91, negative."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[60,1,61,3,62],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,63],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"-1","tone":"bad"},{"label":"Size","value":"5.91","tone":"main"},{"label":"ln of size","value":"1.78","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 300 degrees the second arrow is a right turn from the first: 3.00 x -1.73 - 0.00 x 1.00 = -5.20, negative.","hi-Latn":"300 degree par doosra arrow pehle se daayein mudta hai: 3.00 x -1.73 - 0.00 x 1.00 = -5.20, negative."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[64,1,65,3,66],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,67],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"-1","tone":"bad"},{"label":"Size","value":"5.20","tone":"main"},{"label":"ln of size","value":"1.65","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 320 degrees the second arrow is a right turn from the first: 3.00 x -1.29 - 0.00 x 1.53 = -3.86, negative.","hi-Latn":"320 degree par doosra arrow pehle se daayein mudta hai: 3.00 x -1.29 - 0.00 x 1.53 = -3.86, negative."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[68,1,69,3,70],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,71],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"-1","tone":"bad"},{"label":"Size","value":"3.86","tone":"main"},{"label":"ln of size","value":"1.35","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 340 degrees the second arrow is a right turn from the first: 3.00 x -0.68 - 0.00 x 1.88 = -2.05, negative.","hi-Latn":"340 degree par doosra arrow pehle se daayein mudta hai: 3.00 x -0.68 - 0.00 x 1.88 = -2.05, negative."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[72,1,73,3,74],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,75],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"-1","tone":"bad"},{"label":"Size","value":"2.05","tone":"main"},{"label":"ln of size","value":"0.72","tone":"mute"}]}]},{"frames":[{"caption":{"en":"At 360 degrees both arrows lie on one line: the patch is flat, the signed area is 0.","hi-Latn":"360 degree par dono arrows ek hi line par hain: patch chapta hai, sign wala area 0 hai."},"panels":[{"type":"plot","x":[-3,6],"y":[-3,3],"marks":[76,1,77,3,4],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The patch","hi-Latn":"Patch"}},{"type":"plot","x":[0,360],"y":[-7,7],"marks":[5,6,78],"xLabel":"angle of the second arrow","yLabel":"signed area"}],"readouts":[{"label":"Sign","value":"0","tone":"mute"},{"label":"Size","value":"0.00","tone":"main"},{"label":"ln of size","value":"none","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get a determinant of a large table without overflow?",
+    "back": "Clear the table below the diagonal with row swaps. Keep the sign apart: flip it at each swap and at each negative diagonal number. Add the logs of the diagonal sizes instead of multiplying."
+  },
+  "related": [
+    "ml-swap-before-you-divide",
+    "ml-map-stretch-turn-slant",
+    "ml-upper-lower-and-the-middle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patch ka sign wala area",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n` aur phir `n` lines mein `A` ki har row ke `n` numbers.",
+      "output_format": "Har case ke liye ek line: sign ek whole number, aur log 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `the sum of n · n over all cases ≤ 40000`\n- `-1000 ≤ every number ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek arrow hamesha hota hai.",
+        "no_answer": "Chapte patch ke liye, zeros ki table ke liye bhi, 0 aur 0.000000 print hota hai.",
+        "floating": "Log natural hai aur 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "2 × 2 table ke liye `a·d − b·c` nikalo. Phir pehli row ka `c / a` guna doosri se ghatao aur diagonal ka product lo. Kya wahi number aata hai?",
+        "System solve karne ki tarah, column dar column diagonal ke neeche ke numbers saaf karo, aur dekho ki har step sign wale volume ka kya karta hai.",
+        "Sign 1 se shuru karo. Asli swap use palatta hai, aur diagonal par negative number bhi. Product ka log logs ka sum hota hai, isliye product kabhi mat banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row aur har column se ek ek number, har mumkin tarike se lo, guna karo, har product ko uska sign do aur jodo, exact fractions ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row swaps ke saath table ko diagonal ke neeche saaf karo, har swap aur har negative diagonal number par sign palto, aur diagonal ke sizes ke logs jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: 3 · 2 − 1 · 1 = 5, sign 1 aur ln 5 = 1.609438. Case 2 mein wahi arrows ulte kram mein hain, isliye area −5 hai: sirf sign badalta hai."
+            },
+            {
+              "explanation": "Case 1: pehli do rows badlo to diagonal 3, 2, −4 hai, product −24; swap use 24 bana deta hai, aur ln 24 = 3.178054. Case 2: aakhri row pehli ka do guna plus doosri hai, isliye patch chapta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek kone se do arrows aur unke beech ka chaar kinaron wala patch. Slider doosre arrow ko poora ghumata hai; neeche ki curve dikhati hai ki sign wala area badhta hai, patch chapta hone par zero se guzarta hai, aur negative ho jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Badi table ka determinant bina overflow ke kaise milta hai?",
+        "back": "Row swaps ke saath table ko diagonal ke neeche saaf karo. Sign alag rakho: har swap aur har negative diagonal number par palto. Guna karne ke bajay diagonal ke sizes ke logs jodo."
+      }
+    }
+  }
+}
