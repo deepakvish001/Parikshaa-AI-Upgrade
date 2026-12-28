@@ -90,6 +90,7 @@ function Plot({ p, w, h, lang, uid }: { readonly p: DrawnPlot; readonly w: numbe
   // Labels are put where they cover no big dot and no other label.
   const taken: Box[] = [];
   for (const k of p.marks) if (k.type === "dots" && k.big === true) for (const q of k.points) taken.push({ x: X(q[0]) - 6, y: Y(q[1]) - 6, w: 12, h: 12 });
+  if (p.yLabel !== undefined) taken.push({ x: Math.max(2, x0 - m.left + 4), y: Math.max(12, y1 - 12) - 11, w: wide(p.yLabel, 6.8), h: 14 });
   const place = (cx: number, cy: number, text: string, gap: number, own?: Box): { x: number; y: number } => {
     const ww = wide(text, 6.6);
     const spots = [[cx - ww / 2, cy - gap - 13], [cx - ww / 2, cy + gap], [cx + gap, cy - 7], [cx - gap - ww, cy - 7], [cx + gap - 2, cy - gap - 11], [cx - gap - ww + 2, cy - gap - 11]] as const;

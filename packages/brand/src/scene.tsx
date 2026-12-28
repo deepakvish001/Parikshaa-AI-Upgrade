@@ -368,10 +368,10 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
               {playing ? <Icon d={I.pause} fill /> : last ? <Icon d={I.again} /> : <Icon d={I.play} fill />}
               <span>{playWord}</span>
             </button>
-            <button type="button" className="sc-btn" onClick={() => go(at - 1)} disabled={at === 0} aria-label={words.back} title={words.back}>
+            <button type="button" className="quiet sc-btn" onClick={() => go(at - 1)} disabled={at === 0} aria-label={words.back} title={words.back}>
               <Icon d={I.back} />
             </button>
-            <button type="button" className="sc-btn" onClick={() => go(at + 1)} disabled={last} aria-label={words.next} title={words.next}>
+            <button type="button" className="quiet sc-btn" onClick={() => go(at + 1)} disabled={last} aria-label={words.next} title={words.next}>
               <Icon d={I.next} />
             </button>
             <Range label={sweptControl === undefined ? words.step : say(sweptControl.label, lang)} count={n} at={at} onPick={go} says={stepWords} />
@@ -390,11 +390,11 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
         )}
         <div className="sc-more">
           {n < 2 ? null : <span className="sc-hint">{words.hint}</span>}
-          <button type="button" className="sc-link" onClick={reset} disabled={!moved}>
+          <button type="button" className="quiet sc-link" onClick={reset} disabled={!moved}>
             <Icon d={I.again} />
             {words.reset}
           </button>
-          <button type="button" className="sc-link" onClick={() => setTable(!table)}>
+          <button type="button" className="quiet sc-link" onClick={() => setTable(!table)}>
             <Icon d={table ? I.picture : I.table} />
             {table ? words.drawing : words.table}
           </button>
