@@ -1,0 +1,26 @@
+import cookieParser from "cookie-parser";
+import express from "express";
+import { checkPassword, findOwner } from "./owners.js";
+import { findSession, startSession } from "./sessions.js";
+
+const app = express();
+app.use(express.json());
+app.use(cookieParser());
+
+app.post("/login", async (req, res) => {
+  const { flat, password } = req.body ?? {};
+  const owner = await checkPassword(flat, password);
+  if (!owner) return res.status(401).json({ error: "Wrong flat or password" });
+  // The three words after the id tell the browser how to look after it. The next problems use them.
+  res.cookie("sid", startSession(owner.flat), { httpOnly: true, secure: true, sameSite: "lax" });
+  res.json({ name: owner.name, flat: owner.flat });
+});
+
+app.get("/me", (req, res) => {
+  const id = String(req.cookies.sid ?? "");
+  const owner = findOwner(findSession(id));
+  if (!owner) return res.status(401).json({ error: "Please log in" });
+  res.json({ name: owner.name, flat: owner.flat, idLength: id.length });
+});
+
+app.listen(process.env.PORT, () => console.log("The gate is open"));

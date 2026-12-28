@@ -1,0 +1,787 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-who-lives-in-which-flat",
+  "version": 1,
+  "title": "Who lives in which flat?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "login",
+      "express"
+    ],
+    "patterns": [
+      "no-account-enumeration",
+      "same-work-for-every-login"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Passwords",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down what a stranger gets back in each failed case: the status, the words, and how long it took. Which of these still differ?",
+    "An unknown email has no hash to check. Give it one that belongs to nobody, so that the slow work is done all the same, and decide only afterwards.",
+    "Make one hash with `makeHash` when the file is loaded. Call `matches` with the member's hash or, if there is no member, with that one. Then a single `if` for no member, a wrong password and a closed account."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "COST": "1024"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "passwords.js",
+        "content": {
+          "$file": "start/passwords.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "members.js",
+        "content": {
+          "$file": "start/members.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "members.json",
+        "content": {
+          "$file": "start/members.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "login.js",
+      "content": {
+        "$file": "reference/login.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "skips-the-work",
+      "why": "The words are the same, but an unknown email is answered without any hashing, so much sooner.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/skips-the-work/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tells-closed",
+      "why": "Whoever has the right password of a closed account is told that it is closed.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/tells-closed/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-stand-in",
+      "why": "The stand-in hash was copied into the code. When COST grows, it does less work than a member's.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/old-stand-in/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "logs-the-email",
+      "why": "Prints the typed email with every failed login, and sometimes that is a password.",
+      "files": [
+        {
+          "path": "login.js",
+          "content": {
+            "$file": "wrong/logs-the-email/login.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "members-come-in",
+      "hidden": false,
+      "title": {
+        "en": "Two members log in",
+        "hg": "Do members login karte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nafisa@example.com",
+            "password": "three kites over the lake"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Nafisa",
+            "flat": "A-103"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 1024
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 1024. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 1024 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "Gurmeet@Example.in",
+            "password": "brass bell by the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Gurmeet",
+            "flat": "A-204"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-same-words",
+      "hidden": false,
+      "title": {
+        "en": "Unknown email and wrong password: one answer",
+        "hg": "Anjaan email aur galat password: ek hi jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nafisa@example.com",
+            "password": "four kites over the lake"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nobody@example.com",
+            "password": "three kites over the lake"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-same-work",
+      "hidden": false,
+      "title": {
+        "en": "Unknown email and wrong password: the same work",
+        "hg": "Anjaan email aur galat password: barabar kaam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "gurmeet@example.in",
+            "password": "tin bell by the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 1024
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 1024. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 1024 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "stranger@example.org",
+            "password": "tin bell by the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 1024
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 1024. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 1024 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "another@example.org",
+            "password": "tin bell by the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 1024
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 1024. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 1024 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        }
+      ]
+    },
+    {
+      "id": "moved-out",
+      "hidden": false,
+      "title": {
+        "en": "A closed account looks like any other failure",
+        "hg": "Band account bhi baaki failures jaisa dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "thomas@example.org",
+            "password": "wet umbrella on the stairs"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 1024
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 1024. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 1024 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "thomas@example.org",
+            "password": "dry umbrella on the stairs"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 1024
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 1024. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 1024 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-year",
+      "hidden": true,
+      "title": {
+        "en": "Other members, and a greater cost",
+        "hg": "Doosre members, aur badi cost"
+      },
+      "env": {
+        "COST": "2048"
+      },
+      "files": {
+        "members.json": "[{\"email\":\"lalita@example.in\",\"name\":\"Lalita\",\"flat\":\"C-110\",\"closed\":true,\"hash\":\"scrypt$2048$8$1$blYU1OFSc8GaI3DFyrzSRQ$VWkiHbOtVOHrIyzKhJchleriqreKNC9tZkAzGDUQSy0\"},{\"email\":\"zoramthanga@example.com\",\"name\":\"Zoramthanga\",\"flat\":\"D-405\",\"closed\":false,\"hash\":\"scrypt$2048$8$1$F_Dik1Lf-WeginRE9qUNpA$NCBCTy84utY7gLLwOmbz0ONTrcTYsYqmlTDVZBE1S-M\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "zoramthanga@example.com",
+            "password": "sixteen steps to the terrace"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Zoramthanga",
+            "flat": "D-405"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 2048
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 2048. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 2048 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "zoramthanga@example.com",
+            "password": "sixteen steps"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 2048
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 2048. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 2048 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "lalita@example.in",
+            "password": "green mangoes in a bucket"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 2048
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 2048. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 2048 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nafisa@example.com",
+            "password": "three kites over the lake"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong email or password"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/work"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "hashes": 1,
+            "cost": 2048
+          },
+          "say": {
+            "en": "This login did not do exactly one hash of cost 2048. A stranger with a stopwatch can tell it from the others.",
+            "hg": "Is login me theek ek hash, 2048 cost ka, nahi bana. Stopwatch wala ajnabi ise baaki logins se alag pehchaan lega."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-silent-log",
+      "hidden": true,
+      "title": {
+        "en": "The log tells that, not what",
+        "hg": "Log batata hai ki fail hua, ye nahi ki kya likha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "silver spoon under the mat",
+            "password": "nafisa@example.com"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nafisa@example.com",
+            "password": "silver spoon in the drawer"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "thomas@example.org",
+            "password": "wet umbrella on the stairs"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "log",
+          "has": "Login failed",
+          "times": 3
+        },
+        {
+          "expect": "log",
+          "lacks": "silver spoon",
+          "say": {
+            "en": "What someone typed into the login is in the log. People type their password into the wrong box.",
+            "hg": "Login me likhi gayi cheez log me hai. Log kabhi-kabhi galat box me apna password likh dete hain."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "nafisa@example.com",
+          "say": {
+            "en": "What someone typed into the login is in the log. People type their password into the wrong box.",
+            "hg": "Login me likhi gayi cheez log me hai. Log kabhi-kabhi galat box me apna password likh dete hain."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "thomas@example.org",
+          "say": {
+            "en": "What someone typed into the login is in the log. People type their password into the wrong box.",
+            "hg": "Login me likhi gayi cheez log me hai. Log kabhi-kabhi galat box me apna password likh dete hain."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "wet umbrella",
+          "say": {
+            "en": "What someone typed into the login is in the log. People type their password into the wrong box.",
+            "hg": "Login me likhi gayi cheez log me hai. Log kabhi-kabhi galat box me apna password likh dete hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-a-text",
+      "hidden": true,
+      "title": {
+        "en": "Something that is not a text",
+        "hg": "Aisi cheez jo text nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": {
+              "$ne": null
+            },
+            "password": "three kites over the lake"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nafisa@example.com",
+            "password": [
+              "three kites over the lake"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nafisa@example.com",
+            "password": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nafisa@example.com"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "nafisa@example.com",
+            "password": "three kites over the lake"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis flat me kaun rehta hai?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likho ki har failed case me ajnabi ko wapas kya milta hai: status, shabd, aur kitna waqt laga. Inme se kya ab bhi alag hai?",
+        "Anjaan email ke paas check karne ko koi hash nahi hai. Use aisa hash do jo kisi ka nahi hai, taaki dheema kaam phir bhi ho, aur faisla uske baad hi karo.",
+        "File load hote waqt `makeHash` se ek hash bana lo. `matches` ko member ka hash do, ya member na ho to wahi hash. Phir ek hi `if`: member nahi hai, password galat hai, ya account band hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
