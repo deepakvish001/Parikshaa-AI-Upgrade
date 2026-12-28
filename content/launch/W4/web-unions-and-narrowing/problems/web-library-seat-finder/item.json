@@ -1,0 +1,670 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-library-seat-finder",
+  "version": 1,
+  "title": "Find your reading seat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "possibly-undefined",
+      "early-return",
+      "narrowing"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public idea of returning early when a search finds nothing is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Unions and narrowing",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read the type of `booking` in the starter. What does `find` give when no card matches?",
+    "Answer the two empty cases first, and leave the function each time. The last line then has a booking for sure.",
+    "Trim the text, answer when it is empty, search, and answer when the booking itself is missing. Do not test its seat or floor: 0 is a real one."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bookings.ts",
+        "content": {
+          "$file": "start/bookings.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "finder.ts",
+        "content": {
+          "$file": "start/finder.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "finder.ts",
+      "content": {
+        "$file": "reference/finder.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "seat-zero-is-nobody",
+      "why": "Tests the seat instead of the booking, so the reader on seat 0 is told that no seat is booked.",
+      "files": [
+        {
+          "path": "finder.ts",
+          "content": {
+            "$file": "wrong/seat-zero-is-nobody/finder.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "question-marks-everywhere",
+      "why": "Puts `?.` before each field: no crash and no type error, but an unknown card says `undefined: floor undefined, seat undefined`.",
+      "files": [
+        {
+          "path": "finder.ts",
+          "content": {
+            "$file": "wrong/question-marks-everywhere/finder.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spaces-are-a-card",
+      "why": "Compares the text as typed, so a card with a space beside it is not found.",
+      "files": [
+        {
+          "path": "finder.ts",
+          "content": {
+            "$file": "wrong/spaces-are-a-card/finder.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "swears-it-is-there",
+      "why": "Writes `!` after the search: the type now says that a booking is always there, so nobody is warned when the test is taken away.",
+      "files": [
+        {
+          "path": "finder.ts",
+          "content": {
+            "$file": "wrong/swears-it-is-there/finder.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "found",
+      "hidden": false,
+      "title": {
+        "en": "A booked card shows its seat",
+        "hg": "Book kiya card apni seat dikhata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "4021",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Nida Khan: floor 2, seat 14"
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "not-found",
+      "hidden": false,
+      "title": {
+        "en": "A card without a seat",
+        "hg": "Bina seat wala card"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "9999",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "No seat booked on card 9999"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "nothing-typed",
+      "hidden": false,
+      "title": {
+        "en": "An empty field after a search",
+        "hg": "Search ke baad khaali field"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "4033",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Rohan Iyer: floor 1, seat 7"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Type a card number"
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "hidden": true,
+      "title": {
+        "en": "Seat 0 and floor 0 are real",
+        "hg": "Seat 0 aur floor 0 asli hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "4047",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Sunita Oraon: floor 1, seat 0"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "4052",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Yusuf Mirza: floor 0, seat 3"
+        }
+      ]
+    },
+    {
+      "id": "spaces",
+      "hidden": true,
+      "title": {
+        "en": "Spaces around the number do not count",
+        "hg": "Number ke aas-paas ke spaces nahi gine jaate"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": " 4021 ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Nida Khan: floor 2, seat 14"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Type a card number"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": " 77 ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Find my seat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "No seat booked on card 77"
+        }
+      ]
+    },
+    {
+      "id": "one-after-another",
+      "hidden": true,
+      "title": {
+        "en": "One search after another, with Enter",
+        "hg": "Ek ke baad ek search, Enter se"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "5108",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "No seat booked on card 5108"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Library card number"
+          },
+          "text": "4052",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Yusuf Mirza: floor 0, seat 3"
+        },
+        {
+          "expect": "noErrors"
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any`, no `as`, no `!` after a value",
+        "hg": "Na `any`, na `as`, na value ke baad `!`"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": ")!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": ")!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": ")!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "]!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "]!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "]!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "finder.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in finder.ts: let the types show what is wrong.",
+            "hg": "finder.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "`find` gives `Booking | undefined`. How do you get a plain `Booking` for the rest of the function?",
+    "back": "Return early: `if (!booking) return …`. After that line the type is `Booking`. Test the object, never a field that may be 0."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Apni padhne ki seat dhoondho",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter me `booking` ka type padho. Jab koi card match na kare to `find` kya deta hai?",
+        "Pehle dono khaali cases ka jawab do, aur har baar function se nikal jaao. Tab aakhri line ke paas booking pakki hai.",
+        "Text ko trim karo, khaali ho to jawab do, search karo, aur booking khud na mile to jawab do. Uski seat ya floor ko mat jaancho: 0 asli hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`find` `Booking | undefined` deta hai. Baaki function ke liye seedha `Booking` kaise milega?",
+        "back": "Jaldi return karo: `if (!booking) return …`. Us line ke baad type `Booking` hai. Object ko jaancho, aise field ko nahi jo 0 ho sakta hai."
+      }
+    }
+  }
+}
