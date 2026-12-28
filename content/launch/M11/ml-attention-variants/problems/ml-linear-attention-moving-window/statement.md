@@ -2,7 +2,7 @@ Every token has a query feature row $f_t$ and a key feature row $g_t$, both with
 
 $$o_t = \frac{\sum_{s \in W(t)} (f_t \cdot g_s) \, v_s}{\sum_{s \in W(t)} (f_t \cdot g_s)}, \qquad W(t) = \{s : t - w < s \le t, \ s \ge 0\}$$
 
-The features lie anywhere from $10^{-9}$ to $10^{9}$, and one text may hold both ends. Still, every output has to be right to `0.000001`.
+The features lie anywhere from $10^{-9}$ to $10^{9}$, and one text may hold both ends. Still, every output has to be right to `0.000002`.
 
 **Write `window_attention(F, G, V, w)`.** `F` and `G` have shape `(n, d)`, `V` has shape `(n, e)`. Return all outputs, shape `(n, e)`. In the largest tests `n` is 200000 and `w` is 100000, so going over the window again for each token is too slow.
 

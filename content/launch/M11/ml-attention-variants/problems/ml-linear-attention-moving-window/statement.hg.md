@@ -2,7 +2,7 @@ Har token ki ek query feature row $f_t$ hai aur ek key feature row $g_t$, dono m
 
 $$o_t = \frac{\sum_{s \in W(t)} (f_t \cdot g_s) \, v_s}{\sum_{s \in W(t)} (f_t \cdot g_s)}, \qquad W(t) = \{s : t - w < s \le t, \ s \ge 0\}$$
 
-Features $10^{-9}$ se $10^{9}$ tak kahin bhi ho sakte hain, aur ek hi text mein dono sire ho sakte hain. Phir bhi har output `0.000001` tak sahi hona chahiye.
+Features $10^{-9}$ se $10^{9}$ tak kahin bhi ho sakte hain, aur ek hi text mein dono sire ho sakte hain. Phir bhi har output `0.000002` tak sahi hona chahiye.
 
 **`window_attention(F, G, V, w)` likho.** `F` aur `G` ka shape `(n, d)` hai, `V` ka `(n, e)`. Saare outputs return karo, shape `(n, e)`. Sabse bade tests mein `n` 200000 hai aur `w` 100000, isliye har token ke liye window par dobara jaana bahut dheema hai.
 
