@@ -75,6 +75,9 @@ export interface OpenPage extends WebHost {
   open(path: string): Promise<void>;
   /** The path, query and fragment in the address bar now. */
   address(): string;
+  back(): Promise<void>;
+  /** The text of every script the site has sent to this page. */
+  scripts(): string;
   close(): Promise<void>;
 }
 
@@ -132,6 +135,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   let opened = false;
   let why = "";
   const leaves = (how: WebLeaving["how"], url: string) => (left ??= { how, to: url.startsWith(`${origin}/`) ? (site === undefined ? url.slice(origin.length + 1, origin.length + 81) || entry : url.slice(origin.length, origin.length + 80)) : url.slice(0, 80) });
+  const scripts: string[] = [];
   /** A request of a site's page: the server's answer, or none. */
   const answered = async (requestId: string, request: { url: string; method: string; headers: Record<string, string>; postDataEntries?: { bytes?: string }[] }) => {
     const refuse = (errorReason: string) => cdp.tell("Fetch.failRequest", { requestId, errorReason }, session);
@@ -145,6 +149,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     const body = Buffer.concat((request.postDataEntries ?? []).map((e) => Buffer.from(e.bytes ?? "", "base64")));
     const answer = await site!.ask({ method: request.method, path: `${at.pathname}${at.search}`, headers: request.headers, ...(body.length === 0 ? {} : { body: body.toString("base64") }) }).catch(() => null);
     if (answer === null) return refuse("ConnectionClosed");
+    if (answer.headers.some(([n, v]) => n.toLowerCase() === "content-type" && /javascript/i.test(v))) scripts.push(Buffer.from(answer.body, "base64").toString("utf8"));
     cdp.tell(
       "Fetch.fulfillRequest",
       {
@@ -424,5 +429,11 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     return null;
   };
 
-  return { probe, act, resize, open: (path) => go(new URL(path, origin).href), address: () => (here.startsWith(origin) ? here.slice(origin.length) : here), errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
+  const back = async () => {
+    await ready();
+    const { currentIndex, entries } = await send("Page.getNavigationHistory");
+    const to = (entries as { id: number; url: string }[])[(currentIndex as number) - 1];
+    if (to !== undefined && to.url.startsWith(origin)) await send("Page.navigateToHistoryEntry", { entryId: to.id });
+  };
+  return { probe, act, resize, back, scripts: () => scripts.join("\n"), open: (path) => go(new URL(path, origin).href), address: () => (here.startsWith(origin) ? here.slice(origin.length) : here), errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
 }

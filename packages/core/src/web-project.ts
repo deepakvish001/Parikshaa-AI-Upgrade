@@ -1,6 +1,6 @@
 import type { CodeQuestion } from "./domain.js";
-import { nextFilesProblems, nextSetupProblems } from "./next-project.js";
-import { serverRunProblems, type ServerPackage, type ServerRuns, type ServerSeed } from "./server-project.js";
+import { isNextPath, nextFilesProblems, nextSetupProblems } from "./next-project.js";
+import { isServerPath, SERVER_FILES, serverRunProblems, type ServerPackage, type ServerRuns, type ServerSeed } from "./server-project.js";
 
 /**
  * A web problem's files (Code Studio, docs/learn/CODE-STUDIO.md).
@@ -18,6 +18,9 @@ export const WEB_LIMITS = { files: 12, fileBytes: 60_000, totalBytes: 180_000 } 
 /** One optional folder, then a plain name with an ending the Studio knows: no `..`, no absolute path, no odd bytes. */
 const PATH = /^(?:[a-z0-9][a-z0-9_-]{0,30}\/)?[a-z0-9][a-z0-9_-]{0,40}(?:\.[a-z0-9_-]{1,20}){0,2}\.(html|css|js|jsx|ts|tsx|json|svg|txt)$/;
 export const isWebPath = (path: string): boolean => path.length <= 80 && PATH.test(path);
+
+/** Whether a project that runs so may have a file of this name. */
+export const isProjectPath = (path: string, runs?: WebRuns): boolean => (runs === undefined ? isWebPath(path) : runs === "next" ? isNextPath(path) : isServerPath(path));
 
 export type WebFileKind = "html" | "css" | "js" | "jsx" | "ts" | "tsx" | "json" | "svg" | "txt";
 export const webFileKind = (path: string): WebFileKind => (/\.(html|css|js|jsx|ts|tsx|json|svg)$/.exec(path)?.[1] ?? "txt") as WebFileKind;
@@ -58,6 +61,8 @@ export interface WebSetup {
   readonly packages?: readonly ServerPackage[];
   readonly env?: Readonly<Record<string, string>>;
   readonly seed?: ServerSeed;
+  /** Of a Next.js site alone (next-project.ts): `"use cache"`, `cacheLife` and `cacheTag`. */
+  readonly cacheComponents?: boolean;
 }
 
 /** What a project runs, when it is not a plain page: a server or a program in Node, or a Next.js site (next-project.ts), which has file names and limits of its own. */
@@ -76,11 +81,14 @@ export function webFilesProblems(files: unknown, runs?: WebRuns): string[] {
   const paths = Object.keys(files);
   const out: string[] = [];
   if (paths.length === 0) out.push("files: at least one");
-  if (paths.length > WEB_LIMITS.files) out.push(`files: at most ${WEB_LIMITS.files}`);
+  const most = runs === undefined ? WEB_LIMITS.files : SERVER_FILES;
+  if (paths.length > most) out.push(`files: at most ${most}`);
   let total = 0;
   for (const path of paths) {
     const text = files[path];
-    if (!isWebPath(path)) out.push(`${path.slice(0, 80)}: not a file name the Studio takes`);
+    if (!isProjectPath(path, runs)) out.push(`${path.slice(0, 80)}: not a file name ${runs === undefined ? "the Studio takes" : "a server problem takes (.js .json .txt .html .css .svg .csv .md .yml, Dockerfile, up to three folders, lowercase)"}`);
+    // One file and a folder of the same name cannot stand together on a disk.
+    if (paths.some((other) => other.startsWith(`${path}/`))) out.push(`${path.slice(0, 80)}: a file and a folder of one name`);
     if (typeof text !== "string") {
       out.push(`${path.slice(0, 80)}: not text`);
       continue;
@@ -117,7 +125,7 @@ export function webSetupProblems(setup: unknown): string[] {
   const out = webFilesProblems(Object.fromEntries(list.map((f) => [f.path, f.content])), setup["runs"] as WebRuns | undefined);
   if (new Set(list.map((f) => f.path)).size !== list.length) out.push("files: a path repeats");
   if (typeof setup["allowNew"] !== "boolean") out.push("allowNew: true or false");
-  if (setup["runs"] === "next") return [...out, ...nextSetupProblems(setup["entry"], list.map((f) => f.path))];
+  if (setup["runs"] === "next") return [...out, ...nextSetupProblems(setup, list.map((f) => f.path))];
   if (setup["runs"] !== undefined) return [...out, ...serverRunProblems(setup, setup["entry"], list.map((f) => f.path))];
   // One name for every project: the judge is given the files alone.
   if (setup["entry"] !== "index.html" || !list.some((f) => f.path === "index.html")) out.push("entry: index.html, a file of the list");
