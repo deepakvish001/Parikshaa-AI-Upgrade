@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-closest-picture-with-k-layers",
+  "version": 1,
+  "title": "A pace for every carpenter, a size for every job",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "svd",
+      "low-rank"
+    ],
+    "patterns": [
+      "double-centring",
+      "truncated-svd",
+      "projection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the best rank k table and removing row and column means before it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "SVD and low rank",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m`, `n` and `k` on one line, then `m` lines with the `n` numbers of a row of `A`.",
+  "output_format": "For every case first one line with the leftover, then `m` lines with the rows of the closest table, all with 5 decimals. A difference up to `0.0001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 4000`\n- `min(m, n) ≤ 200`\n- `0 ≤ k ≤ min(m, n)`\n- `the sum of m · n over all cases ≤ 40000`\n- `-100 ≤ A[i][j] ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the smaller of m and n is at most 200"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "A[i][j]",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one number. With one carpenter or one job the table itself is the answer and the leftover is 0.",
+    "multiple_answers": "Only the closest table is printed, and it is unique in every test.",
+    "floating": "All numbers are compared with a tolerance of 0.0001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-pace-and-size.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the k strongest layers of the table itself and gives no numbers to the rows and columns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-more-layers-instead.py"
+      },
+      "expect": "WA",
+      "why": "Treats the row numbers and the column numbers as two free layers, but such layers have one side made of ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-job-means.py"
+      },
+      "expect": "WA",
+      "why": "Takes out the mean of every column, as one does before principal components, and forgets the rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overall-mean-counted-twice.py"
+      },
+      "expect": "WA",
+      "why": "Adds row means and column means without taking the overall mean off once, so it is in the sum two times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 0\n1 2\n3 8\n2 2 1\n1 2\n3 8\n",
+          "expected": "2.00000\n0.00000 3.00000\n4.00000 7.00000\n0.00000\n1.00000 2.00000\n3.00000 8.00000\n",
+          "explanation": "The row means are 1.5 and 5.5, the column means 2 and 5, the overall mean 3.5. Row mean plus column mean minus 3.5 gives 0, 3, 4, 7. Each number misses by 1, so the leftover is √4 = 2. With 1 layer all of it is repaired."
+        },
+        {
+          "input": "1\n3 3 1\n13 12 11\n21 24 21\n29 30 37\n",
+          "expected": "2.00000\n12.00000 13.00000 11.00000\n22.00000 23.00000 21.00000\n29.00000 30.00000 37.00000\n",
+          "explanation": "After the means are taken out 2 layers remain, of strength 6 and 2. The strong one is kept. The weak one, with 1 and -1 in the upper left corner, is the leftover."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n-42\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n1 4 0\n5 -3 8 0\n",
+          "note": "one carpenter: nothing is left over"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0\n100 -100 100\n-100 100 -100\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n3 2 2\n1 5\n-2 7\n9 0\n",
+          "note": "as many layers as the shorter side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 0\n11 12 13 14\n21 22 23 24\n-9 -8 -7 -6\n",
+          "note": "a table that is only pace plus size"
+        },
+        {
+          "input": "1\n3 4 1\n90 95 91 97\n92 99 90 96\n91 90 99 94\n",
+          "note": "far from zero: the layers alone would first describe the large mean"
+        },
+        {
+          "input": "1\n5 2 0\n1 4\n2 2\n0 9\n7 7\n3 1\n",
+          "note": "more carpenters than jobs"
+        },
+        {
+          "input": "1\n4 3 1\n3 -1 6\n3 -1 6\n3 -1 6\n3 -1 6\n",
+          "note": "equal rows"
+        },
+        {
+          "input": "1\n4 1 1\n8\n-8\n0\n3\n",
+          "note": "one job"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          6,
+          "add"
+        ],
+        [
+          13,
+          40,
+          6,
+          4,
+          "shift"
+        ],
+        [
+          14,
+          40,
+          3,
+          7,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          7,
+          3,
+          "shift"
+        ],
+        [
+          16,
+          50,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          10,
+          60,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          10,
+          "long"
+        ],
+        [
+          32,
+          1,
+          10,
+          4000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.0001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Fix any layers for a moment. Which $r$ and $c$ are then best, and what do the row means and column means of the leftover table look like?",
+    "So the best leftover has only zero means. Taking the row and column means out of `A` and of the layers changes nothing else, and it never makes more layers.",
+    "Take the means out of `A` on both sides, put the overall mean back once, find the closest table with $k$ layers for what remains, and add the means again at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n · min(m, n) · rounds)",
+      "space": "O(m · n)",
+      "summary": "Take row means and column means away in turn until nothing changes, turn the columns of the rest to right angles, and keep only the k strongest of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n · min(m, n))",
+      "space": "O(m · n)",
+      "summary": "Take the row means and column means out of the table, keep the k strongest singular layers of what remains, and add the means back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of six carpenters and seven jobs is rebuilt step by step beside the table of what is still missing. You choose whether the row and column numbers are used first or only layers, and see which way leaves less.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Way","hi-Latn":"Tareeka"},"values":["numbers first","only layers"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing yet. All of the table is missing: the leftover is 78.8.","hi-Latn":"Abhi kuch nahi. Poori table baaki hai: leftover 78.8 hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[23,4,26,16,13,11,20],[7,3,18,3,16,0,19],[-1,-21,0,-8,-1,-8,-2],[4,-4,13,1,16,0,14],[6,-17,6,-1,1,-3,1],[10,6,23,8,16,1,21]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"78.8","tone":"bad"}]},{"caption":{"en":"A number for each carpenter. The leftover falls from 78.8 to 46.9.","hi-Latn":"Har carpenter ka ek number. Leftover 78.8 se 46.9 ho jaata hai."},"panels":[{"type":"cells","rows":[[16,16,16,16,16,16,16],[9,9,9,9,9,9,9],[-6,-6,-6,-6,-6,-6,-6],[6,6,6,6,6,6,6],[-1,-1,-1,-1,-1,-1,-1],[12,12,12,12,12,12,12]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[6.9,-12.1,9.9,-0.1,-3.1,-5.1,3.9],[-2.4,-6.4,8.6,-6.4,6.6,-9.4,9.6],[4.9,-15.1,5.9,-2.1,4.9,-2.1,3.9],[-2.3,-10.3,6.7,-5.3,9.7,-6.3,7.7],[7,-16,7,0,2,-2,2],[-2.1,-6.1,10.9,-4.1,3.9,-11.1,8.9]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"46.9","tone":"bad"}]},{"caption":{"en":"And one for each job. The leftover falls from 46.9 to 21.7.","hi-Latn":"Aur har kaam ka ek number. Leftover 46.9 se 21.7 ho jaata hai."},"panels":[{"type":"cells","rows":[[18,5,24,13,20,10,22],[11,-2,18,6,13,3,15],[-4,-17,2,-9,-2,-12,0],[8,-5,14,3,10,0,12],[1,-12,7,-4,3,-7,5],[14,1,20,9,16,6,18]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[4.9,-1.1,1.7,2.9,-7.1,0.9,-2.1],[-4.4,4.6,0.4,-3.4,2.6,-3.4,3.6],[2.9,-4.1,-2.3,0.9,0.9,3.9,-2.1],[-4.3,0.7,-1.4,-2.3,5.7,-0.3,1.7],[5,-5,-1.1,3,-2,4,-4],[-4.1,4.9,2.7,-1.1,-0.1,-5.1,2.9]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"21.7","tone":"bad"}]},{"caption":{"en":"Layers used: 1. The leftover falls from 21.7 to 10.2.","hi-Latn":"Layers lagi: 1. Leftover 21.7 se 10.2 ho jaata hai."},"panels":[{"type":"cells","rows":[[22,2,24,15,18,13,19],[6,3,18,4,16,0,19],[-1,-20,2,-7,-4,-10,-2],[5,-2,15,1,12,-2,14],[6,-16,6,-1,0,-3,1],[10,5,21,7,19,3,21]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[0.8,2.3,2.3,0.7,-4.6,-2,0.6],[0.6,0.5,-0.3,-0.7,-0.5,0.1,0.3],[-0.3,-1.4,-1.8,-0.9,2.9,1.6,0],[-1,-1.9,-1.9,-0.5,3.7,2,-0.4],[-0.3,-0.6,-0.4,0.1,1.3,0.3,-0.5],[0.3,1.2,2.1,1.3,-2.8,-2,0]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"10.2","tone":"bad"}]},{"caption":{"en":"Layers used: 2. The leftover falls from 10.2 to 1.9.","hi-Latn":"Layers lagi: 2. Leftover 10.2 se 1.9 ho jaata hai."},"panels":[{"type":"cells","rows":[[23,4,26,16,13,11,20],[6,3,18,4,16,0,19],[-1,-21,0,-8,-1,-8,-2],[4,-4,13,1,16,0,14],[6,-17,6,-1,1,-3,1],[10,6,23,7,16,1,21]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[0,0.1,-0.1,-0.3,-0.2,0.3,0.2],[0.5,0.4,-0.4,-0.7,-0.2,0.2,0.3],[0.2,0,-0.2,-0.3,-0.1,0,0.3],[-0.3,-0.1,0.2,0.3,0,0.1,-0.1],[-0.1,-0.1,0.2,0.3,0.3,-0.3,-0.4],[-0.3,-0.3,0.3,0.6,0.3,-0.4,-0.3]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"1.9","tone":"good"}]},{"caption":{"en":"Layers used: 3. The leftover falls from 1.9 to 0.6.","hi-Latn":"Layers lagi: 3. Leftover 1.9 se 0.6 ho jaata hai."},"panels":[{"type":"cells","rows":[[23,4,26,16,13,11,20],[7,3,18,3,16,0,19],[-1,-21,0,-8,-1,-8,-2],[4,-4,13,1,16,0,14],[6,-17,6,-1,1,-3,1],[10,6,23,8,16,1,21]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[-0.2,0,0,0,-0.1,0.2,0.1],[0.1,0.1,0,0,0.1,-0.1,-0.1],[0,-0.1,0,0,0,-0.1,0.1],[-0.2,0,0,0,-0.1,0.2,0],[0.1,0.1,0,0,0.1,-0.1,-0.2],[0.1,0,0,0,0,-0.1,0]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"0.6","tone":"good"}]},{"caption":{"en":"Layers used: 4. The leftover falls from 0.6 to 0.3.","hi-Latn":"Layers lagi: 4. Leftover 0.6 se 0.3 ho jaata hai."},"panels":[{"type":"cells","rows":[[23,4,26,16,13,11,20],[7,3,18,3,16,0,19],[-1,-21,0,-8,-1,-8,-2],[4,-4,13,1,16,0,14],[6,-17,6,-1,1,-3,1],[10,6,23,8,16,1,21]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,-0.1,0,0,0,-0.1,0.1],[0,0,0,0,0,0,0],[0,0.1,0,0,0,0,-0.1],[0,-0.1,0,0,0,0,0.1]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"0.3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing yet. All of the table is missing: the leftover is 78.8.","hi-Latn":"Abhi kuch nahi. Poori table baaki hai: leftover 78.8 hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[23,4,26,16,13,11,20],[7,3,18,3,16,0,19],[-1,-21,0,-8,-1,-8,-2],[4,-4,13,1,16,0,14],[6,-17,6,-1,1,-3,1],[10,6,23,8,16,1,21]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"78.8","tone":"bad"}]},{"caption":{"en":"Layers used: 1. The leftover falls from 78.8 to 35.6.","hi-Latn":"Layers lagi: 1. Leftover 78.8 se 35.6 ho jaata hai."},"panels":[{"type":"cells","rows":[[16,4,26,11,19,5,24],[11,3,18,7,13,4,16],[-2,-1,-4,-2,-3,-1,-4],[8,2,13,5,10,3,12],[2,0,3,1,2,1,2],[13,4,22,9,16,4,20]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[7.2,-0.3,-0.3,5.3,-5.6,5.8,-3.6],[-3.8,0.1,-0.1,-4.3,3.2,-3.5,2.8],[1.4,-20.4,3.9,-6.4,1.8,-7.2,1.5],[-4.1,-6.2,-0.5,-4.5,6.5,-2.6,1.9],[4.4,-17.4,3.4,-2,-0.8,-3.5,-1.3],[-3.2,2.5,1,-0.9,0.5,-3.3,1.3]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"35.6","tone":"bad"}]},{"caption":{"en":"Layers used: 2. The leftover falls from 35.6 to 18.4.","hi-Latn":"Layers lagi: 2. Leftover 35.6 se 18.4 ho jaata hai."},"panels":[{"type":"cells","rows":[[16,7,26,12,18,6,23],[11,1,18,7,13,3,16],[-1,-21,0,-8,0,-8,-2],[8,-5,15,3,10,0,12],[2,-15,5,-4,4,-5,3],[13,4,22,9,15,5,20]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[7.3,-3.3,0.2,4.4,-5.2,4.8,-3.5],[-4,2.3,-0.4,-3.7,3,-2.8,2.7],[0.2,0.2,0.3,-0.3,-0.8,-0.4,0.4],[-4.5,1,-1.8,-2.3,5.6,-0.3,1.5],[3.6,-1.6,0.6,2.7,-2.8,1.8,-2.2],[-3.2,1.7,1.2,-1.1,0.6,-3.6,1.3]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"18.4","tone":"bad"}]},{"caption":{"en":"Layers used: 3. The leftover falls from 18.4 to 5.1.","hi-Latn":"Layers lagi: 3. Leftover 18.4 se 5.1 ho jaata hai."},"panels":[{"type":"cells","rows":[[23,4,26,16,13,10,20],[6,3,18,4,17,0,19],[-1,-21,0,-8,0,-8,-2],[4,-3,14,1,14,-2,15],[6,-17,6,-1,1,-3,1],[10,6,22,7,18,3,21]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[0.1,-0.2,-0.4,-0.2,0.4,0.6,0.1],[0.6,0.3,0,-0.8,-0.5,-0.2,0.5],[0.1,0.2,0.3,-0.3,-0.8,-0.4,0.4],[-0.3,-0.8,-1.4,0.4,2.3,2.2,-0.6],[-0.1,0.1,0.3,0.3,0,-0.4,-0.3],[-0.4,0.5,1.4,0.6,-1.6,-2,0]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"5.1","tone":"bad"}]},{"caption":{"en":"Layers used: 4. The leftover falls from 5.1 to 1.8.","hi-Latn":"Layers lagi: 4. Leftover 5.1 se 1.8 ho jaata hai."},"panels":[{"type":"cells","rows":[[23,4,26,16,13,11,20],[6,3,18,4,16,0,19],[-1,-21,0,-8,-1,-8,-2],[4,-4,13,1,16,0,14],[6,-17,6,-1,1,-3,1],[10,6,23,7,16,1,21]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"The table so far","hi-Latn":"Ab tak ki table"}},{"type":"cells","rows":[[0.1,0,-0.1,-0.2,-0.1,0.1,0.2],[0.6,0.2,-0.3,-0.8,-0.2,0.2,0.4],[0.1,0,-0.1,-0.3,-0.2,0.2,0.3],[-0.2,-0.1,0.1,0.4,0.1,-0.1,-0.2],[-0.1,0,0.2,0.3,0.2,-0.2,-0.4],[-0.4,-0.1,0.2,0.6,0.2,-0.1,-0.3]],"heat":[-26,26],"rowNames":["P1","P2","P3","P4","P5","P6"],"colNames":["J1","J2","J3","J4","J5","J6","J7"],"title":{"en":"Still missing","hi-Latn":"Abhi baaki"}}],"readouts":[{"label":"Leftover","value":"1.8","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the closest table of the form row number + column number + k layers?",
+    "back": "Take the row means and column means out (add the overall mean back once), keep the k strongest singular layers of the rest, and add the means again. The leftover is the root of the sum of the squared singular values after the first k."
+  },
+  "related": [
+    "ml-photo-in-a-few-strips",
+    "ml-layers-until-enough-light",
+    "ml-shadow-machine",
+    "ml-peel-off-the-strongest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har carpenter ki pace, har kaam ka size",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m`, `n` aur `k` hain, phir `m` lines, har ek mein `A` ki row ke `n` numbers.",
+      "output_format": "Har case ke liye pehle ek line mein leftover, phir `m` lines mein sabse kareebi table ki rows, sab 5 decimals ke saath. `0.0001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 4000`\n- `min(m, n) ≤ 200`\n- `0 ≤ k ≤ min(m, n)`\n- `the sum of m · n over all cases ≤ 40000`\n- `-100 ≤ A[i][j] ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek number hamesha hota hai. Ek hi carpenter ya ek hi kaam ho to table khud jawab hai aur leftover 0 hai.",
+        "multiple_answers": "Sirf sabse kareebi table likhi jaati hai, aur wo har test mein ek hi hai.",
+        "floating": "Saare numbers 0.0001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Thodi der ke liye layers ko fix maan lo. Tab kaunse $r$ aur $c$ sabse achhe hain, aur leftover table ke row means aur column means kaise dikhte hain?",
+        "Yaani sabse achhe leftover ke saare means zero hain. `A` aur layers mein se row aur column means nikaalne se aur kuch nahi badalta, aur layers kabhi badhti nahi.",
+        "`A` se dono taraf ke means nikalo, kul mean ek baar wapas jodo, jo bacha uske liye $k$ layers wali sabse kareebi table dhoondho, aur ant mein means phir jod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Row means aur column means baari baari ghatao jab tak kuch na badle, baaki ke columns ko right angle par ghumao, aur unme se sirf k sabse strong rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table se row means aur column means nikalo, jo bacha uski k sabse strong singular layers rakho, aur means wapas jod do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row means 1.5 aur 5.5 hain, column means 2 aur 5, kul mean 3.5. Row mean plus column mean minus 3.5 se 0, 3, 4, 7 milta hai. Har number 1 se chookta hai, isliye leftover √4 = 2 hai. 1 layer sab theek kar deti hai."
+            },
+            {
+              "explanation": "Means nikaalne ke baad 2 layers bachti hain, strength 6 aur 2 ki. Strong wali rakhi jaati hai. Weak wali, jisme upar left corner mein 1 aur -1 hain, leftover hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe carpenters aur saat kaamon ki table step by step dobara banti hai, saath mein wo table hai jo abhi baaki hai. Tum chunte ho ki pehle row aur column numbers lagein ya sirf layers, aur dekhte ho ki kis tareeke se kam bachta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Row number + column number + k layers wali sabse kareebi table kaise milti hai?",
+        "back": "Row means aur column means nikalo (kul mean ek baar wapas jodo), baaki ki k sabse strong singular layers rakho, aur means phir jod do. Leftover pehle k ke baad wale singular values ke squares ke sum ka root hai."
+      }
+    }
+  }
+}

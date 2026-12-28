@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stretches-from-the-small-square",
+  "version": 1,
+  "title": "How loudly can the desk answer?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "svd",
+      "eigenvalues"
+    ],
+    "patterns": [
+      "small-gram-matrix",
+      "square-root-of-eigenvalues"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is that singular values are the square roots of the eigenvalues of the smaller of the two square products.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "SVD and low rank",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m` and `n` on one line, then `m` lines with the `n` numbers of a row.",
+  "output_format": "For every case one line: the $\\min(m, n)$ stretches, largest first, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 20000`\n- `min(m, n) ≤ 40`\n- `the sum of m · n over all cases ≤ 100000`\n- `-1000 ≤ A[i][j] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the smaller of m and n is at most 40"
+    },
+    {
+      "name": "A[i][j]",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The table has at least one number. A table of zeros has only stretches of 0.",
+    "ties": "Equal stretches are printed as often as they come.",
+    "floating": "Compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Prints the eigenvalues themselves, which are the squares of the stretches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-stretch-per-knob.py"
+      },
+      "expect": "WA",
+      "why": "Always uses the square with one row per column, so a wide table gives extra zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-of-a-small-minus.py"
+      },
+      "expect": "WA",
+      "why": "Takes the root at once, so an eigenvalue of 0 that came out slightly negative gives nan, or noise in place of 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3\n1 2 0\n0 2 1\n3 2\n1 1\n1 1\n1 1\n",
+          "expected": "3.000000 1.000000\n2.449490 0.000000\n",
+          "explanation": "In case 1 the setting (1, 4, 1) / √18 gives (9, 9) / √18, of length 3. The best one at a right angle to it gives length 1. In case 2 equal knobs give √6, and opposite knobs are not heard at all."
+        },
+        {
+          "input": "2\n2 1\n3\n4\n3 2\n0 2\n-3 0\n0 0\n",
+          "expected": "5.000000\n3.000000 2.000000\n",
+          "explanation": "One knob of size 1 gives (3, 4), of length 5. In case 2 each knob reaches its own microphone, with 3 and with 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-7\n",
+          "note": "one negative number"
+        },
+        {
+          "input": "1\n2 3\n0 0 0\n0 0 0\n",
+          "note": "a table of zeros"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000 -1000\n1000 1000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n1 5\n1 2 3 4 5\n",
+          "note": "a single row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n1 2 2\n2 1 -2\n",
+          "note": "two equal stretches"
+        },
+        {
+          "input": "1\n3 5\n1 2 3 4 5\n2 4 6 8 10\n1 0 1 0 1\n",
+          "note": "a wide table with fewer real stretches than rows"
+        },
+        {
+          "input": "1\n2 2\n1 5\n0 1\n",
+          "note": "a square table that is not symmetric: its own eigenvalues are 1 and 1"
+        },
+        {
+          "input": "1\n4 3\n1 0 2\n3 0 1\n0 0 1\n2 0 2\n",
+          "note": "a column of zeros"
+        },
+        {
+          "input": "2\n2 4\n3 1 0 2\n1 1 4 0\n4 2\n3 1\n1 1\n0 4\n2 0\n",
+          "note": "a table and the same table turned over"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          6,
+          6,
+          "poor"
+        ],
+        [
+          13,
+          50,
+          3,
+          7,
+          "real"
+        ],
+        [
+          14,
+          50,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          5,
+          5,
+          "same"
+        ],
+        [
+          16,
+          40,
+          8,
+          8,
+          "poor"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2500,
+          40,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40,
+          2500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4,
+          20000,
+          "thin"
+        ],
+        [
+          32,
+          1,
+          20000,
+          4,
+          "thin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Work with the square of the length. How do you write $\\|A x\\|^2$ as $x$, a square table and $x$ again?",
+    "That square table is symmetric, and its eigenvalues are the squares of the stretches. It has `n` rows, which is bad when `n` is 20000. Turning `A` over keeps every stretch that is not 0.",
+    "Pick the product with the smaller side and take the roots of its eigenvalues. An eigenvalue that should be 0 can come out as a tiny negative number, so deal with it before the root."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n · min(m, n) · rounds)",
+      "space": "O(m · n)",
+      "summary": "Turn pairs of columns against each other until all columns stand at right angles; their lengths are then the stretches."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n · s + s^3), where s = min(m, n)",
+      "space": "O(s^2)",
+      "summary": "Build the smaller of the two square products, take its eigenvalues, set those that are only noise to 0, and take the roots from the largest down."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A knob setting of length 1 turns around a circle while the answer of the desk runs along an oval. A second plot shows the length of the answer for every angle, with its highest and lowest place.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"desk","kind":"choice","label":{"en":"Sound desk","hi-Latn":"Sound desk"},"values":["strong and weak","nearly even","one stretch is 0"],"start":0}],"marks":[{"type":"line","points":[[1,0],[0.9848,0.1736],[0.9397,0.342],[0.866,0.5],[0.766,0.6428],[0.6428,0.766],[0.5,0.866],[0.342,0.9397],[0.1736,0.9848],[6.123e-17,1],[-0.1736,0.9848],[-0.342,0.9397],[-0.5,0.866],[-0.6428,0.766],[-0.766,0.6428],[-0.866,0.5],[-0.9397,0.342],[-0.9848,0.1736],[-1,1.225e-16],[-0.9848,-0.1736],[-0.9397,-0.342],[-0.866,-0.5],[-0.766,-0.6428],[-0.6428,-0.766],[-0.5,-0.866],[-0.342,-0.9397],[-0.1736,-0.9848],[-1.837e-16,-1],[0.1736,-0.9848],[0.342,-0.9397],[0.5,-0.866],[0.6428,-0.766],[0.766,-0.6428],[0.866,-0.5],[0.9397,-0.342],[0.9848,-0.1736],[1,-2.449e-16]],"tone":"mute"},{"type":"line","points":[[2,0.4],[2.143,0.6718],[2.221,0.9231],[2.232,1.146],[2.175,1.335],[2.052,1.483],[1.866,1.586],[1.624,1.64],[1.332,1.645],[1,1.6],[0.6375,1.506],[0.2557,1.367],[-0.134,1.186],[-0.5195,0.9686],[-0.8893,0.722],[-1.232,0.4536],[-1.537,0.1714],[-1.796,-0.1161],[-2,-0.4],[-2.143,-0.6718],[-2.221,-0.9231],[-2.232,-1.146],[-2.175,-1.335],[-2.052,-1.483],[-1.866,-1.586],[-1.624,-1.64],[-1.332,-1.645],[-1,-1.6],[-0.6375,-1.506],[-0.2557,-1.367],[0.134,-1.186],[0.5195,-0.9686],[0.8893,-0.722],[1.232,-0.4536],[1.537,-0.1714],[1.796,0.1161],[2,0.4]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,0.4]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1,0]],"tone":"second"},{"type":"line","points":[[0,2.04],[5,2.148],[10,2.246],[15,2.332],[20,2.406],[25,2.465],[30,2.509],[35,2.538],[40,2.552],[45,2.55],[50,2.531],[55,2.498],[60,2.449],[65,2.385],[70,2.308],[75,2.218],[80,2.117],[85,2.006],[90,1.887],[95,1.762],[100,1.636],[105,1.51],[110,1.39],[115,1.283],[120,1.193],[125,1.13],[130,1.099],[135,1.105],[140,1.146],[145,1.217],[150,1.313],[155,1.425],[160,1.547],[165,1.673],[170,1.8],[175,1.923],[180,2.04]],"tone":"mute"},{"type":"dots","points":[[41.76,2.553]],"tone":"good","shape":"square"},{"type":"dots","points":[[131.8,1.097]],"tone":"bad","shape":"square"},{"type":"dots","points":[[0,2.04]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.221,0.9231]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9397,0.342]],"tone":"second"},{"type":"dots","points":[[20,2.406]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.175,1.335]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.766,0.6428]],"tone":"second"},{"type":"dots","points":[[40,2.552]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.157,1.365]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.7455,0.6665]],"tone":"second"},{"type":"dots","points":[[41.8,2.553]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,1.866,1.586]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.5,0.866]],"tone":"second"},{"type":"dots","points":[[60,2.449]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.332,1.645]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.1736,0.9848]],"tone":"second"},{"type":"dots","points":[[80,2.117]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.6375,1.506]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.1736,0.9848]],"tone":"second"},{"type":"dots","points":[[100,1.636]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.134,1.186]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.5,0.866]],"tone":"second"},{"type":"dots","points":[[120,1.193]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.5876,0.9261]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.6665,0.7455]],"tone":"second"},{"type":"dots","points":[[131.8,1.097]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.8893,0.722]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.766,0.6428]],"tone":"second"},{"type":"dots","points":[[140,1.146]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.537,0.1714]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.9397,0.342]],"tone":"second"},{"type":"dots","points":[[160,1.547]],"tone":"main","big":true},{"type":"line","points":[[1.5,0.9],[1.356,1.129],[1.17,1.325],[0.949,1.479],[0.6991,1.589],[0.428,1.651],[0.1438,1.662],[-0.1448,1.623],[-0.4289,1.535],[-0.7,1.4],[-0.9498,1.222],[-1.171,1.008],[-1.356,0.7624],[-1.5,0.494],[-1.599,0.2105],[-1.649,-0.07942],[-1.649,-0.3669],[-1.599,-0.6432],[-1.5,-0.9],[-1.356,-1.129],[-1.17,-1.325],[-0.949,-1.479],[-0.6991,-1.589],[-0.428,-1.651],[-0.1438,-1.662],[0.1448,-1.623],[0.4289,-1.535],[0.7,-1.4],[0.9498,-1.222],[1.171,-1.008],[1.356,-0.7624],[1.5,-0.494],[1.599,-0.2105],[1.649,0.07942],[1.649,0.3669],[1.599,0.6432],[1.5,0.9]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,0.9]],"tone":"main"},{"type":"line","points":[[0,1.749],[5,1.758],[10,1.764],[15,1.768],[20,1.767],[25,1.764],[30,1.758],[35,1.748],[40,1.736],[45,1.722],[50,1.706],[55,1.688],[60,1.669],[65,1.649],[70,1.63],[75,1.611],[80,1.594],[85,1.578],[90,1.565],[95,1.555],[100,1.548],[105,1.545],[110,1.545],[115,1.549],[120,1.556],[125,1.566],[130,1.58],[135,1.595],[140,1.613],[145,1.632],[150,1.651],[155,1.67],[160,1.689],[165,1.707],[170,1.723],[175,1.737],[180,1.749]],"tone":"mute"},{"type":"dots","points":[[17.27,1.768]],"tone":"good","shape":"square"},{"type":"dots","points":[[107.3,1.544]],"tone":"bad","shape":"square"},{"type":"dots","points":[[0,1.749]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.224,1.276]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9548,0.2974]],"tone":"second"},{"type":"dots","points":[[17.3,1.768]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,1.17,1.325]],"tone":"main"},{"type":"dots","points":[[20,1.767]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.6991,1.589]],"tone":"main"},{"type":"dots","points":[[40,1.736]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.1438,1.662]],"tone":"main"},{"type":"dots","points":[[60,1.669]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.4289,1.535]],"tone":"main"},{"type":"dots","points":[[80,1.594]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.9498,1.222]],"tone":"main"},{"type":"dots","points":[[100,1.548]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.114,1.069]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.2974,0.9548]],"tone":"second"},{"type":"dots","points":[[107.3,1.544]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-1.356,0.7624]],"tone":"main"},{"type":"dots","points":[[120,1.556]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.599,0.2105]],"tone":"main"},{"type":"dots","points":[[140,1.613]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.649,-0.3669]],"tone":"main"},{"type":"dots","points":[[160,1.689]],"tone":"main","big":true},{"type":"line","points":[[1.6,1.2],[1.715,1.286],[1.777,1.333],[1.786,1.339],[1.74,1.305],[1.641,1.231],[1.493,1.12],[1.299,0.9742],[1.066,0.7993],[0.8,0.6],[0.51,0.3825],[0.2045,0.1534],[-0.1072,-0.08038],[-0.4156,-0.3117],[-0.7114,-0.5336],[-0.9856,-0.7392],[-1.23,-0.9224],[-1.437,-1.078],[-1.6,-1.2],[-1.715,-1.286],[-1.777,-1.333],[-1.786,-1.339],[-1.74,-1.305],[-1.641,-1.231],[-1.493,-1.12],[-1.299,-0.9742],[-1.066,-0.7993],[-0.8,-0.6],[-0.51,-0.3825],[-0.2045,-0.1534],[0.1072,0.08038],[0.4156,0.3117],[0.7114,0.5336],[0.9856,0.7392],[1.23,0.9224],[1.437,1.078],[1.6,1.2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.6,1.2]],"tone":"main"},{"type":"line","points":[[0,2],[5,2.08],[10,2.143],[15,2.191],[20,2.221],[25,2.235],[30,2.232],[35,2.212],[40,2.175],[45,2.121],[50,2.052],[55,1.966],[60,1.866],[65,1.752],[70,1.624],[75,1.484],[80,1.332],[85,1.171],[90,1],[95,0.8219],[100,0.6375],[105,0.4483],[110,0.2557],[115,0.06107],[120,0.134],[125,0.328],[130,0.5195],[135,0.7071],[140,0.8893],[145,1.065],[150,1.232],[155,1.39],[160,1.537],[165,1.673],[170,1.796],[175,1.905],[180,2]],"tone":"mute"},{"type":"dots","points":[[26.57,2.236]],"tone":"good","shape":"square"},{"type":"dots","points":[[116.6,0]],"tone":"bad","shape":"square"},{"type":"dots","points":[[0,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.777,1.333]],"tone":"main"},{"type":"dots","points":[[20,2.221]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.789,1.342]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.8942,0.4478]],"tone":"second"},{"type":"dots","points":[[26.6,2.236]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,1.74,1.305]],"tone":"main"},{"type":"dots","points":[[40,2.175]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.493,1.12]],"tone":"main"},{"type":"dots","points":[[60,1.866]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.066,0.7993]],"tone":"main"},{"type":"dots","points":[[80,1.332]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.51,0.3825]],"tone":"main"},{"type":"dots","points":[[100,0.6375]],"tone":"main","big":true},{"type":"dots","points":[[0,0]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.4478,0.8942]],"tone":"second"},{"type":"dots","points":[[116.6,0.001364]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.1072,-0.08038]],"tone":"main"},{"type":"dots","points":[[120,0.134]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.7114,-0.5336]],"tone":"main"},{"type":"dots","points":[[140,0.8893]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.23,-0.9224]],"tone":"main"},{"type":"dots","points":[[160,1.537]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Setting at 0 degrees: the answer has length 2.04.","hi-Latn":"Setting 0 degrees par: jawab ki length 2.04 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,3],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,7],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.04","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 20 degrees: the answer has length 2.41.","hi-Latn":"Setting 20 degrees par: jawab ki length 2.41 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,8,9],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,10],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.41","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 40 degrees: the answer has length 2.55.","hi-Latn":"Setting 40 degrees par: jawab ki length 2.55 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,11,12],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,13],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.55","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 41.8 degrees: the answer has length 2.55. No setting does better: this is the first stretch.","hi-Latn":"Setting 41.8 degrees par: jawab ki length 2.55 hai. Koi setting isse behtar nahi: ye pehla stretch hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,14,15],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,16],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.55","tone":"good"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 60 degrees: the answer has length 2.45.","hi-Latn":"Setting 60 degrees par: jawab ki length 2.45 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,17,18],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,19],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.45","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 80 degrees: the answer has length 2.12.","hi-Latn":"Setting 80 degrees par: jawab ki length 2.12 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,20,21],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,22],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.12","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 100 degrees: the answer has length 1.64.","hi-Latn":"Setting 100 degrees par: jawab ki length 1.64 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,23,24],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,25],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.64","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 120 degrees: the answer has length 1.19.","hi-Latn":"Setting 120 degrees par: jawab ki length 1.19 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,26,27],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,28],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.19","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 131.8 degrees: the answer has length 1.10. This is 90 degrees from the best one: the second stretch.","hi-Latn":"Setting 131.8 degrees par: jawab ki length 1.10 hai. Ye sabse achhi setting se 90 degrees par hai: doosra stretch."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,29,30],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,31],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.10","tone":"bad"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 140 degrees: the answer has length 1.15.","hi-Latn":"Setting 140 degrees par: jawab ki length 1.15 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,32,33],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,34],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.15","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]},{"caption":{"en":"Setting at 160 degrees: the answer has length 1.55.","hi-Latn":"Setting 160 degrees par: jawab ki length 1.55 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,35,36],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[4,5,6,37],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.55","tone":"main"},{"label":"1st stretch","value":"2.55","tone":"good"},{"label":"2nd stretch","value":"1.10","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Setting at 0 degrees: the answer has length 1.75.","hi-Latn":"Setting 0 degrees par: jawab ki length 1.75 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,39,3],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,43],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.75","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 17.3 degrees: the answer has length 1.77. No setting does better: this is the first stretch.","hi-Latn":"Setting 17.3 degrees par: jawab ki length 1.77 hai. Koi setting isse behtar nahi: ye pehla stretch hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,44,45],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,46],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.77","tone":"good"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 20 degrees: the answer has length 1.77.","hi-Latn":"Setting 20 degrees par: jawab ki length 1.77 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,47,9],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,48],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.77","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 40 degrees: the answer has length 1.74.","hi-Latn":"Setting 40 degrees par: jawab ki length 1.74 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,49,12],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,50],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.74","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 60 degrees: the answer has length 1.67.","hi-Latn":"Setting 60 degrees par: jawab ki length 1.67 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,51,18],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,52],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.67","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 80 degrees: the answer has length 1.59.","hi-Latn":"Setting 80 degrees par: jawab ki length 1.59 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,53,21],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,54],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.59","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 100 degrees: the answer has length 1.55.","hi-Latn":"Setting 100 degrees par: jawab ki length 1.55 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,55,24],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,56],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.55","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 107.3 degrees: the answer has length 1.54. This is 90 degrees from the best one: the second stretch.","hi-Latn":"Setting 107.3 degrees par: jawab ki length 1.54 hai. Ye sabse achhi setting se 90 degrees par hai: doosra stretch."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,57,58],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,59],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.54","tone":"bad"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 120 degrees: the answer has length 1.56.","hi-Latn":"Setting 120 degrees par: jawab ki length 1.56 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,60,27],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,61],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.56","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 140 degrees: the answer has length 1.61.","hi-Latn":"Setting 140 degrees par: jawab ki length 1.61 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,62,33],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,63],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.61","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]},{"caption":{"en":"Setting at 160 degrees: the answer has length 1.69.","hi-Latn":"Setting 160 degrees par: jawab ki length 1.69 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,38,64,36],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[40,41,42,65],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.69","tone":"main"},{"label":"1st stretch","value":"1.77","tone":"good"},{"label":"2nd stretch","value":"1.54","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Setting at 0 degrees: the answer has length 2.00.","hi-Latn":"Setting 0 degrees par: jawab ki length 2.00 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,67,3],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,71],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.00","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 20 degrees: the answer has length 2.22.","hi-Latn":"Setting 20 degrees par: jawab ki length 2.22 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,72,9],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,73],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.22","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 26.6 degrees: the answer has length 2.24. No setting does better: this is the first stretch.","hi-Latn":"Setting 26.6 degrees par: jawab ki length 2.24 hai. Koi setting isse behtar nahi: ye pehla stretch hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,74,75],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,76],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.24","tone":"good"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 40 degrees: the answer has length 2.17.","hi-Latn":"Setting 40 degrees par: jawab ki length 2.17 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,77,12],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,78],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"2.17","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 60 degrees: the answer has length 1.87.","hi-Latn":"Setting 60 degrees par: jawab ki length 1.87 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,79,18],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,80],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.87","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 80 degrees: the answer has length 1.33.","hi-Latn":"Setting 80 degrees par: jawab ki length 1.33 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,81,21],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,82],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.33","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 100 degrees: the answer has length 0.64.","hi-Latn":"Setting 100 degrees par: jawab ki length 0.64 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,83,24],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,84],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"0.64","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 116.6 degrees: the answer has length 0.00. This is 90 degrees from the best one: the second stretch.","hi-Latn":"Setting 116.6 degrees par: jawab ki length 0.00 hai. Ye sabse achhi setting se 90 degrees par hai: doosra stretch."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,85,86],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,87],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"0.00","tone":"bad"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 120 degrees: the answer has length 0.13.","hi-Latn":"Setting 120 degrees par: jawab ki length 0.13 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,88,27],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,89],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"0.13","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 140 degrees: the answer has length 0.89.","hi-Latn":"Setting 140 degrees par: jawab ki length 0.89 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,90,33],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,91],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"0.89","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]},{"caption":{"en":"Setting at 160 degrees: the answer has length 1.54.","hi-Latn":"Setting 160 degrees par: jawab ki length 1.54 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,66,92,36],"xLabel":"1st number","yLabel":"2nd number","equal":true,"title":{"en":"Setting: circle. Answer: oval","hi-Latn":"Setting: circle. Jawab: oval"}},{"type":"plot","x":[0,180],"y":[0,2.8],"marks":[68,69,70,93],"xLabel":"angle of the setting","yLabel":"length","title":{"en":"Length of the answer","hi-Latn":"Jawab ki length"}}],"readouts":[{"label":"Length","value":"1.54","tone":"main"},{"label":"1st stretch","value":"2.24","tone":"good"},{"label":"2nd stretch","value":"0.00","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do the singular values of an m x n table follow from eigenvalues, and which product do you build?",
+    "back": "They are the square roots of the eigenvalues of AᵀA or AAᵀ. Both have the same non-zero eigenvalues, so build the smaller one, cut noise and negatives to 0, and take min(m, n) roots."
+  },
+  "related": [
+    "ml-hill-around-a-circle",
+    "ml-order-book-turned-over",
+    "ml-best-number-for-an-arrow"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Desk kitne zor se jawab de sakta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m` aur `n` hain, phir `m` lines, har ek mein row ke `n` numbers.",
+      "output_format": "Har case ke liye ek line: $\\min(m, n)$ stretches, sabse bada pehle, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 20000`\n- `min(m, n) ≤ 40`\n- `the sum of m · n over all cases ≤ 100000`\n- `-1000 ≤ A[i][j] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Table mein kam se kam ek number hota hai. Zero wali table ke saare stretches 0 hain.",
+        "ties": "Barabar stretches utni baar likhe jaate hain jitni baar aate hain.",
+        "floating": "0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Length ke square ke saath kaam karo. $\\|A x\\|^2$ ko $x$, ek square table aur phir $x$ se kaise likhoge?",
+        "Wo square table symmetric hai, aur uske eigenvalues stretches ke square hain. Usme `n` rows hain, jo `n` = 20000 par bura hai. `A` ko palatne se jo stretch 0 nahi hai wo waisa hi rehta hai.",
+        "Chhoti side wala product lo aur uske eigenvalues ka root nikalo. Jo eigenvalue 0 hona chahiye wo chhota sa negative number aa sakta hai, isliye root se pehle use sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Columns ke pairs ko ek doosre ke saath ghumate raho jab tak saare columns right angle par na aa jayein; tab unki length hi stretches hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do square products mein se chhota banao, uske eigenvalues lo, jo sirf noise hain unhe 0 karo, aur sabse bade se neeche tak root nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein setting (1, 4, 1) / √18 se (9, 9) / √18 milta hai, length 3. Usse right angle par sabse achhi setting length 1 deti hai. Case 2 mein barabar knobs √6 dete hain, aur ulte knobs sunai hi nahi dete."
+            },
+            {
+              "explanation": "Size 1 ka ek knob (3, 4) deta hai, length 5. Case 2 mein har knob apne microphone tak pahunchta hai, 3 aur 2 ke saath."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Length 1 ki knob setting circle par ghoomti hai aur desk ka jawab ek oval par chalta hai. Doosra plot har angle par jawab ki length dikhata hai, sabse oonchi aur sabse neechi jagah ke saath."
+        }
+      ],
+      "revision_card": {
+        "front": "m x n table ke singular values eigenvalues se kaise milte hain, aur kaunsa product banate hain?",
+        "back": "Wo AᵀA ya AAᵀ ke eigenvalues ke square root hain. Dono ke non-zero eigenvalues same hain, isliye chhota wala banao, noise aur negative ko 0 karo, aur min(m, n) root lo."
+      }
+    }
+  }
+}

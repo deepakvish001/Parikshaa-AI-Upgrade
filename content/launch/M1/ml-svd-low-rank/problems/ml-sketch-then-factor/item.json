@@ -1,0 +1,482 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sketch-then-factor",
+  "version": 1,
+  "title": "The album seen through a few random mixes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "svd",
+      "low-rank",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "randomised-svd",
+      "power-iteration",
+      "orthonormal-basis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the randomised SVD of Halko, Martinsson and Tropp with power passes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "SVD and low rank",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m`, `n`, `l`, `p` and `k` on one line, then the `m` rows of `A`, then the `n` rows of `G` with `l` numbers each.",
+  "output_format": "For every case one line: the `k` strengths, then the lost share, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 500`\n- `1 ≤ k ≤ l ≤ 12, l ≤ m, l ≤ n`\n- `0 ≤ p ≤ 8`\n- `the sum of m · n over all cases ≤ 60000`\n- `-1000 ≤ A[i][j] ≤ 1000, -10 ≤ G[i][j] ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum of m times n over all cases is at most 60000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "at most m and at most n"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "at most l"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "g",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For a table of zeros all strengths and the lost share are 0.",
+    "no_answer": "The first mixes A times G always point in as many different directions as they can: l of them, or fewer only when the whole table has fewer layers than l.",
+    "floating": "The numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-passes-without-squaring-up.py"
+      },
+      "expect": "WA",
+      "why": "Computes Y as it is written and squares up only at the end, when rounding has already washed the weak directions away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-the-whole-album.py"
+      },
+      "expect": "WA",
+      "why": "Gives the best k layers of the album itself, which are mostly not reachable from the given mixes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-k-mixes.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the first k mixes, but the extra ones make the reachable space larger and the table closer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-passes.py"
+      },
+      "expect": "WA",
+      "why": "Squares up the first mixes and never goes over the album again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loss-of-the-whole-sketch.py"
+      },
+      "expect": "WA",
+      "why": "Counts all l layers of the sketch as kept, although T has at most k."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 1 0 1\n3 0\n0 4\n1\n1\n2 2 1 1 1\n3 0\n0 4\n1\n1\n",
+          "expected": "3.671512 0.460800\n3.865538 0.402305\n",
+          "explanation": "Without a pass the one mix is (3, 4), or (0.6, 0.8) with length 1. It meets the album in the row (1.8, 3.2), which has length 3.671512. One pass turns the mix to (27, 64), closer to the stronger row, and less is lost."
+        },
+        {
+          "input": "2\n3 2 2 2 2\n1 2\n2 4\n2 4\n1 0\n0 1\n2 3 1 3 1\n0 0 0\n0 0 0\n1\n2\n3\n",
+          "expected": "6.708204 0.000000 0.000000\n0.000000 0.000000\n",
+          "explanation": "In case 1 every column is a multiple of (1, 2, 2), so the album has one layer of strength 3 times the root of 5, and nothing is lost. In case 2 the album is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 1\n-7\n2\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n1 4 1 8 1\n1 2 2 4\n0.5\n-1\n0.3\n0.7\n",
+          "note": "one photo with four spots, many passes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2 8 2\n1000 -1000 1000\n-1000 -1000 1000\n1000 1000 999\n1 0.5\n-0.3 2\n0.8 -1\n",
+          "note": "largest values and most passes"
+        },
+        {
+          "input": "1\n4 3 3 0 2\n5 1 0\n2 -3 4\n1 1 1\n0 6 -2\n1 0 0.5\n0.2 1 0\n0 0.3 1\n",
+          "note": "as many mixes as columns: everything is in reach"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 3 6 3\n1000 0 0\n0 10 0\n0 0 0.1\n0 0 0\n1 0.4 -0.7\n0.6 -1.2 0.9\n-0.5 0.8 1.1\n",
+          "note": "strengths 1000, 10 and 0.1 with 6 passes: raw products lose the weak ones"
+        },
+        {
+          "input": "1\n3 4 2 1 2\n2 0 1 3\n2 0 1 3\n2 0 1 3\n0.3 1\n1 0.2\n-0.6 0.4\n0.9 -1\n",
+          "note": "the same three rows of one photo"
+        },
+        {
+          "input": "1\n3 3 2 2 1\n5 0 0\n0 5 0\n0 0 1\n1 0.3\n0.4 -1\n0.7 0.6\n",
+          "note": "two equal strengths"
+        },
+        {
+          "input": "1\n2 6 2 1 1\n1 0 2 0 3 0\n0 4 0 5 0 6\n0.2 1\n-0.4 0.3\n1.1 0.5\n0.6 -0.9\n-0.8 0.7\n0.1 1.3\n",
+          "note": "a wide album"
+        },
+        {
+          "input": "1\n4 4 3 0 1\n4 1 0 0\n1 3 1 0\n0 1 2 1\n0 0 1 1\n1 0.2 -0.5\n0.3 -1 0.8\n-0.6 0.4 1.2\n0.9 0.7 0.1\n",
+          "note": "fewer layers kept than mixes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          6,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          7,
+          4,
+          2,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          7,
+          7,
+          5,
+          3,
+          "few"
+        ],
+        [
+          14,
+          25,
+          8,
+          7,
+          4,
+          5,
+          "steep"
+        ],
+        [
+          15,
+          40,
+          4,
+          5,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          8,
+          8,
+          6,
+          0,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          480,
+          120,
+          12,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          120,
+          480,
+          10,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          25,
+          30,
+          24,
+          8,
+          7,
+          "steep"
+        ],
+        [
+          32,
+          3,
+          160,
+          110,
+          12,
+          8,
+          "fade"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Reachable depends only on the space that the columns of $Y$ span, not on the columns themselves. Which other columns span the same space and are pleasant to work with?",
+    "Replace the mixes by columns of length 1 at right angles after every single product with `A` or with `A` turned over. The space stays the same, and the weak directions are not washed away.",
+    "With such columns $Q$, the reachable table closest to `A` is $Q Q^\\top A$. The small table $Q^\\top A$ has only `l` rows and has the same strengths. Keep its first `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · m · n · l) steps with 200-digit numbers",
+      "space": "O(m · n)",
+      "summary": "Compute Y just as it is written, but with 200 digits, so that nothing is washed away; then square up its columns and find the strengths by turning pairs of rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p · m · n · l)",
+      "space": "O(m · n)",
+      "summary": "Square up the mixes after every product, so Q spans the wanted space without loss; then split the small table Q turned over times A, which has l rows, and keep its first k strengths."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A heat map with one row per pass and one column per layer of a small album: how much of each layer the mixes can reach. The rows fill up from left to right. Bars compare the three strongest layers with what the sketch finds. A slider sets the number of mixes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mixes","kind":"slider","label":{"en":"Number of mixes","hi-Latn":"Mix ki ginti"},"values":["3","4","5","6"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"3 random mixes, no extra pass: 60 percent of layer 1 is in reach, 6 percent of layer 3.","hi-Latn":"3 random mix, koi extra pass nahi: layer 1 ka 60 percent pahunch mein hai, layer 3 ka 6 percent."},"panels":[{"type":"cells","rows":[[60,82,6,92,1,18,36,4],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,8.95,8.5,6.7,7,5.5],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.469","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 1: now 99 percent of layer 1 and 12 percent of layer 3. Lost share 0.304; the best 3 layers lose 0.244.","hi-Latn":"Pass 1: ab layer 1 ka 99 percent aur layer 3 ka 12 percent. Khoya hissa 0.304; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[60,82,6,92,1,18,36,4],[99,99,12,88,0,1,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,9.97,8.5,8.47,7,5.68],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.304","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 2: now 100 percent of layer 1 and 26 percent of layer 3. Lost share 0.292; the best 3 layers lose 0.244.","hi-Latn":"Pass 2: ab layer 1 ka 100 percent aur layer 3 ka 26 percent. Khoya hissa 0.292; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[60,82,6,92,1,18,36,4],[99,99,12,88,0,1,0,0],[100,100,26,75,0,0,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,5.91],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.292","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 3: now 100 percent of layer 1 and 47 percent of layer 3. Lost share 0.278; the best 3 layers lose 0.244.","hi-Latn":"Pass 3: ab layer 1 ka 100 percent aur layer 3 ka 47 percent. Khoya hissa 0.278; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[60,82,6,92,1,18,36,4],[99,99,12,88,0,1,0,0],[100,100,26,75,0,0,0,0],[100,100,47,53,0,0,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,6.25],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.278","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 4: now 100 percent of layer 1 and 70 percent of layer 3. Lost share 0.263; the best 3 layers lose 0.244.","hi-Latn":"Pass 4: ab layer 1 ka 100 percent aur layer 3 ka 70 percent. Khoya hissa 0.263; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[60,82,6,92,1,18,36,4],[99,99,12,88,0,1,0,0],[100,100,26,75,0,0,0,0],[100,100,47,53,0,0,0,0],[100,100,70,30,0,0,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,6.59],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.263","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 5: now 100 percent of layer 1 and 86 percent of layer 3. Lost share 0.253; the best 3 layers lose 0.244.","hi-Latn":"Pass 5: ab layer 1 ka 100 percent aur layer 3 ka 86 percent. Khoya hissa 0.253; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[60,82,6,92,1,18,36,4],[99,99,12,88,0,1,0,0],[100,100,26,75,0,0,0,0],[100,100,47,53,0,0,0,0],[100,100,70,30,0,0,0,0],[100,100,86,14,0,0,0,0],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,6.81],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.253","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 6: now 100 percent of layer 1 and 94 percent of layer 3. Lost share 0.247; the best 3 layers lose 0.244.","hi-Latn":"Pass 6: ab layer 1 ka 100 percent aur layer 3 ka 94 percent. Khoya hissa 0.247; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[60,82,6,92,1,18,36,4],[99,99,12,88,0,1,0,0],[100,100,26,75,0,0,0,0],[100,100,47,53,0,0,0,0],[100,100,70,30,0,0,0,0],[100,100,86,14,0,0,0,0],[100,100,94,6,0,0,0,0]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,6.92],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.247","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]}]},{"frames":[{"caption":{"en":"4 random mixes, no extra pass: 66 percent of layer 1 is in reach, 27 percent of layer 3.","hi-Latn":"4 random mix, koi extra pass nahi: layer 1 ka 66 percent pahunch mein hai, layer 3 ka 27 percent."},"panels":[{"type":"cells","rows":[[66,84,27,93,52,19,44,14],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,9.04,8.5,7.22,7,5.57],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.436","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 1: now 99 percent of layer 1 and 74 percent of layer 3. Lost share 0.272; the best 3 layers lose 0.244.","hi-Latn":"Pass 1: ab layer 1 ka 99 percent aur layer 3 ka 74 percent. Khoya hissa 0.272; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[66,84,27,93,52,19,44,14],[99,99,74,96,29,1,2,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,9.97,8.5,8.48,7,6.45],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.272","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 2: now 100 percent of layer 1 and 94 percent of layer 3. Lost share 0.249; the best 3 layers lose 0.244.","hi-Latn":"Pass 2: ab layer 1 ka 100 percent aur layer 3 ka 94 percent. Khoya hissa 0.249; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[66,84,27,93,52,19,44,14],[99,99,74,96,29,1,2,0],[100,100,94,98,8,0,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,6.89],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.249","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 3: now 100 percent of layer 1 and 99 percent of layer 3. Lost share 0.245; the best 3 layers lose 0.244.","hi-Latn":"Pass 3: ab layer 1 ka 100 percent aur layer 3 ka 99 percent. Khoya hissa 0.245; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[66,84,27,93,52,19,44,14],[99,99,74,96,29,1,2,0],[100,100,94,98,8,0,0,0],[100,100,99,99,2,0,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,6.98],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.245","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 4: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 4: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[66,84,27,93,52,19,44,14],[99,99,74,96,29,1,2,0],[100,100,94,98,8,0,0,0],[100,100,99,99,2,0,0,0],[100,100,100,100,1,0,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 5: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 5: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[66,84,27,93,52,19,44,14],[99,99,74,96,29,1,2,0],[100,100,94,98,8,0,0,0],[100,100,99,99,2,0,0,0],[100,100,100,100,1,0,0,0],[100,100,100,100,0,0,0,0],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 6: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 6: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[66,84,27,93,52,19,44,14],[99,99,74,96,29,1,2,0],[100,100,94,98,8,0,0,0],[100,100,99,99,2,0,0,0],[100,100,100,100,1,0,0,0],[100,100,100,100,0,0,0,0],[100,100,100,100,0,0,0,0]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]}]},{"frames":[{"caption":{"en":"5 random mixes, no extra pass: 67 percent of layer 1 is in reach, 60 percent of layer 3.","hi-Latn":"5 random mix, koi extra pass nahi: layer 1 ka 67 percent pahunch mein hai, layer 3 ka 60 percent."},"panels":[{"type":"cells","rows":[[67,86,60,97,89,37,47,17],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,9.11,8.5,7.26,7,5.71],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.424","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 1: now 99 percent of layer 1 and 98 percent of layer 3. Lost share 0.249; the best 3 layers lose 0.244.","hi-Latn":"Pass 1: ab layer 1 ka 99 percent aur layer 3 ka 98 percent. Khoya hissa 0.249; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[67,86,60,97,89,37,47,17],[99,100,98,100,95,6,2,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,9.98,8.5,8.48,7,6.95],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.249","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 2: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 2: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[67,86,60,97,89,37,47,17],[99,100,98,100,95,6,2,0],[100,100,100,100,98,2,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 3: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 3: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[67,86,60,97,89,37,47,17],[99,100,98,100,95,6,2,0],[100,100,100,100,98,2,0,0],[100,100,100,100,99,1,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 4: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 4: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[67,86,60,97,89,37,47,17],[99,100,98,100,95,6,2,0],[100,100,100,100,98,2,0,0],[100,100,100,100,99,1,0,0],[100,100,100,100,100,0,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 5: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 5: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[67,86,60,97,89,37,47,17],[99,100,98,100,95,6,2,0],[100,100,100,100,98,2,0,0],[100,100,100,100,99,1,0,0],[100,100,100,100,100,0,0,0],[100,100,100,100,100,0,0,0],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 6: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 6: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[67,86,60,97,89,37,47,17],[99,100,98,100,95,6,2,0],[100,100,100,100,98,2,0,0],[100,100,100,100,99,1,0,0],[100,100,100,100,100,0,0,0],[100,100,100,100,100,0,0,0],[100,100,100,100,100,0,0,0]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]}]},{"frames":[{"caption":{"en":"6 random mixes, no extra pass: 69 percent of layer 1 is in reach, 88 percent of layer 3.","hi-Latn":"6 random mix, koi extra pass nahi: layer 1 ka 69 percent pahunch mein hai, layer 3 ka 88 percent."},"panels":[{"type":"cells","rows":[[69,88,88,97,91,95,55,17],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,9.16,8.5,7.69,7,6.22],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.379","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 1: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.246; the best 3 layers lose 0.244.","hi-Latn":"Pass 1: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.246; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[69,88,88,97,91,95,55,17],[100,100,100,100,98,97,5,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,9.99,8.5,8.49,7,6.99],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.246","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 2: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 2: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[69,88,88,97,91,95,55,17],[100,100,100,100,98,97,5,0],[100,100,100,100,100,99,1,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 3: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 3: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[69,88,88,97,91,95,55,17],[100,100,100,100,98,97,5,0],[100,100,100,100,100,99,1,0],[100,100,100,100,100,100,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 4: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 4: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[69,88,88,97,91,95,55,17],[100,100,100,100,98,97,5,0],[100,100,100,100,100,99,1,0],[100,100,100,100,100,100,0,0],[100,100,100,100,100,100,0,0],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 5: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 5: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[69,88,88,97,91,95,55,17],[100,100,100,100,98,97,5,0],[100,100,100,100,100,99,1,0],[100,100,100,100,100,100,0,0],[100,100,100,100,100,100,0,0],[100,100,100,100,100,100,0,0],[null,null,null,null,null,null,null,null]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]},{"caption":{"en":"Pass 6: now 100 percent of layer 1 and 100 percent of layer 3. Lost share 0.244; the best 3 layers lose 0.244.","hi-Latn":"Pass 6: ab layer 1 ka 100 percent aur layer 3 ka 100 percent. Khoya hissa 0.244; sabse achhi 3 layers 0.244 khoti hain."},"panels":[{"type":"cells","rows":[[69,88,88,97,91,95,55,17],[100,100,100,100,98,97,5,0],[100,100,100,100,100,99,1,0],[100,100,100,100,100,100,0,0],[100,100,100,100,100,100,0,0],[100,100,100,100,100,100,0,0],[100,100,100,100,100,100,0,0]],"heat":[0,100],"rowNames":["pass 0","pass 1","pass 2","pass 3","pass 4","pass 5","pass 6"],"colNames":["layer 1","layer 2","layer 3","layer 4","layer 5","layer 6","layer 7","layer 8"],"title":{"en":"Percent of a layer in reach","hi-Latn":"Layer ka kitna percent pahunch mein"}},{"type":"bars","names":["true 1","found 1","true 2","found 2","true 3","found 3"],"values":[10,10,8.5,8.5,7,7],"range":[0,11],"tones":["mute","main","mute","main","mute","main"],"title":{"en":"Strengths of 3 layers","hi-Latn":"3 layers ki strengths"}}],"readouts":[{"label":"Lost share","value":"0.244","tone":"bad"},{"label":"Best possible","value":"0.244","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a randomised SVD work, and why square up between the passes?",
+    "back": "Multiply A by a few random columns, square up to get Q, split the small table Q^T A. Passes with A^T and A make strong layers win. Square up after every product: raw powers shrink a layer by (s/s1)^(2p+1), and rounding wipes it out."
+  },
+  "related": [
+    "ml-square-up-the-edges",
+    "ml-push-the-arrow-again",
+    "ml-closest-picture-with-k-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch random mix se dikha poora album",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m`, `n`, `l`, `p` aur `k` hain, phir `A` ki `m` rows, phir `G` ki `n` rows, har ek mein `l` numbers.",
+      "output_format": "Har case ke liye ek line: `k` strengths, phir khoya hua hissa, sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 500`\n- `1 ≤ k ≤ l ≤ 12, l ≤ m, l ≤ n`\n- `0 ≤ p ≤ 8`\n- `the sum of m · n over all cases ≤ 60000`\n- `-1000 ≤ A[i][j] ≤ 1000, -10 ≤ G[i][j] ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Zeros ki table ke liye saari strengths aur khoya hua hissa 0 hain.",
+        "no_answer": "Pehle mix, A guna G, hamesha jitni ho sake utni alag directions mein hote hain: l, ya isse kam sirf tab jab poori table mein l se kam layers hon.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Reachable hona sirf us space par tika hai jo $Y$ ke columns banate hain, khud columns par nahi. Kaunse doosre columns wahi space banate hain aur kaam mein aasaan hain?",
+        "`A` ya palti hui `A` se har ek product ke baad mix ki jagah length 1 ke right angle wale columns rakho. Space wahi rehti hai, aur kamzor directions dhul nahi jaatin.",
+        "Aise columns $Q$ ke saath `A` ke sabse paas wali reachable table $Q Q^\\top A$ hai. Chhoti table $Q^\\top A$ mein sirf `l` rows hain aur strengths wahi hain. Uski pehli `k` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Y ko waise hi nikalo jaise likha hai, par 200 digits ke saath, taaki kuch dhule nahi; phir uske columns ko right angle par lao aur rows ke jode ghuma kar strengths nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har product ke baad mix ko right angle par lao, taaki Q bina nuksaan ke wahi space banaye; phir chhoti table, palti hui Q guna A, ko todo jisme l rows hain, aur uski pehli k strengths rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina pass ke ek hi mix (3, 4) hai, yaani length 1 ke saath (0.6, 0.8). Album se wo row (1.8, 3.2) deta hai, jiski length 3.671512 hai. Ek pass mix ko (27, 64) bana deta hai, zyada strong row ke paas, aur kam khota hai."
+            },
+            {
+              "explanation": "Case 1 mein har column (1, 2, 2) ka multiple hai, isliye album mein ek hi layer hai, strength 3 guna 5 ka root, aur kuch nahi khota. Case 2 mein album khaali hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek heat map jisme har pass ki ek row aur chhote album ki har layer ka ek column hai: mix har layer ka kitna hissa pahunch sakte hain. Rows baayein se daayein bharti hain. Bars teen sabse strong layers ko sketch ke jawab se compare karti hain. Slider mix ki ginti badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Randomised SVD kaise kaam karta hai, aur passes ke beech right angle par kyun laate hain?",
+        "back": "A ko kuch random columns se guna karo, right angle par laakar Q lo, chhoti table Q^T A ko todo. A^T aur A ke passes strong layers ko jitate hain. Har product ke baad right angle par lao: seedhi powers layer ko (s/s1)^(2p+1) se chhota karti hain, aur rounding use mita deti hai."
+      }
+    }
+  }
+}

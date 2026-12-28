@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-loud-can-the-error-get",
+  "version": 1,
+  "title": "Which lines of the survey log are impossible?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "condition-number",
+      "svd"
+    ],
+    "patterns": [
+      "singular-value-ratio",
+      "two-sided-bound"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the condition number as the worst growth of a relative error.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "SVD and low rank",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `n` and `q` on one line; then `n` lines with the `n` numbers of a row of `A`; then one line with the `q` values of $e_{in}$ and one with the `q` values of $e_{out}$.",
+  "output_format": "For every case two lines: the worst growth with 6 decimals, or `inf`; then `q` words, `ok` for a possible line and `no` for an impossible one. A difference up to `0.000001`, absolute or relative, is accepted in the growth.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60`\n- `1 ≤ q ≤ 20000`\n- `the sum of n · n ≤ 10000 and the sum of q ≤ 20000 over all cases`\n- `-1000 ≤ A[i][j] ≤ 1000`\n- `0 ≤ e_in, e_out ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "A[i][j]",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "e_in",
+      "type": "float",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "e_out",
+      "type": "float",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one number and one line. A table of zeros is singular.",
+    "no_answer": "For a singular table print `inf`, and `ok` for every line.",
+    "floating": "The worst growth is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-upper-limit.py"
+      },
+      "expect": "WA",
+      "why": "Refuses a growth that is too large but accepts one that is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-eigenvalues-for-stretches.py"
+      },
+      "expect": "WA",
+      "why": "Divides the largest eigenvalue by the smallest, which is right only for symmetric tables."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-singular-by-the-determinant.py"
+      },
+      "expect": "WA",
+      "why": "Calls a table singular when its determinant is small, although a table of small numbers can be perfectly good."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 4\n2 1\n1 2\n0.01 0.01 0.03 0\n0.02 0.05 0.005 0\n2 2\n1 2\n2 4\n0.01 0\n5 0.1\n",
+          "expected": "3.000000\nok no no ok\ninf\nok ok\n",
+          "explanation": "The first table stretches by at most 3 and at least 1, so a growth lies from 1/3 to 3. The growths 2, 5 and 1/6 are fine, too large and too small. The second table is singular, so nothing can be refused."
+        },
+        {
+          "input": "1\n2 2\n1 1\n0 1\n0.1 0.1\n0.25 0.3\n",
+          "expected": "2.618034\nok no\n",
+          "explanation": "The squares of the singular values are (3 + √5) / 2 and (3 - √5) / 2, and the worst growth is the root of their ratio, 2.618034. A growth of 2.5 is possible, a growth of 3 is not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n-4\n0.2 0.2 0\n0.2 0.3 0\n",
+          "note": "one number: every growth is exactly 1"
+        },
+        {
+          "input": "1\n1 1\n0\n0.5\n7\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n1000 -1000\n1000 1000\n1000000000 1000000000 0\n1000000000 900000000 1000000000\n",
+          "note": "largest numbers and errors"
+        },
+        {
+          "input": "1\n3 3\n0.001 0 0\n0 0.001 0\n0 0 -0.001\n0.5 0.5 0.1\n0.5 0.6 0.05\n",
+          "note": "very small numbers, but a perfect table"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n3 0\n0 1\n0 0.1 0\n0 0 0.1\n",
+          "note": "one of the two errors is 0"
+        },
+        {
+          "input": "1\n2 3\n0.6 -0.8\n0.8 0.6\n0.01 0.01 0.01\n0.01 0.0101 0.0099\n",
+          "note": "a table that only turns: growth 1 and nothing else"
+        },
+        {
+          "input": "1\n2 4\n1 10\n0 1\n0.001 0.001 0.1 0.1\n0.1 0.11 0.001 0.0009\n",
+          "note": "not symmetric: both eigenvalues are 1, the worst growth is near 100"
+        },
+        {
+          "input": "1\n3 2\n7 7 7\n7 7 7\n7 7 7\n0 0.1\n1 0\n",
+          "note": "all numbers equal: singular"
+        },
+        {
+          "input": "1\n2 4\n1 1\n1 1.0001\n0.000001 0.000001 0.5 0.5\n0.039 0.041 0.0000126 0.0000124\n",
+          "note": "two rows that nearly agree"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          4,
+          6,
+          "poor"
+        ],
+        [
+          13,
+          50,
+          4,
+          6,
+          "tiny"
+        ],
+        [
+          14,
+          50,
+          4,
+          6,
+          "near"
+        ],
+        [
+          15,
+          60,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          5,
+          8,
+          "poor"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          30,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          300,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          8,
+          300,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Write $\\|b\\| = \\|A x\\|$ and $\\|\\Delta b\\| = \\|A \\Delta x\\|$. Between which two numbers does the stretch $\\|A x\\| / \\|x\\|$ lie?",
+    "The growth is one stretch divided by another stretch. It is largest when the upper one is $s_1$ and the lower one $s_n$. When is it smallest?",
+    "The smallest growth is one over the worst growth. For the check use multiplications, not $e_{out} / e_{in}$, so that $e_{in} = 0$ needs no special care."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3 · rounds + q)",
+      "space": "O(n^2)",
+      "summary": "Turn the columns of the table until all stand at right angles, take the longest and the shortest, and judge the log line by line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3 + q)",
+      "space": "O(n^2 + q)",
+      "summary": "The worst growth is the largest singular value divided by the smallest; a line is possible when neither error is more than that many times the other."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two straight lines on a map cross at a point. The readings are moved a little in every direction, the lines shift and the crossing runs along a flat oval. A second plot shows the growth of the error between its two limits. You choose the angle of the lines and where they cross.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"angle","kind":"choice","label":{"en":"Angle between the lines","hi-Latn":"Lines ke beech ka angle"},"values":["60","20"],"start":0},{"id":"spot","kind":"choice","label":{"en":"The crossing lies","hi-Latn":"Crossing kahan hai"},"values":["north","east"],"start":0}],"marks":[{"type":"line","points":[[-0.3135,3.381],[-0.2217,3.422],[-0.1148,3.447],[5.733e-19,3.456],[0.1148,3.447],[0.2217,3.422],[0.3135,3.381],[0.384,3.328],[0.4283,3.266],[0.4434,3.2],[0.4283,3.134],[0.384,3.072],[0.3135,3.019],[0.2217,2.978],[0.1148,2.953],[5.494e-17,2.944],[-0.1148,2.953],[-0.2217,2.978],[-0.3135,3.019],[-0.384,3.072],[-0.4283,3.134],[-0.4434,3.2],[-0.4283,3.266],[-0.384,3.328],[-0.3135,3.381]],"tone":"mute","dashed":true},{"type":"line","points":[[-2,2.407],[5,6.449]],"tone":"second"},{"type":"line","points":[[-2,4.355],[5,0.3132]],"tone":"third"},{"type":"dots","points":[[0,3.2]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[-0.3135,3.381]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.732,180,1.732]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,0.5774,180,0.5774]],"tone":"good","dashed":true},{"type":"line","points":[[0,1.414],[7.5,1.32],[15,1.225],[22.5,1.137],[30,1.065],[37.5,1.017],[45,1],[52.5,1.017],[60,1.065],[67.5,1.137],[75,1.225],[82.5,1.32],[90,1.414],[97.5,1.503],[105,1.581],[112.5,1.645],[120,1.693],[127.5,1.722],[135,1.732],[142.5,1.722],[150,1.693],[157.5,1.645],[165,1.581],[172.5,1.503],[180,1.414]],"tone":"mute"},{"type":"dots","points":[[0,1.414]],"tone":"main","big":true},{"type":"line","points":[[-2,2.38],[5,6.421]],"tone":"second"},{"type":"line","points":[[-2,4.493],[5,0.4518]],"tone":"third"},{"type":"dots","points":[[-0.1697,3.437]],"tone":"main","big":true},{"type":"dots","points":[[22.5,1.137]],"tone":"main","big":true},{"type":"line","points":[[-2,2.301],[5,6.343]],"tone":"second"},{"type":"line","points":[[-2,4.611],[5,0.5692]],"tone":"third"},{"type":"dots","points":[[-1.583e-16,3.456]],"tone":"main","big":true},{"type":"dots","points":[[45,1]],"tone":"main","big":true},{"type":"line","points":[[-2,2.184],[5,6.225]],"tone":"second"},{"type":"line","points":[[-2,4.689],[5,0.6477]],"tone":"third"},{"type":"dots","points":[[0.1697,3.437]],"tone":"main","big":true},{"type":"dots","points":[[67.5,1.137]],"tone":"main","big":true},{"type":"line","points":[[-2,2.045],[5,6.087]],"tone":"second"},{"type":"line","points":[[-2,4.717],[5,0.6753]],"tone":"third"},{"type":"dots","points":[[0.3135,3.381]],"tone":"main","big":true},{"type":"dots","points":[[90,1.414]],"tone":"main","big":true},{"type":"line","points":[[-2,1.907],[5,5.948]],"tone":"second"},{"type":"dots","points":[[0.4097,3.298]],"tone":"main","big":true},{"type":"dots","points":[[112.5,1.645]],"tone":"main","big":true},{"type":"line","points":[[-2,1.789],[5,5.831]],"tone":"second"},{"type":"dots","points":[[0.4434,3.2]],"tone":"main","big":true},{"type":"dots","points":[[135,1.732]],"tone":"main","big":true},{"type":"line","points":[[3.019,0.1045],[3.072,0.128],[3.134,0.1428],[3.2,0.1478],[3.266,0.1428],[3.328,0.128],[3.381,0.1045],[3.422,0.0739],[3.447,0.03825],[3.456,1.602e-17],[3.447,-0.03825],[3.422,-0.0739],[3.381,-0.1045],[3.328,-0.128],[3.266,-0.1428],[3.2,-0.1478],[3.134,-0.1428],[3.072,-0.128],[3.019,-0.1045],[2.978,-0.0739],[2.953,-0.03825],[2.944,-3.205e-17],[2.953,0.03825],[2.978,0.0739],[3.019,0.1045]],"tone":"mute","dashed":true},{"type":"line","points":[[-2,-2.793],[5,1.248]],"tone":"second"},{"type":"line","points":[[-2,3.002],[5,-1.039]],"tone":"third"},{"type":"dots","points":[[3.2,0]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[3.019,0.1045]],"tone":"main","big":true},{"type":"line","points":[[0,0.8165],[7.5,0.7618],[15,0.7071],[22.5,0.6565],[30,0.6148],[37.5,0.5871],[45,0.5774],[52.5,0.5871],[60,0.6148],[67.5,0.6565],[75,0.7071],[82.5,0.7618],[90,0.8165],[97.5,0.8677],[105,0.9129],[112.5,0.9499],[120,0.9774],[127.5,0.9943],[135,1],[142.5,0.9943],[150,0.9774],[157.5,0.9499],[165,0.9129],[172.5,0.8677],[180,0.8165]],"tone":"mute"},{"type":"dots","points":[[0,0.8165]],"tone":"main","big":true},{"type":"line","points":[[-2,-2.809],[5,1.232]],"tone":"second"},{"type":"line","points":[[-2,3.082],[5,-0.9592]],"tone":"third"},{"type":"dots","points":[[3.102,0.1366]],"tone":"main","big":true},{"type":"dots","points":[[22.5,0.6565]],"tone":"main","big":true},{"type":"line","points":[[-2,-2.854],[5,1.187]],"tone":"second"},{"type":"line","points":[[-2,3.15],[5,-0.8914]],"tone":"third"},{"type":"dots","points":[[3.2,0.1478]],"tone":"main","big":true},{"type":"dots","points":[[45,0.5774]],"tone":"main","big":true},{"type":"line","points":[[-2,-2.922],[5,1.119]],"tone":"second"},{"type":"line","points":[[-2,3.195],[5,-0.8461]],"tone":"third"},{"type":"dots","points":[[3.298,0.1366]],"tone":"main","big":true},{"type":"dots","points":[[67.5,0.6565]],"tone":"main","big":true},{"type":"line","points":[[-2,-3.002],[5,1.039]],"tone":"second"},{"type":"line","points":[[-2,3.211],[5,-0.8302]],"tone":"third"},{"type":"dots","points":[[3.381,0.1045]],"tone":"main","big":true},{"type":"dots","points":[[90,0.8165]],"tone":"main","big":true},{"type":"line","points":[[-2,-3.082],[5,0.9592]],"tone":"second"},{"type":"dots","points":[[3.437,0.05656]],"tone":"main","big":true},{"type":"dots","points":[[112.5,0.9499]],"tone":"main","big":true},{"type":"line","points":[[-2,-3.15],[5,0.8914]],"tone":"second"},{"type":"dots","points":[[3.456,0]],"tone":"main","big":true},{"type":"dots","points":[[135,1]],"tone":"main","big":true},{"type":"line","points":[[-1.027,3.381],[-0.7259,3.422],[-0.3758,3.447],[-2.744e-16,3.456],[0.3758,3.447],[0.7259,3.422],[1.027,3.381],[1.257,3.328],[1.402,3.266],[1.452,3.2],[1.402,3.134],[1.257,3.072],[1.027,3.019],[0.7259,2.978],[0.3758,2.953],[2.792e-16,2.944],[-0.3758,2.953],[-0.7259,2.978],[-1.027,3.019],[-1.257,3.072],[-1.402,3.134],[-1.452,3.2],[-1.402,3.266],[-1.257,3.328],[-1.027,3.381]],"tone":"mute","dashed":true},{"type":"line","points":[[-2,3.209],[5,4.444]],"tone":"second"},{"type":"line","points":[[-2,3.553],[5,2.318]],"tone":"third"},{"type":"dots","points":[[-1.027,3.381]],"tone":"main","big":true},{"type":"segments","pairs":[[0,5.671,180,5.671]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,0.1763,180,0.1763]],"tone":"good","dashed":true},{"type":"line","points":[[0,4.072],[7.5,3.542],[15,2.965],[22.5,2.359],[30,1.757],[37.5,1.237],[45,1],[52.5,1.237],[60,1.757],[67.5,2.359],[75,2.965],[82.5,3.542],[90,4.072],[97.5,4.54],[105,4.937],[112.5,5.254],[120,5.484],[127.5,5.624],[135,5.671],[142.5,5.624],[150,5.484],[157.5,5.254],[165,4.937],[172.5,4.54],[180,4.072]],"tone":"mute"},{"type":"dots","points":[[0,4.072]],"tone":"main","big":true},{"type":"line","points":[[-2,3.182],[5,4.416]],"tone":"second"},{"type":"line","points":[[-2,3.691],[5,2.457]],"tone":"third"},{"type":"dots","points":[[-0.5556,3.437]],"tone":"main","big":true},{"type":"dots","points":[[22.5,2.359]],"tone":"main","big":true},{"type":"line","points":[[-2,3.103],[5,4.338]],"tone":"second"},{"type":"line","points":[[-2,3.809],[5,2.574]],"tone":"third"},{"type":"dots","points":[[3.074e-15,3.456]],"tone":"main","big":true},{"type":"line","points":[[-2,2.986],[5,4.22]],"tone":"second"},{"type":"line","points":[[-2,3.887],[5,2.653]],"tone":"third"},{"type":"dots","points":[[0.5556,3.437]],"tone":"main","big":true},{"type":"dots","points":[[67.5,2.359]],"tone":"main","big":true},{"type":"line","points":[[-2,2.847],[5,4.082]],"tone":"second"},{"type":"line","points":[[-2,3.915],[5,2.68]],"tone":"third"},{"type":"dots","points":[[1.027,3.381]],"tone":"main","big":true},{"type":"dots","points":[[90,4.072]],"tone":"main","big":true},{"type":"line","points":[[-2,2.709],[5,3.943]],"tone":"second"},{"type":"dots","points":[[1.341,3.298]],"tone":"main","big":true},{"type":"dots","points":[[112.5,5.254]],"tone":"main","big":true},{"type":"line","points":[[-2,2.591],[5,3.826]],"tone":"second"},{"type":"dots","points":[[1.452,3.2]],"tone":"main","big":true},{"type":"dots","points":[[135,5.671]],"tone":"main","big":true},{"type":"line","points":[[3.019,0.03192],[3.072,0.03909],[3.134,0.0436],[3.2,0.04514],[3.266,0.0436],[3.328,0.03909],[3.381,0.03192],[3.422,0.02257],[3.447,0.01168],[3.456,6.029e-18],[3.447,-0.01168],[3.422,-0.02257],[3.381,-0.03192],[3.328,-0.03909],[3.266,-0.0436],[3.2,-0.04514],[3.134,-0.0436],[3.072,-0.03909],[3.019,-0.03192],[2.978,-0.02257],[2.953,-0.01168],[2.944,-1.307e-17],[2.953,0.01168],[2.978,0.02257],[3.019,0.03192]],"tone":"mute","dashed":true},{"type":"line","points":[[-2,-0.8531],[5,0.3812]],"tone":"second"},{"type":"line","points":[[-2,0.9169],[5,-0.3174]],"tone":"third"},{"type":"dots","points":[[3.019,0.03192]],"tone":"main","big":true},{"type":"line","points":[[0,0.718],[7.5,0.6246],[15,0.5228],[22.5,0.4159],[30,0.3098],[37.5,0.2182],[45,0.1763],[52.5,0.2182],[60,0.3098],[67.5,0.4159],[75,0.5228],[82.5,0.6246],[90,0.718],[97.5,0.8006],[105,0.8705],[112.5,0.9263],[120,0.967],[127.5,0.9917],[135,1],[142.5,0.9917],[150,0.967],[157.5,0.9263],[165,0.8705],[172.5,0.8006],[180,0.718]],"tone":"mute"},{"type":"dots","points":[[0,0.718]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.8579],[5,0.3764]],"tone":"second"},{"type":"line","points":[[-2,0.9413],[5,-0.293]],"tone":"third"},{"type":"dots","points":[[3.102,0.0417]],"tone":"main","big":true},{"type":"dots","points":[[22.5,0.4159]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.8718],[5,0.3625]],"tone":"second"},{"type":"line","points":[[-2,0.962],[5,-0.2722]],"tone":"third"},{"type":"dots","points":[[3.2,0.04514]],"tone":"main","big":true},{"type":"dots","points":[[45,0.1763]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.8925],[5,0.3418]],"tone":"second"},{"type":"line","points":[[-2,0.9759],[5,-0.2584]],"tone":"third"},{"type":"dots","points":[[3.298,0.0417]],"tone":"main","big":true},{"type":"dots","points":[[67.5,0.4159]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.9169],[5,0.3174]],"tone":"second"},{"type":"line","points":[[-2,0.9807],[5,-0.2536]],"tone":"third"},{"type":"dots","points":[[3.381,0.03192]],"tone":"main","big":true},{"type":"dots","points":[[90,0.718]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.9413],[5,0.293]],"tone":"second"},{"type":"dots","points":[[3.437,0.01727]],"tone":"main","big":true},{"type":"dots","points":[[112.5,0.9263]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.962],[5,0.2722]],"tone":"second"},{"type":"dots","points":[[3.456,3.383e-17]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Readings moved by 8% in direction 0. The crossing moves by 0.36: 11% of its length. Growth 1.41.","hi-Latn":"Readings direction 0 mein 8% hili. Crossing 0.36 hilti hai: apni length ka 11%. Growth 1.41."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[0,1,2,3,4],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,7,8],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.41","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 22.5. The crossing moves by 0.29: 9% of its length. Growth 1.14.","hi-Latn":"Readings direction 22.5 mein 8% hili. Crossing 0.29 hilti hai: apni length ka 9%. Growth 1.14."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[0,9,10,3,11],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,7,12],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.14","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 45. The crossing moves by 0.26: 8% of its length. Growth 1.00.","hi-Latn":"Readings direction 45 mein 8% hili. Crossing 0.26 hilti hai: apni length ka 8%. Growth 1.00."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[0,13,14,3,15],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,7,16],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.00","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 67.5. The crossing moves by 0.29: 9% of its length. Growth 1.14.","hi-Latn":"Readings direction 67.5 mein 8% hili. Crossing 0.29 hilti hai: apni length ka 9%. Growth 1.14."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[0,17,18,3,19],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,7,20],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.14","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 90. The crossing moves by 0.36: 11% of its length. Growth 1.41.","hi-Latn":"Readings direction 90 mein 8% hili. Crossing 0.36 hilti hai: apni length ka 11%. Growth 1.41."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[0,21,22,3,23],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,7,24],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.41","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 112.5. The crossing moves by 0.42: 13% of its length. Growth 1.65.","hi-Latn":"Readings direction 112.5 mein 8% hili. Crossing 0.42 hilti hai: apni length ka 13%. Growth 1.65."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[0,25,18,3,26],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,7,27],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.65","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 135. The crossing moves by 0.44: 14% of its length. Growth 1.73. This is the worst case.","hi-Latn":"Readings direction 135 mein 8% hili. Crossing 0.44 hilti hai: apni length ka 14%. Growth 1.73. Yahi worst case hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[0,28,14,3,29],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,7,30],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.73","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]}]},{"frames":[{"caption":{"en":"Readings moved by 8% in direction 0. The crossing moves by 0.21: 7% of its length. Growth 0.82.","hi-Latn":"Readings direction 0 mein 8% hili. Crossing 0.21 hilti hai: apni length ka 7%. Growth 0.82."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[31,32,33,34,35],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,36,37],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.82","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 22.5. The crossing moves by 0.17: 5% of its length. Growth 0.66.","hi-Latn":"Readings direction 22.5 mein 8% hili. Crossing 0.17 hilti hai: apni length ka 5%. Growth 0.66."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[31,38,39,34,40],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,36,41],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.66","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 45. The crossing moves by 0.15: 5% of its length. Growth 0.58. No growth can be smaller.","hi-Latn":"Readings direction 45 mein 8% hili. Crossing 0.15 hilti hai: apni length ka 5%. Growth 0.58. Isse chhota growth nahi ho sakta."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[31,42,43,34,44],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,36,45],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.58","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 67.5. The crossing moves by 0.17: 5% of its length. Growth 0.66.","hi-Latn":"Readings direction 67.5 mein 8% hili. Crossing 0.17 hilti hai: apni length ka 5%. Growth 0.66."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[31,46,47,34,48],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,36,49],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.66","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 90. The crossing moves by 0.21: 7% of its length. Growth 0.82.","hi-Latn":"Readings direction 90 mein 8% hili. Crossing 0.21 hilti hai: apni length ka 7%. Growth 0.82."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[31,50,51,34,52],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,36,53],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.82","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 112.5. The crossing moves by 0.24: 8% of its length. Growth 0.95.","hi-Latn":"Readings direction 112.5 mein 8% hili. Crossing 0.24 hilti hai: apni length ka 8%. Growth 0.95."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[31,54,47,34,55],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,36,56],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.95","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 135. The crossing moves by 0.26: 8% of its length. Growth 1.00.","hi-Latn":"Readings direction 135 mein 8% hili. Crossing 0.26 hilti hai: apni length ka 8%. Growth 1.00."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[31,57,43,34,58],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,1.905],"marks":[5,6,36,59],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.00","tone":"main"},{"label":"Worst growth","value":"1.73","tone":"bad"},{"label":"Smallest growth","value":"0.58","tone":"good"}]}]},{"frames":[{"caption":{"en":"Readings moved by 8% in direction 0. The crossing moves by 1.04: 33% of its length. Growth 4.07.","hi-Latn":"Readings direction 0 mein 8% hili. Crossing 1.04 hilti hai: apni length ka 33%. Growth 4.07."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[60,61,62,3,63],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,66,67],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"4.07","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 22.5. The crossing moves by 0.60: 19% of its length. Growth 2.36.","hi-Latn":"Readings direction 22.5 mein 8% hili. Crossing 0.60 hilti hai: apni length ka 19%. Growth 2.36."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[60,68,69,3,70],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,66,71],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"2.36","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 45. The crossing moves by 0.26: 8% of its length. Growth 1.00.","hi-Latn":"Readings direction 45 mein 8% hili. Crossing 0.26 hilti hai: apni length ka 8%. Growth 1.00."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[60,72,73,3,74],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,66,16],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.00","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 67.5. The crossing moves by 0.60: 19% of its length. Growth 2.36.","hi-Latn":"Readings direction 67.5 mein 8% hili. Crossing 0.60 hilti hai: apni length ka 19%. Growth 2.36."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[60,75,76,3,77],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,66,78],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"2.36","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 90. The crossing moves by 1.04: 33% of its length. Growth 4.07.","hi-Latn":"Readings direction 90 mein 8% hili. Crossing 1.04 hilti hai: apni length ka 33%. Growth 4.07."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[60,79,80,3,81],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,66,82],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"4.07","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 112.5. The crossing moves by 1.34: 42% of its length. Growth 5.25.","hi-Latn":"Readings direction 112.5 mein 8% hili. Crossing 1.34 hilti hai: apni length ka 42%. Growth 5.25."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[60,83,76,3,84],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,66,85],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"5.25","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 135. The crossing moves by 1.45: 45% of its length. Growth 5.67. This is the worst case.","hi-Latn":"Readings direction 135 mein 8% hili. Crossing 1.45 hilti hai: apni length ka 45%. Growth 5.67. Yahi worst case hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[60,86,73,3,87],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,66,88],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"5.67","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]}]},{"frames":[{"caption":{"en":"Readings moved by 8% in direction 0. The crossing moves by 0.18: 6% of its length. Growth 0.72.","hi-Latn":"Readings direction 0 mein 8% hili. Crossing 0.18 hilti hai: apni length ka 6%. Growth 0.72."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[89,90,91,34,92],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,93,94],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.72","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 22.5. The crossing moves by 0.11: 3% of its length. Growth 0.42.","hi-Latn":"Readings direction 22.5 mein 8% hili. Crossing 0.11 hilti hai: apni length ka 3%. Growth 0.42."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[89,95,96,34,97],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,93,98],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.42","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 45. The crossing moves by 0.05: 1% of its length. Growth 0.18. No growth can be smaller.","hi-Latn":"Readings direction 45 mein 8% hili. Crossing 0.05 hilti hai: apni length ka 1%. Growth 0.18. Isse chhota growth nahi ho sakta."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[89,99,100,34,101],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,93,102],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.18","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 67.5. The crossing moves by 0.11: 3% of its length. Growth 0.42.","hi-Latn":"Readings direction 67.5 mein 8% hili. Crossing 0.11 hilti hai: apni length ka 3%. Growth 0.42."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[89,103,104,34,105],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,93,106],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.42","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 90. The crossing moves by 0.18: 6% of its length. Growth 0.72.","hi-Latn":"Readings direction 90 mein 8% hili. Crossing 0.18 hilti hai: apni length ka 6%. Growth 0.72."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[89,107,108,34,109],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,93,110],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.72","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 112.5. The crossing moves by 0.24: 7% of its length. Growth 0.93.","hi-Latn":"Readings direction 112.5 mein 8% hili. Crossing 0.24 hilti hai: apni length ka 7%. Growth 0.93."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[89,111,104,34,112],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,93,113],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"0.93","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]},{"caption":{"en":"Readings moved by 8% in direction 135. The crossing moves by 0.26: 8% of its length. Growth 1.00.","hi-Latn":"Readings direction 135 mein 8% hili. Crossing 0.26 hilti hai: apni length ka 8%. Growth 1.00."},"panels":[{"type":"plot","x":[-2,5],"y":[-2,5],"marks":[89,114,100,34,115],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Two readings, one crossing","hi-Latn":"Do readings, ek crossing"}},{"type":"plot","x":[0,180],"y":[0,6.238],"marks":[64,65,93,59],"xLabel":"direction of the error","yLabel":"growth","title":{"en":"Growth between its two limits","hi-Latn":"Growth apni do limits ke beech"}}],"readouts":[{"label":"Growth","value":"1.00","tone":"main"},{"label":"Worst growth","value":"5.67","tone":"bad"},{"label":"Smallest growth","value":"0.18","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the condition number of a square table tell about a relative error?",
+    "back": "It is the largest singular value over the smallest. In solving A x = b a relative error of b can grow at most that many times, and can shrink at most that many times. Singular table: infinite."
+  },
+  "related": [
+    "ml-stretches-from-the-small-square",
+    "ml-one-none-or-many-cuts",
+    "ml-swap-before-you-divide"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Survey log ki kaunsi lines impossible hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `n` aur `q` hain; phir `n` lines, har ek mein `A` ki row ke `n` numbers; phir ek line mein $e_{in}$ ki `q` values aur ek mein $e_{out}$ ki `q` values.",
+      "output_format": "Har case ke liye do lines: worst growth 6 decimals ke saath, ya `inf`; phir `q` words, possible line ke liye `ok` aur impossible ke liye `no`. Growth mein `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60`\n- `1 ≤ q ≤ 20000`\n- `the sum of n · n ≤ 10000 and the sum of q ≤ 20000 over all cases`\n- `-1000 ≤ A[i][j] ≤ 1000`\n- `0 ≤ e_in, e_out ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek number aur ek line hamesha hoti hai. Zero wali table singular hai.",
+        "no_answer": "Singular table ke liye `inf` likho, aur har line ke liye `ok`.",
+        "floating": "Worst growth 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "$\\|b\\| = \\|A x\\|$ aur $\\|\\Delta b\\| = \\|A \\Delta x\\|$ likho. Stretch $\\|A x\\| / \\|x\\|$ kin do numbers ke beech rehta hai?",
+        "Growth ek stretch divided by doosra stretch hai. Wo sabse bada tab hai jab upar $s_1$ ho aur neeche $s_n$. Sabse chhota kab hoga?",
+        "Sabse chhota growth ek divided by worst growth hai. Check ke liye $e_{out} / e_{in}$ nahi, multiply use karo, taaki $e_{in} = 0$ ke liye alag se kuch na karna pade."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Table ke columns ko ghumao jab tak sab right angle par na hon, sabse lamba aur sabse chhota lo, aur log ko ek ek line karke dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Worst growth sabse bada singular value divided by sabse chhota hai; line possible hai jab koi bhi error doosre ke itne guna se zyada na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli table zyada se zyada 3 aur kam se kam 1 guna stretch karti hai, isliye growth 1/3 se 3 tak hai. Growth 2, 5 aur 1/6 mein pehla theek, doosra bahut bada aur teesra bahut chhota hai. Doosri table singular hai, isliye kuch mana nahi kar sakte."
+            },
+            {
+              "explanation": "Singular values ke squares (3 + √5) / 2 aur (3 - √5) / 2 hain, aur worst growth unke ratio ka root hai, 2.618034. Growth 2.5 possible hai, growth 3 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Map par do seedhi lines ek point par milti hain. Readings ko har direction mein thoda hilaya jaata hai, lines khisakti hain aur milne ka point ek chapte oval par chalta hai. Doosra plot error ka growth uski do limits ke beech dikhata hai. Lines ka angle aur unke milne ki jagah tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Square table ka condition number relative error ke baare mein kya batata hai?",
+        "back": "Ye sabse bada singular value divided by sabse chhota hai. A x = b solve karne mein b ka relative error zyada se zyada itne guna badh sakta hai, aur zyada se zyada itne guna ghat sakta hai. Singular table: infinite."
+      }
+    }
+  }
+}

@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-photo-in-a-few-strips",
+  "version": 1,
+  "title": "A photo in a few strips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "svd",
+      "compression"
+    ],
+    "patterns": [
+      "storage-count",
+      "tail-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is compressing an image by keeping its strongest singular layers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "SVD and low rank",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m`, `n`, `pix`, `num` and `q` on one line; then `m` lines with the `n` pixels of a row; then one line with the `q` limits.",
+  "output_format": "For every limit one line: the number of strips or `-1`, the bytes sent, and the error per pixel with 6 decimals. A difference up to `0.0001`, absolute or relative, is accepted in the error.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 1000`\n- `the sum of m · n ≤ 60000 and the sum of q ≤ 20000 over all cases`\n- `0 ≤ pixel ≤ 255, whole numbers`\n- `1 ≤ pix, num ≤ 8`\n- `0 ≤ B ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "pix",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "num",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "pixel",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pixel and one limit. When not even one strip fits, print 0 strips, 0 bytes and the error of an all-zero picture.",
+    "ties": "A plain photo is sent whenever it fits, even if strips would need fewer bytes.",
+    "floating": "The error is compared with a tolerance of 0.0001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strength-goes-free.py"
+      },
+      "expect": "WA",
+      "why": "Counts the two lists of a strip and forgets that its strength is sent too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-strips-than-there-are.py"
+      },
+      "expect": "WA",
+      "why": "Fills the limit with strips even after the picture is exact, so it sends bytes for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-strengths-not-squares.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the singular values that are left and squares the sum, instead of adding their squares."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 1 1 4\n6 8 0 0\n0 0 3 4\n0 0 0 0\n7 8 11 12\n",
+          "expected": "0 0 3.227486\n1 8 1.443376\n1 8 1.443376\n-1 12 0.000000\n",
+          "explanation": "A strip costs 1 + 3 + 4 = 8 bytes and the plain photo 12. The rows have lengths 10 and 5. With no strip the error is √(125 / 12), with one it is √(25 / 12)."
+        },
+        {
+          "input": "1\n2 2 8 1 3\n5 0\n0 0\n31 4 32\n",
+          "expected": "2 10 0.000000\n0 0 2.500000\n-1 32 0.000000\n",
+          "explanation": "A strip costs 5 bytes. For 31 bytes 6 would fit, but 2 already make the picture exact. For 4 bytes nothing is sent, and the error is √(25 / 4) = 2.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 8 1 4\n200\n2 3 7 8\n",
+          "note": "one pixel"
+        },
+        {
+          "input": "1\n1 1 1 1 2\n0\n0 1\n",
+          "note": "one black pixel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 8 8 3\n255 255 255\n255 255 255\n0 1000000 47\n",
+          "note": "the brightest photo and the largest limits"
+        },
+        {
+          "input": "1\n1 6 1 1 4\n10 20 30 40 50 60\n0 5 6 8\n",
+          "note": "one row: one strip is exact and dearer than the plain photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 6 4 1 4\n10 20 30 40 50 60\n7 8 16 23\n",
+          "note": "one row with dear pixels: one strip is enough"
+        },
+        {
+          "input": "1\n7 2 5 1 5\n9 1\n8 2\n7 3\n6 4\n5 5\n4 6\n3 7\n9 10 19 20 69\n",
+          "note": "a tall photo with few columns"
+        },
+        {
+          "input": "1\n4 4 8 2 4\n1 2 3 4\n2 4 6 8\n3 6 9 12\n4 8 12 16\n17 18 36 127\n",
+          "note": "a photo made of a single strip: the second one changes nothing"
+        },
+        {
+          "input": "1\n3 5 3 1 3\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 9 44\n",
+          "note": "a black photo"
+        },
+        {
+          "input": "1\n3 3 6 1 5\n100 0 0\n0 0 100\n0 100 0\n0 7 14 21 53\n",
+          "note": "equal strengths"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          6,
+          5,
+          "flat"
+        ],
+        [
+          13,
+          40,
+          7,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          3,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          5,
+          5,
+          6,
+          "flat"
+        ],
+        [
+          16,
+          50,
+          6,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          250,
+          240,
+          20000,
+          "photo"
+        ],
+        [
+          22,
+          1,
+          60,
+          1000,
+          20000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          60,
+          20000,
+          "photo"
+        ],
+        [
+          32,
+          60,
+          30,
+          30,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.0001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "First do the sums without any picture: what does one strip cost, how many fit, and when does the plain photo fit?",
+    "The best strips are the strongest layers of the photo, and they stand at right angles to each other. What does that say about the sum of squares of what is left?",
+    "The squared error of $k$ strips is the sum of the squares of the singular values after the first $k$. Add these from the end once, and every customer is one look-up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n · min(m, n) · (rounds + q))",
+      "space": "O(m · n)",
+      "summary": "Take the photo apart into layers, build the picture of every customer strip by strip, and compare it with the photo pixel by pixel."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n · min(m, n) + q)",
+      "space": "O(m · n + q)",
+      "summary": "Count bytes with plain arithmetic, and read the error from the sum of the squared singular values that were not sent; no picture is ever built."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small grey photo is built from strips, one more in each step, next to a chart of the bytes sent. The picture becomes clear while the bytes climb, and at some point the plain photo is cheaper.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"photo","kind":"choice","label":{"en":"Photo","hi-Latn":"Photo"},"values":["window","house","stairs"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"0 x 23 = 0 bytes for the strips, 120 for the plain photo. Error per pixel 139.8.","hi-Latn":"Strips ke liye 0 x 23 = 0 bytes, plain photo ke liye 120. Error per pixel 139.8."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0]],"heat":[0,255],"title":{"en":"Picture from 0 strips","hi-Latn":"0 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[0,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"0","tone":"main"},{"label":"Bytes","value":"0","tone":"good"},{"label":"Error","value":"139.8","tone":"bad"}]},{"caption":{"en":"1 x 23 = 23 bytes for the strips, 120 for the plain photo. Error per pixel 43.8.","hi-Latn":"Strips ke liye 1 x 23 = 23 bytes, plain photo ke liye 120. Error per pixel 43.8."},"panels":[{"type":"cells","rows":[[10,50,32,32,32,50,50,32,32,32,50,10],[52,266,171,171,171,266,266,171,171,171,266,52],[32,160,103,103,103,160,160,103,103,103,160,32],[32,160,103,103,103,160,160,103,103,103,160,32],[52,266,171,171,171,266,266,171,171,171,266,52],[32,160,103,103,103,160,160,103,103,103,160,32],[32,160,103,103,103,160,160,103,103,103,160,32],[52,266,171,171,171,266,266,171,171,171,266,52],[10,50,32,32,32,50,50,32,32,32,50,10],[10,50,32,32,32,50,50,32,32,32,50,10]],"heat":[0,255],"title":{"en":"Picture from 1 strips","hi-Latn":"1 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[23,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"1","tone":"main"},{"label":"Bytes","value":"23","tone":"good"},{"label":"Error","value":"43.8","tone":"bad"}]},{"caption":{"en":"2 x 23 = 46 bytes for the strips, 120 for the plain photo. Error per pixel 7.1.","hi-Latn":"Strips ke liye 2 x 23 = 46 bytes, plain photo ke liye 120. Error per pixel 7.1."},"panels":[{"type":"cells","rows":[[9,43,40,40,40,43,43,40,40,40,43,9],[46,219,220,220,220,219,219,220,220,220,219,46],[40,220,40,40,40,220,220,40,40,40,220,40],[40,220,40,40,40,220,220,40,40,40,220,40],[46,219,220,220,220,219,219,220,220,220,219,46],[40,220,40,40,40,220,220,40,40,40,220,40],[40,220,40,40,40,220,220,40,40,40,220,40],[46,219,220,220,220,219,219,220,220,220,219,46],[9,43,40,40,40,43,43,40,40,40,43,9],[9,43,40,40,40,43,43,40,40,40,43,9]],"heat":[0,255],"title":{"en":"Picture from 2 strips","hi-Latn":"2 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[46,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"2","tone":"main"},{"label":"Bytes","value":"46","tone":"good"},{"label":"Error","value":"7.1","tone":"bad"}]},{"caption":{"en":"3 x 23 = 69 bytes for the strips, 120 for the plain photo. Error per pixel 0.0. The picture is exact.","hi-Latn":"Strips ke liye 3 x 23 = 69 bytes, plain photo ke liye 120. Error per pixel 0.0. Picture exact hai."},"panels":[{"type":"cells","rows":[[40,40,40,40,40,40,40,40,40,40,40,40],[40,220,220,220,220,220,220,220,220,220,220,40],[40,220,40,40,40,220,220,40,40,40,220,40],[40,220,40,40,40,220,220,40,40,40,220,40],[40,220,220,220,220,220,220,220,220,220,220,40],[40,220,40,40,40,220,220,40,40,40,220,40],[40,220,40,40,40,220,220,40,40,40,220,40],[40,220,220,220,220,220,220,220,220,220,220,40],[40,40,40,40,40,40,40,40,40,40,40,40],[40,40,40,40,40,40,40,40,40,40,40,40]],"heat":[0,255],"title":{"en":"Picture from 3 strips","hi-Latn":"3 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[69,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"3","tone":"main"},{"label":"Bytes","value":"69","tone":"good"},{"label":"Error","value":"0.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"0 x 23 = 0 bytes for the strips, 120 for the plain photo. Error per pixel 145.3.","hi-Latn":"Strips ke liye 0 x 23 = 0 bytes, plain photo ke liye 120. Error per pixel 145.3."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0]],"heat":[0,255],"title":{"en":"Picture from 0 strips","hi-Latn":"0 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[0,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"0","tone":"main"},{"label":"Bytes","value":"0","tone":"good"},{"label":"Error","value":"145.3","tone":"bad"}]},{"caption":{"en":"1 x 23 = 23 bytes for the strips, 120 for the plain photo. Error per pixel 57.9.","hi-Latn":"Strips ke liye 1 x 23 = 23 bytes, plain photo ke liye 120. Error per pixel 57.9."},"panels":[{"type":"cells","rows":[[22,37,92,86,94,118,95,71,86,92,37,22],[31,53,130,121,133,167,135,101,121,130,53,31],[41,68,170,157,173,217,175,131,157,170,68,41],[51,86,212,197,217,272,219,164,197,212,86,51],[55,92,229,212,234,294,236,177,212,229,92,55],[32,54,135,125,138,173,139,104,125,135,54,32],[32,54,135,125,138,173,139,104,125,135,54,32],[41,70,174,161,178,223,179,134,161,174,70,41],[41,70,174,161,178,223,179,134,161,174,70,41],[10,18,43,40,44,56,45,34,40,43,18,10]],"heat":[0,255],"title":{"en":"Picture from 1 strips","hi-Latn":"1 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[23,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"1","tone":"main"},{"label":"Bytes","value":"23","tone":"good"},{"label":"Error","value":"57.9","tone":"bad"}]},{"caption":{"en":"2 x 23 = 46 bytes for the strips, 120 for the plain photo. Error per pixel 44.9.","hi-Latn":"Strips ke liye 2 x 23 = 46 bytes, plain photo ke liye 120. Error per pixel 44.9."},"panels":[{"type":"cells","rows":[[27,43,38,50,94,144,182,133,50,38,43,27],[38,62,46,66,133,205,268,195,66,46,62,38],[45,74,120,125,173,240,254,187,125,120,74,45],[50,85,214,198,217,271,215,161,198,214,85,50],[55,93,226,210,234,295,242,180,210,226,93,55],[32,55,132,123,138,174,143,107,123,132,55,32],[32,55,132,123,138,174,143,107,123,132,55,32],[35,62,247,209,178,189,63,52,209,247,62,35],[35,62,247,209,178,189,63,52,209,247,62,35],[11,18,42,39,44,56,47,35,39,42,18,11]],"heat":[0,255],"title":{"en":"Picture from 2 strips","hi-Latn":"2 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[46,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"2","tone":"main"},{"label":"Bytes","value":"46","tone":"good"},{"label":"Error","value":"44.9","tone":"bad"}]},{"caption":{"en":"3 x 23 = 69 bytes for the strips, 120 for the plain photo. Error per pixel 27.4.","hi-Latn":"Strips ke liye 3 x 23 = 69 bytes, plain photo ke liye 120. Error per pixel 27.4."},"panels":[{"type":"cells","rows":[[30,42,72,15,55,164,212,103,15,72,42,30],[37,63,31,81,150,196,254,209,81,31,63,37],[38,77,54,190,247,201,197,244,190,54,77,38],[49,86,199,214,234,261,201,174,214,199,86,49],[53,94,208,228,254,284,226,196,228,208,94,53],[41,51,217,39,42,225,217,33,39,217,51,41],[41,51,217,39,42,225,217,33,39,217,51,41],[34,63,231,225,196,180,50,65,225,231,63,34],[34,63,231,225,196,180,50,65,225,231,63,34],[10,18,40,42,47,55,45,37,42,40,18,10]],"heat":[0,255],"title":{"en":"Picture from 3 strips","hi-Latn":"3 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[69,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"3","tone":"main"},{"label":"Bytes","value":"69","tone":"good"},{"label":"Error","value":"27.4","tone":"bad"}]},{"caption":{"en":"4 x 23 = 92 bytes for the strips, 120 for the plain photo. Error per pixel 17.6.","hi-Latn":"Strips ke liye 4 x 23 = 92 bytes, plain photo ke liye 120. Error per pixel 17.6."},"panels":[{"type":"cells","rows":[[33,16,68,17,63,181,213,95,17,68,16,33],[39,37,27,83,158,213,255,201,83,27,37,39],[41,41,49,193,258,223,198,233,193,49,41,41],[50,71,196,215,239,271,202,170,215,196,71,50],[43,213,226,220,217,208,222,232,220,226,213,43],[42,45,216,39,43,229,217,32,39,216,45,42],[42,45,216,39,43,229,217,32,39,216,45,42],[36,29,226,227,206,202,51,55,227,226,29,36],[36,29,226,227,206,202,51,55,227,226,29,36],[9,37,43,40,41,42,45,43,40,43,37,9]],"heat":[0,255],"title":{"en":"Picture from 4 strips","hi-Latn":"4 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[92,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"4","tone":"main"},{"label":"Bytes","value":"92","tone":"good"},{"label":"Error","value":"17.6","tone":"bad"}]},{"caption":{"en":"5 x 23 = 115 bytes for the strips, 120 for the plain photo. Error per pixel 12.1.","hi-Latn":"Strips ke liye 5 x 23 = 115 bytes, plain photo ke liye 120. Error per pixel 12.1."},"panels":[{"type":"cells","rows":[[41,40,40,40,41,220,219,40,40,40,40,41],[34,24,42,71,170,192,252,230,71,42,24,34],[44,50,39,201,250,237,200,214,201,39,50,44],[43,52,218,197,256,241,197,212,197,218,52,43],[45,218,220,224,213,215,224,222,224,220,218,45],[41,42,220,36,46,224,216,39,36,220,42,41],[41,42,220,36,46,224,216,39,36,220,42,41],[38,34,221,232,201,209,52,44,232,221,34,38],[38,34,221,232,201,209,52,44,232,221,34,38],[9,40,40,42,39,46,45,38,42,40,40,9]],"heat":[0,255],"title":{"en":"Picture from 5 strips","hi-Latn":"5 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[115,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"5","tone":"main"},{"label":"Bytes","value":"115","tone":"good"},{"label":"Error","value":"12.1","tone":"bad"}]},{"caption":{"en":"6 x 23 = 138 bytes for the strips, 120 for the plain photo. Error per pixel 4.1. Plain is cheaper now.","hi-Latn":"Strips ke liye 6 x 23 = 138 bytes, plain photo ke liye 120. Error per pixel 4.1. Ab plain sasta hai."},"panels":[{"type":"cells","rows":[[41,40,40,40,40,220,220,40,40,40,40,41],[41,40,40,40,220,220,220,220,40,40,40,41],[40,40,40,220,220,220,220,220,220,40,40,40],[39,40,220,220,220,220,220,220,220,220,40,39],[45,220,220,220,219,218,220,221,220,220,220,45],[40,40,220,40,40,220,220,40,40,220,40,40],[40,40,220,40,40,220,220,40,40,220,40,40],[41,40,220,220,220,220,40,40,220,220,40,41],[41,40,220,220,220,220,40,40,220,220,40,41],[10,41,40,40,43,48,42,37,40,40,41,10]],"heat":[0,255],"title":{"en":"Picture from 6 strips","hi-Latn":"6 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[138,120],"range":[0,170],"tones":["bad","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"6","tone":"main"},{"label":"Bytes","value":"138","tone":"bad"},{"label":"Error","value":"4.1","tone":"bad"}]},{"caption":{"en":"7 x 23 = 161 bytes for the strips, 120 for the plain photo. Error per pixel 0.0. The picture is exact.","hi-Latn":"Strips ke liye 7 x 23 = 161 bytes, plain photo ke liye 120. Error per pixel 0.0. Picture exact hai."},"panels":[{"type":"cells","rows":[[40,40,40,40,40,220,220,40,40,40,40,40],[40,40,40,40,220,220,220,220,40,40,40,40],[40,40,40,220,220,220,220,220,220,40,40,40],[40,40,220,220,220,220,220,220,220,220,40,40],[40,220,220,220,220,220,220,220,220,220,220,40],[40,40,220,40,40,220,220,40,40,220,40,40],[40,40,220,40,40,220,220,40,40,220,40,40],[40,40,220,220,220,220,40,40,220,220,40,40],[40,40,220,220,220,220,40,40,220,220,40,40],[40,40,40,40,40,40,40,40,40,40,40,40]],"heat":[0,255],"title":{"en":"Picture from 7 strips","hi-Latn":"7 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[161,120],"range":[0,170],"tones":["bad","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"7","tone":"main"},{"label":"Bytes","value":"161","tone":"bad"},{"label":"Error","value":"0.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"0 x 23 = 0 bytes for the strips, 120 for the plain photo. Error per pixel 164.2.","hi-Latn":"Strips ke liye 0 x 23 = 0 bytes, plain photo ke liye 120. Error per pixel 164.2."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0]],"heat":[0,255],"title":{"en":"Picture from 0 strips","hi-Latn":"0 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[0,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"0","tone":"main"},{"label":"Bytes","value":"0","tone":"good"},{"label":"Error","value":"164.2","tone":"bad"}]},{"caption":{"en":"1 x 23 = 23 bytes for the strips, 120 for the plain photo. Error per pixel 54.2.","hi-Latn":"Strips ke liye 1 x 23 = 23 bytes, plain photo ke liye 120. Error per pixel 54.2."},"panels":[{"type":"cells","rows":[[107,107,103,97,90,82,74,64,54,43,31,20],[134,134,129,121,113,103,92,80,67,53,39,24],[160,160,153,145,134,123,110,95,80,64,47,29],[184,184,176,166,154,141,126,109,92,73,54,33],[205,205,197,186,172,157,141,122,103,82,60,37],[225,225,215,203,189,172,154,134,112,89,65,41],[241,241,231,218,203,185,165,144,121,96,70,44],[256,256,245,231,215,196,175,152,128,102,74,46],[267,267,255,241,224,205,183,159,133,106,78,49],[275,275,263,249,231,211,188,164,137,109,80,50]],"heat":[0,255],"title":{"en":"Picture from 1 strips","hi-Latn":"1 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[23,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"1","tone":"main"},{"label":"Bytes","value":"23","tone":"good"},{"label":"Error","value":"54.2","tone":"bad"}]},{"caption":{"en":"2 x 23 = 46 bytes for the strips, 120 for the plain photo. Error per pixel 39.2.","hi-Latn":"Strips ke liye 2 x 23 = 46 bytes, plain photo ke liye 120. Error per pixel 39.2."},"panels":[{"type":"cells","rows":[[148,148,131,108,81,55,33,19,12,13,19,27],[193,193,170,137,99,64,34,15,7,10,21,35],[225,225,199,161,119,79,45,23,13,16,27,41],[243,243,217,181,141,101,67,43,31,29,35,44],[247,247,226,196,163,129,99,76,60,51,47,45],[241,241,227,207,185,161,138,115,95,77,60,44],[229,229,223,215,206,193,177,157,133,105,74,42],[217,217,218,221,223,222,213,195,167,130,86,39],[209,209,215,226,237,243,239,223,192,148,95,38],[210,210,218,232,246,255,253,236,204,157,100,38]],"heat":[0,255],"title":{"en":"Picture from 2 strips","hi-Latn":"2 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[46,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"2","tone":"main"},{"label":"Bytes","value":"46","tone":"good"},{"label":"Error","value":"39.2","tone":"bad"}]},{"caption":{"en":"3 x 23 = 69 bytes for the strips, 120 for the plain photo. Error per pixel 30.5.","hi-Latn":"Strips ke liye 3 x 23 = 69 bytes, plain photo ke liye 120. Error per pixel 30.5."},"panels":[{"type":"cells","rows":[[177,177,129,75,33,13,16,34,53,62,54,32],[221,221,167,105,53,23,17,29,47,57,55,40],[240,240,197,145,95,58,36,30,34,40,44,44],[238,238,218,188,150,109,71,40,23,20,29,43],[225,225,228,222,201,163,113,64,27,12,20,41],[211,211,229,241,235,205,156,100,53,26,24,38],[206,206,225,242,246,228,192,145,99,65,45,37],[210,210,218,229,235,232,217,191,157,118,78,38],[222,222,214,212,216,224,232,229,210,170,111,40],[237,237,215,201,201,215,236,250,242,203,133,43]],"heat":[0,255],"title":{"en":"Picture from 3 strips","hi-Latn":"3 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[69,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"3","tone":"main"},{"label":"Bytes","value":"69","tone":"good"},{"label":"Error","value":"30.5","tone":"bad"}]},{"caption":{"en":"4 x 23 = 92 bytes for the strips, 120 for the plain photo. Error per pixel 25.4.","hi-Latn":"Strips ke liye 4 x 23 = 92 bytes, plain photo ke liye 120. Error per pixel 25.4."},"panels":[{"type":"cells","rows":[[197,197,115,41,10,23,49,59,46,29,26,36],[233,233,159,84,39,29,38,45,42,37,38,42],[233,233,202,157,103,54,25,22,36,51,53,42],[218,218,231,221,172,99,38,16,30,52,55,40],[211,211,237,246,217,156,90,46,32,35,39,38],[216,216,226,233,230,208,164,106,51,19,18,39],[225,225,212,210,224,238,224,169,92,34,19,41],[226,226,209,203,218,240,243,210,152,93,57,41],[219,219,216,217,219,223,226,225,211,175,115,40],[218,218,227,232,222,206,205,227,249,233,158,40]],"heat":[0,255],"title":{"en":"Picture from 4 strips","hi-Latn":"4 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[92,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"4","tone":"main"},{"label":"Bytes","value":"92","tone":"good"},{"label":"Error","value":"25.4","tone":"bad"}]},{"caption":{"en":"5 x 23 = 115 bytes for the strips, 120 for the plain photo. Error per pixel 21.4.","hi-Latn":"Strips ke liye 5 x 23 = 115 bytes, plain photo ke liye 120. Error per pixel 21.4."},"panels":[{"type":"cells","rows":[[206,206,93,19,20,51,55,34,27,43,54,38],[233,233,159,84,39,29,38,46,43,37,37,42],[223,223,225,179,93,26,20,47,56,37,26,41],[213,213,243,233,167,84,35,30,41,44,40,39],[217,217,221,231,224,175,94,29,18,44,57,39],[225,225,205,212,239,234,169,82,32,31,43,41],[224,224,216,213,222,233,223,173,96,31,15,41],[216,216,232,226,207,211,237,236,172,79,29,39],[215,215,226,226,215,211,224,236,219,169,103,39],[225,225,209,215,230,228,210,207,233,244,180,41]],"heat":[0,255],"title":{"en":"Picture from 5 strips","hi-Latn":"5 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[115,120],"range":[0,170],"tones":["good","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"5","tone":"main"},{"label":"Bytes","value":"115","tone":"good"},{"label":"Error","value":"21.4","tone":"bad"}]},{"caption":{"en":"6 x 23 = 138 bytes for the strips, 120 for the plain photo. Error per pixel 18.2. Plain is cheaper now.","hi-Latn":"Strips ke liye 6 x 23 = 138 bytes, plain photo ke liye 120. Error per pixel 18.2. Ab plain sasta hai."},"panels":[{"type":"cells","rows":[[214,214,72,13,41,55,33,32,48,43,32,39],[229,229,170,87,28,27,49,47,31,37,48,42],[216,216,244,185,73,22,40,49,35,36,46,39],[217,217,231,230,179,86,22,28,54,45,27,39],[224,224,203,225,243,179,74,27,38,45,38,41],[220,220,219,216,225,231,184,84,18,31,58,40],[217,217,233,218,204,230,241,175,77,31,33,39],[222,222,217,222,223,214,221,234,188,79,12,40],[221,221,210,222,231,214,207,234,236,169,86,40],[219,219,226,219,212,225,227,209,216,243,197,40]],"heat":[0,255],"title":{"en":"Picture from 6 strips","hi-Latn":"6 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[138,120],"range":[0,170],"tones":["bad","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"6","tone":"main"},{"label":"Bytes","value":"138","tone":"bad"},{"label":"Error","value":"18.2","tone":"bad"}]},{"caption":{"en":"7 x 23 = 161 bytes for the strips, 120 for the plain photo. Error per pixel 15.1. Plain is cheaper now.","hi-Latn":"Strips ke liye 7 x 23 = 161 bytes, plain photo ke liye 120. Error per pixel 15.1. Ab plain sasta hai."},"panels":[{"type":"cells","rows":[[217,217,57,20,52,40,32,47,40,33,47,39],[226,226,189,78,14,44,51,28,42,49,30,41],[215,215,247,183,70,25,40,46,37,39,43,39],[221,221,210,239,194,67,19,49,43,31,47,40],[222,222,213,221,236,188,75,16,43,51,28,40],[217,217,233,209,215,244,185,70,25,40,44,40],[221,221,214,227,218,212,239,194,67,18,52,40],[222,222,215,222,224,213,221,236,187,78,14,40],[217,217,231,212,217,233,210,214,247,183,67,39],[221,221,214,225,221,214,226,221,209,236,208,40]],"heat":[0,255],"title":{"en":"Picture from 7 strips","hi-Latn":"7 strips ki picture"}},{"type":"bars","names":["strips","plain"],"values":[161,120],"range":[0,170],"tones":["bad","mute"],"title":{"en":"Bytes, 1 for every number","hi-Latn":"Bytes, har number ka 1"}}],"readouts":[{"label":"Strips","value":"7","tone":"main"},{"label":"Bytes","value":"161","tone":"bad"},{"label":"Error","value":"15.1","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does an m x n picture cost as k strips, and what is the error per pixel?",
+    "back": "k · (1 + m + n) numbers: strength, row list and column list. The squared error is the sum of the squared singular values after the first k, so the error per pixel is √(that sum / (m n)). No picture needs to be built."
+  },
+  "related": [
+    "ml-layers-until-enough-light",
+    "ml-stretches-from-the-small-square",
+    "ml-ink-mix-by-columns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch strips mein ek photo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m`, `n`, `pix`, `num` aur `q` hain; phir `m` lines, har ek mein row ke `n` pixels; phir ek line mein `q` limits.",
+      "output_format": "Har limit ke liye ek line: strips ki ginti ya `-1`, bheje gaye bytes, aur error per pixel 6 decimals ke saath. Error mein `0.0001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 1000`\n- `the sum of m · n ≤ 60000 and the sum of q ≤ 20000 over all cases`\n- `0 ≤ pixel ≤ 255, whole numbers`\n- `1 ≤ pix, num ≤ 8`\n- `0 ≤ B ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pixel aur ek limit hamesha hoti hai. Ek bhi strip na aaye to 0 strips, 0 bytes aur poori zero picture ka error likho.",
+        "ties": "Plain photo jab bhi aa jaaye wahi bheji jaati hai, chahe strips mein kam bytes lagein.",
+        "floating": "Error 0.0001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Pehle bina kisi picture ke hisaab karo: ek strip kitne ki hai, kitni aa sakti hain, aur plain photo kab aati hai?",
+        "Sabse achhi strips photo ki sabse strong layers hain, aur wo ek doosre se right angle par hain. Isse jo bacha uske squares ke sum ke baare mein kya pata chalta hai?",
+        "$k$ strips ka squared error pehle $k$ ke baad wale singular values ke squares ka sum hai. Inhe ant se ek baar jod lo, phir har customer ek look-up hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Photo ko layers mein todo, har customer ki picture strip par strip banao, aur use photo se pixel by pixel milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bytes seedhe hisaab se gino, aur error un singular values ke squares ke sum se padho jo bheje nahi gaye; koi picture banti hi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek strip 1 + 3 + 4 = 8 bytes ki hai aur plain photo 12 ki. Rows ki length 10 aur 5 hai. Bina strip ke error √(125 / 12) hai, ek strip ke saath √(25 / 12)."
+            },
+            {
+              "explanation": "Ek strip 5 bytes ki hai. 31 mein 6 aa sakti hain, par 2 se picture pehle hi exact hai. 4 bytes mein kuch nahi jaata, aur error √(25 / 4) = 2.5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhoti grey photo strips se banti hai, har step mein ek aur, saath mein bheje gaye bytes ka chart hai. Picture saaf hoti jaati hai aur bytes chadhte hain, aur ek jagah ke baad plain photo sasti padti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "m x n picture k strips mein kitne ki padti hai, aur error per pixel kya hai?",
+        "back": "k · (1 + m + n) numbers: strength, row list aur column list. Squared error pehle k ke baad wale singular values ke squares ka sum hai, isliye error per pixel √(wo sum / (m n)) hai. Picture banane ki zaroorat nahi."
+      }
+    }
+  }
+}

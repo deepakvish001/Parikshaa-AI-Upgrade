@@ -1,0 +1,455 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-undo-what-can-be-undone",
+  "version": 1,
+  "title": "Faders that must not fly to the ceiling",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "svd",
+      "linear-algebra",
+      "least-squares"
+    ],
+    "patterns": [
+      "pseudo-inverse",
+      "singular-value-cutoff"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the pseudo-inverse with a cut-off for small singular values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "SVD and low rank",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m`, `n` and `songs` on one line, then the `m` rows of `A`, then one line with the `songs` cuts, then the `m` rows of `B`.",
+  "output_format": "For every case `n` lines with the rows of `X`, 6 decimals each, then one line with the number of layers kept for each song. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 60`\n- `1 ≤ songs ≤ 1000`\n- `the sum of m · (n + songs) over all cases ≤ 65000`\n- `-1000 ≤ A[i][j], B[i][j] ≤ 1000`\n- `0.001 ≤ cuts[j] ≤ 0.9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "the sum of m times (n + songs) over all cases is at most 65000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "songs",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "cut",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.9"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A table of zeros keeps 0 layers and leaves all faders at 0.",
+    "ties": "No test holds a layer whose strength is closer than 0.1 percent to a cut.",
+    "floating": "The faders are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-is-not-a-share.py"
+      },
+      "expect": "WA",
+      "why": "Compares a strength with the cut itself and not with the cut times the largest strength, so a louder table keeps more layers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-the-squares.py"
+      },
+      "expect": "WA",
+      "why": "Takes the numbers of the small square table, which are squared strengths, and holds them against the same cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lifts-the-weak-ones.py"
+      },
+      "expect": "WA",
+      "why": "Divides a weak layer by the cut strength where it should leave the layer out, so weak mixes still move the faders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-cut-for-the-evening.py"
+      },
+      "expect": "WA",
+      "why": "Makes one undo table with the cut of the first song and uses it for all songs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n4 0\n0 1\n0.1 0.5\n8 8\n3 3\n",
+          "expected": "2.000000 2.000000\n3.000000 0.000000\n2 1\n",
+          "explanation": "The strengths are 4 and 1. Song 1 keeps layers above 0.4, so both: 8 / 4 = 2 and 3 / 1 = 3. Song 2 keeps layers above 2, so only the first; the second fader stays at 0."
+        },
+        {
+          "input": "2\n3 2 1\n1 1\n2 2\n2 2\n0.01\n9\n0\n0\n1 3 1\n3 0 4\n0.5\n10\n",
+          "expected": "0.500000\n0.500000\n1\n1.200000\n0.000000\n1.600000\n1\n",
+          "explanation": "In case 1 both faders do the same, so there is one layer. The best sum of the faders is 9 / 9 = 1, and the shortest way to it is 0.5 and 0.5. In case 2 the shortest faders point along (3, 0, 4): 10 / 25 times each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n-4\n0.9\n10\n",
+          "note": "one fader, one microphone, one song"
+        },
+        {
+          "input": "1\n2 3 2\n0 0 0\n0 0 0\n0.001 0.9\n5 -5\n7 1\n",
+          "note": "a table of zeros keeps nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n1000 0\n0 -500\n0.001 0.9\n1000 -1000\n-1000 1000\n",
+          "note": "largest values and both ends of the cuts"
+        },
+        {
+          "input": "1\n3 3 1\n1000 0 0\n0 1.1 0\n0 0 0.9\n0.001\n3\n5\n7\n",
+          "note": "a layer just above the smallest cut and one just below it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 3\n1\n2\n0\n-2\n0.5 0.001 0.9\n9 0 1\n0 3 1\n4 4 1\n3 -3 1\n",
+          "note": "one fader, many microphones"
+        },
+        {
+          "input": "1\n3 3 2\n0 2 0\n0 0 -2\n2 0 0\n0.9 0.2\n1 6\n2 5\n3 4\n",
+          "note": "all strengths equal: each song keeps all layers"
+        },
+        {
+          "input": "1\n2 3 2\n0.01 0 0\n0 0.004 0\n0.5 0.3\n1 1\n1 1\n",
+          "note": "strengths far below 1: the cut is a share of the largest"
+        },
+        {
+          "input": "1\n3 2 1\n1 0\n0 1\n0 0\n0.01\n0\n0\n8\n",
+          "note": "a wish that no fader can reach"
+        },
+        {
+          "input": "1\n3 3 2\n1 1 2\n0 0 0\n2 2 4\n0.001 0.6\n5 -1\n9 2\n0 3\n",
+          "note": "two equal faders and a third that is their sum"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          5,
+          4,
+          "low"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          5,
+          "steep"
+        ],
+        [
+          15,
+          40,
+          4,
+          4,
+          3,
+          "small"
+        ],
+        [
+          16,
+          30,
+          7,
+          6,
+          4,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60,
+          40,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          3,
+          40,
+          50,
+          400,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          12,
+          9,
+          20,
+          "steep"
+        ],
+        [
+          32,
+          40,
+          10,
+          14,
+          20,
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Take a table with one layer only. Which part of a wish can it reach at all, and which direction of the faders does it feel?",
+    "A layer turns the direction $v_l$ into $s_l$ times $u_l$. To undo it, measure how much of the wish lies along $u_l$ and divide by $s_l$. Any fader move at right angles to the kept $v_l$ only makes $x$ longer.",
+    "The layers are the same for all songs, so find them once. What changes from song to song is only which of the divided amounts are set to 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(songs · n · (m + n) + n^3 · turns)",
+      "space": "O(n^2 + m · songs)",
+      "summary": "Turn the square table of A turned over times A until only its diagonal is left, then add up the kept directions one at a time for every song."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n · min(m, n) + (m + n) · min(m, n) · songs)",
+      "space": "O((m + n) · songs)",
+      "summary": "Split the table into its layers once, measure all wishes along the u's in one product, divide by the strengths, set the weak ones to 0 song by song, and go back with the v's."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Left, a map of two faders with a dashed line of settings that all sound the same, and a point that slides along it. Right, what two microphones hear: the wish, the line the desk can reach, and the nearest point on it. The point stops where the faders are shortest.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"wish","kind":"choice","label":{"en":"The wish","hi-Latn":"Wish"},"values":["(4, 1)","(2, 3)","(5, 4)"],"start":0}],"marks":[{"type":"line","points":[[-4,3.8],[5,-0.7]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-1.963,2.782]],"tone":"main"},{"type":"dots","points":[[-1.963,2.782]],"tone":"main","big":true},{"type":"line","points":[[0,0],[6,3]],"tone":"second","dashed":true},{"type":"segments","pairs":[[4,1,3.6,1.8]],"tone":"bad"},{"type":"dots","points":[[4,1]],"tone":"bad","shape":"cross","big":true,"labels":["wish"]},{"type":"dots","points":[[3.6,1.8]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.516,2.558]],"tone":"main"},{"type":"dots","points":[[-1.516,2.558]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.069,2.334]],"tone":"main"},{"type":"dots","points":[[-1.069,2.334]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.6216,2.111]],"tone":"main"},{"type":"dots","points":[[-0.6216,2.111]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558],[-1.069,2.334]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.1744,1.887]],"tone":"main"},{"type":"dots","points":[[-0.1744,1.887]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558],[-1.069,2.334],[-0.6216,2.111]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.2728,1.664]],"tone":"main"},{"type":"dots","points":[[0.2728,1.664]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558],[-1.069,2.334],[-0.6216,2.111],[-0.1744,1.887]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.72,1.44]],"tone":"main"},{"type":"dots","points":[[0.72,1.44]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558],[-1.069,2.334],[-0.6216,2.111],[-0.1744,1.887],[0.2728,1.664]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.167,1.216]],"tone":"main"},{"type":"dots","points":[[1.167,1.216]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558],[-1.069,2.334],[-0.6216,2.111],[-0.1744,1.887],[0.2728,1.664],[0.72,1.44]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.614,0.9928]],"tone":"main"},{"type":"dots","points":[[1.614,0.9928]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558],[-1.069,2.334],[-0.6216,2.111],[-0.1744,1.887],[0.2728,1.664],[0.72,1.44],[1.167,1.216]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2.062,0.7692]],"tone":"main"},{"type":"dots","points":[[2.062,0.7692]],"tone":"main","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558],[-1.069,2.334],[-0.6216,2.111],[-0.1744,1.887],[0.2728,1.664],[0.72,1.44],[1.167,1.216],[1.614,0.9928]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.72,1.44]],"tone":"good"},{"type":"dots","points":[[0.72,1.44]],"tone":"good","big":true},{"type":"dots","points":[[-1.963,2.782],[-1.516,2.558],[-1.069,2.334],[-0.6216,2.111],[-0.1744,1.887],[0.2728,1.664],[0.72,1.44],[1.167,1.216],[1.614,0.9928],[2.062,0.7692]],"tone":"mute"},{"type":"dots","points":[[3.6,1.8]],"tone":"good","big":true},{"type":"line","points":[[-4,3.4],[5,-1.1]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-2.123,2.462]],"tone":"main"},{"type":"dots","points":[[-2.123,2.462]],"tone":"main","big":true},{"type":"segments","pairs":[[2,3,2.8,1.4]],"tone":"bad"},{"type":"dots","points":[[2,3]],"tone":"bad","shape":"cross","big":true,"labels":["wish"]},{"type":"dots","points":[[2.8,1.4]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.676,2.238]],"tone":"main"},{"type":"dots","points":[[-1.676,2.238]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.229,2.014]],"tone":"main"},{"type":"dots","points":[[-1.229,2.014]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.7816,1.791]],"tone":"main"},{"type":"dots","points":[[-0.7816,1.791]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238],[-1.229,2.014]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.3344,1.567]],"tone":"main"},{"type":"dots","points":[[-0.3344,1.567]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238],[-1.229,2.014],[-0.7816,1.791]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.1128,1.344]],"tone":"main"},{"type":"dots","points":[[0.1128,1.344]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238],[-1.229,2.014],[-0.7816,1.791],[-0.3344,1.567]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.56,1.12]],"tone":"main"},{"type":"dots","points":[[0.56,1.12]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238],[-1.229,2.014],[-0.7816,1.791],[-0.3344,1.567],[0.1128,1.344]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.007,0.8964]],"tone":"main"},{"type":"dots","points":[[1.007,0.8964]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238],[-1.229,2.014],[-0.7816,1.791],[-0.3344,1.567],[0.1128,1.344],[0.56,1.12]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.454,0.6728]],"tone":"main"},{"type":"dots","points":[[1.454,0.6728]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238],[-1.229,2.014],[-0.7816,1.791],[-0.3344,1.567],[0.1128,1.344],[0.56,1.12],[1.007,0.8964]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.902,0.4492]],"tone":"main"},{"type":"dots","points":[[1.902,0.4492]],"tone":"main","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238],[-1.229,2.014],[-0.7816,1.791],[-0.3344,1.567],[0.1128,1.344],[0.56,1.12],[1.007,0.8964],[1.454,0.6728]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.56,1.12]],"tone":"good"},{"type":"dots","points":[[0.56,1.12]],"tone":"good","big":true},{"type":"dots","points":[[-2.123,2.462],[-1.676,2.238],[-1.229,2.014],[-0.7816,1.791],[-0.3344,1.567],[0.1128,1.344],[0.56,1.12],[1.007,0.8964],[1.454,0.6728],[1.902,0.4492]],"tone":"mute"},{"type":"dots","points":[[2.8,1.4]],"tone":"good","big":true},{"type":"line","points":[[-4,4.8],[5,0.3]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-1.563,3.582]],"tone":"main"},{"type":"dots","points":[[-1.563,3.582]],"tone":"main","big":true},{"type":"segments","pairs":[[5,4,5.6,2.8]],"tone":"bad"},{"type":"dots","points":[[5,4]],"tone":"bad","shape":"cross","big":true,"labels":["wish"]},{"type":"dots","points":[[5.6,2.8]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.116,3.358]],"tone":"main"},{"type":"dots","points":[[-1.116,3.358]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.6689,3.134]],"tone":"main"},{"type":"dots","points":[[-0.6689,3.134]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.2216,2.911]],"tone":"main"},{"type":"dots","points":[[-0.2216,2.911]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358],[-0.6689,3.134]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.2256,2.687]],"tone":"main"},{"type":"dots","points":[[0.2256,2.687]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358],[-0.6689,3.134],[-0.2216,2.911]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.6728,2.464]],"tone":"main"},{"type":"dots","points":[[0.6728,2.464]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358],[-0.6689,3.134],[-0.2216,2.911],[0.2256,2.687]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.12,2.24]],"tone":"main"},{"type":"dots","points":[[1.12,2.24]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358],[-0.6689,3.134],[-0.2216,2.911],[0.2256,2.687],[0.6728,2.464]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.567,2.016]],"tone":"main"},{"type":"dots","points":[[1.567,2.016]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358],[-0.6689,3.134],[-0.2216,2.911],[0.2256,2.687],[0.6728,2.464],[1.12,2.24]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2.014,1.793]],"tone":"main"},{"type":"dots","points":[[2.014,1.793]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358],[-0.6689,3.134],[-0.2216,2.911],[0.2256,2.687],[0.6728,2.464],[1.12,2.24],[1.567,2.016]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2.462,1.569]],"tone":"main"},{"type":"dots","points":[[2.462,1.569]],"tone":"main","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358],[-0.6689,3.134],[-0.2216,2.911],[0.2256,2.687],[0.6728,2.464],[1.12,2.24],[1.567,2.016],[2.014,1.793]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.12,2.24]],"tone":"good"},{"type":"dots","points":[[1.12,2.24]],"tone":"good","big":true},{"type":"dots","points":[[-1.563,3.582],[-1.116,3.358],[-0.6689,3.134],[-0.2216,2.911],[0.2256,2.687],[0.6728,2.464],[1.12,2.24],[1.567,2.016],[2.014,1.793],[2.462,1.569]],"tone":"mute"},{"type":"dots","points":[[5.6,2.8]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Faders (-1.96, 2.78) have size 3.40. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (-1.96, 2.78) ka size 3.40 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,1,2],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"3.40","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (-1.52, 2.56) have size 2.97. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (-1.52, 2.56) ka size 2.97 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,7,8,9],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.97","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (-1.07, 2.33) have size 2.57. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (-1.07, 2.33) ka size 2.57 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,10,11,12],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.57","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (-0.62, 2.11) have size 2.20. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (-0.62, 2.11) ka size 2.20 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,13,14,15],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.20","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (-0.17, 1.89) have size 1.90. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (-0.17, 1.89) ka size 1.90 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,16,17,18],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.90","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (0.27, 1.66) have size 1.69. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (0.27, 1.66) ka size 1.69 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,19,20,21],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.69","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (0.72, 1.44) have size 1.61. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (0.72, 1.44) ka size 1.61 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,22,23,24],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.61","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (1.17, 1.22) have size 1.69. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (1.17, 1.22) ka size 1.69 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,25,26,27],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.69","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (1.61, 0.99) have size 1.90. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (1.61, 0.99) ka size 1.90 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,28,29,30],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.90","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Faders (2.06, 0.77) have size 2.20. The microphones hear (3.60, 1.80), the same all along the line.","hi-Latn":"Faders (2.06, 0.77) ka size 2.20 hai. Microphones (3.60, 1.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,31,32,33],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,6],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.20","tone":"main"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]},{"caption":{"en":"Shortest: faders (0.72, 1.44), size 1.61. The arrow meets the dashed line at a right angle.","hi-Latn":"Sabse chhota: faders (0.72, 1.44), size 1.61. Arrow dashed line se right angle par milta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[0,34,35,36],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,4,5,37],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.61","tone":"good"},{"label":"Miss at the mics","value":"0.89","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Faders (-2.12, 2.46) have size 3.25. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (-2.12, 2.46) ka size 3.25 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,39,40],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"3.25","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (-1.68, 2.24) have size 2.80. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (-1.68, 2.24) ka size 2.80 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,44,45,46],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.80","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (-1.23, 2.01) have size 2.36. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (-1.23, 2.01) ka size 2.36 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,47,48,49],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.36","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (-0.78, 1.79) have size 1.95. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (-0.78, 1.79) ka size 1.95 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,50,51,52],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.95","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (-0.33, 1.57) have size 1.60. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (-0.33, 1.57) ka size 1.60 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,53,54,55],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.60","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (0.11, 1.34) have size 1.35. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (0.11, 1.34) ka size 1.35 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,56,57,58],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.35","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (0.56, 1.12) have size 1.25. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (0.56, 1.12) ka size 1.25 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,59,60,61],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.25","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (1.01, 0.90) have size 1.35. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (1.01, 0.90) ka size 1.35 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,62,63,64],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.35","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (1.45, 0.67) have size 1.60. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (1.45, 0.67) ka size 1.60 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,65,66,67],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.60","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Faders (1.90, 0.45) have size 1.95. The microphones hear (2.80, 1.40), the same all along the line.","hi-Latn":"Faders (1.90, 0.45) ka size 1.95 hai. Microphones (2.80, 1.40) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,68,69,70],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,43],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.95","tone":"main"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]},{"caption":{"en":"Shortest: faders (0.56, 1.12), size 1.25. The arrow meets the dashed line at a right angle.","hi-Latn":"Sabse chhota: faders (0.56, 1.12), size 1.25. Arrow dashed line se right angle par milta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[38,71,72,73],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,41,42,74],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"1.25","tone":"good"},{"label":"Miss at the mics","value":"1.79","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Faders (-1.56, 3.58) have size 3.91. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (-1.56, 3.58) ka size 3.91 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,76,77],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"3.91","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (-1.12, 3.36) have size 3.54. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (-1.12, 3.36) ka size 3.54 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,81,82,83],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"3.54","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (-0.67, 3.13) have size 3.20. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (-0.67, 3.13) ka size 3.20 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,84,85,86],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"3.20","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (-0.22, 2.91) have size 2.92. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (-0.22, 2.91) ka size 2.92 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,87,88,89],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.92","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (0.23, 2.69) have size 2.70. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (0.23, 2.69) ka size 2.70 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,90,91,92],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.70","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (0.67, 2.46) have size 2.55. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (0.67, 2.46) ka size 2.55 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,93,94,95],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.55","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (1.12, 2.24) have size 2.50. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (1.12, 2.24) ka size 2.50 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,96,97,98],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.50","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (1.57, 2.02) have size 2.55. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (1.57, 2.02) ka size 2.55 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,99,100,101],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.55","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (2.01, 1.79) have size 2.70. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (2.01, 1.79) ka size 2.70 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,102,103,104],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.70","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Faders (2.46, 1.57) have size 2.92. The microphones hear (5.60, 2.80), the same all along the line.","hi-Latn":"Faders (2.46, 1.57) ka size 2.92 hai. Microphones (5.60, 2.80) sunte hain, poori line par yahi."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,105,106,107],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,80],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.92","tone":"main"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]},{"caption":{"en":"Shortest: faders (1.12, 2.24), size 2.50. The arrow meets the dashed line at a right angle.","hi-Latn":"Sabse chhota: faders (1.12, 2.24), size 2.50. Arrow dashed line se right angle par milta hai."},"panels":[{"type":"plot","x":[-4,5],"y":[-2,5],"marks":[75,108,109,110],"xLabel":"fader 1","yLabel":"fader 2","equal":true,"title":{"en":"The faders","hi-Latn":"Faders"}},{"type":"plot","x":[0,6],"y":[0,5],"marks":[3,78,79,111],"xLabel":"mic 1","yLabel":"mic 2","equal":true,"title":{"en":"The microphones","hi-Latn":"Microphones"}}],"readouts":[{"label":"Size of the faders","value":"2.50","tone":"good"},{"label":"Miss at the mics","value":"1.34","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you undo a table that loses some directions, without blowing up the noise?",
+    "back": "Write A as layers s u v^T. For each layer with s above cut times the largest s, take the part of b along u, divide by s and put it along v. Leave the other layers out. This gives the shortest of all best answers."
+  },
+  "related": [
+    "ml-fit-when-columns-nearly-agree",
+    "ml-how-many-real-recipes",
+    "ml-stretches-from-the-small-square"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Faders jo hawa mein na ud jaayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m`, `n` aur `songs` hain, phir `A` ki `m` rows, phir ek line mein `songs` cuts, phir `B` ki `m` rows.",
+      "output_format": "Har case ke liye `n` lines mein `X` ki rows, 6 decimals ke saath, phir ek line mein har song ke liye rakhi gayi layers ki ginti. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 60`\n- `1 ≤ songs ≤ 1000`\n- `the sum of m · (n + songs) over all cases ≤ 65000`\n- `-1000 ≤ A[i][j], B[i][j] ≤ 1000`\n- `0.001 ≤ cuts[j] ≤ 0.9`",
+      "statement_rules": {
+        "output_when_empty": "Zeros ki table 0 layers rakhti hai aur saare faders 0 par rehte hain.",
+        "ties": "Kisi test mein aisi layer nahi hai jiski strength cut se 0.1 percent se zyada paas ho.",
+        "floating": "Faders 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Sirf ek layer wali table lo. Wish ka kaunsa hissa wo pahunch sakti hai, aur faders ki kaunsi direction use mehsoos hoti hai?",
+        "Layer direction $v_l$ ko $s_l$ guna $u_l$ mein badalti hai. Use undo karne ke liye naapo ki wish $u_l$ ki taraf kitni hai aur $s_l$ se divide karo. Rakhi hui $v_l$ ke right angle par koi bhi fader move $x$ ko sirf lamba karta hai.",
+        "Layers saare songs ke liye wahi hain, isliye unhe ek baar nikalo. Song badalne par sirf ye badalta hai ki divide kiye hue kaunse numbers 0 honge."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "A ko palat kar A se guna karke bani square table ko tab tak ghumao jab tak sirf diagonal bache, phir har song ke liye rakhi hui directions ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ko ek baar layers mein todo, saari wishes ko ek hi product mein u ki taraf naapo, strengths se divide karo, har song ke liye kamzor wale 0 karo, aur v se wapas aao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Strengths 4 aur 1 hain. Song 1 0.4 se upar ki layers rakhta hai, yaani dono: 8 / 4 = 2 aur 3 / 1 = 3. Song 2 2 se upar ki layers rakhta hai, yaani sirf pehli; doosra fader 0 par rehta hai."
+            },
+            {
+              "explanation": "Case 1 mein dono faders ek hi kaam karte hain, isliye ek hi layer hai. Faders ka sabse achha sum 9 / 9 = 1 hai, aur uska sabse chhota raasta 0.5 aur 0.5 hai. Case 2 mein sabse chhote faders (3, 0, 4) ki taraf hain: har ek ka 10 / 25 guna."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein do faders ka map hai, jisme dashed line par saari settings ek jaisi sunti hain aur ek point us par sarakta hai. Daayein do microphones ki sunai: wish, wo line jahan desk pahunch sakta hai, aur us par sabse paas ka point. Point wahan rukta hai jahan faders sabse chhote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jo table kuch directions kho deti hai, use noise badhaye bina undo kaise karein?",
+        "back": "A ko layers s u v^T mein likho. Jis layer ka s, cut guna sabse bade s se upar ho, uske liye b ka u ki taraf wala hissa lo, s se divide karo aur v ki taraf rakho. Baaki layers chhod do. Yahi saare best jawabon mein sabse chhota hai."
+      }
+    }
+  }
+}
