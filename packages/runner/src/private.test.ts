@@ -6,14 +6,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { execute, runDirectory, type RunRequest, type RunResult, type Slot } from "./execute.js";
 
 /**
- * No run finds anything of another's: what one learner's program leaves, holds or is while it runs is not there for the
- * next one, nor for one that runs beside it, in the same slot or another. A place both could reach would pass answers
- * in a contest or an exam. Slots need root, as in CI.
+ * Each run has places of its own (ROOM, execute.ts): empty when it starts, gone when it ends, and seen by no other run,
+ * in the same slot or another. Slots need root, as in CI.
  */
 const root = process.getuid?.() === 0;
 const A: Slot = { uid: 61_501, gid: 61_501 };
 const B: Slot = { uid: 61_502, gid: 61_502 };
-const TOKEN = "answer-forty-two";
+const TOKEN = "a-mark-of-ours";
 
 let workRoot: string;
 /** Every directory of this machine that anyone may write in, the temporary ones first. */
@@ -32,7 +31,7 @@ const said = (r: RunResult): string => {
   return t!.stdout;
 };
 
-/** Leaves the token everywhere it can, by every means it has, and says how many places took it. */
+/** Puts the mark in each place, and says how many took it. */
 const LEAVE = `
 import ctypes, os, socket, sys, time
 places, hold = eval(sys.stdin.readline()), float(sys.stdin.readline())
@@ -68,7 +67,7 @@ print(took, flush=True)
 time.sleep(hold)
 `;
 
-/** Looks everywhere for the token, by name and by content, and says each place it found it. */
+/** Says each place that has the mark. */
 const LOOK = `
 import ctypes, glob, os, socket, sys, time
 places, wait = eval(sys.stdin.readline()), float(sys.stdin.readline())
@@ -101,7 +100,7 @@ except OSError: pass
 print(sorted(found))
 `;
 
-describe.skipIf(!root)("what one run leaves, another does not find", () => {
+describe.skipIf(!root)("each run starts with empty places of its own", () => {
   it.each([["the same slot", A], ["another slot", B]] as const)("after it, in %s", async (_, slot) => {
     const took = said(await execute(python(LEAVE, `${JSON.stringify(places)}\n0\n`), { workRoot, slot: A }));
     // It did leave something: at least its own folder and a /tmp.
@@ -175,13 +174,12 @@ print(json.dumps(at))`),
 });
 
 describe.skipIf(!root)("the build too", () => {
-  // The compiler reads what a learner writes: it must not read, or leave, anything outside its own places.
   it.each([
     ["c", `#include "/tmp/${TOKEN}"\nint main(void){return 0;}\n`],
     ["cpp", `#include "/tmp/${TOKEN}"\nint main(){}\n`],
-  ] as const)("%s includes nothing another run left in /tmp", async (language, source) => {
+  ] as const)("%s builds with a /tmp of its own", async (language, source) => {
     const file = `/tmp/${TOKEN}`;
-    spawnSync("sh", ["-c", `echo 'const char *stolen = "${TOKEN}";' >${file}; chmod 666 ${file}`]);
+    spawnSync("sh", ["-c", `echo 'const char *mark = "${TOKEN}";' >${file}; chmod 666 ${file}`]);
     try {
       const r = await execute({ language, source, tests: [{ id: "t", input: "", expected: "" }] }, { workRoot, slot: A });
       expect(r.compiled).toBe(false);

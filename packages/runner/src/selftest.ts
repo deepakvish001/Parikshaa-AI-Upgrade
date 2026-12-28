@@ -25,8 +25,7 @@ import { DEFAULT_LIMITS, runDirectory, sandboxed, truncate, type Slot } from "./
  *     the container's CAP_SYS_ADMIN;
  *   - unable to make a user namespace: the run's seccomp filter (execute.ts)
  *     is in place, since the container's own profile allows it;
- *   - able to write in its own places alone (ROOM, execute.ts): a place it
- *     shares with other runs would pass one learner's answer to the next.
+ *   - able to write in its own places alone (ROOM, execute.ts).
  *
  * Anything it cannot see counts as a failure: a probe that reports no
  * capability sets has proved nothing.
@@ -287,7 +286,7 @@ export function judgeProbe(outcome: ProbeOutcome, slot: Slot): SelfTestResult {
       step: "room",
       detail: `the probe may write outside its own places: ${truncate(shared.slice(0, 8).join(", "), 512)}`,
       hint:
-        "What one learner's program leaves there, another's can read. Run the container read-only, or add the place to ROOM " +
+        "Each run has places of its own. Run the container read-only, or add the place to ROOM " +
         `(packages/runner/src/execute.ts). ${NEVER}`,
     };
   }

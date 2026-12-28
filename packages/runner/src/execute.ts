@@ -574,9 +574,7 @@ const NO_NAMESPACES = [
 const NO_ROOM = 125;
 
 /**
- * A run's own places (28 Dec 2026). Until then every run shared the container's /tmp and /dev/shm: a file one learner's
- * program wrote there could be read by the next one's, in any slot, and the C preprocessor included it; and /proc named
- * every other run's command line.
+ * A run's own places: each run, and each build, has a private /tmp of its own, and the like.
  *
  * First inside the run's new mount namespace, still as root, before anything of the candidate's: an empty tmpfs over
  * each place everyone may write in, with a size and a number of files it cannot pass (each one's megabytes are the
