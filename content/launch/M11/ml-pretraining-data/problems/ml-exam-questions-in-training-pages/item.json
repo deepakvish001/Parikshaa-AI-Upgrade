@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-exam-questions-in-training-pages",
+  "version": 1,
+  "title": "Exam questions hiding in the training pages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-contamination",
+      "evaluation"
+    ],
+    "patterns": [
+      "n-gram-hashing",
+      "vectorised-lookup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the common idea of checking a test set for overlap with the training data by word n-grams and reporting the score on clean items.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `P Q m tau`. Then `P` lines follow, one page each: its length and its tokens. Then `Q` lines, one item each: its `right` value, its length and its tokens.",
+  "output_format": "For every case two lines. First: the number of flagged items, the accuracy over all items and the accuracy over items not flagged. Second: the `Q` overlaps in input order. Accuracies and overlaps have 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ P, Q ≤ 2000`, `1 ≤ m ≤ 5`, `1 ≤ tau ≤ 100`\n- `every token is from 0 to 999`\n- `a page has 1 to 5000 tokens; an item has m to 200 tokens`\n- `over the whole input: at most 200000 page tokens and at most 100000 item tokens`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "tau",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "token",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every item is flagged, the clean accuracy is -1.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grams-across-pages.py"
+      },
+      "expect": "WA",
+      "why": "Glues the pages into one stream and keeps every window, so an m-gram made of the end of one page and the start of the next counts as seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-distinct-grams.py"
+      },
+      "expect": "WA",
+      "why": "Measures the share of different m-grams of the item that were seen, so a repeated m-gram counts once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clean-mean-of-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean over the clean items even when there are none, and prints nan instead of -1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4 2 50\n5 10 11 12 13 14\n3 20 21 22\n1 4 10 11 12 99\n1 3 21 22 30\n0 3 5 6 7\n1 2 7 8\n",
+          "expected": "2 0.750000 0.500000\n0.666667 0.500000 0.000000 0.000000\n",
+          "explanation": "Item 1 has 3 positions and 2 seen pairs: 200 ≥ 150, flagged. Item 2 has 1 of 2: 100 ≥ 100, flagged. Items 3 and 4 are clean, with 1 right of 2, against 3 of 4 overall."
+        },
+        {
+          "input": "1\n1 2 1 100\n2 7 7\n1 3 7 8 9\n0 2 7 7\n",
+          "expected": "1 0.500000 1.000000\n0.333333 1.000000\n",
+          "explanation": "With m = 1 the only seen token is 7. Item 1 has 1 of 3 seen and is clean; item 2 is all 7 and is flagged, since 100 · 2 ≥ 100 · 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1 0\n1 1 0\n",
+          "note": "one page, one item of one token"
+        },
+        {
+          "input": "1\n1 1 3 1\n2 4 5\n0 3 4 5 6\n",
+          "note": "a page shorter than m sees nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 5 100\n6 995 996 997 998 999 0\n1 5 995 996 997 998 999\n0 5 996 997 998 999 0\n",
+          "note": "the largest tokens and m = 5, an item of exactly m tokens"
+        },
+        {
+          "input": "2\n1 2 2 1\n4 1 2 3 4\n1 6 9 9 9 9 3 4\n0 6 9 9 9 9 9 9\n1 2 2 100\n4 1 2 3 4\n1 4 1 2 3 4\n0 4 1 2 3 9\n",
+          "note": "tau 1: one hit is enough; tau 100: every position must hit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1\n3 1 2 3\n3 4 5 6\n1 2 3 4\n",
+          "note": "a pair made of the end of one page and the start of the next was never seen"
+        },
+        {
+          "input": "1\n1 1 1 50\n1 7\n0 4 7 7 7 8\n",
+          "note": "repeated windows count once per position"
+        },
+        {
+          "input": "1\n1 3 2 50\n5 1 2 3 4 5\n1 3 1 2 3\n0 2 4 5\n1 4 2 3 4 5\n",
+          "note": "every item flagged: the clean accuracy is -1"
+        },
+        {
+          "input": "1\n2 2 2 1\n2 1 0\n2 0 10\n1 2 10 0\n0 2 1 0\n",
+          "note": "token 0 and token 10 next to each other must not look like other pairs"
+        },
+        {
+          "input": "1\n2 3 3 50\n4 1 2 3 4\n4 5 6 7 8\n1 4 2 3 4 9\n0 3 9 9 9\n1 3 6 7 1\n",
+          "note": "no item flagged: both accuracies are the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          40,
+          "cross"
+        ],
+        [
+          13,
+          40,
+          40,
+          "repeat"
+        ],
+        [
+          14,
+          40,
+          30,
+          "allflag"
+        ],
+        [
+          15,
+          40,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          50,
+          "cross"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "big"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          400,
+          "cross"
+        ],
+        [
+          32,
+          30,
+          400,
+          "repeat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Gather every m-gram of the pages once, into a set or a sorted array; then each item position is one lookup.",
+    "With tokens below 1000, an m-gram packs into one integer: $c = ((t_0 \\cdot 1000 + t_1) \\cdot 1000 + t_2) \\cdots$, below $10^{15}$. Glue all pages together, but drop the windows whose first and last token come from different pages.",
+    "Do the same for the items, look all codes up at once, and add the hits per item with a count by item number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total tokens · m)",
+      "space": "O(page tokens · m)",
+      "summary": "Put every m-gram of every page, as a tuple, into a set, then walk each item position by position and count the hits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N log N) for N tokens in all",
+      "space": "O(N)",
+      "summary": "Pack each m-gram into one 64-bit integer with a sliding sum over shifted arrays, keep only windows inside one page or item, then look all item codes up in the sorted page codes at once and add the hits per item with a bincount."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two short training pages sit on top and one exam item below. Step by step a window of m words slides over the item, and each window lights green when it was seen in a page and red when not; the overlap grows. Controls pick the item and m.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"item","kind":"choice","label":{"en":"Exam item","hi-Latn":"Exam item"},"values":["Question A","Question B"],"start":0},{"id":"m","kind":"slider","label":{"en":"Window m","hi-Latn":"Window m"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Window 1 'the' is in a page. Hits 1 of 1 so far.","hi-Latn":"Window 1 'the' page mein hai. Ab tak 1 mein se 1 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["good","mute","mute","mute","good","mute"],["mute","mute","mute","mute","good","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","mute","mute","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 2 'river' is in a page. Hits 2 of 2 so far.","hi-Latn":"Window 2 'river' page mein hai. Ab tak 2 mein se 2 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","mute","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 3 'rose' is in a page. Hits 3 of 3 so far.","hi-Latn":"Window 3 'rose' page mein hai. Ab tak 3 mein se 3 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","good","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 4 'in' is in a page. Hits 4 of 4 so far.","hi-Latn":"Window 4 'in' page mein hai. Ab tak 4 mein se 4 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","good","mute","mute"],["mute","mute","mute","good","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 5 'the' is in a page. Hits 5 of 5 so far.","hi-Latn":"Window 5 'the' page mein hai. Ab tak 5 mein se 5 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["good","mute","mute","mute","good","mute"],["mute","mute","mute","mute","good","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","good","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 6 'market' is in a page. Hits 6 of 6 so far.","hi-Latn":"Window 6 'market' page mein hai. Ab tak 6 mein se 6 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","good"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","good","good"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Window 1 'the river' is in a page. Hits 1 of 1 so far.","hi-Latn":"Window 1 'the river' page mein hai. Ab tak 1 mein se 1 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["good","good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","mute","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]},{"caption":{"en":"Window 2 'river rose' is in a page. Hits 2 of 2 so far.","hi-Latn":"Window 2 'river rose' page mein hai. Ab tak 2 mein se 2 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","good","good","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]},{"caption":{"en":"Window 3 'rose in' is in a page. Hits 3 of 3 so far.","hi-Latn":"Window 3 'rose in' page mein hai. Ab tak 3 mein se 3 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","good","good","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]},{"caption":{"en":"Window 4 'in the' is in a page. Hits 4 of 4 so far.","hi-Latn":"Window 4 'in the' page mein hai. Ab tak 4 mein se 4 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","good","good","mute"],["mute","mute","mute","good","good","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","good","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]},{"caption":{"en":"Window 5 'the market' is in a page. Hits 5 of 5 so far.","hi-Latn":"Window 5 'the market' page mein hai. Ab tak 5 mein se 5 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","good","good"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","good","good"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Window 1 'the river rose' is in a page. Hits 1 of 1 so far.","hi-Latn":"Window 1 'the river rose' page mein hai. Ab tak 1 mein se 1 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["good","good","good","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 3","hi-Latn":"Exam item, 3 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"4","tone":"mute"}]},{"caption":{"en":"Window 2 'river rose in' is in a page. Hits 2 of 2 so far.","hi-Latn":"Window 2 'river rose in' page mein hai. Ab tak 2 mein se 2 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","good","good","good","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 3","hi-Latn":"Exam item, 3 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"4","tone":"mute"}]},{"caption":{"en":"Window 3 'rose in the' is in a page. Hits 3 of 3 so far.","hi-Latn":"Window 3 'rose in the' page mein hai. Ab tak 3 mein se 3 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","good","good","good","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","good","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 3","hi-Latn":"Exam item, 3 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"4","tone":"mute"}]},{"caption":{"en":"Window 4 'in the market' is in a page. Hits 4 of 4 so far.","hi-Latn":"Window 4 'in the market' page mein hai. Ab tak 4 mein se 4 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","good","good","good"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["the","river","rose","in","the","market"]],"tones":[["good","good","good","good","good","good"]],"rowNames":["item"],"title":{"en":"Exam item, window of 3","hi-Latn":"Exam item, 3 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"4","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Window 1 'night' is in a page. Hits 1 of 1 so far.","hi-Latn":"Window 1 'night' page mein hai. Ab tak 1 mein se 1 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["good","mute","mute","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 2 'rice' is in a page. Hits 2 of 2 so far.","hi-Latn":"Window 2 'rice' page mein hai. Ab tak 2 mein se 2 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["good","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["good","good","mute","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 3 'prices' is in a page. Hits 3 of 3 so far.","hi-Latn":"Window 3 'prices' page mein hai. Ab tak 3 mein se 3 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","good","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["good","good","good","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 4 'fell' is in a page. Hits 4 of 4 so far.","hi-Latn":"Window 4 'fell' page mein hai. Ab tak 4 mein se 4 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","good","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["good","good","good","good","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"1.00","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 5 'again' is in no page. Hits 4 of 5 so far.","hi-Latn":"Window 5 'again' kisi page mein nahi. Ab tak 5 mein se 4 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["good","good","good","good","bad","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.80","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]},{"caption":{"en":"Window 6 'today' is in no page. Hits 4 of 6 so far.","hi-Latn":"Window 6 'today' kisi page mein nahi. Ab tak 6 mein se 4 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["good","good","good","good","bad","bad"]],"rowNames":["item"],"title":{"en":"Exam item, window of 1","hi-Latn":"Exam item, 1 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.67","tone":"main"},{"label":"Positions","value":"6","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Window 1 'night rice' is in no page. Hits 0 of 1 so far.","hi-Latn":"Window 1 'night rice' kisi page mein nahi. Ab tak 1 mein se 0 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","bad","mute","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.00","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]},{"caption":{"en":"Window 2 'rice prices' is in a page. Hits 1 of 2 so far.","hi-Latn":"Window 2 'rice prices' page mein hai. Ab tak 2 mein se 1 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["good","good","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","good","good","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.50","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]},{"caption":{"en":"Window 3 'prices fell' is in a page. Hits 2 of 3 so far.","hi-Latn":"Window 3 'prices fell' page mein hai. Ab tak 3 mein se 2 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","good","good","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","good","good","good","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.67","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]},{"caption":{"en":"Window 4 'fell again' is in no page. Hits 2 of 4 so far.","hi-Latn":"Window 4 'fell again' kisi page mein nahi. Ab tak 4 mein se 2 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","good","good","bad","bad","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.50","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]},{"caption":{"en":"Window 5 'again today' is in no page. Hits 2 of 5 so far.","hi-Latn":"Window 5 'again today' kisi page mein nahi. Ab tak 5 mein se 2 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","good","good","bad","bad","bad"]],"rowNames":["item"],"title":{"en":"Exam item, window of 2","hi-Latn":"Exam item, 2 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.40","tone":"main"},{"label":"Positions","value":"5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Window 1 'night rice prices' is in no page. Hits 0 of 1 so far.","hi-Latn":"Window 1 'night rice prices' kisi page mein nahi. Ab tak 1 mein se 0 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","bad","bad","mute","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 3","hi-Latn":"Exam item, 3 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.00","tone":"main"},{"label":"Positions","value":"4","tone":"mute"}]},{"caption":{"en":"Window 2 'rice prices fell' is in a page. Hits 1 of 2 so far.","hi-Latn":"Window 2 'rice prices fell' page mein hai. Ab tak 2 mein se 1 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["good","good","good","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","good","good","good","mute","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 3","hi-Latn":"Exam item, 3 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.50","tone":"main"},{"label":"Positions","value":"4","tone":"mute"}]},{"caption":{"en":"Window 3 'prices fell again' is in no page. Hits 1 of 3 so far.","hi-Latn":"Window 3 'prices fell again' kisi page mein nahi. Ab tak 3 mein se 1 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","good","bad","bad","bad","mute"]],"rowNames":["item"],"title":{"en":"Exam item, window of 3","hi-Latn":"Exam item, 3 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.33","tone":"main"},{"label":"Positions","value":"4","tone":"mute"}]},{"caption":{"en":"Window 4 'fell again today' is in no page. Hits 1 of 4 so far.","hi-Latn":"Window 4 'fell again today' kisi page mein nahi. Ab tak 4 mein se 1 hit."},"panels":[{"type":"cells","rows":[["the","river","rose","in","the","night"],["rice","prices","fell","in","the","market"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["page 1","page 2"],"title":{"en":"Training pages","hi-Latn":"Training pages"}},{"type":"cells","rows":[["night","rice","prices","fell","again","today"]],"tones":[["bad","good","bad","bad","bad","bad"]],"rowNames":["item"],"title":{"en":"Exam item, window of 3","hi-Latn":"Exam item, 3 ki window"}}],"readouts":[{"label":"Overlap so far","value":"0.25","tone":"main"},{"label":"Positions","value":"4","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you look up every m-gram of a large test set in the training data in one go, without letting windows cross page ends?",
+    "back": "Pack each window into one integer by a sliding sum over shifted arrays, drop windows whose first and last token belong to different pages, sort the page codes, and look all item codes up at once."
+  },
+  "related": [
+    "ml-same-news-printed-twice",
+    "ml-few-numbers-stand-for-a-page",
+    "ml-hide-phones-in-old-ads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Training pages mein chhupe exam ke sawaal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `P Q m tau` se shuru hota hai. Phir `P` lines aati hain, har ek page: uski lambai aur uske tokens. Phir `Q` lines, har ek item: uski `right` value, uski lambai aur uske tokens.",
+      "output_format": "Har case ke liye do lines. Pehli: flag hue items ki ginti, saare items par accuracy aur bina flag wale items par accuracy. Doosri: input ke kram mein `Q` overlaps. Accuracy aur overlaps 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ P, Q ≤ 2000`, `1 ≤ m ≤ 5`, `1 ≤ tau ≤ 100`\n- `every token is from 0 to 999`\n- `a page has 1 to 5000 tokens; an item has m to 200 tokens`\n- `over the whole input: at most 200000 page tokens and at most 100000 item tokens`",
+      "statement_rules": {
+        "output_when_empty": "Jab har item flag ho jaaye, clean accuracy -1 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pages ke saare m-grams ek baar ek set ya sorted array mein jama karo; phir har item position ek lookup hai.",
+        "Tokens 1000 se kam hain, isliye m-gram ek integer mein pack hota hai: $c = ((t_0 \\cdot 1000 + t_1) \\cdot 1000 + t_2) \\cdots$, $10^{15}$ se kam. Saare pages jod do, par wo windows hata do jinka pehla aur aakhri token alag pages se hain.",
+        "Items ke saath bhi yahi karo, saare codes ek saath dhoondho, aur item number ke hisaab se ginti karke har item ke hits jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har page ka har m-gram tuple bana kar ek set mein daalo, phir har item par position dar position chalo aur hits gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har m-gram ko shifted arrays ke sliding sum se ek 64-bit integer mein pack karo, sirf ek page ya item ke andar wali windows rakho, phir saare item codes sorted page codes mein ek saath dhoondho aur bincount se har item ke hits jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Item 1 mein 3 positions aur 2 dekhe jode: 200 ≥ 150, flag. Item 2 mein 2 mein se 1: 100 ≥ 100, flag. Items 3 aur 4 saaf hain, 2 mein 1 sahi, jabki kul 4 mein 3."
+            },
+            {
+              "explanation": "m = 1 par sirf token 7 dekha gaya hai. Item 1 mein 3 mein se 1 dekha, saaf hai; item 2 poora 7 hai aur flag hota hai, kyonki 100 · 2 ≥ 100 · 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar do chhote training pages hain aur neeche ek exam item. Step dar step m words ki window item par khiskati hai, aur har window page mein dikhi ho to hari, na dikhi ho to laal hoti hai; overlap badhta hai. Controls item aur m chunte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Bade test set ke har m-gram ko training data mein ek saath kaise dhoondhte hain, bina windows ko page ke ant ke paar jaane diye?",
+        "back": "Shifted arrays ke sliding sum se har window ko ek integer mein pack karo, jin windows ka pehla aur aakhri token alag pages ke hain unhe hatao, page codes sort karo, aur saare item codes ek saath dhoondho."
+      }
+    }
+  }
+}
