@@ -65,9 +65,17 @@ for (const [name, doc] of Object.entries(SCENE_FIXTURES))
       if (width === 360) await pane.click();
       const figure = page.getByRole("region", { name: "See it work" }).getByRole("figure");
       await expect(figure).toBeVisible();
-      if (name === "jumpy") await expect(figure).toHaveClass(width === 2400 ? /sc-beside/ : /^(?!.*sc-beside)/);
+      if (name === "jumpy" || name === "wide") await expect(figure).toHaveClass(width === 2400 ? /sc-beside/ : /^(?!.*sc-beside)/);
       await figure.press("Home");
       const first = await places(page);
+      // No panel, and nothing a panel shows, stands outside the figure or over the next panel.
+      const out = await figure.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const panels = [...el.querySelectorAll(".sc-panel")].map((p) => p.getBoundingClientRect());
+        const beside = panels.length === 2 && panels[0]!.top === panels[1]!.top;
+        return [...panels.filter((r) => r.left < box.left || r.right > box.right), ...(beside && panels[0]!.right > panels[1]!.left ? ["over the next"] : [])].length;
+      });
+      expect(out, `${width} px`).toBe(0);
       const next = figure.getByRole("button", { name: "Step forward" });
       while (await next.isEnabled()) {
         await next.click();

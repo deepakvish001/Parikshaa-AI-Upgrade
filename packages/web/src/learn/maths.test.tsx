@@ -42,11 +42,22 @@ describe("what is maths", () => {
     [T`costs $5, so $\text{cost} = 5$`, [T`\text{cost} = 5`]],
     [T`$\text{fee} = \$5$`, [T`\text{fee} = \$5`]],
     ["a\n\n$$\ny^2\n$$\n\nb", ["\ny^2\n"]],
+    // Lines of the ML problems.
+    [T`$$p(x) = x^{a} \, e^{-b x}$$`, [T`p(x) = x^{a} \, e^{-b x}`]],
+    [T`$$A_k(i) = p_i^{\,k}$$`, [T`A_k(i) = p_i^{\,k}`]],
+    [T`$$x_0,\ x_1,\ x_0 x_0,\ x_0 x_1,\ x_1 x_1$$`, [T`x_0,\ x_1,\ x_0 x_0,\ x_0 x_1,\ x_1 x_1`]],
+    [T`slopes $(1 - h_{t,i}^2) \, U_{ji}$ and $z_{power}\, s_1$`, [T`(1 - h_{t,i}^2) \, U_{ji}`, T`z_{power}\, s_1`]],
+    ["row of $Z_L$, $H_L$; $AUC_A$ and $AUC_B$", ["Z_L", "H_L", "AUC_A", "AUC_B"]],
+    ["within 1 of $E^*$, $mean_j$ and $lo_j$", ["E^*", "mean_j", "lo_j"]],
+    ["$I(X; Y)$ and $I(X_a, X_b; Y)$, $q(x) = N(x; m, s)$", ["I(X; Y)", "I(X_a, X_b; Y)", "q(x) = N(x; m, s)"]],
+    ["the marks $'$ stand for the new rows; $e = 2.718...$ is the base", ["'", "e = 2.718..."]],
+    ["a\n\n$$\nx = y +\n$$", ["\nx = y +\n"]],
   ])("%s", (text, maths) => expect(found(text)).toEqual(maths));
 
   it.each([
     "$5 and $10", "costs $5", "₹500", "from $5-$10 or $5/$10", "a$b$ and $a$b", "${x}$ and `${y}`", "${a}${b}", "$HOME and $PATH", "$HOME:$PATH", "$HOME/bin$", "$1, $2, $3", "$1/$2 $#$?$$",
-    "kill $$ or echo $$", "a$|^b$", "^a$|^b$", "$out)} codes: {join($", "$total$", "`$x$` and ``$y$``", "```sh\necho $x$\n```", "~~~\n$x$\n~~~", T`\$x\$ and \$5`, "$ x $", "$x\ny$", "$a $b", "$$\n\n$$", "$ $", "$$$$", "$",
+    "kill $$ or echo $$", "a$|^b$", "^a$|^b$", "$out)} codes: {join($", "$total$", "$AUC$", "$MY_VAR$", "$user_id$", "$PATH:$HOME/bin:$x", "$(cd a; ls)$", "$a; $b", "$out...$", T`$my\ file$`, "$'\\n'", "$name's $5", "from $5, $6; $7", "$$\nBEGIN\n  RETURN 1;\nEND\n$$", "$$\nset the total to 5\n$$", "$$\n${x} = 1\n$$", "$$\nHOME\n$$",
+    "`$x$` and ``$y$``", "```sh\necho $x$\n```", "~~~\n$x$\n~~~", T`\$x\$ and \$5`, "$ x $", "$x\ny$", "$a $b", "$$\n\n$$", "$ $", "$$$$", "$",
   ])("not in %s: the text stays as it is", (text) => expect(cutMaths(text)).toEqual({ md: text, maths: [], key: "tex-" }));
 
   it("reads what is between two dollars", () => {
