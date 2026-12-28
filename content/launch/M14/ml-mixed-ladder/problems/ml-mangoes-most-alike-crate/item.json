@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-mangoes-most-alike-crate",
+  "version": 1,
+  "title": "Each mango to the crate it is most like",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1240,
+  "tags": {
+    "topics": [
+      "numpy",
+      "classification",
+      "feature-scaling"
+    ],
+    "patterns": [
+      "nearest-centroid",
+      "standardisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a nearest-centre rule with columns scaled on the known rows only.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `m`, `d` and `k`. Then come `n` lines with the `d` values of a known mango and its crate at the end, and `m` lines with the `d` values of a new mango.",
+  "output_format": "For every new mango one line: its crate and the distance with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 5000`\n- `1 ≤ d ≤ 8`\n- `1 ≤ k ≤ 10, k ≤ n`\n- `the sum of (n + m) · d over all cases ≤ 80000`\n- `-1000 ≤ every value ≤ 1000, at most 2 decimals`\n- `σ ≥ 0.01 in every column that is not left out`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "at most n"
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one known and one new mango.",
+    "ties": "Distances closer than 0.000000001 are equal; the smallest crate number wins.",
+    "floating": "Distances are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-units.py"
+      },
+      "expect": "WA",
+      "why": "Compares the raw numbers, so the column with the largest numbers decides alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-mangoes-join-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Takes mean and spread over known and new mangoes together, so the answer for one mango depends on the others that arrived."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-a-zero-spread.py"
+      },
+      "expect": "WA",
+      "why": "Looks for a computed spread of exactly 0; for equal values like 0.1 rounding leaves a tiny spread and the distance explodes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-crate-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest crate number when two centres are equally near."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 3 2\n200.00 10.00 1.00 0\n300.00 10.00 1.00 0\n200.00 14.00 1.00 1\n300.00 14.00 1.00 1\n350.00 13.00 7.00\n250.00 12.00 1.00\n",
+          "expected": "1 2.061553\n0 1.000000\n",
+          "explanation": "Column 3 is the same for all known mangoes, so it is left out. Means are 250 and 12, spreads 50 and 2, centres (0, -1) and (0, 1). The first new mango becomes (2, 0.5): 2.5 from crate 0 and 2.061553 from crate 1. The second becomes (0, 0), 1 from both, so crate 0."
+        },
+        {
+          "input": "2\n1 1 1 1\n5.00 0\n9.00\n2 1 1 2\n1.00 1\n3.00 0\n0.00\n",
+          "expected": "0 0.000000\n1 1.000000\n",
+          "explanation": "In case 1 there is only one known mango, so its column never changes and is left out: distance 0. In case 2 mean 2 and spread 1 put the centres at 1 and -1; the new mango is at -2, next to crate 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1\n1.00 2.00 0\n3.00 4.00\n",
+          "note": "one known mango, one new, two columns"
+        },
+        {
+          "input": "1\n2 1 1 1\n0.00 0\n2.00 0\n5.00\n",
+          "note": "one crate, a column that changes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1 2\n-1000.00 0\n1000.00 1\n-1000.00\n1000.00\n0.00\n",
+          "note": "largest and smallest values"
+        },
+        {
+          "input": "1\n10 2 1 10\n0.00 9\n1.00 8\n2.00 7\n3.00 6\n4.00 5\n5.00 4\n6.00 3\n7.00 2\n8.00 1\n9.00 0\n2.50\n8.60\n",
+          "note": "ten crates with one mango each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 2\n0.10 1.00 0\n0.10 2.00 0\n0.10 6.00 1\n500.00 1.00\n0.10 5.00\n",
+          "note": "a column of 0.1 only, the new mango differs there"
+        },
+        {
+          "input": "1\n3 2 2 2\n0.70 0.10 1\n0.70 0.10 0\n0.70 0.10 1\n1.00 9.00\n0.70 0.10\n",
+          "note": "every column is the same everywhere"
+        },
+        {
+          "input": "1\n4 2 2 2\n100.00 1.00 0\n900.00 1.00 0\n120.00 3.00 1\n860.00 3.00 1\n480.00 3.00\n495.00 1.00\n",
+          "note": "large grams hide a clear difference in length"
+        },
+        {
+          "input": "1\n3 3 3 2\n1.00 20.00 300.00 0\n2.00 50.00 100.00 1\n4.00 10.00 200.00 0\n3.00 40.00 100.00\n1.00 10.00 300.00\n2.50 30.00 200.00\n",
+          "note": "as many mangoes as columns, crates of different sizes"
+        },
+        {
+          "input": "2\n4 1 2 2\n1.00 10.00 0\n2.00 20.00 0\n3.00 10.00 1\n4.00 30.00 1\n2.00 30.00\n4 2 2 2\n1.00 10.00 0\n2.00 20.00 0\n3.00 10.00 1\n4.00 30.00 1\n2.00 30.00\n900.00 -900.00\n",
+          "note": "one new mango far away must not move the mean"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          8,
+          "same"
+        ],
+        [
+          14,
+          30,
+          8,
+          "moved"
+        ],
+        [
+          15,
+          20,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          10,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          100,
+          "same"
+        ],
+        [
+          32,
+          40,
+          100,
+          "moved"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the weight in kilograms and not in grams. Should the crate change? What must be done to a column so that its unit does not matter?",
+    "The means and spreads are part of what was learned from the known mangoes. A new mango is only measured with them; it never changes them.",
+    "Find the columns to leave out by comparing the largest and smallest known value. The computed spread of three values `0.1` may be a tiny number and not 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m k) d)",
+      "space": "O(n d)",
+      "summary": "Follow the four steps with plain loops, one column, one crate and one new mango at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m k) d)",
+      "space": "O((n + m k) d)",
+      "summary": "Learn mean and spread from the known rows, change both tables with them, average each crate and compare every new row with every centre at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Mangoes of two crates by weight and sweetness, once in plain numbers and once in fair units. Each step brings a new mango with a line to each crate's centre. Switch the weight between grams and kilograms and see which answers change.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"unit","kind":"choice","label":{"en":"Weight in","hi-Latn":"Weight kis mein"},"values":["grams","kilograms"],"start":0}],"marks":[{"type":"dots","points":[[210,14.5],[235,16],[260,15],[225,13.5],[250,16.5]],"tone":"second"},{"type":"dots","points":[[300,19],[330,20.5],[280,18],[315,21],[290,20]],"tone":"third","shape":"square"},{"type":"dots","points":[[236,15.1]],"tone":"second","big":true,"labels":["crate 0"]},{"type":"dots","points":[[303,19.7]],"tone":"third","shape":"square","big":true,"labels":["crate 1"]},{"type":"segments","pairs":[[222,15.5,303,19.7]],"tone":"mute","dashed":true},{"type":"line","points":[[222,15.5],[236,15.1]],"tone":"main"},{"type":"dots","points":[[222,15.5]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[-1.569,-1.143],[-0.91,-0.5517],[-0.2506,-0.9457],[-1.174,-1.537],[-0.5144,-0.3546]],"tone":"second"},{"type":"dots","points":[[0.8045,0.6305],[1.596,1.222],[0.277,0.2364],[1.2,1.419],[0.5407,1.025]],"tone":"third","shape":"square"},{"type":"dots","points":[[-0.8836,-0.9063]],"tone":"second","big":true,"labels":["crate 0"]},{"type":"dots","points":[[0.8836,0.9063]],"tone":"third","shape":"square","big":true,"labels":["crate 1"]},{"type":"segments","pairs":[[-1.253,-0.7487,0.8836,0.9063]],"tone":"mute","dashed":true},{"type":"line","points":[[-1.253,-0.7487],[-0.8836,-0.9063]],"tone":"good"},{"type":"dots","points":[[-1.253,-0.7487]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[318,19.5,236,15.1]],"tone":"mute","dashed":true},{"type":"line","points":[[318,19.5],[303,19.7]],"tone":"main"},{"type":"dots","points":[[318,19.5]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.279,0.8275,-0.8836,-0.9063]],"tone":"mute","dashed":true},{"type":"line","points":[[1.279,0.8275],[0.8836,0.9063]],"tone":"good"},{"type":"dots","points":[[1.279,0.8275]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[238,19.2,303,19.7]],"tone":"mute","dashed":true},{"type":"line","points":[[238,19.2],[236,15.1]],"tone":"main"},{"type":"dots","points":[[238,19.2]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.8309,0.7093,0.8836,0.9063]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.8309,0.7093],[-0.8836,-0.9063]],"tone":"good"},{"type":"dots","points":[[-0.8309,0.7093]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[302,15.2,236,15.1]],"tone":"mute","dashed":true},{"type":"line","points":[[302,15.2],[303,19.7]],"tone":"main"},{"type":"dots","points":[[302,15.2]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.8573,-0.8669,0.8836,0.9063]],"tone":"mute","dashed":true},{"type":"line","points":[[0.8573,-0.8669],[-0.8836,-0.9063]],"tone":"good"},{"type":"dots","points":[[0.8573,-0.8669]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[268,20.8,303,19.7]],"tone":"mute","dashed":true},{"type":"line","points":[[268,20.8],[236,15.1]],"tone":"main"},{"type":"dots","points":[[268,20.8]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.03957,1.34,-0.8836,-0.9063]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.03957,1.34],[0.8836,0.9063]],"tone":"good"},{"type":"dots","points":[[-0.03957,1.34]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[285,14.6,236,15.1]],"tone":"mute","dashed":true},{"type":"line","points":[[285,14.6],[303,19.7]],"tone":"main"},{"type":"dots","points":[[285,14.6]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.4089,-1.103,0.8836,0.9063]],"tone":"mute","dashed":true},{"type":"line","points":[[0.4089,-1.103],[-0.8836,-0.9063]],"tone":"good"},{"type":"dots","points":[[0.4089,-1.103]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[246,18.4,303,19.7]],"tone":"mute","dashed":true},{"type":"line","points":[[246,18.4],[236,15.1]],"tone":"main"},{"type":"dots","points":[[246,18.4]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.6199,0.3941,0.8836,0.9063]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.6199,0.3941],[-0.8836,-0.9063]],"tone":"good"},{"type":"dots","points":[[-0.6199,0.3941]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[292,16.2,236,15.1]],"tone":"mute","dashed":true},{"type":"line","points":[[292,16.2],[303,19.7]],"tone":"main"},{"type":"dots","points":[[292,16.2]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5935,-0.4729,-0.8836,-0.9063]],"tone":"mute","dashed":true},{"type":"line","points":[[0.5935,-0.4729],[0.8836,0.9063]],"tone":"good"},{"type":"dots","points":[[0.5935,-0.4729]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[0.21,14.5],[0.235,16],[0.26,15],[0.225,13.5],[0.25,16.5]],"tone":"second"},{"type":"dots","points":[[0.3,19],[0.33,20.5],[0.28,18],[0.315,21],[0.29,20]],"tone":"third","shape":"square"},{"type":"dots","points":[[0.236,15.1]],"tone":"second","big":true,"labels":["crate 0"]},{"type":"dots","points":[[0.303,19.7]],"tone":"third","shape":"square","big":true,"labels":["crate 1"]},{"type":"segments","pairs":[[0.222,15.5,0.303,19.7]],"tone":"mute","dashed":true},{"type":"line","points":[[0.222,15.5],[0.236,15.1]],"tone":"main"},{"type":"dots","points":[[0.222,15.5]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.318,19.5,0.236,15.1]],"tone":"mute","dashed":true},{"type":"line","points":[[0.318,19.5],[0.303,19.7]],"tone":"main"},{"type":"dots","points":[[0.318,19.5]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.238,19.2,0.236,15.1]],"tone":"mute","dashed":true},{"type":"line","points":[[0.238,19.2],[0.303,19.7]],"tone":"main"},{"type":"dots","points":[[0.238,19.2]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.302,15.2,0.303,19.7]],"tone":"mute","dashed":true},{"type":"line","points":[[0.302,15.2],[0.236,15.1]],"tone":"main"},{"type":"dots","points":[[0.302,15.2]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.268,20.8,0.236,15.1]],"tone":"mute","dashed":true},{"type":"line","points":[[0.268,20.8],[0.303,19.7]],"tone":"main"},{"type":"dots","points":[[0.268,20.8]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.285,14.6,0.303,19.7]],"tone":"mute","dashed":true},{"type":"line","points":[[0.285,14.6],[0.236,15.1]],"tone":"main"},{"type":"dots","points":[[0.285,14.6]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.246,18.4,0.236,15.1]],"tone":"mute","dashed":true},{"type":"line","points":[[0.246,18.4],[0.303,19.7]],"tone":"main"},{"type":"dots","points":[[0.246,18.4]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.292,16.2,0.303,19.7]],"tone":"mute","dashed":true},{"type":"line","points":[[0.292,16.2],[0.236,15.1]],"tone":"main"},{"type":"dots","points":[[0.292,16.2]],"tone":"main","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Mango 1: plain numbers say crate 0 (14.01 against 81.11), fair units say crate 0 (0.40 against 2.70).","hi-Latn":"Aam 1: seedhe numbers crate 0 kehte hain (14.01, doosra 81.11), barabar units crate 0 (0.40, doosra 2.70)."},"panels":[{"type":"plot","x":[190,350],"y":[12,23],"marks":[0,1,2,3,4,5,6],"xLabel":"grams","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,11,12,13],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 0","tone":"main"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 2: plain numbers say crate 1 (15.00 against 82.12), fair units say crate 1 (0.40 against 2.77).","hi-Latn":"Aam 2: seedhe numbers crate 1 kehte hain (15.00, doosra 82.12), barabar units crate 1 (0.40, doosra 2.77)."},"panels":[{"type":"plot","x":[190,350],"y":[12,23],"marks":[0,1,2,3,14,15,16],"xLabel":"grams","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,17,18,19],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 1","tone":"main"},{"label":"Fair units","value":"crate 1","tone":"good"}]},{"caption":{"en":"Mango 3: plain numbers say crate 0 (4.56 against 65.00), fair units say crate 0 (1.62 against 1.73).","hi-Latn":"Aam 3: seedhe numbers crate 0 kehte hain (4.56, doosra 65.00), barabar units crate 0 (1.62, doosra 1.73)."},"panels":[{"type":"plot","x":[190,350],"y":[12,23],"marks":[0,1,2,3,20,21,22],"xLabel":"grams","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,23,24,25],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 0","tone":"main"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 4: plain numbers say crate 1 (4.61 against 66.00), fair units say crate 0 (1.74 against 1.77).","hi-Latn":"Aam 4: seedhe numbers crate 1 kehte hain (4.61, doosra 66.00), barabar units crate 0 (1.74, doosra 1.77)."},"panels":[{"type":"plot","x":[190,350],"y":[12,23],"marks":[0,1,2,3,26,27,28],"xLabel":"grams","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,29,30,31],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 1","tone":"bad"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 5: plain numbers say crate 0 (32.50 against 35.02), fair units say crate 1 (1.02 against 2.40).","hi-Latn":"Aam 5: seedhe numbers crate 0 kehte hain (32.50, doosra 35.02), barabar units crate 1 (1.02, doosra 2.40)."},"panels":[{"type":"plot","x":[190,350],"y":[12,23],"marks":[0,1,2,3,32,33,34],"xLabel":"grams","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,35,36,37],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 0","tone":"bad"},{"label":"Fair units","value":"crate 1","tone":"good"}]},{"caption":{"en":"Mango 6: plain numbers say crate 1 (18.71 against 49.00), fair units say crate 0 (1.31 against 2.07).","hi-Latn":"Aam 6: seedhe numbers crate 1 kehte hain (18.71, doosra 49.00), barabar units crate 0 (1.31, doosra 2.07)."},"panels":[{"type":"plot","x":[190,350],"y":[12,23],"marks":[0,1,2,3,38,39,40],"xLabel":"grams","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,41,42,43],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 1","tone":"bad"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 7: plain numbers say crate 0 (10.53 against 57.01), fair units say crate 0 (1.33 against 1.59).","hi-Latn":"Aam 7: seedhe numbers crate 0 kehte hain (10.53, doosra 57.01), barabar units crate 0 (1.33, doosra 1.59)."},"panels":[{"type":"plot","x":[190,350],"y":[12,23],"marks":[0,1,2,3,44,45,46],"xLabel":"grams","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,47,48,49],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 0","tone":"main"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 8: plain numbers say crate 1 (11.54 against 56.01), fair units say crate 1 (1.41 against 1.54).","hi-Latn":"Aam 8: seedhe numbers crate 1 kehte hain (11.54, doosra 56.01), barabar units crate 1 (1.41, doosra 1.54)."},"panels":[{"type":"plot","x":[190,350],"y":[12,23],"marks":[0,1,2,3,50,51,52],"xLabel":"grams","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,53,54,55],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 1","tone":"main"},{"label":"Fair units","value":"crate 1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Mango 1: plain numbers say crate 0 (0.40 against 4.20), fair units say crate 0 (0.40 against 2.70).","hi-Latn":"Aam 1: seedhe numbers crate 0 kehte hain (0.40, doosra 4.20), barabar units crate 0 (0.40, doosra 2.70)."},"panels":[{"type":"plot","x":[0.19,0.35],"y":[12,23],"marks":[56,57,58,59,60,61,62],"xLabel":"kilograms","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,11,12,13],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 0","tone":"main"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 2: plain numbers say crate 1 (0.20 against 4.40), fair units say crate 1 (0.40 against 2.77).","hi-Latn":"Aam 2: seedhe numbers crate 1 kehte hain (0.20, doosra 4.40), barabar units crate 1 (0.40, doosra 2.77)."},"panels":[{"type":"plot","x":[0.19,0.35],"y":[12,23],"marks":[56,57,58,59,63,64,65],"xLabel":"kilograms","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,17,18,19],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 1","tone":"main"},{"label":"Fair units","value":"crate 1","tone":"good"}]},{"caption":{"en":"Mango 3: plain numbers say crate 1 (0.50 against 4.10), fair units say crate 0 (1.62 against 1.73).","hi-Latn":"Aam 3: seedhe numbers crate 1 kehte hain (0.50, doosra 4.10), barabar units crate 0 (1.62, doosra 1.73)."},"panels":[{"type":"plot","x":[0.19,0.35],"y":[12,23],"marks":[56,57,58,59,66,67,68],"xLabel":"kilograms","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,23,24,25],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 1","tone":"bad"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 4: plain numbers say crate 0 (0.12 against 4.50), fair units say crate 0 (1.74 against 1.77).","hi-Latn":"Aam 4: seedhe numbers crate 0 kehte hain (0.12, doosra 4.50), barabar units crate 0 (1.74, doosra 1.77)."},"panels":[{"type":"plot","x":[0.19,0.35],"y":[12,23],"marks":[56,57,58,59,69,70,71],"xLabel":"kilograms","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,29,30,31],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 0","tone":"main"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 5: plain numbers say crate 1 (1.10 against 5.70), fair units say crate 1 (1.02 against 2.40).","hi-Latn":"Aam 5: seedhe numbers crate 1 kehte hain (1.10, doosra 5.70), barabar units crate 1 (1.02, doosra 2.40)."},"panels":[{"type":"plot","x":[0.19,0.35],"y":[12,23],"marks":[56,57,58,59,72,73,74],"xLabel":"kilograms","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,35,36,37],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 1","tone":"main"},{"label":"Fair units","value":"crate 1","tone":"good"}]},{"caption":{"en":"Mango 6: plain numbers say crate 0 (0.50 against 5.10), fair units say crate 0 (1.31 against 2.07).","hi-Latn":"Aam 6: seedhe numbers crate 0 kehte hain (0.50, doosra 5.10), barabar units crate 0 (1.31, doosra 2.07)."},"panels":[{"type":"plot","x":[0.19,0.35],"y":[12,23],"marks":[56,57,58,59,75,76,77],"xLabel":"kilograms","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,41,42,43],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 0","tone":"main"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 7: plain numbers say crate 1 (1.30 against 3.30), fair units say crate 0 (1.33 against 1.59).","hi-Latn":"Aam 7: seedhe numbers crate 1 kehte hain (1.30, doosra 3.30), barabar units crate 0 (1.33, doosra 1.59)."},"panels":[{"type":"plot","x":[0.19,0.35],"y":[12,23],"marks":[56,57,58,59,78,79,80],"xLabel":"kilograms","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,47,48,49],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 1","tone":"bad"},{"label":"Fair units","value":"crate 0","tone":"good"}]},{"caption":{"en":"Mango 8: plain numbers say crate 0 (1.10 against 3.50), fair units say crate 1 (1.41 against 1.54).","hi-Latn":"Aam 8: seedhe numbers crate 0 kehte hain (1.10, doosra 3.50), barabar units crate 1 (1.41, doosra 1.54)."},"panels":[{"type":"plot","x":[0.19,0.35],"y":[12,23],"marks":[56,57,58,59,81,82,83],"xLabel":"kilograms","yLabel":"sweetness","title":{"en":"Plain numbers","hi-Latn":"Seedhe numbers"}},{"type":"plot","x":[-2.4,2.4],"y":[-2.4,2.4],"marks":[7,8,9,10,53,54,55],"xLabel":"fair weight","yLabel":"fair sweetness","title":{"en":"Fair units","hi-Latn":"Barabar units"}}],"readouts":[{"label":"Plain numbers","value":"crate 0","tone":"bad"},{"label":"Fair units","value":"crate 1","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which rows give the mean and spread when you scale columns?",
+    "back": "Only the known rows. New rows are changed with those same numbers. A column whose known values are all equal is left out: compare max and min, not the computed spread with 0."
+  },
+  "related": [
+    "ml-canal-shortest-ditches",
+    "ml-grade-app-met-before"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har aam us crate mein jiske jaisa wo sabse zyada hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `m`, `d` aur `k` hain. Phir `n` lines, har ek mein ek known aam ki `d` values aur ant mein uska crate, aur phir `m` lines, har ek mein ek new aam ki `d` values.",
+      "output_format": "Har naye aam ke liye ek line: uska crate aur distance 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 5000`\n- `1 ≤ d ≤ 8`\n- `1 ≤ k ≤ 10, k ≤ n`\n- `the sum of (n + m) · d over all cases ≤ 80000`\n- `-1000 ≤ every value ≤ 1000, at most 2 decimals`\n- `σ ≥ 0.01 in every column that is not left out`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek known aur ek new aam hamesha hota hai.",
+        "ties": "0.000000001 se kam farq wali distances barabar hain; sabse chhota crate number jeetta hai.",
+        "floating": "Distances 0.000001 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Weight ko grams ki jagah kilograms mein likho. Kya crate badalna chahiye? Column ke saath kya karein ki uski unit se farq na pade?",
+        "Mean aur spread wahi hain jo known aamon se seekha gaya. Naya aam unse sirf naapa jaata hai; wo unhe kabhi nahi badalta.",
+        "Chhodne wale columns sabse badi aur sabse chhoti known value ki tulna se dhoondho. Teen baar `0.1` ka nikala hua spread 0 ki jagah ek bahut chhota number ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaron steps seedhe loops se karo, ek baar mein ek column, ek crate aur ek naya aam."
+        },
+        {
+          "name": "optimal",
+          "summary": "Known rows se mean aur spread seekho, dono tables ko unse badlo, har crate ka average lo aur har nayi row ko har centre se ek saath compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Column 3 saare known aamon mein ek jaisa hai, isliye chhoot jaata hai. Mean 250 aur 12, spread 50 aur 2, centres (0, -1) aur (0, 1). Pehla naya aam (2, 0.5) banta hai: crate 0 se 2.5 aur crate 1 se 2.061553. Doosra (0, 0) banta hai, dono se 1, isliye crate 0."
+            },
+            {
+              "explanation": "Case 1 mein ek hi known aam hai, isliye column kabhi nahi badalta aur chhoot jaata hai: distance 0. Case 2 mein mean 2 aur spread 1 se centres 1 aur -1 par hain; naya aam -2 par hai, crate 1 ke paas."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do crates ke aam weight aur mithaas ke hisaab se, ek baar seedhe numbers mein aur ek baar barabar units mein. Har step ek naya aam laata hai jisse har crate ke centre tak line hai. Weight grams ya kilograms mein karo aur dekho kaunse jawab badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Columns scale karte waqt mean aur spread kin rows se aate hain?",
+        "back": "Sirf known rows se. Nayi rows unhi numbers se badli jaati hain. Jis column ki known values sab barabar hain wo chhoot jaata hai: max aur min compare karo, nikale hue spread ko 0 se nahi."
+      }
+    }
+  }
+}

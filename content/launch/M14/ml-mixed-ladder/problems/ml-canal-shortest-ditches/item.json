@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-canal-shortest-ditches",
+  "version": 1,
+  "title": "Every farm digs its shortest ditch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1130,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "projection"
+    ],
+    "patterns": [
+      "projection",
+      "clamping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of projecting points on a line segment.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, then a line with the x and y of `a` and the x and y of `b`, then `n` lines with the x and y of a farm.",
+  "output_format": "For every case first one line with the total length, then `n` lines with the x and y of each meeting point, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ every x and y ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one farm.",
+    "ties": "The shortest ditch of a farm is always unique.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-canal-without-ends.py"
+      },
+      "expect": "WA",
+      "why": "Lets the canal go on for ever, so farms beyond an end get a point where there is no canal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-length.py"
+      },
+      "expect": "WA",
+      "why": "Divides the dot product by the length of the canal and not by its square, which is right only for a canal of length 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-check-for-a-well.py"
+      },
+      "expect": "FAIL",
+      "why": "Divides by 0 when both ends of the canal are the same point, and the answer is not a number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-measures-to-the-near-end.py"
+      },
+      "expect": "WA",
+      "why": "Takes the nearer end of the canal for every farm and never a point between the ends."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n0.00 0.00 4.00 2.00\n1.00 3.00\n6.00 2.00\n-1.00 0.00\n",
+          "expected": "5.236068\n2.000000 1.000000\n4.000000 2.000000\n0.000000 0.000000\n",
+          "explanation": "The first farm meets the canal in its middle, 2.236068 away. The second lies past the end, so its ditch goes to (4, 2), length 2. The third lies before the start, length 1. Together 5.236068."
+        },
+        {
+          "input": "2\n1\n3.00 3.00 3.00 3.00\n0.00 7.00\n1\n1.00 0.00 1.00 8.00\n4.00 5.00\n",
+          "expected": "5.000000\n3.000000 3.000000\n3.000000\n1.000000 5.000000\n",
+          "explanation": "In case 1 the canal is only the well at (3, 3), and the farm is 5 away. In case 2 the canal is upright, so the ditch goes straight left to (1, 5)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0.00 0.00 0.00 0.00\n0.00 0.00\n",
+          "note": "the farm is the well itself"
+        },
+        {
+          "input": "1\n1\n0.00 0.00 2.00 0.00\n1.00 1.00\n",
+          "note": "one farm above a flat canal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n-1000.00 -1000.00 1000.00 1000.00\n-1000.00 1000.00\n1000.00 -1000.00\n",
+          "note": "the longest canal, farms in the other corners"
+        },
+        {
+          "input": "1\n3\n0.00 0.00 0.01 0.00\n1000.00 1000.00\n-1000.00 1000.00\n0.00 -1000.00\n",
+          "note": "the shortest canal, far farms"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n1.00 1.00 5.00 3.00\n0.00 3.00\n4.00 5.00\n",
+          "note": "farms exactly across from the two ends"
+        },
+        {
+          "input": "1\n4\n0.00 0.00 6.00 3.00\n2.00 1.00\n6.00 3.00\n8.00 4.00\n-2.00 -1.00\n",
+          "note": "farms on the canal and on its line but beyond it"
+        },
+        {
+          "input": "1\n3\n5.00 4.00 -3.00 -2.00\n0.00 0.00\n9.00 9.00\n-4.00 1.00\n",
+          "note": "the canal runs backwards"
+        },
+        {
+          "input": "1\n3\n2.50 -1.50 2.50 -1.50\n2.50 -1.50\n5.50 2.50\n-0.50 -5.50\n",
+          "note": "a well with several farms"
+        },
+        {
+          "input": "1\n2\n1.00 0.00 4.00 1.00\n2.00 3.00\n3.00 -2.00\n",
+          "note": "two farms, so the table of farms is square"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "well"
+        ],
+        [
+          13,
+          40,
+          6,
+          "straight"
+        ],
+        [
+          14,
+          40,
+          6,
+          "on"
+        ],
+        [
+          15,
+          40,
+          8,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          8,
+          "beyond"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          400,
+          "beyond"
+        ],
+        [
+          32,
+          50,
+          400,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the ends for a moment. At what angle does the shortest ditch meet a very long straight canal?",
+    "Say how far along the canal a point is with one number: 0 at `a`, 1 at `b`. The dot product of the farm (seen from `a`) with `b - a`, divided by the squared length of `b - a`, gives this number.",
+    "When the number is below 0 or above 1, the point is off the canal, and the nearest end is the answer. Handle `a` equal to `b` before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(100 n)",
+      "space": "O(n)",
+      "summary": "For each farm halve the piece of canal again and again, keeping the half towards which the ditch gets shorter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One dot product a farm gives its place along the canal; hold that place between 0 and 1 and measure the ditch from there."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A canal between two points and one farm. The ditch tries 13 places along the canal from start to end, and a second plot shows its length at each place. Choose where the farm lies.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"farm","kind":"choice","label":{"en":"The farm lies","hi-Latn":"Khet kahan hai"},"values":["beside the canal","past the end","before the start"],"start":0}],"marks":[{"type":"segments","pairs":[[2,1.5,8,4.5]],"tone":"second"},{"type":"words","at":[5.6,2.5],"text":{"en":"canal","hi-Latn":"nahar"},"tone":"second"},{"type":"segments","pairs":[[3.5,6,2,1.5]],"tone":"good","dashed":true},{"type":"line","points":[[3.5,6],[2,1.5]],"tone":"good"},{"type":"dots","points":[[3.5,6]],"tone":"third","shape":"square","big":true,"labels":["farm"]},{"type":"dots","points":[[2,1.5]],"tone":"good","big":true},{"type":"line","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4],[0.5,3.354],[0.5833,3.4],[0.6667,3.536],[0.75,3.75],[0.8333,4.031],[0.9167,4.366],[1,4.743]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,4.743]],"tone":"main"},{"type":"dots","points":[[0,4.743]],"tone":"good","big":true},{"type":"segments","pairs":[[3.5,6,2.5,1.75]],"tone":"good","dashed":true},{"type":"line","points":[[3.5,6],[2.5,1.75]],"tone":"good"},{"type":"dots","points":[[2.5,1.75]],"tone":"good","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366]],"tone":"main"},{"type":"dots","points":[[0.08333,4.366]],"tone":"good","big":true},{"type":"segments","pairs":[[3.5,6,3,2]],"tone":"good","dashed":true},{"type":"line","points":[[3.5,6],[3,2]],"tone":"good"},{"type":"dots","points":[[3,2]],"tone":"good","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031]],"tone":"main"},{"type":"dots","points":[[0.1667,4.031]],"tone":"good","big":true},{"type":"segments","pairs":[[3.5,6,3.5,2.25]],"tone":"good","dashed":true},{"type":"line","points":[[3.5,6],[3.5,2.25]],"tone":"good"},{"type":"dots","points":[[3.5,2.25]],"tone":"good","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75]],"tone":"main"},{"type":"dots","points":[[0.25,3.75]],"tone":"good","big":true},{"type":"segments","pairs":[[3.5,6,4,2.5]],"tone":"good","dashed":true},{"type":"line","points":[[3.5,6],[4,2.5]],"tone":"good"},{"type":"dots","points":[[4,2.5]],"tone":"good","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536]],"tone":"main"},{"type":"dots","points":[[0.3333,3.536]],"tone":"good","big":true},{"type":"segments","pairs":[[3.5,6,4.5,2.75]],"tone":"good","dashed":true},{"type":"line","points":[[3.5,6],[4.5,2.75]],"tone":"good"},{"type":"dots","points":[[4.5,2.75]],"tone":"good","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4]],"tone":"main"},{"type":"dots","points":[[0.4167,3.4]],"tone":"good","big":true},{"type":"segments","pairs":[[3.5,6,5,3]],"tone":"good","dashed":true},{"type":"line","points":[[3.5,6],[5,3]],"tone":"good"},{"type":"dots","points":[[5,3]],"tone":"good","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4],[0.5,3.354]],"tone":"main"},{"type":"dots","points":[[0.5,3.354]],"tone":"good","big":true},{"type":"line","points":[[3.5,6],[5.5,3.25]],"tone":"main"},{"type":"dots","points":[[5.5,3.25]],"tone":"main","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4],[0.5,3.354],[0.5833,3.4]],"tone":"main"},{"type":"line","points":[[3.5,6],[6,3.5]],"tone":"main"},{"type":"dots","points":[[6,3.5]],"tone":"main","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4],[0.5,3.354],[0.5833,3.4],[0.6667,3.536]],"tone":"main"},{"type":"line","points":[[3.5,6],[6.5,3.75]],"tone":"main"},{"type":"dots","points":[[6.5,3.75]],"tone":"main","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4],[0.5,3.354],[0.5833,3.4],[0.6667,3.536],[0.75,3.75]],"tone":"main"},{"type":"line","points":[[3.5,6],[7,4]],"tone":"main"},{"type":"dots","points":[[7,4]],"tone":"main","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4],[0.5,3.354],[0.5833,3.4],[0.6667,3.536],[0.75,3.75],[0.8333,4.031]],"tone":"main"},{"type":"line","points":[[3.5,6],[7.5,4.25]],"tone":"main"},{"type":"dots","points":[[7.5,4.25]],"tone":"main","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4],[0.5,3.354],[0.5833,3.4],[0.6667,3.536],[0.75,3.75],[0.8333,4.031],[0.9167,4.366]],"tone":"main"},{"type":"line","points":[[3.5,6],[8,4.5]],"tone":"main"},{"type":"dots","points":[[8,4.5]],"tone":"main","big":true},{"type":"dots","points":[[0,4.743],[0.08333,4.366],[0.1667,4.031],[0.25,3.75],[0.3333,3.536],[0.4167,3.4],[0.5,3.354],[0.5833,3.4],[0.6667,3.536],[0.75,3.75],[0.8333,4.031],[0.9167,4.366],[1,4.743]],"tone":"main"},{"type":"segments","pairs":[[9.5,6.5,2,1.5]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[2,1.5]],"tone":"good"},{"type":"dots","points":[[9.5,6.5]],"tone":"third","shape":"square","big":true,"labels":["farm"]},{"type":"line","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25],[0.5,5.701],[0.5833,5.154],[0.6667,4.61],[0.75,4.07],[0.8333,3.536],[0.9167,3.01],[1,2.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,9.014]],"tone":"main"},{"type":"dots","points":[[0,9.014]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,2.5,1.75]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[2.5,1.75]],"tone":"good"},{"type":"dots","points":[[0,9.014],[0.08333,8.459]],"tone":"main"},{"type":"dots","points":[[0.08333,8.459]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,3,2]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[3,2]],"tone":"good"},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906]],"tone":"main"},{"type":"dots","points":[[0.1667,7.906]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,3.5,2.25]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[3.5,2.25]],"tone":"good"},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353]],"tone":"main"},{"type":"dots","points":[[0.25,7.353]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,4,2.5]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[4,2.5]],"tone":"good"},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801]],"tone":"main"},{"type":"dots","points":[[0.3333,6.801]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,4.5,2.75]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[4.5,2.75]],"tone":"good"},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25]],"tone":"main"},{"type":"dots","points":[[0.4167,6.25]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,5,3]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[5,3]],"tone":"good"},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25],[0.5,5.701]],"tone":"main"},{"type":"dots","points":[[0.5,5.701]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,5.5,3.25]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[5.5,3.25]],"tone":"good"},{"type":"dots","points":[[5.5,3.25]],"tone":"good","big":true},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25],[0.5,5.701],[0.5833,5.154]],"tone":"main"},{"type":"dots","points":[[0.5833,5.154]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,6,3.5]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[6,3.5]],"tone":"good"},{"type":"dots","points":[[6,3.5]],"tone":"good","big":true},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25],[0.5,5.701],[0.5833,5.154],[0.6667,4.61]],"tone":"main"},{"type":"dots","points":[[0.6667,4.61]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,6.5,3.75]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[6.5,3.75]],"tone":"good"},{"type":"dots","points":[[6.5,3.75]],"tone":"good","big":true},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25],[0.5,5.701],[0.5833,5.154],[0.6667,4.61],[0.75,4.07]],"tone":"main"},{"type":"dots","points":[[0.75,4.07]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,7,4]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[7,4]],"tone":"good"},{"type":"dots","points":[[7,4]],"tone":"good","big":true},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25],[0.5,5.701],[0.5833,5.154],[0.6667,4.61],[0.75,4.07],[0.8333,3.536]],"tone":"main"},{"type":"dots","points":[[0.8333,3.536]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,7.5,4.25]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[7.5,4.25]],"tone":"good"},{"type":"dots","points":[[7.5,4.25]],"tone":"good","big":true},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25],[0.5,5.701],[0.5833,5.154],[0.6667,4.61],[0.75,4.07],[0.8333,3.536],[0.9167,3.01]],"tone":"main"},{"type":"dots","points":[[0.9167,3.01]],"tone":"good","big":true},{"type":"segments","pairs":[[9.5,6.5,8,4.5]],"tone":"good","dashed":true},{"type":"line","points":[[9.5,6.5],[8,4.5]],"tone":"good"},{"type":"dots","points":[[8,4.5]],"tone":"good","big":true},{"type":"dots","points":[[0,9.014],[0.08333,8.459],[0.1667,7.906],[0.25,7.353],[0.3333,6.801],[0.4167,6.25],[0.5,5.701],[0.5833,5.154],[0.6667,4.61],[0.75,4.07],[0.8333,3.536],[0.9167,3.01],[1,2.5]],"tone":"main"},{"type":"dots","points":[[1,2.5]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,3,2,1.5]],"tone":"good","dashed":true},{"type":"line","points":[[0.5,3],[2,1.5]],"tone":"good"},{"type":"dots","points":[[0.5,3]],"tone":"third","shape":"square","big":true,"labels":["farm"]},{"type":"line","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008],[0.5,4.5],[0.5833,5.006],[0.6667,5.523],[0.75,6.047],[0.8333,6.576],[0.9167,7.111],[1,7.649]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,2.121]],"tone":"main"},{"type":"dots","points":[[0,2.121]],"tone":"good","big":true},{"type":"line","points":[[0.5,3],[2.5,1.75]],"tone":"main"},{"type":"dots","points":[[2.5,1.75]],"tone":"main","big":true},{"type":"dots","points":[[0,2.121],[0.08333,2.358]],"tone":"main"},{"type":"line","points":[[0.5,3],[3,2]],"tone":"main"},{"type":"dots","points":[[3,2]],"tone":"main","big":true},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693]],"tone":"main"},{"type":"line","points":[[0.5,3],[3.5,2.25]],"tone":"main"},{"type":"dots","points":[[3.5,2.25]],"tone":"main","big":true},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092]],"tone":"main"},{"type":"line","points":[[0.5,3],[4,2.5]],"tone":"main"},{"type":"dots","points":[[4,2.5]],"tone":"main","big":true},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536]],"tone":"main"},{"type":"line","points":[[0.5,3],[4.5,2.75]],"tone":"main"},{"type":"dots","points":[[4.5,2.75]],"tone":"main","big":true},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008]],"tone":"main"},{"type":"line","points":[[0.5,3],[5,3]],"tone":"main"},{"type":"dots","points":[[5,3]],"tone":"main","big":true},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008],[0.5,4.5]],"tone":"main"},{"type":"line","points":[[0.5,3],[5.5,3.25]],"tone":"main"},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008],[0.5,4.5],[0.5833,5.006]],"tone":"main"},{"type":"line","points":[[0.5,3],[6,3.5]],"tone":"main"},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008],[0.5,4.5],[0.5833,5.006],[0.6667,5.523]],"tone":"main"},{"type":"line","points":[[0.5,3],[6.5,3.75]],"tone":"main"},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008],[0.5,4.5],[0.5833,5.006],[0.6667,5.523],[0.75,6.047]],"tone":"main"},{"type":"line","points":[[0.5,3],[7,4]],"tone":"main"},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008],[0.5,4.5],[0.5833,5.006],[0.6667,5.523],[0.75,6.047],[0.8333,6.576]],"tone":"main"},{"type":"line","points":[[0.5,3],[7.5,4.25]],"tone":"main"},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008],[0.5,4.5],[0.5833,5.006],[0.6667,5.523],[0.75,6.047],[0.8333,6.576],[0.9167,7.111]],"tone":"main"},{"type":"line","points":[[0.5,3],[8,4.5]],"tone":"main"},{"type":"dots","points":[[0,2.121],[0.08333,2.358],[0.1667,2.693],[0.25,3.092],[0.3333,3.536],[0.4167,4.008],[0.5,4.5],[0.5833,5.006],[0.6667,5.523],[0.75,6.047],[0.8333,6.576],[0.9167,7.111],[1,7.649]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Meeting at (2.0, 1.50) the ditch is 4.74 long: the shortest so far.","hi-Latn":"(2.0, 1.50) par milne se naali 4.74 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,2,3,4,5],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,7,8],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.74","tone":"main"},{"label":"Shortest so far","value":"4.74","tone":"good"}]},{"caption":{"en":"Meeting at (2.5, 1.75) the ditch is 4.37 long: the shortest so far.","hi-Latn":"(2.5, 1.75) par milne se naali 4.37 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,9,10,4,11],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,12,13],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.37","tone":"main"},{"label":"Shortest so far","value":"4.37","tone":"good"}]},{"caption":{"en":"Meeting at (3.0, 2.00) the ditch is 4.03 long: the shortest so far.","hi-Latn":"(3.0, 2.00) par milne se naali 4.03 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,14,15,4,16],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,17,18],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.03","tone":"main"},{"label":"Shortest so far","value":"4.03","tone":"good"}]},{"caption":{"en":"Meeting at (3.5, 2.25) the ditch is 3.75 long: the shortest so far.","hi-Latn":"(3.5, 2.25) par milne se naali 3.75 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,19,20,4,21],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,22,23],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.75","tone":"main"},{"label":"Shortest so far","value":"3.75","tone":"good"}]},{"caption":{"en":"Meeting at (4.0, 2.50) the ditch is 3.54 long: the shortest so far.","hi-Latn":"(4.0, 2.50) par milne se naali 3.54 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,24,25,4,26],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,27,28],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.54","tone":"main"},{"label":"Shortest so far","value":"3.54","tone":"good"}]},{"caption":{"en":"Meeting at (4.5, 2.75) the ditch is 3.40 long: the shortest so far.","hi-Latn":"(4.5, 2.75) par milne se naali 3.40 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,29,30,4,31],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,32,33],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.40","tone":"main"},{"label":"Shortest so far","value":"3.40","tone":"good"}]},{"caption":{"en":"Meeting at (5.0, 3.00) the ditch is 3.35 long: the shortest so far.","hi-Latn":"(5.0, 3.00) par milne se naali 3.35 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,34,35,4,36],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,37,38],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.35","tone":"main"},{"label":"Shortest so far","value":"3.35","tone":"good"}]},{"caption":{"en":"Meeting at (5.5, 3.25) the ditch is 3.40 long; the dashed one, 3.35, is shorter.","hi-Latn":"(5.5, 3.25) par milne se naali 3.40 lambi hai; dashed wali, 3.35, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,34,39,4,40],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,41,38],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.40","tone":"main"},{"label":"Shortest so far","value":"3.35","tone":"good"}]},{"caption":{"en":"Meeting at (6.0, 3.50) the ditch is 3.54 long; the dashed one, 3.35, is shorter.","hi-Latn":"(6.0, 3.50) par milne se naali 3.54 lambi hai; dashed wali, 3.35, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,34,42,4,43],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,44,38],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.54","tone":"main"},{"label":"Shortest so far","value":"3.35","tone":"good"}]},{"caption":{"en":"Meeting at (6.5, 3.75) the ditch is 3.75 long; the dashed one, 3.35, is shorter.","hi-Latn":"(6.5, 3.75) par milne se naali 3.75 lambi hai; dashed wali, 3.35, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,34,45,4,46],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,47,38],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.75","tone":"main"},{"label":"Shortest so far","value":"3.35","tone":"good"}]},{"caption":{"en":"Meeting at (7.0, 4.00) the ditch is 4.03 long; the dashed one, 3.35, is shorter.","hi-Latn":"(7.0, 4.00) par milne se naali 4.03 lambi hai; dashed wali, 3.35, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,34,48,4,49],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,50,38],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.03","tone":"main"},{"label":"Shortest so far","value":"3.35","tone":"good"}]},{"caption":{"en":"Meeting at (7.5, 4.25) the ditch is 4.37 long; the dashed one, 3.35, is shorter.","hi-Latn":"(7.5, 4.25) par milne se naali 4.37 lambi hai; dashed wali, 3.35, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,34,51,4,52],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,53,38],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.37","tone":"main"},{"label":"Shortest so far","value":"3.35","tone":"good"}]},{"caption":{"en":"Meeting at (8.0, 4.50) the ditch is 4.74 long; the dashed one, 3.35, is shorter.","hi-Latn":"(8.0, 4.50) par milne se naali 4.74 lambi hai; dashed wali, 3.35, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,34,54,4,55],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,5.218],"marks":[6,56,38],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.74","tone":"main"},{"label":"Shortest so far","value":"3.35","tone":"good"}]}]},{"frames":[{"caption":{"en":"Meeting at (2.0, 1.50) the ditch is 9.01 long: the shortest so far.","hi-Latn":"(2.0, 1.50) par milne se naali 9.01 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,57,58,59,5],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,61,62],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"9.01","tone":"main"},{"label":"Shortest so far","value":"9.01","tone":"good"}]},{"caption":{"en":"Meeting at (2.5, 1.75) the ditch is 8.46 long: the shortest so far.","hi-Latn":"(2.5, 1.75) par milne se naali 8.46 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,63,64,59,11],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,65,66],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"8.46","tone":"main"},{"label":"Shortest so far","value":"8.46","tone":"good"}]},{"caption":{"en":"Meeting at (3.0, 2.00) the ditch is 7.91 long: the shortest so far.","hi-Latn":"(3.0, 2.00) par milne se naali 7.91 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,67,68,59,16],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,69,70],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"7.91","tone":"main"},{"label":"Shortest so far","value":"7.91","tone":"good"}]},{"caption":{"en":"Meeting at (3.5, 2.25) the ditch is 7.35 long: the shortest so far.","hi-Latn":"(3.5, 2.25) par milne se naali 7.35 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,71,72,59,21],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,73,74],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"7.35","tone":"main"},{"label":"Shortest so far","value":"7.35","tone":"good"}]},{"caption":{"en":"Meeting at (4.0, 2.50) the ditch is 6.80 long: the shortest so far.","hi-Latn":"(4.0, 2.50) par milne se naali 6.80 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,75,76,59,26],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,77,78],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"6.80","tone":"main"},{"label":"Shortest so far","value":"6.80","tone":"good"}]},{"caption":{"en":"Meeting at (4.5, 2.75) the ditch is 6.25 long: the shortest so far.","hi-Latn":"(4.5, 2.75) par milne se naali 6.25 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,79,80,59,31],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,81,82],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"6.25","tone":"main"},{"label":"Shortest so far","value":"6.25","tone":"good"}]},{"caption":{"en":"Meeting at (5.0, 3.00) the ditch is 5.70 long: the shortest so far.","hi-Latn":"(5.0, 3.00) par milne se naali 5.70 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,83,84,59,36],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,85,86],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"5.70","tone":"main"},{"label":"Shortest so far","value":"5.70","tone":"good"}]},{"caption":{"en":"Meeting at (5.5, 3.25) the ditch is 5.15 long: the shortest so far.","hi-Latn":"(5.5, 3.25) par milne se naali 5.15 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,87,88,59,89],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,90,91],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"5.15","tone":"main"},{"label":"Shortest so far","value":"5.15","tone":"good"}]},{"caption":{"en":"Meeting at (6.0, 3.50) the ditch is 4.61 long: the shortest so far.","hi-Latn":"(6.0, 3.50) par milne se naali 4.61 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,92,93,59,94],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,95,96],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.61","tone":"main"},{"label":"Shortest so far","value":"4.61","tone":"good"}]},{"caption":{"en":"Meeting at (6.5, 3.75) the ditch is 4.07 long: the shortest so far.","hi-Latn":"(6.5, 3.75) par milne se naali 4.07 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,97,98,59,99],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,100,101],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.07","tone":"main"},{"label":"Shortest so far","value":"4.07","tone":"good"}]},{"caption":{"en":"Meeting at (7.0, 4.00) the ditch is 3.54 long: the shortest so far.","hi-Latn":"(7.0, 4.00) par milne se naali 3.54 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,102,103,59,104],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,105,106],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.54","tone":"main"},{"label":"Shortest so far","value":"3.54","tone":"good"}]},{"caption":{"en":"Meeting at (7.5, 4.25) the ditch is 3.01 long: the shortest so far.","hi-Latn":"(7.5, 4.25) par milne se naali 3.01 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,107,108,59,109],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,110,111],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.01","tone":"main"},{"label":"Shortest so far","value":"3.01","tone":"good"}]},{"caption":{"en":"Meeting at (8.0, 4.50) the ditch is 2.50 long: the shortest so far.","hi-Latn":"(8.0, 4.50) par milne se naali 2.50 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,112,113,59,114],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,9.915],"marks":[60,115,116],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"2.50","tone":"main"},{"label":"Shortest so far","value":"2.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"Meeting at (2.0, 1.50) the ditch is 2.12 long: the shortest so far.","hi-Latn":"(2.0, 1.50) par milne se naali 2.12 lambi hai: ab tak ki sabse chhoti."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,118,119,5],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,121,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"2.12","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (2.5, 1.75) the ditch is 2.36 long; the dashed one, 2.12, is shorter.","hi-Latn":"(2.5, 1.75) par milne se naali 2.36 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,123,119,124],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,125,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"2.36","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (3.0, 2.00) the ditch is 2.69 long; the dashed one, 2.12, is shorter.","hi-Latn":"(3.0, 2.00) par milne se naali 2.69 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,126,119,127],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,128,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"2.69","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (3.5, 2.25) the ditch is 3.09 long; the dashed one, 2.12, is shorter.","hi-Latn":"(3.5, 2.25) par milne se naali 3.09 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,129,119,130],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,131,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.09","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (4.0, 2.50) the ditch is 3.54 long; the dashed one, 2.12, is shorter.","hi-Latn":"(4.0, 2.50) par milne se naali 3.54 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,132,119,133],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,134,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"3.54","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (4.5, 2.75) the ditch is 4.01 long; the dashed one, 2.12, is shorter.","hi-Latn":"(4.5, 2.75) par milne se naali 4.01 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,135,119,136],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,137,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.01","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (5.0, 3.00) the ditch is 4.50 long; the dashed one, 2.12, is shorter.","hi-Latn":"(5.0, 3.00) par milne se naali 4.50 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,138,119,139],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,140,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"4.50","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (5.5, 3.25) the ditch is 5.01 long; the dashed one, 2.12, is shorter.","hi-Latn":"(5.5, 3.25) par milne se naali 5.01 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,141,119,40],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,142,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"5.01","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (6.0, 3.50) the ditch is 5.52 long; the dashed one, 2.12, is shorter.","hi-Latn":"(6.0, 3.50) par milne se naali 5.52 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,143,119,43],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,144,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"5.52","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (6.5, 3.75) the ditch is 6.05 long; the dashed one, 2.12, is shorter.","hi-Latn":"(6.5, 3.75) par milne se naali 6.05 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,145,119,46],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,146,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"6.05","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (7.0, 4.00) the ditch is 6.58 long; the dashed one, 2.12, is shorter.","hi-Latn":"(7.0, 4.00) par milne se naali 6.58 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,147,119,49],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,148,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"6.58","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (7.5, 4.25) the ditch is 7.11 long; the dashed one, 2.12, is shorter.","hi-Latn":"(7.5, 4.25) par milne se naali 7.11 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,149,119,52],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,150,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"7.11","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]},{"caption":{"en":"Meeting at (8.0, 4.50) the ditch is 7.65 long; the dashed one, 2.12, is shorter.","hi-Latn":"(8.0, 4.50) par milne se naali 7.65 lambi hai; dashed wali, 2.12, chhoti hai."},"panels":[{"type":"plot","x":[0,11],"y":[0,8],"marks":[0,1,117,151,119,55],"xLabel":"x","yLabel":"y","equal":true},{"type":"plot","x":[0,1.02],"y":[0,8.413],"marks":[120,152,122],"xLabel":"part of the canal passed","yLabel":"ditch length"}],"readouts":[{"label":"Ditch now","value":"7.65","tone":"main"},{"label":"Shortest so far","value":"2.12","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the point of a segment nearest to a point outside it?",
+    "back": "Place along the segment = dot of (point - a) with (b - a), divided by the squared length of b - a. Hold it between 0 and 1. If a equals b, the answer is a."
+  },
+  "related": [
+    "ml-curd-spoon-never-ends",
+    "ml-mangoes-most-alike-crate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har khet apni sabse chhoti naali khodta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein pehle `n` ki line hai, phir ek line mein `a` ke x aur y aur `b` ke x aur y, phir `n` lines, har ek mein ek khet ke x aur y.",
+      "output_format": "Har case ke liye pehle ek line mein kul lambai, phir `n` lines mein har milne wale point ke x aur y, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ every x and y ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek khet hamesha hota hai.",
+        "ties": "Khet ki sabse chhoti naali hamesha ek hi hoti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Thodi der siron ko bhool jao. Sabse chhoti naali ek bahut lambi seedhi nahar se kis angle par milti hai?",
+        "Nahar par koi point kitna aage hai, ye ek number se batao: `a` par 0, `b` par 1. Khet (`a` se dekha hua) aur `b - a` ka dot product, `b - a` ki squared length se divide karke, yahi number deta hai.",
+        "Number 0 se kam ya 1 se zyada ho to point nahar ke bahar hai, aur paas wala sira jawab hai. Divide karne se pehle `a` aur `b` barabar wala case sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har khet ke liye nahar ka tukda baar baar aadha karo aur wo aadha rakho jiski taraf naali chhoti hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har khet ke ek dot product se nahar par uski jagah milti hai; us jagah ko 0 aur 1 ke beech roko aur wahan se naali naapo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla khet nahar se uske beech mein milta hai, 2.236068 door. Doosra ant ke aage hai, isliye uski naali (4, 2) par jaati hai, lambai 2. Teesra shuruaat se pehle hai, lambai 1. Kul 5.236068."
+            },
+            {
+              "explanation": "Case 1 mein nahar bas (3, 3) par ek kuan hai, aur khet 5 door hai. Case 2 mein nahar khadi hai, isliye naali seedhi baayein (1, 5) tak jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do points ke beech ek nahar aur ek khet. Naali nahar par shuru se ant tak 13 jagah aazmaati hai, aur doosra plot har jagah par uski lambai dikhata hai. Chuno ki khet kahan hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Segment ka wo point kaise milta hai jo bahar ke ek point ke sabse paas hai?",
+        "back": "Segment par jagah = (point - a) aur (b - a) ka dot, b - a ki squared length se divide. Use 0 aur 1 ke beech roko. a aur b barabar hon to jawab a hai."
+      }
+    }
+  }
+}

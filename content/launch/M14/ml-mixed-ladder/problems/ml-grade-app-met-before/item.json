@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-grade-app-met-before",
+  "version": 1,
+  "title": "The grade app that had met them before",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1190,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-leakage",
+      "evaluation"
+    ],
+    "patterns": [
+      "membership-test",
+      "boolean-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of measuring a model only on groups it has not seen.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `k` and `n`; the `k` values of `built_ids`; the `n` values of `sheet_ids`; the `n` values of `truth`; the `n` values of `guess`.",
+  "output_format": "For every case one line with the three numbers in the order above, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k, n ≤ 30000`\n- `the sum of k over all cases ≤ 30000, and the sum of n too`\n- `1 ≤ student number ≤ 1000000000`\n- `0 ≤ grade ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "grade",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old sheet and one checked sheet.",
+    "no_answer": "The third number is -1 when every checked sheet is from a student the app has met.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-students.py"
+      },
+      "expect": "WA",
+      "why": "Counts different students for the first share, so a student with many checked sheets counts only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-sheets.py"
+      },
+      "expect": "WA",
+      "why": "Counts the right guesses on new students but divides by all checked sheets, also those that were taken out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average of an empty group when the app has met every student and prints nan instead of -1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 5\n11 12 13 12\n11 12 40 41 41\n3 2 1 0 2\n3 2 1 1 2\n",
+          "expected": "0.400000 0.800000 0.666667\n",
+          "explanation": "Sheets 1 and 2 are from students 11 and 12, whom the app has met: 2 of 5. Four of the five guesses are right. Of the three sheets of new students, two are right."
+        },
+        {
+          "input": "2\n1 2\n5\n5 5\n1 2\n1 1\n2 2\n8 9\n3 4\n0 7\n0 6\n",
+          "expected": "1.000000 0.500000 -1.000000\n0.000000 0.500000 0.500000\n",
+          "explanation": "In case 1 both sheets are from student 5, whom the app knows, so there is nothing to judge fairly: -1. In case 2 both students are new, so the last two numbers agree."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n1\n0\n0\n",
+          "note": "one sheet of a student the app knows"
+        },
+        {
+          "input": "1\n1 1\n1\n2\n0\n3\n",
+          "note": "one sheet of a new student, wrong guess"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n1 1000000000\n1000000000 1 999999999\n9 0 9\n9 9 0\n",
+          "note": "the smallest and the largest student number"
+        },
+        {
+          "input": "1\n8 1\n7 7 7 7 7 7 7 7\n7\n5\n4\n",
+          "note": "many old sheets of one student, one checked sheet"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 6\n3 4\n3 3 3 3 8 9\n1 1 1 1 2 2\n1 1 1 1 0 2\n",
+          "note": "one known student has most of the checked sheets"
+        },
+        {
+          "input": "1\n3 6\n10 20 30\n10 40 20 50 30 60\n1 2 3 4 5 6\n1 0 3 0 5 0\n",
+          "note": "all right with known students, all wrong with new ones"
+        },
+        {
+          "input": "1\n3 3\n2 1 3\n3 2 1\n0 0 0\n1 1 1\n",
+          "note": "every checked student is known, all guesses wrong"
+        },
+        {
+          "input": "1\n2 4\n100 200\n101 201 101 201\n4 4 5 5\n4 4 5 5\n",
+          "note": "nobody is known, everything right"
+        },
+        {
+          "input": "1\n3 4\n1 2 3\n4 5 1 6\n1 2 3 9\n1 2 0 8\n",
+          "note": "a student number that looks like a grade"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "all"
+        ],
+        [
+          14,
+          40,
+          8,
+          "none"
+        ],
+        [
+          15,
+          40,
+          12,
+          "heavy"
+        ],
+        [
+          16,
+          30,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          3000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          500,
+          "heavy"
+        ],
+        [
+          32,
+          50,
+          500,
+          "all"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Mark each checked sheet with yes or no: has the app met this student? All three answers come from these marks and from which guesses are right.",
+    "The first share counts sheets, not students. A student with five checked sheets counts five times.",
+    "For the third number keep only the sheets marked no, then divide by **their** count. Look first whether any are left. `np.isin` makes all marks in one call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k n)",
+      "space": "O(1)",
+      "summary": "For each checked sheet look through all old sheets for the same student and keep plain counters."
+    },
+    {
+      "name": "optimal",
+      "time": "O((k + n) log k)",
+      "space": "O(k + n)",
+      "summary": "One membership test marks every sheet, and the three shares are plain averages over the marks, the right guesses and the right guesses that are left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten checked sheets in a table with student, true grade and guess. Press Play to go through them; two bars show the share of right guesses over all sheets and over students the app never met. Choose whom it has met: this app remembers them and guesses them right.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"met","kind":"choice","label":{"en":"The app has met","hi-Latn":"App mil chuka hai"},"values":["nobody","Asha, Ravi, Tara","everybody"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Asha: a new student, and the guess is right. All: 1 of 1 right. New: 1 of 1.","hi-Latn":"Asha: naya student, aur guess sahi hai. Sab: 1 mein 1 sahi. Naye: 1 mein 1."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[["main","second",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,1],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"1.00","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Ravi: a new student, and the guess is wrong. All: 1 of 2 right. New: 1 of 2.","hi-Latn":"Ravi: naya student, aur guess galat hai. Sab: 2 mein 1 sahi. Naye: 2 mein 1."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],["main","second",null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.50","tone":"main"},{"label":"Never met","value":"0.50","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Meena: a new student, and the guess is right. All: 2 of 3 right. New: 2 of 3.","hi-Latn":"Meena: naya student, aur guess sahi hai. Sab: 3 mein 2 sahi. Naye: 3 mein 2."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],[null,"second",null,"bad"],["main","second",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.6667,0.6667],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.67","tone":"main"},{"label":"Never met","value":"0.67","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Asha: a new student, and the guess is wrong. All: 2 of 4 right. New: 2 of 4.","hi-Latn":"Asha: naya student, aur guess galat hai. Sab: 4 mein 2 sahi. Naye: 4 mein 2."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],["main","second",null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.50","tone":"main"},{"label":"Never met","value":"0.50","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Joy: a new student, and the guess is right. All: 3 of 5 right. New: 3 of 5.","hi-Latn":"Joy: naya student, aur guess sahi hai. Sab: 5 mein 3 sahi. Naye: 5 mein 3."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],["main","second",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.6,0.6],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.60","tone":"main"},{"label":"Never met","value":"0.60","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Kabir: a new student, and the guess is wrong. All: 3 of 6 right. New: 3 of 6.","hi-Latn":"Kabir: naya student, aur guess galat hai. Sab: 6 mein 3 sahi. Naye: 6 mein 3."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],["main","second",null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.50","tone":"main"},{"label":"Never met","value":"0.50","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Ravi: a new student, and the guess is wrong. All: 3 of 7 right. New: 3 of 7.","hi-Latn":"Ravi: naya student, aur guess galat hai. Sab: 7 mein 3 sahi. Naye: 7 mein 3."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],["main","second",null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.4286,0.4286],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.43","tone":"main"},{"label":"Never met","value":"0.43","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Tara: a new student, and the guess is wrong. All: 3 of 8 right. New: 3 of 8.","hi-Latn":"Tara: naya student, aur guess galat hai. Sab: 8 mein 3 sahi. Naye: 8 mein 3."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"bad"],["main","second",null,"bad"],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.375,0.375],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.38","tone":"main"},{"label":"Never met","value":"0.38","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Joy: a new student, and the guess is right. All: 4 of 9 right. New: 4 of 9.","hi-Latn":"Joy: naya student, aur guess sahi hai. Sab: 9 mein 4 sahi. Naye: 9 mein 4."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"bad"],[null,"second",null,"bad"],["main","second",null,"good"],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.4444,0.4444],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.44","tone":"main"},{"label":"Never met","value":"0.44","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]},{"caption":{"en":"Tara: a new student, and the guess is wrong. All: 4 of 10 right. New: 4 of 10.","hi-Latn":"Tara: naya student, aur guess galat hai. Sab: 10 mein 4 sahi. Naye: 10 mein 4."},"panels":[{"type":"cells","rows":[["Asha","no","A","A"],["Ravi","no","C","B"],["Meena","no","B","B"],["Asha","no","A","C"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","no","C","D"],["Tara","no","A","B"],["Joy","no","C","C"],["Tara","no","B","A"]],"tones":[[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"second",null,"bad"],[null,"second",null,"bad"],[null,"second",null,"good"],["main","second",null,"bad"]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.4,0.4],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.40","tone":"main"},{"label":"Never met","value":"0.40","tone":"second"},{"label":"Sheets of met students","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Asha: the app has met this student, and the guess is right. All: 1 of 1 right. No new one yet.","hi-Latn":"Asha: app is student se mil chuka hai, aur guess sahi hai. Sab: 1 mein 1 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"1","tone":"bad"}]},{"caption":{"en":"Ravi: the app has met this student, and the guess is right. All: 2 of 2 right. No new one yet.","hi-Latn":"Ravi: app is student se mil chuka hai, aur guess sahi hai. Sab: 2 mein 2 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"2","tone":"bad"}]},{"caption":{"en":"Meena: a new student, and the guess is right. All: 3 of 3 right. New: 1 of 1.","hi-Latn":"Meena: naya student, aur guess sahi hai. Sab: 3 mein 3 sahi. Naye: 1 mein 1."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],["main","second",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,1],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"1.00","tone":"second"},{"label":"Sheets of met students","value":"2","tone":"bad"}]},{"caption":{"en":"Asha: the app has met this student, and the guess is right. All: 4 of 4 right. New: 1 of 1.","hi-Latn":"Asha: app is student se mil chuka hai, aur guess sahi hai. Sab: 4 mein 4 sahi. Naye: 1 mein 1."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,1],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"1.00","tone":"second"},{"label":"Sheets of met students","value":"3","tone":"bad"}]},{"caption":{"en":"Joy: a new student, and the guess is right. All: 5 of 5 right. New: 2 of 2.","hi-Latn":"Joy: naya student, aur guess sahi hai. Sab: 5 mein 5 sahi. Naye: 2 mein 2."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"bad",null,"good"],["main","second",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,1],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"1.00","tone":"second"},{"label":"Sheets of met students","value":"3","tone":"bad"}]},{"caption":{"en":"Kabir: a new student, and the guess is wrong. All: 5 of 6 right. New: 2 of 3.","hi-Latn":"Kabir: naya student, aur guess galat hai. Sab: 6 mein 5 sahi. Naye: 3 mein 2."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],["main","second",null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.8333,0.6667],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.83","tone":"main"},{"label":"Never met","value":"0.67","tone":"second"},{"label":"Sheets of met students","value":"3","tone":"bad"}]},{"caption":{"en":"Ravi: the app has met this student, and the guess is right. All: 6 of 7 right. New: 2 of 3.","hi-Latn":"Ravi: app is student se mil chuka hai, aur guess sahi hai. Sab: 7 mein 6 sahi. Naye: 3 mein 2."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"second",null,"bad"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.8571,0.6667],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.86","tone":"main"},{"label":"Never met","value":"0.67","tone":"second"},{"label":"Sheets of met students","value":"4","tone":"bad"}]},{"caption":{"en":"Tara: the app has met this student, and the guess is right. All: 7 of 8 right. New: 2 of 3.","hi-Latn":"Tara: app is student se mil chuka hai, aur guess sahi hai. Sab: 8 mein 7 sahi. Naye: 3 mein 2."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.875,0.6667],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.88","tone":"main"},{"label":"Never met","value":"0.67","tone":"second"},{"label":"Sheets of met students","value":"5","tone":"bad"}]},{"caption":{"en":"Joy: a new student, and the guess is right. All: 8 of 9 right. New: 3 of 4.","hi-Latn":"Joy: naya student, aur guess sahi hai. Sab: 9 mein 8 sahi. Naye: 4 mein 3."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"bad",null,"good"],[null,"bad",null,"good"],["main","second",null,"good"],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.8889,0.75],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.89","tone":"main"},{"label":"Never met","value":"0.75","tone":"second"},{"label":"Sheets of met students","value":"5","tone":"bad"}]},{"caption":{"en":"Tara: the app has met this student, and the guess is right. All: 9 of 10 right. New: 3 of 4.","hi-Latn":"Tara: app is student se mil chuka hai, aur guess sahi hai. Sab: 10 mein 9 sahi. Naye: 4 mein 3."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","no","B","B"],["Asha","yes","A","A"],["Joy","no","D","D"],["Kabir","no","B","C"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","no","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],[null,"second",null,"bad"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"second",null,"good"],["main","bad",null,"good"]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[0.9,0.75],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"0.90","tone":"main"},{"label":"Never met","value":"0.75","tone":"second"},{"label":"Sheets of met students","value":"6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Asha: the app has met this student, and the guess is right. All: 1 of 1 right. No new one yet.","hi-Latn":"Asha: app is student se mil chuka hai, aur guess sahi hai. Sab: 1 mein 1 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"1","tone":"bad"}]},{"caption":{"en":"Ravi: the app has met this student, and the guess is right. All: 2 of 2 right. No new one yet.","hi-Latn":"Ravi: app is student se mil chuka hai, aur guess sahi hai. Sab: 2 mein 2 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"2","tone":"bad"}]},{"caption":{"en":"Meena: the app has met this student, and the guess is right. All: 3 of 3 right. No new one yet.","hi-Latn":"Meena: app is student se mil chuka hai, aur guess sahi hai. Sab: 3 mein 3 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"3","tone":"bad"}]},{"caption":{"en":"Asha: the app has met this student, and the guess is right. All: 4 of 4 right. No new one yet.","hi-Latn":"Asha: app is student se mil chuka hai, aur guess sahi hai. Sab: 4 mein 4 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"4","tone":"bad"}]},{"caption":{"en":"Joy: the app has met this student, and the guess is right. All: 5 of 5 right. No new one yet.","hi-Latn":"Joy: app is student se mil chuka hai, aur guess sahi hai. Sab: 5 mein 5 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"5","tone":"bad"}]},{"caption":{"en":"Kabir: the app has met this student, and the guess is right. All: 6 of 6 right. No new one yet.","hi-Latn":"Kabir: app is student se mil chuka hai, aur guess sahi hai. Sab: 6 mein 6 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"6","tone":"bad"}]},{"caption":{"en":"Ravi: the app has met this student, and the guess is right. All: 7 of 7 right. No new one yet.","hi-Latn":"Ravi: app is student se mil chuka hai, aur guess sahi hai. Sab: 7 mein 7 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"7","tone":"bad"}]},{"caption":{"en":"Tara: the app has met this student, and the guess is right. All: 8 of 8 right. No new one yet.","hi-Latn":"Tara: app is student se mil chuka hai, aur guess sahi hai. Sab: 8 mein 8 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"8","tone":"bad"}]},{"caption":{"en":"Joy: the app has met this student, and the guess is right. All: 9 of 9 right. No new one yet.","hi-Latn":"Joy: app is student se mil chuka hai, aur guess sahi hai. Sab: 9 mein 9 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],["main","bad",null,"good"],[null,null,null,null]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"9","tone":"bad"}]},{"caption":{"en":"Tara: the app has met this student, and the guess is right. All: 10 of 10 right. No new one yet.","hi-Latn":"Tara: app is student se mil chuka hai, aur guess sahi hai. Sab: 10 mein 10 sahi. Naya koi nahi."},"panels":[{"type":"cells","rows":[["Asha","yes","A","A"],["Ravi","yes","C","C"],["Meena","yes","B","B"],["Asha","yes","A","A"],["Joy","yes","D","D"],["Kabir","yes","B","B"],["Ravi","yes","C","C"],["Tara","yes","A","A"],["Joy","yes","C","C"],["Tara","yes","B","B"]],"tones":[[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],[null,"bad",null,"good"],["main","bad",null,"good"]],"rowNames":["1","2","3","4","5","6","7","8","9","10"],"colNames":["student","met?","true","guess"]},{"type":"bars","names":["all sheets","never met"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Share of right guesses","hi-Latn":"Sahi guess ka hissa"}}],"readouts":[{"label":"All sheets","value":"1.00","tone":"main"},{"label":"Never met","value":"none","tone":"second"},{"label":"Sheets of met students","value":"10","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A model was checked partly on people it was built from. What do you report?",
+    "back": "The share of such rows, and the accuracy only on rows of people it never saw, divided by the count of those rows. If none are left, say so."
+  },
+  "related": [
+    "ml-old-lift-rings-silences",
+    "ml-mangoes-most-alike-crate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo grade app jo unse pehle mil chuka tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `k` aur `n`; `built_ids` ki `k` values; `sheet_ids` ki `n` values; `truth` ki `n` values; `guess` ki `n` values.",
+      "output_format": "Har case ke liye ek line mein teeno numbers upar wale kram mein, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k, n ≤ 30000`\n- `the sum of k over all cases ≤ 30000, and the sum of n too`\n- `1 ≤ student number ≤ 1000000000`\n- `0 ≤ grade ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purani sheet aur ek jaanchi hui sheet hamesha hoti hai.",
+        "no_answer": "Teesra number -1 hai jab har jaanchi hui sheet us student ki ho jisse app mil chuka hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har jaanchi hui sheet par haan ya na ka nishaan lagao: kya app is student se mil chuka hai? Teeno jawab inhi nishaanon se aur sahi guesses se bante hain.",
+        "Pehla hissa sheets ginta hai, students nahi. Jis student ki paanch jaanchi hui sheets hain wo paanch baar gina jaata hai.",
+        "Teesre number ke liye sirf na wali sheets rakho, phir **unki** ginti se divide karo. Pehle dekho ki koi bachi bhi hai. `np.isin` ek hi call mein saare nishaan bana deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jaanchi hui sheet ke liye saari purani sheets mein wahi student dhoondho aur seedhe counters rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek membership test har sheet par nishaan lagata hai, aur teeno hisse nishaanon, sahi guesses aur bache hue sahi guesses ke seedhe average hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sheet 1 aur 2 students 11 aur 12 ki hain, jinse app mil chuka hai: 5 mein 2. Paanch mein se chaar guess sahi hain. Naye students ki teen sheets mein do sahi hain."
+            },
+            {
+              "explanation": "Case 1 mein dono sheets student 5 ki hain, jise app jaanta hai, isliye imaandaari se parakhne ko kuch nahi: -1. Case 2 mein dono students naye hain, isliye aakhri do numbers barabar hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das jaanchi hui sheets ki table, student, asli grade aur guess ke saath. Play dabao aur ek ek dekho; do bars saari sheets par aur sirf naye students par sahi guess ka hissa dikhate hain. Chuno ki app kinse mil chuka hai: ye app unhe yaad rakhta hai aur sahi guess karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Model ki jaanch kuch un logon par hui jinse wo bana tha. Kya report karoge?",
+        "back": "Aisi rows ka hissa, aur accuracy sirf un logon ki rows par jinhe usne kabhi nahi dekha, unhi rows ki ginti se divide karke. Koi na bache to saaf batao."
+      }
+    }
+  }
+}
